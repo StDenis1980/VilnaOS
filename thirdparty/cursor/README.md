@@ -45,7 +45,8 @@ flatpak --user install -y local-cursor io.github.stdenis1980.Cursor
 
 - домашня тека, `/media` і `/run/media`;
 - `org.freedesktop.Flatpak`: термінал і агент Cursor запускають команди в системі через `flatpak-spawn --host` ([`host-shell.sh`](../electron-deb/host-shell.sh), у змінній `SHELL`), з git, компіляторами й іншими програмами людини;
-- мережа, Wayland, GPU, звук, сповіщення, сховище секретів, `login1`.
+- мережа, Wayland, GPU, звук, сповіщення, сховище секретів, `login1`;
+- для «Вільна для агентів» (рішення Denys 25.12.2026, #604) `/run/sandro-agents` і `host-os` лише на читання; команда моста в налаштуваннях MCP — `/run/host/usr/bin/vilna-agent-bridge`. Доступ агентів у Sandro вмикає сама людина.
 
 GNOME Software позначає такий пакунок як «Потенційно небезпечна». Це правда: агент Cursor може змінювати файли й запускати команди від імені людини, і Sandro цього не бачить.
 

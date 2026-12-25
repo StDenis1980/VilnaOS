@@ -94,9 +94,9 @@
 | Lumo Desktop | Connectors → Add MCP server (локальний stdio) | [довідка Proton](https://proton.me/support/lumo-connectors); міст під'єднано у VM 25.12 (override) |
 | Newelle | налаштування MCP-серверів | не перевірено, чи запускає локальну команду |
 
-### Flatpak-агенти: чого бракує
+### Flatpak-агенти: доступ до моста
 
-Пакунки Вільної для Claude Desktop, Cursor і Lumo (`thirdparty/`) **не мають** доступу ні до `/run/sandro-agents`, ні до `host-os`, тож міст із них не запуститься без ручного `flatpak override --user --filesystem=/run/sandro-agents:ro --filesystem=host-os:ro <app-id>`. Те саме для `me.proton.Lumo` і Newelle з Flathub. Чи давати цей доступ у пакунках, ще не вирішено: це розширює пісочницю.
+Пакунки Вільної для Claude Desktop, Cursor і Lumo (`thirdparty/`) з 25.12.2026 (рішення Denys) мають `--filesystem=/run/sandro-agents:ro` і `--filesystem=host-os:ro`: команда моста `/run/host/usr/bin/vilna-agent-bridge`, ручний override не потрібен. Зібрані з цими дозволами пакунки у VM ще не перевіряли. `me.proton.Lumo` і Newelle з Flathub не наші, тож їм потрібен `flatpak override --user --filesystem=/run/sandro-agents:ro --filesystem=host-os:ro <app-id>`.
 
 Обхід через `flatpak-spawn --host` (він є в редакторів коду) не годиться: `sandrod` бачив би всі такі програми як одну, тому відмовляє їм.
 
@@ -122,4 +122,4 @@ BRIDGE="$PWD/target/debug/vilna-agent-bridge" COMPAT_RESULTS_DIR=/tmp/compat-res
 - Перше спарювання: `sandrod` дає людині 120 с, Claude Desktop дочекався 100+ с, Cursor — ні (≈95 с), Lumo чекає 30 с. Тепер міст відповідає на `initialize` і `tools/list` одразу (`sandro.catalog`), а виклик інструмента чекає людину не довше 20 с і просить повторити. Перевірено у VM 25.12 зі справжніми Lumo і Cursor і відповіддю на ≈98 с: обидва бачили інструменти до відповіді, свій тайм-аут не спрацював, дозвіл записався; після вікна обом потрібна одна репліка людини, щоб повторити виклик. Відповідь після 120 с (≈137 с із Lumo) агента не записує, а вікно зникає без повідомлення. Збірки у VM були статичні з гілки, не пакетні RPM. Інструментів у цьому прогоні було 21 (раніше 10); нові не викликали.
 - Коли доступ вимкнено або Sandro немає, інструментів немає зовсім. Goose 1.64.0 помилку при цьому людині не показує, тому з 24.12 міст передає причину моделі в `instructions`; чи скаже її справжня модель, не перевірено.
 - Чи вміє кожен агент запустити міст з абсолютного шляху (для native-агента Sandro вимагає абсолютний argv[0] батька, інакше «could not tell which program started the bridge»).
-- Flatpak-агенти потребують override `--filesystem=/run/sandro-agents:ro` і `host-os:ro`; де саме це оформити для кожного, вирішиться під час прогону.
+- Flatpak-агенти: пакунки з `thirdparty/` мають доступ самі, чужим із Flathub потрібен override `--filesystem=/run/sandro-agents:ro` і `host-os:ro`.
