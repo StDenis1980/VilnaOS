@@ -5,6 +5,12 @@ Thu Dec 24 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   files now works for a home that is a btrfs subvolume.
 
 -------------------------------------------------------------------
+Thu Dec 24 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- install vilna-mcp-websearch@.service and recommend vilna-mcp-websearch
+  (web search, VilnaOS #415)
+
+-------------------------------------------------------------------
 Wed Dec 23 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - sandro-selinux no longer moves the session agent into sandro_agent_t:

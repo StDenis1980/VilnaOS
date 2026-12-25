@@ -54,6 +54,7 @@ Recommends:     vilna-mcp-speedtest
 Recommends:     vilna-mcp-reminders
 Recommends:     vilna-mcp-news
 Recommends:     vilna-mcp-weather
+Recommends:     vilna-mcp-websearch
 Recommends:     vilna-mcp-calendar
 Recommends:     vilna-mcp-mail
 # Desktop, app permissions of the portals and other apps' windows (ADR 0031).
@@ -172,6 +173,7 @@ install -Dm0644 systemd/vilna-mcp-speedtest@.service %{buildroot}%{_unitdir}/vil
 install -Dm0644 systemd/vilna-mcp-reminders@.service %{buildroot}%{_unitdir}/vilna-mcp-reminders@.service
 install -Dm0644 systemd/vilna-mcp-news@.service %{buildroot}%{_unitdir}/vilna-mcp-news@.service
 install -Dm0644 systemd/vilna-mcp-weather@.service %{buildroot}%{_unitdir}/vilna-mcp-weather@.service
+install -Dm0644 systemd/vilna-mcp-websearch@.service %{buildroot}%{_unitdir}/vilna-mcp-websearch@.service
 install -Dm0644 systemd/vilna-mcp-calendar@.service %{buildroot}%{_unitdir}/vilna-mcp-calendar@.service
 install -Dm0644 systemd/vilna-mcp-mail@.service %{buildroot}%{_unitdir}/vilna-mcp-mail@.service
 # Tools behind a D-Bus filter (ADR 0031): each with its vilna-dbus-proxy-<name>@.
@@ -321,6 +323,7 @@ fi
 %{_unitdir}/vilna-mcp-reminders@.service
 %{_unitdir}/vilna-mcp-news@.service
 %{_unitdir}/vilna-mcp-weather@.service
+%{_unitdir}/vilna-mcp-websearch@.service
 %{_unitdir}/vilna-mcp-calendar@.service
 %{_unitdir}/vilna-mcp-mail@.service
 %{_unitdir}/vilna-mcp-desktop@.service

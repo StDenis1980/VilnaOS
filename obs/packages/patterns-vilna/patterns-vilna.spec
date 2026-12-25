@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.28
+Version:        0.29
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -58,6 +58,7 @@ Requires:       vilna-mcp-speedtest
 Requires:       vilna-mcp-reminders
 Requires:       vilna-mcp-news
 Requires:       vilna-mcp-weather
+Requires:       vilna-mcp-websearch
 Requires:       vilna-mcp-calendar
 # Mail through Gloxi: reading, drafts, sending only after a yes (ADR 0030).
 Requires:       vilna-mcp-mail
