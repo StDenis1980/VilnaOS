@@ -1194,6 +1194,10 @@ msgstr "{model} serveryje {host}, privatūs duomenys maskuoti"
 msgid "{model}, on this computer"
 msgstr "{model}, šiame kompiuteryje"
 
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
+msgid "Bring memory from another assistant"
+msgstr "Perkelti atmintį iš kito asistento"
+
 #: src/gloxi/gui/memory_dialog.py
 msgid "Erase everything"
 msgstr "Ištrinti viską"
@@ -1229,6 +1233,90 @@ msgstr "Šio veiksmo atšaukti negalima."
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "What Gloxi remembers about you"
 msgstr "Ką Gloxi prisimena apie jus"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A card number: never saved"
+msgstr "Kortelės numeris: niekada neįrašomas"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A password or secret: never saved"
+msgstr "Slaptažodis ar paslaptis: niekada neįrašoma"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Already remembered"
+msgstr "Jau įsiminta"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "An IBAN: never saved"
+msgstr "IBAN: niekada neįrašomas"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Ask your old assistant to write out what it remembers about you and your instructions to it, then paste the answer here. Or choose its memory export file. Everything stays on this computer."
+msgstr "Paprašykite senojo asistento surašyti, ką jis apie jus prisimena, ir jam duotus nurodymus, tada įklijuokite atsakymą čia. Arba pasirinkite jo atminties eksporto failą. Viskas lieka šiame kompiuteryje."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Choose a file…"
+msgstr "Pasirinkti failą…"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copied."
+msgstr "Nukopijuota."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copy the request"
+msgstr "Kopijuoti prašymą"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi cannot read that file."
+msgstr "Gloxi negali perskaityti šio failo."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi found nothing to remember there."
+msgstr "Gloxi ten nerado nieko, ką įsiminti."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi keeps at most 50 facts. A small model is given only as many as fit."
+msgstr "Gloxi saugo daugiausia 50 faktų. Mažas modelis gauna tik tiek, kiek telpa."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Not everything in the file could be shown."
+msgstr "Ne visą failo turinį pavyko parodyti."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Pasted text"
+msgstr "Įklijuotas tekstas"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Reads like an order to the assistant: check it"
+msgstr "Panašu į nurodymą asistentui: patikrinkite"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Save ticked"
+msgstr "Įrašyti pažymėtus"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Show entries"
+msgstr "Rodyti įrašus"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is a chat history. It cannot be imported yet."
+msgstr "Tai pokalbių istorija. Jos dar negalima importuoti."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is too large for a memory export."
+msgstr "Tai per didelis atminties eksportas."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Tick what Gloxi should remember"
+msgstr "Pažymėkite, ką Gloxi turi įsiminti"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Too long to remember"
+msgstr "Per ilga, kad būtų įsiminta"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Write out everything you remember about me and the instructions I gave you. One short fact per line, as a list, in my words where you can. Leave out passwords, card numbers and other secrets."
+msgstr "Surašyk viską, ką apie mane prisimeni, ir nurodymus, kuriuos tau daviau. Po vieną trumpą faktą eilutėje, sąrašu, kur įmanoma mano žodžiais. Neįtrauk slaptažodžių, kortelių numerių ir kitų paslapčių."
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"

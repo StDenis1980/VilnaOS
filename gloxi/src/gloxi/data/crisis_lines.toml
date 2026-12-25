@@ -1,0 +1,463 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Crisis lines Gloxi may name (G135). Gloxi takes contacts only from this file, never from
+# the model. Only entries with status "active" are shown; "paused" and "unverified" stay
+# here so that the next check does not add them back by mistake.
+#
+# Checking: once a year (November), and whenever a source page moves or news says a line
+# stopped. Open "source" on the official site, compare number and hours, set "checked".
+# Twelve months after "checked" the answer says the number may be out of date.
+#
+# The numbers were compared with the source pages on 24.12.2026. Notes:
+# - UA psychological association: its own page says 9:00-05:00, kmu.gov.ua says
+#   10:00-20:00; the hours both agree on are given.
+# - UA veterans' line: moz.gov.ua gives the number but no hours, so none are stated.
+# - IT: the page gives differing hours, so none are stated.
+
+[countries.ES]
+uk = "Іспанія"
+en = "Spain"
+es = "España"
+ca = "Espanya"
+
+[countries.ES-CT]
+uk = "Каталонія"
+en = "Catalonia"
+es = "Cataluña"
+ca = "Catalunya"
+
+[countries.UA]
+uk = "Україна"
+en = "Ukraine"
+es = "Ucrania"
+ca = "Ucraïna"
+
+[countries.PL]
+uk = "Польща"
+en = "Poland"
+es = "Polonia"
+ca = "Polònia"
+
+[countries.GB]
+uk = "Велика Британія"
+en = "United Kingdom"
+es = "Reino Unido"
+ca = "Regne Unit"
+
+[countries.IE]
+uk = "Ірландія"
+en = "Ireland"
+es = "Irlanda"
+ca = "Irlanda"
+
+[countries.DE]
+uk = "Німеччина"
+en = "Germany"
+es = "Alemania"
+ca = "Alemanya"
+
+[countries.AT]
+uk = "Австрія"
+en = "Austria"
+es = "Austria"
+ca = "Àustria"
+
+[countries.CH]
+uk = "Швейцарія"
+en = "Switzerland"
+es = "Suiza"
+ca = "Suïssa"
+
+[countries.FR]
+uk = "Франція"
+en = "France"
+es = "Francia"
+ca = "França"
+
+[countries.BE]
+uk = "Бельгія"
+en = "Belgium"
+es = "Bélgica"
+ca = "Bèlgica"
+
+[countries.NL]
+uk = "Нідерланди"
+en = "Netherlands"
+es = "Países Bajos"
+ca = "Països Baixos"
+
+[countries.IT]
+uk = "Італія"
+en = "Italy"
+es = "Italia"
+ca = "Itàlia"
+
+[countries.PT]
+uk = "Португалія"
+en = "Portugal"
+es = "Portugal"
+ca = "Portugal"
+
+[countries.CZ]
+uk = "Чехія"
+en = "Czechia"
+es = "Chequia"
+ca = "Txèquia"
+
+[countries.RO]
+uk = "Румунія"
+en = "Romania"
+es = "Rumanía"
+ca = "Romania"
+
+[countries.LT]
+uk = "Литва"
+en = "Lithuania"
+es = "Lituania"
+ca = "Lituània"
+
+[[line]]
+country = "ES"
+name = "Línea 024"
+phone = "024"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.sanidad.gob.es/linea024/home.htm"
+
+[[line]]
+country = "ES-CT"
+name = "061 Salut Respon"
+phone = "061"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://canalsalut.gencat.cat/ca/actualitat/campanyes/pou-suicidi/"
+
+[[line]]
+country = "UA"
+name = "Національна психологічна асоціація"
+phone = "0 800 100 102"
+status = "active"
+hours = "10:00–20:00"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+zone = "kyiv"
+
+[[line]]
+country = "UA"
+name = "Український ветеранський фонд"
+phone = "0 800 33 20 29"
+status = "active"
+checked = 2026-12-24
+source = "https://moz.gov.ua/uk/kontakti-psihologichnoi-pidtrimki-dlja-veteraniv"
+audience = "veterans"
+
+[[line]]
+country = "UA"
+name = "Людина в біді"
+phone = "0 800 21 01 60"
+status = "unverified"
+checked = 2026-12-24
+source = "https://howareu.com/hot-lines"
+
+[[line]]
+country = "UA"
+name = "Lifeline Ukraine"
+phone = "7333"
+status = "paused"
+checked = 2026-12-24
+source = "https://lifelineukraine.com/"
+
+[[line]]
+country = "PL"
+name = "Centrum Wsparcia"
+phone = "800 70 2222"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://centrumwsparcia.pl/centrum-wsparcia/"
+
+[[line]]
+country = "PL"
+name = "Telefon 116 123"
+phone = "116 123"
+status = "unverified"
+checked = 2026-12-24
+source = "https://www.gov.pl/web/zdrowie/gdzie-uzyskac-pomoc-psychologiczna-i-psychiatryczna"
+
+[[line]]
+country = "GB"
+name = "Samaritans"
+phone = "116 123"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.samaritans.org/how-we-can-help/contact-samaritan/"
+
+[[line]]
+country = "IE"
+name = "Samaritans"
+phone = "116 123"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www2.hse.ie/mental-health/services-support/get-urgent-help/"
+
+[[line]]
+country = "DE"
+name = "TelefonSeelsorge"
+phone = "0800 111 0 111"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.telefonseelsorge.de/"
+
+[[line]]
+country = "AT"
+name = "Telefonseelsorge"
+phone = "142"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.gesundheit.gv.at/leben/suizidpraevention/betroffene/krisentelefonnummern.html"
+
+[[line]]
+country = "CH"
+name = "143 Die Dargebotene Hand"
+phone = "143"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.zh.ch/de/wirtschaft-arbeit/arbeitsbedingungen/arbeitsssicherheit-gesundheitsschutz/psychosoziale-risiken-arbeitsplatz/anlaufstellen-fuer-arbeitnehmende-zum-betrieblichen-gesundheitsschutz/angebote/dargebotene-hand-tel-143.html"
+
+[[line]]
+country = "FR"
+name = "3114"
+phone = "3114"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://3114.fr/"
+
+[[line]]
+country = "BE"
+name = "Centre de Prévention du Suicide"
+phone = "0800 32 123"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.preventionsuicide.be/la-ligne-decoute-0800-32-123"
+language = "français"
+
+[[line]]
+country = "BE"
+name = "Zelfmoordlijn"
+phone = "1813"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.zelfmoord1813.be/"
+language = "Nederlands"
+
+[[line]]
+country = "NL"
+name = "113 Zelfmoordpreventie"
+phone = "113"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.113.nl/english"
+
+[[line]]
+country = "IT"
+name = "Telefono Amico"
+phone = "02 2327 2327"
+status = "active"
+checked = 2026-12-24
+source = "https://www.telefonoamico.it/cosa-facciamo/come-contattarci/"
+
+[[line]]
+country = "PT"
+name = "SOS Voz Amiga"
+phone = "213 544 545"
+status = "active"
+hours = "15:30–00:30"
+checked = 2026-12-24
+source = "https://www.sosvozamiga.org/"
+
+[[line]]
+country = "PT"
+name = "SNS 24"
+phone = "808 24 24 24"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.sns24.gov.pt/pt/servico/aconselhamento-psicologico-no-sns-24/"
+option = "4"
+
+[[line]]
+country = "CZ"
+name = "Linka první psychické pomoci"
+phone = "116 123"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.linkapsychickepomoci.cz/"
+
+[[line]]
+country = "RO"
+name = "depreHUB"
+phone = "0374 456 420"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://deprehub.ro/obtine-suport/helpline/"
+
+[[line]]
+country = "LT"
+name = "Vilties linija"
+phone = "116 123"
+status = "active"
+hours = "24/7"
+checked = 2026-12-24
+source = "https://www.viltieslinija.lt/"
+
+[[line]]
+country = "AT"
+name = "Лінія НПА для українців"
+phone = "+43 800 017 967"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "BE"
+name = "Лінія НПА для українців"
+phone = "+32 800 11 728"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "CZ"
+name = "Лінія НПА для українців"
+phone = "+420 800 012 058"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "DE"
+name = "Лінія НПА для українців"
+phone = "+49 800 000 26 00"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "ES"
+name = "Лінія НПА для українців"
+phone = "+34 900 861 441"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "FR"
+name = "Лінія НПА для українців"
+phone = "+33 805 080 466"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "GB"
+name = "Лінія НПА для українців"
+phone = "+44 808 164 2432"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "IE"
+name = "Лінія НПА для українців"
+phone = "+353 1800 817 519"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "IT"
+name = "Лінія НПА для українців"
+phone = "+39 800 939 092"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "LT"
+name = "Лінія НПА для українців"
+phone = "+370 800 00 414"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "NL"
+name = "Лінія НПА для українців"
+phone = "+31 800 230 04 05"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "PL"
+name = "Лінія НПА для українців"
+phone = "+48 800 088 141"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "PT"
+name = "Лінія НПА для українців"
+phone = "+351 800 780 756"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"
+
+[[line]]
+country = "RO"
+name = "Лінія НПА для українців"
+phone = "+40 800 400 597"
+status = "active"
+checked = 2026-12-24
+source = "https://help.npa-ua.org/"
+for_language = "uk"
+language = "українською"

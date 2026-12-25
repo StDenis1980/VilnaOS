@@ -389,6 +389,23 @@ pub fn observer_listing(listing: &Value) -> Value {
     json!({"tools": tools, "hidden": []})
 }
 
+/// `sandro.catalog`: what `sandro.tools` will list once the agent is let in,
+/// for a bridge to show while the person is still being asked. Names, words
+/// and schemas only; nothing is read and nobody is asked. An error (access off,
+/// an unknown program) sends the bridge to `sandro.hello`, which says why.
+fn catalog(system: &System, person: &Person, store: &AgentStore, pid: i32) -> Option<Value> {
+    if !store.load().enabled || identify(pid).is_none() {
+        return None;
+    }
+    let gate = system.gate(person).ok()?;
+    let mut listing = observer_listing(&gate.listing());
+    for tool in listing["tools"].as_array_mut()? {
+        let ops = tool.get_mut("operations")?.as_array_mut()?;
+        ops.retain(|op| matches!(op["level"].as_str(), Some("R0" | "R1")));
+    }
+    Some(listing)
+}
+
 /// One connection of one paired agent: Sandro's side of the protocol.
 pub struct ExternalSession {
     pub gate: Arc<Gate>,
@@ -528,6 +545,16 @@ pub fn serve(stream: UnixStream, person: &Person, system: &System) {
                 let _ = send(&mut writer, &e);
                 return;
             }
+        }
+        if method == "sandro.catalog" && external.is_none() {
+            let reply = match catalog(system, person, &store, pid) {
+                Some(listing) => rpc::result(&id, listing),
+                None => rpc::error(&id, rpc::HELLO_REQUIRED, "call sandro.hello first"),
+            };
+            if !send(&mut writer, &reply) {
+                return;
+            }
+            continue;
         }
         if method == "sandro.hello" && external.is_none() {
             match admit(system, person, &store, pid) {
@@ -1080,6 +1107,14 @@ mod tests {
             System::new(config, state.join("config.toml"), state, tools),
             person,
         )
+    }
+
+    #[test]
+    fn the_catalog_is_empty_handed_while_the_access_is_off() {
+        let (system, person) = system_for("catalog");
+        let store = AgentStore::new(&system.state_root.join("1000"));
+        let me = std::process::id() as i32;
+        assert!(catalog(&system, &person, &store, me).is_none());
     }
 
     #[test]

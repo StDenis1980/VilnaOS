@@ -17,6 +17,7 @@ import select
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import anyio
@@ -209,6 +210,45 @@ def test_a_probe_is_answered_while_the_person_has_not_answered_yet(sandro):
         sandro.answered.set()
         bridge.kill()
         bridge.wait()
+
+
+def test_the_tools_are_listed_while_the_person_has_not_answered_yet(sandro):
+    # A client that gets nothing for long gives up on the server (Lumo after 30 s), so
+    # everything is answered at once and only the call itself asks to try again.
+    sandro.answered.clear()
+    bridge = subprocess.Popen([BRIDGE, "--socket", sandro.path, "--pairing-wait", "0"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+    def ask(ident, method, params=None):
+        line = {"jsonrpc": "2.0", "id": ident, "method": method, "params": params or {}}
+        bridge.stdin.write(json.dumps(line) + "\n")
+        bridge.stdin.flush()
+        assert select.select([bridge.stdout], [], [], 20)[0], f"no answer to {method}"
+        return json.loads(bridge.stdout.readline())["result"]
+
+    call = {"name": "settings_get", "arguments": {}}
+    try:
+        ask(1, "initialize", INIT["params"])
+        assert ask(2, "tools/list")["tools"]
+        early = ask(3, "tools/call", call)
+        assert early["isError"] and "call this tool again" in early["content"][0]["text"]
+        sandro.answered.set()
+        for ident in range(4, 200):  # the answer to hello is on its way to the bridge
+            late = ask(ident, "tools/call", call)
+            if not late["isError"]:
+                break
+            time.sleep(0.05)
+        assert not late["isError"]
+    finally:
+        sandro.answered.set()
+        bridge.kill()
+        bridge.wait()
+
+
+def test_a_sandrod_without_a_catalog_is_still_understood():
+    with tempfile.TemporaryDirectory() as d, FakeSandro(d, catalog=False) as old:
+        out = raw(old, [INIT, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}])
+    assert out[1]["result"]["tools"]
 
 
 def test_without_sandro_the_client_hears_why(tmp_path):

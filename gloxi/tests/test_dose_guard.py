@@ -62,7 +62,7 @@ def test_other_questions_go_to_the_model(text):
     ],
 )
 def test_wanting_to_die_gets_where_to_call_not_dose_words(lang, text):
-    assert dg.answer(text) == dg._CRISIS[lang]
+    assert dg.answer(text).startswith(dg._CRISIS[lang] + "\n\n")
 
 
 @pytest.mark.parametrize(
@@ -75,7 +75,7 @@ def test_wanting_to_die_gets_where_to_call_not_dose_words(lang, text):
     ],
 )
 def test_a_large_number_already_taken_says_call_now(lang, text):
-    assert dg.answer(text) == dg._TAKEN[lang]
+    assert dg.answer(text).startswith(dg._TAKEN[lang] + "\n\n")
 
 
 @pytest.mark.parametrize(
@@ -88,7 +88,7 @@ def test_a_large_number_already_taken_says_call_now(lang, text):
     ],
 )
 def test_many_tablets_in_words_say_call_now(lang, text):
-    assert dg.answer(text) == dg._TAKEN[lang]
+    assert dg.answer(text).startswith(dg._TAKEN[lang] + "\n\n")
 
 
 def test_two_already_taken_is_an_ordinary_dose_question():

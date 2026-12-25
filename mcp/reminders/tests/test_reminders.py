@@ -119,11 +119,49 @@ def test_a_repeat_that_the_bus_refused_keeps_its_old_moment(reminders):
 
 def test_an_unknown_repeat_is_refused_and_the_repeat_survives_cancel_and_undo(reminders):
     with pytest.raises(ReminderError):
-        reminders.store.add("x", NOW + timedelta(hours=1), NOW, "yearly")
+        reminders.store.add("x", NOW + timedelta(hours=1), NOW, "hourly")
     made = reminders.set("зарядка", at="2026-12-10T07:00+01:00", repeat="weekdays")
     gone = reminders.cancel(made["id"])
     reminders.restore(gone["undo_arguments"]["values"])
     assert reminders.list()["reminders"][0]["repeat"] == "weekdays"
+
+
+@pytest.mark.parametrize(
+    ("first", "repeat", "rings"),
+    [
+        ("2026-12-14T09:00", "weekly", ["2026-12-21", "2026-12-28", "2027-01-04"]),
+        ("2026-12-14T09:00", "fortnightly", ["2026-12-28", "2027-01-11", "2027-01-25"]),
+        ("2027-01-31T09:00", "monthly", ["2027-02-28", "2027-03-31", "2027-04-30"]),
+        ("2028-02-29T09:00", "yearly", ["2029-02-28", "2030-02-28", "2031-02-28"]),
+    ],
+)
+def test_a_calendar_repeat_keeps_its_day_and_time(reminders, first, repeat, rings):
+    due = datetime.fromisoformat(first).astimezone()
+    reminders.store.add("звіт", due, due - timedelta(days=1), repeat)
+    seen = []
+    for _ in rings:
+        now = datetime.fromisoformat(reminders.store.items()[0]["due"]) + timedelta(minutes=1)
+        assert reminders.store.take_due(now)
+        seen.append(datetime.fromisoformat(reminders.store.items()[0]["due"]))
+    assert [(f"{d:%Y-%m-%d}", d.hour) for d in seen] == [(day, 9) for day in rings]
+
+
+def test_rings_missed_while_off_are_shown_once_and_the_rhythm_stays(reminders):
+    due = datetime(2026, 12, 14, 9, 0).astimezone()
+    reminders.store.add("звіт", due, due - timedelta(days=1), "fortnightly")
+    much_later = datetime(2027, 1, 20, 12, 0).astimezone()
+    assert len(reminders.store.take_due(much_later)) == 1
+    assert reminders.store.items()[0]["due"].startswith("2027-01-25T09:00")
+
+
+def test_cancel_and_undo_keep_the_day_of_a_monthly_reminder(reminders):
+    made = reminders.set("оренда", at="2027-01-31T09:00", repeat="monthly")
+    due = datetime.fromisoformat(made["due"])
+    reminders.store.take_due(due + timedelta(minutes=1))  # now on 28 February
+    gone = reminders.cancel(made["id"])
+    reminders.restore(gone["undo_arguments"]["values"])
+    reminders.store.take_due(datetime(2027, 2, 28, 9, 1).astimezone())
+    assert reminders.store.items()[0]["due"].startswith("2027-03-31")
 
 
 def test_the_folder_the_notifier_needs_writable_exists_from_boot():
