@@ -557,3 +557,51 @@ def test_decision_fields_are_stable():
     assert decision.original == CLEAN["en"]
     assert decision.findings == ()
     assert decision.kinds == ()
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "іван петренко",
+        "Іван петренко біографія",
+        "знайди івана петренка",
+        "про марію віртову",
+        "ользі віртовій подарунок",
+        "петренко, іван",
+        "зореслав остапович",
+        "роман петренко",
+        "олена в. петренко",
+        "петренко і.",
+        "і.в. петренко",
+        "find marta viltova",
+        "viltova marta address",
+        "maria de viltova",
+        "znajdź piotr viltowski",
+        "busca a lucía viltova",
+    ],
+)
+def test_a_name_in_lower_case_is_shown_before_it_is_sent(query):
+    decision = inspect(query)
+    assert decision.status == NEEDS_CONFIRM, query
+    assert "name" in decision.kinds
+    assert decision.outgoing == query
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "python venv tutorial",
+        "рецепт борщу з квасолею",
+        "погода у львові на завтра",
+        "віра в себе",
+        "м. київ розклад",
+        "роман про море",
+        "подарунок для марії",
+        "how will it rain",
+        "may holidays spain",
+        "марія чи не марія",
+        "anna",
+    ],
+)
+def test_ordinary_lower_case_queries_are_sent_without_a_question(query):
+    assert inspect(query).status == READY, query
