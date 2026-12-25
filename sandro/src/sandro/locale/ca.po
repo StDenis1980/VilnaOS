@@ -930,8 +930,8 @@ msgstr "Programa d’aquest ordinador"
 msgid "Revoke this agent?"
 msgstr "Vols revocar aquest agent?"
 
-msgid "Sends what it reads to a cloud model"
-msgstr "Envia el que llegeix a un model al núvol"
+msgid "Counted as a cloud model: what it reads may leave this computer"
+msgstr "Es considera un model al núvol: el que llegeixi pot sortir d’aquest ordinador"
 
 msgid "Switch to a cloud model"
 msgstr "Canvia a un model al núvol"
@@ -973,8 +973,8 @@ msgstr "Sandro demana el teu permís"
 msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
 msgstr "Vols permetre que el programa «{name}» llegeixi l’estat d’aquest ordinador (accés d’agent, observador)?"
 
-msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
-msgstr "Un programa que no és Gloxi demana usar Sandro com a agent d’IA. Només podria llegir, dins de les carpetes que has permès, i cada crida s’escriu al seu propi diari."
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal. \"Allow once\" lets it in until it disconnects; \"Always allow\" remembers it until you remove it in Permissions. Sandro cannot know where its model runs, so it counts it as a cloud one: what it reads may leave this computer."
+msgstr "Un programa que no és Gloxi demana fer servir Sandro com a agent d’IA. Només podria llegir, dins les carpetes que heu permès, i cada crida s’escriu en el seu propi registre. «Permet una vegada» el deixa entrar fins que es desconnecti; «Permet sempre» el recorda fins que el tragueu a «Permisos». Sandro no pot saber on funciona el seu model, així que el considera al núvol: el que llegeixi pot sortir d’aquest ordinador."
 
 msgid "Program «{name}»: {what}"
 msgstr "Programa «{name}»: {what}"
@@ -987,3 +987,18 @@ msgstr "{agent} ha demanat {what}"
 
 msgid "{agent}: {what}"
 msgstr "{agent}: {what}"
+
+msgid "What the program says (Sandro cannot check it): «{reason}»"
+msgstr "Què diu el programa (Sandro no ho pot comprovar): «{reason}»"
+
+msgid "Agent access is off"
+msgstr "L’accés d’agents està desactivat"
+
+msgid "«{program}» asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "«{program}» ha demanat connectar-se i no ha rebut res. Podeu activar l’accés d’agents a «Permisos»."
+
+msgid "A program asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "Un programa ha demanat connectar-se i no ha rebut res. Podeu activar l’accés d’agents a «Permisos»."
+
+msgid "asks you each time it connects"
+msgstr "us pregunta cada vegada que es connecta"

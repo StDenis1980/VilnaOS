@@ -226,7 +226,8 @@ def _agents_list(args: argparse.Namespace) -> int:
     print("agents: " + ("on" if state["enabled"] else "off"))
     for a in state["agents"]:
         where = "cloud" if a.get("cloud", True) else "local"
-        print(f"{a.get('id')}  {a.get('name')}  {a.get('kind')}  {where}  {a.get('profile')}")
+        once = "" if a.get("remember", True) else "  asks each time"
+        print(f"{a.get('id')}  {a.get('name')}  {a.get('kind')}  {where}  {a.get('profile')}{once}")
     return 0
 
 

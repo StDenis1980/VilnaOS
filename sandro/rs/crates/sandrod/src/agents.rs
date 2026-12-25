@@ -24,6 +24,7 @@ use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use sandro_core::request::parse_request;
 use sandro_core::risk::Level;
@@ -221,13 +222,17 @@ pub struct Record {
     /// Whether the agent's model runs in the cloud (the default for an
     /// unknown agent). Stage 3 masks what such an agent gets back.
     pub cloud: bool,
+    /// "Always allow" at pairing. `false`: the person allowed one connection, so
+    /// the next one asks again (the record stays, for its journal).
+    pub remember: bool,
     pub paired: u64,
 }
 
 impl Record {
     fn to_json(&self) -> Value {
         json!({"id": self.id, "name": self.name, "kind": self.kind, "key": self.key,
-               "profile": "observer", "cloud": self.cloud, "paired": self.paired})
+               "profile": "observer", "cloud": self.cloud, "remember": self.remember,
+               "paired": self.paired})
     }
 
     fn from_json(v: &Value) -> Option<Record> {
@@ -237,6 +242,8 @@ impl Record {
             kind: v.get("kind")?.as_str()?.to_owned(),
             key: v.get("key")?.as_str()?.to_owned(),
             cloud: v.get("cloud").and_then(Value::as_bool).unwrap_or(true),
+            // Older records were made by "Allow once": ask again.
+            remember: v.get("remember").and_then(Value::as_bool) == Some(true),
             paired: v.get("paired").and_then(Value::as_u64).unwrap_or(0),
         })
     }
@@ -323,16 +330,23 @@ impl AgentStore {
 pub struct NamedConfirmer<C: Confirmer> {
     pub inner: C,
     pub name: String,
+    /// The agent is remembered. If not, "Always allow" is not offered: its
+    /// permissions end when it is let in again.
+    pub remember: Arc<AtomicBool>,
 }
 
 impl<C: Confirmer> Confirmer for NamedConfirmer<C> {
     fn ask(&self, question: &Question, timeout: f64) -> Answer {
         let mut q = question.clone();
         q.summary = format!("Agent «{}»: {}", self.name, q.summary);
-        // The session is already tainted by this agent; list it once.
-        let source = format!("agent:{}", self.name);
-        if !q.taint_sources.contains(&source) {
-            q.taint_sources.push(source);
+        q.agent = Some(self.name.clone());
+        // Every agent session is tainted from the start, which raises the level
+        // (permissions.md 4.2). That is not suspicious content, and saying so on
+        // the first folder listing would teach the person to ignore the warning:
+        // only what it really read (files, the calendar...) is listed.
+        q.taint_sources.retain(|s| !s.starts_with("agent:"));
+        if !self.remember.load(Ordering::Relaxed) {
+            q.choices.retain(|c| *c != Answer::Always);
         }
         self.inner.ask(&q, timeout)
     }
@@ -441,6 +455,14 @@ impl ExternalSession {
     }
 }
 
+/// What the pairing window says under its title (translated by the window:
+/// `OWN_QUESTIONS` in confirm.py).
+const PAIRING_REASON: &str = "A program that is not Gloxi asks to use Sandro as an AI agent. \
+It could only read, within the folders you allowed, and every call is written to its own journal. \
+\"Allow once\" lets it in until it disconnects; \"Always allow\" remembers it until you remove \
+it in Permissions. Sandro cannot know where its model runs, so it counts it as a cloud one: what \
+it reads may leave this computer.";
+
 /// The question that pairs an unknown agent.
 fn pairing_question(identity: &Identity) -> Question {
     Question {
@@ -448,10 +470,7 @@ fn pairing_question(identity: &Identity) -> Question {
             "Let the program «{}» read the state of this computer (agent access, observer)?",
             identity.name()
         ),
-        reason:
-            "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, \
-                 within the folders you allowed, and every call is written to its own journal."
-                .to_owned(),
+        reason: PAIRING_REASON.to_owned(),
         tool: "org.vilna.sandro.agents".to_owned(),
         operation: "pair".to_owned(),
         resources: Vec::new(),
@@ -459,8 +478,9 @@ fn pairing_question(identity: &Identity) -> Question {
         undoable: true,
         raises: Vec::new(),
         taint_sources: Vec::new(),
-        choices: vec![Answer::Once],
+        choices: vec![Answer::Once, Answer::Always],
         content: None,
+        agent: None,
     }
 }
 
@@ -534,14 +554,18 @@ pub fn serve(stream: UnixStream, person: &Person, system: &System) {
 }
 
 /// Admission: the switch, who the agent is, and pairing it the first time.
-fn admit(
+pub(crate) fn admit(
     system: &System,
     person: &Person,
     store: &AgentStore,
     pid: i32,
 ) -> Result<(Arc<Gate>, Record), (i64, String)> {
     let state = store.load();
+    let uid = person.account.uid;
     if !state.enabled {
+        // The program may show nothing: tell the person why it got nothing.
+        let program = identify(pid).map(|i| i.name());
+        system.agents.notice_access_off(uid, program.as_deref());
         return Err((
             ACCESS_OFF,
             "agent access is off: turn it on in the Sandro permissions window".to_owned(),
@@ -553,40 +577,50 @@ fn admit(
             "could not tell which program started the bridge".to_owned(),
         ));
     };
-    let uid = person.account.uid;
-    let record = match state.agents.iter().find(|a| a.id == identity.id()) {
-        Some(r) => r.clone(),
-        None => {
-            if state.agents.len() >= MAX_AGENTS {
+    let known = state.agents.iter().find(|a| a.id == identity.id());
+    let (record, asked) = match known {
+        Some(r) if r.remember => (r.clone(), false),
+        _ => {
+            if known.is_none() && state.agents.len() >= MAX_AGENTS {
                 return Err((NOT_PAIRED, "too many paired agents".to_owned()));
             }
             let timeout = 120.0;
-            if system
+            let answer = system
                 .agents
-                .ask(uid, &pairing_question(&identity), timeout)
-                != Answer::Once
-            {
+                .ask(uid, &pairing_question(&identity), timeout);
+            if !matches!(answer, Answer::Once | Answer::Always) {
                 return Err((NOT_PAIRED, "the person did not allow this agent".to_owned()));
             }
-            let record = Record {
+            let mut record = Record {
                 id: identity.id(),
                 name: identity.name(),
                 kind: identity.kind.name().to_owned(),
                 key: identity.key.clone(),
                 cloud: true,
+                remember: answer == Answer::Always,
                 paired: crate::grants::now() as u64,
             };
             let mut next = store.load();
-            if !next.agents.iter().any(|a| a.id == record.id) {
-                next.agents.push(record.clone());
+            match next.agents.iter_mut().find(|a| a.id == record.id) {
+                Some(old) => {
+                    // What the person said about its model still holds.
+                    record.cloud = old.cloud;
+                    *old = record.clone();
+                }
+                None => next.agents.push(record.clone()),
             }
             store.save(&next).map_err(|e| (rpc::INTERNAL_ERROR, e))?;
-            record
+            (record, true)
         }
     };
     let gate = system
         .agent_gate(person, &record)
         .map_err(|e| (rpc::INTERNAL_ERROR, e))?;
+    if asked {
+        // Let in anew: nothing allowed before (for a removed agent too) comes back.
+        gate.forget_permissions()
+            .map_err(|e| (rpc::INTERNAL_ERROR, e))?;
+    }
     Ok((gate, record))
 }
 
@@ -638,6 +672,7 @@ pub fn person_method(
                     taint_sources: Vec::new(),
                     choices: vec![Answer::Once],
                     content: None,
+                    agent: None,
                 };
                 let answer = system.agents.ask(uid, &q, 120.0);
                 if answer != Answer::Once {
@@ -809,6 +844,7 @@ mod tests {
             kind: "native".into(),
             key: "/usr/bin/goose".into(),
             cloud: true,
+            remember: true,
             paired: 1,
         };
         store
@@ -834,6 +870,7 @@ mod tests {
             kind: "native".into(),
             key: "/usr/bin/goose".into(),
             cloud: true,
+            remember: true,
             paired: 1,
         }
     }
@@ -983,46 +1020,40 @@ mod tests {
     }
 
     #[test]
-    fn the_question_names_the_agent() {
+    fn the_question_names_the_agent_and_warns_only_about_what_it_read() {
         let seen = Capture(Mutex::new(Vec::new()));
+        let remember = Arc::new(AtomicBool::new(true));
         let c = NamedConfirmer {
             inner: &seen,
             name: "goose".into(),
-        };
-        let q = pairing_question(&Identity {
-            kind: Kind::Native,
-            key: "/usr/bin/x".into(),
-        });
-        assert_eq!(c.ask(&q, 1.0), Answer::Deny);
-        let asked = seen.0.lock().expect("lock");
-        assert!(
-            asked[0].summary.starts_with("Agent «goose»"),
-            "{}",
-            asked[0].summary
-        );
-        assert!(asked[0].taint_sources.iter().any(|s| s == "agent:goose"));
-    }
-
-    #[test]
-    fn the_agent_is_listed_once_as_the_source_of_untrusted_content() {
-        let seen = Capture(Mutex::new(Vec::new()));
-        let c = NamedConfirmer {
-            inner: &seen,
-            name: "goose".into(),
+            remember: Arc::clone(&remember),
         };
         let mut q = pairing_question(&Identity {
             kind: Kind::Native,
             key: "/usr/bin/x".into(),
         });
         q.taint_sources.push("agent:goose".into());
+        assert_eq!(c.ask(&q, 1.0), Answer::Deny);
+        q.taint_sources.push("org.vilna.mcp.files.read".into());
+        c.ask(&q, 1.0);
+        // Let in for one connection only: nothing is granted for longer than that.
+        remember.store(false, Ordering::Relaxed);
         c.ask(&q, 1.0);
         let asked = seen.0.lock().expect("lock");
-        let n = asked[0]
-            .taint_sources
-            .iter()
-            .filter(|s| *s == "agent:goose")
-            .count();
-        assert_eq!(n, 1);
+        assert!(
+            asked[0].summary.starts_with("Agent «goose»"),
+            "{}",
+            asked[0].summary
+        );
+        assert_eq!(asked[0].agent.as_deref(), Some("goose"));
+        assert!(
+            asked[0].taint_sources.is_empty(),
+            "{:?}",
+            asked[0].taint_sources
+        );
+        assert_eq!(asked[1].taint_sources, ["org.vilna.mcp.files.read"]);
+        assert!(asked[1].choices.contains(&Answer::Always));
+        assert!(!asked[2].choices.contains(&Answer::Always));
     }
 
     fn system_for(name: &str) -> (System, Person) {
