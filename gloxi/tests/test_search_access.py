@@ -57,3 +57,14 @@ def test_a_wrong_address_or_login_stores_nothing(url, name, password):
     with pytest.raises(search_access.SearchAccessError):
         search_access.save_searxng(url, name, password, run=ring)
     assert ring.items == {}
+
+
+def test_saving_with_empty_fields_never_erases_the_login_or_moves_it_elsewhere():
+    ring = Keyring()
+    search_access.save_searxng(search_access.TESTERS_URL, "tester-1", "invented-password-123", ring)
+    before = dict(ring.items)
+    search_access.save_searxng(search_access.TESTERS_URL, "", "", run=ring)
+    assert ring.items == before
+    with pytest.raises(search_access.SearchAccessError):
+        search_access.save_searxng("https://other.example.invalid", "", "", run=ring)
+    assert ring.items == before

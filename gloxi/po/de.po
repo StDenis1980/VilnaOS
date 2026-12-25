@@ -1877,6 +1877,10 @@ msgid "Enter the name and the password as you got them: at least 12 characters, 
 msgstr "Geben Sie Name und Passwort so ein, wie Sie sie erhalten haben: mindestens 12 Zeichen, keine Leerzeichen."
 
 #: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Geben Sie Name und Passwort für diese Adresse ein oder klicken Sie zuerst auf „Entfernen“."
+
+#: src/gloxi/search_access.py
 msgid "The GNOME keyring did not answer."
 msgstr "Der GNOME-Schlüsselbund hat nicht geantwortet."
 

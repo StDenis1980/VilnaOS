@@ -1877,6 +1877,10 @@ msgid "Enter the name and the password as you got them: at least 12 characters, 
 msgstr "Введіть ім’я і пароль так, як отримали: щонайменше 12 знаків, без пробілів."
 
 #: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Введіть ім’я та пароль для цієї адреси або спершу натисніть «Вилучити»."
+
+#: src/gloxi/search_access.py
 msgid "The GNOME keyring did not answer."
 msgstr "Сховище ключів GNOME не відповіло."
 

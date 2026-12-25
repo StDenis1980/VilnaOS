@@ -1877,6 +1877,10 @@ msgid "Enter the name and the password as you got them: at least 12 characters, 
 msgstr "Įveskite vardą ir slaptažodį tokius, kokius gavote: bent 12 ženklų, be tarpų."
 
 #: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Įveskite šio adreso vardą ir slaptažodį arba pirmiausia paspauskite „Pašalinti“."
+
+#: src/gloxi/search_access.py
 msgid "The GNOME keyring did not answer."
 msgstr "GNOME raktinė neatsakė."
 

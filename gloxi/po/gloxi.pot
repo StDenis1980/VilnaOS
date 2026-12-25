@@ -1869,6 +1869,10 @@ msgid "Enter the name and the password as you got them: at least 12 characters, 
 msgstr ""
 
 #: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr ""
+
+#: src/gloxi/search_access.py
 msgid "The GNOME keyring did not answer."
 msgstr ""
 

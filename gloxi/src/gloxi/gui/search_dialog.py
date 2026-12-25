@@ -54,7 +54,7 @@ class SearchDialog:
         page.add(self.status)
 
         buttons = Gtk.Box(spacing=12, halign=Gtk.Align.END)
-        self.remove = Gtk.Button(label=_("Remove"), sensitive=False)
+        self.remove = Gtk.Button(label=_("Remove"))
         self.remove.connect("clicked", self._on_remove)
         self.save = Gtk.Button(label=_("Save"))
         self.save.add_css_class("suggested-action")
@@ -136,7 +136,7 @@ class SearchDialog:
     def _show(self, stored: tuple[str, str], message: str, ok: bool) -> None:
         service, url = stored
         self.save.set_sensitive(True)
-        self.remove.set_sensitive(bool(service))
+        self.remove.set_sensitive(True)
         if ok:  # a mistake stays in the fields, to be corrected
             self.password.set_text("")
             self.key.set_text("")

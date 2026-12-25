@@ -86,7 +86,11 @@ def check_address(url: str) -> str:
 
 
 def save_searxng(url: str, name: str, password: str, run: Runner = subprocess.run) -> None:
-    """An instance, with a name and password or, for one that asks for none, without."""
+    """An instance, with a name and password or, for one that asks for none, without.
+
+    The window never shows the stored login again, so empty fields keep it for the
+    stored address and are refused for another one; only ``forget`` erases it.
+    """
     url = check_address(url)
     name, password = name.strip(), password.strip()
     login = f"{name}:{password}" if name or password else ""
@@ -94,12 +98,16 @@ def save_searxng(url: str, name: str, password: str, run: Runner = subprocess.ru
         raise SearchAccessError(
             _("Enter the name and the password as you got them: at least 12 characters, no spaces.")
         )
+    if not login and _lookup(run, "searxng"):
+        if _lookup(run, "searxng-url") == url:
+            return
+        raise SearchAccessError(
+            _("Enter the name and the password for this address, or press Remove first.")
+        )
     # The old address goes first, so that a new login never reaches it.
     _clear(run, "searxng-url")
     if login:
         _store(run, "searxng", "Vilna search", login)
-    else:
-        _clear(run, "searxng")
     _store(run, "searxng-url", "Vilna search address", url)
 
 

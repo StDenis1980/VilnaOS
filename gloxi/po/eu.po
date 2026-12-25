@@ -1878,6 +1878,10 @@ msgid "Enter the name and the password as you got them: at least 12 characters, 
 msgstr "Sartu izena eta pasahitza jaso bezala: gutxienez 12 karaktere, zuriunerik gabe."
 
 #: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Sartu helbide honetako izena eta pasahitza, edo sakatu lehenik «Kendu»."
+
+#: src/gloxi/search_access.py
 msgid "The GNOME keyring did not answer."
 msgstr "GNOMEren gako-sortak ez du erantzun."
 

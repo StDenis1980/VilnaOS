@@ -1877,6 +1877,10 @@ msgid "Enter the name and the password as you got them: at least 12 characters, 
 msgstr "Introduceți numele și parola așa cum le-ați primit: cel puțin 12 caractere, fără spații."
 
 #: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Introduceți numele și parola pentru această adresă sau apăsați întâi „Elimină”."
+
+#: src/gloxi/search_access.py
 msgid "The GNOME keyring did not answer."
 msgstr "Inelul de chei GNOME nu a răspuns."
 

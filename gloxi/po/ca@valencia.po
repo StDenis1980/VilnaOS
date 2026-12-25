@@ -1878,6 +1878,10 @@ msgid "Enter the name and the password as you got them: at least 12 characters, 
 msgstr "Introduïu el nom i la contrasenya tal com els heu rebut: almenys 12 caràcters, sense espais."
 
 #: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Introduïu el nom i la contrasenya d’esta adreça o premeu abans «Elimina»."
+
+#: src/gloxi/search_access.py
 msgid "The GNOME keyring did not answer."
 msgstr "L’anell de claus del GNOME no ha respost."
 
