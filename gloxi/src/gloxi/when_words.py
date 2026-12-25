@@ -368,23 +368,33 @@ def _first_of_month(today: date, day_of: int, clock: time | None, now: datetime)
     return None
 
 
-def _bounded_repeat(lang: str, folded: str) -> bool:
-    """Whether the repeat is to stop: "until March", "for 3 months", "5 times"."""
+def _bounded_repeat(lang: str, folded: str, daily: bool) -> bool:
+    """Whether the repeat is to stop: "until March", "for a month", "5 times".
+
+    A number alone is no end: "drink up to 2 litres every day" is what to remind of.
+    """
     data = _data()[lang]
     if data.get("until") and re.search(_bounded(_words(lang, "until")), folded):
         return True
     if data.get("until_before"):
-        # "до", "through": an end only when a number, a month or "the end" follows.
-        ends = "|".join((*_list(lang, "months"), _words(lang, "until_end"), r"\d"))
-        if re.search(rf"(?<!\w){_words(lang, 'until_before')}\s+(?:{ends})", folded):
+        # "до", "bis": an end only when a month, a date or "the end" follows.
+        ends = "|".join((*_list(lang, "months"), _words(lang, "until_end")))
+        pattern = (
+            rf"(?<!\w){_words(lang, 'until_before')}\s+"
+            rf"(?:(?:\S{{1,6}}\s+){{0,3}}(?:{ends})(?!\w)|\d{{1,2}}[./]\d{{1,2}})"
+        )
+        if re.search(pattern, folded):
             return True
-    if data.get("times") and re.search(rf"\d+\s+{_words(lang, 'times')}(?!\w)", folded):
+    # "20 times" each day is the task itself; beside a weekly or longer repeat it is an end.
+    if not daily and re.search(rf"\d+\s+{_words(lang, 'times')}(?!\w)", folded):
         return True
     if not data.get("span"):
         return False
-    length = rf"\d+\s+(?:{'|'.join(_list(lang, 'units')[2:])}|{_words(lang, 'years')})"
-    span = _words(lang, "span")
-    pattern = rf"(?<!\w)(?:{span}\s+{length}(?!\w)|{length}\s+{span}(?!\w))"
+    span, fill = _words(lang, "span"), _words(lang, "span_fill")
+    days, longer = _words(lang, "span_days"), _words(lang, "span_long")
+    # "During the day" is no end, so days need their number; a week or a month does not.
+    length = rf"(?:\d+\s+{days}|(?:(?:{fill}|\d+)\s+){{0,3}}{longer})"
+    pattern = rf"(?<!\w)(?:{span}\s+{length}(?!\w)|\d+\s+(?:{days}|{longer})\s+{span}(?!\w))"
     return bool(re.search(pattern, folded))
 
 
@@ -471,7 +481,7 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
     ]
 
     repeat, rrule, every_day = _repeat(lang, text)
-    endless = not (rrule and _bounded_repeat(lang, folded))
+    endless = not (rrule and _bounded_repeat(lang, folded, bool(repeat)))
     month_days = _month_days(lang, text) if rrule == "FREQ=MONTHLY" else set()
     offset = _offset(lang, text)
     minutes, days, bad = _offsets_in(lang, text, today)

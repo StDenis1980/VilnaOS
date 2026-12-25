@@ -131,6 +131,11 @@ def test_a_repeat_with_a_certain_first_day_can_be_set(lang, text, every, day):
         ("uk", "щодня о 9 протягом 2 тижнів", "no_end"),
         ("de", "jeden Montag um 9 Uhr bis März", "no_end"),
         ("es", "cada lunes a las 9, 5 veces", "no_end"),
+        ("en", "every week for the next month", "no_end"),
+        ("en", "every Monday at 9 for a month", "no_end"),
+        ("uk", "щопонеділка протягом місяця", "no_end"),
+        ("de", "jeden Montag um 9 Uhr bis Ende Mai", "no_end"),
+        ("es", "cada lunes a las 9 hasta el 5 de marzo", "no_end"),
         ("cs", "každý měsíc v 9.", "month_day"),
     ],
 )
@@ -143,3 +148,22 @@ def test_a_repeat_that_is_not_certain_is_not_set(lang, text, need):
 def test_a_word_for_until_that_names_no_end_leaves_the_repeat():
     found = when_words.read("щопонеділка о 9 подзвонити до банку", NOW, "uk")
     assert found and found.every == "weekly"
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [  # a number in what to remind of is no end of the repeat
+        ("uk", "щодня о 9 нагадуй пити по 2 таблетки"),
+        ("uk", "щодня нагадуй пити по 1 таблетці о 8"),
+        ("uk", "щодня о 8 віджатися по 20 разів"),
+        ("uk", "щодня о 9 пити воду протягом дня"),
+        ("en", "every day at 9 remind me to drink up to 2 litres of water"),
+        ("en", "every day at 8 do 10 push-ups 3 times"),
+        ("pl", "codziennie o 9 przypomnij wypić do 2 litrów wody"),
+        ("es", "cada día a las 9 beber hasta 2 litros de agua"),
+        ("de", "jeden Tag um 9 Uhr bis zu 2 Liter trinken"),
+    ],
+)
+def test_a_number_in_the_task_leaves_the_daily_repeat(lang, text):
+    found = when_words.read(text, NOW, lang)
+    assert found and (found.repeat, found.need) == ("daily", "")
