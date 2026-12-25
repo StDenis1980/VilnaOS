@@ -72,14 +72,20 @@ class Pack:
         return hashlib.sha256("".join(f.sha256 for f in self.files).encode()).hexdigest()
 
 
+_PARAKEET_NAME = "NVIDIA Parakeet TDT 0.6B v3 (int8)"
+_PARAKEET_FILES = f"{HUGGING_FACE}/{PARAKEET_REPO}/resolve/{PARAKEET_COMMIT}"
+_PARAKEET_SOURCE = N_("NVIDIA via sherpa-onnx on Hugging Face")
+
+
 def _parakeet(filename: str, sha256: str, size: int) -> ModelFile:
+    """One of the other files of PARAKEET."""
     return ModelFile(
-        name="NVIDIA Parakeet TDT 0.6B v3 (int8)",
+        name=_PARAKEET_NAME,
         filename=filename,
-        url=f"{HUGGING_FACE}/{PARAKEET_REPO}/resolve/{PARAKEET_COMMIT}/{filename}",
+        url=f"{_PARAKEET_FILES}/{filename}",
         sha256=sha256,
         size=size,
-        source=N_("NVIDIA via sherpa-onnx on Hugging Face"),
+        source=_PARAKEET_SOURCE,
         licence="CC-BY-4.0",
     )
 
@@ -88,10 +94,15 @@ def _parakeet(filename: str, sha256: str, size: int) -> ModelFile:
 PARAKEET = Pack(
     key="parakeet-tdt-0.6b-v3",
     kind="stt",
-    file=_parakeet(
-        "encoder.int8.onnx",
-        "75746d7d8c3c386eb12e4a853f97bc821c577f2635aba078777ed3466c5dfd2f",
-        653_312_901,
+    # Spelled out: tools/test_model_licences.py reads the licence and the hash here.
+    file=ModelFile(
+        name=_PARAKEET_NAME,
+        filename="encoder.int8.onnx",
+        url=f"{_PARAKEET_FILES}/encoder.int8.onnx",
+        sha256="75746d7d8c3c386eb12e4a853f97bc821c577f2635aba078777ed3466c5dfd2f",
+        size=653_312_901,
+        source=_PARAKEET_SOURCE,
+        licence="CC-BY-4.0",
     ),
     more=(
         _parakeet(
