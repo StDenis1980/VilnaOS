@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Shell commands in an answer: the ones that open the computer up are not shown (#890).
 
 The model invents commands and recipes it half remembers, and a person who does not
