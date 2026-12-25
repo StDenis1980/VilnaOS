@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 
 from vilna_mcp_apps.apps import Apps, MemoryBackend
-from vilna_mcp_apps.appstream import Component, read_hidden
+from vilna_mcp_apps.appstream import Component, parse_components, read_hidden, read_picks
 
 
 def app(id_, name, summary, *categories, keywords=()):
@@ -90,3 +90,32 @@ def test_apps_the_store_hides_are_not_offered(tmp_path):
     )
     hidden = read_hidden([xml, tmp_path / "missing.xml"])
     assert found("to edit videos", hidden=hidden) == ["CutPlus"]
+
+
+def test_an_app_whose_id_ends_in_desktop_is_not_lost():
+    xml = (
+        '<components><component type="desktop-application"><id>org.telegram.desktop</id>'
+        "<name>Telegram</name>"
+        '<bundle type="flatpak">app/org.telegram.desktop/x86_64/stable</bundle></component>'
+        '<component type="desktop"><id>org.x.Old.desktop</id><name>Old</name></component>'
+        "</components>"
+    )
+    assert [c.id for c in parse_components(xml.encode())] == ["org.telegram.desktop", "org.x.Old"]
+
+
+def test_a_short_word_matches_only_the_start_of_a_word():
+    catalogue = [
+        app("org.x.Board", "Board", "Дизайн печатных плат"),
+        app("org.x.Talk", "Talk", "Чат для друзів"),
+    ]
+    apps = Apps(MemoryBackend({"flathub": catalogue}))
+    assert [a["app_id"] for a in apps.search("чат")["apps"]] == ["org.x.Talk"]
+
+
+def test_a_pick_whose_id_ends_in_desktop_is_still_a_pick(tmp_path):
+    xml = tmp_path / "picks.xml"
+    xml.write_text(
+        '<components><component merge="append"><id>org.telegram.desktop</id>'
+        '<custom><value key="Vilna::Pick">internet</value></custom></component></components>'
+    )
+    assert read_picks([xml]) == {"org.telegram.desktop": "internet"}

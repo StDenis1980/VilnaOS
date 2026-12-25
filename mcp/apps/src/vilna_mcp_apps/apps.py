@@ -199,6 +199,14 @@ def human_size(n: int) -> str:
     return f"{n} B"
 
 
+def _in(word: str, text: str) -> bool:
+    """A long word matches anywhere (LibreOffice has "office"); a short one only at
+    the start of a word ("чат" is no part of «печать»)."""
+    if len(word) >= 5:
+        return word in text
+    return re.search(r"(?<!\w)" + re.escape(word), text) is not None
+
+
 @dataclass
 class Apps:
     backend: Backend
@@ -318,7 +326,7 @@ class Apps:
                 if c.id in seen or c.id in self.hidden:
                     continue
                 text = c.words()
-                by_words = bool(telling) and all(w in text for w in telling)
+                by_words = bool(telling) and all(_in(w, text) for w in telling)
                 if by_words or any(purpose_words.serves(c, p) for p in wanted):
                     seen.add(c.id)
                     name = c.name(language).casefold()

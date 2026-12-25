@@ -4,6 +4,9 @@ Fri Dec 25 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
 - search: find apps by what they are for, in the 15 languages of ADR 0009
   ("programa para editar vídeos"), not only by words of their English
   description. Apps that «Крамниця» hides are no longer offered.
+- Apps whose id ends in ".desktop" (org.telegram.desktop) were left out of
+  the catalogue and of the picks; they are read now.
+- A short word of a query matches only the start of a word.
 
 -------------------------------------------------------------------
 Sat Nov 14 23:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

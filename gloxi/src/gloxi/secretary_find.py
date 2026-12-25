@@ -22,23 +22,35 @@ def _phrases(phrases: str) -> frozenset[str]:
     return frozenset(_fold(word) for word in phrases.split())
 
 
-# "find", "recommend", "which … is there", "I need": the start of a request for an app.
+# "find", "recommend", "I need": the start of a request for an app.
 ASK = _folded("""
-    знайди знаити пошук пошукаи шукаи шукаю порадь порад підкажи запропонуи потрібн треба яка$
-    який$ які$ яку$ яка$ яке$ чи$ порекомендуи хочу$
-    find search recommend suggest looking need$ which$ what$ know$ want$
-    busca buscar encuentra recomienda recomiend sugiere necesito qué$ cuál$ quiero$
-    znajdź znaleźć szukaj szukam poleć polecisz potrzebuję potrzebuje jaki$ jaka$ jakie$ chcę$
-    finde finden suche suchen empfiehl empfehl brauche welche gibt$ kennst möchte
-    trouve trouver cherche chercher recommande conseille besoin quel quelle veux$
-    trova trovare cerca cercare consiglia consiglie serve$ bisogno quale voglio$
+    знайди знаити пошук пошукаи шукаи шукаю порадь порад підкажи запропонуи потрібн треба
+    порекомендуи хочу$
+    find search recommend suggest looking need$ know$ want$
+    busca buscar encuentra recomienda recomiend sugiere necesito quiero$
+    znajdź znaleźć szukaj szukam poleć polecisz potrzebuję potrzebuje chcę$
+    finde finden suche suchen empfiehl empfehl brauche kennst möchte
+    trouve trouver cherche chercher recommande conseille besoin veux$
+    trova trovare cerca cercare consiglia consiglie serve$ bisogno voglio$
     găsește caută cauta recomandă recomanda sugerează nevoie vreau$
-    najdi najít hledám hledej doporuč potřebuju potřebuji jaký$ jaká$ chci$
-    rask ieškok ieskok ieškau rekomenduok patark reikia kokia kokią noriu$
-    troba trobar busco recomana necessito vull$ quin$ quina$
-    atopa recomenda necesito quero$ cal$
+    najdi najít hledám hledej doporuč potřebuju potřebuji chci$
+    rask ieškok ieskok ieškau rekomenduok patark reikia noriu$
+    troba trobar busco recomana necessito vull$
+    atopa recomenda necesito quero$
     bilatu aurkitu gomendatu behar nahi$
-    procura procurar pesquisa encontra recomenda preciso qual$ quero$
+    procura procurar pesquisa encontra recomenda preciso quero$
+""")
+# "which", "what", "is there": also the start of a question about the computer ("which
+# app is using the memory?"), so on its own it asks for nothing: a purpose must follow.
+QUESTION = _folded("""
+    яка$ який$ які$ яку$ яке$ чи$ which$ what$ qué$ cuál$ jaki$ jaka$ jakie$ welche gibt$ quel
+    quelle quale jaký$ jaká$ kokia kokią quin$ qual$ cal$
+""")
+# What marks that purpose after the program word. A bare "to" does not: "which app is
+# connected to the internet?"
+PURPOSE = _folded("""
+    для$ щоб$ for$ para$ pour$ pro$ dla$ zum$ zur$ für$ per$ pentru$ skirta$
+    use$ використ usar$ używać benutzen utiliser usare folosi použít naudoti
 """)
 # A question about what is already here is not a search of the store.
 ALREADY = _folded(
@@ -66,6 +78,12 @@ BLOCKERS = _phrases("""
     про в у із з на від about in on from with sobre en con desde von im bei mit
     dans sur avec nella nel su din despre
 """)
+# "Find the app settings", "знайди файл програми": the program word only says whose they are.
+NOT_AFTER = _folded("""
+    налаштуван settings ustawien einstellung ajustes réglages impostazioni setări nastaven
+    nustatym файл file$ folder тека$ теку$
+""")
+FILE_OF = _folded("файл$ file$ fichier$ datei$ archivo$ fichero$ plik$ soubor$")
 # A "program" that is no software, and a request to write one.
 NOT_SOFTWARE = _folded("""
     конференц фестив концерт тренув тренуван дієт лояльн партнерськ телепрограм телеканал
@@ -75,6 +93,10 @@ NOT_SOFTWARE = _folded("""
     напиши написати створи створити
     write$ writing$ create develop escribe napisz schreibe écris scrivi scrie napiš parašyk
     escriu escribe idatzi escreve
+    оновлен update aktualiz actualiz aggiorn atualiz atnaujin eguneratz
+    зберіг зберегл завантажив завантажила учора вчора saved$ downloaded yesterday ayer wczoraj
+    gestern hier$ ieri
+    телевізор телевізору tv$ television televisión telewiz fernseh télé$ tonight
     нагада remind$ recuerda$ recuérdame przypomnij erinner rappelle ricordami primink
 """)
 # Words of the request that are not about what the app is for.
@@ -125,15 +147,36 @@ def query(asked: str) -> str | None:
     folded = [_fold(t).replace("’", "'") for t in tokens]
     if not folded or len(folded) > MAX_WORDS or any(_is(w, NOT_SOFTWARE) for w in folded):
         return None
-    programs = [i for i, w in enumerate(folded) if _is(w, PROGRAM) or _is(w, KIND)]
+    programs = [
+        i
+        for i, w in enumerate(folded)
+        if (_is(w, PROGRAM) or _is(w, KIND))
+        and not (i and _is(folded[i - 1], FILE_OF))
+        and not (i + 1 < len(folded) and _is(folded[i + 1], NOT_AFTER))
+    ]
     if not programs:
         return None
     asks = [i for i, w in enumerate(folded) if _is(w, ASK) and i not in programs]
+    questions = [i for i, w in enumerate(folded) if _is(w, QUESTION) and i not in programs]
+
+    def leads_to(words: list[int], at: int) -> bool:
+        return any(
+            i < at <= i + FIND_STEPS and not BLOCKERS.intersection(folded[i + 1 : at])
+            for i in words
+        )
+
+    def purpose_after(at: int) -> bool:
+        for j in range(at + 1, min(at + 1 + FIND_STEPS, len(folded))):
+            if folded[j] == "do":  # Polish "for", only there: "which apps do I have?"
+                if j == at + 1 and folded[j + 1 : j + 2] not in (["i"], ["you"], ["we"]):
+                    return True
+            elif _is(folded[j], PURPOSE):
+                return True
+        return False
 
     def asked_for(at: int) -> bool:
-        for i in asks:
-            if i < at <= i + FIND_STEPS and not BLOCKERS.intersection(folded[i + 1 : at]):
-                return True
+        if leads_to(asks, at) or (leads_to(questions, at) and purpose_after(at)):
+            return True
         # Basque and German put the verb last: "… programa bat bilatu".
         return any(at < i <= at + 3 and i == len(folded) - 1 for i in asks)
 
@@ -144,7 +187,7 @@ def query(asked: str) -> str | None:
     kept = [
         token
         for i, (token, word) in enumerate(zip(tokens, folded, strict=True))
-        if not (i in asks or word in FILLERS or _is(word, PROGRAM))
+        if not (i in asks or i in questions or word in FILLERS or _is(word, PROGRAM))
     ]
     while kept and _fold(kept[0]) in FOR:
         kept.pop(0)

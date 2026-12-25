@@ -69,6 +69,10 @@ def test_a_request_for_an_app_is_searched_in_the_store(text, kept):
         "Find an app for the weather",
         "Знайди програму для пошти",
         "Find an app to manage my files",
+        "Find a file manager app",
+        "Які програми є для нотаток?",
+        "Jaki program do rysowania?",
+        "What games are there for kids?",
     ],
 )
 def test_other_ways_to_ask_for_an_app(text):
@@ -91,6 +95,19 @@ def test_other_ways_to_ask_for_an_app(text):
         "Встанови програму для монтажу відео",
         "What is a good recipe for dinner?",
         "Як працює ця програма?",
+        # Questions about the computer, one's own things and television (review of #914).
+        "Яка програма зараз грає музику?",
+        "Які програми гальмують комп'ютер?",
+        "Чи є оновлення для програм?",
+        "Яка гра сьогодні по телевізору?",
+        "Знайди гру, яку я зберіг учора",
+        "Which app is using the most memory?",
+        "Which apps do I have?",
+        "What program is running",
+        "What games are on tonight?",
+        "Find the app settings",
+        "Знайди файл програми",
+        "Which app is connected to the internet?",
     ],
 )
 def test_other_requests_are_not_a_search_of_the_store(text):

@@ -157,21 +157,21 @@ PURPOSES: tuple[Purpose, ...] = (
         "документ текстов офіс документи docx$ word$ document office texto documento "
         "dokument büro buero bureautique ufficio birou kancel dokumentų biuro escritorio",
         categories=("WordProcessor",),
-        text=r"word processor|office suite",
+        text=r"word processor|(office|productivity) suite",
     ),  # fmt: skip
     _p(
         "spreadsheets",
         "таблиц spreadsheet excel$ xlsx$ hoja calculo arkusz tabellenkalk *tabellen tableur "
         "foglio calcul$ tabelar tabulk skaičiuokl skaiciuokl fulls calcul kalkulu planilha folha",
         categories=("Spreadsheet",),
-        text=r"spreadsheet",
+        text=r"spreadsheet|(office|productivity) suite",
     ),  # fmt: skip
     _p(
         "presentations",
         "презентац слайд presentation presentac presentaz prezentac prezentacj prezentar "
         "präsentat praesentat présentat diapo slides apresenta aurkezpen",
         categories=("Presentation",),
-        text=r"presentations?|slideshow",
+        text=r"presentations?|(office|productivity) suite",
     ),  # fmt: skip
     _p(
         "pdf",
@@ -227,7 +227,7 @@ PURPOSES: tuple[Purpose, ...] = (
     ),  # fmt: skip
     _p(
         "torrents",
-        "торент torrent bittorrent",
+        "торент торрент torrent bittorrent",
         text=r"torrent",
     ),  # fmt: skip
     _p(
@@ -308,7 +308,7 @@ PURPOSES: tuple[Purpose, ...] = (
         "backup",
         "резерв backup copia seguridad zapasow sicherung *sicherung sauvegard rezerv zálo "
         "zalo atsargin còpia copia segurtasun",
-        text=r"\bbackups?\b|back up",
+        text=r"\bbackups?\b|back[- ]up",
     ),  # fmt: skip
     _p(
         "virtual machines",
