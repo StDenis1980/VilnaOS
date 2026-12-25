@@ -480,6 +480,21 @@ P_CERT = re.compile(
         r"certificacion\w{0,2}"
     )
 )
+# In Spanish "certificado" is also the noun: the digital certificate a person signs with.
+P_CERT_NOUN_BEFORE = re.compile(
+    r"(?<![0-9a-z])(?:el|un|los|unos|al|del|su|sus|tu|tus|mi|mis|sin|ver)" + _SP + r"$"
+)
+P_CERT_NOUN_AFTER = re.compile(_SP + r"(?:digital(?:es)?|fnmt)(?![0-9a-z])")
+
+
+def certificate_noun(folded: str, m: re.Match[str]) -> bool:
+    """A Spanish certificate as a document, which claims nothing."""
+    if m.group() not in ("certificado", "certificados"):
+        return False
+    before = folded[max(0, m.start() - 12) : m.start()]
+    return bool(P_CERT_NOUN_BEFORE.search(before) or P_CERT_NOUN_AFTER.match(folded, m.end()))
+
+
 P_CERT_PLANNED = re.compile(
     r"(?<![0-9a-z\u0400-\u04ff])(?:planned|nлaнyєtьcя|зanлaнoвaнo|planificad[oa]|previsto|"
     r"in" + _SP + r"progress|y" + _SP + r"npoцeci|в" + _SP + r"npoцeci|en" + _SP + r"proceso|"
@@ -752,6 +767,8 @@ def check_text(path: str, text: str, *, cloud_mode: bool, site: bool) -> list[Fi
                 continue
             _add(out, path, text, folded, index, "HC07", m)
     for m in P_CERT.finditer(folded):
+        if certificate_noun(folded, m):
+            continue
         if plain(m) and not P_CERT_PLANNED.search(sentence(m)):
             _add(out, path, text, folded, index, "HC08", m)
     for m in P_COMPLY.finditer(folded):
@@ -1206,4 +1223,3 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(errors="backslashreplace")  # type: ignore[union-attr]
     sys.stderr.reconfigure(errors="backslashreplace")  # type: ignore[union-attr]
     sys.exit(main())
-

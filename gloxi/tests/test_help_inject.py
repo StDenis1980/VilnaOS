@@ -159,3 +159,19 @@ def test_capability_section_is_not_added_to_orders() -> None:
     assert help_inject.passages("Turn on dark mode", "en")[0].heading != ""
     assert not help_inject.is_capability_question("Turn on dark mode")
     assert not help_inject.is_capability_question("Створи теку Звіти")
+
+
+@pytest.mark.parametrize(
+    ("question", "lang"),
+    [
+        ("Чи працює AutoFirma?", "uk"),
+        ("¿Funciona AutoFirma?", "es"),
+        ("Does my DNIe card work?", "en"),
+        ("¿Cómo instalo mi certificado digital?", "es"),
+        ("Чи працює мій токен для КЕП?", "uk"),
+    ],
+)
+def test_a_short_question_about_a_signature_gets_the_help(question, lang):
+    # Without the help the model may promise that AutoFirma or a card works; neither was tried.
+    found = help_inject.for_message(question, lang)
+    assert found and "help-vilna" in found, question
