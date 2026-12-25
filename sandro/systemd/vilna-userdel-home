@@ -152,7 +152,9 @@ state_files() {
     # Another account with the same uid still uses them.
     [ "$(awk -F: -v u="$uid" '$3 == u' "$passwd" | wc -l)" -eq 1 ] || return 0
     if command -v systemctl >/dev/null 2>&1; then
-        systemctl stop "gloxi@$uid.socket" "gloxi@$uid.service" 2>/dev/null || :
+        # With userdel -f the person's tools may still be writing too.
+        systemctl stop "gloxi@$uid.socket" "gloxi@$uid.service" \
+            "vilna-mcp-calendar@$uid.service" "vilna-mcp-reminders@$uid.service" 2>/dev/null || :
     fi
     stamp=$(date +%Y%m%d-%H%M%S)
     for service in gloxi sandro vilna-mcp-calendar vilna-mcp-reminders; do
