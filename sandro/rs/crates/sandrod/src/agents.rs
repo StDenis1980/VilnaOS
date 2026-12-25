@@ -611,10 +611,21 @@ pub(crate) fn admit(
             if known.is_none() && state.agents.len() >= MAX_AGENTS {
                 return Err((NOT_PAIRED, "too many paired agents".to_owned()));
             }
-            let timeout = 120.0;
+            let timeout = system.agents.pair_timeout_ms.load(Ordering::Relaxed) as f64 / 1000.0;
             let answer = system
                 .agents
                 .ask(uid, &pairing_question(&identity), timeout);
+            if answer == Answer::TimedOut {
+                system
+                    .agents
+                    .notice_pairing_unanswered(uid, &identity.name());
+                return Err((
+                    NOT_PAIRED,
+                    "the person did not answer the Sandro window in time, so nothing was \
+                     allowed; connect again and they will be asked once more"
+                        .to_owned(),
+                ));
+            }
             if !matches!(answer, Answer::Once | Answer::Always) {
                 return Err((NOT_PAIRED, "the person did not allow this agent".to_owned()));
             }
