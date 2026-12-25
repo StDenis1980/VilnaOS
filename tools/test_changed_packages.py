@@ -26,7 +26,8 @@ class Select(unittest.TestCase):
         gateway = built("privacy-gateway/src/x.py")
         # vilna-mcp-websearch builds on the gateway too (its spec BuildRequires it).
         self.assertEqual({"python-vilna-privacy-gateway", "gloxi", "vilna-mcp-websearch"}, gateway)
-        self.assertEqual(gateway, built("gloxi/src/gloxi/engine.py"))
+        gloxi = built("gloxi/src/gloxi/engine.py")
+        self.assertEqual({"python-vilna-privacy-gateway", "gloxi"}, gloxi)
         self.assertEqual({"vilna-mcp-installer", "vilna-installer"}, built("mcp/installer/x.py"))
 
     def test_files_outside_the_package_folder_count(self) -> None:
