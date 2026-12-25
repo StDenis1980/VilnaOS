@@ -128,3 +128,15 @@ def test_locked_user_database_stops_userdel(machine) -> None:
     (stubs.parent / "proc" / "7").rmdir()
     assert userdel("-f", "-r").returncode == 0
     assert not (home / "secret.txt").exists()
+
+
+def test_a_home_that_cannot_be_set_aside_stays_the_persons(machine) -> None:
+    stubs, home, _, _, userdel = machine
+    mv = stubs / "mv"
+    mv.write_text("#!/bin/sh\nexit 1\n")
+    mv.chmod(0o755)
+    home.chmod(0o750)
+    assert userdel("-f").returncode != 0
+    assert home.stat().st_mode & 0o777 == 0o750
+    owner = (stubs / "chown.log").read_text().splitlines()[-1]
+    assert owner.endswith(str(home)) and not owner.startswith("root:")

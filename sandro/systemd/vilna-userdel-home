@@ -113,8 +113,12 @@ esac
 if [ "$remove" = no ]; then
     kept="$home.removed-$(date +%Y%m%d-%H%M%S)"
     # Closed first, so nothing is left open if the rename fails.
+    mode=$(stat -c %a -- "$home") || exit 1
     if ! { [ ! -e "$kept" ] && chown -- root:root "$home" && chmod -- 0700 "$home" &&
         mv -- "$home" "$kept"; }; then
+        # The person stays, so the home has to be theirs again.
+        chown -- "$uid:$gid" "$home"
+        chmod -- "$mode" "$home"
         echo "vilna-userdel-home: cannot close $home, so $SUBJECT is not removed" >&2
         exit 1
     fi
