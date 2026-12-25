@@ -56,6 +56,47 @@ fn version(text: &str) -> Option<String> {
     None
 }
 
+/// NAME with every IPv4 address in it replaced by <ip>, also when a
+/// letter or _ stands right before it (f198.51.100.42), where the
+/// scrubber of the protocol sees no word boundary.
+fn hide_ipv4(name: &str) -> String {
+    let b = name.as_bytes();
+    let is_word = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
+    let mut out = String::with_capacity(name.len());
+    let mut i = 0;
+    while i < b.len() {
+        let mut j = i;
+        let mut groups = 0;
+        while groups < 4 {
+            let start = j;
+            while j < b.len() && b[j].is_ascii_digit() && j - start < 3 {
+                j += 1;
+            }
+            if j == start {
+                break;
+            }
+            groups += 1;
+            if groups < 4 {
+                if j < b.len() && b[j] == b'.' {
+                    j += 1;
+                } else {
+                    break;
+                }
+            }
+        }
+        let ends_clean = j >= b.len() || !is_word(b[j]) && b[j] != b'.';
+        if groups == 4 && ends_clean {
+            out.push_str("<ip>");
+            i = j;
+        } else {
+            let c = name[i..].chars().next().unwrap_or('\u{fffd}');
+            out.push(c);
+            i += c.len_utf8();
+        }
+    }
+    out
+}
+
 /// Frames of the first call trace: ` func+0x1a/0x90 [module]`. A line with
 /// ` ? ` is a guess of the unwinder and is skipped.
 fn frames(text: &str, from_line: usize) -> Vec<Value> {
@@ -112,6 +153,8 @@ fn frames(text: &str, from_line: usize) -> Vec<Value> {
                 m.bytes()
                     .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
             });
+        let name = hide_ipv4(name);
+        let name = name.as_str();
         out.push(match module {
             Some(m) => json!({"function": name, "module": m}),
             None => json!({"function": name, "module": "vmlinux"}),

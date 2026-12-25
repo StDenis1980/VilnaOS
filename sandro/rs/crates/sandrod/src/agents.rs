@@ -170,6 +170,12 @@ pub fn identity_from(bridge_cgroup: &str, parent_cmdline: &[u8]) -> Option<Ident
             key: app,
         });
     }
+    // `flatpak-spawn --host`: the parent is Flatpak's session helper, the same
+    // for every app that may use it, so it says nothing about which one asks.
+    // Taking it as a name would give them one pairing between them.
+    if bridge_cgroup.contains("/flatpak-session-helper.service") {
+        return None;
+    }
     command_words(parent_cmdline).map(|key| Identity {
         kind: Kind::Native,
         key,
@@ -731,6 +737,13 @@ mod tests {
         assert_eq!(refusal_code(Answer::Deny), "denied_user");
         assert_eq!(refusal_code(Answer::Failed), "denied_error");
         assert_eq!(refusal_code(Answer::TimedOut), "denied_timeout");
+    }
+
+    #[test]
+    fn a_program_started_through_the_flatpak_helper_is_not_an_identity() {
+        let cg = format!("{USER}flatpak-session-helper.service\n");
+        assert!(identity_from(&cg, b"/usr/libexec/flatpak-session-helper\0").is_none());
+        assert!(identity_from(&cg, b"/usr/bin/bash\0").is_none());
     }
 
     #[test]
