@@ -20,8 +20,11 @@ STUBS = {
     "btrfs": 'test ! -e "$STUB_DIR/btrfs-fails" && for last; do :; done && rm -rf -- "$last"',
     "stat": '[ "$2" = %i ] && { echo 256; exit 0; }; exec /usr/bin/stat "$@"',
     "restorecon": "exit 0",
+    "systemctl": 'echo "$*" >>"$STUB_DIR/systemctl.log"',
     "chown": 'echo "$*" >>"$STUB_DIR/chown.log"',
 }
+
+SERVICES = ("gloxi", "sandro", "vilna-mcp-calendar", "vilna-mcp-reminders")
 
 
 @pytest.fixture
@@ -49,6 +52,10 @@ def machine(tmp_path: Path):
     subuid = tmp_path / "subuid"
     subuid.write_text("olena:100000:65536\n")
     (tmp_path / "proc").mkdir()
+    for service in SERVICES:
+        kept = tmp_path / "lib" / service / str(uid)
+        kept.mkdir(parents=True)
+        (kept / "data.json").write_text("private")
 
     def userdel(*flags: str) -> subprocess.CompletedProcess:
         return subprocess.run(
@@ -65,6 +72,7 @@ def machine(tmp_path: Path):
                 "VILNA_SNAPPER_SYSCONFIG": str(sysconfig),
                 "VILNA_SUBUID": str(subuid),
                 "VILNA_PROC": str(tmp_path / "proc"),
+                "VILNA_STATE_ROOT": str(tmp_path / "lib"),
             },
             capture_output=True,
             text=True,
@@ -96,6 +104,33 @@ def test_kept_files_are_set_aside_for_the_administrator(machine) -> None:
     assert (kept / "secret.txt").read_text() == "secret"
     assert kept.stat().st_mode & 0o777 == 0o700
     assert f"root:root {home}" in (stubs / "chown.log").read_text()
+
+
+@pytest.mark.parametrize("flags", [("-f",), ("-fr",)])
+def test_a_new_person_with_the_uid_finds_nothing(machine, flags) -> None:
+    stubs, _, config, _, userdel = machine
+    uid = config.name.removeprefix("mitos-")
+    result = userdel(*flags)
+    assert result.returncode == 0, result.stderr
+    for service in SERVICES:
+        folder = stubs.parent / "lib" / service
+        assert not (folder / uid).exists(), service
+        left = list(folder.iterdir())
+        if "r" in flags[0]:
+            assert not left, service
+        else:
+            (kept,) = left
+            assert kept.stat().st_mode & 0o777 == 0o700
+            assert (kept / "data.json").read_text() == "private"
+    assert f"gloxi@{uid}.service" in (stubs / "systemctl.log").read_text()
+
+
+def test_state_stays_when_userdel_is_stopped(machine) -> None:
+    stubs, _, config, _, userdel = machine
+    (stubs / "btrfs-fails").touch()
+    assert userdel("-r").returncode != 0
+    uid = config.name.removeprefix("mitos-")
+    assert (stubs.parent / "lib" / "gloxi" / uid / "data.json").exists()
 
 
 @pytest.mark.parametrize("running_as", ["own", 100999])

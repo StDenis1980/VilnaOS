@@ -12,7 +12,8 @@
 # When the files are kept, the home is set aside for the administrator:
 # renamed, owned by root, mode 0700. A new person with the same uid cannot
 # read it, and one with the same name gets a home of their own.
-# The person's snapper config is removed with them in any case.
+# The person's snapper config is removed with them in any case. What Vilna
+# keeps about them under /var/lib goes the same way as the home (below).
 #
 # A failure here stops userdel, so the person is not removed while their
 # files stay behind. sandro.cil runs this file outside useradd_t.
@@ -26,6 +27,7 @@ snapper_configs=${VILNA_SNAPPER_CONFIGS:-/etc/snapper/configs}
 snapper_sysconfig=${VILNA_SNAPPER_SYSCONFIG:-/etc/sysconfig/snapper}
 subuid=${VILNA_SUBUID:-/etc/subuid}
 proc=${VILNA_PROC:-/proc}
+state_root=${VILNA_STATE_ROOT:-/var/lib}
 
 [ "${ACTION:-}" = userdel ] && [ -n "${SUBJECT:-}" ] || exit 0
 
@@ -101,39 +103,75 @@ fi
 
 # Only a folder right under /home, owned by this person and by nobody else
 # in passwd: the cases userdel itself would remove.
-case $home in
-    "$home_root"/*/* | */. | */..) exit 0 ;;
-    "$home_root"/?*) ;;
-    *) exit 0 ;;
-esac
-[ -d "$home" ] && [ ! -L "$home" ] || exit 0
-[ "$(stat -c %u -- "$home")" = "$uid" ] || exit 0
-[ "$(awk -F: -v h="$home" '$6 == h' "$passwd" | wc -l)" -eq 1 ] || exit 0
+home_files() {
+    case $home in
+        "$home_root"/*/* | */. | */..) return 0 ;;
+        "$home_root"/?*) ;;
+        *) return 0 ;;
+    esac
+    [ -d "$home" ] && [ ! -L "$home" ] || return 0
+    [ "$(stat -c %u -- "$home")" = "$uid" ] || return 0
+    [ "$(awk -F: -v h="$home" '$6 == h' "$passwd" | wc -l)" -eq 1 ] || return 0
 
-if [ "$remove" = no ]; then
-    kept="$home.removed-$(date +%Y%m%d-%H%M%S)"
-    # Closed first, so nothing is left open if the rename fails.
-    mode=$(stat -c %a -- "$home") || exit 1
-    if ! { [ ! -e "$kept" ] && chown -- root:root "$home" && chmod -- 0700 "$home" &&
-        mv -- "$home" "$kept"; }; then
-        # The person stays, so the home has to be theirs again.
-        chown -- "$uid:$gid" "$home"
-        chmod -- "$mode" "$home"
-        echo "vilna-userdel-home: cannot close $home, so $SUBJECT is not removed" >&2
+    if [ "$remove" = no ]; then
+        kept="$home.removed-$(date +%Y%m%d-%H%M%S)"
+        # Closed first, so nothing is left open if the rename fails.
+        mode=$(stat -c %a -- "$home") || exit 1
+        if ! { [ ! -e "$kept" ] && chown -- root:root "$home" && chmod -- 0700 "$home" &&
+            mv -- "$home" "$kept"; }; then
+            # The person stays, so the home has to be theirs again.
+            chown -- "$uid:$gid" "$home"
+            chmod -- "$mode" "$home"
+            echo "vilna-userdel-home: cannot close $home, so $SUBJECT is not removed" >&2
+            exit 1
+        fi
+        echo "vilna-userdel-home: the files of $SUBJECT are kept in $kept, for the administrator" >&2
+        return 0
+    fi
+
+    # userdel can remove an ordinary folder itself; a subvolume has inode 256.
+    [ "$(stat -c %i -- "$home")" = 256 ] || return 0
+
+    if ! btrfs subvolume delete --recursive -C "$home"; then
+        echo "vilna-userdel-home: cannot remove the files in $home, so $SUBJECT is not removed" >&2
         exit 1
     fi
-    echo "vilna-userdel-home: the files of $SUBJECT are kept in $kept, for the administrator" >&2
-    exit 0
-fi
+    mkdir -m 0700 -- "$home" && chown -- "$uid:$gid" "$home" || exit 1
+    if command -v restorecon >/dev/null 2>&1; then
+        restorecon -F -- "$home" || :
+    fi
+}
 
-# userdel can remove an ordinary folder itself; a subvolume has inode 256.
-[ "$(stat -c %i -- "$home")" = 256 ] || exit 0
+# What Vilna keeps about this person outside their home: Gloxi (the
+# conversation, its memory, the cloud key and consent), Sandro (permissions
+# and journal), the calendar and the reminders. All are filed by uid, and
+# useradd gives a uid out again: left in place, a new person would get them.
+# A failure does not stop userdel (the home is dealt with by now);
+# vilna-people-sync sets aside whatever is left once the person is gone.
+state_files() {
+    # Another account with the same uid still uses them.
+    [ "$(awk -F: -v u="$uid" '$3 == u' "$passwd" | wc -l)" -eq 1 ] || return 0
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl stop "gloxi@$uid.socket" "gloxi@$uid.service" 2>/dev/null || :
+    fi
+    stamp=$(date +%Y%m%d-%H%M%S)
+    for service in gloxi sandro vilna-mcp-calendar vilna-mcp-reminders; do
+        dir=$state_root/$service/$uid
+        [ -d "$dir" ] && [ ! -L "$dir" ] || continue
+        if [ "$remove" = yes ]; then
+            rm -rf -- "$dir" || echo "vilna-userdel-home: cannot remove $dir" >&2
+        else
+            kept="$dir.removed-$stamp"
+            if [ ! -e "$kept" ] && chown -- root:root "$dir" && chmod -- 0700 "$dir" &&
+                mv -- "$dir" "$kept"; then
+                echo "vilna-userdel-home: kept $kept, for the administrator" >&2
+            else
+                echo "vilna-userdel-home: cannot set aside $dir" >&2
+            fi
+        fi
+    done
+}
 
-if ! btrfs subvolume delete --recursive -C "$home"; then
-    echo "vilna-userdel-home: cannot remove the files in $home, so $SUBJECT is not removed" >&2
-    exit 1
-fi
-mkdir -m 0700 -- "$home" && chown -- "$uid:$gid" "$home" || exit 1
-if command -v restorecon >/dev/null 2>&1; then
-    restorecon -F -- "$home" || :
-fi
+home_files || exit 1
+state_files
+exit 0

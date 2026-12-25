@@ -36,6 +36,8 @@ def make(tmp_path, passwd, *, live=True, fail=()):
         config=tmp_path / "sandro" / "system.toml",
         runner=rec,
         systemd_running=lambda: live,
+        state_root=tmp_path / "lib",
+        chown=lambda *a: None,
     )
     return sync, rec
 
@@ -114,3 +116,20 @@ def test_gloxi_users_are_recognised_by_name_only():
         "gloxi-1000:x:470:469::/:/sbin/nologin\ngloxi:x:1:1::/:/sbin/nologin\ngloxi-x:x:2:2::/:/x\n"
     )
     assert gloxi_users(text) == {1000}
+
+
+def test_data_of_a_removed_person_is_set_aside_but_not_of_a_disabled_one(tmp_path):
+    passwd = PASSWD + "".join(
+        f"gloxi-{uid}:x:47{uid % 10}:469::/var/lib/gloxi/{uid}:/usr/sbin/nologin\n"
+        for uid in (1002, 1007)  # 1002 is disabled (nologin), 1007 is gone
+    )
+    for uid in (1000, 1002, 1007):
+        folder = tmp_path / "lib" / "gloxi" / str(uid)
+        folder.mkdir(parents=True)
+        (folder / "memory.json").write_text("private")
+    sync, rec = make(tmp_path, passwd)
+    assert sync.apply() == 0
+    left = sorted(p.name for p in (tmp_path / "lib" / "gloxi").iterdir())
+    assert left[:2] == ["1000", "1002"] and left[2].startswith("1007.removed-")
+    assert (tmp_path / "lib" / "gloxi" / left[2]).stat().st_mode & 0o777 == 0o700
+    assert "userdel gloxi-1007" in rec.cmds
