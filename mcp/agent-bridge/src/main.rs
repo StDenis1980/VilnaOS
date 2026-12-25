@@ -11,6 +11,7 @@
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
@@ -24,6 +25,12 @@ const PROTOCOL: &str = "0.1";
 const MCP_VERSIONS: [&str; 3] = ["2024-11-05", "2025-03-26", "2025-06-18"];
 const LONGEST_LINE: usize = 1 << 20;
 const MAX_REASON: usize = 500;
+/// How long one call waits for the person to answer the pairing window. Clients
+/// give up on a silent server (Lumo after 30 s, Cursor before 95 s), so the call
+/// comes back and says to try again while the connection keeps waiting.
+const PAIRING_WAIT: Duration = Duration::from_secs(20);
+const WAITING: &str = "Sandro is asking the person at this computer whether this program may \
+read it. Ask them to answer the Sandro window, then call this tool again.";
 const INSTRUCTIONS: &str = "These tools read the state of this computer through Sandro, \
 the permission gate of Vilna OS. They only read, and only what the person allowed. \
 Give a short `reason` with each call: the person sees it when Sandro asks. \
@@ -52,24 +59,64 @@ struct Socket {
 }
 
 impl Socket {
-    /// Connects and says hello. The first hello is also where sandrod works
-    /// out which agent this is and, once, asks the person.
-    fn connect(path: &str) -> Result<Socket, String> {
+    fn open(path: &str) -> Result<Socket, String> {
         let stream =
             UnixStream::connect(path).map_err(|e| format!("cannot reach Sandro at {path}: {e}"))?;
         let writer = stream.try_clone().map_err(|e| e.to_string())?;
-        let mut s = Socket {
+        Ok(Socket {
             reader: BufReader::new(stream),
             writer,
             next: 0,
-        };
+        })
+    }
+
+    /// The first hello is also where sandrod works out which agent this is and,
+    /// once, asks the person: it may take as long as they do.
+    fn hello(mut self) -> Result<Socket, String> {
         let me = format!("vilna-agent-bridge/{}", env!("CARGO_PKG_VERSION"));
-        s.call(
+        self.call(
             "sandro.hello",
             json!({"protocol": [PROTOCOL], "client": me}),
         )?;
-        Ok(s)
+        Ok(self)
     }
+}
+
+/// Where the connection to Sandro stands.
+enum Link<S> {
+    Ready(S),
+    /// Said hello, and Sandro has not answered yet.
+    Pairing(Receiver<Result<S, String>>),
+    Failed(String),
+}
+
+/// Connects to Sandro. A sandrod that lists the observer's tools before the
+/// pairing (`sandro.catalog`) lets the client see them at once, while the person
+/// is asked in the background. Otherwise (an older sandrod, or access off) the
+/// bridge waits for the answer to hello, as before.
+fn connect(path: &str) -> (Option<Value>, Link<Socket>) {
+    let mut socket = match Socket::open(path) {
+        Ok(s) => s,
+        Err(e) => return (None, Link::Failed(e)),
+    };
+    let Ok(catalog) = socket.call("sandro.catalog", json!({})) else {
+        return (
+            None,
+            match socket.hello() {
+                Ok(s) => Link::Ready(s),
+                Err(e) => Link::Failed(e),
+            },
+        );
+    };
+    let (tx, rx) = mpsc::channel();
+    thread::spawn(move || {
+        let answer = socket.hello();
+        if let Err(e) = &answer {
+            eprintln!("vilna-agent-bridge: {e}");
+        }
+        let _ = tx.send(answer);
+    });
+    (Some(catalog), Link::Pairing(rx))
 }
 
 impl Sandro for Socket {
@@ -245,7 +292,11 @@ fn render(outcome: &Value) -> Value {
 }
 
 struct Bridge<S: Sandro> {
-    sandro: Result<S, String>,
+    sandro: Link<S>,
+    /// The tools listed before the pairing, when sandrod gives them.
+    catalog: Option<Value>,
+    /// How long a call waits for the pairing.
+    wait: Duration,
     targets: Option<BTreeMap<String, Target>>,
 }
 
@@ -259,11 +310,28 @@ fn rpc_result(id: &Value, result: Value) -> Value {
 
 impl<S: Sandro> Bridge<S> {
     fn sandro(&mut self) -> Result<&mut S, String> {
-        self.sandro.as_mut().map_err(|e| e.clone())
+        if let Link::Pairing(rx) = &self.sandro {
+            match rx.recv_timeout(self.wait) {
+                Ok(Ok(s)) => self.sandro = Link::Ready(s),
+                Ok(Err(e)) => self.sandro = Link::Failed(e),
+                Err(RecvTimeoutError::Timeout) => return Err(WAITING.to_owned()),
+                Err(RecvTimeoutError::Disconnected) => {
+                    self.sandro = Link::Failed("Sandro closed the connection".to_owned());
+                }
+            }
+        }
+        match &mut self.sandro {
+            Link::Ready(s) => Ok(s),
+            Link::Failed(e) => Err(e.clone()),
+            Link::Pairing(_) => Err(WAITING.to_owned()),
+        }
     }
 
     fn load_tools(&mut self) -> Result<Vec<Value>, String> {
-        let listing = self.sandro()?.call("sandro.tools", json!({}))?;
+        let listing = match &self.catalog {
+            Some(c) => c.clone(),
+            None => self.sandro()?.call("sandro.tools", json!({}))?,
+        };
         let (tools, targets) = tool_list(&listing);
         self.targets = Some(targets);
         Ok(tools)
@@ -283,8 +351,8 @@ impl<S: Sandro> Bridge<S> {
                     MCP_VERSIONS[2]
                 };
                 let instructions = match &self.sandro {
-                    Ok(_) => INSTRUCTIONS.to_owned(),
-                    Err(why) => unavailable(why),
+                    Link::Failed(why) => unavailable(why),
+                    _ => INSTRUCTIONS.to_owned(),
                 };
                 rpc_result(
                     &id,
@@ -345,17 +413,25 @@ fn needs_sandro(msg: &Value) -> bool {
 
 fn run() -> Result<(), String> {
     let mut socket = DEFAULT_SOCKET.to_owned();
+    let mut wait = PAIRING_WAIT;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
             "--socket" => socket = args.next().ok_or("--socket needs a path")?,
+            "--pairing-wait" => {
+                wait = args
+                    .next()
+                    .and_then(|s| s.parse().ok())
+                    .map(Duration::from_secs)
+                    .ok_or("--pairing-wait needs a number of seconds")?;
+            }
             "--version" => {
                 println!("vilna-agent-bridge {}", env!("CARGO_PKG_VERSION"));
                 return Ok(());
             }
             _ => {
                 return Err(format!(
-                    "unknown argument {a}\nusage: vilna-agent-bridge [--socket PATH]"
+                    "unknown argument {a}\nusage: vilna-agent-bridge [--socket PATH] [--pairing-wait SECONDS]"
                 ));
             }
         }
@@ -365,7 +441,9 @@ fn run() -> Result<(), String> {
     // (`server/discover`). Goose 1.64.0 gives up on a probe that is not
     // answered and then takes its late answer for the one to `initialize`.
     let mut bridge: Bridge<Socket> = Bridge {
-        sandro: Err("not connected to Sandro yet".to_owned()),
+        sandro: Link::Failed("not connected to Sandro yet".to_owned()),
+        catalog: None,
+        wait,
         targets: None,
     };
     let mut connected = false;
@@ -386,9 +464,9 @@ fn run() -> Result<(), String> {
         };
         if !connected && msg.get("id").is_some() && needs_sandro(&msg) {
             // Sandro may ask the person now (the first time this agent
-            // connects): the agent waits for our answer meanwhile.
-            bridge.sandro = Socket::connect(&socket);
-            if let Err(e) = &bridge.sandro {
+            // connects).
+            (bridge.catalog, bridge.sandro) = connect(&socket);
+            if let Link::Failed(e) = &bridge.sandro {
                 eprintln!("vilna-agent-bridge: {e}");
             }
             connected = true;
@@ -472,12 +550,23 @@ mod tests {
         }
     }
 
+    impl Link<Fake> {
+        fn fake(&self) -> &Fake {
+            match self {
+                Link::Ready(f) => f,
+                _ => panic!("not connected"),
+            }
+        }
+    }
+
     fn bridge(outcome: Value) -> Bridge<Fake> {
         Bridge {
-            sandro: Ok(Fake {
+            sandro: Link::Ready(Fake {
                 calls: Vec::new(),
                 outcome,
             }),
+            catalog: None,
+            wait: Duration::ZERO,
             targets: None,
         }
     }
@@ -508,14 +597,7 @@ mod tests {
             json!({"name": "files_read", "arguments": {"path": "/srv/data/a b/n.txt", "reason": "to summarise"}}),
         );
         assert_eq!(r["result"]["isError"], false, "{r}");
-        let (_, sent) = b
-            .sandro
-            .as_ref()
-            .expect("sandro")
-            .calls
-            .last()
-            .expect("call")
-            .clone();
+        let (_, sent) = b.sandro.fake().calls.last().expect("call").clone();
         assert_eq!(sent["reason"], "to summarise");
         assert_eq!(sent["resources"][0], "file:///srv/data/a%20b/n.txt");
         // The reason is Sandro's business, not an argument of the tool.
@@ -550,8 +632,7 @@ mod tests {
         assert_eq!(r["result"]["isError"], true);
         assert!(
             b.sandro
-                .as_ref()
-                .expect("sandro")
+                .fake()
                 .calls
                 .iter()
                 .all(|(m, _)| m != "sandro.request_action")
@@ -582,7 +663,9 @@ mod tests {
     #[test]
     fn without_sandro_the_agent_hears_why() {
         let mut b: Bridge<Fake> = Bridge {
-            sandro: Err("agent access is off".to_owned()),
+            sandro: Link::Failed("agent access is off".to_owned()),
+            catalog: None,
+            wait: Duration::ZERO,
             targets: None,
         };
         let r = ask(&mut b, "tools/list", json!({}));

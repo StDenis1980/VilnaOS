@@ -449,7 +449,7 @@ impl System {
     }
 
     /// The person's own gate, made the first time their Gloxi connects.
-    fn gate(&self, person: &Person) -> Result<Arc<Gate>, String> {
+    pub(crate) fn gate(&self, person: &Person) -> Result<Arc<Gate>, String> {
         let uid = person.account.uid;
         let mut gates = self.gates.lock().map_err(|_| "gates poisoned".to_owned())?;
         if let Some(g) = gates.get(&uid) {
