@@ -133,6 +133,11 @@ _NEGATED = _rx(
 )
 
 
+def negated(text: str) -> bool:
+    """Whether the sentence says no to something ("I don't need …", "Не шукай …")."""
+    return _NEGATED.search(text.replace("’", "'")) is not None
+
+
 def own_words(text: str) -> str:
     """``text`` without quoted words; ``""`` when it is about words or reports them."""
     plain = text.replace("’", "'").replace("ʼ", "'")

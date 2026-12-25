@@ -13,7 +13,6 @@ import gzip
 import io
 import re
 import xml.etree.ElementTree as ET
-import zlib
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,6 +30,11 @@ XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 PICKS_FILES = (
     Path("/usr/share/swcatalog/xml/vilna-software-picks.xml"),
     Path("/var/lib/swcatalog/xml/vilna-software-picks.xml"),
+)
+# What «Крамниця» does not show (obs/packages/vilna-store-content, ADR 0037 p. 11).
+HIDDEN_FILES = (
+    Path("/usr/share/swcatalog/xml/vilna-store-hidden.xml"),
+    Path("/var/lib/swcatalog/xml/vilna-store-hidden.xml"),
 )
 PICK_KEY = "Vilna::Pick"
 VERIFIED_KEY = "flathub::verification::verified"
@@ -92,13 +96,22 @@ def _app_id(raw: str) -> str:
     return raw[: -len(".desktop")] if raw.endswith(".desktop") else raw
 
 
+def _flatpak_id(el: ET.Element) -> str:
+    """The id in the app's Flatpak ref (``app/<id>/<arch>/<branch>``), or ""."""
+    for bundle in el.findall("bundle"):
+        parts = (bundle.text or "").strip().split("/")
+        if bundle.get("type") == "flatpak" and len(parts) == 4 and parts[0] == "app":
+            return parts[1] if is_app_id(parts[1]) else ""
+    return ""
+
+
 def _component(el: ET.Element) -> Component | None:
     if el.get("type") not in (None, "desktop", "desktop-application", "console-application"):
         return None
     id_el = el.find("id")
     if id_el is None or not id_el.text:
         return None
-    app_id = _app_id(id_el.text.strip())
+    app_id = _flatpak_id(el) or _app_id(id_el.text.strip())
     if not is_app_id(app_id):
         return None
     c = Component(id=app_id)
@@ -159,15 +172,42 @@ def parse_components(raw: bytes) -> Iterator[Component]:
                 yield c
 
 
+def _own_entries(path: Path) -> Iterator[tuple[str, ET.Element]]:
+    """The components of one of Vilna's own catalogue files, with the id as written:
+    its ids are the Flatpak ids, and org.telegram.desktop ends so for real."""
+    with path.open("rb") as f:
+        raw = f.read(MAX_APPSTREAM_BYTES + 1)
+    if len(raw) > MAX_APPSTREAM_BYTES:
+        raise ValueError(f"{path}: larger than an app catalogue can be")
+    for el in ET.fromstring(raw).iter("component"):
+        app_id = (el.findtext("id") or "").strip()
+        if is_app_id(app_id):
+            yield app_id, el
+
+
 def read_picks(files: Iterable[Path] = PICKS_FILES) -> dict[str, str]:
     """``{app id: section}`` of «Рекомендовано Vilna»; missing files are skipped."""
     picks: dict[str, str] = {}
     for path in files:
         try:
-            components = list(read_components(path))
-        except (OSError, ValueError, EOFError, LookupError, zlib.error, ET.ParseError):
+            entries = list(_own_entries(path))
+        except (OSError, ValueError, LookupError, ET.ParseError):
             continue
-        for c in components:
-            if c.custom.get(PICK_KEY):
-                picks[c.id] = c.custom[PICK_KEY]
+        for app_id, el in entries:
+            for value in el.findall("custom/value"):
+                if value.get("key") == PICK_KEY and _text(value):
+                    picks[app_id] = _text(value)
     return picks
+
+
+def read_hidden(files: Iterable[Path] = HIDDEN_FILES) -> frozenset[str]:
+    """The ids of ``merge="remove-component"`` entries; missing files are skipped."""
+    hidden: set[str] = set()
+    for path in files:
+        try:
+            hidden.update(
+                i for i, el in _own_entries(path) if el.get("merge") == "remove-component"
+            )
+        except (OSError, ValueError, LookupError, ET.ParseError):
+            continue
+    return frozenset(hidden)

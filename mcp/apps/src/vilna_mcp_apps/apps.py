@@ -23,6 +23,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from vilna_mcp_apps import purposes as purpose_words
 from vilna_mcp_apps.appstream import Component, is_app_id
 
 # Flathub, and Vilna's own Flatpak repository (ADR 0024, `vilna.flatpakrepo`).
@@ -198,10 +199,19 @@ def human_size(n: int) -> str:
     return f"{n} B"
 
 
+def _in(word: str, text: str) -> bool:
+    """A long word matches anywhere (LibreOffice has "office"); a short one only at
+    the start of a word ("чат" is no part of «печать»)."""
+    if len(word) >= 5:
+        return word in text
+    return re.search(r"(?<!\w)" + re.escape(word), text) is not None
+
+
 @dataclass
 class Apps:
     backend: Backend
     picks: dict[str, str] = field(default_factory=dict)  # app id -> section
+    hidden: frozenset[str] = frozenset()  # apps the store does not show (ADR 0037 p. 11)
     _catalogue: dict[str, dict[str, Component]] | None = None
     _unreadable: dict[str, Exception] = field(default_factory=dict)
 
@@ -290,29 +300,41 @@ class Apps:
     # --------------------------------------------------------- operations
 
     def search(self, query: str, limit: int = 10, language: str = "") -> dict:
-        """Apps whose name, summary or keywords match every word of ``query``.
+        """Apps for ``query``: a name, words of a description, or what the app is for.
 
-        «Рекомендовано Vilna» comes first (ADR 0012, section 6), then apps
-        verified on Flathub, then the rest.
+        An app is found when every telling word of the query is in its name,
+        summary or keywords, or when it serves a purpose the query names in one of
+        the 15 languages (``purposes``). An app named exactly so comes first, then
+        «Рекомендовано Vilna» (ADR 0012, section 6), then apps verified on
+        Flathub, then the rest. Apps the store hides are not offered.
         """
-        words = query.casefold().split()
-        if not words or len(query) > MAX_QUERY_CHARS:
+        said = query.casefold().split()
+        if not said or len(query) > MAX_QUERY_CHARS:
             raise AppsError(f"say what to look for, in 1 to {MAX_QUERY_CHARS} characters")
+        # Punctuation goes with a word ("editor?"), but not out of an id or a name.
+        said = [w.strip(".,;:!?…\"'«»„“”()") for w in said]
+        telling = [w for w in said if w and purpose_words.fold(w) not in purpose_words.STOP]
+        telling = telling or [w for w in said if w]
+        wanted = purpose_words.purposes(query)
+        exact = " ".join(said)
         limit = max(1, min(limit, MAX_RESULTS))
         installed = set(self._installed())
         hits = []
         seen: set[str] = set()
         for remote, components in self.catalogue().items():
             for c in components.values():
-                if c.id in seen:
+                if c.id in seen or c.id in self.hidden:
                     continue
                 text = c.words()
-                if all(w in text for w in words):
+                by_words = bool(telling) and all(_in(w, text) for w in telling)
+                if by_words or any(purpose_words.serves(c, p) for p in wanted):
                     seen.add(c.id)
-                    in_name = all(w in c.name(language).casefold() for w in words)
-                    rank = (c.id not in self.picks, not (c.verified or remote == "vilna"))
-                    hits.append((rank, not in_name, c.name(language).casefold(), remote, c))
-        hits.sort(key=lambda h: h[:3])
+                    name = c.name(language).casefold()
+                    in_name = by_words and all(w in name for w in telling)
+                    verified = c.verified or remote == "vilna"
+                    rank = (name != exact, c.id not in self.picks, not verified)
+                    hits.append((rank, not in_name, not by_words, name, remote, c))
+        hits.sort(key=lambda h: h[:4])
         apps = [self._entry(r, c, installed, language) for *_, r, c in hits[:limit]]
         return {"apps": apps, "more": max(0, len(hits) - limit)}
 
