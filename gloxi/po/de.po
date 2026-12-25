@@ -1194,6 +1194,10 @@ msgstr "{model} bei {host}, private Daten maskiert"
 msgid "{model}, on this computer"
 msgstr "{model}, auf diesem Computer"
 
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
+msgid "Bring memory from another assistant"
+msgstr "Gedächtnis aus einem anderen Assistenten übernehmen"
+
 #: src/gloxi/gui/memory_dialog.py
 msgid "Erase everything"
 msgstr "Alles löschen"
@@ -1229,6 +1233,90 @@ msgstr "Das lässt sich nicht rückgängig machen."
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "What Gloxi remembers about you"
 msgstr "Was sich Gloxi über Sie merkt"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A card number: never saved"
+msgstr "Eine Kartennummer: wird nie gespeichert"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A password or secret: never saved"
+msgstr "Ein Passwort oder Geheimnis: wird nie gespeichert"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Already remembered"
+msgstr "Bereits gemerkt"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "An IBAN: never saved"
+msgstr "Eine IBAN: wird nie gespeichert"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Ask your old assistant to write out what it remembers about you and your instructions to it, then paste the answer here. Or choose its memory export file. Everything stays on this computer."
+msgstr "Bitten Sie Ihren bisherigen Assistenten, aufzuschreiben, was er sich über Sie gemerkt hat und welche Anweisungen Sie ihm gegeben haben, und fügen Sie die Antwort hier ein. Oder wählen Sie seine Gedächtnis-Exportdatei. Alles bleibt auf diesem Computer."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Choose a file…"
+msgstr "Datei wählen …"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copied."
+msgstr "Kopiert."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copy the request"
+msgstr "Bitte kopieren"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi cannot read that file."
+msgstr "Gloxi kann diese Datei nicht lesen."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi found nothing to remember there."
+msgstr "Gloxi hat dort nichts zum Merken gefunden."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi keeps at most 50 facts. A small model is given only as many as fit."
+msgstr "Gloxi speichert höchstens 50 Fakten. Ein kleines Modell erhält nur so viele, wie hineinpassen."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Not everything in the file could be shown."
+msgstr "Nicht alles aus der Datei konnte angezeigt werden."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Pasted text"
+msgstr "Eingefügter Text"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Reads like an order to the assistant: check it"
+msgstr "Klingt wie ein Befehl an den Assistenten: bitte prüfen"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Save ticked"
+msgstr "Markierte speichern"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Show entries"
+msgstr "Einträge anzeigen"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is a chat history. It cannot be imported yet."
+msgstr "Das ist ein Chatverlauf. Er kann noch nicht importiert werden."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is too large for a memory export."
+msgstr "Das ist für einen Gedächtnis-Export zu groß."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Tick what Gloxi should remember"
+msgstr "Markieren Sie, was Gloxi sich merken soll"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Too long to remember"
+msgstr "Zu lang zum Merken"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Write out everything you remember about me and the instructions I gave you. One short fact per line, as a list, in my words where you can. Leave out passwords, card numbers and other secrets."
+msgstr "Schreibe alles auf, was du dir über mich gemerkt hast, und die Anweisungen, die ich dir gegeben habe. Ein kurzer Fakt pro Zeile, als Liste, möglichst in meinen Worten. Lass Passwörter, Kartennummern und andere Geheimnisse weg."
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"

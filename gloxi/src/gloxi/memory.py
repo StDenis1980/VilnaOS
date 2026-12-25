@@ -570,6 +570,44 @@ class Memory:
         self._invalidate()
         return Outcome(True, "remembered", SAVED, None)
 
+    def add_many(self, facts: Iterable[str]) -> list[Outcome]:
+        """Save the facts the person picked from an import, one outcome for each.
+
+        They go before the facts already stored: when a small model can only be
+        given the newest ones, what the person told Gloxi itself stays in.
+        Everything is written at once, or nothing is.
+        """
+        outcomes: list[Outcome] = []
+        try:
+            with self._locked():
+                old = self._load()
+                seen = {fact.casefold() for fact in old}
+                new: list[str] = []
+                for raw in facts:
+                    fact = _clean_fact(raw)
+                    if not fact:
+                        outcomes.append(Outcome(False, "empty", ASK_WHAT, "empty"))
+                    elif len(fact) > MAX_FACT_CHARS:
+                        outcomes.append(Outcome(False, "too_long", TOO_LONG, "too_long"))
+                    elif kind := secret_kind(fact):
+                        outcomes.append(Outcome(False, "refused", _secret_message(kind), kind))
+                    elif fact.casefold() in seen:
+                        outcomes.append(Outcome(True, "already", ALREADY, "already"))
+                    elif len(old) + len(new) >= MAX_FACTS:
+                        outcomes.append(Outcome(False, "full", FULL, "full"))
+                    else:
+                        seen.add(fact.casefold())
+                        new.append(fact)
+                        outcomes.append(Outcome(True, "remembered", SAVED, None))
+                if new:
+                    self._save(new + old)
+        except MemoryFileError as exc:
+            return [self._file_outcome(exc)]
+        except OSError:
+            return [Outcome(False, "io", IO_ERROR, "io")]
+        self._invalidate()
+        return outcomes
+
     def forget(self, target: str) -> Outcome:
         target = _clean_fact(target)
         if not target:
@@ -879,8 +917,9 @@ def cli_main(
     env: Mapping[str, str] | None = None,
     path: Path | None = None,
     keystore: vault.KeyStore | None = None,
+    keep: str | None = None,
 ) -> int:
-    """``gloxi memory list|forget N|clear|status``. Works even when the feature is off."""
+    """``gloxi memory list|forget N|clear|status|import FILE``; works with the feature off."""
     out = sys.stdout if out is None else out
     err = sys.stderr if err is None else err
     store = (
@@ -888,6 +927,8 @@ def cli_main(
         if keystore is None
         else Memory(path, env=env, keystore=keystore)
     )
+    if action == "import":
+        return _cli_import(store, target, keep, out, err)
     if action == "status":
         print(store.status_text(), file=out)
         return 0
@@ -910,15 +951,102 @@ def cli_main(
     return 2
 
 
+IMPORT_USAGE = "Usage: gloxi memory import FILE|- [--keep 1,3-5]"
+_IMPORT_PROBLEMS = {
+    "unreadable": "I cannot read that. Give a .md or .txt file, or a ZIP with such files.",
+    "too_big": "That is too large for a memory export.",
+    "history": "That is a chat history. Only remembered facts and instructions can be imported.",
+    "empty": "I found nothing to remember there.",
+}
+_ENTRY_PROBLEMS = {
+    "too_long": "too long",
+    "already": "already remembered",
+    "secret": "a password or secret: not shown, never saved",
+    "card": "a payment card number: not shown, never saved",
+    "iban": "an IBAN: not shown, never saved",
+}
+
+
+def _picked(keep: str, count: int) -> list[int] | None:
+    """``"1,3-5"`` as sorted numbers from 1 to ``count``, or ``None``."""
+    picked: set[int] = set()
+    for part in keep.split(","):
+        match = re.fullmatch(r"\s*(\d{1,4})\s*(?:-\s*(\d{1,4})\s*)?", part)
+        if not match:
+            return None
+        first = int(match[1])
+        last = int(match[2] or first)
+        if not 1 <= first <= last <= count:
+            return None
+        picked.update(range(first, last + 1))
+    return sorted(picked)
+
+
+def _cli_import(
+    memory: Memory, source: str | None, keep: str | None, out: TextIO, err: TextIO
+) -> int:
+    """Without ``--keep`` only shows the numbered entries; saves nothing."""
+    from gloxi import memory_import
+
+    if not source:
+        print(IMPORT_USAGE, file=err)
+        return 2
+    try:
+        known = memory.facts()
+        if source == "-":
+            text = sys.stdin.read(memory_import.MAX_TEXT_BYTES + 1)
+            found = memory_import.parse_text(text, known)
+        else:
+            found = memory_import.read_file(Path(source), known)
+    except memory_import.ImportProblem as exc:
+        print(_IMPORT_PROBLEMS[exc.code], file=err)
+        return 1
+    except MemoryFileError as exc:
+        print(memory._file_outcome(exc).message, file=err)
+        return 1
+    except (OSError, UnicodeDecodeError):
+        print(_IMPORT_PROBLEMS["unreadable"], file=err)
+        return 1
+    if keep is None:
+        for number, entry in enumerate(found.entries, start=1):
+            notes = [_ENTRY_PROBLEMS[entry.problem]] if entry.problem else []
+            if entry.suspicious:
+                notes.append("reads like an order to the assistant: check it")
+            note = f" [{'; '.join(notes)}]" if notes else ""
+            print(f"{number}. {entry.text}{note}", file=out)
+        if found.skipped_files:
+            print(f"Files not read: {found.skipped_files}", file=out)
+        if found.cut:
+            print("There is more; only the first entries are shown.", file=out)
+        print("Nothing is saved yet. Run again with --keep and the numbers you want.", file=out)
+        return 0
+    numbers = _picked(keep, len(found.entries))
+    if numbers is None:
+        print(IMPORT_USAGE, file=err)
+        return 2
+    chosen = [(n, found.entries[n - 1]) for n in numbers]
+    savable = [(n, entry) for n, entry in chosen if entry.savable]
+    for number, entry in chosen:
+        if entry.problem:
+            print(f"{number}. {_ENTRY_PROBLEMS[entry.problem]}", file=out)
+    outcomes = memory.add_many(entry.text for _, entry in savable)
+    failed = [o for o in outcomes if not o.ok]
+    if failed:
+        print(failed[0].message, file=err)
+    print(f"Saved: {sum(o.kind == 'remembered' for o in outcomes)}", file=out)
+    return 1 if failed else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="gloxi memory",
-        description="List, forget or clear the facts you asked Gloxi to remember.",
+        description="List, forget, clear or import the facts Gloxi remembers about you.",
     )
-    parser.add_argument("action", choices=("list", "forget", "clear", "status"))
-    parser.add_argument("target", nargs="?", help="for forget: the fact number")
+    parser.add_argument("action", choices=("list", "forget", "clear", "status", "import"))
+    parser.add_argument("target", nargs="?", help="forget: the number; import: the file or -")
+    parser.add_argument("--keep", help="import: the entries to save, like 1,3-5")
     args = parser.parse_args(argv)
-    return cli_main(args.action, args.target)
+    return cli_main(args.action, args.target, keep=args.keep)
 
 
 if __name__ == "__main__":

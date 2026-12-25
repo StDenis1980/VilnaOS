@@ -304,10 +304,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--yes", action="store_true", help="code-model: do not ask before downloading"
     )
     memory = sub.add_parser(
-        "memory", help="what Gloxi remembers about you: list, forget, clear, status"
+        "memory", help="what Gloxi remembers about you: list, forget, clear, status, import"
     )
-    memory.add_argument("action", choices=("list", "forget", "clear", "status"))
-    memory.add_argument("target", nargs="?", help="for forget: the fact number")
+    memory.add_argument("action", choices=("list", "forget", "clear", "status", "import"))
+    memory.add_argument("target", nargs="?", help="forget: the number; import: the file or -")
+    memory.add_argument("--keep", help="import: the entries to save, like 1,3-5")
     used = sub.add_parser("usage", help="how Gloxi worked: times, functions and errors, no text")
     used.add_argument("--clear", action="store_true", help="delete the record")
     used.add_argument("--forget", action="store_true", help="stop sending and delete what was sent")
@@ -724,7 +725,7 @@ def main(argv: list[str] | None = None) -> int:
 
         return voice_cli.main(args.action, args.text, args.lang)
     if args.command == "memory":
-        return memory_store.cli_main(args.action, args.target)
+        return memory_store.cli_main(args.action, args.target, keep=args.keep)
     if args.command == "usage":
         return _usage(args.clear, args.forget)
     if args.command == "apps":
