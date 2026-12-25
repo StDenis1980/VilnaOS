@@ -40,6 +40,16 @@ NAMED_SCORE = 4.0
 # question about the system (KLX 10.12: without help the answers were vague or wrong).
 SANDRO_SCORE = 3.0
 
+# Names that mean an electronic signature or the EU wallet. A short "does AutoFirma work?"
+# scores under STRONG_SCORE, and without the help the model may promise what was never tried.
+SIGNATURE_SCORE = 3.0
+_SIGNATURE = re.compile(
+    r"autofirma|\bdnie\b|cl@ve|\bfnmt\b|\beudi\b|\bкеп\b|дія\W?підпис|di+a\W?signature"
+    r"|certificado\s+digital|cartera\s+(europea\s+)?de\s+identidad|identity\s+wallet"
+    r"|цифров\w+\s+гаман",
+    re.IGNORECASE,
+)
+
 _NAMES = re.compile(r"vilna|gloxi|вільн|sandro|асистент|помічник", re.IGNORECASE)
 
 
@@ -86,6 +96,8 @@ def relevant(text: str, hits: Sequence[helpdocs.Hit]) -> bool:
         return False
     best = max(hit.score for hit in hits)
     if "sandro" in helpdocs.strip_bidi(text or "").lower() and best >= SANDRO_SCORE:
+        return True
+    if _SIGNATURE.search(helpdocs.strip_bidi(text or "")) and best >= SIGNATURE_SCORE:
         return True
     return best >= STRONG_SCORE or (names_vilna(text) and best >= NAMED_SCORE)
 

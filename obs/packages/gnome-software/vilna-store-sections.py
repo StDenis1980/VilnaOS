@@ -7,7 +7,7 @@ Run in %prep from the top of the unpacked source:
 
     python3 vilna-store-sections.py vilna-store-sections.toml
 
-It changes four things:
+It changes five things:
 
 * The sections. The six main categories of the Explore page (Create, Work,
   Play, Socialize, Learn, Develop) give way to the sections of the store,
@@ -23,6 +23,10 @@ It changes four things:
 * The side panel (ADR 0037 point 3): Explore, the sections, Installed and
   Updates in a panel on the left instead of the page switcher of the header
   bar; narrow windows hide it and keep the switcher bar at the bottom.
+* The mosaic of the Explore page (ADR 0037 point 3): the banner as the big
+  card, beside it one app and two sections from the showcase
+  (vilna-mosaic.c); the grid of all sections stays for narrow windows,
+  where the side panel is hidden.
 * The name of the app: "Store" in English and the names Denys chose for the
   other languages (ADR 0037 point 9) in the .desktop file, the window title
   and the metainfo. The other languages of GNOME Software keep their own
@@ -59,6 +63,7 @@ ICONS = {sid: f"vilna-store-{sid}-symbolic" for sid in (
     "work", "ai", "development", "internet", "creativity", "music", "games",
     "learning", "privacy", "system")}
 OTHER = "other"
+COVERS = "/usr/share/vilna-store/covers"  # vilna-store-content
 UPSTREAM_MAIN = ("create", "work", "play", "socialize", "learn", "develop")
 FDO_CATS_MAX = 15  # GsDesktopMap.fdo_cats[16], NULL-terminated
 SECTION_ID = re.compile(r"^[a-z][a-z0-9-]*$")
@@ -777,6 +782,152 @@ def apply_carousel() -> None:
             "gs_overview_page_get_featured_cb")
 
 
+MOSAIC_C = r"""/* Vilna: the cards beside the banner (vilna-mosaic.c). */
+static void
+vilna_overview_app_clicked (GsApp *app, gpointer user_data)
+{
+	GsOverviewPage *self = GS_OVERVIEW_PAGE (user_data);
+
+	gs_shell_show_app (self->shell, app);
+}
+
+static void
+vilna_overview_category_clicked (GsCategory *category, gpointer user_data)
+{
+	GsOverviewPage *self = GS_OVERVIEW_PAGE (user_data);
+
+	gs_shell_show_category (self->shell, category);
+}
+
+static void
+gs_overview_page_vilna_card_cb (GObject *source_object,
+                                GAsyncResult *res,
+                                gpointer user_data)
+{
+	GsOverviewPage *self = GS_OVERVIEW_PAGE (user_data);
+	GsPluginLoader *plugin_loader = GS_PLUGIN_LOADER (source_object);
+	g_autoptr(GError) error = NULL;
+	g_autoptr(GsPluginJobRefine) refine_job = NULL;
+	g_autoptr(GsAppList) found = gs_app_list_new ();
+	g_autoptr(GsAppList) picked = NULL;
+	GsAppList *list;
+
+	g_object_set_data (G_OBJECT (self), "vilna-card-loading", NULL);
+	gs_plugin_loader_job_process_finish (plugin_loader, res, (GsPluginJob **) &refine_job, &error);
+	if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) ||
+	    g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+		goto out;
+	if (refine_job == NULL)
+		goto out;
+
+	list = gs_plugin_job_refine_get_result_list (refine_job);
+	for (guint i = 0; list != NULL && i < gs_app_list_length (list); i++) {
+		GsApp *app = gs_app_list_index (list, i);
+
+		if (!gs_app_has_quirk (app, GS_APP_QUIRK_IS_WILDCARD) &&
+		    gs_app_get_name (app) != NULL)
+			gs_app_list_add (found, app);
+	}
+	picked = vilna_showcase_pick (found, "home-card", NULL, NULL);
+	vilna_mosaic_set_app (self->featured_carousel,
+			      gs_app_list_length (picked) > 0 ? gs_app_list_index (picked, 0) : NULL);
+
+out:
+	gs_overview_page_decrement_action_cnt (self);
+}
+
+static void
+gs_overview_page_vilna_load_card (GsOverviewPage *self)
+{
+	g_auto(GStrv) ids = vilna_showcase_ids ("home-card");
+	g_autoptr(GsAppList) wildcards = NULL;
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+
+	if (ids[0] == NULL) {
+		vilna_mosaic_set_app (self->featured_carousel, NULL);
+		return;
+	}
+	if (g_object_get_data (G_OBJECT (self), "vilna-card-loading") != NULL)
+		return;
+
+	wildcards = gs_app_list_new ();
+	for (guint i = 0; ids[i] != NULL; i++) {
+		g_autoptr(GsApp) app = gs_app_new (ids[i]);
+
+		gs_app_add_quirk (app, GS_APP_QUIRK_IS_WILDCARD);
+		gs_app_list_add (wildcards, app);
+	}
+	plugin_job = gs_plugin_job_refine_new (wildcards,
+					       GS_PLUGIN_REFINE_FLAGS_INTERACTIVE,
+					       GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON);
+	g_object_set_data (G_OBJECT (self), "vilna-card-loading", GINT_TO_POINTER (1));
+	self->action_cnt++;
+	gs_plugin_loader_job_process_async (self->plugin_loader, plugin_job, self->cancellable,
+					    gs_overview_page_vilna_card_cb, self);
+}
+
+"""
+
+
+def apply_mosaic(sections: list[dict]) -> None:
+    """The Explore page is a mosaic (ADR 0037 point 3): the banner, one app
+    and two sections. Runs after apply_carousel()."""
+    replace("src/meson.build", r"(?m)^(  )'vilna-layout-search\.c',\n",
+            "  'vilna-layout-search.c',\n  'vilna-mosaic.c',\n", "vilna-layout-search.c")
+
+    path = "src/gs-overview-page.c"
+    replace(path, r'#include "vilna-showcase\.h"\n',
+            '#include "vilna-showcase.h"\n#include "vilna-mosaic.h"\n', "vilna-showcase.h")
+    replace(path, r'(?m)^(static void\ngs_overview_page_get_featured_cb \()',
+            MOSAIC_C + "static void\ngs_overview_page_get_featured_cb (", "gs_overview_page_get_featured_cb")
+    replace(path, r'\tgs_overview_page_vilna_load \(self\);\n',
+            "\tgs_overview_page_vilna_load (self);\n\tgs_overview_page_vilna_load_card (self);\n",
+            "gs_overview_page_vilna_load")
+    # The sections of the cards: with the category tiles, after their sizes
+    # are verified.
+    replace(path, r'\tif \(added_cnt > 0\)\n\t\tself->empty = FALSE;\n',
+            "\tif (added_cnt > 0)\n\t\tself->empty = FALSE;\n"
+            "\tvilna_mosaic_set_categories (self->featured_carousel, list);\n",
+            "added_cnt > 0")
+    replace(path, r'\t/\* avoid a ref cycle \*/\n\tself->shell = shell;\n',
+            "\t/* avoid a ref cycle */\n\tself->shell = shell;\n"
+            "\tvilna_mosaic_attach (self->featured_carousel, self->flowbox_categories,\n"
+            "\t\t\t     vilna_overview_app_clicked,\n"
+            "\t\t\t     vilna_overview_category_clicked, self);\n",
+            "self->shell = shell;")
+
+    with Path("src/style.css").open("a", encoding="utf-8") as f:
+        f.write(mosaic_css(sections))
+
+
+def mosaic_css(sections: list[dict]) -> str:
+    """Each section card: the section's cover (Dmytro Sizmin, the package
+    vilna-store-content) with its motif, on the light cover in the light
+    style and the dark one in the dark style."""
+    out = ["\n/* Vilna: the mosaic of the Explore page. */\n"
+           # White on a dark disc reads on whatever the banner shows.
+           ".vilna-mosaic-banner button.circular {\n\tcolor: white;\n"
+           "\tbackground-color: alpha(black, 0.45);\n"
+           "\tborder: 12px solid transparent;\n\tbackground-clip: padding-box;\n}\n"
+           ".vilna-mosaic-banner button.circular:hover {\n"
+           "\tbackground-color: alpha(black, 0.65);\n}\n"
+           ".vilna-mosaic-app {\n\tpadding: 18px 24px;\n\tborder-radius: 18px;\n"
+           "\tbackground-color: alpha(@accent_bg_color, 0.10);\n}\n"
+           ".vilna-mosaic-app:hover {\n\tbackground-color: alpha(@accent_bg_color, 0.16);\n}\n"
+           ".vilna-mosaic-section {\n\tpadding: 16px;\n\tborder-radius: 18px;\n"
+           "\tbackground-size: cover;\n\tbackground-repeat: no-repeat;\n"
+           "\tbackground-position: 36% 50%;\n}\n"
+           ".vilna-mosaic-section:hover {\n\tfilter: brightness(1.04);\n}\n"]
+    dark = []
+    for s in sections:
+        sel = f".vilna-mosaic-section.vilna-mosaic-{s['id']}"
+        url = f"file://{COVERS}/{s['id']}"
+        out.append(f"{sel} {{\n\tbackground-image: url('{url}-light.svg');\n\tcolor: #13213A;\n}}\n")
+        dark.append(f"\t{sel} {{\n\t\tbackground-image: url('{url}-dark.svg');\n\t\tcolor: #FFFFFF;\n\t}}\n")
+    out.append("@media (prefers-color-scheme: dark) {\n" + "".join(dark) + "}\n")
+    return "".join(out)
+
+
 ABOUT_CSS = """
 /* Vilna: the trust marks of the app page (ADR 0037 point 6). */
 .vilna-trust {
@@ -865,8 +1016,9 @@ def main(argv: list[str]) -> int:
     apply_sidebar(sections)
     apply_name()
     apply_carousel()
+    apply_mosaic(sections)
     apply_about()
-    print(f"vilna-store-sections: {len(sections)} sections, side panel, name Store/Крамниця, showcase carousel: applied")
+    print(f"vilna-store-sections: {len(sections)} sections, side panel, name Store/Крамниця, showcase carousel, mosaic: applied")
     return 0
 
 

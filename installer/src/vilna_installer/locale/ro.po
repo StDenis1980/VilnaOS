@@ -592,18 +592,6 @@ msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de c
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
 msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de calculator. Veți avea nevoie de ea dacă uitați fraza-parolă. Nimeni altcineva nu o are, nici măcar Vilna."
 
-msgid "To show that you saved it, type the last group of the key (8 letters):"
-msgstr "Ca să confirmați că ați salvat-o, tastați ultimul grup al cheii (8 litere):"
-
-msgid "The last group of the recovery key"
-msgstr "Ultimul grup al cheii de recuperare"
-
-msgid "That is not the last group. Look at the key again."
-msgstr "Acesta nu este ultimul grup. Uitați-vă din nou la cheie."
-
-msgid "Right. The key is saved."
-msgstr "Corect. Cheia este salvată."
-
 msgid "Recovery key, letter by letter: {key}"
 msgstr "Cheia de recuperare, literă cu literă: {key}"
 
@@ -724,6 +712,60 @@ msgstr "Cheie de recuperare. Este doar desenată pe ecran, ca alte programe să 
 
 msgid "Read the key aloud"
 msgstr "Citiți cheia cu voce tare"
+
+msgid "The disk is encrypted. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna."
+msgstr "Discul este criptat. Fără această cheie, dacă discul nu se deschide altfel, nimeni nu vă mai poate recupera fișierele: nici dumneavoastră, nici Vilna."
+
+msgid "Save it in two places if you can. Do not keep the only copy on this computer, in its bag or in a password manager on this computer."
+msgstr "Dacă puteți, salvați-o în două locuri. Nu păstrați singura copie pe acest calculator, în geanta lui sau într-un manager de parole de pe acest calculator."
+
+msgid "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+msgstr "Cheia se tastează cu cratime, exact cum este afișată. Cifrele mici nu fac parte din ea."
+
+msgid "Save to a USB stick"
+msgstr "Salvează pe un stick USB"
+
+msgid "Show as a QR code for a phone"
+msgstr "Arată ca un cod QR pentru telefon"
+
+msgid "Hide the QR code"
+msgstr "Ascunde codul QR"
+
+msgid "QR code of the recovery key, for the camera of a phone"
+msgstr "Codul QR al cheii de recuperare, pentru camera unui telefon"
+
+msgid "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+msgstr "Nu există niciun stick USB pe care să salvați. Introduceți unul, așteptați câteva secunde și apăsați din nou butonul."
+
+msgid "There is more than one USB stick. Leave only the one for the key and press again."
+msgstr "Sunt mai multe stickuri USB. Lăsați doar pe cel pentru cheie și apăsați din nou."
+
+msgid "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+msgstr "Salvată pe stickul „{name}” ca {file}. Păstrați stickul departe de calculator."
+
+msgid "The key could not be saved to this stick. Try another one."
+msgstr "Cheia nu a putut fi salvată pe acest stick. Încercați altul."
+
+msgid "Take the USB stick with the key out first, then press «{button}» again."
+msgstr "Mai întâi scoateți stickul USB cu cheia, apoi apăsați din nou „{button}”."
+
+msgid "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+msgstr "Cheia de recuperare a discului Vilna. Când calculatorul o cere la pornire, tastați-o cu cratime:"
+
+msgid "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+msgstr "Pentru a verifica dacă ați copiat-o corect, tastați grupurile {first} și {second} (câte 8 litere):"
+
+msgid "Group {n} of the recovery key"
+msgstr "Grupul {n} al cheii de recuperare"
+
+msgid "Group {n} does not match. Look at the key again."
+msgstr "Grupul {n} nu se potrivește. Uitați-vă din nou la cheie."
+
+msgid "Right. Both groups match."
+msgstr "Corect. Ambele grupuri se potrivesc."
+
+msgid "I saved the key, and not only on this computer"
+msgstr "Am salvat cheia, și nu doar pe acest calculator"
 
 msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
 msgstr "Apăsați butonul chiar dumneavoastră, cu tastatura sau cu mouse-ul: Sandro nu acceptă apăsări de la alte programe."

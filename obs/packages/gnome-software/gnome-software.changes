@@ -1,4 +1,15 @@
 -------------------------------------------------------------------
+Thu Dec 24 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna16 (ADR 0037 point 3, variant C): the Explore page is a
+  mosaic of cards: the banner, beside it one app of the showcase (page
+  "home-card") and two sections ("home_sections") with their cover and the
+  number of apps. A narrow window puts the cards under the banner. The grid
+  of all sections now shows only while the side panel is hidden. The new
+  code is vilna-mosaic.c. The home banner is white on blue, and its arrows
+  are white on a dark disc, in both styles.
+
+-------------------------------------------------------------------
 Wed Dec 16 15:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna14 (issue #618, ADR 0037 point 12): the app page of a
