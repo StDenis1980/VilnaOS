@@ -66,9 +66,9 @@ modules:
       - type: extra-data
         filename: app.deb
         only-arches: [x86_64]
-        url: https://windsurf-stable.codeiumdata.com/wVxQEIWkwPUEAGf3/apt/pool/main/d/devin-desktop/Devin-linux-x64-3.15.14.deb
-        sha256: "74a70c939d1d4f43ade7b73ceafb0bf94ac18ded3b3865367a492e4bfa041141"
-        size: 307678940
+        url: https://windsurf-stable.codeiumdata.com/wVxQEIWkwPUEAGf3/apt/pool/main/d/devin-desktop/Devin-linux-x64-3.18.13.deb
+        sha256: "c751bc0fe845be51732bb21333d2f0f5a92d5a73c0afd5354464906acb71786d"
+        size: 305410892
       - type: file
         path: ../electron-deb/apply_extra.sh
       - type: file

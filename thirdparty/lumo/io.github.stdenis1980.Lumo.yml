@@ -125,9 +125,9 @@ modules:
       - type: extra-data
         filename: app.deb
         only-arches: [x86_64]
-        url: https://lumo.protondownload.com/linux/0.5.11/Lumo_0.5.11_amd64.deb
-        sha256: "06e1f6f8115ea88d78d7d519c13af7fdaa4a6f87d97eafbe8c6781a149a01be0"
-        size: 7419268
+        url: https://lumo.protondownload.com/linux/0.5.12/Lumo_0.5.12_amd64.deb
+        sha256: "569817a3c6b584292b7831126df6db6b51f129c829327c23c5fe0d84ad0b4e81"
+        size: 7470738
       - type: file
         path: apply_extra.sh
       - type: file
