@@ -43,3 +43,22 @@
 ; special execution directory in /run: Permission denied", KLX, 21.12.2026),
 ; because no rule let init_t manage the new type. The label comes back together
 ; with the rules, written from AVC messages of a real session.
+
+; ---------------------------------------------------------------------------
+; The userdel hook vilna-userdel-home removes the btrfs subvolume of a
+; removed person's home. userdel runs as useradd_t, which may not delete
+; subvolumes, so this one file runs in unconfined_service_t instead of
+; widening useradd_t.
+(type vilna_userdel_exec_t)
+(roletype object_r vilna_userdel_exec_t)
+(typeattributeset file_type (vilna_userdel_exec_t))
+(typeattributeset exec_type (vilna_userdel_exec_t))
+(filecon "/usr/libexec/sandro/vilna-userdel-home" file
+    (system_u object_r vilna_userdel_exec_t ((s0) (s0))))
+(optional sandro_userdel_hook
+    (allow useradd_t vilna_userdel_exec_t (file (getattr open read execute map ioctl)))
+    (allow useradd_t unconfined_service_t (process (transition)))
+    (allow unconfined_service_t vilna_userdel_exec_t (file (entrypoint getattr open read execute map ioctl)))
+    (allow unconfined_service_t useradd_t (process (sigchld)))
+    (allow unconfined_service_t useradd_t (fd (use)))
+    (typetransition useradd_t vilna_userdel_exec_t process unconfined_service_t))

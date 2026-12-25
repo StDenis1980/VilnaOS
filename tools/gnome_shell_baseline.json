@@ -1,10 +1,10 @@
 {
-  "gnome-shell": "51.1-2.1",
+  "gnome-shell": "51.2-1.2",
   "files": {
     "extensions/extension.js": "d807812bb7152ddfc900f9b856cd86393a678a2ec90fbadba23aa9e227da8989",
     "gdm/authList.js": "b251422e4c52bfd7b4897a92eca0af9886ce1f06549687f3814821ca441d5a6e",
     "gdm/authMenuButton.js": "0735f40f356e3a47567c8e0a1c2401753fe1d89192913a76a79d95f7c44374cb",
-    "gdm/authPrompt.js": "bea27da6f855e738b7a1f0fe2308d46ff80d9748b59e83424d90d1de1693d27a",
+    "gdm/authPrompt.js": "4183338339a12bffff32a7810baaadd85a85e760bb6804696f5c54e87f488eff",
     "gdm/authServices.js": "516748c7ab95c9da89066780e97a336f191db76aadddd67802b72f5361acc1fd",
     "gdm/authServicesLegacy.js": "3b0c729d4993f2d41e19f7a5e7b6436b7bf0226fec84f75929679934ee9d9952",
     "gdm/authServicesSSSDSwitchable.js": "98adec3082c9908cb8313ff7ccb5d0f0837ac08d05b798a98bf9a0e1f84377b8",
@@ -13,7 +13,7 @@
     "gdm/credentialManager.js": "b40fac1414956162365febd65bf5419782636ee6e32bdd8eb32c36ae42c9df8f",
     "gdm/fido2TokenManager.js": "0b772d8090820a545057b0abc07feda82232979874d13dd82b8a71f25ac6405b",
     "gdm/fingerprintManager.js": "5e7e8321c1b2b0ff6de85c07e2e3d83cc41d60f766517371e8d57f4026b79104",
-    "gdm/loginDialog.js": "0a654c507c3cb7f659ad2521a4bb94b120fab90b672989cd4f5342b96344cad7",
+    "gdm/loginDialog.js": "ceeabe397827b21a10c08bdb0a6ab7a6a1734f3ed2eae1c4a6d32262bfc0fb02",
     "gdm/oVirt.js": "952c51c207c85d531b523e1a047f09cfe06eb7a312ca5d14ff21a7cd4130ece7",
     "gdm/realmd.js": "aa1f1eb2a8582307d239be5e8d2f36fd11dc347688b0783fdf2f60cc8b523616",
     "gdm/settings.js": "8b4d43e409699b17b2050eee15ff001b6af42774046ef1e694d3132f62ceb221",
@@ -22,15 +22,15 @@
     "gdm/util.js": "ec7d6332bcde97077ec543e3d4d00cc5528ebaa2cade04f62d9324e1dba6b33c",
     "gdm/vmware.js": "f5cda7b56c4c8c0940ceb0f5a75b12c070af7953384c5e1b170e6fe734522172",
     "gdm/webLogin.js": "fea47255db35395c5b5330f7fde9be37602e96fd65e1409452b4b08a14fc1249",
-    "misc/inputMethod.js": "fbaa6738b2f14b525d90eca236b6aa1eb2c28cf18e531ed01d1474c01019009a",
+    "misc/inputMethod.js": "5963ab2fb0018f08e604c928ffd2e178ed9d47f3406cccfa5c27f23e271067c7",
     "ui/calendar.js": "67b7ef2d19117e5d0a1c66acb136626ce509b0d99e02edc080b3f23f066369c5",
-    "ui/dash.js": "aa2a4d49737ee85a4db1076f213412d38a72d0047b68ce149c4e25f1b2a4ef29",
+    "ui/dash.js": "54d3bd544eff9a4fa88c84f9325fb51f6fcc6aa4158dc81f15b45c4063846c9b",
     "ui/layout.js": "7ae1874d471aedcebea3eb4bec3baf9f35517bdfef3d0db2752ee185a7864454",
     "ui/main.js": "0d6a069faa68f9b919b02e0c1891dbc38ab2066f1c7ff15f3d98bd618f25532f",
-    "ui/messageTray.js": "2b2ac705a5fba29785cacefd04c04b8f568e32ca157a87ed1f1e309dcdf582fd",
+    "ui/messageTray.js": "d5a95f5bd622fdca8f7e1f7960074037eb21d33d5d98fc8aa812000896cc3d2e",
     "ui/panelMenu.js": "d1ee9dc5e8f576c3b26a99c008e7ed804295ca07b971d8af44b5a5d25021c3d8",
     "ui/popupMenu.js": "de2745013b532e92a2dbd71f61ae2c1c5a6dd1afffb57f7fcbcbb7095db67113",
-    "ui/status/keyboard.js": "2a2a9fde82cbec659b404a442235cff38f854f179dd68489fc0013ccd36f604d",
+    "ui/status/keyboard.js": "125bb68a5a2ca63bb7f96f0d20a376a409f87fbac0850128d8fe05f20ded1f50",
     "ui/windowManager.js": "b7a7e6ea249f77496f5b84f76d1b3ee7f14f2c3d659392513998b3c46827ae47"
   }
 }

@@ -45,6 +45,7 @@
   "gloxi_need_ram": "Cel puțin 8 GB de RAM, mai bine 16 GB; aproximativ 3 GB de spațiu liber pentru model.",
   "gloxi_install_h": "Instalare",
   "gloxi_install_soon": "Gloxi 0.1 apare la sfârșitul lui ianuarie 2027. Până atunci îl poți <a href=\"{{guide_url}}\">compila din codul sursă</a>.",
+  "gloxi_cra": "Versiune de test: nu respectă încă Regulamentul UE privind reziliența cibernetică (CRA) și este disponibilă numai pentru testare.",
   "gloxi_step_download": "Descarcă <code>gloxi.flatpak</code> și <code>gloxi.flatpak.sha256</code> din cea mai recentă versiune:",
   "gloxi_releases": "Versiuni pe GitHub",
   "gloxi_step_verify": "Verifică dacă fișierul este complet și nu a fost înlocuit:",

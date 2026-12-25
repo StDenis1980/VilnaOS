@@ -471,7 +471,10 @@ def test_templates_do_not_claim_live_verification() -> None:
 
 def test_testers_site_needs_a_password_and_keeps_queries_out_of_logs() -> None:
     site = _read(ROOT / "vps" / "searxng-testers.caddy")
-    assert "search.vilnaos.com {" in site and "basicauth {" in site
+    assert "search.vilnaos.com {" in site and "respond 401" in site
+    assert "import /etc/caddy/searxng-testers" in site
+    assert "basicauth" not in site  # bcrypt would let a flood load the only core
+    assert "grep -q '^header Authorization" in _read(ROOT / "vps" / "install.sh")
     assert not re.search(r"(?m)^\s*log\b", site)
     assert "header_up -Authorization" in site
     assert "header_up X-Forwarded-For 127.0.0.1" in site

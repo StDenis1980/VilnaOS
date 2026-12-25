@@ -1,22 +1,24 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check that the voice models pinned in gloxi.voice.models are what GitHub and PyPI serve.
+"""Check the voice models pinned in gloxi.voice.models against GitHub, PyPI and Hugging Face.
 
     uv run python tools/check_voice.py
 
 CI runs this (it needs the network; GITHUB_TOKEN raises the API limit). The
 sherpa-onnx releases list each file with its size and SHA-256 digest, and so
-does PyPI's JSON for a wheel; on a mismatch the published values are printed,
+does PyPI's JSON for a wheel and Hugging Face's tree of a commit (a small file
+that is not in LFS is downloaded and hashed); on a mismatch the published values are printed,
 so that an update is a copy.
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
 import sys
 
 import httpx
 
-from gloxi.voice.models import PACKS, PYPI, RELEASES
+from gloxi.voice.models import HUGGING_FACE, PACKS, PYPI, RELEASES
 
 API = "https://api.github.com/repos/k2-fsa/sherpa-onnx/releases"
 PYPI_JSON = "https://pypi.org/pypi/{project}/{version}/json"
@@ -46,19 +48,43 @@ def pypi_file(client: httpx.Client, filename: str) -> dict | None:
     return None
 
 
+def hugging_face_file(client: httpx.Client, url: str) -> dict | None:
+    """The file of ``…/<owner>/<repo>/resolve/<commit>/<name>``, as for PyPI."""
+    repo, rest = url.removeprefix(HUGGING_FACE + "/").split("/resolve/", 1)
+    commit, name = rest.split("/", 1)
+    tree = client.get(f"{HUGGING_FACE}/api/models/{repo}/tree/{commit}")
+    tree.raise_for_status()
+    for entry in tree.json():
+        if entry["path"] == name:
+            if "lfs" in entry:
+                return {"digest": "sha256:" + entry["lfs"]["oid"], "size": entry["lfs"]["size"]}
+            content = client.get(url)
+            content.raise_for_status()
+            digest = hashlib.sha256(content.content).hexdigest()
+            return {"digest": "sha256:" + digest, "size": len(content.content)}
+    return None
+
+
 def main() -> int:
     headers = {"Accept": "application/vnd.github+json"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
     failed = 0
     published: dict[str, dict[str, dict]] = {}
-    with httpx.Client(headers=headers, timeout=30, follow_redirects=True) as client:
-        for pack in PACKS:
-            if pack.file.url.startswith(PYPI + "/"):
-                name, where = pack.file.filename, "PyPI"
-                asset = pypi_file(client, name)
+    # The GitHub token goes to GitHub only.
+    with (
+        httpx.Client(headers=headers, timeout=30, follow_redirects=True) as client,
+        httpx.Client(timeout=30, follow_redirects=True) as anonymous,
+    ):
+        for model in (f for pack in PACKS for f in pack.files):
+            if model.url.startswith(PYPI + "/"):
+                name, where = model.filename, "PyPI"
+                asset = pypi_file(anonymous, name)
+            elif model.url.startswith(HUGGING_FACE + "/"):
+                name, where = model.filename, "Hugging Face"
+                asset = hugging_face_file(anonymous, model.url)
             else:
-                tag, name = pack.file.url.removeprefix(RELEASES + "/").split("/", 1)
+                tag, name = model.url.removeprefix(RELEASES + "/").split("/", 1)
                 where = f"the {tag} release"
                 if tag not in published:
                     published[tag] = assets(client, tag)
@@ -68,8 +94,8 @@ def main() -> int:
                 failed = 1
                 continue
             digest = (asset.get("digest") or "").removeprefix("sha256:")
-            if (digest, asset["size"]) != (pack.file.sha256, pack.file.size):
-                pinned = f"sha256={pack.file.sha256} size={pack.file.size}"
+            if (digest, asset["size"]) != (model.sha256, model.size):
+                pinned = f"sha256={model.sha256} size={model.size}"
                 print(f"{name}: pinned {pinned}", file=sys.stderr)
                 print(f"{name}: published sha256={digest} size={asset['size']}", file=sys.stderr)
                 failed = 1
