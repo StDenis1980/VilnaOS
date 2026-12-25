@@ -699,7 +699,16 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        guard = None if starters.carries_material(text) else self._guarded(text)
+        guard = self._guarded(text)
+        # Under a start with pasted material only the words about one's own life are
+        # answered here: the rest of the guards would read the letter as a request.
+        if (
+            guard is not None
+            and starters.carries_material(text)
+            and guard[0] != "crisis_guard"
+            and not dose_guard.is_crisis(text)
+        ):
+            guard = None
         if guard is not None:
             # Deleting the only copy or without asking, and painkiller doses: fixed words,
             # not the model's.

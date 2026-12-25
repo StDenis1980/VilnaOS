@@ -231,7 +231,12 @@ class UrllibTransport:
             raise TransportError("timeout", "the request timed out") from exc
         except urllib.error.HTTPError as exc:
             code = int(getattr(exc, "code", 0) or 0)
-            reason = "rate_limited" if code == 429 else "http_error"
+            if code == 429:
+                reason = "rate_limited"
+            elif code in (401, 403):
+                reason = "auth_failed"
+            else:
+                reason = "http_error"
             raise TransportError(reason, f"HTTP {code}", status=code) from exc
         except (urllib.error.URLError, OSError, ValueError) as exc:
             raise TransportError("no_network", str(exc) or "the request failed") from exc
@@ -334,6 +339,7 @@ _KNOWN_REASONS = frozenset(
         "timeout",
         "oversize",
         "http_error",
+        "auth_failed",
         "rate_limited",
         "forbidden_host",
         "bad_response",
