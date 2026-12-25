@@ -12,14 +12,22 @@
 #     /usr/lib64/gnome-shell/libshell-N.so and not in a .gresource file (#617);
 #   * the extension runs in a headless Shell of that version, in a user session
 #     and on the login screen (shell-extension/tests/shell/run.sh).
-# Job "next" does the same for the coming GNOME (beta of 52) from the
-# GNOME:Next repository of openSUSE, and only says so when it has none yet.
+# Job "next" does the same for the coming GNOME (52, from its alpha) from the
+# GNOME:Next repository of openSUSE. While that repository still has 51 the job
+# only says so; a repository that cannot be read makes it red.
+#
+# No run on Saturday (project rule: nothing that notifies from Friday's sunset
+# in Valencia to Saturday's). 05:41 UTC on Friday is the morning, well before it.
 name: GNOME Shell watch
 
 on:
   schedule:
-    - cron: "41 5 * * *"
+    - cron: "41 5 * * 0-5"
   workflow_dispatch:
+    inputs:
+      next_major:
+        description: Lowest GNOME Shell major the job "next" checks (51 tries its whole path today)
+        default: "52"
   pull_request:
     paths:
       - "shell-extension/**"
@@ -103,7 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     container: opensuse/tumbleweed
     env:
-      NEXT_MAJOR: "52"
+      NEXT_MAJOR: ${{ inputs.next_major || '52' }}
     steps:
       - name: Retry helper for the package mirrors
         # The Tumbleweed mirrors are published in pieces: zypper fails for some
@@ -123,18 +131,29 @@ jobs:
           chmod +x /usr/local/bin/again
       - name: Install the coming GNOME Shell
         id: install
+        # GNOME:Next is built for openSUSE_Factory only; there is no
+        # openSUSE_Tumbleweed folder (until 25.12.2026 this job asked for one,
+        # got 404 and stayed green without ever looking).
         run: |
           again zypper -n --gpg-auto-import-keys install --no-recommends git tar gzip python3 glib2-tools
-          if zypper -n --gpg-auto-import-keys ar -f -p 70 \
-              https://download.opensuse.org/repositories/GNOME:/Next/openSUSE_Tumbleweed/ gnome-next \
-             && zypper -n --gpg-auto-import-keys refresh gnome-next \
-             && zypper -n install --no-recommends --allow-vendor-change --from gnome-next gnome-shell \
-             && [ "$(rpm -q --qf '%{VERSION}' gnome-shell | cut -d. -f1)" = "$NEXT_MAJOR" ]; then
-            echo "have=yes" >>"$GITHUB_OUTPUT"
-          else
-            echo "have=no" >>"$GITHUB_OUTPUT"
-            echo "::notice::No GNOME Shell $NEXT_MAJOR in GNOME:Next yet; nothing to check"
+          zypper -n --gpg-auto-import-keys ar -f -p 70 \
+            https://download.opensuse.org/repositories/GNOME:/Next/openSUSE_Factory/ gnome-next
+          again zypper -n --gpg-auto-import-keys refresh gnome-next
+          # "52~alpha-1.1" -> 52
+          major=$(zypper -n -q --xmlout search -s -x -t package -r gnome-next gnome-shell \
+            | grep -o 'edition="[0-9]*' | grep -o '[0-9]*$' | sort -n | tail -n 1)
+          if [ -z "$major" ]; then
+            echo "::error::GNOME:Next has no gnome-shell package; the check of the coming GNOME is blind"
+            exit 1
           fi
+          if [ "$major" -lt "$NEXT_MAJOR" ]; then
+            echo "have=no" >>"$GITHUB_OUTPUT"
+            echo "::notice::GNOME:Next still has GNOME Shell $major, not $NEXT_MAJOR; nothing to check"
+            exit 0
+          fi
+          again zypper -n install --no-recommends --allow-vendor-change --from gnome-next gnome-shell
+          echo "have=yes" >>"$GITHUB_OUTPUT"
+          echo "major=$major" >>"$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.install.outputs.have == 'yes'
         with:
@@ -156,7 +175,7 @@ jobs:
               lib=$(ls /usr/lib64/gnome-shell/libshell-*.so | sort -V | tail -n 1)
               if gresource extract "$lib" /org/gnome/shell/gdm/authServicesLegacy.js \
                   | grep -A3 '_connectFingerprintManager' | grep -q '_reauthOnly'; then
-                echo "::error::GNOME Shell $NEXT_MAJOR still stops the fingerprint on the login screen and the patch no longer applies"
+                echo "::error::GNOME Shell of GNOME:Next still stops the fingerprint on the login screen and the patch no longer applies"
                 exit 1
               fi
               ;;
@@ -169,8 +188,10 @@ jobs:
           adwaita-icon-theme gsettings-desktop-schemas
       - name: The extension in a headless Shell (the extension may not list this version yet)
         if: steps.install.outputs.have == 'yes'
+        env:
+          MAJOR: ${{ steps.install.outputs.major }}
         run: |
           # Only in this run: the extension is allowed to load on the new major.
-          sed -i "s/\"51\"\]/\"51\", \"$NEXT_MAJOR\"]/" shell-extension/vilna@stdenis1980.github.io/metadata.json
+          sed -i "s/\"51\"\]/\"51\", \"$MAJOR\"]/" shell-extension/vilna@stdenis1980.github.io/metadata.json
           .github/scripts/headless-shell.sh user
           .github/scripts/headless-shell.sh gdm
