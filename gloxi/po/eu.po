@@ -2238,16 +2238,16 @@ msgid "NVIDIA via sherpa-onnx on Hugging Face"
 msgstr "NVIDIA, sherpa-onnx bidez Hugging Face-en"
 
 #: src/gloxi/voice/models.py
-msgid "Piper via sherpa-onnx on GitHub"
-msgstr "Piper, sherpa-onnx bidez GitHub-en"
+msgid "Piper via sherpa-onnx on Hugging Face"
+msgstr "Piper, sherpa-onnx bidez Hugging Face-en"
 
 #: src/gloxi/voice/models.py
-msgid "Silero via sherpa-onnx on GitHub"
-msgstr "Silero, sherpa-onnx bidez GitHub-en"
+msgid "Silero via sherpa-onnx on Hugging Face"
+msgstr "Silero, sherpa-onnx bidez Hugging Face-en"
 
 #: src/gloxi/voice/models.py
-msgid "hexgrad via sherpa-onnx on GitHub"
-msgstr "hexgrad, sherpa-onnx bidez GitHub-en"
+msgid "hexgrad via sherpa-onnx on Hugging Face"
+msgstr "hexgrad, sherpa-onnx bidez Hugging Face-en"
 
 #: src/gloxi/voice/models.py
 msgid "lang-uk via PyPI"

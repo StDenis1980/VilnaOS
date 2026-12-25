@@ -2229,15 +2229,15 @@ msgid "NVIDIA via sherpa-onnx on Hugging Face"
 msgstr ""
 
 #: src/gloxi/voice/models.py
-msgid "Piper via sherpa-onnx on GitHub"
+msgid "Piper via sherpa-onnx on Hugging Face"
 msgstr ""
 
 #: src/gloxi/voice/models.py
-msgid "Silero via sherpa-onnx on GitHub"
+msgid "Silero via sherpa-onnx on Hugging Face"
 msgstr ""
 
 #: src/gloxi/voice/models.py
-msgid "hexgrad via sherpa-onnx on GitHub"
+msgid "hexgrad via sherpa-onnx on Hugging Face"
 msgstr ""
 
 #: src/gloxi/voice/models.py

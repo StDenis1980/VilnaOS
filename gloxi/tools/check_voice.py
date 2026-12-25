@@ -3,7 +3,8 @@
 
     uv run python tools/check_voice.py
 
-CI runs this (it needs the network; GITHUB_TOKEN raises the API limit). The
+It needs the network (GITHUB_TOKEN raises the API limit): CI runs it when a
+pull request changes a pin, and upstream-watch.yml every night. The
 sherpa-onnx releases list each file with its size and SHA-256 digest, and so
 does PyPI's JSON for a wheel and Hugging Face's tree of a commit (a small file
 that is not in LFS is downloaded and hashed); on a mismatch the published values are printed,

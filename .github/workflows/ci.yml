@@ -48,6 +48,8 @@ jobs:
         run: |
           python3 tools/check_site.py
           python3 tools/test_check_site.py
+      - name: The nightly check of upstream files (upstream-watch.yml)
+        run: python3 tools/test_upstream_files.py
       - name: The .desktop files are well formed and translated
         run: |
           python3 tools/check_desktop.py
@@ -434,11 +436,29 @@ jobs:
       - run: uv run ruff format --check .
       - name: Translations are up to date (ADR 0009)
         run: python3 tools/i18n.py check
+      # Other people's servers are asked only when a pull request changes what
+      # is pinned, so that a file replaced upstream does not turn every pull
+      # request red. upstream-watch.yml asks every night.
+      - name: Does this pull request change a pinned model
+        id: pins
+        if: github.event_name == 'pull_request' && matrix.python == '3.13'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '
+            .[]
+            | select(.filename | test("^gloxi/(src/gloxi/(engine|voice/models)|tools/check_(model|voice))\\.py$"))
+            | select((.filename | test("/tools/")) or (.patch == null)
+                     or (.patch | test("(?m)^[+-].*(https://|resolve/|sha256|size=|_COMMIT|_REPO|RELEASES|PYPI|HUGGING_FACE)")))
+            | .filename')
+          if [ -n "$changed" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; echo "$changed"; fi
       - name: The pinned model is the one Hugging Face serves
-        if: matrix.python == '3.13'
+        if: steps.pins.outputs.changed == 'true'
         run: uv run python tools/check_model.py
       - name: The pinned voice models are the ones GitHub serves (ADR 0015)
-        if: matrix.python == '3.13'
+        if: steps.pins.outputs.changed == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run python tools/check_voice.py
