@@ -74,6 +74,8 @@ def answer(request: dict, log: list) -> dict:
     log.append((method, params))
     if method == "sandro.hello":
         result = {"protocol": "0.1", "server": "fake-sandro"}
+    elif method == "sandro.catalog":
+        result = LISTING
     elif method == "sandro.tools":
         result = LISTING
     elif method == "sandro.request_action":
@@ -101,7 +103,7 @@ def answer(request: dict, log: list) -> dict:
 class FakeSandro:
     """Listens on a Unix socket in ``directory``; ``log`` collects (method, params)."""
 
-    def __init__(self, directory: str):
+    def __init__(self, directory: str, catalog: bool = True):
         self.path = os.path.join(directory, "agents.sock")
         self.log: list = []
         log = self.log
@@ -113,9 +115,13 @@ class FakeSandro:
         class Handler(socketserver.StreamRequestHandler):
             def handle(self):
                 for line in self.rfile:
-                    answered.wait()
                     try:
-                        reply = answer(json.loads(line), log)
+                        request = json.loads(line)
+                        if request.get("method") == "sandro.hello":
+                            answered.wait()
+                        if request.get("method") == "sandro.catalog" and not catalog:
+                            request = {**request, "method": "unknown"}
+                        reply = answer(request, log)
                     except ValueError:
                         reply = {"jsonrpc": "2.0", "id": None,
                                  "error": {"code": -32700, "message": "parse error"}}
