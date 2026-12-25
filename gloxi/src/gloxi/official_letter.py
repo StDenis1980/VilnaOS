@@ -445,7 +445,8 @@ def follows(text: str, *, later: bool = False) -> bool:
     greeted = re.match(_fold(r"\W*(шановн|estimad|dear\b|szanown)"), _fold(text))
     if later:
         strong = ibans(text) or scam_check.links(text) or greeted
-        return not _WRITE.search(_fold(text)) and bool(
+        # A request to write something opens with it; a letter says "write to us" later.
+        return not _WRITE.search(_fold(text[:40])) and bool(
             strong or (marked and len(text) >= LONG_LETTER)
         )
     # A letter need not have any of those: several lines or a salutation will do.

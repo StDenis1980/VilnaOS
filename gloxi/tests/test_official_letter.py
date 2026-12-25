@@ -349,3 +349,9 @@ def test_a_letter_after_other_talk_is_still_read_by_the_program():
     assert ol.SAY["uk"]["signs"] in "".join(chat.ask(PHISHING, chat.route(PHISHING)))
     order = "Відкрий термінал.\nПокажи вільне місце.\nПотім закрий його."
     assert not ol.follows(order, later=True)
+
+
+def test_a_later_letter_that_says_write_to_us_is_still_a_letter():
+    letter = "Dear customer, your account is on hold. Write to us at http://secure-pay.top/x today."
+    assert ol.follows(letter, later=True)
+    assert not ol.follows("Напиши відповідь на http://example.com/page і надішли її", later=True)
