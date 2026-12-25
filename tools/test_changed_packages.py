@@ -24,8 +24,11 @@ def built(*paths: str) -> set[str]:
 class Select(unittest.TestCase):
     def test_a_package_brings_what_builds_on_it_and_what_it_needs(self) -> None:
         gateway = built("privacy-gateway/src/x.py")
-        self.assertEqual({"python-vilna-privacy-gateway", "gloxi"}, gateway)
-        self.assertEqual(gateway, built("gloxi/src/gloxi/engine.py"))
+        self.assertEqual({"python-vilna-privacy-gateway", "gloxi", "vilna-mcp-websearch"}, gateway)
+        # vilna-mcp-websearch needs the gateway too; Gloxi does not need it.
+        self.assertEqual(
+            {"python-vilna-privacy-gateway", "gloxi"}, built("gloxi/src/gloxi/engine.py")
+        )
         self.assertEqual({"vilna-mcp-installer", "vilna-installer"}, built("mcp/installer/x.py"))
 
     def test_files_outside_the_package_folder_count(self) -> None:
