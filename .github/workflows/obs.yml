@@ -6,10 +6,14 @@ name: OBS packages
 on:
   push:
     branches: [main]
-    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml"]
+    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
   pull_request:
-    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml"]
+    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
   workflow_dispatch:
+    inputs:
+      snapshot:
+        description: "Build against this Tumbleweed snapshot (YYYYMMDD) instead of the live repositories"
+        required: false
 
 # A new push to a pull request cancels that pull request's older run; runs on
 # main (and tags, and manual runs) are never cancelled, each has its own group.
@@ -19,6 +23,12 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  # Empty: the live repositories, and a dated snapshot only when they are
+  # broken (.github/scripts/tumbleweed-repos.sh). The repository variable or
+  # the manual input pins one.
+  TUMBLEWEED_SNAPSHOT: ${{ inputs.snapshot || vars.TUMBLEWEED_SNAPSHOT }}
 
 defaults:
   run:
@@ -45,6 +55,15 @@ jobs:
           done
           EOF
           chmod +x /usr/local/bin/again
+      # Before git is installed this checkout is a plain download; the one
+      # below replaces it with a clone.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Choose a usable Tumbleweed
+        # The container is newer or older than the mirrors, or the mirrors are
+        # half published: then no -devel package installs (24.12.2026).
+        run: again .github/scripts/tumbleweed-repos.sh
       - name: Install build tools
         # The image can carry a newer rpm (linked to Lua 5.5) than the
         # repository's rpm-build and librpmbuild (Lua 5.4), while the
@@ -52,12 +71,6 @@ jobs:
         # with "PANIC: unprotected error in call to Lua API" (14.12.2026).
         # Install rpm-build first, then make rpm match its version.
         run: |
-          again zypper -n --gpg-auto-import-keys refresh
-          # The container image can be newer than what the repositories serve
-          # (24.12.2026: libglib 2.90.3 in the image, glib2-devel 2.90.2 in the
-          # repository), and then no -devel package installs. Bring the image
-          # to the repositories' versions, down or up, before anything else.
-          again zypper -n dup --no-recommends --allow-downgrade
           again zypper -n --gpg-auto-import-keys install --no-recommends \
             git python3 rpm-build rpmlint python-rpm-macros systemd-rpm-macros sysuser-tools \
             tar gzip xz cargo python3-kiwi
@@ -69,10 +82,30 @@ jobs:
           rpm -qa 'rpm*' 'librpm*' 'liblua*' | sort
           rpm --eval '%{lua: print("lua ok")}'
       - uses: actions/checkout@v4
+        with:
+          # The pull request's own changes are HEAD^1..HEAD of the merge commit.
+          fetch-depth: 2
+      - name: Choose the packages to build
+        # A pull request builds what it touches (obs/tools/changed_packages.py);
+        # main and manual runs build everything.
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git diff --name-only --no-renames HEAD^1 HEAD \
+              | python3 obs/tools/changed_packages.py | tee -a "$GITHUB_ENV"
+          else
+            python3 obs/tools/changed_packages.py --all | tee -a "$GITHUB_ENV"
+          fi
       - name: Assemble packages
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           python3 obs/tools/obs_sync.py assemble build/obs
+          # Images stay; a package not chosen is neither fetched nor built.
+          for dir in build/obs/*/; do
+            name=$(basename "$dir")
+            [ -f "$dir$name.spec" ] || continue
+            case " $BUILD_PACKAGES " in *" $name "*) ;; *) rm -rf "$dir" ;; esac
+          done
       - name: Cache downloaded sources
         uses: actions/cache@v4
         with:
@@ -112,6 +145,9 @@ jobs:
             echo "::endgroup::"
           done
       - name: Check image descriptions
+        # Only with every RPM built; what the images need is in the specs and
+        # in obs/images, and a change there is a full build.
+        if: env.FULL_BUILD == 'true'
         # --resolve: zypper solves each image against Tumbleweed and the RPMs
         # above, so a conflict shows here and not only as "unresolvable" on OBS.
         # --force: a plain-folder repository can look "up to date" by its
@@ -120,10 +156,12 @@ jobs:
           zypper -n --gpg-auto-import-keys refresh --force local-build
           python3 obs/tools/check_images.py --rpms build/rpm/RPMS --resolve
       - name: rpmlint
+        if: env.BUILD_PACKAGES != ''
         run: |
           rpmlint --ignore-unused-rpmlintrc -r obs/ci-rpmlintrc build/rpm/RPMS/*/*.rpm \
             || echo "::warning::rpmlint reported problems, see the log"
       - uses: actions/upload-artifact@v4
+        if: env.BUILD_PACKAGES != ''
         with:
           name: rpms
           path: build/rpm/RPMS/
@@ -155,13 +193,13 @@ jobs:
           done
           EOF
           chmod +x /usr/local/bin/again
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Choose a usable Tumbleweed
+        run: again .github/scripts/tumbleweed-repos.sh
       - name: Install osc
-        # dup first, as in the rpm job above: the image can be newer than the
-        # repositories, and then installing fails.
-        run: |
-          again zypper -n --gpg-auto-import-keys refresh
-          again zypper -n dup --no-recommends --allow-downgrade
-          again zypper -n --gpg-auto-import-keys install --no-recommends git python3 osc cargo
+        run: again zypper -n --gpg-auto-import-keys install --no-recommends git python3 osc cargo
       - uses: actions/checkout@v4
       - name: Configure osc
         env:

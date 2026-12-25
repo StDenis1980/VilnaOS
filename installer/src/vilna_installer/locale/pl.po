@@ -592,18 +592,6 @@ msgstr "Zapisz ten klucz lub zrób mu zdjęcie i przechowuj z dala od komputera.
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
 msgstr "Zapisz ten klucz lub zrób mu zdjęcie i przechowuj z dala od komputera. Będzie potrzebny, gdy zapomnisz frazę hasła. Nikt inny go nie ma, nawet Vilna."
 
-msgid "To show that you saved it, type the last group of the key (8 letters):"
-msgstr "Aby potwierdzić, że klucz jest zapisany, wpisz jego ostatnią grupę (8 liter):"
-
-msgid "The last group of the recovery key"
-msgstr "Ostatnia grupa klucza odzyskiwania"
-
-msgid "That is not the last group. Look at the key again."
-msgstr "To nie jest ostatnia grupa. Spójrz na klucz jeszcze raz."
-
-msgid "Right. The key is saved."
-msgstr "Zgadza się. Klucz jest zapisany."
-
 msgid "Recovery key, letter by letter: {key}"
 msgstr "Klucz odzyskiwania, litera po literze: {key}"
 
@@ -724,6 +712,60 @@ msgstr "Klucz odzyskiwania. Jest tylko narysowany na ekranie, aby inne programy 
 
 msgid "Read the key aloud"
 msgstr "Przeczytaj klucz na głos"
+
+msgid "The disk is encrypted. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna."
+msgstr "Dysk jest zaszyfrowany. Bez tego klucza, jeśli dysk nie otworzy się w inny sposób, nikt nie odzyska Twoich plików: ani Ty, ani Vilna."
+
+msgid "Save it in two places if you can. Do not keep the only copy on this computer, in its bag or in a password manager on this computer."
+msgstr "Jeśli możesz, zapisz go w dwóch miejscach. Nie trzymaj jedynej kopii na tym komputerze, w torbie z nim ani w menedżerze haseł na tym komputerze."
+
+msgid "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+msgstr "Klucz wpisuje się z myślnikami, dokładnie tak, jak pokazano. Małe cyfry nie są jego częścią."
+
+msgid "Save to a USB stick"
+msgstr "Zapisz na pendrivie USB"
+
+msgid "Show as a QR code for a phone"
+msgstr "Pokaż jako kod QR dla telefonu"
+
+msgid "Hide the QR code"
+msgstr "Ukryj kod QR"
+
+msgid "QR code of the recovery key, for the camera of a phone"
+msgstr "Kod QR klucza odzyskiwania dla aparatu telefonu"
+
+msgid "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+msgstr "Brak pendrive’a, na którym można zapisać. Podłącz go, poczekaj kilka sekund i naciśnij przycisk ponownie."
+
+msgid "There is more than one USB stick. Leave only the one for the key and press again."
+msgstr "Podłączono więcej niż jeden pendrive. Zostaw tylko ten na klucz i naciśnij ponownie."
+
+msgid "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+msgstr "Zapisano na pendrivie „{name}” jako {file}. Trzymaj pendrive z dala od komputera."
+
+msgid "The key could not be saved to this stick. Try another one."
+msgstr "Nie udało się zapisać klucza na tym pendrivie. Spróbuj innego."
+
+msgid "Take the USB stick with the key out first, then press «{button}» again."
+msgstr "Najpierw wyjmij pendrive z kluczem, potem naciśnij „{button}” jeszcze raz."
+
+msgid "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+msgstr "Klucz odzyskiwania dysku Vilna. Gdy komputer poprosi o niego przy uruchamianiu, wpisz go z myślnikami:"
+
+msgid "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+msgstr "Aby sprawdzić, że klucz został dobrze przepisany, wpisz grupy {first} i {second} (po 8 liter):"
+
+msgid "Group {n} of the recovery key"
+msgstr "Grupa {n} klucza odzyskiwania"
+
+msgid "Group {n} does not match. Look at the key again."
+msgstr "Grupa {n} się nie zgadza. Spójrz na klucz jeszcze raz."
+
+msgid "Right. Both groups match."
+msgstr "Dobrze. Obie grupy się zgadzają."
+
+msgid "I saved the key, and not only on this computer"
+msgstr "Klucz jest zapisany, i to nie tylko na tym komputerze"
 
 msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
 msgstr "Naciśnij przycisk samodzielnie, klawiaturą lub myszą: Sandro nie przyjmuje naciśnięć od innych programów."

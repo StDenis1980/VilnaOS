@@ -213,3 +213,21 @@ en = [
     "It is a closed program from Valve, which is why it is marked non-free",
     "Games with kernel-level anti-cheat (Fortnite, Valorant) do not work on Linux",
 ]
+
+[[app]]
+id = "org.localsend.localsend_app"
+trust = ["free", "verified-author", "offline"]
+[app.hook]
+uk = "Передайте фото чи документ із телефона на комп'ютер напряму"
+en = "Send a photo or a document from your phone straight to your computer"
+[app.reasons]
+uk = [
+    "Файли йдуть вашою домашньою мережею, без хмари",
+    "Не потрібен обліковий запис",
+    "Є для телефонів і комп'ютерів з різними системами",
+]
+en = [
+    "Files travel over your home network, not a cloud",
+    "No account needed",
+    "Runs on phones and computers with different systems",
+]

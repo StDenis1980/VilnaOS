@@ -592,18 +592,6 @@ msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. 
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
 msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. La necessitaràs si oblides la frase de contrasenya. Ningú més la té, ni tan sols Vilna."
 
-msgid "To show that you saved it, type the last group of the key (8 letters):"
-msgstr "Per confirmar que l'has guardada, escriu l'últim grup de la clau (8 lletres):"
-
-msgid "The last group of the recovery key"
-msgstr "L'últim grup de la clau de recuperació"
-
-msgid "That is not the last group. Look at the key again."
-msgstr "Aquest no és l'últim grup. Torna a mirar la clau."
-
-msgid "Right. The key is saved."
-msgstr "Correcte. La clau està guardada."
-
 msgid "Recovery key, letter by letter: {key}"
 msgstr "Clau de recuperació, lletra per lletra: {key}"
 
@@ -724,6 +712,60 @@ msgstr "Clau de recuperació. Només està dibuixada a la pantalla, perquè altr
 
 msgid "Read the key aloud"
 msgstr "Llegeix la clau en veu alta"
+
+msgid "The disk is encrypted. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna."
+msgstr "El disc està xifrat. Sense aquesta clau, si el disc no s’obre d’una altra manera, ningú no pot recuperar els vostres fitxers: ni vós ni Vilna."
+
+msgid "Save it in two places if you can. Do not keep the only copy on this computer, in its bag or in a password manager on this computer."
+msgstr "Si podeu, deseu-la en dos llocs. No deixeu l’única còpia en aquest ordinador, a la seva bossa ni en un gestor de contrasenyes d’aquest ordinador."
+
+msgid "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+msgstr "La clau s’escriu amb els guionets, tal com es mostra. Els números petits no en formen part."
+
+msgid "Save to a USB stick"
+msgstr "Desa en una memòria USB"
+
+msgid "Show as a QR code for a phone"
+msgstr "Mostra com a codi QR per a un telèfon"
+
+msgid "Hide the QR code"
+msgstr "Amaga el codi QR"
+
+msgid "QR code of the recovery key, for the camera of a phone"
+msgstr "Codi QR de la clau de recuperació, per a la càmera d’un telèfon"
+
+msgid "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+msgstr "No hi ha cap memòria USB on desar. Connecteu-ne una, espereu uns segons i torneu a prémer el botó."
+
+msgid "There is more than one USB stick. Leave only the one for the key and press again."
+msgstr "Hi ha més d’una memòria USB. Deixeu només la de la clau i torneu a prémer."
+
+msgid "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+msgstr "Desada a la memòria «{name}» com a {file}. Guardeu la memòria lluny de l’ordinador."
+
+msgid "The key could not be saved to this stick. Try another one."
+msgstr "No s’ha pogut desar la clau en aquesta memòria. Proveu-ne una altra."
+
+msgid "Take the USB stick with the key out first, then press «{button}» again."
+msgstr "Primer traieu la memòria USB amb la clau i després torneu a prémer «{button}»."
+
+msgid "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+msgstr "Clau de recuperació del disc de Vilna. Quan l’ordinador la demani en arrencar, escriviu-la amb els guionets:"
+
+msgid "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+msgstr "Per comprovar que l’heu copiada bé, escriviu els grups {first} i {second} (8 lletres cadascun):"
+
+msgid "Group {n} of the recovery key"
+msgstr "Grup {n} de la clau de recuperació"
+
+msgid "Group {n} does not match. Look at the key again."
+msgstr "El grup {n} no coincideix. Torneu a mirar la clau."
+
+msgid "Right. Both groups match."
+msgstr "Correcte. Els dos grups coincideixen."
+
+msgid "I saved the key, and not only on this computer"
+msgstr "He desat la clau, i no només en aquest ordinador"
 
 msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
 msgstr "Prem el botó directament, amb el teclat o el ratolí: Sandro no accepta pulsacions d'altres programes."

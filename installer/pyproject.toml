@@ -23,6 +23,8 @@ vilna-installer-engine = "vilna_installer.engine:main"
 [dependency-groups]
 dev = [
     "pytest>=8",
+    # On the image it is the system's python3-qrcode, as GTK is.
+    "qrcode>=7",
     "ruff>=0.6",
 ]
 

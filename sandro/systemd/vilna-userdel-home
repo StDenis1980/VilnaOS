@@ -9,6 +9,9 @@
 # runs as useradd_t, which may not delete subvolumes, and it never deletes
 # the nested ones. So when the files are to go too (userdel -r), this
 # removes the subvolume and leaves an empty folder for userdel to remove.
+# When the files are kept, the home is set aside for the administrator:
+# renamed, owned by root, mode 0700. A new person with the same uid cannot
+# read it, and one with the same name gets a home of their own.
 # The person's snapper config is removed with them in any case.
 #
 # A failure here stops userdel, so the person is not removed while their
@@ -96,19 +99,35 @@ if [ -e "$snapper_configs/mitos-$uid" ]; then
     fi
 fi
 
-[ "$remove" = yes ] || exit 0
-
-# Only a subvolume right under /home (inode 256), owned by this person
-# and by nobody else in passwd: the cases userdel itself would remove.
+# Only a folder right under /home, owned by this person and by nobody else
+# in passwd: the cases userdel itself would remove.
 case $home in
     "$home_root"/*/* | */. | */..) exit 0 ;;
     "$home_root"/?*) ;;
     *) exit 0 ;;
 esac
 [ -d "$home" ] && [ ! -L "$home" ] || exit 0
-[ "$(stat -c %i -- "$home")" = 256 ] || exit 0
 [ "$(stat -c %u -- "$home")" = "$uid" ] || exit 0
 [ "$(awk -F: -v h="$home" '$6 == h' "$passwd" | wc -l)" -eq 1 ] || exit 0
+
+if [ "$remove" = no ]; then
+    kept="$home.removed-$(date +%Y%m%d-%H%M%S)"
+    # Closed first, so nothing is left open if the rename fails.
+    mode=$(stat -c %a -- "$home") || exit 1
+    if ! { [ ! -e "$kept" ] && chown -- root:root "$home" && chmod -- 0700 "$home" &&
+        mv -- "$home" "$kept"; }; then
+        # The person stays, so the home has to be theirs again.
+        chown -- "$uid:$gid" "$home"
+        chmod -- "$mode" "$home"
+        echo "vilna-userdel-home: cannot close $home, so $SUBJECT is not removed" >&2
+        exit 1
+    fi
+    echo "vilna-userdel-home: the files of $SUBJECT are kept in $kept, for the administrator" >&2
+    exit 0
+fi
+
+# userdel can remove an ordinary folder itself; a subvolume has inode 256.
+[ "$(stat -c %i -- "$home")" = 256 ] || exit 0
 
 if ! btrfs subvolume delete --recursive -C "$home"; then
     echo "vilna-userdel-home: cannot remove the files in $home, so $SUBJECT is not removed" >&2

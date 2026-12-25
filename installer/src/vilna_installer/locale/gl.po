@@ -592,18 +592,6 @@ msgstr "Anota esta clave ou sácalle unha foto, e gárdaa lonxe do ordenador. Ne
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
 msgstr "Anota esta clave ou sácalle unha foto, e gárdaa lonxe do ordenador. Necesitaraa se esqueces a frase de paso. Ninguén máis a ten, nin sequera Vilna."
 
-msgid "To show that you saved it, type the last group of the key (8 letters):"
-msgstr "Para confirmar que a gardaches, escribe o último grupo da clave (8 letras):"
-
-msgid "The last group of the recovery key"
-msgstr "O último grupo da clave de recuperación"
-
-msgid "That is not the last group. Look at the key again."
-msgstr "Ese non é o último grupo. Volve mirar a clave."
-
-msgid "Right. The key is saved."
-msgstr "Correcto. A clave está gardada."
-
 msgid "Recovery key, letter by letter: {key}"
 msgstr "Clave de recuperación, letra por letra: {key}"
 
@@ -724,6 +712,60 @@ msgstr "Clave de recuperación. Só está debuxada na pantalla, para que outros 
 
 msgid "Read the key aloud"
 msgstr "Ler a clave en voz alta"
+
+msgid "The disk is encrypted. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna."
+msgstr "O disco está cifrado. Sen esta chave, se o disco non se abre doutro xeito, ninguén pode recuperar os seus ficheiros: nin vostede nin Vilna."
+
+msgid "Save it in two places if you can. Do not keep the only copy on this computer, in its bag or in a password manager on this computer."
+msgstr "Se pode, gárdea en dous sitios. Non deixe a única copia neste ordenador, na súa funda nin nun xestor de contrasinais deste ordenador."
+
+msgid "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+msgstr "A chave escríbese cos guións, tal como se amosa. Os números pequenos non forman parte dela."
+
+msgid "Save to a USB stick"
+msgstr "Gardar nunha memoria USB"
+
+msgid "Show as a QR code for a phone"
+msgstr "Amosar como código QR para un teléfono"
+
+msgid "Hide the QR code"
+msgstr "Agochar o código QR"
+
+msgid "QR code of the recovery key, for the camera of a phone"
+msgstr "Código QR da chave de recuperación, para a cámara dun teléfono"
+
+msgid "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+msgstr "Non hai ningunha memoria USB na que gardar. Conecte unha, agarde uns segundos e prema o botón outra vez."
+
+msgid "There is more than one USB stick. Leave only the one for the key and press again."
+msgstr "Hai máis dunha memoria USB. Deixe só a da chave e prema outra vez."
+
+msgid "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+msgstr "Gardada na memoria «{name}» como {file}. Garde a memoria lonxe do ordenador."
+
+msgid "The key could not be saved to this stick. Try another one."
+msgstr "Non se puido gardar a chave nesta memoria. Probe con outra."
+
+msgid "Take the USB stick with the key out first, then press «{button}» again."
+msgstr "Primeiro retire a memoria USB coa chave e despois prema «{button}» outra vez."
+
+msgid "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+msgstr "Chave de recuperación do disco de Vilna. Cando o ordenador a pida ao arrincar, escríbaa cos guións:"
+
+msgid "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+msgstr "Para comprobar que a copiou ben, escriba os grupos {first} e {second} (8 letras cada un):"
+
+msgid "Group {n} of the recovery key"
+msgstr "Grupo {n} da chave de recuperación"
+
+msgid "Group {n} does not match. Look at the key again."
+msgstr "O grupo {n} non coincide. Mire a chave outra vez."
+
+msgid "Right. Both groups match."
+msgstr "Correcto. Os dous grupos coinciden."
+
+msgid "I saved the key, and not only on this computer"
+msgstr "Gardei a chave, e non só neste ordenador"
 
 msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
 msgstr "Preme o botón directamente, co teclado ou o rato: Sandro non acepta pulsacións doutros programas."
