@@ -63,6 +63,8 @@
 
   <releases>
 
+    <release version="1.15.0" date="2026-12-25"/>
+
     <release version="1.11.1" date="2026-12-14"/>
 
     <release version="1.6.0" date="2026-12-01"/>

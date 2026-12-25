@@ -59,15 +59,15 @@ modules:
       - type: extra-data
         filename: app.deb
         only-arches: [x86_64]
-        url: https://downloads.cursor.com/grokbot/stable/67ecf8bbbfe86f0920c3e9f52850c082312efed2/linux/x64/grok-bot_1.11.1_amd64.deb
-        sha256: "006c9de2975afadd68fefec6a7a108a9304c50566786d327526f60639c8aaf83"
-        size: 120727012
+        url: https://downloads.cursor.com/grokbot/stable/b05bb87942c0498c7e20d1a779a19aaae97b632f/linux/x64/grok-bot_1.15.0_amd64.deb
+        sha256: "c2f55e23705321f2db01cfd198f8a09fbf454bef8b956aff9274b3fd6468812a"
+        size: 125775584
       - type: extra-data
         filename: app.deb
         only-arches: [aarch64]
-        url: https://downloads.cursor.com/grokbot/stable/67ecf8bbbfe86f0920c3e9f52850c082312efed2/linux/arm64/grok-bot_1.11.1_arm64.deb
-        sha256: "12a474242bb3ff56cec3846a98f41d7c803e02b7d363cfc53fd204a224a133e1"
-        size: 116757348
+        url: https://downloads.cursor.com/grokbot/stable/b05bb87942c0498c7e20d1a779a19aaae97b632f/linux/arm64/grok-bot_1.15.0_arm64.deb
+        sha256: "4d478acf235226aaa9accf89bd33109063df35dc9c8bfb9df24bccf1ce3b304d"
+        size: 121528748
       - type: file
         path: ../electron-deb/apply_extra.sh
       - type: file
