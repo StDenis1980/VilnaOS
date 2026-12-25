@@ -929,8 +929,8 @@ msgstr "Program v tomto počítači"
 msgid "Revoke this agent?"
 msgstr "Odvolat tohoto agenta?"
 
-msgid "Sends what it reads to a cloud model"
-msgstr "Posílá, co přečte, cloudovému modelu"
+msgid "Counted as a cloud model: what it reads may leave this computer"
+msgstr "Považován za cloudový model: co přečte, může opustit tento počítač"
 
 msgid "Switch to a cloud model"
 msgstr "Přepnout na cloudový model"
@@ -972,8 +972,8 @@ msgstr "Sandro žádá o vaše svolení"
 msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
 msgstr "Povolit programu «{name}» číst stav tohoto počítače (přístup agenta, pozorovatel)?"
 
-msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
-msgstr "Program, který není Gloxi, žádá o používání Sandra jako AI agenta. Mohl by jen číst, ve složkách, které jste povolili, a každé volání se zapisuje do jeho vlastního deníku."
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal. \"Allow once\" lets it in until it disconnects; \"Always allow\" remembers it until you remove it in Permissions. Sandro cannot know where its model runs, so it counts it as a cloud one: what it reads may leave this computer."
+msgstr "Program, který není Gloxi, žádá o používání Sandra jako agent AI. Mohl by jen číst, ve složkách, které jste povolili, a každé jeho volání se zapisuje do jeho vlastního deníku. „Povolit jednou“ ho pustí dovnitř, dokud se neodpojí; „Vždy povolit“ si ho zapamatuje, dokud ho neodeberete v „Oprávnění“. Sandro nemůže vědět, kde běží jeho model, proto ho považuje za cloudový: co přečte, může opustit tento počítač."
 
 msgid "Program «{name}»: {what}"
 msgstr "Program «{name}»: {what}"
@@ -986,3 +986,18 @@ msgstr "{agent} požádal o {what}"
 
 msgid "{agent}: {what}"
 msgstr "{agent}: {what}"
+
+msgid "What the program says (Sandro cannot check it): «{reason}»"
+msgstr "Co říká program (Sandro to nemůže ověřit): „{reason}“"
+
+msgid "Agent access is off"
+msgstr "Přístup agentů je vypnutý"
+
+msgid "«{program}» asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "„{program}“ žádá o připojení a nic nedostává. Přístup agentů můžete zapnout v „Oprávnění“."
+
+msgid "A program asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "Program žádá o připojení a nic nedostává. Přístup agentů můžete zapnout v „Oprávnění“."
+
+msgid "asks you each time it connects"
+msgstr "ptá se při každém připojení"

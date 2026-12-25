@@ -929,8 +929,8 @@ msgstr "Programa šiame kompiuteryje"
 msgid "Revoke this agent?"
 msgstr "Atšaukti šį agentą?"
 
-msgid "Sends what it reads to a cloud model"
-msgstr "Siunčia perskaitytą turinį debesies modeliui"
+msgid "Counted as a cloud model: what it reads may leave this computer"
+msgstr "Laikomas debesijos modeliu: tai, ką perskaito, gali palikti šį kompiuterį"
 
 msgid "Switch to a cloud model"
 msgstr "Perjungti į debesies modelį"
@@ -972,8 +972,8 @@ msgstr "Sandro prašo jūsų leidimo"
 msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
 msgstr "Leisti programai «{name}» skaityti šio kompiuterio būseną (agento prieiga, stebėtojas)?"
 
-msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
-msgstr "Programa, kuri nėra Gloxi, prašo naudoti Sandro kaip DI agentą. Ji galėtų tik skaityti jūsų leistuose aplankuose, o kiekvienas jos kreipinys įrašomas į jos atskirą žurnalą."
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal. \"Allow once\" lets it in until it disconnects; \"Always allow\" remembers it until you remove it in Permissions. Sandro cannot know where its model runs, so it counts it as a cloud one: what it reads may leave this computer."
+msgstr "Programa, kuri nėra Gloxi, prašo naudotis Sandro kaip DI agentas. Ji galėtų tik skaityti jūsų leistuose aplankuose, o kiekvienas jos iškvietimas įrašomas į jos pačios žurnalą. „Leisti vieną kartą“ įleidžia ją, kol ji atsijungs; „Leisti visada“ įsimena, kol ją pašalinsite skiltyje „Leidimai“. Sandro negali žinoti, kur veikia jos modelis, todėl laiko jį debesijos modeliu: tai, ką ji perskaito, gali palikti šį kompiuterį."
 
 msgid "Program «{name}»: {what}"
 msgstr "Programa «{name}»: {what}"
@@ -986,3 +986,18 @@ msgstr "{agent} prašė {what}"
 
 msgid "{agent}: {what}"
 msgstr "{agent}: {what}"
+
+msgid "What the program says (Sandro cannot check it): «{reason}»"
+msgstr "Ką sako programa (Sandro negali to patikrinti): „{reason}“"
+
+msgid "Agent access is off"
+msgstr "Agentų prieiga išjungta"
+
+msgid "«{program}» asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "„{program}“ prašė prisijungti ir nieko negavo. Agentų prieigą galite įjungti skiltyje „Leidimai“."
+
+msgid "A program asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "Programa prašė prisijungti ir nieko negavo. Agentų prieigą galite įjungti skiltyje „Leidimai“."
+
+msgid "asks you each time it connects"
+msgstr "klausia kaskart prisijungdama"

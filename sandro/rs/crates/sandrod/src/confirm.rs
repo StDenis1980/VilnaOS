@@ -108,9 +108,20 @@ fn label(a: Answer) -> &'static str {
 pub fn render(q: &Question) -> String {
     let mut lines = vec![
         String::new(),
-        "─── Sandro: Gloxi asks for permission ───".to_owned(),
+        if q.agent.is_some() {
+            "─── Sandro asks for your permission ───".to_owned()
+        } else {
+            "─── Sandro: Gloxi asks for permission ───".to_owned()
+        },
         format!("  {}  ({})", shown(&q.summary), q.level),
-        format!("  Gloxi's reason: {}", shown(&q.reason)),
+        if q.agent.is_some() {
+            format!(
+                "  What the program says (Sandro cannot check it): «{}»",
+                shown(&q.reason)
+            )
+        } else {
+            format!("  Gloxi's reason: {}", shown(&q.reason))
+        },
     ];
     lines.extend(
         q.resources
@@ -239,6 +250,7 @@ mod tests {
             taint_sources: Vec::new(),
             choices,
             content: None,
+            agent: None,
         }
     }
 

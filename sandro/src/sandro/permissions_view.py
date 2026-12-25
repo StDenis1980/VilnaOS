@@ -384,7 +384,8 @@ class Agent:
     id: str
     name: str
     kind: str  # "flatpak" or "native"
-    cloud: bool  # it sends what it reads to a cloud model
+    cloud: bool  # counted as sending what it reads to a cloud model
+    remember: bool = True  # False: let in once, asks again when it connects
 
 
 @dataclass(frozen=True)
@@ -406,6 +407,7 @@ def agents_from(answer: Any) -> Agents:
                     name=str(a.get("name") or a["id"]),
                     kind=str(a.get("kind") or "native"),
                     cloud=a.get("cloud") is not False,
+                    remember=a.get("remember") is not False,
                 )
             )
     return Agents(available=True, enabled=answer.get("enabled") is True, items=tuple(items))
@@ -413,12 +415,13 @@ def agents_from(answer: Any) -> Agents:
 
 def agent_subtitle(a: Agent) -> str:
     where = (
-        _("Sends what it reads to a cloud model")
+        _("Counted as a cloud model: what it reads may leave this computer")
         if a.cloud
         else _("Works with a model on this computer")
     )
     how = _("App from a store") if a.kind == "flatpak" else _("Program on this computer")
-    return f"{where} · {how} · " + _("can only look, never change")
+    said = f"{where} · {how} · " + _("can only look, never change")
+    return said if a.remember else f"{said} · " + _("asks you each time it connects")
 
 
 def agents_switch_message(code: Any) -> str:

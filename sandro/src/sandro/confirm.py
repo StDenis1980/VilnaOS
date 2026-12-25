@@ -55,6 +55,8 @@ class Question:
     choices: tuple[Answer, ...]  # what the user may pick besides DENY
     # The exact arguments, when "allow" means "allow exactly this".
     content: dict | None = None
+    # The outside agent that asks (ADR 0038); only sandrod sets it.
+    agent: str = ""
 
 
 def choices_for(level: Level, in_bounds: bool) -> tuple[Answer, ...]:
@@ -205,7 +207,10 @@ OWN_QUESTIONS = (
     "Each program is asked about separately the first time and can only read.",
     "Let the program «{name}» read the state of this computer (agent access, observer)?",
     "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, "
-    "within the folders you allowed, and every call is written to its own journal.",
+    "within the folders you allowed, and every call is written to its own journal. "
+    '"Allow once" lets it in until it disconnects; "Always allow" remembers it until you '
+    "remove it in Permissions. Sandro cannot know where its model runs, so it counts it as a "
+    "cloud one: what it reads may leave this computer.",
 )
 
 
@@ -228,11 +233,21 @@ AGENT_SUMMARY = "Program «{name}»: {what}"
 _AGENT_ASKS = re.compile(r"Agent «(.*?)»: (.*)", re.S)
 
 
-def asked_by_agent(summary: str, taint_sources=()) -> bool:
-    """A question raised by an outside agent (not Gloxi): Sandro put its name in front."""
-    return bool(_AGENT_ASKS.fullmatch(summary)) and any(
-        str(s).startswith("agent:") for s in taint_sources
-    )
+def asked_by_agent(summary: str, agent: object = "") -> bool:
+    """A question raised by an outside agent (not Gloxi): sandrod said which one and put
+    its name in front. A summary alone proves nothing: a tool words it."""
+    return bool(agent) and bool(_AGENT_ASKS.fullmatch(summary))
+
+
+# The reason of an agent is whatever its model wrote.
+AGENT_REASON = "What the program says (Sandro cannot check it): «{reason}»"
+
+
+def agent_reason(reason: str) -> str:
+    """The agent's words, marked as its own. On one line and quoted, so they cannot pass
+    for lines of the window itself ("Can be undone.")."""
+    words = " ".join(str(reason).split()).replace("«", "‹").replace("»", "›")
+    return _(AGENT_REASON).format(reason=words)
 
 
 def _desktop_name(app_id: str) -> str:
@@ -274,7 +289,7 @@ def own_question(tool: str) -> bool:
 
 def render(question: Question) -> str:
     own = own_question(question.tool)
-    agent = not own and asked_by_agent(question.summary, question.taint_sources)
+    agent = not own and asked_by_agent(question.summary, question.agent)
     summary = (
         own_text(question.summary)
         if own
@@ -292,8 +307,12 @@ def render(question: Question) -> str:
         f"─── {heading} ───",
         f"  {shown(summary)}  ({question.level.name})",
         "  "
-        + (_("Reason: ") if own or agent else _("Gloxi's reason: "))
-        + shown(own_text(question.reason) if own_question(question.tool) else question.reason),
+        + (
+            shown(agent_reason(question.reason))
+            if agent
+            else (_("Reason: ") if own else _("Gloxi's reason: "))
+            + shown(own_text(question.reason) if own else question.reason)
+        ),
     ]
     lines += [f"    • {shown(readable_resource(r))}" for r in question.resources[:10]]
     if len(question.resources) > 10:

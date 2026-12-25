@@ -1211,7 +1211,7 @@ msgstr "Esquecer isto"
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxi aínda non lembra nada sobre vostede."
 
-#: src/gloxi/gui/memory_dialog.py
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/search_dialog.py
 msgid "It takes effect the next time Gloxi starts."
 msgstr "Ten efecto a próxima vez que se inicie Gloxi."
 
@@ -1262,6 +1262,75 @@ msgstr "Gloxi está aberto noutra xanela."
 #: src/gloxi/gui/remote.py
 msgid "The connection to the Gloxi service was lost. Try again."
 msgstr "Perdeuse a conexión co servizo de Gloxi. Téntao de novo."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "A SearXNG server"
+msgstr "Un servidor SearXNG"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "API key"
+msgstr "Chave de API"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Address"
+msgstr "Enderezo"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave Search, with your own key"
+msgstr "Brave Search, coa súa propia chave"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave gets your searches and keeps them for up to 90 days."
+msgstr "Brave recibe as súas buscas e consérvaas ata 90 días."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Let Gloxi search the web"
+msgstr "Permitir que Gloxi busque na web"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Name"
+msgstr "Nome"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Password"
+msgstr "Contrasinal"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Remove"
+msgstr "Retirar"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Removed."
+msgstr "Retirado."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Save"
+msgstr "Gardar"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Saved."
+msgstr "Gardado."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Service"
+msgstr "Servizo"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Testers: enter the name and password you were given. This server gets your searches."
+msgstr "Probadores: introduzan o nome e o contrasinal que recibiron. Este servidor recibe as súas buscas."
+
+#: src/gloxi/gui/search_dialog.py
+#, python-brace-format
+msgid "The administrator of this computer set the address {url}; it is used instead."
+msgstr "A administración deste computador fixou o enderezo {url}; úsase ese."
+
+#: src/gloxi/gui/search_dialog.py src/gloxi/gui/window.py
+msgid "Web search"
+msgstr "Busca na web"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Where to search"
+msgstr "Onde buscar"
 
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
@@ -1795,6 +1864,34 @@ msgstr "Activaches este programa na configuración de Gloxi"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Atención: o modelo na nube cambiou algúns valores enmascarados, así que non se puideron restaurar. Revisa a resposta antes de usala."
+
+#: src/gloxi/search_access.py
+msgid "Could not remove it from the GNOME keyring."
+msgstr "Non foi posíbel retirar do chaveiro de GNOME."
+
+#: src/gloxi/search_access.py
+msgid "Could not save it in the GNOME keyring."
+msgstr "Non foi posíbel gardar no chaveiro de GNOME."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password as you got them: at least 12 characters, no spaces."
+msgstr "Introduza o nome e o contrasinal tal como os recibiu: polo menos 12 caracteres, sen espazos."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Introduza o nome e o contrasinal deste enderezo ou prema antes «Retirar»."
+
+#: src/gloxi/search_access.py
+msgid "The GNOME keyring did not answer."
+msgstr "O chaveiro de GNOME non respondeu."
+
+#: src/gloxi/search_access.py
+msgid "The address must start with https://."
+msgstr "O enderezo debe comezar por https://."
+
+#: src/gloxi/search_access.py
+msgid "This is not a valid API key."
+msgstr "Esta non é unha chave de API válida."
 
 #: src/gloxi/sources.py
 msgid "I am not allowed to use the internet for this, so I did not search."

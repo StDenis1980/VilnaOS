@@ -379,6 +379,12 @@
       "text": "En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. También puedes pedírselo a Gloxi, por ejemplo «Activa el tema oscuro», y cambia el estilo a petición tuya. El tema claro vuelve igual."
     },
     {
+      "heading": "¿Cómo activo la búsqueda web en Gloxi, dónde pongo la contraseña de probador o la clave de Brave?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Abra la ventana de Gloxi y pulse el botón «Búsqueda web» de arriba (el icono del globo). Active «Permitir que Gloxi busque en la web» (desactivado por defecto; se aplica la próxima vez que arranque Gloxi). Los probadores eligen «Un servidor SearXNG», dejan la dirección https://search.vilnaos.com y escriben el nombre y la contraseña que recibieron; un servidor SearXNG propio se escribe igual. La otra opción es Brave Search con su propia clave, que se obtiene en Brave según sus condiciones. Pulse «Guardar». La contraseña y la clave se guardan en el anillo de claves de GNOME. El servicio elegido recibe lo que usted busca. «Quitar» borra lo guardado."
+    },
+    {
       "heading": "¿Cómo entro y firmo en España: Cl@ve, certificado digital FNMT, AutoFirma, DNIe?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -595,6 +601,12 @@
       "text": "Open \"Appearance\" in the system settings and choose the dark style (dark mode). You can also ask Gloxi, for example \"Turn on the dark theme\", and it changes the style at your request. The light theme comes back the same way."
     },
     {
+      "heading": "How do I turn on web search in Gloxi, where do I enter the tester password or the Brave key?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Open the Gloxi window and press the \"Web search\" button at the top (the globe icon). Turn on \"Let Gloxi search the web\" (off by default; it takes effect the next time Gloxi starts). Testers choose \"A SearXNG server\", keep the address https://search.vilnaos.com and enter the name and password they were given; your own SearXNG server is entered the same way. The other choice is Brave Search with your own key, which you get from Brave under its terms. Press \"Save\". The password and the key are kept in the GNOME keyring. The service you choose gets what you search for. \"Remove\" erases what was saved."
+    },
+    {
       "heading": "How does Gloxi explain a bill?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -803,6 +815,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Для входу найпростіше Cl@ve: Cl@ve Móvil (QR-код і застосунок Cl@ve на телефоні) або Cl@ve Permanente, якщо сайт їх приймає. Це працює в браузері без сертифіката на комп'ютері. Сертифікат FNMT можна мати у файлі .p12 або .pfx, наприклад копію з мобільного застосунку FNMT, і додати у Firefox: Налаштування, «Приватність і безпека», «Переглянути сертифікати», «Ваші сертифікати», «Імпортувати». Для входу цього достатньо, за інструкціями Agencia Tributaria для Firefox у Linux. Підпис через AutoFirma й картка DNIe зі зчитувачем у Vilna не перевірені: не обіцяємо, що вони працюють. В AutoFirma для Linux є відома помилка з сертифікатом зі сховища Firefox; іноді допомагає вибрати сам файл .p12. Якщо треба терміново підписати, майте запасний спосіб. Файл сертифіката й пароль нікому не надсилайте, Gloxi теж."
+    },
+    {
+      "heading": "Як увімкнути пошук в інтернеті в Gloxi, куди ввести пароль тестера чи ключ Brave?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Відкрийте вікно Gloxi й натисніть кнопку «Пошук в інтернеті» вгорі (значок глобуса). Увімкніть «Дозволити Gloxi шукати в інтернеті» (типово вимкнено, діє від наступного запуску Gloxi). Тестери вибирають «Сервер SearXNG», залишають адресу https://search.vilnaos.com і вводять видані ім'я та пароль; свій сервер SearXNG вводиться так само. Інший варіант: Brave Search із власним ключем, який ви отримуєте в Brave за його умовами. Натисніть «Зберегти». Пароль і ключ зберігаються у сховищі ключів GNOME. Ваші пошукові запити отримує вибраний сервіс. «Вилучити» стирає збережене."
     },
     {
       "heading": "Який комп'ютер потрібен для Gloxi, скільки пам'яті, чи потрібна відеокарта?",

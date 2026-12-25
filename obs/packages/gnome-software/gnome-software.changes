@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec 25 08:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna17 (issue #618): the privacy marks of the app page, their
+  heading and "Warning:" are in all 15 languages of ADR 0009; before, any
+  language but Ukrainian showed English.
+
+-------------------------------------------------------------------
 Thu Dec 24 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna16 (ADR 0037 point 3, variant C): the Explore page is a
