@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-store-content
-Version:        0.10
+Version:        0.11
 Release:        0
 Summary:        Sections and banners of the Vilna store
 License:        GPL-3.0-or-later AND CC-BY-SA-4.0

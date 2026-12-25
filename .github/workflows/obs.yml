@@ -69,10 +69,30 @@ jobs:
           rpm -qa 'rpm*' 'librpm*' 'liblua*' | sort
           rpm --eval '%{lua: print("lua ok")}'
       - uses: actions/checkout@v4
+        with:
+          # The pull request's own changes are HEAD^1..HEAD of the merge commit.
+          fetch-depth: 2
+      - name: Choose the packages to build
+        # A pull request builds what it touches (obs/tools/changed_packages.py);
+        # main and manual runs build everything.
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git diff --name-only --no-renames HEAD^1 HEAD \
+              | python3 obs/tools/changed_packages.py | tee -a "$GITHUB_ENV"
+          else
+            python3 obs/tools/changed_packages.py --all | tee -a "$GITHUB_ENV"
+          fi
       - name: Assemble packages
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           python3 obs/tools/obs_sync.py assemble build/obs
+          # Images stay; a package not chosen is neither fetched nor built.
+          for dir in build/obs/*/; do
+            name=$(basename "$dir")
+            [ -f "$dir$name.spec" ] || continue
+            case " $BUILD_PACKAGES " in *" $name "*) ;; *) rm -rf "$dir" ;; esac
+          done
       - name: Cache downloaded sources
         uses: actions/cache@v4
         with:
@@ -112,6 +132,9 @@ jobs:
             echo "::endgroup::"
           done
       - name: Check image descriptions
+        # Only with every RPM built; what the images need is in the specs and
+        # in obs/images, and a change there is a full build.
+        if: env.FULL_BUILD == 'true'
         # --resolve: zypper solves each image against Tumbleweed and the RPMs
         # above, so a conflict shows here and not only as "unresolvable" on OBS.
         # --force: a plain-folder repository can look "up to date" by its
@@ -120,10 +143,12 @@ jobs:
           zypper -n --gpg-auto-import-keys refresh --force local-build
           python3 obs/tools/check_images.py --rpms build/rpm/RPMS --resolve
       - name: rpmlint
+        if: env.BUILD_PACKAGES != ''
         run: |
           rpmlint --ignore-unused-rpmlintrc -r obs/ci-rpmlintrc build/rpm/RPMS/*/*.rpm \
             || echo "::warning::rpmlint reported problems, see the log"
       - uses: actions/upload-artifact@v4
+        if: env.BUILD_PACKAGES != ''
         with:
           name: rpms
           path: build/rpm/RPMS/

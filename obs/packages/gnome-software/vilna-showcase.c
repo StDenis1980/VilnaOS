@@ -19,7 +19,10 @@
 /* The cover of the section as the background of the banner tile (the
  * covers of vilna-store-content, 1200x400: the left third is calm, for the
  * text). The text colours are those covers.py checks the contrast with. The
- * home page has no cover of its own and keeps the look of the app. */
+ * home page has no cover of its own: its banner is the big card of the
+ * mosaic, white on the blue of ADR 0037 variant C in both styles. Without
+ * this GNOME Software picks a background from the icon and writes on it in
+ * the theme's grey-black, which reads badly on a strong colour. */
 static void
 vilna_showcase_set_cover (GsApp *app, const gchar *page_id)
 {
@@ -27,8 +30,20 @@ vilna_showcase_set_cover (GsApp *app, const gchar *page_id)
 	const gchar *text = dark ? "#FFFFFF" : "#13213A";
 	g_autofree gchar *css = NULL;
 
-	if (g_strcmp0 (page_id, "home") == 0)
+	/* The small card of the mosaic (vilna-mosaic.c) is no banner tile. */
+	if (g_strcmp0 (page_id, "home-card") == 0)
 		return;
+	if (g_strcmp0 (page_id, "home") == 0) {
+		/* White reads at 5.9:1 or more along the whole gradient. */
+		gs_app_set_metadata (app, "GnomeSoftware::FeatureTile-css",
+				     "#tile {\n"
+				     "  background-image: linear-gradient(135deg, #1F345C 0%, #2458D8 100%);\n"
+				     "  color: #FFFFFF;\n"
+				     "}\n"
+				     "#name { color: #FFFFFF; }\n"
+				     "#summary { color: #FFFFFF; }\n");
+		return;
+	}
 	css = g_strdup_printf ("#tile {\n"
 			       "  background-image: url('file://%s/%s-%s.svg');\n"
 			       "  background-size: cover;\n"

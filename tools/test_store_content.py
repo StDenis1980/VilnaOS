@@ -81,7 +81,7 @@ class RealData(Base):
         self.assertEqual(ids[-1], build_store.OTHER)
         pages = [s["page"] for s in data["slots"]]
         self.assertEqual(pages[0], build_store.HOME, "home slots come first")
-        order = {sid: n for n, sid in enumerate([build_store.HOME, *ids])}
+        order = {sid: n for n, sid in enumerate([build_store.HOME, build_store.HOME_CARD, *ids])}
         self.assertEqual(pages, sorted(pages, key=order.__getitem__))
 
 
@@ -111,6 +111,20 @@ class Sections(Base):
         data = copy.deepcopy(self.sections)
         del data["section"][0]["title"]["eu"]
         self.assertTrue(build_store.validate_sections(data))
+
+
+class Mosaic(Base):
+    """ADR 0037 point 3: the cards beside the banner of the home page."""
+
+    def test_home_sections_are_real_sections(self) -> None:
+        for bad in (["nowhere"], ["other"], ["games", "games"], ["games", "work", "ai"]):
+            showcase = {"sponsored_enabled": False, "slot": [], "home_sections": bad}
+            self.assertTrue(build_store.validate_showcase(showcase, self.sections, self.picks), bad)
+
+    def test_nothing_paid_on_the_card(self) -> None:
+        paid = slot(page="home-card", kind="sponsored", sponsor=SPONSOR, end="2026-12-07")
+        self.assertTrue(self.errors([paid]))
+        self.assertEqual(self.errors([slot(page="home-card")]), [])
 
 
 class Slots(Base):

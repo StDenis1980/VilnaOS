@@ -22,7 +22,7 @@
 
    ```toml
    [[slot]]
-   page = "games"          # "home" або id розділу
+   page = "games"          # "home", "home-card" або id розділу
    position = 1            # порядок у каруселі
    kind = "editorial"      # editorial, vilna-pick або sponsored
    app = "net.supertuxkart.SuperTuxKart"
@@ -48,6 +48,10 @@
 - два місця на одній позиції сторінки в ті самі дні;
 - `vilna-pick` для програми поза «Рекомендовано Vilna» ([`picks.toml`](../vilna-software-picks/picks.toml), ADR 0012);
 - заголовок без української чи англійської (решта мов падає на англійську).
+
+## Мозаїка головної
+
+Поруч із банером головної стоять картка однієї програми (місце з `page = "home-card"`, перше на сьогодні) і картки двох розділів (`home_sections = ["creativity", "games"]`) з їхньою обкладинкою й числом програм (gnome-software 51.1+vilna16). Платного місця на `home-card` перевірка не пропускає, доки картка не вміє показати позначку «Реклама».
 
 ## Тексти про програми
 

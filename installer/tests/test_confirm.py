@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -11,7 +12,7 @@ import pytest
 from vilna_mcp_installer import machine as machines
 from vilna_mcp_installer import plan as plans
 
-from vilna_installer import confirm, encryption, start, summary
+from vilna_installer import confirm, encryption, keysave, start, summary
 from vilna_installer.vault import Vault
 
 UK = start.Texts("uk")
@@ -191,6 +192,50 @@ def test_the_screen_is_its_own_process():
     argv = confirm.command(Path("/run/p.json"), demo="windows", window=True)
     assert argv[1:3] == ["-m", "vilna_installer.confirm_window"]
     assert argv[3:] == ["--plan", "/run/p.json", "--demo", "windows", "--window"]
+
+
+# --- keeping the key -----------------------------------------------------------------
+
+
+def test_the_key_is_written_only_to_a_stick_that_is_not_part_of_the_install():
+    def disk(name, **more):
+        return {"id": name, "name": name, "partitions": [{"name": f"{name}1"}], **more}
+
+    survey = {
+        "disks": [
+            disk("nvme0n1"),
+            disk("sda", removable=True, boot_medium=True),
+            disk("sdb", removable=True),
+            disk("sdc", transport="usb"),
+            disk("sdd", removable=True),
+            disk("sde", removable=True, read_only=True),
+        ]
+    }
+    allowed = keysave.usb_devices({"disk": {"target": "sdd"}}, survey)
+    assert set(allowed) == {"sdb", "sdb1", "sdc", "sdc1"}
+
+
+def test_a_second_key_file_does_not_replace_the_first(tmp_path):
+    one, two = encryption.recovery_key(), encryption.recovery_key()
+    first = keysave.write(tmp_path, one, "Key:")
+    second = keysave.write(tmp_path, two, "Key:")
+    assert first != second
+    assert one in first.read_text() and two in second.read_text()
+
+
+def test_the_qr_code_has_a_quiet_zone_around_it():
+    pytest.importorskip("qrcode")
+    matrix = keysave.qr_matrix(encryption.recovery_key())
+    assert len(matrix) == len(matrix[0])
+    assert not any(matrix[0]) and not any(row[0] for row in matrix) and any(matrix[4])
+
+
+@pytest.mark.parametrize("code", [c for c in start.CODES if c != "en"])
+def test_the_key_texts_keep_their_blanks(code):
+    catalog = start.catalog(code)
+    for text in confirm.TEXTS:
+        blanks = sorted(re.findall(r"\{\w+\}", text))
+        assert sorted(re.findall(r"\{\w+\}", catalog.get(text, text))) == blanks, text
 
 
 # --- the vault ---------------------------------------------------------------------------

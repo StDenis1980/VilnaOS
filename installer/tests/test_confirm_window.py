@@ -57,14 +57,14 @@ def application():
     return _APP[0]
 
 
-def screen(path, kind="windows", tpm=True):
+def screen(path, kind="windows", tpm=True, machine=None):
     app = application()
     got = []
     key = encryption.recovery_key()
     win = confirm_window.ConfirmWindow(
         app,
         path,
-        machines.DemoMachine(kind),
+        machine or machines.DemoMachine(kind),
         key=key,
         stage="alpha",
         tpm=tpm,
@@ -73,23 +73,34 @@ def screen(path, kind="windows", tpm=True):
     return win, got, key
 
 
+def type_back(win, key):
+    """What the person does with the key: both groups and the tick."""
+    for index, entry in win.entries.items():
+        entry.set_text(encryption.groups(key)[index])
+    win.saved.set_active(True)
+
+
 def test_the_install_button_waits_for_the_key_the_tick_and_the_time(tmp_path):
     path = tmp_path / "plan.json"
     full_plan(path)
     win, got, key = screen(path)
     assert win.install.get_visible() and not win.install.get_sensitive()
     assert win.get_default_widget() is win.back  # Enter means «back»
-    win.entry.set_text(encryption.groups(key)[7])
+    type_back(win, key)
     win.understand.set_active(True)
     assert not win.install.get_sensitive()  # not before ARM_SECONDS
     assert spin(win.install.get_sensitive, confirm.ARM_SECONDS + 2)
     win.understand.set_active(False)
     assert not win.install.get_sensitive()
     win.understand.set_active(True)
-    win.entry.set_text(encryption.groups(key)[6])
+    first, second = win.entries
+    win.entries[second].set_text(encryption.groups(key)[first])
     assert not win.install.get_sensitive()
-    assert win.key_note.get_label() == win._(confirm.KEY_WRONG)
-    win.entry.set_text(encryption.groups(key)[7].upper())
+    assert win.key_note.get_label() == win._(confirm.KEY_WRONG).format(n=second + 1)
+    win.entries[second].set_text(encryption.groups(key)[second].upper())
+    win.saved.set_active(False)
+    assert not win.install.get_sensitive()
+    win.saved.set_active(True)
     win.gate.pointer_pressed(win.install)  # what a real mouse press tells the gate
     win.install.emit("clicked")
     assert got == [confirm.Outcome(True, confirm.sha256(path), key)]
@@ -103,7 +114,7 @@ def test_a_press_without_real_input_installs_nothing(tmp_path):
     path = tmp_path / "plan.json"
     full_plan(path)
     win, got, key = screen(path)
-    win.entry.set_text(encryption.groups(key)[7])
+    type_back(win, key)
     win.understand.set_active(True)
     assert spin(win.install.get_sensitive, confirm.ARM_SECONDS + 2)
     win.install.emit("clicked")
@@ -218,11 +229,61 @@ def test_the_screen_reader_hears_whether_the_key_group_is_right(tmp_path, monkey
     path = tmp_path / "plan.json"
     full_plan(path)
     win, _got, key = screen(path)
-    win.entry.set_text(encryption.groups(key)[6])
-    assert said == [win._(confirm.KEY_WRONG)]
+    first, second = win.entries
+    wrong = win._(confirm.KEY_WRONG).format(n=first + 1)
+    win.entry.set_text(encryption.groups(key)[second])
+    assert said == [wrong]
     win.entry.insert_text("x", -1)  # one more letter, the same note: said once
-    assert said == [win._(confirm.KEY_WRONG)]
-    win.entry.set_text(encryption.groups(key)[7])
+    assert said == [wrong]
+    for index, entry in win.entries.items():
+        entry.set_text(encryption.groups(key)[index])
     assert said[-1] == win._(confirm.KEY_OK)
     win.install.emit("clicked")  # not a real press
     assert said[-1] == win._(confirm.NOT_REAL)
+
+
+def stick_machine(plugged):
+    """The demo computer with a second USB stick, for the key, that may be taken out.
+
+    The demo's own stick is the one the live system runs from.
+    """
+    machine = machines.DemoMachine("windows")
+    own = machine.disks()
+    stick = machines.Disk("usb-Key_Stick", "sdz", "/dev/sdz", 8 << 30, removable=True)
+    machine.disks = lambda: [*own, stick] if plugged[0] else own
+    return machine
+
+
+def test_the_key_goes_to_a_stick_only_on_a_real_press_and_the_stick_comes_out(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / "plan.json"
+    full_plan(path)
+    plugged = [True]
+    machine = stick_machine(plugged)
+    # The plan was made and the screen opened without the stick; plugged in afterwards.
+    plugged[0] = False
+    win, got, key = screen(path, machine=machine)
+    plugged[0] = True
+    folder = tmp_path / "stick"
+    folder.mkdir()
+    monkeypatch.setattr(win, "sticks", lambda: [("sdz", "STICK", folder)])
+    win.usb.emit("clicked")  # not a real press
+    assert not list(folder.iterdir())
+    win.gate.pointer_pressed(win.usb)
+    win.usb.emit("clicked")
+    assert key in (folder / "vilna-recovery-key.txt").read_text()
+    out = win._(confirm.USB_OUT).format(button=win.install.get_label())
+    assert out in win.usb_note.get_label()
+
+    type_back(win, key)
+    win.understand.set_active(True)
+    assert spin(win.install.get_sensitive, confirm.ARM_SECONDS + 2)
+    win.gate.pointer_pressed(win.install)
+    win.install.emit("clicked")
+    assert got == [] and win.waiting.get_label() == out  # still in: nothing is confirmed
+    assert win.install.get_visible()
+    plugged[0] = False
+    win.gate.pointer_pressed(win.install)
+    win.install.emit("clicked")
+    assert got and got[0].confirmed

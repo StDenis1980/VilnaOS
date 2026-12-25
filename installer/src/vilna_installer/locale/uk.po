@@ -598,18 +598,6 @@ msgstr "Запишіть цей ключ або сфотографуйте йо�
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
 msgstr "Запишіть цей ключ або сфотографуйте його й зберігайте окремо від комп'ютера. Він знадобиться, якщо ви забудете фразу. Більше ні в кого його немає, навіть у команди проєкту Вільна."
 
-msgid "To show that you saved it, type the last group of the key (8 letters):"
-msgstr "Щоб підтвердити, що ключ збережено, введіть його останню групу (8 літер):"
-
-msgid "The last group of the recovery key"
-msgstr "Остання група ключа відновлення"
-
-msgid "That is not the last group. Look at the key again."
-msgstr "Це не остання група. Погляньте на ключ ще раз."
-
-msgid "Right. The key is saved."
-msgstr "Так. Ключ збережено."
-
 msgid "Recovery key, letter by letter: {key}"
 msgstr "Ключ відновлення, по літері: {key}"
 
@@ -730,6 +718,60 @@ msgstr "Ключ відновлення. Його лише намальован�
 
 msgid "Read the key aloud"
 msgstr "Прочитати ключ уголос"
+
+msgid "The disk is encrypted. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna."
+msgstr "Диск зашифровано. Без цього ключа, якщо диск не відкриється іншим способом, ваші файли не поверне ніхто: ні ви, ні команда Вільна."
+
+msgid "Save it in two places if you can. Do not keep the only copy on this computer, in its bag or in a password manager on this computer."
+msgstr "За можливості збережіть його у двох місцях. Не тримайте єдину копію на цьому комп'ютері, у сумці з ним чи в менеджері паролів на ньому."
+
+msgid "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+msgstr "Ключ вводять із дефісами, точно як показано. Малі цифри не є частиною ключа."
+
+msgid "Save to a USB stick"
+msgstr "Зберегти на USB-флешку"
+
+msgid "Show as a QR code for a phone"
+msgstr "Показати QR-код для телефона"
+
+msgid "Hide the QR code"
+msgstr "Сховати QR-код"
+
+msgid "QR code of the recovery key, for the camera of a phone"
+msgstr "QR-код ключа відновлення для камери телефона"
+
+msgid "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+msgstr "Немає флешки, на яку можна зберегти. Вставте її, зачекайте кілька секунд і натисніть кнопку ще раз."
+
+msgid "There is more than one USB stick. Leave only the one for the key and press again."
+msgstr "Вставлено кілька флешок. Залиште лише ту, що для ключа, і натисніть ще раз."
+
+msgid "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+msgstr "Збережено на флешку «{name}» як {file}. Зберігайте флешку окремо від комп'ютера."
+
+msgid "The key could not be saved to this stick. Try another one."
+msgstr "Не вдалося зберегти ключ на цю флешку. Спробуйте іншу."
+
+msgid "Take the USB stick with the key out first, then press «{button}» again."
+msgstr "Спершу вийміть флешку з ключем, потім натисніть «{button}» ще раз."
+
+msgid "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+msgstr "Ключ відновлення диска Вільна. Коли комп'ютер попросить його під час запуску, введіть із дефісами:"
+
+msgid "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+msgstr "Щоб перевірити, що ключ переписано правильно, введіть групи {first} і {second} (по 8 літер):"
+
+msgid "Group {n} of the recovery key"
+msgstr "Група {n} ключа відновлення"
+
+msgid "Group {n} does not match. Look at the key again."
+msgstr "Група {n} не збігається. Подивіться на ключ ще раз."
+
+msgid "Right. Both groups match."
+msgstr "Так. Обидві групи збігаються."
+
+msgid "I saved the key, and not only on this computer"
+msgstr "Ключ збережено, і не лише на цьому комп'ютері"
 
 msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
 msgstr "Натисніть кнопку самі, клавіатурою або мишею: Sandro не приймає натискань від інших програм."
