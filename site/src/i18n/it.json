@@ -178,6 +178,7 @@
   "sec_report_h": "Segnalala in privato",
   "sec_report_p": "Usa la segnalazione privata delle vulnerabilità di GitHub: solo tu e noi vediamo la segnalazione. Non aprire una issue pubblica e non scriverne nelle opinioni pubbliche.",
   "sec_report_btn": "Segnala una vulnerabilità",
+  "sec_mail_p": "Se non hai un account GitHub, scrivici per e-mail. Non cifriamo ancora la posta, quindi inizia con una breve descrizione senza dettagli dell'exploit:",
   "sec_include_h": "Cosa ci aiuta",
   "sec_include_1": "Quale parte è coinvolta (Vilna OS, Gloxi, Sandro, il sito o il server delle segnalazioni) e quale versione.",
   "sec_include_2": "I passi per riprodurla, il più brevi possibile.",

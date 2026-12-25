@@ -178,6 +178,7 @@
   "sec_report_h": "Praneškite privačiai",
   "sec_report_p": "Naudokite privatų pranešimą apie pažeidžiamumus GitHub: pranešimą matote tik jūs ir mes. Neatidarykite viešo issue ir nerašykite apie tai viešuose atsiliepimuose.",
   "sec_report_btn": "Pranešti apie pažeidžiamumą",
+  "sec_mail_p": "Jei neturite „GitHub“ paskyros, parašykite mums el. paštu. El. pašto kol kas nešifruojame, todėl pradėkite trumpu aprašymu be išnaudojimo detalių:",
   "sec_include_h": "Kas mums padeda",
   "sec_include_1": "Kuri dalis paveikta (Vilna OS, Gloxi, Sandro, svetainė ar ataskaitų serveris) ir kuri versija.",
   "sec_include_2": "Žingsniai, kaip tai pakartoti, kuo trumpiau.",

@@ -1180,7 +1180,7 @@
       "heading": "Nahlaste ji soukromě",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Použijte soukromé hlášení zranitelností na GitHubu: hlášení vidíte jen vy a my. Neotevírejte prosím veřejné issue a nepište o tom ve veřejné zpětné vazbě.\n\n Nahlásit zranitelnost"
+      "text": "Použijte soukromé hlášení zranitelností na GitHubu: hlášení vidíte jen vy a my. Neotevírejte prosím veřejné issue a nepište o tom ve veřejné zpětné vazbě.\n\n Nahlásit zranitelnost\n\n Pokud nemáte účet na GitHubu, napište nám e-mail. Poštu zatím nešifrujeme, proto začněte krátkým popisem bez podrobností o zneužití: security@vilnaos.com"
     },
     {
       "heading": "Nejdřív se zeptá",
@@ -1576,7 +1576,7 @@
       "heading": "Vertraulich melden",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Nutzen Sie die private Meldung von Sicherheitslücken auf GitHub: Nur Sie und wir sehen die Meldung. Bitte öffnen Sie kein öffentliches Issue und schreiben Sie nicht in öffentlichem Feedback darüber.\n\n Sicherheitslücke melden"
+      "text": "Nutzen Sie die private Meldung von Sicherheitslücken auf GitHub: Nur Sie und wir sehen die Meldung. Bitte öffnen Sie kein öffentliches Issue und schreiben Sie nicht in öffentlichem Feedback darüber.\n\n Sicherheitslücke melden\n\n Wenn Sie kein GitHub-Konto haben, schreiben Sie uns eine E-Mail. Wir verschlüsseln E-Mails noch nicht, beginnen Sie daher mit einer kurzen Beschreibung ohne Exploit-Details: security@vilnaos.com"
     },
     {
       "heading": "Vilna Blavet",
@@ -1822,7 +1822,7 @@
       "heading": "Report it privately",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Use GitHub's private vulnerability reporting: only you and we can see the report. Please do not open a public issue or write about it in public feedback.\n\n Report a vulnerability"
+      "text": "Use GitHub's private vulnerability reporting: only you and we can see the report. Please do not open a public issue or write about it in public feedback.\n\n Report a vulnerability\n\n If you have no GitHub account, write to us by email. We do not encrypt email yet, so start with a short description without exploit details: security@vilnaos.com"
     },
     {
       "heading": "Sandro",
@@ -2050,7 +2050,7 @@
       "heading": "Infórmanos en privado",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Usa el aviso privado de vulnerabilidades de GitHub: solo tú y nosotros vemos el informe. No abras un issue público ni lo cuentes en opiniones públicas.\n\n Informar de una vulnerabilidad"
+      "text": "Usa el aviso privado de vulnerabilidades de GitHub: solo tú y nosotros vemos el informe. No abras un issue público ni lo cuentes en opiniones públicas.\n\n Informar de una vulnerabilidad\n\n Si no tienes cuenta de GitHub, escríbenos por correo. Todavía no ciframos el correo, así que empieza con una descripción breve, sin detalles del exploit: security@vilnaos.com"
     },
     {
       "heading": "Instalación",
@@ -2464,7 +2464,7 @@
       "heading": "Signalez-la en privé",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Utilisez le signalement privé de vulnérabilités de GitHub : seuls vous et nous voyons le rapport. N'ouvrez pas de ticket public et n'en parlez pas dans un avis public.\n\n Signaler une vulnérabilité"
+      "text": "Utilisez le signalement privé de vulnérabilités de GitHub : seuls vous et nous voyons le rapport. N'ouvrez pas de ticket public et n'en parlez pas dans un avis public.\n\n Signaler une vulnérabilité\n\n Si vous n'avez pas de compte GitHub, écrivez-nous par e-mail. Nous ne chiffrons pas encore le courrier : commencez par une courte description, sans les détails de l'exploitation : security@vilnaos.com"
     },
     {
       "heading": "Sécurité",
@@ -2800,7 +2800,7 @@
       "heading": "Segnalala in privato",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Usa la segnalazione privata delle vulnerabilità di GitHub: solo tu e noi vediamo la segnalazione. Non aprire una issue pubblica e non scriverne nelle opinioni pubbliche.\n\n Segnala una vulnerabilità"
+      "text": "Usa la segnalazione privata delle vulnerabilità di GitHub: solo tu e noi vediamo la segnalazione. Non aprire una issue pubblica e non scriverne nelle opinioni pubbliche.\n\n Segnala una vulnerabilità\n\n Se non hai un account GitHub, scrivici per e-mail. Non cifriamo ancora la posta, quindi inizia con una breve descrizione senza dettagli dell'exploit: security@vilnaos.com"
     },
     {
       "heading": "Segnalazioni di arresti anomali",
@@ -3052,7 +3052,7 @@
       "heading": "Praneškite privačiai",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Naudokite privatų pranešimą apie pažeidžiamumus GitHub: pranešimą matote tik jūs ir mes. Neatidarykite viešo issue ir nerašykite apie tai viešuose atsiliepimuose.\n\n Pranešti apie pažeidžiamumą"
+      "text": "Naudokite privatų pranešimą apie pažeidžiamumus GitHub: pranešimą matote tik jūs ir mes. Neatidarykite viešo issue ir nerašykite apie tai viešuose atsiliepimuose.\n\n Pranešti apie pažeidžiamumą\n\n Jei neturite „GitHub“ paskyros, parašykite mums el. paštu. El. pašto kol kas nešifruojame, todėl pradėkite trumpu aprašymu be išnaudojimo detalių: security@vilnaos.com"
     },
     {
       "heading": "Privatumas",
@@ -3424,7 +3424,7 @@
       "heading": "Zgłoś prywatnie",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Użyj prywatnego zgłaszania luk na GitHubie: zgłoszenie widzisz tylko ty i my. Nie otwieraj publicznego zgłoszenia (issue) i nie pisz o tym w publicznych opiniach.\n\n Zgłoś lukę"
+      "text": "Użyj prywatnego zgłaszania luk na GitHubie: zgłoszenie widzisz tylko ty i my. Nie otwieraj publicznego zgłoszenia (issue) i nie pisz o tym w publicznych opiniach.\n\n Zgłoś lukę\n\n Jeśli nie masz konta na GitHubie, napisz do nas e-mail. Nie szyfrujemy jeszcze poczty, więc zacznij od krótkiego opisu bez szczegółów exploita: security@vilnaos.com"
     },
     {
       "heading": "Zmiany",
@@ -3682,7 +3682,7 @@
       "heading": "Raportați în privat",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Folosiți raportarea privată a vulnerabilităților de pe GitHub: raportul îl vedeți doar dumneavoastră și noi. Vă rugăm să nu deschideți un issue public și să nu scrieți despre asta în păreri publice.\n\n Raportați o vulnerabilitate"
+      "text": "Folosiți raportarea privată a vulnerabilităților de pe GitHub: raportul îl vedeți doar dumneavoastră și noi. Vă rugăm să nu deschideți un issue public și să nu scrieți despre asta în păreri publice.\n\n Raportați o vulnerabilitate\n\n Dacă nu aveți cont GitHub, scrieți-ne pe e-mail. Încă nu criptăm e-mailul, așa că începeți cu o descriere scurtă, fără detalii despre exploit: security@vilnaos.com"
     },
     {
       "heading": "Sandro",
@@ -3922,7 +3922,7 @@
       "heading": "Повідомте приватно",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Скористайтеся приватним повідомленням про вразливості на GitHub: звіт бачите лише ви і ми. Будь ласка, не відкривайте публічний issue і не пишіть про це в публічних відгуках.\n\n Повідомити про вразливість"
+      "text": "Скористайтеся приватним повідомленням про вразливості на GitHub: звіт бачите лише ви і ми. Будь ласка, не відкривайте публічний issue і не пишіть про це в публічних відгуках.\n\n Повідомити про вразливість\n\n Якщо облікового запису GitHub немає, напишіть на пошту. Пошту ми поки не шифруємо, тож спершу опишіть проблему коротко, без подробиць експлойту: security@vilnaos.com"
     },
     {
       "heading": "Посилання",
