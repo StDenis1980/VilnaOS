@@ -41,6 +41,8 @@ class Select(unittest.TestCase):
             "obs/tools/obs_sync.py",
             "obs/images/Vilna/Vilna.kiwi",
             ".github/workflows/obs.yml",
+            ".github/scripts/tumbleweed-repos.sh",
+            "LICENSES/GPL-3.0-or-later.txt",
             "obs/packages/gloxi/gloxi.spec",
         ):
             with self.subTest(path=path):

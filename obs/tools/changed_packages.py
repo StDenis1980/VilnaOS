@@ -27,8 +27,16 @@ from collections.abc import Iterable
 
 import obs_sync
 
-# A change here can change any package, or what the images need.
-EVERYTHING = ("obs/tools/", "obs/images/", "obs/project/", ".github/workflows/obs.yml")
+# A change here can change any package, or what the images need: how the job
+# runs (.github/scripts), and the licence texts that package folders link to.
+EVERYTHING = (
+    "obs/tools/",
+    "obs/images/",
+    "obs/project/",
+    ".github/workflows/obs.yml",
+    ".github/scripts/",
+    "LICENSES/",
+)
 
 
 def sources(name: str) -> tuple[list[str], set[str]]:

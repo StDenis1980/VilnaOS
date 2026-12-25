@@ -103,7 +103,7 @@ sudo transactional-update pkg install gloxi   # потім перезавант�
 python3 obs/tools/obs_sync.py assemble build/obs   # усі пакети в build/obs/<назва>/
 ```
 
-На pull request `rpm` збирає лише пакети, яких торкнулася зміна, і пов'язані з ними через `BuildRequires` (`tools/changed_packages.py`). Зміна в `tools/`, `images/`, `project/`, будь-якого `.spec` чи самого `obs.yml` збирає все і перевіряє описи образів. Main і ручний запуск збирають усе.
+На pull request `rpm` збирає лише пакети, яких торкнулася зміна, і пов'язані з ними через `BuildRequires` (`tools/changed_packages.py`). Зміна в `tools/`, `images/`, `project/`, `.github/scripts/`, `LICENSES/`, будь-якого `.spec` чи самого `obs.yml` збирає все і перевіряє описи образів. Main і ручний запуск збирають усе.
 
 Які пакети збере гілка:
 
