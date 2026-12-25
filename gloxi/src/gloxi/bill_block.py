@@ -117,12 +117,14 @@ _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|c
 _NUMBER = r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?"
 _MONEY_DIGITS = re.compile(_NUMBER)
 # A sum has a currency or two decimals, so "20 %" or an invoice number is none.
+# A minus or a typographic minus right before the sum is part of it (a refund).
+_SIGN = r"(?:(?<!\w)[-−]\s?)?"
 _MONEY = re.compile(
     # "грн. 00 коп." after a sum in words is not a sum, and the kopecks written
     # after "грн." belong to the sum before them.
-    rf"(?<![\w.,])(?:{_CURRENCY}\s?(?:{_NUMBER})(?!\s*коп)"
-    rf"|(?:{_NUMBER})\s?{_CURRENCY}(?:\s?\d{{2}}\s?коп\.?)?"
-    rf"|(?:\d{{1,3}}(?:[ \u00a0\u202f.,]\d{{3}})+|\d+)[.,]\d{{2}})(?![\w%]|[.,]\d)",
+    rf"(?<![\w.,])(?:{_SIGN}{_CURRENCY}\s?{_SIGN}(?:{_NUMBER})(?!\s*коп)"
+    rf"|{_SIGN}(?:{_NUMBER})\s?{_CURRENCY}(?:\s?\d{{2}}\s?коп\.?)?"
+    rf"|{_SIGN}(?:\d{{1,3}}(?:[ \u00a0\u202f.,]\d{{3}})+|\d+)[.,]\d{{2}})(?![\w%]|[.,]\d)",
     re.IGNORECASE,
 )
 _DATE = re.compile(

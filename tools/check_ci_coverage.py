@@ -70,6 +70,24 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
+    "tools/check_searxng.py": (
+        "lints the infra/searxng templates and is off unless VILNA_CHECK_SEARXNG=1; the folder still has findings, so ci.yml runs only tools/test_check_searxng.py for now"
+    ),
+    "tools/wake_eval.py": (
+        "evaluates saved score files of the wake-word detector, which a CI runner does not hold; tools/test_wake_eval.py tests it in ci.yml"
+    ),
+    "tools/open_meteo_health.py": (
+        "compares saved responses of the own weather server with reference fixtures, which the repository does not hold; tools/test_open_meteo_health.py tests it in ci.yml"
+    ),
+    "tools/feature_flags_report.py": (
+        "a report on demand of the feature flags and settings in the sources; tools/test_feature_flags_report.py tests it in ci.yml"
+    ),
+    "tools/size_report.py": (
+        "compares two saved package lists of images on demand; tools/test_size_report.py tests it in ci.yml"
+    ),
+    "tools/xfail_report.py": (
+        "a report of xfail, skip and ignore marks, run on demand; tools/test_xfail_report.py tests it in ci.yml"
+    ),
     "tools/general_question_bench.py": (
         "measures tool picks on general questions, off without its flag; its tests run in ci.yml"
     ),

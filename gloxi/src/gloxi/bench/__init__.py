@@ -512,6 +512,9 @@ def run_task(
 ) -> Result:
     prompt = task.prompt
     options = chat_options()
+    # "memory" (GLOXI_BENCH_MEMORY) is for Conversation in the dialog and agent
+    # scenarios; extras() does not take it, and a plain task has no Conversation.
+    options.pop("memory", None)
     if any(value != "off" for value in options.values()):
         # What Gloxi adds after a message with [chat] help or language_hint
         # on; the person's interface is in the language the task expects.

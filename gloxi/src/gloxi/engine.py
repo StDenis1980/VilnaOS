@@ -24,6 +24,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import stat
 import subprocess
 import threading
@@ -466,6 +467,23 @@ def recheck_models(dest_dir: Path, models: tuple[ModelFile, ...] | None = None) 
 # -- server -----------------------------------------------------------------------
 
 
+def _socket_answers(path: str) -> bool:
+    """True if a server still listens on the Unix socket ``path``.
+
+    Only a refused connection means the socket is stale; any other error
+    (no permission, a timeout) counts as live, so the file is kept.
+    """
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
+        probe.settimeout(1.0)
+        try:
+            probe.connect(path)
+        except (ConnectionRefusedError, FileNotFoundError):
+            return False
+        except OSError:
+            return True
+    return True
+
+
 def _host_port(url: str) -> tuple[str, int]:
     parts = urlsplit(url)
     default = 443 if parts.scheme == "https" else 80
@@ -499,6 +517,9 @@ class Engine:
         self, binary: str, model_path: Path, url: str, *, args: tuple[str, ...] = SERVER_ARGS
     ) -> None:
         self.socket = localkey.socket_path(url)
+        if self.socket is None and url.startswith(localkey.UNIX):
+            # Never turn a unix: address into a TCP port.
+            raise EngineError("the model socket address cannot be used")
         if self.socket is not None:
             listen = ["--host", self.socket]
         else:
@@ -525,6 +546,10 @@ class Engine:
             # from the working directory, which must not be the person's.
             # GLOXI_ENGINE_LOG=<file>: keep the server's messages there, to find
             # out why a first question waits (a VM check). Off by default.
+            if self.socket is not None and _socket_answers(self.socket):
+                # Another server listens there: do not start a second one that
+                # this Engine would later stop and whose socket it would remove.
+                raise EngineError("another server already listens on the model socket")
             self._remove_socket()  # left by a server that was killed
             log_path = os.environ.get("GLOXI_ENGINE_LOG")
             log = open(log_path, "ab") if log_path else subprocess.DEVNULL  # noqa: SIM115
@@ -572,7 +597,7 @@ class Engine:
         if self.socket is None:
             return
         try:
-            if stat.S_ISSOCK(os.lstat(self.socket).st_mode):
+            if stat.S_ISSOCK(os.lstat(self.socket).st_mode) and not _socket_answers(self.socket):
                 os.unlink(self.socket)
         except OSError:
             pass  # no such file, or the server will say it cannot listen
