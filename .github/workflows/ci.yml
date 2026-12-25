@@ -421,6 +421,7 @@ jobs:
           uv run pytest ../tools/test_recipe_coverage.py
           uv run pytest ../tools/test_writing_check.py
           uv run pytest ../tools/test_unit_hardening.py
+          uv run pytest ../tools/test_unit_sandbox.py
           uv run pytest ../tools/test_glossary_check.py
           uv run pytest ../tools/test_scam_check_bench.py
           uv run pytest ../tools/test_bench_compare.py
