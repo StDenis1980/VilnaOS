@@ -29,6 +29,9 @@ const MAX_REASON: usize = 500;
 /// give up on a silent server (Lumo after 30 s, Cursor before 95 s), so the call
 /// comes back and says to try again while the connection keeps waiting.
 const PAIRING_WAIT: Duration = Duration::from_secs(20);
+/// The wait of every later call. Requests are read one at a time, so calls queued
+/// behind the first one must not add a full wait each.
+const LATER_WAIT: Duration = Duration::from_secs(2);
 const WAITING: &str = "Sandro is asking the person at this computer whether this program may \
 read it. Ask them to answer the Sandro window, then call this tool again.";
 const INSTRUCTIONS: &str = "These tools read the state of this computer through Sandro, \
@@ -295,7 +298,7 @@ struct Bridge<S: Sandro> {
     sandro: Link<S>,
     /// The tools listed before the pairing, when sandrod gives them.
     catalog: Option<Value>,
-    /// How long a call waits for the pairing.
+    /// How long the next call waits for the pairing.
     wait: Duration,
     targets: Option<BTreeMap<String, Target>>,
 }
@@ -314,7 +317,10 @@ impl<S: Sandro> Bridge<S> {
             match rx.recv_timeout(self.wait) {
                 Ok(Ok(s)) => self.sandro = Link::Ready(s),
                 Ok(Err(e)) => self.sandro = Link::Failed(e),
-                Err(RecvTimeoutError::Timeout) => return Err(WAITING.to_owned()),
+                Err(RecvTimeoutError::Timeout) => {
+                    self.wait = self.wait.min(LATER_WAIT);
+                    return Err(WAITING.to_owned());
+                }
                 Err(RecvTimeoutError::Disconnected) => {
                     self.sandro = Link::Failed("Sandro closed the connection".to_owned());
                 }
@@ -658,6 +664,19 @@ mod tests {
             json!({"name": "mail_send", "arguments": {}}),
         );
         assert_eq!(r["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn calls_queued_behind_the_pairing_do_not_wait_in_full() {
+        let (_answer, rx) = std::sync::mpsc::channel();
+        let mut b: Bridge<Fake> = Bridge {
+            sandro: Link::Pairing(rx),
+            catalog: None,
+            wait: LATER_WAIT + Duration::from_millis(1),
+            targets: None,
+        };
+        assert!(b.sandro().is_err());
+        assert!(b.wait <= LATER_WAIT);
     }
 
     #[test]
