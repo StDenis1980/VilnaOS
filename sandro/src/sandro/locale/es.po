@@ -991,7 +991,7 @@ msgid "What the program says (Sandro cannot check it): «{reason}»"
 msgstr "Lo que dice el programa (Sandro no puede comprobarlo): «{reason}»"
 
 msgid "Agent access is off"
-msgstr "El acceso de agentes está desactivado"
+msgstr "Acceso de agentes desactivado"
 
 msgid "«{program}» asked to connect and got nothing. You can turn agent access on in Permissions."
 msgstr "«{program}» pidió conectarse y no recibió nada. Puede activar el acceso de agentes en «Permisos»."
