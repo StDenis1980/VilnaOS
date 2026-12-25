@@ -121,6 +121,16 @@ def test_a_repeat_with_a_certain_first_day_can_be_set(lang, text, every, day):
         ("en", "the last Friday of every month", ""),
         ("en", "every month at 9", "month_day"),
         ("en", "every year at 9", "year_date"),
+        ("en", "every Monday in 2 weeks", ""),
+        ("uk", "щопонеділка через 2 тижні", ""),
+        ("en", "every month in 2 weeks on the 5th", ""),
+        ("en", "every Monday at 9 until March", "no_end"),
+        ("en", "every day at 9 until 5 March", "no_end"),
+        ("en", "every month for 3 months on the 5th", "no_end"),
+        ("uk", "щопонеділка о 9 до березня", "no_end"),
+        ("uk", "щодня о 9 протягом 2 тижнів", "no_end"),
+        ("de", "jeden Montag um 9 Uhr bis März", "no_end"),
+        ("es", "cada lunes a las 9, 5 veces", "no_end"),
         ("cs", "každý měsíc v 9.", "month_day"),
     ],
 )
@@ -128,3 +138,8 @@ def test_a_repeat_that_is_not_certain_is_not_set(lang, text, need):
     found = when_words.read(text, NOW, lang)
     assert found and found.rrule and not (found.repeat or found.every)
     assert found.need == need
+
+
+def test_a_word_for_until_that_names_no_end_leaves_the_repeat():
+    found = when_words.read("щопонеділка о 9 подзвонити до банку", NOW, "uk")
+    assert found and found.every == "weekly"

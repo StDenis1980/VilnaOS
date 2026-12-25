@@ -10,7 +10,7 @@ from __future__ import annotations
 # ``kinds`` follows ``gloxi.when_words.REPEATS``, split by "|".
 KEYS = (
     "days", "which", "weekday", "past", "invalid", "no_repeat", "hour",
-    "month_day", "year_date", "repeats", "kinds",
+    "month_day", "year_date", "repeats", "kinds", "no_end",
 )  # fmt: skip
 
 _TEXTS: dict[str, tuple[str, ...]] = {
@@ -32,6 +32,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "Якого дня щороку? Напишіть прохання ще раз із датою.",
         "Повторюється {how}.",
         "щодня|у будні|у вихідні|щотижня|раз на два тижні|щомісяця|щороку",
+        "Повтор із кінцевою датою чи кількістю разів я ще не вмію задати, тому нічого не записано.",
     ),
     "en": (
         "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
@@ -51,6 +52,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "On which date each year? Please say it again with the date.",
         "Repeats {how}.",
         "every day|on weekdays|at weekends|every week|every two weeks|every month|every year",
+        (
+            "I cannot set a repeat that ends on a date or after a number of times yet, so "
+            "nothing was saved."
+        ),
     ),
     "es": (
         "lunes,martes,miércoles,jueves,viernes,sábado,domingo",
@@ -68,6 +73,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "¿Qué fecha de cada año? Repítelo con la fecha.",
         "Se repite {how}.",
         "cada día|entre semana|los fines de semana|cada semana|cada dos semanas|cada mes|cada año",
+        (
+            "Todavía no sé programar una repetición con fecha final o número de veces, así "
+            "que no he guardado nada."
+        ),
     ),
     "pl": (
         "poniedziałek,wtorek,środa,czwartek,piątek,sobota,niedziela",
@@ -88,6 +97,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "Którego dnia w roku? Powiedz jeszcze raz z datą.",
         "Powtarza się {how}.",
         "codziennie|w dni robocze|w weekendy|co tydzień|co dwa tygodnie|co miesiąc|co roku",
+        (
+            "Nie umiem jeszcze ustawić powtarzania z datą końcową lub liczbą razy, więc nic "
+            "nie zapisano."
+        ),
     ),
     "de": (
         "Montag,Dienstag,Mittwoch,Donnerstag,Freitag,Samstag,Sonntag",
@@ -111,6 +124,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "An welchem Datum jedes Jahr? Sag es bitte noch einmal mit dem Datum.",
         "Wiederholt sich {how}.",
         "täglich|werktags|am Wochenende|jede Woche|alle zwei Wochen|jeden Monat|jedes Jahr",
+        (
+            "Eine Wiederholung mit Enddatum oder Anzahl kann ich noch nicht einstellen, "
+            "deshalb wurde nichts gespeichert."
+        ),
     ),
     "fr": (
         "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche",
@@ -130,6 +147,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         (
             "chaque jour|en semaine|le week-end|chaque semaine|toutes les deux semaines|chaque "
             "mois|chaque année"
+        ),
+        (
+            "Je ne sais pas encore programmer une répétition avec une date de fin ou un "
+            "nombre de fois, rien n'a donc été enregistré."
         ),
     ),
     "it": (
@@ -151,6 +172,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "ogni giorno|nei giorni feriali|nel fine settimana|ogni settimana|ogni due "
             "settimane|ogni mese|ogni anno"
         ),
+        (
+            "Non so ancora impostare una ripetizione con una data di fine o un numero di "
+            "volte, quindi non ho salvato nulla."
+        ),
     ),
     "ro": (
         "luni,marți,miercuri,joi,vineri,sâmbătă,duminică",
@@ -168,6 +193,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "La ce dată în fiecare an? Spuneți din nou, cu data.",
         "Se repetă {how}.",
         "zilnic|în zilele lucrătoare|în weekend|săptămânal|o dată la două săptămâni|lunar|anual",
+        (
+            "Nu pot încă seta o repetare cu dată de sfârșit sau număr de ori, așa că nu s-a "
+            "salvat nimic."
+        ),
     ),
     "cs": (
         "pondělí,úterý,středa,čtvrtek,pátek,sobota,neděle",
@@ -188,6 +217,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "Kterého dne v roce? Řekněte to prosím znovu s datem.",
         "Opakuje se {how}.",
         "denně|v pracovní dny|o víkendech|každý týden|každé dva týdny|každý měsíc|každý rok",
+        "Opakování s koncovým datem nebo počtem zatím nastavit neumím, takže se nic neuložilo.",
     ),
     "lt": (
         (
@@ -211,6 +241,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "Kurią metų dieną? Pasakykite dar kartą su data.",
         "Kartojasi {how}.",
         "kasdien|darbo dienomis|savaitgaliais|kas savaitę|kas dvi savaites|kas mėnesį|kasmet",
+        (
+            "Kartojimo su pabaigos data ar kartų skaičiumi dar nemoku nustatyti, todėl "
+            "niekas neįrašyta."
+        ),
     ),
     "ca": (
         "dilluns,dimarts,dimecres,dijous,divendres,dissabte,diumenge",
@@ -231,6 +265,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "cada dia|entre setmana|els caps de setmana|cada setmana|cada dues setmanes|cada "
             "mes|cada any"
         ),
+        (
+            "Encara no sé programar una repetició amb data final o nombre de vegades, així "
+            "que no he desat res."
+        ),
     ),
     "gl": (
         "luns,martes,mércores,xoves,venres,sábado,domingo",
@@ -248,6 +286,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "Que data de cada ano? Repíteo coa data.",
         "Repítese {how}.",
         "cada día|entre semana|as fins de semana|cada semana|cada dúas semanas|cada mes|cada ano",
+        (
+            "Aínda non sei programar unha repetición con data final ou número de veces, así "
+            "que non gardei nada."
+        ),
     ),
     "eu": (
         "astelehena,asteartea,asteazkena,osteguna,ostirala,larunbata,igandea",
@@ -265,6 +307,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "Urteko zein datatan? Esan berriro datarekin.",
         "Errepikapena: {how}.",
         "egunero|lanegunetan|asteburuetan|astero|bi astean behin|hilero|urtero",
+        (
+            "Oraindik ezin dut amaiera-data edo kopurua duen errepikapenik ezarri, beraz ez "
+            "dut ezer gorde."
+        ),
     ),
     "pt": (
         "segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado,domingo",
@@ -284,6 +330,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         (
             "todos os dias|nos dias úteis|aos fins de semana|todas as semanas|de duas em duas "
             "semanas|todos os meses|todos os anos"
+        ),
+        (
+            "Ainda não sei programar uma repetição com data final ou número de vezes, por "
+            "isso nada foi guardado."
         ),
     ),
 }

@@ -13,6 +13,7 @@
 # every_n: the words before "N weeks" in "every N weeks".
 # monthday: the day of a month said without the month; {n} is the number.
 # every_forms: Monday to Sunday, forms that mean "every Monday" by themselves.
+# until, until_before + until_end, span, times, years: a repeat that is to stop.
 # Written from grammar, not checked by native speakers.
 
 [uk]
@@ -46,6 +47,11 @@ anywhere = "або|якщо|крім|замість"
 every_n = "кожні|кожен|кожну|раз на"
 monthday = ['{n}(?:-?го)? числа', '{n}-?го']
 every_forms = ['по понеділках', 'по вівторках', 'по середах', 'по четвергах', "по п'ятницях", 'по суботах', 'по неділях']
+until_before = "до|по"
+until_end = "кінця|кінець|літа|зими|весни|осені|нового"
+span = "протягом|впродовж|упродовж"
+times = "разів|рази"
+years = "рік|роки|років"
 
 [en]
 today = "today|tonight"
@@ -76,6 +82,12 @@ anywhere = "or|if|except|unless|instead"
 every_n = "every"
 monthday = ['on the {n}(?:st|nd|rd|th)?', '{n}(?:st|nd|rd|th)', 'on day {n}']
 every_forms = ['on mondays', 'on tuesdays', 'on wednesdays', 'on thursdays', 'on fridays', 'on saturdays', 'on sundays']
+until = "until|till|ending"
+until_before = "through|up to"
+until_end = "the|end|next|summer|winter|spring|autumn|christmas"
+span = "for"
+times = "times"
+years = "years?"
 
 [es]
 today = "hoy"
@@ -106,6 +118,10 @@ anywhere = "o|si|excepto|salvo"
 every_n = "cada"
 monthday = ['(?:el )?día {n}', 'el {n}']
 every_forms = ['los lunes', 'los martes', 'los miércoles', 'los jueves', 'los viernes', 'los sábados', 'los domingos']
+until = "hasta"
+span = "durante"
+times = "veces"
+years = "años?"
 
 [pl]
 today = "dzisiaj|dziś"
@@ -136,6 +152,11 @@ anywhere = "lub|albo|jeśli|jeżeli|oprócz"
 every_n = "co"
 monthday = ['{n}-?go', '{n} dnia']
 every_forms = ['w poniedziałki', 'we wtorki', 'w środy', 'w czwartki', 'w piątki', 'w soboty', 'w niedziele']
+until_before = "do"
+until_end = "końca|świąt|lata|wakacji"
+span = "przez"
+times = "razy"
+years = "rok|lata|lat"
 
 [de]
 today = "heute"
@@ -169,6 +190,10 @@ anywhere = "oder|falls|wenn|außer"
 every_n = "alle"
 monthday = ['am {n}\.?', 'zum {n}\.?']
 every_forms = ['montags', 'dienstags', 'mittwochs', 'donnerstags', 'freitags', 'samstags', 'sonntags']
+until = "bis"
+span = "für|lang"
+times = "mal"
+years = "jahre?n?"
 
 [fr]
 today = "aujourd'hui"
@@ -198,6 +223,10 @@ anywhere = "ou|si|sauf"
 every_n = "tous les|toutes les"
 monthday = ['le {n}(?:er)?(?: du mois)?']
 every_forms = ['(?:tous les|les) lundis', '(?:tous les|les) mardis', '(?:tous les|les) mercredis', '(?:tous les|les) jeudis', '(?:tous les|les) vendredis', '(?:tous les|les) samedis', '(?:tous les|les) dimanches']
+until = "jusqu'à|jusqu'au|jusqu'en|jusque"
+span = "pendant|durant"
+times = "fois"
+years = "ans?|années?"
 
 [it]
 today = "oggi"
@@ -227,6 +256,10 @@ guard = "prima di|prima del|dopo|entro|fino a|non|scorso|da"
 anywhere = "o|oppure|se|tranne"
 every_n = "ogni"
 monthday = ['il (?:giorno )?{n}']
+until = "fino a|fino al|fino alla|fino all'|finché"
+span = "per"
+times = "volte"
+years = "ann[oi]"
 
 [ro]
 today = "azi|astăzi"
@@ -255,6 +288,10 @@ guard = "înainte de|după|până|nu|trecut\\w*|din"
 anywhere = "sau|dacă|cu excepția"
 every_n = "la fiecare|o dată la"
 monthday = ['pe {n}', 'în data de {n}']
+until = "până"
+span = "timp de|pentru"
+times = "ori"
+years = "an|ani"
 
 [cs]
 today = "dnes|dneska"
@@ -284,6 +321,11 @@ guard = "před|po|do|ne|minul\\w*|od"
 anywhere = "nebo|pokud|kromě"
 every_n = "každé|každých|každý|co"
 monthday = ['{n}\. (?:dne|den)', '{n}\.(?=\s+v)']
+until_before = "do"
+until_end = "konce|léta|vánoc"
+span = "po dobu"
+times = "krát"
+years = "rok|roky|let"
 
 [lt]
 today = "šiandien"
@@ -314,6 +356,9 @@ guard = "iki|prieš|po|ne|praėjus\\w*|nuo"
 anywhere = "arba|jei|jeigu|išskyrus"
 every_n = "kas"
 monthday = ['{n} d\.?', '{n} dieną']
+until = "iki"
+times = "kartus|kartų|kartai"
+years = "metus|metų|metai"
 
 [ca]
 today = "avui"
@@ -343,6 +388,10 @@ guard = "abans de|després de|fins|no|passat|des de"
 anywhere = "o|si|excepte|tret"
 every_n = "cada"
 monthday = ['(?:el )?dia {n}', 'el {n}']
+until = "fins"
+span = "durant"
+times = "vegades"
+years = "anys?"
 
 [gl]
 today = "hoxe"
@@ -373,6 +422,10 @@ anywhere = "ou|se|agás|excepto"
 every_n = "cada"
 monthday = ['(?:o )?día {n}', 'o {n}']
 every_forms = ['os luns', 'os martes', 'os mércores', 'os xoves', 'os venres', 'os sábados', 'os domingos']
+until = "ata"
+span = "durante"
+times = "veces"
+years = "anos?"
 
 [eu]
 today = "gaur"
@@ -402,6 +455,9 @@ guard = "ez"
 anywhere = "edo|bada|izan ezik"
 monthday = ['{n}(?:an|ean)']
 every_forms = ['astelehenero', 'asteartero', 'asteazkenero', 'ostegunero', 'ostiralero', 'larunbatero', 'igandero']
+until = "arte"
+times = "aldiz"
+years = "urtez|urte"
 
 [pt]
 today = "hoje"
@@ -432,3 +488,7 @@ anywhere = "ou|se|exceto|menos"
 every_n = "a cada"
 monthday = ['(?:no )?dia {n}']
 every_forms = ['às segundas(?:-feiras)?', 'às terças(?:-feiras)?', 'às quartas(?:-feiras)?', 'às quintas(?:-feiras)?', 'às sextas(?:-feiras)?', 'aos sábados', 'aos domingos']
+until = "até"
+span = "durante|por"
+times = "vezes"
+years = "anos?"

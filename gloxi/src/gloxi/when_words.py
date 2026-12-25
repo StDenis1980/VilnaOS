@@ -54,7 +54,8 @@ class When:
     ``repeat`` is "daily", "weekdays" or "weekends"; any other repeat is only in ``rrule``.
     ``every`` is "weekly", "fortnightly", "monthly" or "yearly" when such a repeat is clear
     enough to set as a reminder, and ``day`` is then its first day. ``need`` is what was not
-    said for it: "month_day" or "year_date".
+    said for it: "month_day" or "year_date"; "no_end" when the repeat was given an end, which
+    no reminder has.
     """
 
     day: date | None = None
@@ -367,6 +368,26 @@ def _first_of_month(today: date, day_of: int, clock: time | None, now: datetime)
     return None
 
 
+def _bounded_repeat(lang: str, folded: str) -> bool:
+    """Whether the repeat is to stop: "until March", "for 3 months", "5 times"."""
+    data = _data()[lang]
+    if data.get("until") and re.search(_bounded(_words(lang, "until")), folded):
+        return True
+    if data.get("until_before"):
+        # "до", "through": an end only when a number, a month or "the end" follows.
+        ends = "|".join((*_list(lang, "months"), _words(lang, "until_end"), r"\d"))
+        if re.search(rf"(?<!\w){_words(lang, 'until_before')}\s+(?:{ends})", folded):
+            return True
+    if data.get("times") and re.search(rf"\d+\s+{_words(lang, 'times')}(?!\w)", folded):
+        return True
+    if not data.get("span"):
+        return False
+    length = rf"\d+\s+(?:{'|'.join(_list(lang, 'units')[2:])}|{_words(lang, 'years')})"
+    span = _words(lang, "span")
+    pattern = rf"(?<!\w)(?:{span}\s+{length}(?!\w)|{length}\s+{span}(?!\w))"
+    return bool(re.search(pattern, folded))
+
+
 def _part_of_day(lang: str, text: _Text) -> str:
     found = [k for k in ("night", "pm", "am") if text.take(_bounded(_words(lang, k)))]
     if not found:
@@ -450,6 +471,7 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
     ]
 
     repeat, rrule, every_day = _repeat(lang, text)
+    endless = not (rrule and _bounded_repeat(lang, folded))
     month_days = _month_days(lang, text) if rrule == "FREQ=MONTHLY" else set()
     offset = _offset(lang, text)
     minutes, days, bad = _offsets_in(lang, text, today)
@@ -544,18 +566,19 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
     # A weekly or longer repeat is set only when its first day is certain.
     every, need = "", ""
     if rrule.startswith("FREQ=WEEKLY") and not repeat:
-        other_days = every_day is not None and (dates or weekdays)
+        # "every Monday in 2 weeks": the day counted may not be a Monday.
+        other_days = every_day is not None and (days or dates or weekdays)
         if not other_days and not relative:
             every = "fortnightly" if "INTERVAL=2" in rrule else "weekly"
             if every_day is None and day is None:
                 day = today if clock and clock > now.time() else today + timedelta(days=7)
     elif rrule == "FREQ=MONTHLY" and not weekdays and len(month_days) < 2:
-        if month_days and not dates:
+        if month_days and not (dates or days):
             day = _first_of_month(today, month_days.pop(), clock, now)
             every = "monthly" if day else ""
-        elif dates and not month_days:
+        elif dates and not (month_days or days):
             every = "monthly"
-        elif not dates:
+        elif not (dates or days):
             need = "month_day"
     elif rrule == "FREQ=YEARLY" and not weekdays:
         if dates:
@@ -564,6 +587,8 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
             need = "year_date"
     if unsure or ask or minutes:
         every = ""
+    if not endless:
+        repeat, every, need = "", "", "no_end"
 
     if offset and not unsure and not ask:
         unit, count = offset
@@ -623,7 +648,8 @@ def read(message: str, now: datetime, lang: str | None = None) -> When | None:
     # A repeat nothing here can set must be said so, even when the rest is unclear:
     # otherwise one single reminder would pass for "every month".
     if chosen.when and chosen.when.rrule and not chosen.when.repeat:
-        return When(rrule=chosen.when.rrule)
+        need = "no_end" if chosen.when.need == "no_end" else ""
+        return When(rrule=chosen.when.rrule, need=need)
     return None
 
 
