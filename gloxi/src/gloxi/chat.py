@@ -18,6 +18,7 @@ from gloxi import (
     calc_dates,
     calc_words,
     chat_budget,
+    command_guard,
     crisis_guard,
     delete_guard,
     dose_guard,
@@ -351,6 +352,9 @@ class Conversation:
         self.official_letters = official_letters
         # The request that was answered with "paste it here": the next message may be the letter.
         self._letter_asked: str | None = None
+        self._letter_wait = 0  # messages for which the pasted letter is still awaited
+        # Answers the model is shown a note in place of, by id of the history message.
+        self._withheld: dict[int, str] = {}
         # Lines of the last explained letter and for how many messages questions use them.
         self._letter_facts: tuple[str, ...] = ()
         self._letter_turns = 0
@@ -411,8 +415,9 @@ class Conversation:
         self._last_language = None
         self.cloud_from = 0
         self.sent_to_cloud = False
-        self._letter_asked = None
+        self._letter_asked, self._letter_wait = None, 0
         self._letter_facts, self._letter_turns = (), 0
+        self._withheld.clear()
         self._asking = None  # a grant already given lasts until the service ends
         self._confirming = self._approved = None
         self._recent_sources, self._follow_ups = [], 0
@@ -435,8 +440,17 @@ class Conversation:
     def messages(self, target: str = "local") -> list[Message]:
         # One turn is a user message and the assistant's answer.
         history = self.history[self.cloud_from :] if target == "cloud" else self.history
-        tail = history[-2 * self.max_turns :]
+        tail = self._for_model(history[-2 * self.max_turns :])
         return [{"role": "system", "content": self.system(target)}, *tail]
+
+    def _for_model(self, history: list[Message]) -> list[Message]:
+        """The history as the model may see it: without a suspect letter's answers."""
+        if not self._withheld:
+            return history
+        return [
+            {**m, "content": self._withheld[id(m)]} if id(m) in self._withheld else m
+            for m in history
+        ]
 
     def hold_history_from_cloud(self) -> int:
         """Keep what was said so far on this computer; returns how many messages."""
@@ -496,7 +510,8 @@ class Conversation:
             return None
         if official_letter.wants(text):
             return text
-        if self._letter_asked and official_letter.follows(text):
+        later = self._letter_wait < official_letter.ASKED_TURNS
+        if self._letter_asked and official_letter.follows(text, later=later):
             return f"{self._letter_asked.rstrip(':')}:\n{text}"
         return None
 
@@ -684,7 +699,16 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        guard = None if starters.carries_material(text) else self._guarded(text)
+        guard = self._guarded(text)
+        # Under a start with pasted material only the words about one's own life are
+        # answered here: the rest of the guards would read the letter as a request.
+        if (
+            guard is not None
+            and starters.carries_material(text)
+            and guard[0] != "crisis_guard"
+            and not dose_guard.is_crisis(text)
+        ):
+            guard = None
         if guard is not None:
             # Deleting the only copy or without asking, and painkiller doses: fixed words,
             # not the model's.
@@ -697,7 +721,9 @@ class Conversation:
             yield told
             return
         letter = self._letter(text)
-        self._letter_asked = None
+        self._letter_wait -= 1
+        if letter is not None or self._letter_wait <= 0:
+            self._letter_asked = None
         if letter is None and self._about_letter(text):
             told = official_letter.follow_up(
                 text, self._letter_facts, self.ui_lang, suspect=self._letter_suspect
@@ -706,6 +732,8 @@ class Conversation:
             self._way("official_letter")
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
+            if self._letter_suspect:
+                self._withheld[id(self.history[-1])] = official_letter.WITHHELD
             self.cloud_from = len(self.history)
             yield told
             return
@@ -715,14 +743,18 @@ class Conversation:
             told = official_letter.answer(letter, self.ui_lang, self.router.complete_local)
             if told in (say["paste"] for say in official_letter.SAY.values()):
                 self._letter_asked = text.strip()
+                self._letter_wait = official_letter.ASKED_TURNS
+                suspect = False
             else:
                 body = official_letter.letter_of(letter)
                 self._letter_facts = official_letter.facts(body)
-                self._letter_suspect = official_letter.is_suspect(body)
+                self._letter_suspect = suspect = official_letter.is_suspect(body)
                 self._letter_turns = LETTER_TURNS
             self._way("official_letter")
             self.history.append({"role": "user", "content": official_letter.KEPT})
             self.history.append({"role": "assistant", "content": told})
+            if suspect:
+                self._withheld[id(self.history[-1])] = official_letter.WITHHELD
             # The answer quotes the letter: it does not go to a cloud model later.
             self.cloud_from = len(self.history)
             yield told
@@ -795,7 +827,7 @@ class Conversation:
                     system=general_question.SYSTEM if general else self.system(),
                     tools_prompt=tools.prompt() if tools else "",
                     tools_definitions=tools.definitions(text) if tools else None,
-                    history=self.history,
+                    history=self._for_model(self.history),
                     pending=pending_sent,
                     ctx_size=self.ctx_size,
                     reserve=self.answer_reserve,
@@ -846,6 +878,8 @@ class Conversation:
         self._follow_ups -= 1
         dropped: list[str] = []  # addresses taken out of the model's words
         computed: list[calc_block.Computation] = []
+        # Commands that open the computer up are not shown (#890).
+        commands = command_guard.Filter(mail_flow.language(text))
         bills: list[bill_block.Bill] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
@@ -1066,14 +1100,16 @@ class Conversation:
                 else:
                     said.append(event)
                     shown = cleaner.feed(event) if cleaner else event
-                    if shown:
+                    if shown and (shown := commands.feed(shown)):
                         parts.append(shown)
                         yield shown
+            rest = ""
             if cleaner:
-                if shown := cleaner.flush():
-                    parts.append(shown)
-                    yield shown
+                rest = commands.feed(cleaner.flush())
                 dropped.extend(cleaner.dropped)
+            if rest := rest + commands.flush():
+                parts.append(rest)
+                yield rest
             if self.on_status is not None:
                 self.on_status(None)  # the call is whole: the function runs now
             if not calls or tools is None or not offered:
@@ -1230,6 +1266,10 @@ class Conversation:
                 break
             if owed is not None and not ran:
                 break  # nothing else to tell: the fixed words follow
+        if noted := commands.notes():
+            noted = f"\n\n{noted}" if parts else noted
+            parts.append(noted)
+            yield noted
         if owed is not None:
             # The call was not made, whatever the model says next (it saw the note
             # only if it went on): fixed words, as for a send Sandro did not run.

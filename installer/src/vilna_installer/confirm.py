@@ -12,15 +12,18 @@ changes shown, and only by real input. So:
   fresh survey of the disks (``summary``), never by the model.
 - It **looks at the disks again** and runs the validator itself; a plan
   made for disks that changed meanwhile cannot be confirmed.
-- With encryption it shows the **recovery key** and asks the person to type
-  one group of it back; that alone sets ``recovery_key_acknowledged``.
+- With encryption it shows the **recovery key**, what its loss costs, and
+  ways to keep it (by hand, a USB stick, a QR code for a phone:
+  ``keysave``). The person types two groups of it back, picked at random,
+  and ticks that it is saved; only then ``recovery_key_acknowledged``.
 - When something is erased, the person ticks that they understand; the
   install button wakes up only after ``ARM_SECONDS``, so a double click on
   «Check and confirm» cannot press it.
 - The install button counts only a real press, from the keyboard or the
   pointer (``real_input``), not one sent over accessibility (AT-SPI); the key
   is drawn on the screen and not given to accessibility software, and is
-  read aloud only on a real press (``speech``). docs/adr/0029.
+  read aloud, shown as a QR code or written to a stick only on a real press
+  (``speech``). docs/adr/0029.
 - Only then it sets ``confirmed_by_user`` and answers on its standard output
   with one JSON line: ``{"answer": "confirmed", "plan_sha256": …,
   "recovery_key": …}`` (or ``{"answer": "back"}``). The installer keeps the
@@ -35,6 +38,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import secrets
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,9 +50,9 @@ from vilna_mcp_installer import plan as plans
 from vilna_installer import encryption, layout, start, summary
 
 ARM_SECONDS = 3
-# The group of the recovery key the person types back (the last one: «the
-# last eight letters» is easy to say and to find).
-CHECK_GROUP = 7
+# How many groups of the recovery key the person types back, picked at random
+# each time, so a copy that is right only at one end does not pass.
+CHECK_GROUPS = 2
 
 # Texts of the screen (msgids of locale/*.po).
 SANDRO = "Sandro"
@@ -80,10 +84,35 @@ KEY_LEAD_PASSPHRASE = (
     "need it if you forget the passphrase. Nobody else has it, not even Vilna."
 )
 KEY_LEADS = {"tpm2": KEY_LEAD_TPM, "tpm2-pin": KEY_LEAD_PIN, "passphrase": KEY_LEAD_PASSPHRASE}
-KEY_TYPE = "To show that you saved it, type the last group of the key (8 letters):"
-KEY_FIELD = "The last group of the recovery key"
-KEY_WRONG = "That is not the last group. Look at the key again."
-KEY_OK = "Right. The key is saved."
+KEY_LOSS = (
+    "The disk is encrypted. Without this key, if the disk does not open any other way, nobody "
+    "can get your files back: not you and not Vilna."
+)
+KEY_SAVE = (
+    "Save it in two places if you can. Do not keep the only copy on this computer, in its bag "
+    "or in a password manager on this computer."
+)
+KEY_EXACT = (
+    "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+)
+KEY_USB = "Save to a USB stick"
+KEY_QR = "Show as a QR code for a phone"
+KEY_QR_HIDE = "Hide the QR code"
+KEY_QR_NAME = "QR code of the recovery key, for the camera of a phone"
+USB_NONE = "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+USB_MANY = "There is more than one USB stick. Leave only the one for the key and press again."
+USB_SAVED = "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+USB_FAILED = "The key could not be saved to this stick. Try another one."
+USB_OUT = "Take the USB stick with the key out first, then press «{button}» again."
+# Written into the file on the stick, above the key.
+USB_HEADING = (
+    "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+)
+KEY_TYPE = "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+KEY_FIELD = "Group {n} of the recovery key"
+KEY_WRONG = "Group {n} does not match. Look at the key again."
+KEY_OK = "Right. Both groups match."
+KEY_TICK = "I saved the key, and not only on this computer"
 KEY_SPOKEN = "Recovery key, letter by letter: {key}"
 # The key is drawn, not given to accessibility software (ADR 0029).
 KEY_HIDDEN = (
@@ -117,10 +146,24 @@ TEXTS = (
     KEY_LEAD_TPM,
     KEY_LEAD_PIN,
     KEY_LEAD_PASSPHRASE,
+    KEY_LOSS,
+    KEY_SAVE,
+    KEY_EXACT,
+    KEY_USB,
+    KEY_QR,
+    KEY_QR_HIDE,
+    KEY_QR_NAME,
+    USB_NONE,
+    USB_MANY,
+    USB_SAVED,
+    USB_FAILED,
+    USB_OUT,
+    USB_HEADING,
     KEY_TYPE,
     KEY_FIELD,
     KEY_WRONG,
     KEY_OK,
+    KEY_TICK,
     KEY_SPOKEN,
     KEY_HIDDEN,
     KEY_ALOUD,
@@ -151,6 +194,11 @@ def key_lead(plan: dict[str, Any]) -> str:
     """What the recovery key is for, for the plan's way of opening the disk."""
     enc = (plan.get("disk") or {}).get("encryption") or {}
     return KEY_LEADS.get(enc.get("method"), KEY_LEAD_PASSPHRASE)
+
+
+def pick_groups(count: int = 8) -> tuple[int, ...]:
+    """Which groups of the key to ask for (counted from 0), in reading order."""
+    return tuple(sorted(secrets.SystemRandom().sample(range(count), CHECK_GROUPS)))
 
 
 def encrypted(plan: dict[str, Any]) -> bool:

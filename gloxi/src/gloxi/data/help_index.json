@@ -118,7 +118,7 @@
       "heading": "7. Un modelo en la nube con tu propia clave (opcional)",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "Con `mode = \"auto\"`, los mensajes cortos se quedan en local y los de más de 1500 caracteres van a la nube; `/cloud <texto>` envía allí un mensaje a propósito. Antes de enviar nada, la [pasarela de privacidad](../privacy-gateway/README.md) sustituye correos, teléfonos, IBAN, números de tarjetas y documentos, claves y contraseñas por marcadores como `[EMAIL_1]` y restituye los valores reales en la respuesta. Los nombres en texto libre todavía no se reconocen. Las contraseñas y claves escritas en el chat se ocultan a todos los modelos, también al local, y se muestran como `••••••` si un modelo las repite. El modelo en la nube nunca recibe la herramienta de archivos. Todos los ajustes y variables de entorno están en [`gloxi/README.md`](../gloxi/README.md#налаштування) (en ucraniano)."
+      "text": "Con `mode = \"auto\"`, los mensajes cortos se quedan en local y los de más de 1500 caracteres van a la nube; `/cloud <texto>` envía allí un mensaje a propósito. Antes de enviar nada, la [pasarela de privacidad](../privacy-gateway/README.md) sustituye correos, teléfonos, IBAN, números de tarjetas y documentos, claves y contraseñas por marcadores como `[EMAIL_1]` y restituye los valores reales en la respuesta. Los nombres en texto libre todavía no se reconocen. Las contraseñas y claves escritas en el chat se ocultan a todos los modelos, también al local, y se muestran como `••••••` si un modelo las repite. El modelo en la nube nunca recibe la herramienta de archivos, así que no puede leer ni cambiar tus archivos por su cuenta. Todos los ajustes y variables de entorno están en [`gloxi/README.md`](../gloxi/README.md#налаштування) (en ucraniano)."
     },
     {
       "heading": "7. Un modelo en la nube con tu propia clave (opcional)",
@@ -379,6 +379,24 @@
       "text": "En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. También puedes pedírselo a Gloxi, por ejemplo «Activa el tema oscuro», y cambia el estilo a petición tuya. El tema claro vuelve igual."
     },
     {
+      "heading": "¿Cómo entro y firmo en España: Cl@ve, certificado digital FNMT, AutoFirma, DNIe?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Para identificarte, lo más sencillo es Cl@ve: Cl@ve Móvil (código QR y la app Cl@ve en el móvil) o Cl@ve Permanente, donde la sede los admita. Funciona en el navegador sin certificado en el ordenador. El certificado FNMT puede ser un archivo .p12 o .pfx, por ejemplo una copia desde la app móvil de la FNMT, y se añade a Firefox: Ajustes, «Privacidad y seguridad», «Ver certificados», «Sus certificados», «Importar». Para identificarte basta con esto, según las instrucciones de la Agencia Tributaria para Firefox en Linux. La firma con AutoFirma y el DNIe con lector no están probados en Vilna: no prometemos que funcionen. AutoFirma para Linux tiene un error conocido con el certificado del almacén de Firefox; a veces ayuda elegir directamente el archivo .p12. Si es urgente, ten otra vía. No envíes a nadie el archivo del certificado ni su contraseña, tampoco a Gloxi."
+    },
+    {
+      "heading": "¿Cómo explica Gloxi una factura?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "El panel vacío tiene un botón «Explícame esta factura»: pone en el campo de escritura la petición «Explícame esta factura con palabras sencillas: de qué es, cuánto hay que pagar y hasta cuándo. Este es su texto:», y tú pegas debajo el texto de la factura. También puedes pedir a Gloxi que lea el archivo de una factura (PDF, DOCX, ODT, una foto o un escaneo) de una carpeta permitida, o arrastrar el archivo a la ventana de Gloxi. Quién emitió la factura, de qué es, cuánto hay que pagar y hasta cuándo, el programa lo toma de las líneas que lo dicen y lo muestra tal como está en el documento, en un bloque aparte «El programa encontró en el documento» con el consejo de comprobarlo con el original. No se adivina nada: si no hay tales líneas, o dos líneas dan importes distintos, el valor dice «no encontrado». Si algunas páginas escaneadas no se leyeron, el bloque dice cuántas. Para el texto pegado bajo el botón, el bloque solo aparece cuando se encuentran tanto el importe como la fecha límite, y solo cuando responde el modelo de este ordenador. Si el texto pegado bajo el botón tiene frases sobre un recargo por demora, se citan tal como están escritas. Gloxi no paga la factura."
+    },
+    {
+      "heading": "¿Cómo firmo un documento en Ucrania con firma electrónica: Diia.Signature, firma cualificada, archivo de clave?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Se firma en una web desde el navegador, por ejemplo czo.gov.ua/sign o ca.diia.gov.ua/sign. Lo más sencillo es Diia.Signature: en la web elige «Дія.Підпис», escanea el código QR con la app Diia del móvil y confirma allí. Pueden usarla quienes tienen el documento de identidad ucraniano en tarjeta o un pasaporte biométrico. La firma en la nube de un banco o servicio es parecida: elige «Хмарний», tu proveedor y confirma en su app. Con un archivo de clave (Key-6.dat, .pfx, .jks) la web pide el archivo y su contraseña. Todavía no hemos probado estos métodos en Vilna. Las llaves físicas (tokens, tarjetas) necesitan programas adicionales y no están probadas en Vilna, así que no cuentes con ellas. Introduce el archivo y la contraseña solo en la web oficial; no se los des a Gloxi, que no firma documentos."
+    },
+    {
       "heading": "¿Cómo instalo un programa con Gloxi, de dónde lo saca, me pregunta?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -409,10 +427,40 @@
       "text": "Sí. Gloxi piensa en tu ordenador. El primer arranque descarga el modelo (unos 2,5 GB); después funciona sin internet: conversaciones, archivos en las carpetas permitidas, ajustes. Solo no responden las funciones que necesitan datos en vivo de la red, y Gloxi dice claramente que no hay datos."
     },
     {
+      "heading": "¿Gloxi entiende los documentos PDF?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí. Gloxi puede leer un PDF de una carpeta permitida (al principio `~/Documents`) o un fichero que arrastraste a su ventana: entonces solo puede leer ese fichero y solo hasta que termine la conversación, y en el campo de escritura aparece una petición que tú envías o cambias. Se pueden arrastrar hasta tres ficheros a la vez. La lectura ocurre en este ordenador. Si el PDF tiene texto, el programa lo toma; las páginas que son solo una imagen (un escaneo) se reconocen, y entonces Gloxi recibe una nota de que el texto reconocido puede tener errores y de que conviene comprobar los importes, las fechas y los números de cuenta con el original. Los límites son: un tamaño de hasta 25 MB, las primeras 20 páginas, de las cuales se reconocen hasta 5 páginas escaneadas; si el PDF es más largo, solo se leen las primeras 20 páginas. Gloxi ve el principio del texto, hasta 5500 caracteres. Un PDF con contraseña o dañado no se puede leer. La búsqueda por contenido de documentos no busca en los PDF."
+    },
+    {
+      "heading": "¿Puede Gloxi explicarme una carta oficial?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí, cuando esta función está activada (por defecto está desactivada). Pega el texto de la carta y pide, por ejemplo, «explícame esta carta» o «¿qué es esta carta?». Si aún no hay carta, Gloxi te pide que la pegues, y entonces tu siguiente mensaje puede ser la propia carta. La carta la lee el programa. Nombra el organismo si lo encuentra entre los que conoce (organismos tributarios y de la seguridad social de España, Ucrania y Polonia), y el tipo de documento si reconoce su nombre en la carta. Después viene siempre la parte sobre si puede ser una estafa, con las señales de estafa y las direcciones que solo parecen oficiales, y el consejo de comprobar la carta en la sede electrónica oficial del organismo, escribiendo la dirección tú mismo. El programa cita los importes de la carta tal como están escritos y da el plazo tal como lo escribe la carta: no calcula la fecha final. Comprueba un IBAN por su suma de control y nunca lo corrige; si la suma de control no cuadra, te aconseja no pagar a esa cuenta. Si la suma de control cuadra, eso solo significa que no hay una errata en el número, no que la cuenta pertenezca a ese organismo. Una fecha que no existe, por ejemplo 31.02, se indica"
+    },
+    {
+      "heading": "¿Puede Gloxi explicarme una carta oficial?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "aparte. En español el modelo local puede añadir hasta tres frases «con palabras sencillas», que pueden estar equivocadas; no se le pregunta por una carta con señales de estafa o con una dirección que no es oficial. Después puedes preguntar cuánto pagar, hasta cuándo o qué hacer: Gloxi no repetirá la carta con otras palabras, sino que volverá a mostrar sus propias líneas sobre el dinero y el plazo. Esto explica lo que dice la carta; no es asesoramiento jurídico. El texto de la carta no se guarda en la conversación, y la respuesta no se pasa a un modelo en la nube. Explica texto pegado: un archivo o un escaneo de una carta no se lee de esta forma."
+    },
+    {
       "heading": "¿Puede Gloxi instalar solo un programa desde un archivo .deb?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
       "text": "No. Gloxi no instala archivos `.deb`: instalar desde un archivo le está prohibido. Lo haces tú en la ventana `vilna-deb`. Gloxi tampoco puede añadir fuentes de programas nuevas ni instalar archivos `.flatpak`."
+    },
+    {
+      "heading": "¿Puede Gloxi revisar si una carta o un mensaje es una estafa?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí, cuando esta función está activada (por defecto está desactivada). Pega en la conversación el texto de una carta, un SMS o un mensaje de chat y pregunta, por ejemplo, «¿es esto una estafa?» o «revisa este mensaje sospechoso». La respuesta la da el propio programa con reglas fijas, no el modelo: busca las señales habituales de una estafa. Son la petición de un código, una contraseña o datos de la tarjeta; la petición de instalar un programa de acceso remoto; alguien que dice ser un familiar con un número nuevo; la petición de enviar dinero, pagar, comprar tarjetas regalo o criptomonedas; amenazas de bloqueo, multa o juicio; promesas de un premio, un reembolso o una herencia; la petición de no contárselo a nadie; las prisas. El programa solo lee las direcciones web del texto y no las abre: detecta una dirección que solo se parece a una conocida, números en lugar del nombre del sitio, una dirección disfrazada y un enlace corto que oculta adónde lleva. Gloxi nunca dice que un mensaje sea seguro: si no hay señales claras, lo dice y aun así te aconseja no abrir los enlaces, no dar códigos ni contraseñas, no enviar dinero y llamar tú a tu familia, a tu banco o a Correos a un número"
+    },
+    {
+      "heading": "¿Puede Gloxi revisar si una carta o un mensaje es una estafa?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "que ya conozcas, no al del mensaje. Si solo preguntaste y no pegaste el texto, Gloxi te pide que lo pegues. El texto no se guarda en la conversación: en su lugar queda una nota breve. La respuesta es en ucraniano, inglés, español o polaco, según el idioma de tu pregunta. Revisa texto pegado, no un archivo."
     },
     {
       "heading": "¿Puedo jugar en Vilna, se admiten Steam y Epic Games?",
@@ -425,6 +473,12 @@
       "lang": "es",
       "path": "docs/help-vilna.es.md",
       "text": "Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Sandro no es un asistente ni un programa con el que hables. Gloxi no cambia nada por sí solo: se lo pide a Sandro, y Sandro comprueba cuánto riesgo tiene la acción. Sandro ejecuta de inmediato la acción segura, la de riesgo solo tras tu «sí», y anota cada acción en un registro. Los cambios de archivos hechos con Sandro se pueden deshacer durante 30 días."
+    },
+    {
+      "heading": "¿Qué es la cartera europea de identidad digital (EUDI Wallet) y puedo usarla desde el ordenador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Es una app con la que una persona en la UE podrá identificarse y mostrar documentos. Usarla es voluntario. Cada país de la UE debía ofrecer una cartera antes de que acabara 2026, pero no todos han llegado: en España, en diciembre de 2026, aún no se había lanzado para todo el mundo. Las grandes empresas, como los bancos, tendrán que aceptarla aproximadamente desde finales de 2027. Desde el ordenador está pensada para usarse con el móvil: la web muestra un código QR, lo escaneas con la cartera y confirmas en el móvil. Vilna no tiene un programa de cartera propio y la identificación con cartera aún no se ha probado en Vilna."
     },
     {
       "heading": "¿Qué es la confirmación de acciones en Vilna, por qué Gloxi pregunta «sí»?",
@@ -451,10 +505,28 @@
       "text": "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->"
     },
     {
+      "heading": "Can Gloxi explain an official letter?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes, when this ability is turned on (it is off by default). Paste the text of the letter and ask, for example, \"explain this letter\" or \"what is this letter?\". If there is no letter yet, Gloxi asks you to paste it, and then your next message can be the letter itself. The program reads the letter. It names the office if it finds it among those it knows (tax and social security offices of Spain, Ukraine and Poland), and the kind of document if it recognises its name in the letter. Then always comes the part \"Could this be a scam?\" with the signs of a scam and addresses that only look official, and advice to check the letter on the office's official site, typing the address yourself. The program quotes the amounts from the letter as they are written, and gives the deadline as the letter writes it: it does not work out the end date. It checks an IBAN by its checksum and never corrects it; if the checksum does not match, it advises you not to pay to that account. If the checksum matches, this only means there is no typo in the number, not that the account belongs to that office. A date that does not exist, for example 31.02, is named separately. In English the local model may add up to"
+    },
+    {
+      "heading": "Can Gloxi explain an official letter?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "three sentences \"in plain words\", which can be wrong; it is not asked about a letter with signs of a scam or an address that is not official. Later you can ask how much to pay, by when, or what to do: Gloxi will not retell the letter but will show its own lines about money and the deadline again. This explains what the letter says; it is not legal advice. The text of the letter is not kept in the conversation, and the answer is not passed on to a cloud model. It explains pasted text: a file or a scan of a letter is not read this way."
+    },
+    {
       "heading": "Can Gloxi install a program from a .deb file by itself?",
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "No. Gloxi does not install `.deb` files: installing from a file is forbidden for it. You do it yourself in the `vilna-deb` window. Gloxi also cannot add new software sources or install `.flatpak` files."
+    },
+    {
+      "heading": "Can Gloxi read a PDF?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes. Gloxi can read a PDF from an allowed folder (at first `~/Documents`) or a file you dropped on its window: then it can read only that file and only until the conversation ends, and a request appears in the input field, which you send or change. Up to three files can be dropped at once. The reading happens on this computer. If the PDF has text, the program takes it; pages that are only a picture (a scan) are recognised, and then Gloxi gets a note that recognised text can contain mistakes and that amounts, dates and account numbers should be checked against the original. The limits are: a file up to 25 MB, the first 20 pages, of which up to 5 scanned pages are recognised; if the PDF is longer, only the first 20 pages are read. Gloxi sees the beginning of the text, up to 5500 characters. A PDF with a password or a damaged file cannot be read. Search by document content does not search PDFs."
     },
     {
       "heading": "Can I play games on Vilna, are Steam and Epic Games supported?",
@@ -467,6 +539,18 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "No. By default Gloxi uses the model on your computer and your conversations do not leave it. You turn the cloud on yourself, with your own key to a service you choose, and personal data is masked on your device before sending. What the service does with the masked text is set by its own policy. Gloxi sends no usage statistics; feedback and crash reports leave the computer only with your consent."
+    },
+    {
+      "heading": "Does Gloxi tell whether a letter or a message is a scam?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes, when this ability is turned on (it is off by default). Paste the text of a letter, an SMS or a chat message into the conversation and ask, for example, \"is this a scam?\" or \"check this message for fraud\". The answer comes from the program by fixed rules, not from the model: it looks for the usual signs of a scam. These are a request for a code, a password or card details; a request to install a remote access program; someone claiming to be a relative with a new number; a request to send money, pay, buy gift cards or cryptocurrency; threats to block, fine or sue; promises of a prize, a payout or an inheritance; a request to tell nobody; haste. The program only reads the web addresses in the text and does not open them: it notices an address that only looks like a known one, numbers instead of a site name, a disguised address and a short link that hides where it leads. Gloxi never says that a message is safe: if there is no clear sign, it says so and still advises you not to open the links, to tell nobody your codes or passwords, to send no money, and to call your family, bank or post office yourself on a number you already know, not one from the message. If you only asked and"
+    },
+    {
+      "heading": "Does Gloxi tell whether a letter or a message is a scam?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "pasted no text, Gloxi asks you to paste it. The text itself is not kept in the conversation: a short note stands in its place. The answer is in Ukrainian, English, Spanish or Polish, depending on the language of your question. It checks pasted text, not a file."
     },
     {
       "heading": "Does Gloxi work without the internet, offline?",
@@ -487,16 +571,34 @@
       "text": "Gloxi can find, install, update and remove a Flatpak program. It searches the \"Recommended by Vilna\" selection first, then Flathub. Gloxi installs nothing on its own: each time Sandro asks for your confirmation and shows the name, the developer, whether the program is verified on Flathub, the size, the licence and the permissions it asks for. For a program outside the selection the dialog says directly that Vilna has not checked it. Removing a program also needs confirmation; the program's data stays."
     },
     {
+      "heading": "How do I log in to government sites and sign in Spain: Cl@ve, an FNMT certificate, AutoFirma, DNIe?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "For logging in the simplest is Cl@ve: Cl@ve Móvil (a QR code and the Cl@ve app on your phone) or Cl@ve Permanente, where the site accepts them. It works in the browser with no certificate on the computer. An FNMT certificate can be a .p12 or .pfx file, for example a copy from the FNMT mobile app, added to Firefox: Settings, \"Privacy & Security\", \"View Certificates\", \"Your Certificates\", \"Import\". That is enough for logging in, according to the Agencia Tributaria instructions for Firefox on Linux. Signing with AutoFirma and a DNIe card in a reader are not tested on Vilna: we do not promise that they work. AutoFirma for Linux has a known error with a certificate from the Firefox store; choosing the .p12 file itself sometimes helps. If you have to sign urgently, have a fallback. Never send anyone your certificate file or its password, Gloxi included."
+    },
+    {
       "heading": "How do I roll back the system if a Vilna update went wrong?",
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Vilna keeps system states before updates. To go back, ask Gloxi: it shows the saved states (number, date, which one is running) and offers a rollback to the one you choose. A rollback is a risky action: Sandro asks your permission every time and shows the state number, and Gloxi does not do it by itself. Only an administrator can roll back. It takes effect after a restart, and the rollback itself can be undone by returning to the previous state. Your personal files are not lost."
     },
     {
+      "heading": "How do I sign a document in Ukraine with an electronic signature: Diia.Signature, a qualified signature, a key file?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "You sign on a website in the browser, for example czo.gov.ua/sign or ca.diia.gov.ua/sign. Diia.Signature is the simplest: on the site choose \"Дія.Підпис\", scan the QR code with the Diia app on your phone and confirm there. It is available to holders of a Ukrainian ID card or a biometric passport. A cloud signature from a bank or service is similar: choose \"Хмарний\" on the site, pick your provider and confirm in its app. For a key file (Key-6.dat, .pfx, .jks) the signing sites ask you to select the file and enter its password. We have not yet tried these methods on Vilna. Hardware keys (tokens, smart cards) need extra software and are not tested on Vilna, so do not rely on them. Enter the key file and password only on the official site; do not give them to Gloxi, which does not sign documents."
+    },
+    {
       "heading": "How do I turn on dark mode, the dark theme?",
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Open \"Appearance\" in the system settings and choose the dark style (dark mode). You can also ask Gloxi, for example \"Turn on the dark theme\", and it changes the style at your request. The light theme comes back the same way."
+    },
+    {
+      "heading": "How does Gloxi explain a bill?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "The empty panel has a button \"Explain this bill\": it puts the request \"Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:\" into the input field, and you paste the text of the bill under it. You can also ask Gloxi to read a bill file (PDF, DOCX, ODT, a photo or a scan) from an allowed folder, or drop the file on the Gloxi window. Who sent the bill, what it is for, how much to pay and by when, the program takes from the lines that say so and shows as written in the document, in a separate block \"The program found in the document\" with advice to check the original. Nothing is guessed: if there are no such lines, or two lines give different amounts, the value says \"not found\". If some scanned pages were not read, the block says how many. For text pasted under the button, the block is shown only when both the amount and the due date are found, and only when the model on this computer answers. If the text pasted under the button has sentences about a late fee, they are quoted as written. Gloxi does not pay the bill."
     },
     {
       "heading": "Vilna: short answers to common questions",
@@ -529,6 +631,12 @@
       "text": "The Sandro safety layer sits between Gloxi and the computer. It lets ordinary actions (reading a file) through. A risky action, such as changing the system, installing a program or rolling back an update, waits until you say \"yes\". You see exactly what will happen and can undo it."
     },
     {
+      "heading": "What is the European Digital Identity Wallet (EUDI Wallet), and can I use it from a computer?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "It is an app with which a person in the EU will be able to prove who they are and show documents. Using it is voluntary. Every EU country was due to offer a wallet by the end of 2026, but not all made it: in Spain it had not been launched for everyone as of December 2026. Large companies such as banks have to accept the wallet from about the end of 2027. From a computer it is meant to be used through the phone: the site shows a QR code, you scan it with the wallet and confirm on the phone. Vilna has no wallet program of its own, and logging in with a wallet has not been tested on Vilna yet."
+    },
+    {
       "heading": "Which folders can Gloxi work with, does it see the whole disk?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -559,6 +667,12 @@
       "text": "Так, коли цю можливість увімкнено в налаштуваннях Gloxi (типово вона вимкнена). Gloxi читає лише ті джерела з каталогу, які ви самі обрали, і показує заголовки з назвою джерела, часом і посиланням. Тексти статей він не повертає й нічого не вигадує: якщо мережі немає або джерело не відповіло, чесно скаже, що новин немає. Новини це живі дані, тому потрібен доступ до мережі, і Gloxi питає на це дозволу."
     },
     {
+      "heading": "Чи вміє Gloxi читати PDF?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так. Gloxi може прочитати PDF із дозволеної папки (спочатку це `~/Documents`) або файл, який ви перетягнули на його вікно: тоді він може прочитати лише цей файл і лише до кінця розмови, а в полі вводу з'являється запит, який ви надсилаєте або змінюєте. За один раз можна перетягнути до трьох файлів. Читання відбувається на цьому комп'ютері. Якщо в PDF є текст, його бере програма; сторінки, які є лише картинкою (скан), розпізнаються, і тоді Gloxi отримує примітку, що розпізнаний текст може містити помилки, а суми, дати й номери рахунків треба звірити з оригіналом. Межі такі: файл до 25 МБ, перші 20 сторінок, з них розпізнається до 5 сторінок-сканів; якщо PDF довший, читаються лише перші 20 сторінок. Gloxi бачить початок тексту, до 5500 символів. PDF із паролем або пошкоджений файл прочитати не вдасться. Пошук за змістом документів PDF не шукає."
+    },
+    {
       "heading": "Чи відправляє Gloxi мої слова в хмару сам, чи покидають мої розмови комп'ютер?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -569,6 +683,30 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Погоду і прогноз на 1–7 днів Gloxi бере з Open-Meteo, коли ввімкнено інструмент погоди й ви дозволили мережу. У запит ідуть лише координати, округлені до 0,1°, без назви місця. Якщо інструмента немає або мережа вимкнена, Gloxi чесно скаже «даних немає», а не вигадуватиме температуру чи прогноз."
+    },
+    {
+      "heading": "Чи може Gloxi перевірити лист або повідомлення на шахрайство?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так, коли цю можливість увімкнено (типово вона вимкнена). Вставте в розмову текст листа, SMS чи повідомлення й спитайте, наприклад, «це шахрайство?» або «перевір це повідомлення на шахрайство». Відповідь дає сама програма за сталими правилами, а не модель: вона шукає звичні ознаки шахрайства. Це прохання назвати код, пароль чи дані картки; прохання поставити програму для віддаленого доступу; хтось видає себе за рідного з новим номером; прохання переказати гроші, заплатити, купити подарункові картки чи криптовалюту; погрози заблокувати, оштрафувати чи подати до суду; обіцянки виграшу, виплати чи спадщини; прохання нікому не розповідати; поспіх. Адреси сайтів у тексті програма лише читає й не відкриває: вона помічає адресу, яка тільки схожа на відому, числа замість назви сайту, замасковану адресу й коротке посилання, яке ховає, куди веде. Gloxi ніколи не каже, що повідомлення безпечне: якщо явних ознак немає, він так і каже й однаково радить не відкривати посилань, нікому не називати кодів і паролів, не переказувати грошей і зателефонувати рідним, у банк чи на пошту за номером, який ви вже знаєте, а не за номером із повідомлення. Якщо ви лише спитали, а тексту не вставили, Gloxi"
+    },
+    {
+      "heading": "Чи може Gloxi перевірити лист або повідомлення на шахрайство?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "попросить вставити його. Сам текст у розмові не зберігається: замість нього лишається коротка позначка. Відповідь буває українською, англійською, іспанською чи польською, залежно від мови вашого питання. Перевіряється вставлений текст, а не файл."
+    },
+    {
+      "heading": "Чи може Gloxi пояснити офіційний лист?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так, коли цю можливість увімкнено (типово вона вимкнена). Вставте текст листа й попросіть, наприклад, «поясни цей лист» або «що це за лист?». Якщо листа ще немає, Gloxi попросить вставити його, і тоді наступне повідомлення може бути самим листом. Лист читає програма. Вона називає установу, якщо знаходить її серед відомих їй (податкові й соціальні служби Іспанії, України й Польщі), і тип документа, якщо впізнає його назву в листі. Далі завжди йде частина «Чи це може бути шахрайство» з ознаками шахрайства й адресами, які лише схожі на офіційні, і порада перевірити лист на офіційному сайті установи, набравши адресу вручну. Суми з листа програма цитує так, як вони написані, а строк наводить так, як його написано в листі: кінцеву дату вона не рахує. IBAN вона перевіряє за контрольною сумою й ніколи не виправляє; якщо сума не сходиться, радить не платити на цей рахунок. Якщо контрольна сума сходиться, це лише означає, що в номері немає описки, а не що рахунок належить цій установі. Дату, якої не буває, наприклад 31.02, програма називає окремо. Українською пояснення пише лише програма, без моделі. Потім можна спитати, скільки платити, до якого строку чи що робити: Gloxi не переказуватиме"
+    },
+    {
+      "heading": "Чи може Gloxi пояснити офіційний лист?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "лист, а знову покаже його власні рядки про гроші й строк. Це пояснення змісту, а не юридична консультація. Текст листа в розмові не зберігається, і відповідь не передається хмарній моделі. Пояснюється вставлений текст: файл чи скан листа цим способом не читається."
     },
     {
       "heading": "Чи може Gloxi сам установити програму з файлу .deb?",
@@ -613,6 +751,18 @@
       "text": "Між Gloxi і комп'ютером стоїть шар безпеки Sandro. Звичайні дії (прочитати файл) він пропускає. Ризикована дія, наприклад змінити систему, поставити програму чи відкотити оновлення, чекає, поки ви скажете «так». Ви бачите, що саме станеться, і можете повернути, як було."
     },
     {
+      "heading": "Що таке європейський цифровий гаманець (EUDI Wallet) і чи можна ним користуватися з комп'ютера?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Це застосунок, яким людина в ЄС зможе підтверджувати особу й показувати документи. Користуватися ним не обов'язково. Кожна держава ЄС мала запропонувати гаманець до кінця 2026 року, але не всі встигли: в Іспанії станом на грудень 2026 він ще не запущений для всіх. Великі компанії, як-от банки, мають приймати гаманець приблизно з кінця 2027 року. З комп'ютера ним задумано користуватися через телефон: сайт показує QR-код, ви скануєте його гаманцем і підтверджуєте на телефоні. Окремої програми гаманця у Vilna немає, і вхід через гаманець у Vilna ще не перевірений."
+    },
+    {
+      "heading": "Як Gloxi пояснює рахунок?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "На порожній панелі є кнопка «Поясни цей рахунок»: вона вставляє в поле вводу прохання «Поясни цей рахунок простими словами: за що він, скільки й до якої дати платити. Ось його текст:», а ви вставляєте під ним текст рахунку. Можна також попросити Gloxi прочитати файл рахунку (PDF, DOCX, ODT, фото чи скан) із дозволеної папки або перетягнути файл на вікно Gloxi. Від кого рахунок, за що він, скільки й до якої дати платити, програма бере з рядків, де це написано, і показує так, як у документі, окремим блоком «Програма знайшла в документі» з порадою звірити з оригіналом. Нічого не вгадується: якщо таких рядків немає або два рядки називають різні суми, замість значення стоїть «не визначено». Якщо частину сторінок скану не прочитано, блок каже, скільки їх. Для тексту, вставленого під кнопкою, блок показується, лише коли знайдено і суму, і строк, і лише коли відповідає модель на цьому комп'ютері. Українською на прохання пояснити рахунок із файлу Gloxi показує лише рядки програми. Якщо в тексті, вставленому під кнопкою, є речення про пеню чи штраф за прострочення, його наводять так, як написано. Gloxi рахунок не оплачує."
+    },
+    {
       "heading": "Як змінити тему на темну?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -641,6 +791,18 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Gloxi може знайти, поставити, оновити і видалити програму Flatpak. Він шукає спершу в добірці «Рекомендовано Vilna», потім на Flathub. Сам Gloxi нічого не встановлює: кожен раз Sandro питає вашого підтвердження і показує назву, розробника, чи програма підтверджена на Flathub, розмір, ліцензію і дозволи, яких вона просить. Для програми не з добірки діалог прямо каже, що Vilna її не перевіряла. Видалення програми теж потребує підтвердження; дані програми при цьому лишаються."
+    },
+    {
+      "heading": "Як підписати документ в Україні електронним підписом: Дія.Підпис, КЕП, файловий ключ?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Підписують на сайті в браузері, наприклад на czo.gov.ua/sign або ca.diia.gov.ua/sign. Найпростіше з Дія.Підписом: на сайті оберіть «Дія.Підпис», відскануйте QR-код застосунком Дія на телефоні й підтвердьте там. Дія.Підпис доступний власникам ID-картки або біометричного закордонного паспорта. Хмарний підпис банку чи сервісу працює схоже: оберіть на сайті «Хмарний», свого надавача й підтвердьте в його застосунку. Файловий ключ (Key-6.dat, .pfx, .jks) сайти підпису приймають так: вибираєте файл і вводите пароль. У Vilna ми ці способи ще не перевіряли на практиці. Апаратні ключі (токени, смарт-картки) потребують додаткових програм, їхня робота у Vilna не перевірена, тож не розраховуйте на них. Файл ключа й пароль вводьте лише на офіційному сайті; Gloxi їх не давайте, він не підписує документи."
+    },
+    {
+      "heading": "Як увійти на сайти держави й підписати документ в Іспанії: Cl@ve, сертифікат FNMT, AutoFirma, DNIe?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Для входу найпростіше Cl@ve: Cl@ve Móvil (QR-код і застосунок Cl@ve на телефоні) або Cl@ve Permanente, якщо сайт їх приймає. Це працює в браузері без сертифіката на комп'ютері. Сертифікат FNMT можна мати у файлі .p12 або .pfx, наприклад копію з мобільного застосунку FNMT, і додати у Firefox: Налаштування, «Приватність і безпека», «Переглянути сертифікати», «Ваші сертифікати», «Імпортувати». Для входу цього достатньо, за інструкціями Agencia Tributaria для Firefox у Linux. Підпис через AutoFirma й картка DNIe зі зчитувачем у Vilna не перевірені: не обіцяємо, що вони працюють. В AutoFirma для Linux є відома помилка з сертифікатом зі сховища Firefox; іноді допомагає вибрати сам файл .p12. Якщо треба терміново підписати, майте запасний спосіб. Файл сертифіката й пароль нікому не надсилайте, Gloxi теж."
     },
     {
       "heading": "Який комп'ютер потрібен для Gloxi, скільки пам'яті, чи потрібна відеокарта?",
@@ -736,19 +898,25 @@
       "heading": "Голос (кроки 1–2 ADR 0015)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "```sh\nuv sync --extra voice                       # sherpa-onnx; ще потрібні espeak-ng і GStreamer (PyGObject)\nuv run gloxi voice status                   # що завантажено і який голос читає кожну мову\nuv run gloxi voice download                 # спитати й завантажити для мови інтерфейсу\nuv run gloxi voice say \"Привіт, я Gloxi.\"   # прочитати вголос\nuv run gloxi voice listen                   # одна фраза з мікрофона → текст\nuv run gloxi-bench --tasks voice            # 10 мов: озвучити фразу й розпізнати її, WER і швидкість\nGLOXI_VOICE_MODELS=~/.local/share/gloxi/models/voice uv run pytest tests/test_voice.py\n```\n\nКод: `src/gloxi/voice/` (`session.py` — логіка без GTK, `stt.py`, `tts.py`, `audio.py` — мікрофон і динаміки через GStreamer), тести — `tests/test_voice.py`."
+      "text": "| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, європейські мови моделі | NVIDIA Parakeet TDT 0.6B v3, int8 | 672 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |\n\nДля української людина завантажує ≈760 МБ, для англійської, іспанської, італійської, французької ≈805 МБ, для решти мов ≈672 МБ: польську, німецьку, чеську, румунську й литовську читає eSpeak NG. Голоси Piper для цих мов (і литовський ingute) дотреновано з en_US-lessac, яку ADR 0015 (розд. 2.1) не дозволяє, а RHVoice sherpa-onnx не читає; голоси, навчені з нуля, — окремий крок."
     },
     {
       "heading": "Голос (кроки 1–2 ADR 0015)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Для української людина завантажує ≈575 МБ, для англійської, іспанської, італійської, французької ≈620 МБ, для решти мов ≈488 МБ: польську, німецьку, чеську, румунську й литовську читає eSpeak NG. Голоси Piper для цих мов (і литовський ingute) дотреновано з en_US-lessac, яку ADR 0015 (розд. 2.1) не дозволяє, а RHVoice sherpa-onnx не читає; голоси, навчені з нуля, — окремий крок.\n\nУкраїнський голос читає літери й сам угадує наголос. Словник наголосів ставить знак наголосу (U+0301) після наголошеної голосної в кожному відомому слові (`src/gloxi/voice/stress.py`, читає його marisa-trie); слово, у якому наголос залежить від значення («замок», «руки»), лишається без знака. Словника немає ні у Flatpak, ні в образі: Gloxi завантажує його з PyPI разом з українським голосом, після тієї самої згоди. Без нього Gloxi читає, як і раніше."
+      "text": "Код: `src/gloxi/voice/` (`session.py` — логіка без GTK, `stt.py`, `tts.py`, `audio.py` — мікрофон і динаміки через GStreamer), тести — `tests/test_voice.py`."
     },
     {
       "heading": "Голос (кроки 1–2 ADR 0015)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "читає, код — лише «код показано на екрані».\n- **Згода.** Без «так» нічого не завантажується. Gloxi показує кожну модель, її розмір, ліцензію і звідки вона, і теку, куди покладе (`~/.local/share/gloxi/models/voice`, у Flatpak — `~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Архіви перевіряються за SHA-256 з `src/gloxi/voice/models.py` і розпаковуються без посилань і шляхів назовні.\n\n| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, європейські мови моделі | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |"
+      "text": "Український голос читає літери й сам угадує наголос. Словник наголосів ставить знак наголосу (U+0301) після наголошеної голосної в кожному відомому слові (`src/gloxi/voice/stress.py`, читає його marisa-trie); слово, у якому наголос залежить від значення («замок», «руки»), лишається без знака. Словника немає ні у Flatpak, ні в образі: Gloxi завантажує його з PyPI разом з українським голосом, після тієї самої згоди. Без нього Gloxi читає, як і раніше.\n\n```sh\nuv sync --extra voice                       # sherpa-onnx; ще потрібні espeak-ng і GStreamer (PyGObject)\nuv run gloxi voice status                   # що завантажено і який голос читає кожну мову\nuv run gloxi voice download                 # спитати й завантажити для мови інтерфейсу\nuv run gloxi voice say \"Привіт, я Gloxi.\"   # прочитати вголос\nuv run gloxi voice listen                   # одна фраза з мікрофона → текст\nuv run gloxi-bench --tasks voice            # 10 мов: озвучити фразу й розпізнати її, WER і швидкість\nGLOXI_VOICE_MODELS=~/.local/share/gloxi/models/voice uv run pytest tests/test_voice.py\n```"
+    },
+    {
+      "heading": "Голос (кроки 1–2 ADR 0015)",
+      "lang": "uk",
+      "path": "gloxi/README.md",
+      "text": "читає, код — лише «код показано на екрані».\n- **Згода.** Без «так» нічого не завантажується. Gloxi показує кожну модель, її розмір, ліцензію і звідки вона, і теку, куди покладе (`~/.local/share/gloxi/models/voice`, у Flatpak — `~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Кожен файл перевіряється за SHA-256 з `src/gloxi/voice/models.py`; архіви розпаковуються без посилань і шляхів назовні. Модель розпізнавання завантажується окремими файлами з Hugging Face (репозиторій автора sherpa-onnx, зафіксований коміт), решта — з релізів sherpa-onnx на GitHub і з PyPI."
     },
     {
       "heading": "Заміри моделі",
@@ -958,7 +1126,7 @@
       "heading": "Instalace",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Gloxi 0.1 vyjde na konci ledna 2027. Do té doby si ho můžete sestavit ze zdrojového kódu .\n\n Stáhněte gloxi.flatpak a gloxi.flatpak.sha256 z nejnovějšího vydání:\n\n Vydání na GitHubu\n\n Ověřte, že je soubor úplný a nebyl podvržen:\n sha256sum -c gloxi.flatpak.sha256\n\n Nainstalujte prostředí GNOME z Flathubu (pokud ho ještě nemáte) a samotný Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Spusťte Gloxi z nabídky aplikací nebo příkazem flatpak run io.github.stdenis1980.Gloxi . Při prvním spuštění se Gloxi zeptá, než stáhne model (Qwen3 4B, asi 2,5 GB), a ověří jeho kontrolní součet. Nic o vás se přitom neodesílá.\n\n Odinstalace: flatpak uninstall --user io.github.stdenis1980.Gloxi (přidejte --delete-data , chcete-li smazat i model a nastavení)."
+      "text": "Testovací verze: zatím nesplňuje požadavky unijního aktu o kybernetické odolnosti (CRA) a je dostupná pouze k testování.\n\n Gloxi 0.1 vyjde na konci ledna 2027. Do té doby si ho můžete sestavit ze zdrojového kódu .\n\n Stáhněte gloxi.flatpak a gloxi.flatpak.sha256 z nejnovějšího vydání:\n\n Vydání na GitHubu\n\n Ověřte, že je soubor úplný a nebyl podvržen:\n sha256sum -c gloxi.flatpak.sha256\n\n Nainstalujte prostředí GNOME z Flathubu (pokud ho ještě nemáte) a samotný Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Spusťte Gloxi z nabídky aplikací nebo příkazem flatpak run io.github.stdenis1980.Gloxi . Při prvním spuštění se Gloxi zeptá, než stáhne model (Qwen3 4B, asi 2,5 GB), a ověří jeho kontrolní součet. Nic o vás se přitom neodesílá.\n\n Odinstalace: flatpak uninstall --user io.github.stdenis1980.Gloxi (přidejte --delete-data , chcete-li smazat i model a nastavení)."
     },
     {
       "heading": "Jak vypadá",
@@ -1312,7 +1480,7 @@
       "heading": "Installation",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Gloxi 0.1 erscheint Ende Januar 2027. Bis dahin kannst du es aus dem Quellcode bauen .\n\n Lade gloxi.flatpak und gloxi.flatpak.sha256 aus der neuesten Version herunter:\n\n Versionen auf GitHub\n\n Prüfe, ob die Datei vollständig ist und nicht ausgetauscht wurde:\n sha256sum -c gloxi.flatpak.sha256\n\n Installiere die GNOME-Laufzeitumgebung von Flathub (falls du sie noch nicht hast) und Gloxi selbst:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Starte Gloxi aus dem Anwendungsmenü oder mit flatpak run io.github.stdenis1980.Gloxi . Beim ersten Start fragt Gloxi, bevor es das Modell herunterlädt (Qwen3 4B, etwa 2,5 GB), und prüft dessen Prüfsumme. Dabei wird nichts über dich gesendet.\n\n Zum Entfernen: flatpak uninstall --user io.github.stdenis1980.Gloxi (mit --delete-data werden auch Modell und Einstellungen gelöscht)."
+      "text": "Testversion: Sie erfüllt die Anforderungen der EU-Cyberresilienz-Verordnung (CRA) noch nicht und steht nur zum Testen bereit.\n\n Gloxi 0.1 erscheint Ende Januar 2027. Bis dahin kannst du es aus dem Quellcode bauen .\n\n Lade gloxi.flatpak und gloxi.flatpak.sha256 aus der neuesten Version herunter:\n\n Versionen auf GitHub\n\n Prüfe, ob die Datei vollständig ist und nicht ausgetauscht wurde:\n sha256sum -c gloxi.flatpak.sha256\n\n Installiere die GNOME-Laufzeitumgebung von Flathub (falls du sie noch nicht hast) und Gloxi selbst:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Starte Gloxi aus dem Anwendungsmenü oder mit flatpak run io.github.stdenis1980.Gloxi . Beim ersten Start fragt Gloxi, bevor es das Modell herunterlädt (Qwen3 4B, etwa 2,5 GB), und prüft dessen Prüfsumme. Dabei wird nichts über dich gesendet.\n\n Zum Entfernen: flatpak uninstall --user io.github.stdenis1980.Gloxi (mit --delete-data werden auch Modell und Einstellungen gelöscht)."
     },
     {
       "heading": "Keine Gewährleistung",
@@ -1570,7 +1738,7 @@
       "heading": "Install",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Gloxi 0.1 comes out at the end of January 2027. Until then you can build it from source .\n\n Download gloxi.flatpak and gloxi.flatpak.sha256 from the latest release:\n\n Releases on GitHub\n\n Check that the file is complete and has not been replaced:\n sha256sum -c gloxi.flatpak.sha256\n\n Install the GNOME runtime from Flathub (if you do not have it yet) and Gloxi itself:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Start Gloxi from the app menu or with flatpak run io.github.stdenis1980.Gloxi . On the first start Gloxi asks before it downloads the model (Qwen3 4B, about 2.5 GB) and checks its checksum. Nothing about you is sent.\n\n To remove it: flatpak uninstall --user io.github.stdenis1980.Gloxi (add --delete-data to erase the model and settings too)."
+      "text": "Test version: it does not yet comply with the EU Cyber Resilience Act (CRA) and is available only for testing.\n\n Gloxi 0.1 comes out at the end of January 2027. Until then you can build it from source .\n\n Download gloxi.flatpak and gloxi.flatpak.sha256 from the latest release:\n\n Releases on GitHub\n\n Check that the file is complete and has not been replaced:\n sha256sum -c gloxi.flatpak.sha256\n\n Install the GNOME runtime from Flathub (if you do not have it yet) and Gloxi itself:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Start Gloxi from the app menu or with flatpak run io.github.stdenis1980.Gloxi . On the first start Gloxi asks before it downloads the model (Qwen3 4B, about 2.5 GB) and checks its checksum. Nothing about you is sent.\n\n To remove it: flatpak uninstall --user io.github.stdenis1980.Gloxi (add --delete-data to erase the model and settings too)."
     },
     {
       "heading": "It thinks on your computer",
@@ -1870,7 +2038,7 @@
       "heading": "Instalación",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Gloxi 0.1 sale a finales de enero de 2027. Hasta entonces puedes compilarlo desde el código fuente .\n\n Descarga gloxi.flatpak y gloxi.flatpak.sha256 de la última versión:\n\n Versiones en GitHub\n\n Comprueba que el archivo está completo y no ha sido sustituido:\n sha256sum -c gloxi.flatpak.sha256\n\n Instala el entorno de GNOME desde Flathub (si aún no lo tienes) y el propio Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Abre Gloxi desde el menú de aplicaciones o con flatpak run io.github.stdenis1980.Gloxi . La primera vez, Gloxi pregunta antes de descargar el modelo (Qwen3 4B, unos 2,5 GB) y comprueba su suma de verificación. No se envía nada sobre ti.\n\n Para desinstalarlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (añade --delete-data para borrar también el modelo y los ajustes)."
+      "text": "Versión de prueba: todavía no cumple el Reglamento de Ciberresiliencia de la UE (CRA) y solo está disponible para pruebas.\n\n Gloxi 0.1 sale a finales de enero de 2027. Hasta entonces puedes compilarlo desde el código fuente .\n\n Descarga gloxi.flatpak y gloxi.flatpak.sha256 de la última versión:\n\n Versiones en GitHub\n\n Comprueba que el archivo está completo y no ha sido sustituido:\n sha256sum -c gloxi.flatpak.sha256\n\n Instala el entorno de GNOME desde Flathub (si aún no lo tienes) y el propio Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Abre Gloxi desde el menú de aplicaciones o con flatpak run io.github.stdenis1980.Gloxi . La primera vez, Gloxi pregunta antes de descargar el modelo (Qwen3 4B, unos 2,5 GB) y comprueba su suma de verificación. No se envía nada sobre ti.\n\n Para desinstalarlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (añade --delete-data para borrar también el modelo y los ajustes)."
     },
     {
       "heading": "Local por defecto",
@@ -2164,7 +2332,7 @@
       "heading": "Installation",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Gloxi 0.1 sort fin janvier 2027. D'ici là, vous pouvez le compiler à partir des sources .\n\n Téléchargez gloxi.flatpak et gloxi.flatpak.sha256 depuis la dernière version :\n\n Versions sur GitHub\n\n Vérifiez que le fichier est complet et n'a pas été remplacé :\n sha256sum -c gloxi.flatpak.sha256\n\n Installez l'environnement GNOME depuis Flathub (si vous ne l'avez pas encore) et Gloxi lui-même :\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Lancez Gloxi depuis le menu des applications ou avec flatpak run io.github.stdenis1980.Gloxi . Au premier lancement, Gloxi demande avant de télécharger le modèle (Qwen3 4B, environ 2,5 Go) et vérifie sa somme de contrôle. Rien vous concernant n'est envoyé.\n\n Pour le supprimer : flatpak uninstall --user io.github.stdenis1980.Gloxi (ajoutez --delete-data pour effacer aussi le modèle et les réglages)."
+      "text": "Version de test : elle ne respecte pas encore le règlement européen sur la cyberrésilience (CRA) et n'est proposée qu'à des fins de test.\n\n Gloxi 0.1 sort fin janvier 2027. D'ici là, vous pouvez le compiler à partir des sources .\n\n Téléchargez gloxi.flatpak et gloxi.flatpak.sha256 depuis la dernière version :\n\n Versions sur GitHub\n\n Vérifiez que le fichier est complet et n'a pas été remplacé :\n sha256sum -c gloxi.flatpak.sha256\n\n Installez l'environnement GNOME depuis Flathub (si vous ne l'avez pas encore) et Gloxi lui-même :\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Lancez Gloxi depuis le menu des applications ou avec flatpak run io.github.stdenis1980.Gloxi . Au premier lancement, Gloxi demande avant de télécharger le modèle (Qwen3 4B, environ 2,5 Go) et vérifie sa somme de contrôle. Rien vous concernant n'est envoyé.\n\n Pour le supprimer : flatpak uninstall --user io.github.stdenis1980.Gloxi (ajoutez --delete-data pour effacer aussi le modèle et les réglages)."
     },
     {
       "heading": "L'étudier, le modifier, le partager",
@@ -2488,7 +2656,7 @@
       "heading": "Installazione",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Gloxi 0.1 esce alla fine di gennaio 2027. Fino ad allora puoi compilarlo dal codice sorgente .\n\n Scarica gloxi.flatpak e gloxi.flatpak.sha256 dall'ultima versione:\n\n Versioni su GitHub\n\n Verifica che il file sia completo e non sia stato sostituito:\n sha256sum -c gloxi.flatpak.sha256\n\n Installa l'ambiente GNOME da Flathub (se non ce l'hai ancora) e Gloxi stesso:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Avvia Gloxi dal menu delle applicazioni o con flatpak run io.github.stdenis1980.Gloxi . Al primo avvio Gloxi chiede prima di scaricare il modello (Qwen3 4B, circa 2,5 GB) e ne verifica il checksum. Nulla che ti riguardi viene inviato.\n\n Per rimuoverlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (aggiungi --delete-data per cancellare anche il modello e le impostazioni)."
+      "text": "Versione di prova: non rispetta ancora il regolamento UE sulla ciberresilienza (CRA) ed è disponibile solo per i test.\n\n Gloxi 0.1 esce alla fine di gennaio 2027. Fino ad allora puoi compilarlo dal codice sorgente .\n\n Scarica gloxi.flatpak e gloxi.flatpak.sha256 dall'ultima versione:\n\n Versioni su GitHub\n\n Verifica che il file sia completo e non sia stato sostituito:\n sha256sum -c gloxi.flatpak.sha256\n\n Installa l'ambiente GNOME da Flathub (se non ce l'hai ancora) e Gloxi stesso:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Avvia Gloxi dal menu delle applicazioni o con flatpak run io.github.stdenis1980.Gloxi . Al primo avvio Gloxi chiede prima di scaricare il modello (Qwen3 4B, circa 2,5 GB) e ne verifica il checksum. Nulla che ti riguardi viene inviato.\n\n Per rimuoverlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (aggiungi --delete-data per cancellare anche il modello e le impostazioni)."
     },
     {
       "heading": "Link",
@@ -2938,7 +3106,7 @@
       "heading": "Įdiegimas",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Gloxi 0.1 pasirodys 2027 m. sausio pabaigoje. Iki tol galite jį sukompiliuoti iš pradinio kodo .\n\n Atsisiųskite gloxi.flatpak ir gloxi.flatpak.sha256 iš naujausios laidos:\n\n Laidos GitHub\n\n Patikrinkite, ar failas pilnas ir nebuvo pakeistas:\n sha256sum -c gloxi.flatpak.sha256\n\n Įdiekite GNOME aplinką iš Flathub (jei jos dar neturite) ir patį Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Paleiskite Gloxi iš programų meniu arba komanda flatpak run io.github.stdenis1980.Gloxi . Pirmą kartą paleistas Gloxi paklaus prieš atsisiųsdamas modelį (Qwen3 4B, apie 2,5 GB) ir patikrins jo kontrolinę sumą. Jokie duomenys apie jus nesiunčiami.\n\n Kaip pašalinti: flatpak uninstall --user io.github.stdenis1980.Gloxi (pridėkite --delete-data , kad ištrintumėte ir modelį bei nustatymus)."
+      "text": "Bandomoji versija: ji dar neatitinka ES Kibernetinio atsparumo akto (CRA) reikalavimų ir teikiama tik bandymams.\n\n Gloxi 0.1 pasirodys 2027 m. sausio pabaigoje. Iki tol galite jį sukompiliuoti iš pradinio kodo .\n\n Atsisiųskite gloxi.flatpak ir gloxi.flatpak.sha256 iš naujausios laidos:\n\n Laidos GitHub\n\n Patikrinkite, ar failas pilnas ir nebuvo pakeistas:\n sha256sum -c gloxi.flatpak.sha256\n\n Įdiekite GNOME aplinką iš Flathub (jei jos dar neturite) ir patį Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Paleiskite Gloxi iš programų meniu arba komanda flatpak run io.github.stdenis1980.Gloxi . Pirmą kartą paleistas Gloxi paklaus prieš atsisiųsdamas modelį (Qwen3 4B, apie 2,5 GB) ir patikrins jo kontrolinę sumą. Jokie duomenys apie jus nesiunčiami.\n\n Kaip pašalinti: flatpak uninstall --user io.github.stdenis1980.Gloxi (pridėkite --delete-data , kad ištrintumėte ir modelį bei nustatymus)."
     },
     {
       "heading": "Ši svetainė",
@@ -3052,7 +3220,7 @@
       "heading": "Instalacja",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Gloxi 0.1 ukaże się pod koniec stycznia 2027 roku. Do tego czasu możesz zbudować go ze źródeł .\n\n Pobierz gloxi.flatpak i gloxi.flatpak.sha256 z najnowszego wydania:\n\n Wydania na GitHubie\n\n Sprawdź, czy plik jest kompletny i nie został podmieniony:\n sha256sum -c gloxi.flatpak.sha256\n\n Zainstaluj środowisko GNOME z Flathuba (jeśli jeszcze go nie masz) i samo Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Uruchom Gloxi z menu aplikacji albo poleceniem flatpak run io.github.stdenis1980.Gloxi . Przy pierwszym uruchomieniu Gloxi zapyta, zanim pobierze model (Qwen3 4B, około 2,5 GB), i sprawdzi jego sumę kontrolną. Nic o Tobie nie jest wysyłane.\n\n Aby usunąć: flatpak uninstall --user io.github.stdenis1980.Gloxi (dodaj --delete-data , żeby skasować też model i ustawienia)."
+      "text": "Wersja testowa: nie spełnia jeszcze wymagań unijnego aktu o cyberodporności (CRA) i jest dostępna wyłącznie do testów.\n\n Gloxi 0.1 ukaże się pod koniec stycznia 2027 roku. Do tego czasu możesz zbudować go ze źródeł .\n\n Pobierz gloxi.flatpak i gloxi.flatpak.sha256 z najnowszego wydania:\n\n Wydania na GitHubie\n\n Sprawdź, czy plik jest kompletny i nie został podmieniony:\n sha256sum -c gloxi.flatpak.sha256\n\n Zainstaluj środowisko GNOME z Flathuba (jeśli jeszcze go nie masz) i samo Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Uruchom Gloxi z menu aplikacji albo poleceniem flatpak run io.github.stdenis1980.Gloxi . Przy pierwszym uruchomieniu Gloxi zapyta, zanim pobierze model (Qwen3 4B, około 2,5 GB), i sprawdzi jego sumę kontrolną. Nic o Tobie nie jest wysyłane.\n\n Aby usunąć: flatpak uninstall --user io.github.stdenis1980.Gloxi (dodaj --delete-data , żeby skasować też model i ustawienia)."
     },
     {
       "heading": "Jak wygląda",
@@ -3400,7 +3568,7 @@
       "heading": "Instalare",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Gloxi 0.1 apare la sfârșitul lui ianuarie 2027. Până atunci îl poți compila din codul sursă .\n\n Descarcă gloxi.flatpak și gloxi.flatpak.sha256 din cea mai recentă versiune:\n\n Versiuni pe GitHub\n\n Verifică dacă fișierul este complet și nu a fost înlocuit:\n sha256sum -c gloxi.flatpak.sha256\n\n Instalează mediul GNOME din Flathub (dacă nu îl ai deja) și pe Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Pornește Gloxi din meniul de aplicații sau cu flatpak run io.github.stdenis1980.Gloxi . La prima pornire, Gloxi întreabă înainte să descarce modelul (Qwen3 4B, aproximativ 2,5 GB) și îi verifică suma de control. Nu se trimite nimic despre tine.\n\n Pentru dezinstalare: flatpak uninstall --user io.github.stdenis1980.Gloxi (adaugă --delete-data ca să ștergi și modelul și setările)."
+      "text": "Versiune de test: nu respectă încă Regulamentul UE privind reziliența cibernetică (CRA) și este disponibilă numai pentru testare.\n\n Gloxi 0.1 apare la sfârșitul lui ianuarie 2027. Până atunci îl poți compila din codul sursă .\n\n Descarcă gloxi.flatpak și gloxi.flatpak.sha256 din cea mai recentă versiune:\n\n Versiuni pe GitHub\n\n Verifică dacă fișierul este complet și nu a fost înlocuit:\n sha256sum -c gloxi.flatpak.sha256\n\n Instalează mediul GNOME din Flathub (dacă nu îl ai deja) și pe Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Pornește Gloxi din meniul de aplicații sau cu flatpak run io.github.stdenis1980.Gloxi . La prima pornire, Gloxi întreabă înainte să descarce modelul (Qwen3 4B, aproximativ 2,5 GB) și îi verifică suma de control. Nu se trimite nimic despre tine.\n\n Pentru dezinstalare: flatpak uninstall --user io.github.stdenis1980.Gloxi (adaugă --delete-data ca să ștergi și modelul și setările)."
     },
     {
       "heading": "Linkuri",
@@ -3616,7 +3784,7 @@
       "heading": "Встановлення",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Gloxi 0.1 вийде наприкінці січня 2027 року. До того його можна зібрати з коду за інструкцією .\n\n Завантажте gloxi.flatpak і gloxi.flatpak.sha256 з останнього випуску:\n\n Випуски на GitHub\n\n Перевірте, що файл не пошкоджено і не підмінено:\n sha256sum -c gloxi.flatpak.sha256\n\n Встановіть середовище GNOME з Flathub (якщо його ще немає) і сам Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Запустіть Gloxi з меню застосунків або командою flatpak run io.github.stdenis1980.Gloxi . Під час першого запуску Gloxi спитає, чи завантажити модель (Qwen3 4B, близько 2,5 ГБ), і перевірить її контрольну суму. Про вас при цьому нічого не надсилається.\n\n Видалити: flatpak uninstall --user io.github.stdenis1980.Gloxi (додайте --delete-data , щоб стерти й модель та налаштування)."
+      "text": "Тестова версія: вона ще не відповідає вимогам Закону ЄС про кіберстійкість (CRA) і доступна лише для тестування.\n\n Gloxi 0.1 вийде наприкінці січня 2027 року. До того його можна зібрати з коду за інструкцією .\n\n Завантажте gloxi.flatpak і gloxi.flatpak.sha256 з останнього випуску:\n\n Випуски на GitHub\n\n Перевірте, що файл не пошкоджено і не підмінено:\n sha256sum -c gloxi.flatpak.sha256\n\n Встановіть середовище GNOME з Flathub (якщо його ще немає) і сам Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Запустіть Gloxi з меню застосунків або командою flatpak run io.github.stdenis1980.Gloxi . Під час першого запуску Gloxi спитає, чи завантажити модель (Qwen3 4B, близько 2,5 ГБ), і перевірить її контрольну суму. Про вас при цьому нічого не надсилається.\n\n Видалити: flatpak uninstall --user io.github.stdenis1980.Gloxi (додайте --delete-data , щоб стерти й модель та налаштування)."
     },
     {
       "heading": "Відгук",

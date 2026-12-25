@@ -354,7 +354,8 @@ def by_id_links(directory: Path = Path("/dev/disk/by-id")) -> dict[str, str]:
 def live_boot_disks() -> set[str]:
     """Disks the running live system was started from (its root or medium is on them)."""
     names: set[str] = set()
-    for mount in ("/run/initramfs/live", "/run/rootfsbase", "/"):
+    # Vilna's live image (KIWI) mounts its medium on /run/overlay/live.
+    for mount in ("/run/overlay/live", "/run/initramfs/live", "/run/rootfsbase", "/"):
         try:
             out = subprocess.run(
                 ["findmnt", "-n", "-o", "SOURCE", "--target", mount],

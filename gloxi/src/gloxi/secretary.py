@@ -46,6 +46,7 @@ from gloxi import (
     secretary_settings,
     secretary_toggles,
     weather_card,
+    when_words,
 )
 from gloxi import sources as source_list
 from gloxi.llm import Message, ModelError, ModelUnavailable
@@ -65,6 +66,8 @@ from gloxi.tools import (
     _fold,
     _folded_words,
     _has,
+    _latin,
+    _same_word,
     _stems,
     plain_line,
 )
@@ -147,7 +150,7 @@ ATSPI_TOOL = "org.vilna.mcp.atspi"
 VOLUME_STEP = 10
 FOLLOW_UPS = frozenset({
     "theme", "settings_undo", "denied_again", "backup_size", "backup_copy",
-    "dnd", "night", "text_scale", "rollback_last",
+    "dnd", "night", "text_scale", "rollback_last", "settings_state",
 })  # fmt: skip
 # "Go back to the last one", after the list of saved states.
 _ROLL_BACK = tuple(_fold(w) for w in (*recipes._RETURN, "wroc$", "wracaj"))
@@ -393,6 +396,21 @@ def _toggles(tools: FileTools, text: str, folded: set[str], state: State | None)
     return None
 
 
+def _state_asked(tools: FileTools, text: str, folded: set[str], state: State | None) -> str | None:
+    """The setting a question is about: ``dnd``, ``night``, ``text_size`` or ``theme``."""
+    w = secretary_settings
+    if len(folded) > 10 or not _available(tools, SETTINGS_TOOL, "get"):
+        return None
+    if _said(folded, secretary_toggles.HOW):
+        return None
+    thing = secretary_toggles.named_thing(text, folded)
+    if thing:
+        return thing
+    if _said(folded, w.THEME) and _said(folded, w.DARK + w.LIGHT) and not _said(folded, w.NIGHT):
+        return "theme"
+    return None
+
+
 def _app_named(folded: set[str], apps: list[dict[str, Any]]) -> dict[str, Any] | None:
     for app in apps:
         name = _fold(str(app.get("name") or ""))
@@ -412,7 +430,42 @@ def _pick(items: list[Any], folded: set[str]) -> Any | None:
         return None
 
 
+# The recipes that change something: a question about how things are starts none of them.
+_CHANGES = frozenset({
+    "dnd", "night", "text_scale", "theme", "settings_undo", "backup_copy", "rollback_last",
+})  # fmt: skip
+
+
 def detect(tools: FileTools, text: str, state: State | None = None) -> str | None:
+    """The recipe a message starts, or None; a question about a setting only reads it."""
+    if not secretary_toggles.asks_state(text) or len(text) > MAX_TEXT_CHARS:
+        return _detect(tools, text, state)
+    if _state_asked(tools, text, _folded_words(text), state):
+        return "settings_state"
+    recipe = _detect(tools, text, state)
+    if recipe == "volume":
+        folded = _folded_words(text)
+        q = secretary_quick
+        if _said(folded, q.QUIETER) or _said(folded, q.LOUDER) or "%" in text:
+            return None  # "is the volume at 50%?" must not set it
+    return None if recipe in _CHANGES else recipe
+
+
+# "What do I have today?", the first button of the empty window (gloxi.gui.cards.STARTERS)
+# and its translations in po/: none of them names the calendar. Only these whole sentences.
+_TODAY_STARTERS = frozenset(
+    tuple(re.findall(r"\w+", _fold(phrase)))
+    for phrase in (
+        "Що в мене на сьогодні?", "Що в мене сьогодні?", "What do I have today?",
+        "¿Qué tengo hoy?", "Co mam dzisiaj?", "Was steht heute an?",
+        "Qu'est-ce que j'ai aujourd'hui ?", "Cosa ho oggi?", "Ce am azi?", "Co mám dnes?",
+        "Ką šiandien turiu?", "Què tinc avui?", "Què tinc hui?", "Que teño hoxe?",
+        "Zer daukat gaur?", "O que tenho hoje?",
+    )
+)  # fmt: skip
+
+
+def _detect(tools: FileTools, text: str, state: State | None) -> str | None:
     """The recipe a message starts, or None (the model handles it as before).
 
     Needs the functions the recipe calls to be offered, so a program that is
@@ -432,6 +485,10 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         and _available(tools, MAIL_TOOL, "read_message", "save_draft")
     ):
         return "mail_reply"  # "reply to her that I agree", right after a search
+    if tuple(re.findall(r"\w+", _fold(text))) in _TODAY_STARTERS and _available(
+        tools, CALENDAR_TOOL, "list_events"
+    ):
+        return "agenda"
     if _mail_words(folded):
         # The mail and calendar scenario is mail_flow's, "what is new" is mail_digest's.
         if _calendar_words(folded):
@@ -445,7 +502,7 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         ):
             return "mail_search"
         return None
-    if _said(folded, _stems(WEATHER_TOOL, "")) and (
+    if (_said(folded, _stems(WEATHER_TOOL, "")) or _ORAS.search(text.lower())) and (
         _available(tools, WEATHER_TOOL, "weather_now")
         or _available(tools, WEATHER_TOOL, "weather_forecast")
     ):
@@ -523,6 +580,13 @@ _NOT_PLACES = _folded((
     "ранку", "вечор", "ночі", "обід", "monday", "tuesday", "wednesday", "thursday", "friday",
     "saturday", "sunday", "weekend", "week", "morning", "evening",
 ))  # fmt: skip
+
+
+# Lithuanian "weather" in "koks oras": alone, "oras" is also the Romanian for a town.
+_ORAS = re.compile(r"\bkoks\s+(?:\w+\s+)?oras\b")
+# The words before the name of a town, and the weather itself where no preposition is used.
+_BEFORE_PLACE = re.compile(r"\b(?:(?i:в|у|во|w|we|v|ve|in|en|orai|oras|eguraldia))\s+")
+_WEATHER_WORDS = frozenset(("orai", "oras", "eguraldia", "pogoda", "počasí", "weather", "погода"))
 
 
 def _place_named(text: str) -> bool:
@@ -1240,6 +1304,11 @@ WHY["backup_copy"] = {
     "en": "Make the backup you asked for",
     "es": "Hacer la copia que has pedido",
 }
+WHY["settings_state"] = {
+    "uk": "Подивитися, як зараз стоїть налаштування",
+    "en": "Look at how the setting is now",
+    "es": "Ver cómo está ahora el ajuste",
+}
 WHY["dnd"] = {
     "uk": "Увімкнути чи вимкнути «Не турбувати», як ти просиш",
     "en": "Turn Do Not Disturb on or off as you asked",
@@ -1359,6 +1428,15 @@ class Secretary:
     # -- 2. add an event ---------------------------------------------------------
 
     def _event_add(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        # When the event is, read by rules; the model says what it is.
+        now = datetime.combine(self.today, self.now().time())
+        ruled = when_words.read(text, now, self.lang)
+        if ruled and ruled.ask:
+            yield when_words.question(ruled, self.lang)
+            return
+        if ruled and ruled.rrule:
+            yield when_words.no_repeat(self.lang)
+            return
         facts = None
         mails = self.state.recent_mails()
         if (
@@ -1377,6 +1455,8 @@ class Secretary:
                 ],
                 EVENT_SCHEMA,
             )
+            if answer and ruled:
+                answer = _ruled_event(answer, ruled, now)
             facts = mail_flow._checked(answer, fallback_title="") if answer else None
         if facts is None or not facts.start or not facts.title:
             yield say["need_event"]
@@ -1392,7 +1472,8 @@ class Secretary:
                 if isinstance(result.get("calendar"), str):
                     made["calendar"] = result["calendar"]
                 self.state.remember_events([made])
-            yield say["event_added"].format(title=facts.title, when=_when(facts.start))
+            when = self._shown(facts.start)
+            yield say["event_added"].format(title=facts.title, when=when)
         else:
             yield self._not_done(say, outcome, "event_failed")
 
@@ -1416,6 +1497,16 @@ class Secretary:
         )
         flow.why = mail_flow.WHY[self.lang]
         return flow
+
+    def _shown(self, start: str) -> str:
+        """ "18.12.2026 (Friday), 10:00": the person checks the day by its name."""
+        shown = _when(start)
+        day, comma, clock = shown.partition(",")
+        try:
+            name = when_words.weekday_name(date.fromisoformat(start[:10]), self.lang)
+        except ValueError:
+            return shown
+        return f"{day} ({name}){comma}{clock}"
 
     # -- 3. move or cancel an event ----------------------------------------------
 
@@ -1488,6 +1579,13 @@ class Secretary:
 
     def _reminder(self, text: str, say: dict[str, str]) -> Iterator[str]:
         now = self.now()
+        ruled = when_words.read(text, datetime.combine(self.today, now.time()), self.lang)
+        if ruled and ruled.ask:
+            yield when_words.question(ruled, self.lang)
+            return
+        if ruled and ruled.rrule and not ruled.repeat:
+            yield when_words.no_repeat(self.lang)
+            return
         answer = self._json(
             [
                 {
@@ -1500,13 +1598,16 @@ class Secretary:
             REMINDER_SCHEMA,
         )
         what = plain_line(str(answer.get("text") or ""))[:MAX_REMINDER] if answer else ""
+        repeat = answer.get("repeat") if answer else ""
+        if answer and ruled:
+            answer = _ruled_reminder(answer, ruled, now)
+            repeat = ruled.repeat or repeat
         when = _reminder_time(answer or {}, now)
         if not what or when is None:
             yield say["need_reminder"]
             return
         arguments: dict[str, Any] = {"text": what}
         arguments.update({"in_minutes": when} if isinstance(when, int) else {"at": when})
-        repeat = answer.get("repeat") if answer else ""
         if repeat in ("daily", "weekdays", "weekends"):
             arguments["repeat"] = repeat
         outcome = self._call(REMINDERS_TOOL, "set", arguments)
@@ -1515,7 +1616,7 @@ class Secretary:
             return
         result = outcome.result if isinstance(outcome.result, dict) else {}
         due = str(result.get("due") or "")
-        shown = _when(due) if due else (_when(when) if isinstance(when, str) else "")
+        shown = self._shown(due) if due else (self._shown(when) if isinstance(when, str) else "")
         yield say["reminder_set"].format(when=shown, text=what).replace("  ", " ")
 
     # -- 5. an answer to an email (a draft, nothing is sent) -----------------------
@@ -1638,6 +1739,15 @@ class Secretary:
 
     # -- 8. the weather ---------------------------------------------------------------
 
+    def _ask_weather(self, where: dict[str, Any], days: int) -> ToolOutcome:
+        if self.show_card:  # one request: the conditions now and the days for the card
+            return self._call(
+                WEATHER_TOOL, "weather_forecast", {**where, "days": weather_card.DAYS}
+            )
+        if days == 0:
+            return self._call(WEATHER_TOOL, "weather_now", where)
+        return self._call(WEATHER_TOOL, "weather_forecast", {**where, "days": days})
+
     def _weather(self, text: str, say: dict[str, str]) -> Iterator[str]:
         follow = _weather_follow(text, self.state, self.today)
         previous = self.state.recent("weather") if follow else None
@@ -1651,6 +1761,7 @@ class Secretary:
             return
         today_said = named == self.today or _said(_folded_words(text), _TODAY)
         here = bool(_HERE.search(text.lower()))
+        other = ""  # a second name for the same town
         if here and not _place_named(_HERE.sub(" ", text)):
             place, days = "", 0
             if previous:
@@ -1668,26 +1779,33 @@ class Secretary:
                 days = max(0, min(days, 7))
         elif previous and not _place_named(text):
             place, days = previous["place"], 0  # "and tomorrow?": the model has nothing to add
+            other = previous.get("other", "")
         else:
             answer = self._json(
                 [{"role": "system", "content": WEATHER_PROMPT}, {"role": "user", "content": text}],
                 WEATHER_SCHEMA,
             )
             place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
-            if answer is None:
+            if answer is None and not (_place_named(text) and _named_after(text)):
                 yield say["need_place"]
                 return
             days = answer.get("days") if answer else 0
             days = days if isinstance(days, int) and not isinstance(days, bool) else 0
             days = max(0, min(days, 7))
             # No place named: the weather where the person is, which Sandro asks about.
-            place = _nominative(_as_written(place, text), lang=self.lang)
+            modelled = _nominative(_as_written(place, text), lang=self.lang)
             wrote = getattr(self.tools, "wrote", None)
-            if place and wrote and not wrote(place):
-                if _place_named(text):  # they named a town the model rewrote: not "here"
-                    yield say["need_place"]
-                    return
-                place = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
+            if modelled and (not _names(modelled) or wrote and not wrote(modelled)):
+                modelled = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
+            # The person's own form first, the model's rewrite when that finds nothing.
+            own = _own_words(place, text)
+            if not _names(place) and (place or _place_named(text)):  # "w Łodzi" and no name
+                own = _named_after(text)
+            if not (own or modelled) and _place_named(text):
+                yield say["need_place"]  # they named a town the model rewrote: not "here"
+                return
+            place = _nominative(own, lang=self.lang) if own else modelled
+            other = modelled if modelled.casefold() != place.casefold() else ""
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = weather_card.days_until(text, self.today) or (_days_ahead(text) if days <= 2 else 0)
         if previous and not ahead and weather_card.week_named(text):
@@ -1698,7 +1816,6 @@ class Secretary:
             days = 0
         if ahead:
             days = ahead + 1
-        self.state.remember("weather", {"place": place, "days": days, "ahead": ahead})
         stored = None if place else saved_place.read()
         if place:
             where: dict[str, Any] = {"place": place}
@@ -1706,14 +1823,13 @@ class Secretary:
             where = {"latitude": stored[1], "longitude": stored[2]}
         else:
             where = {}
-        if self.show_card:  # one request: the conditions now and the days for the card
-            outcome = self._call(
-                WEATHER_TOOL, "weather_forecast", {**where, "days": weather_card.DAYS}
-            )
-        elif days == 0:
-            outcome = self._call(WEATHER_TOOL, "weather_now", where)
-        else:
-            outcome = self._call(WEATHER_TOOL, "weather_forecast", {**where, "days": days})
+        outcome = self._ask_weather(where, days)
+        if other and outcome.status == "done" and not _available_weather(outcome):
+            place = other
+            outcome = self._ask_weather({"place": place}, days)
+        self.state.remember(
+            "weather", {"place": place, "other": other, "days": days, "ahead": ahead}
+        )
         result = outcome.result if isinstance(outcome.result, dict) else {}
         if outcome.status == "denied":
             why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
@@ -1736,6 +1852,8 @@ class Secretary:
             place = f"{WEATHER_HERE[self.lang]} ({name})" if name else WEATHER_HERE[self.lang]
         elif result.get("place_name"):  # "Львові" was looked up as "Львів": show the town
             place = plain_line(str(result["place_name"]))[:MAX_PLACE] or place
+        elif other:  # the model's spelling reads better than the case form
+            place = other
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         card = weather_card.card(full, place, ahead) if self.show_card else None
         if card:
@@ -1895,6 +2013,25 @@ class Secretary:
         self.state.remember("switch", switch)
         self._remember_undo(outcome)
         yield say[f"{switch}_{'on' if on else 'off'}"]
+
+    def _settings_state(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        thing = _state_asked(self.tools, text, _folded_words(text), self.state)
+        read = self._call(SETTINGS_TOOL, "get", {})
+        values = read.result.get("values") if isinstance(read.result, dict) else None
+        key = {"dnd": "show_banners", "night": "night_light", "theme": "color_scheme",
+               "text_size": "text_scale"}[str(thing)]  # fmt: skip
+        value = values.get(key) if read.status == "done" and isinstance(values, dict) else None
+        if thing in ("dnd", "night") and isinstance(value, bool):
+            on = not value if thing == "dnd" else value
+            self.state.remember("switch", thing)  # "turn it off" means this one
+            yield say[f"{thing}_{'on' if on else 'off'}"]
+        elif thing == "theme" and isinstance(value, str):
+            yield say["scheme_dark" if value == "prefer-dark" else "scheme_light"]
+        elif thing == "text_size" and isinstance(value, (int, float)) and 0 < value < 100:
+            self.state.remember("text_size", True)
+            yield say["text_size"].format(percent=round(value * 100))
+        else:
+            yield self._not_done(say, read, "settings_unread")
 
     def _dnd(self, text: str, say: dict[str, str]) -> Iterator[str]:
         yield from self._switch(text, say, "dnd")
@@ -2124,6 +2261,8 @@ class Secretary:
     def _not_done(self, say: dict[str, str], outcome: ToolOutcome, key: str) -> str:
         """What was not done and, when Sandro said so, why ("no", no answer in time)."""
         why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
+        if outcome.status == "error" and outcome.label not in ("mail", "calendar"):
+            why = ""  # the sentence for an error names the mail and calendar program
         return f"{say[key]} {why}" if why else say[key]
 
     def _json(self, messages: list[Message], schema: dict) -> dict | None:
@@ -2167,7 +2306,7 @@ def _human_size(n: int) -> str:
     return ""  # pragma: no cover
 
 
-_PLACE_WORD = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*")
+_PLACE_WORD = re.compile(r"[^\W\d_]+(?:[-'][^\W\d_]+)*")
 _AFTER_TOMORROW = re.compile(r"\b(?:післязавтра|day after tomorrow|pasado mañana|pojutrze)\b")
 # "This morning", not "tomorrow".
 _MORNING = re.compile(r"\b(?:(?:por|de) la mañana|esta mañana|heute morgen|guten morgen)\b")
@@ -2199,6 +2338,57 @@ def _as_written(place: str, text: str) -> str:
         if all(letter in rest for letter in name):
             return word[0].upper() + word[1:]
     return place
+
+
+def _names(place: str) -> list[str]:
+    """The words of the model's ``place`` without the word for the weather itself."""
+    skip = {_latin(w) for w in _WEATHER_WORDS}
+    names = [_latin(w) for w in _PLACE_WORD.findall(_apostrophes(place).casefold())]
+    while names and names[0] in skip:
+        names.pop(0)
+    return names
+
+
+def _own_words(place: str, text: str) -> str:
+    """The words of the message that the model's ``place`` rewrites, or "".
+
+    KLX, 24.12.2026: "Львов" for «у Львові», "Londyn" for "w Londynie". The person's
+    own form is what the weather tool knows how to read (#836).
+    """
+    names = _names(place)
+    words = _PLACE_WORD.findall(_apostrophes(text))
+    said = [_latin(w.casefold()) for w in words]
+    for start in range(len(words) - len(names) + 1 if names else 0):
+        if all(_same_word(name, said[start + i]) for i, name in enumerate(names)):
+            return " ".join(words[start : start + len(names)])
+    return ""
+
+
+def _named_after(text: str) -> str:
+    """The capitalised words after "in" and the like: the town the model left out."""
+    text = _apostrophes(text)
+    for before in _BEFORE_PLACE.finditer(text):
+        name: list[str] = []
+        end = before.end()
+        while len(name) < 3:
+            word = _PLACE_WORD.match(text, end)
+            if not word or not word[0][0].isupper():
+                break
+            name.append(word[0])
+            end = word.end()
+            while text[end : end + 1] == " ":
+                end += 1
+        if name:
+            return " ".join(name)
+    return ""
+
+
+def _apostrophes(text: str) -> str:
+    return text.replace("’", "'").replace("ʼ", "'")
+
+
+def _available_weather(outcome: ToolOutcome) -> bool:
+    return isinstance(outcome.result, dict) and bool(outcome.result.get("available"))
 
 
 def _nominative(place: str, *, lang: str | None = None) -> str:
@@ -2328,6 +2518,49 @@ def _new_start(answer: dict[str, Any], old_start: str) -> str:
         return datetime.fromisoformat(f"{day}T{clock}").strftime("%Y-%m-%dT%H:%M")
     except ValueError:
         return ""
+
+
+def _ruled_reminder(
+    answer: dict[str, Any], ruled: when_words.When, now: datetime
+) -> dict[str, Any]:
+    """The model's answer with what the rules read put over its own day and time."""
+    if ruled.minutes is not None:
+        return {**answer, "in_minutes": ruled.minutes}
+    if ruled.day is None and ruled.clock is None:
+        return answer
+    minutes = answer.get("in_minutes")
+    counted = isinstance(minutes, int) and not isinstance(minutes, bool) and minutes > 0
+    out = {**answer, "in_minutes": 0}
+    if ruled.clock is not None:
+        out["time"] = f"{ruled.clock:%H:%M}"
+    elif counted and not answer.get("time"):
+        out["time"] = f"{now:%H:%M}"  # "in three days" keeps the time of day
+    if ruled.day is not None:
+        out.update(date=ruled.day.isoformat(), weekday="", day_of_month=0)
+    return out
+
+
+def _ruled_event(answer: dict[str, Any], ruled: when_words.When, now: datetime) -> dict[str, Any]:
+    """The same for an event; an end the model gave moves with the start."""
+    day, clock = ruled.day, ruled.clock
+    if ruled.minutes is not None:
+        begins = now + timedelta(minutes=ruled.minutes)
+        day, clock = begins.date(), begins.time()
+    out = dict(answer)
+    if day is not None:
+        out.update(date=day.isoformat(), weekday="", day_of_month=0)
+    if clock is None:
+        return out
+    out["start_time"] = f"{clock:%H:%M}"
+    try:
+        old = datetime.strptime(str(answer.get("start_time")), "%H:%M")
+        end = datetime.strptime(str(answer.get("end_time")), "%H:%M")
+    except ValueError:
+        out["end_time"] = ""
+        return out
+    moved = datetime.combine(old.date(), clock) + (end - old)
+    out["end_time"] = f"{moved:%H:%M}" if end > old and moved.date() == old.date() else ""
+    return out
 
 
 def _reminder_time(answer: dict[str, Any], now: datetime) -> int | str | None:

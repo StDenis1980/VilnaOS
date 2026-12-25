@@ -24,6 +24,7 @@ jobs:
           persist-credentials: false
       - run: pip install pytest
       - run: python3 -m pytest infra/searxng/tests -q
+      - run: python3 tools/test_check_searxng.py
 
   licences:
     runs-on: ubuntu-latest
@@ -135,6 +136,10 @@ jobs:
         run: python3 image/tools/test_memcheck.py
       - name: The update gate's verdict and the channel promotion check (image/docs/update-gate.md)
         run: python3 image/tools/test_update_gate.py
+      - name: The nightly QEMU boot check, its verdict logic (image/docs/nightly-qemu.md)
+        run: |
+          python3 image/tools/test_qemu_smoke.py
+          python3 image/tools/qemu_smoke.py --self-check
       - name: Tinta Office bundles are pinned and in the image (ADR 0011)
         run: |
           python3 tools/tinta_bundles.py check
@@ -281,6 +286,7 @@ jobs:
         run: |
           python3 tools/test_nightly_update_verdict.py
           python3 tools/test_update_notice.py
+          python3 tools/test_metered_update.py
           python3 tools/test_model_licences.py
           python3 tools/test_sbom_diff.py
           python3 tools/test_grants_calendar.py
@@ -290,6 +296,16 @@ jobs:
           python3 tools/test_hostile_text_corpus.py
           python3 tools/test_release_notes.py
           python3 tools/test_honest_claims.py
+      - name: Wave 16 tools and their tests (D268 to D274, D277)
+        run: |
+          python3 tools/test_check_firefox_policies.py
+          VILNA_CHECK_FIREFOX_POLICIES=1 python3 tools/check_firefox_policies.py
+          python3 tools/test_check_update_notices.py
+          VILNA_CHECK_UPDATE_NOTICES=1 python3 tools/check_update_notices.py
+          python3 tools/test_wake_eval.py
+          python3 tools/test_open_meteo_health.py
+          python3 tools/test_feature_flags_report.py
+          python3 tools/test_size_report.py
       - name: Honest claims in texts, only new findings (D197)
         run: |
           VILNA_HONEST_CLAIMS=1 python3 tools/honest_claims.py --baseline tools/honest_claims_baseline.json --check-baseline
@@ -364,6 +380,7 @@ jobs:
         run: |
           python3 tools/check_obs.py
           python3 tools/test_check_obs.py
+          python3 tools/test_changed_packages.py
       - name: Flatpak defaults are consistent
         run: |
           python3 tools/check_flatpak_defaults.py
@@ -430,6 +447,7 @@ jobs:
           uv run python ../tools/test_time_report.py
           uv run pytest ../tools/test_po_lengths_d241.py
           uv run pytest ../tools/test_no_raw_bidi_d243.py
+          uv run pytest ../tools/test_xfail_report.py
       # The window needs PyGObject, which uv's Python has not: the system one runs it.
       - name: What the chat window tells a screen reader (#775)
         if: matrix.python == '3.13'
@@ -985,9 +1003,19 @@ jobs:
           persist-credentials: false
       - run: cargo build --locked
       - run: python3 -m venv /tmp/compat && /tmp/compat/bin/pip install -r compat/requirements.txt
-      - name: Test the bridge as a strict MCP client
+      # The real Goose agent with a scripted model: no key, no account (compat/test_goose.py).
+      - name: Goose, pinned
+        env:
+          GOOSE_VERSION: "1.64.0"
+          GOOSE_SHA256: 60d18abe7a93a38b4986192e317e11346761c4d25a5bd6faf831a1fc3246f4ad
+        run: |
+          curl -sSLf -o /tmp/goose.tar.bz2 "https://github.com/aaif-goose/goose/releases/download/v${GOOSE_VERSION}/goose-x86_64-unknown-linux-gnu.tar.bz2"
+          echo "${GOOSE_SHA256}  /tmp/goose.tar.bz2" | sha256sum -c -
+          mkdir -p /tmp/goose && tar -xjf /tmp/goose.tar.bz2 -C /tmp/goose
+      - name: Test the bridge as a strict MCP client and as Goose uses it
         env:
           BRIDGE: ${{ github.workspace }}/mcp/agent-bridge/target/debug/vilna-agent-bridge
+          GOOSE: /tmp/goose/goose
           PATH: /tmp/compat/bin:/usr/local/bin:/usr/bin:/bin
         run: python -m pytest compat -q
 

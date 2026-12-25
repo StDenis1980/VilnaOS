@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """With ``COMPAT_RESULTS_DIR`` set, write what each scenario did as JSON for the
-compatibility matrix (the record of tools/mcp_matrix.py: client "stdio" is its generic stdio client).
+compatibility matrix (the record of tools/mcp_matrix.py: client "stdio" is its generic stdio client, "goose" the
+real Goose).
 Without it, nothing is written."""
 
 from __future__ import annotations
@@ -29,7 +30,21 @@ def pytest_runtest_makereport(item, call):
     if report.when == "call" or (report.when == "setup" and report.skipped):
         result = "pass" if report.passed else "skip" if report.skipped else "fail"
         reason = "" if report.passed else str(report.longrepr)[-300:]
-        RESULTS.append({"scenario": item.name[:80], "result": result, "reason": reason})
+        # A module that drives a real agent says which (``CLIENT``); the rest use the SDK.
+        client = getattr(item.module, "CLIENT", "stdio")
+        RESULTS.append({"client": client, "scenario": item.name[:80], "result": result,
+                        "reason": reason})
+
+
+def _version(client: str) -> str:
+    if client != "goose":
+        return "mcp-python-sdk " + metadata.version("mcp")
+    try:
+        done = subprocess.run([os.environ["GOOSE"], "--version"], capture_output=True, text=True,
+                              timeout=10)
+        return done.stdout.strip() or "unknown"
+    except (KeyError, OSError, subprocess.SubprocessError):
+        return "unknown"
 
 
 def pytest_sessionfinish(session, exitstatus):
@@ -43,12 +58,13 @@ def pytest_sessionfinish(session, exitstatus):
     except (OSError, subprocess.SubprocessError):
         server = "unknown"
     today = datetime.date.today().isoformat()
+    versions = {c: _version(c) for c in {r["client"] for r in RESULTS}}
     rows = [
-        {"client": "stdio", "client_version": "mcp-python-sdk " + metadata.version("mcp"),
-         "server": "bridge", "server_version": server, "date": today, **r}
+        {"client_version": versions[r["client"]], "server": "bridge", "server_version": server,
+         "date": today, **r}
         for r in RESULTS
     ]
     Path(out).mkdir(parents=True, exist_ok=True)
-    (Path(out) / f"mcp-python-sdk-{today}.json").write_text(
+    (Path(out) / f"agent-compat-{today}.json").write_text(
         json.dumps(rows, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )

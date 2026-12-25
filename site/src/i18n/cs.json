@@ -45,6 +45,7 @@
   "gloxi_need_ram": "Alespoň 8 GB paměti RAM, lépe 16 GB; asi 3 GB volného místa pro model.",
   "gloxi_install_h": "Instalace",
   "gloxi_install_soon": "Gloxi 0.1 vyjde na konci ledna 2027. Do té doby si ho můžete <a href=\"{{guide_url}}\">sestavit ze zdrojového kódu</a>.",
+  "gloxi_cra": "Testovací verze: zatím nesplňuje požadavky unijního aktu o kybernetické odolnosti (CRA) a je dostupná pouze k testování.",
   "gloxi_step_download": "Stáhněte <code>gloxi.flatpak</code> a <code>gloxi.flatpak.sha256</code> z nejnovějšího vydání:",
   "gloxi_releases": "Vydání na GitHubu",
   "gloxi_step_verify": "Ověřte, že je soubor úplný a nebyl podvržen:",
