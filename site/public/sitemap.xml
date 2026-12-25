@@ -482,4 +482,124 @@
     <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/local-ai/"/>
     <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/local-ai/"/>
   </url>
+  <url><loc>https://vilnaos.com/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
+  <url><loc>https://vilnaos.com/uk/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
+  <url><loc>https://vilnaos.com/es/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
+  <url><loc>https://vilnaos.com/pl/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
+  <url><loc>https://vilnaos.com/de/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
+  <url><loc>https://vilnaos.com/fr/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
+  <url><loc>https://vilnaos.com/it/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
+  <url><loc>https://vilnaos.com/ro/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
+  <url><loc>https://vilnaos.com/cs/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
+  <url><loc>https://vilnaos.com/lt/measurements/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vilnaos.com/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://vilnaos.com/es/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://vilnaos.com/pl/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vilnaos.com/de/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://vilnaos.com/fr/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://vilnaos.com/it/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://vilnaos.com/ro/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/measurements/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/measurements/"/>
+  </url>
 </urlset>

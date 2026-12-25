@@ -146,6 +146,13 @@ form.feedback button { border: 0; font: inherit; font-weight: 700; cursor: point
 .error:target { display: block; }
 .error p { margin: 0; }
 
+/* Tables of measurements: scroll sideways on a narrow screen. */
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table.bench { border-collapse: collapse; min-width: 620px; width: 100%; font-size: 15px; }
+table.bench th, table.bench td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+table.bench thead th { background: var(--surface); }
+table.bench td.num { white-space: nowrap; }
+
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 12px 0; }
 dl.facts dt { color: var(--muted); }
 dl.facts dd { margin: 0; }
