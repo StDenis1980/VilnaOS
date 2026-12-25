@@ -178,6 +178,7 @@
   "sec_report_h": "Raportați în privat",
   "sec_report_p": "Folosiți raportarea privată a vulnerabilităților de pe GitHub: raportul îl vedeți doar dumneavoastră și noi. Vă rugăm să nu deschideți un issue public și să nu scrieți despre asta în păreri publice.",
   "sec_report_btn": "Raportați o vulnerabilitate",
+  "sec_mail_p": "Dacă nu aveți cont GitHub, scrieți-ne pe e-mail. Încă nu criptăm e-mailul, așa că începeți cu o descriere scurtă, fără detalii despre exploit:",
   "sec_include_h": "Ce ne ajută",
   "sec_include_1": "Ce parte este afectată (Vilna OS, Gloxi, Sandro, site-ul sau serverul de rapoarte) și ce versiune.",
   "sec_include_2": "Pașii pentru a o reproduce, cât mai scurți.",

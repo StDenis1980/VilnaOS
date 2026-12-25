@@ -178,6 +178,7 @@
   "sec_report_h": "Zgłoś prywatnie",
   "sec_report_p": "Użyj prywatnego zgłaszania luk na GitHubie: zgłoszenie widzisz tylko ty i my. Nie otwieraj publicznego zgłoszenia (issue) i nie pisz o tym w publicznych opiniach.",
   "sec_report_btn": "Zgłoś lukę",
+  "sec_mail_p": "Jeśli nie masz konta na GitHubie, napisz do nas e-mail. Nie szyfrujemy jeszcze poczty, więc zacznij od krótkiego opisu bez szczegółów exploita:",
   "sec_include_h": "Co nam pomoże",
   "sec_include_1": "Której części dotyczy (Vilna OS, Gloxi, Sandro, strona lub serwer raportów) i której wersji.",
   "sec_include_2": "Kroki do odtworzenia, jak najkrótsze.",
