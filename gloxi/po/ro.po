@@ -1304,7 +1304,7 @@ msgstr "Eliminat."
 
 #: src/gloxi/gui/search_dialog.py
 msgid "Save"
-msgstr "Salvează"
+msgstr "Salvați"
 
 #: src/gloxi/gui/search_dialog.py
 msgid "Saved."

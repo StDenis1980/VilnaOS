@@ -1305,11 +1305,11 @@ msgstr "Eliminat."
 
 #: src/gloxi/gui/search_dialog.py
 msgid "Save"
-msgstr "Desa"
+msgstr "Guarda"
 
 #: src/gloxi/gui/search_dialog.py
 msgid "Saved."
-msgstr "Desat."
+msgstr "Guardat."
 
 #: src/gloxi/gui/search_dialog.py
 msgid "Service"
@@ -1871,7 +1871,7 @@ msgstr "No s’ha pogut eliminar de l’anell de claus del GNOME."
 
 #: src/gloxi/search_access.py
 msgid "Could not save it in the GNOME keyring."
-msgstr "No s’ha pogut desar a l’anell de claus del GNOME."
+msgstr "No s’ha pogut guardar a l’anell de claus del GNOME."
 
 #: src/gloxi/search_access.py
 msgid "Enter the name and the password as you got them: at least 12 characters, no spaces."
