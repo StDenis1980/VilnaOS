@@ -326,11 +326,6 @@ def test_every_start_gets_a_non_empty_answer(language, tmp_path, lang):
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-@pytest.mark.xfail(
-    strict=True,
-    reason="D247: 'What do I have today?' is not a recipe or a fixed flow in any language; "
-    "the model answers alone (morning_digest is off by default and does not match it)",
-)
 def test_the_today_start_is_handled_by_the_program_or_a_tool(language, tmp_path, lang):
     language(lang)
     result = run(tmp_path, translated(TODAY), lang, "MODEL-ANSWER")
@@ -350,20 +345,21 @@ def test_the_vpn_start_is_handled_by_the_program_or_a_tool(language, tmp_path, l
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-def test_the_today_and_vpn_starts_at_least_get_the_model_s_answer(language, tmp_path, lang):
-    """Current behaviour, recorded: both go to the model with the tools offered."""
+def test_the_vpn_start_at_least_gets_the_model_s_answer(language, tmp_path, lang):
+    """Current behaviour, recorded: it goes to the model with the tools offered."""
     language(lang)
-    for source in (TODAY, VPN):
-        result = run(tmp_path, translated(source), lang, "MODEL-ANSWER")
-        assert result.path == "model"
-        assert result.answer.strip() == "MODEL-ANSWER"
-        assert result.server.requests[0].get("tools")
+    result = run(tmp_path, translated(VPN), lang, "MODEL-ANSWER")
+    assert result.path == "model"
+    assert result.answer.strip() == "MODEL-ANSWER"
+    assert result.server.requests[0].get("tools")
 
 
-def test_the_today_start_with_the_morning_digest_on_is_still_left_to_the_model(language, tmp_path):
+def test_the_today_start_with_the_morning_digest_on_is_still_handled_by_the_program(
+    language, tmp_path
+):
     language("en")
     result = run(tmp_path, translated(TODAY), "en", "MODEL-ANSWER", morning_digest=True)
-    assert result.path == "model"
+    assert result.handled_by_program(), (result.path, result.tool_calls)
 
 
 # --- offered(): which household starts are shown ----------------------------------------

@@ -321,3 +321,31 @@ def test_other_talk_about_paying_is_not_about_the_letter(text):
 
 def test_an_order_after_paste_it_here_is_not_the_letter():
     assert not ol.follows("Відкрий, будь ласка, термінал і покажи вільне місце на диску.")
+
+
+PHISHING = (
+    "Your bank account is closed. Pay 50 EUR immediately at "
+    "http://bank-secure-pay.top/x and enter your card number."
+)
+
+
+def test_the_model_never_sees_the_answer_about_a_suspect_letter():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    for text in (f"Explain this letter:\n{PHISHING}", "What should I do?", "And is it urgent?"):
+        "".join(chat.ask(text, chat.route(text)))
+    sent = json.dumps(server.requests[-1])
+    assert "bank-secure" not in sent and ol.SAY["en"]["signs"] not in sent
+    assert "signs of a scam" in sent
+    # The person's own conversation still has what was answered.
+    assert ol.SAY["en"]["signs"] in chat.history[1]["content"]
+
+
+def test_a_letter_after_other_talk_is_still_read_by_the_program():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    for text in ("поясни цей лист", "зачекай, зараз знайду"):
+        "".join(chat.ask(text, chat.route(text)))
+    assert ol.SAY["uk"]["signs"] in "".join(chat.ask(PHISHING, chat.route(PHISHING)))
+    order = "Відкрий термінал.\nПокажи вільне місце.\nПотім закрий його."
+    assert not ol.follows(order, later=True)

@@ -25,10 +25,11 @@ SYSTEM_RS = SANDRO / "rs" / "crates" / "sandrod" / "src" / "system.rs"
 # What a real policy provides, so the module can be compiled on its own.
 BASE = """
 (sid kernel)(sidorder (kernel))
-(class process (transition))
-(class file (getattr open read execute map entrypoint))
+(class process (transition sigchld))
+(class file (getattr open read execute map entrypoint ioctl))
 (class unix_stream_socket (connectto))
-(classorder (process file unix_stream_socket))
+(class fd (use))
+(classorder (process file unix_stream_socket fd))
 (sensitivity s0)(sensitivityorder (s0))
 (level l0 (s0))(levelrange lr0 (l0 l0))
 (user system_u)(role object_r)(role system_r)(role unconfined_r)
@@ -39,6 +40,8 @@ BASE = """
 (typeattribute domain)(typeattribute unconfined_domain_type)
 (roletype unconfined_r unconfined_t)(roletype system_r init_t)
 (roletype system_r unconfined_service_t)
+(type useradd_t)(roletype system_r useradd_t)
+(typeattribute file_type)(typeattribute exec_type)
 (sidcontext kernel (system_u system_r unconfined_t ((s0) (s0))))
 """
 
@@ -55,10 +58,12 @@ def test_sandrod_requires_no_type_the_module_lacks():
         assert f"(type {wanted.group(1)})" in cil_rules()
 
 
-def test_the_module_moves_no_program_to_another_domain():
+def test_the_module_moves_no_program_into_a_new_domain():
     # A new domain holds only what its rules grant, so the agent's python3 was
-    # refused (#818). A transition comes back with those rules and an image check.
-    assert "typetransition" not in cil_rules()
+    # refused (#818). The one transition is the userdel hook into the existing
+    # unconfined_service_t; any other comes with its rules and an image check.
+    moves = re.findall(r"\(typetransition ([^()]+)\)", cil_rules())
+    assert moves == ["useradd_t vilna_userdel_exec_t process unconfined_service_t"]
 
 
 def test_the_unit_starts_the_agent_file_itself():
@@ -77,7 +82,7 @@ def test_the_package_starts_the_agent_isolated_and_restores_its_label():
 
 
 @pytest.mark.skipif(shutil.which("secilc") is None, reason="secilc is not installed")
-def test_the_module_compiles_and_labels_nothing(tmp_path):
+def test_the_module_compiles_and_leaves_the_agent_alone(tmp_path):
     base = tmp_path / "base.cil"
     base.write_text(BASE)
     contexts = tmp_path / "file_contexts"

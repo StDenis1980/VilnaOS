@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Web search for testers: a name and password per tester, no access log. Installed by
-# install.sh after the first tester exists (the users file must not be empty).
+# install.sh only while at least one tester exists (an empty list would match everyone).
+#
+# The passwords are long and random, so Caddy compares the header as it is instead of
+# running bcrypt: a flood of wrong passwords costs no CPU on the one core this server
+# shares with reports and monitoring, and guessing one is out of reach anyway.
 search.vilnaos.com {
 	header {
 		-Server
@@ -8,13 +12,19 @@ search.vilnaos.com {
 		X-Robots-Tag "noindex"
 		Referrer-Policy "no-referrer"
 	}
-	basicauth {
-		import /etc/caddy/searxng-users
+	@tester {
+		import /etc/caddy/searxng-testers
 	}
-	reverse_proxy 127.0.0.1:8095 {
-		# SearXNG learns neither the tester's address nor the password.
-		header_up -Authorization
-		header_up X-Forwarded-For 127.0.0.1
-		header_up X-Real-IP 127.0.0.1
+	handle @tester {
+		reverse_proxy 127.0.0.1:8095 {
+			# SearXNG learns neither the tester's address nor the password.
+			header_up -Authorization
+			header_up X-Forwarded-For 127.0.0.1
+			header_up X-Real-IP 127.0.0.1
+		}
+	}
+	handle {
+		header WWW-Authenticate "Basic realm=vilna-search"
+		respond 401
 	}
 }

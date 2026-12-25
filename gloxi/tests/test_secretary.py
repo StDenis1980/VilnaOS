@@ -632,6 +632,21 @@ def test_a_failed_or_missing_backup_is_told_as_it_is():
     assert told == morning_digest_say("en", "backup_off")
 
 
+def test_a_refused_weather_request_says_it_was_not_allowed():
+    for code in ("denied_user", "denied_timeout"):
+        tools = Tools(outcomes={"weather_now": ("denied", code)})
+        told, _ = run(
+            tools, "What's the weather in Valencia now?", {"place": "Valencia", "days": 0}
+        )
+        assert told.startswith(secretary.WEATHER_DENIED["en"]), told
+
+
+def test_a_failed_weather_request_is_not_called_a_refusal():
+    tools = Tools(outcomes={"weather_now": ("error", "failed")})
+    told, _ = run(tools, "What's the weather in Valencia now?", {"place": "Valencia", "days": 0})
+    assert told == SAY["en"]["weather_none"]
+
+
 def morning_digest_say(lang, key):
     from gloxi import morning_digest
 
@@ -808,3 +823,44 @@ def test_the_weather_here_uses_the_place_picked_for_the_widget(monkeypatch):
 @pytest.mark.parametrize("packed", [("", 0.0, 0.0), ("X", 99.0, 0.0), None])
 def test_the_widgets_default_is_not_a_picked_place(packed):
     assert secretary.saved_place.picked(packed) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "model", "used"),
+    [  # what Qwen3 4B answered on KLX, 24.12.2026 (#836)
+        ("Яка погода у Львові?", "Львов", "Львові"),
+        ("Погода в Білій Церкві", "Білія Церква", "Білій Церкві"),
+        ("Яка погода в Кривому Розі?", "", "Кривому Розі"),
+        ("Jaka pogoda w Londynie?", "Londyn", "Londynie"),
+        ("Pogoda w Łodzi", "", "Łodzi"),
+        ("Orai Kaune", "Orai Kaune", "Kaune"),
+        ("Eguraldia Donostian", "Eguraldia", "Donostian"),
+    ],
+)
+def test_the_town_is_asked_for_in_the_persons_own_words(text, model, used):
+    tools = Tools({"weather_now": NOW_RESULT})
+    run(tools, text, {"place": model, "days": 0})
+    assert tools.calls == [("weather_weather_now", {"place": used})]
+
+
+def test_a_town_in_the_message_is_asked_for_when_the_models_answer_cannot_be_read():
+    tools = Tools({"weather_now": NOW_RESULT})
+    run(tools, "Pogoda w Łodzi", [])
+    assert tools.calls == [("weather_weather_now", {"place": "Łodzi"})]
+
+
+def test_the_models_name_is_tried_when_the_persons_own_finds_nothing():
+    class Picky(Tools):
+        def call(self, name, raw_arguments, *, user_turn):
+            found = "Варшава" in raw_arguments
+            self.results["weather_now"] = NOW_RESULT if found else {"available": False}
+            return super().call(name, raw_arguments, user_turn=user_turn)
+
+    tools = Picky({"weather_now": {}})
+    told, _ = run(tools, "Погода у Варшаві", {"place": "Варшава", "days": 0})
+    assert [c[1]["place"] for c in tools.calls] == ["Варшаві", "Варшава"]
+    assert "14.2 °C" in told
+
+
+def test_a_lithuanian_question_about_the_weather_starts_it():
+    assert secretary.detect(Tools(), "Koks oras Vilniuje?") == "weather"
