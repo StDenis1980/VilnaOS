@@ -2048,8 +2048,8 @@ msgid "Voice is ready."
 msgstr "Hlas je připraven."
 
 #: src/gloxi/voice/models.py
-msgid "NVIDIA via sherpa-onnx on GitHub"
-msgstr "NVIDIA přes sherpa-onnx na GitHubu"
+msgid "NVIDIA via sherpa-onnx on Hugging Face"
+msgstr "NVIDIA přes sherpa-onnx na Hugging Faceu"
 
 #: src/gloxi/voice/models.py
 msgid "Piper via sherpa-onnx on GitHub"
