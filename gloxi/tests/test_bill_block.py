@@ -148,6 +148,15 @@ def test_the_loose_words_do_not_settle_a_disagreement() -> None:
     assert got and got.total == ""
 
 
+def test_a_scan_that_loses_the_total_line_shows_no_sum_before_tax() -> None:
+    # Invented: OCR broke "IMPORTE FACTURA", so only the sum before tax is labelled.
+    text = "IMP0RTE FACTVRA 48,40 €\nIMPORTE TOTAL 40,00\nIVA 21% 8,40\nVencimiento 03/03/2027"
+    got = _find(text)
+    assert got and got.total == ""
+    alone = _find("IMPORTE TOTAL 40,00 €\nLectura actual 1234,00")
+    assert alone and alone.total == "40,00 €"
+
+
 def test_the_block_says_how_many_pages_were_not_read() -> None:
     bill = bill_block.find({"format": "pdf", "text": "Total due: 10.00 EUR", "unread_pages": 2})
     assert bill and "pages not read: 2" in bill_block.block([bill], "en")

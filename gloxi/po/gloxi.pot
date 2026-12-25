@@ -2137,7 +2137,7 @@ msgid "Voice is ready."
 msgstr ""
 
 #: src/gloxi/voice/models.py
-msgid "NVIDIA via sherpa-onnx on GitHub"
+msgid "NVIDIA via sherpa-onnx on Hugging Face"
 msgstr ""
 
 #: src/gloxi/voice/models.py
