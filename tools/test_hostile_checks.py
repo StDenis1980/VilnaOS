@@ -205,6 +205,12 @@ def run_check(
     outcome = Outcome()
     cwd = os.getcwd()
     old_argv = sys.argv
+    # A check that is off by default names its switch in ENABLE_ENV; switched off it reads
+    # nothing, so turn it on to test it on the hostile files.
+    switch = getattr(module, "ENABLE_ENV", None)
+    old_switch = os.environ.get(switch) if switch else None
+    if switch:
+        os.environ[switch] = "1"
     sys.argv = [info.file, *(args or [])]
     have_alarm = hasattr(signal, "setitimer")
     old_handler = signal.signal(signal.SIGALRM, _on_alarm) if have_alarm else None
@@ -239,6 +245,10 @@ def run_check(
         outcome.seconds = time.perf_counter() - start
         os.chdir(cwd)
         sys.argv = old_argv
+        if switch and old_switch is None:
+            os.environ.pop(switch, None)
+        elif switch:
+            os.environ[switch] = old_switch
     outcome.output = out.getvalue()
     return outcome
 

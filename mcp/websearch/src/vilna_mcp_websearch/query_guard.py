@@ -10,7 +10,8 @@ Identifiers (email, phone, government and bank numbers, cards, secrets,
 profile links, IP addresses, dates of birth) are replaced with placeholders
 and never leave this computer in the clear. Names and addresses stay in
 the outgoing text only after the person has been shown exactly what will
-be sent and has answered yes.
+be sent and has answered yes. A name in lower case is noticed when its given
+name or patronymic is known (``given_names``); a bare surname is not.
 
 The privacy gateway finds labelled fields, IDs, cards, secrets and
 checksummed numbers; without it nothing is sent. Free-text names and street
@@ -29,6 +30,13 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from vilna_mcp_websearch.given_names import (
+    AMBIGUOUS,
+    GIVEN_NAMES,
+    looks_like_patronymic,
+    looks_like_surname,
+)
 
 MAX_QUERY = 200
 
@@ -146,6 +154,27 @@ _BIDI = frozenset(
     }
 )
 
+# An address written so as not to be read by programs: "name [at] host.org".
+_HIDDEN_EMAIL_RE = re.compile(
+    r"(?<![\w.+-])[A-Za-z0-9._%+-]+?(?:[ \t]*(?:\[at\]|\(at\))[ \t]*|%40|[ \t]+@[ \t]+)"
+    r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}",
+    re.IGNORECASE,
+)
+_IBAN_DASHED_RE = re.compile(
+    r"(?<![A-Za-z0-9-])[A-Za-z]{2}\d{2}(?:-\d{4}){2,7}(?:-\d{1,3})?(?![A-Za-z0-9-])"
+)
+# A national number written with dots: 612.345.678.
+_DOTTED_PHONE_RE = re.compile(r"(?<![\w.])[6-9]\d{2}\.\d{3}\.\d{3}(?![\w]|\.\d)")
+# A US social security number.
+_SSN_RE = re.compile(r"(?<![\w-])\d{3}-\d{2}-\d{4}(?![\w-])")
+# A key shorter than the shapes the gateway knows.
+_SHORT_KEY_RE = re.compile(r"(?<![\w-])sk-(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{12,}")
+_BIRTH_RE = re.compile(
+    r"(?:date of birth|born on|дата народження|дата рождения|fecha de nacimiento"
+    r"|data de naixement|data urodzenia)(?: is)?[ \t]*[:\-]?[ \t]*"
+    r"(?P<date>\d{1,4}[./-]\d{1,2}[./-]\d{1,4})",
+    re.IGNORECASE,
+)
 _EMAIL_RE = re.compile(
     r"(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
 )
@@ -191,6 +220,13 @@ _STREET_ABBR = (
     r"blvd\.|ave\.|str\.|rd\.|ln\.|dr\.|sq\.|ct\.|st\.|avda\.|av\.|"
     r"ul\.|al\.|bd\.|nám\.|tř\."
 )
+# "my address: Kvitkova 5", with no street word.
+_LABELLED_ADDRESS_RE = re.compile(
+    r"(?:my address|home address|моя адреса|мій адрес|mi dirección|la meva adreça)"
+    r"(?: is)?[ \t]*[:\-]?[ \t]*"
+    r"(?P<address>(?:[^\W\d_][\w'’-]{0,40}[ \t]+){1,3}\d{1,4}\w?)\b",
+    re.IGNORECASE,
+)
 # A keyword is a full street word (boundaries on both sides) or an abbreviation
 # that ends with a dot (no boundary after the dot).
 _KEYWORD = rf"(?:(?:{_STREET_WORD})\b|\b(?:{_STREET_ABBR}))"
@@ -202,6 +238,8 @@ _COMPOUND_RE = re.compile(rf"\b{_COMPOUND}\b", re.IGNORECASE)
 _WORD = r"[^\W\d_][^\W\d_''’\-]{0,40}(?:[-'’][^\W\d_][^\W\d_]{0,40})*"
 _WORD_RE = re.compile(_WORD)
 _NUM = r"\d{1,4}[A-Za-zА-ЯІЇЄҐа-яіїєґ]?"
+# "вул. Квіткова, буд. 5", "Kvitkova street, number 5".
+_NUM_WORD = r"(?:(?:буд\.|будинок|дім|number|no\.|номер|número|núm\.|nº|№)[ \t]*)?"
 
 # Tokens that look like a given name or surname when written in title case.
 _TOKEN_RE = re.compile(rf"(?P<tok>{_WORD})|\S")
@@ -668,6 +706,16 @@ _STOP = frozenset(
     }
 )
 
+# Words that often stand next to a name without being a surname. They only
+# matter for names in lower case.
+_NOT_SURNAME_WORDS = """
+чи або не а але вірші пісні фільм фільми книга книги новини погода рецепт рецепти
+ціна купити відео фото день народження святий свята вулиця площа
+weather news recipe recipes song songs movie book books price buy video photo
+day birthday vs not but street square saint
+"""
+_NOT_SURNAME = frozenset(_NOT_SURNAME_WORDS.split())
+
 # Lowercase particles allowed between name tokens (not themselves a name).
 _PARTICLES = frozenset(
     {
@@ -860,15 +908,26 @@ def _clean(text: str) -> str:
     """NFKC, drop bidi and control characters, fold newlines into spaces."""
     text = unicodedata.normalize("NFKC", text)
     out: list[str] = []
-    for ch in text:
+    for i, ch in enumerate(text):
         if ch in "\t\n\r":
             out.append(" ")
             continue
         code = ord(ch)
+        # "Name<invisible>Surname" stays two words, so that it is seen as a name.
+        if unicodedata.category(ch) == "Cf" and _joins_two_words(text, i):
+            out.append(" ")
+            continue
         if code in _BIDI or unicodedata.category(ch) in {"Cf", "Cc", "Cs"}:
             continue
         out.append(ch)
     return re.sub(r" {2,}", " ", "".join(out)).strip()
+
+
+def _joins_two_words(text: str, i: int) -> bool:
+    """A small letter before the character at ``i`` and a capitalised word after it."""
+    return 0 < i < len(text) - 2 and (
+        text[i - 1].islower() and text[i + 1].isupper() and text[i + 2].islower()
+    )
 
 
 class GatewayUnavailable(Exception):
@@ -887,10 +946,13 @@ def _find(text: str) -> list[Span]:
     for span in gateway:
         if span.mask and not _overlaps(span.start, span.end, [(s.start, s.end) for s in found]):
             found.append(span)
+    found.extend(_identifiers(text, [(s.start, s.end) for s in found]))
     taken = [(s.start, s.end) for s in found]
     found.extend(s for s in _addresses(text) if not _overlaps(s.start, s.end, taken))
     taken = [(s.start, s.end) for s in found]
     found.extend(_names(text, taken))
+    taken = [(s.start, s.end) for s in found]
+    found.extend(_lowercase_names(text, taken))
     taken = [(s.start, s.end) for s in found]
     found.extend(_emails(text, taken))
     found.extend(_phones(text, taken))
@@ -908,6 +970,24 @@ def _ibans(text: str, taken: list[tuple[int, int]]) -> list[Span]:
     ]
 
 
+def _identifiers(text: str, taken: list[tuple[int, int]]) -> list[Span]:
+    """Shapes of identifiers that the rules above and the gateway pass over."""
+    out: list[Span] = []
+    for kind, pattern, group in (
+        ("email", _HIDDEN_EMAIL_RE, 0),
+        ("iban", _IBAN_DASHED_RE, 0),
+        ("phone", _DOTTED_PHONE_RE, 0),
+        ("national_id", _SSN_RE, 0),
+        ("secret", _SHORT_KEY_RE, 0),
+        ("birth_date", _BIRTH_RE, "date"),
+    ):
+        for m in pattern.finditer(text):
+            start, end = m.span(group)
+            if not _overlaps(start, end, taken + [(s.start, s.end) for s in out]):
+                out.append(Span(kind, start, end, text[start:end], mask=True))
+    return out
+
+
 def _overlaps(start: int, end: int, taken: list[tuple[int, int]]) -> bool:
     return any(start < other_end and other_start < end for other_start, other_end in taken)
 
@@ -923,6 +1003,9 @@ def _addresses(text: str) -> list[Span]:
         span = _around_street(text, match.start(), match.end(), number_only=False)
         if span is not None:
             out.append(span)
+    for match in _LABELLED_ADDRESS_RE.finditer(text):
+        start, end = match.span("address")
+        out.append(Span("address", start, end, text[start:end], mask=False))
     return _merge(out)
 
 
@@ -935,8 +1018,10 @@ def _around_street(text: str, kw_start: int, kw_end: int, *, number_only: bool) 
     after = text[kw_end:]
     before = text[:kw_start]
     # Keyword, then the street name, then a number: "вулиця Шевченка 5".
-    right_full = re.match(rf"(?:[ \t]+{_WORD}){{1,3}}[ \t,]+{_NUM}\b", after, re.IGNORECASE)
-    right_num = re.match(rf"[ \t,]+{_NUM}\b", after, re.IGNORECASE)
+    right_full = re.match(
+        rf"(?:[ \t]+{_WORD}){{1,3}}[ \t,]+{_NUM_WORD}{_NUM}\b", after, re.IGNORECASE
+    )
+    right_num = re.match(rf"[ \t,]+{_NUM_WORD}{_NUM}\b", after, re.IGNORECASE)
     # Number, then optional street name, then the keyword: "5 Shevchenko Street".
     left_full = re.search(rf"{_NUM}\b(?:[ \t]+{_WORD}){{0,3}}[ \t]+$", before, re.IGNORECASE)
     # Street name before the keyword, number after: "Ševčenkos gatvė 5".
@@ -958,6 +1043,14 @@ def _around_street(text: str, kw_start: int, kw_end: int, *, number_only: bool) 
     return Span("address", start, end, piece, mask=False)
 
 
+# A name the person says is theirs, however it is written.
+_SAID_NAME_RE = re.compile(
+    r"(?:my name is|мене звати|моє ім'я|me llamo|mi nombre es|em dic|nazywam się)[ \t]+"
+    r"(?P<name>[^\W\d_][\w'’-]{1,40}(?:[ \t]+[^\W\d_][\w'’-]{1,40})?)",
+    re.IGNORECASE,
+)
+
+
 def _names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
     tokens: list[tuple[int, int, str, str]] = []
     for match in _TOKEN_RE.finditer(text):
@@ -965,7 +1058,12 @@ def _names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
         if not raw:
             continue
         tokens.append((match.start(), match.end(), raw, raw.casefold()))
-    out: list[Span] = []
+    out: list[Span] = [
+        Span("name", *m.span("name"), m.group("name"), mask=False)
+        for m in _SAID_NAME_RE.finditer(text)
+        if m.group("name").split()[0].casefold() not in _STOP
+        and not _overlaps(*m.span("name"), taken)
+    ]
     i = 0
     while i < len(tokens):
         start, end, raw, folded = tokens[i]
@@ -1011,6 +1109,81 @@ def _names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
             i = j
             continue
         i += 1
+    return out
+
+
+def _lowercase_names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
+    """Names that the title-case rule misses: «іван петренко», "marta viltova".
+
+    A listed given name or a patronymic, with another word beside it that can
+    be the rest of the name. One word alone is not a name, as in title case.
+    """
+    words = [
+        (m.start(), m.end(), m.group(0).casefold().replace("’", "'"))
+        for m in _WORD_RE.finditer(text)
+    ]
+    out = _initials(text, words, taken)
+    for i, (start, end, word) in enumerate(words):
+        given = word in GIVEN_NAMES or word in AMBIGUOUS
+        if not given and not looks_like_patronymic(word):
+            continue
+        for step in (1, -1):
+            j = i + step
+            # "maria de santos": look past the particle.
+            while 0 <= j < len(words) and words[j][2] in _PARTICLES:
+                j += step
+            if not 0 <= j < len(words):
+                continue
+            n_start, n_end, other = words[j]
+            low, high = min(start, n_start), max(end, n_end)
+            # Only words written next to each other, with at most a comma.
+            between = text[min(end, n_end) : max(start, n_start)]
+            if not all(part in _PARTICLES for part in between.replace(",", " ").split()):
+                continue
+            if word in AMBIGUOUS:
+                if not looks_like_surname(other):
+                    continue
+            elif len(other) < 3 or other in _STOP or other in _NOT_SURNAME:
+                continue
+            spans = [(s.start, s.end) for s in out]
+            if _overlaps(low, high, taken) or _overlaps(low, high, spans):
+                continue
+            out.append(Span("name", low, high, text[low:high], mask=False))
+            break
+    return out
+
+
+def _initials(
+    text: str, words: list[tuple[int, int, str]], taken: list[tuple[int, int]]
+) -> list[Span]:
+    """An initial beside a surname or a given name: «петренко і.», «олена в. ...»."""
+
+    def initial(k: int) -> bool:
+        return len(words[k][2]) == 1 and text[words[k][1] :].startswith(".")
+
+    out: list[Span] = []
+    for i, (start, end, _) in enumerate(words):
+        if not initial(i):
+            continue
+        for step in (1, -1):
+            j = i + step
+            while 0 <= j < len(words) and initial(j):
+                j += step
+            if not 0 <= j < len(words):
+                continue
+            n_start, n_end, other = words[j]
+            low, high = min(start, n_start), max(end + 1, n_end)
+            # Initials, dots, spaces and a comma only.
+            between = text[min(end, n_end) : max(start, n_start)]
+            if any(len(part) > 1 for part in re.split(r"[ \t.,]+", between)):
+                continue
+            if other not in GIVEN_NAMES and not looks_like_surname(other):
+                continue
+            spans = [(s.start, s.end) for s in out]
+            if _overlaps(low, high, taken) or _overlaps(low, high, spans):
+                continue
+            out.append(Span("name", low, high, text[low:high], mask=False))
+            break
     return out
 
 
