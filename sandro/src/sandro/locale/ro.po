@@ -929,8 +929,8 @@ msgstr "Program de pe acest calculator"
 msgid "Revoke this agent?"
 msgstr "Revoci acest agent?"
 
-msgid "Sends what it reads to a cloud model"
-msgstr "Trimite ce citește unui model din cloud"
+msgid "Counted as a cloud model: what it reads may leave this computer"
+msgstr "Considerat model în cloud: ce citește poate părăsi acest calculator"
 
 msgid "Switch to a cloud model"
 msgstr "Treci la un model din cloud"
@@ -972,8 +972,8 @@ msgstr "Sandro îți cere permisiunea"
 msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
 msgstr "Permiți programului «{name}» să citească starea acestui calculator (acces de agent, observator)?"
 
-msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
-msgstr "Un program care nu este Gloxi cere să folosească Sandro ca agent IA. Ar putea doar să citească, în dosarele permise de tine, iar fiecare apel este scris în jurnalul lui propriu."
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal. \"Allow once\" lets it in until it disconnects; \"Always allow\" remembers it until you remove it in Permissions. Sandro cannot know where its model runs, so it counts it as a cloud one: what it reads may leave this computer."
+msgstr "Un program care nu este Gloxi cere să folosească Sandro ca agent IA. Ar putea doar să citească, în dosarele pe care le-ați permis, iar fiecare apel se scrie în propriul său jurnal. „Permiteți o dată” îl lasă să intre până se deconectează; „Permiteți mereu” îl reține până când îl eliminați din „Permisiuni”. Sandro nu poate ști unde rulează modelul său, așa că îl consideră un model în cloud: ce citește poate părăsi acest calculator."
 
 msgid "Program «{name}»: {what}"
 msgstr "Programul «{name}»: {what}"
@@ -986,3 +986,18 @@ msgstr "{agent} a cerut să {what}"
 
 msgid "{agent}: {what}"
 msgstr "{agent}: {what}"
+
+msgid "What the program says (Sandro cannot check it): «{reason}»"
+msgstr "Ce spune programul (Sandro nu poate verifica): „{reason}”"
+
+msgid "Agent access is off"
+msgstr "Accesul agenților este oprit"
+
+msgid "«{program}» asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "„{program}” a cerut să se conecteze și nu a primit nimic. Puteți porni accesul agenților din „Permisiuni”."
+
+msgid "A program asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "Un program a cerut să se conecteze și nu a primit nimic. Puteți porni accesul agenților din „Permisiuni”."
+
+msgid "asks you each time it connects"
+msgstr "vă întreabă la fiecare conectare"

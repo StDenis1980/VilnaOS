@@ -121,6 +121,9 @@ pub struct Question {
     pub choices: Vec<Answer>,
     /// R4: exactly what will be done, the action's arguments (permissions.md 5.2).
     pub content: Option<Value>,
+    /// The outside agent that asks (ADR 0038), by Sandro's own record; `None`: Gloxi
+    /// or Sandro itself. Only sandrod sets it.
+    pub agent: Option<String>,
 }
 
 impl Question {
@@ -140,6 +143,7 @@ impl Question {
             "taint_sources": self.taint_sources,
             "choices": self.choices.iter().map(|c| c.name()).collect::<Vec<_>>(),
             "content": self.content,
+            "agent": self.agent,
         })
     }
 }
@@ -629,6 +633,7 @@ impl Gate {
                 taint_sources: Vec::new(),
                 choices: vec![Answer::Once],
                 content: None,
+                agent: None,
             };
             let answer = {
                 let _one = self
@@ -695,6 +700,7 @@ impl Gate {
             taint_sources: Vec::new(),
             choices: vec![Answer::Once],
             content: None,
+            agent: None,
         };
         let answer = {
             let _one = self
@@ -1252,6 +1258,7 @@ impl Gate {
                 choices_for(level, a.in_bounds())
             },
             content: self.content(request, op, level >= Level::R4 || once || op.show_arguments),
+            agent: None,
         };
         let answer = {
             // A poisoned lock still serialises; a broken dialog is a "no".
@@ -1431,6 +1438,14 @@ impl Gate {
 
     /// The person's permissions, session and permanent (their window only:
     /// Gloxi has no method to see or change them, protocol.md 2).
+    #[cfg(test)]
+    pub fn allow_for_tests(&self, tool: &str, operation: &str) {
+        let mut grants = self.grants.lock().expect("grants");
+        grants
+            .add(tool, operation, &[], Level::R1, Duration::Permanent)
+            .expect("grant");
+    }
+
     pub fn permissions(&self) -> Value {
         let list = match self.grants.lock() {
             Ok(mut g) => g.all().iter().map(grant_listing).collect(),
@@ -1452,6 +1467,23 @@ impl Gate {
                 .map_err(|e| e.0)?;
         }
         Ok(revoked)
+    }
+
+    /// Drop every permission of this gate: an outside agent that is let in anew
+    /// starts with none (ADR 0038).
+    pub fn forget_permissions(&self) -> Result<(), String> {
+        let ids: Vec<String> = self
+            .grants
+            .lock()
+            .map_err(|_| "permissions poisoned".to_owned())?
+            .all()
+            .into_iter()
+            .map(|g| g.id)
+            .collect();
+        for id in ids {
+            self.revoke(&id)?;
+        }
+        Ok(())
     }
 
     /// The last `limit` journal records, oldest first, for the person's window.

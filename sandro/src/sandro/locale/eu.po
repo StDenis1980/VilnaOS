@@ -930,8 +930,8 @@ msgstr "Ordenagailu honetako programa"
 msgid "Revoke this agent?"
 msgstr "Agente hau indargabetu nahi duzu?"
 
-msgid "Sends what it reads to a cloud model"
-msgstr "Irakurtzen duena hodeiko eredu bati bidaltzen dio"
+msgid "Counted as a cloud model: what it reads may leave this computer"
+msgstr "Hodeiko eredutzat jotzen da: irakurtzen duena ordenagailu honetatik irten daiteke"
 
 msgid "Switch to a cloud model"
 msgstr "Aldatu hodeiko eredura"
@@ -973,8 +973,8 @@ msgstr "Sandrok zure baimena eskatzen du"
 msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
 msgstr "«{name}» programari utzi nahi diozu ordenagailu honen egoera irakurtzen (agentearen sarbidea, behatzailea)?"
 
-msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
-msgstr "Gloxi ez den programa batek Sandro IA agente gisa erabili nahi du. Irakurri bakarrik egin lezake, baimendu dituzun karpetetan, eta bere dei bakoitza bere egunkarian idazten da."
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal. \"Allow once\" lets it in until it disconnects; \"Always allow\" remembers it until you remove it in Permissions. Sandro cannot know where its model runs, so it counts it as a cloud one: what it reads may leave this computer."
+msgstr "Gloxi ez den programa batek Sandro AA agente gisa erabiltzea eskatzen du. Irakurri baino ezin luke egin, zuk baimendutako karpetetan, eta dei bakoitza bere egunkarian idazten da. «Baimendu behin» aukerak deskonektatu arte sartzen uzten dio; «Baimendu beti» aukerak gogoratu egiten du, «Baimenak» atalean kendu arte. Sandrok ezin du jakin non dabilen haren eredua, eta hodeikotzat jotzen du: irakurtzen duena ordenagailu honetatik irten daiteke."
 
 msgid "Program «{name}»: {what}"
 msgstr "«{name}» programa: {what}"
@@ -987,3 +987,18 @@ msgstr "{agent}(e)k eskatu zuen: {what}"
 
 msgid "{agent}: {what}"
 msgstr "{agent}: {what}"
+
+msgid "What the program says (Sandro cannot check it): «{reason}»"
+msgstr "Programak dioena (Sandrok ezin du egiaztatu): «{reason}»"
+
+msgid "Agent access is off"
+msgstr "Agenteen sarbidea desgaituta dago"
+
+msgid "«{program}» asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "«{program}» programak konektatzeko eskatu du eta ez du ezer jaso. Agenteen sarbidea «Baimenak» atalean gaitu dezakezu."
+
+msgid "A program asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "Programa batek konektatzeko eskatu du eta ez du ezer jaso. Agenteen sarbidea «Baimenak» atalean gaitu dezakezu."
+
+msgid "asks you each time it connects"
+msgstr "konektatzen den bakoitzean galdetzen dizu"

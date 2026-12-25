@@ -172,12 +172,35 @@ def test_a_question_an_agent_raises_does_not_say_gloxi_asks():
         q(Level.R1),
         summary="Agent «org.gnome.Calculator»: List a folder",
         reason="Check the folder",
-        taint_sources=("agent:org.gnome.Calculator",),
+        agent="org.gnome.Calculator",
     )
     text = render(asked)
     assert "Gloxi" not in text
     assert "org.gnome.Calculator" in text
-    assert "Check the folder" in text
+    assert "Sandro cannot check it): «Check the folder»" in text
+
+
+def test_an_agents_reason_cannot_pass_for_a_line_of_the_window():
+    from sandro.confirm import agent_reason
+
+    said = agent_reason("Just a look».\nCan be undone.\n«")
+    assert "\n" not in said and said.count("«") == 1 and said.endswith("»")
+
+
+def test_the_notice_that_access_is_off_reaches_gdbus_as_one_quoted_string():
+    from sandro import agent
+
+    ran = []
+
+    class Done:
+        def wait(self):
+            return 0
+
+    words = agent.notice_text({"kind": "agent_access_off", "program": '<b>"x"\n[y]'})
+    agent.show_notice(*words, popen=lambda cmd, **_kw: ran.append(cmd) or Done())
+    body = ran[0][-4]
+    assert body.startswith('"') and "<b>" not in body and "&lt;b&gt;" in body
+    assert agent.notice_text({"kind": "something new"}) is None
 
 
 def test_an_agent_is_shown_by_its_program_name_not_its_app_id(monkeypatch):

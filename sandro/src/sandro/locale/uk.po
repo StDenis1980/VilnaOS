@@ -929,8 +929,8 @@ msgstr "Програма на цьому комп’ютері"
 msgid "Revoke this agent?"
 msgstr "Відкликати цього агента?"
 
-msgid "Sends what it reads to a cloud model"
-msgstr "Надсилає прочитане хмарній моделі"
+msgid "Counted as a cloud model: what it reads may leave this computer"
+msgstr "Вважається хмарною моделлю: прочитане може залишити цей комп’ютер"
 
 msgid "Switch to a cloud model"
 msgstr "Перемкнути на хмарну модель"
@@ -972,8 +972,8 @@ msgstr "Sandro питає вашого дозволу"
 msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
 msgstr "Дозволити програмі «{name}» читати стан цього комп’ютера (доступ агента, спостерігач)?"
 
-msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
-msgstr "Програма, що не є Gloxi, просить користуватися Sandro як ШІ-агент. Вона зможе лише читати в тих теках, які ви дозволили, а кожен її виклик записується в її власний журнал."
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal. \"Allow once\" lets it in until it disconnects; \"Always allow\" remembers it until you remove it in Permissions. Sandro cannot know where its model runs, so it counts it as a cloud one: what it reads may leave this computer."
+msgstr "Програма, що не є Gloxi, просить користуватися Sandro як ШІ-агент. Вона зможе лише читати в тих теках, які ви дозволили, а кожен її виклик записується в її власний журнал. «Дозволити один раз» впускає її до від’єднання; «Дозволяти завжди» запам’ятовує, доки ви не приберете її в «Дозволи». Sandro не може знати, де працює її модель, тому вважає її хмарною: прочитане може залишити цей комп’ютер."
 
 msgid "Program «{name}»: {what}"
 msgstr "Програма «{name}»: {what}"
@@ -986,3 +986,18 @@ msgstr "{agent} просив {what}"
 
 msgid "{agent}: {what}"
 msgstr "{agent}: {what}"
+
+msgid "What the program says (Sandro cannot check it): «{reason}»"
+msgstr "Що каже програма (Sandro не може цього перевірити): «{reason}»"
+
+msgid "Agent access is off"
+msgstr "Доступ агентів вимкнено"
+
+msgid "«{program}» asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "«{program}» просить підключення й нічого не отримує. Доступ агентів можна ввімкнути в «Дозволи»."
+
+msgid "A program asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "Програма просить підключення й нічого не отримує. Доступ агентів можна ввімкнути в «Дозволи»."
+
+msgid "asks you each time it connects"
+msgstr "питає вас щоразу, коли підключається"

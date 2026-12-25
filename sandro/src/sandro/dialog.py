@@ -26,6 +26,7 @@ import subprocess
 import sys
 
 from sandro.confirm import (
+    agent_reason,
     agent_text,
     asked_by_agent,
     content_lines,
@@ -317,9 +318,7 @@ def main() -> int:
         mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
         who.append(mark)
         own = own_question(str(question.get("tool", "")))
-        agent = not own and asked_by_agent(
-            str(question.get("summary", "")), question.get("taint_sources") or ()
-        )
+        agent = not own and asked_by_agent(str(question.get("summary", "")), question.get("agent"))
         who.append(
             text(
                 _("Sandro asks for your permission")
@@ -347,12 +346,16 @@ def main() -> int:
 
         # 3. Why: the model's words, shown as such.
         inner.append(
-            text(
-                (_("Reason: ") if own or agent else _("Gloxi's reason: "))
-                + shown_reason(
-                    _(str(question.get("reason", ""))) if own else question.get("reason", "")
-                ),
-                selectable=True,
+            narrow(
+                text(
+                    agent_reason(question.get("reason", ""))
+                    if agent
+                    else (_("Reason: ") if own else _("Gloxi's reason: "))
+                    + shown_reason(
+                        _(str(question.get("reason", ""))) if own else question.get("reason", "")
+                    ),
+                    selectable=True,
+                )
             )
         )
 
