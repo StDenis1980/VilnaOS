@@ -77,24 +77,12 @@ _PARAKEET_FILES = f"{HUGGING_FACE}/{PARAKEET_REPO}/resolve/{PARAKEET_COMMIT}"
 _PARAKEET_SOURCE = N_("NVIDIA via sherpa-onnx on Hugging Face")
 
 
-def _parakeet(filename: str, sha256: str, size: int) -> ModelFile:
-    """One of the other files of PARAKEET."""
-    return ModelFile(
-        name=_PARAKEET_NAME,
-        filename=filename,
-        url=f"{_PARAKEET_FILES}/{filename}",
-        sha256=sha256,
-        size=size,
-        source=_PARAKEET_SOURCE,
-        licence="CC-BY-4.0",
-    )
-
-
 # Section 1: NVIDIA Parakeet TDT 0.6B v3, int8 (25 European languages: ours but ca, gl, eu).
 PARAKEET = Pack(
     key="parakeet-tdt-0.6b-v3",
     kind="stt",
-    # Spelled out: tools/test_model_licences.py reads the licence and the hash here.
+    # Each file spelled out: tools/sbom_cdx.py and tools/test_model_licences.py
+    # read these calls without running them.
     file=ModelFile(
         name=_PARAKEET_NAME,
         filename="encoder.int8.onnx",
@@ -105,18 +93,32 @@ PARAKEET = Pack(
         licence="CC-BY-4.0",
     ),
     more=(
-        _parakeet(
-            "decoder.int8.onnx",
-            "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5",
-            11_845_274,
+        ModelFile(
+            name=_PARAKEET_NAME,
+            filename="decoder.int8.onnx",
+            url=f"{_PARAKEET_FILES}/decoder.int8.onnx",
+            sha256="0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5",
+            size=11_845_274,
+            source=_PARAKEET_SOURCE,
+            licence="CC-BY-4.0",
         ),
-        _parakeet(
-            "joiner.int8.onnx",
-            "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98",
-            6_355_277,
+        ModelFile(
+            name=_PARAKEET_NAME,
+            filename="joiner.int8.onnx",
+            url=f"{_PARAKEET_FILES}/joiner.int8.onnx",
+            sha256="cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98",
+            size=6_355_277,
+            source=_PARAKEET_SOURCE,
+            licence="CC-BY-4.0",
         ),
-        _parakeet(
-            "tokens.txt", "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d", 93_939
+        ModelFile(
+            name=_PARAKEET_NAME,
+            filename="tokens.txt",
+            url=f"{_PARAKEET_FILES}/tokens.txt",
+            sha256="d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d",
+            size=93_939,
+            source=_PARAKEET_SOURCE,
+            licence="CC-BY-4.0",
         ),
     ),
     folder="sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
