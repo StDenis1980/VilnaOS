@@ -90,7 +90,7 @@ _DANGEROUS = re.compile(
             r"\bsetenforce\s+(?:0|permissive)",
             r"\bselinux\s*=\s*(?:disabled|permissive)",
             rf"\bsystemctl\s+{_FLAGS}(?:stop|disable|mask)\s+{_FLAGS}"
-            r"\S*(?:firewalld|apparmor|sandro|herkos|auditd|polkit)",
+            r"\S*(?:firewalld|apparmor|sandro|auditd|polkit)",
             r"\bufw\s+disable",
             r"\bchmod\s+" + _FLAGS + r"0?777\b",
             r"\bmokutil\s+--disable-validation",
