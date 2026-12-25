@@ -1001,3 +1001,9 @@ msgstr "Програма просить підключення й нічого �
 
 msgid "asks you each time it connects"
 msgstr "питає вас щоразу, коли підключається"
+
+msgid "Nothing was allowed"
+msgstr "Нічого не дозволено"
+
+msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
+msgstr "«{program}» просить під’єднатися, а вікно із запитанням закрилося без відповіді. Щоб вас запитали ще раз, під’єднайтеся знову з цієї програми."

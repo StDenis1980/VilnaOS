@@ -1002,3 +1002,9 @@ msgstr "Un programa pediu conectarse e non recibiu nada. Pode activar o acceso d
 
 msgid "asks you each time it connects"
 msgstr "pregúntalle cada vez que se conecta"
+
+msgid "Nothing was allowed"
+msgstr "Non se permitiu nada"
+
+msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
+msgstr "«{program}» pediu conectarse e a pregunta pechouse sen resposta. Volva conectar desde ese programa para que se lle pregunte outra vez."
