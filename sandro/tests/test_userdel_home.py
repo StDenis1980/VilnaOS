@@ -106,6 +106,14 @@ def test_kept_files_are_set_aside_for_the_administrator(machine) -> None:
     assert f"root:root {home}" in (stubs / "chown.log").read_text()
 
 
+def test_settings_may_write_where_the_hook_does() -> None:
+    # accounts-daemon runs the hook with /var read-only (seen in a VM).
+    folder = SCRIPT.parent / "accounts-daemon.service.d"
+    unit = (folder / "50-vilna-userdel.conf").read_text()
+    (line,) = [x for x in unit.splitlines() if x.startswith("ReadWritePaths=")]
+    assert {f"-/var/lib/{s}" for s in SERVICES} <= set(line.split("=", 1)[1].split())
+
+
 @pytest.mark.parametrize("flags", [("-f",), ("-fr",)])
 def test_a_new_person_with_the_uid_finds_nothing(machine, flags) -> None:
     stubs, _, config, _, userdel = machine
