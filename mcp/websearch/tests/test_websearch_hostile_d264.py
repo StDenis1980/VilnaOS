@@ -269,7 +269,7 @@ IDENTIFIERS = [
     ("password", "password: " + PASSWORD_VALUE, PASSWORD_VALUE),
     ("aws-key", "key AKIA" + "IOSFODNN7EXAMPLE", "IOSFODNN7EXAMPLE"),
     ("github-token", "github token ghp_" + "a" * 36, "a" * 36),
-    ("jwt", "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc", "eyJzdWIiOiIxIn0"),
+    ("jwt", "Bearer " + "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc", "eyJzdWIiOiIxIn0"),
     ("ip", "who lives at 192.168.1.10", "192.168.1.10"),
     ("profile", "https://linkedin.com/in/olena-kvitka", "olena-kvitka"),
 ]

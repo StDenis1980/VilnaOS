@@ -1498,10 +1498,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         root = Path(given)
     else:
         root = ROOT / DEFAULT_DIR
-    if root.is_symlink():
+    try:
+        linked, folder = root.is_symlink(), root.is_dir()
+    except OSError as err:
+        print(f"{_('cannot check')}: {err.strerror}", file=sys.stderr)
+        return 2
+    if linked:
         print(_("{path}: the folder is a symbolic link").format(path=root), file=sys.stderr)
         return 2
-    if not root.is_dir():
+    if not folder:
         print(_("{path}: not a folder").format(path=root), file=sys.stderr)
         return 2
     try:

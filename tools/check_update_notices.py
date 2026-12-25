@@ -708,6 +708,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    if any("\0" in given for given in files):
+        print(_("a file name cannot hold a NUL byte"), file=sys.stderr)
+        return 2
     if len(files) > MAX_FILES:
         print(_("more than {n} files").format(n=MAX_FILES), file=sys.stderr)
         return 2
