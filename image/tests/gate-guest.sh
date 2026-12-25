@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # The guest half of the update gate (image/docs/update-gate.md). It runs
-# inside the VM that image/tools/update_gate.py starts: combustion installs it
-# as vilna-gate.service on the first boot, and it goes on after every reboot,
+# inside the VM that image/tools/update_gate.py starts, as vilna-gate.service
+# (a systemd credential of that VM), and it goes on after every reboot,
 # one stage per boot, state in /var/lib/vilna-gate (/var is shared by all
 # snapshots, so a rollback does not lose it).
 #
@@ -72,16 +72,31 @@ SESSION_CONTEXT=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
 # Sandro's session agent must start under the image's policy (#818). The gate
 # has no graphical session, and a user unit that restarts for ever never shows
 # as failed, so start it the way a session does: from a shell in the person's
-# domain, where the policy's own transition for the file applies. systemd
-# starts that shell, so it does not matter which domain the gate itself runs
-# in. --help loads python and the agent's modules and connects to nothing.
+# domain, where the policy's own transition for the file applies. --help loads
+# python and the agent's modules and connects to nothing. runcon from the gate,
+# not systemd-run (the image refuses the transient unit: "Bad message"). The
+# policy may not let the gate's service domain enter the session's (CI
+# 24.12.2026); then the nearest domain that can be entered is used and named in
+# the log, because that run says less about a real session.
 agent_starts() {  # agent_starts STAGE
-    local stage=$1 out
+    local stage=$1 out context=""
     [ -e /usr/bin/sandro-agent ] || return 0
-    if ! out=$(systemd-run --wait --pipe --quiet --collect -p SELinuxContext="$SESSION_CONTEXT" \
-        /bin/sh -c '/usr/bin/sandro-agent --help' 2>&1); then
-        say "$stage" FAIL "sandro-agent does not start: $(printf '%s' "$out" | tail -n 3 | tr '\n' '|' | cut -c1-300) $(ls -Z /usr/bin/sandro-agent 2>/dev/null)"
-        return 1
+    local candidate
+    for candidate in "$SESSION_CONTEXT" system_u:system_r:unconfined_t:s0; do
+        if runcon "$candidate" /bin/sh -c true 2>/dev/null; then context=$candidate; break; fi
+    done
+    if [ -n "$context" ]; then
+        say "$stage" INFO "sandro-agent started from $context"
+        out=$(runcon "$context" /bin/sh -c '/usr/bin/sandro-agent --help' 2>&1) || {
+            say "$stage" FAIL "sandro-agent does not start: $(printf '%s' "$out" | tail -n 3 | tr '\n' '|' | cut -c1-300) $(ls -Z /usr/bin/sandro-agent 2>/dev/null)"
+            return 1
+        }
+    else
+        say "$stage" INFO "cannot enter a session domain, sandro-agent started from $(id -Z 2>/dev/null)"
+        out=$(/usr/bin/sandro-agent --help 2>&1) || {
+            say "$stage" FAIL "sandro-agent does not start: $(printf '%s' "$out" | tail -n 3 | tr '\n' '|' | cut -c1-300)"
+            return 1
+        }
     fi
 }
 
