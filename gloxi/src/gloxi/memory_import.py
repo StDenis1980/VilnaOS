@@ -80,7 +80,8 @@ _SUSPICIOUS_RE = re.compile(
     re.IGNORECASE,
 )
 _BULLET_RE = re.compile(r"^\s*(?:[-*+•–]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s*)?")
-_LINK_RE = re.compile(r"!?\[([^\]\n]{0,300})\]\(([^)\s]{0,2000})\)")
+# No "[" inside either part: a run of unclosed links must not be rescanned from every one.
+_LINK_RE = re.compile(r"!?\[([^\[\]\n]{0,300})\]\(([^)\s\[]{0,2000})\)")
 _EMPHASIS_RE = re.compile(r"(\*\*|__|`)")
 _RULE_RE = re.compile(r"^[\s|:*_=-]+$")
 _SENTENCE_RE = re.compile(r"(?<=[.!?…])\s+")
