@@ -219,10 +219,14 @@ _MEANING: dict[str, tuple[str, dict[str, str]]] = {
 }  # fmt: skip
 
 _DEADLINE = _rx(
-    r"\bplazo\b|\bantes del?\b|hasta el\b|dias (habiles|naturales)",
-    r"\bстрок|\bтермін|протягом \d|у (\d+[- ]денний|строк)|не пізніше|\bдо \d{1,2}[./ ]",
-    r"\bw terminie\b|\bdo dnia\b|\bdni od\b|termin płatności",
-    r"\bwithin \d+|\bdeadline\b|\bdue (date|by)\b|\bno later than\b|\bpay by\b",
+    r"\bplazo\b|\bantes del?\b|hasta el\b|dias (habiles|naturales)|fecha (limite|de vencimiento)|"
+    r"\bvencimiento\b|\b\d+ dias para (?:pagar|responder)",
+    r"\bстрок|\bтермін|(?:протягом|впродовж) (?:\d|місяц)|у (\d+[- ]денний|строк)|не пізніше|"
+    r"\bдо \d{1,2}[./ ]|\b\d+ дн\w* на (?:оплату|сплату)",
+    r"\bw terminie\b|\bdo dnia\b|\bdni od\b|termin płatności|w ciągu \d+ dni|"
+    r"\b\d+ dni na (?:zapłatę|wpłatę)",
+    r"\bwithin (?:\d+|a month)\b|\bdeadline\b|\bdue (date|by)\b|\bno later than\b|"
+    r"\bpay by\b|\bpayment due\b|\b\d+ days to (?:pay|reply|respond)",
 )
 # "Do not pay yet" has no sum in it, yet it is what matters most about one.
 _PAY = _rx(r"сплат|сплач|плати|оплат|\bpag(ar|o|ue|a)\b|ingres|płac|zapłat|wpłat|\bpay(ment)?\b")
@@ -283,6 +287,8 @@ _MONTHS = {
 _DATE = re.compile(
     r"(?<![\d./-])(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?![\d/-])"
     r"|(?<!\d)(\d{1,2})\s+(?:de\s+)?([^\W\d_]{3,})\s+(?:de\s+)?(\d{4})(?!\d)"
+    r"|(?<![\d./-])(\d{4})-(\d{1,2})-(\d{1,2})(?![\d/-])"
+    r"|(?<![^\W\d_])([^\W\d_]{3,})\s+(\d{1,2}),?\s+(\d{4})(?!\d)"
 )
 
 # ISO 13616: the length of an IBAN by country; other countries are not guessed.
@@ -292,7 +298,34 @@ _IBAN_LENGTH = {
     "IS": 26, "IT": 27, "LI": 21, "LT": 20, "LU": 20, "LV": 21, "MT": 31, "NL": 18, "NO": 15,
     "PL": 28, "PT": 25, "RO": 24, "SE": 24, "SI": 19, "SK": 24, "UA": 29,
 }  # fmt: skip
-_IBAN_START = re.compile(r"(?<![A-Za-z0-9])([A-Z]{2})[ \u00a0]?(?=[0-9OIl]{2})")
+# Invisible characters and look-alikes must not hide an IBAN from the checksum.
+_IBAN_LATIN = "A-Za-z"
+_IBAN_CYRILLIC = "АВЕНКМОРСТХ"
+_IBAN_CYRILLIC += _IBAN_CYRILLIC.lower()
+_IBAN_DIGITS = "0-9０-９"
+_IBAN_HIDDEN = re.compile("[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
+_IBAN_LOOKALIKE = str.maketrans(
+    {
+        "\u041e": "O", "\u043e": "o", "\u0415": "E", "\u0435": "e", "\u0410": "A",
+        "\u0430": "a", "\u0421": "C", "\u0441": "c", "\u041d": "H", "\u0412": "B",
+        "\u0420": "P", "\u0422": "T", "\u0425": "X", "\u041c": "M", "\u041a": "K",
+    }
+)  # fmt: skip
+
+
+def _iban_text(text: str) -> str:
+    """The text as it reads: invisible characters dropped, full-width digits made plain."""
+    text = _IBAN_HIDDEN.sub("", text)
+    return "".join(
+        chr(ord(c) - 0xFEE0) if "\uff10" <= c <= "\uff19" or "\uff21" <= c <= "\uff3a" else c
+        for c in text
+    )
+
+
+_IBAN_START = re.compile(
+    rf"(?<![A-Za-z0-9])([{_IBAN_LATIN}{_IBAN_CYRILLIC}]{{2}})[ \u00a0]?"
+    rf"(?=[{_IBAN_DIGITS}OIl{_IBAN_CYRILLIC}]{{2}})"
+)
 
 
 @dataclass(frozen=True)
@@ -311,25 +344,34 @@ def _iban_ok(code: str) -> bool:
 def ibans(text: str) -> tuple[Iban, ...]:
     """Each IBAN of a known country once, with its checksum; nothing is corrected."""
     found: dict[str, Iban] = {}
+    text = _iban_text(text)
     for match in _IBAN_START.finditer(text):
-        length = _IBAN_LENGTH.get(match[1])
+        length = _IBAN_LENGTH.get(match[1].upper().translate(_IBAN_LOOKALIKE))
         if not length:
             continue
         taken, end = match[1], match.end()
         while end < len(text) and len(taken) < length:
             char = text[end]
-            if char.isascii() and char.isalnum():
+            if (char.isascii() and char.isalnum()) or char in _IBAN_CYRILLIC:
                 taken += char
-            elif char not in " \u00a0-":
+            elif char not in " \u00a0-\r\n":
                 break
             end += 1
         if len(taken) < length - 4:  # not an account at all
             continue
         # A longer run of letters and digits is a wrong number, not a shorter right one.
-        longer = end < len(text) and text[end].isascii() and text[end].isalnum()
+        longer = end < len(text) and (
+            (text[end].isascii() and text[end].isalnum()) or text[end] in _IBAN_CYRILLIC
+        )
         code = taken.upper()
+        plain = code.translate(_IBAN_LOOKALIKE)
+        disguised = plain != code or taken != taken.upper() and taken != taken.lower()
         found.setdefault(
-            code, Iban(text[match.start() : end].strip(" -"), not longer and _iban_ok(code))
+            code,
+            Iban(
+                text[match.start() : end].strip(" -"),
+                not longer and not disguised and _iban_ok(plain),
+            ),
         )
     return tuple(found.values())
 
@@ -359,11 +401,18 @@ def bad_dates(text: str) -> tuple[str, ...]:
     for match in _DATE.finditer(text):
         if match[1]:
             day, month, year = int(match[1]), int(match[2]), int(match[3])
-        else:
+        elif match[4]:
             month = _MONTHS.get(_fold(match[5]), 0)
             if not month:
                 continue
             day, year = int(match[4]), int(match[6])
+        elif match[7]:
+            year, month, day = int(match[7]), int(match[8]), int(match[9])
+        else:
+            month = _MONTHS.get(_fold(match[10]), 0)
+            if not month:
+                continue
+            day, year = int(match[11]), int(match[12])
         try:
             date(year, month, day)
         except ValueError:
@@ -681,6 +730,20 @@ _VERDICT = _rx(
 )
 
 
+# Nor a deadline or a day the model names in words: the program does not count dates,
+# and the letter's own deadline is quoted as written.
+_MODEL_DATE = _rx(
+    r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|"
+    r"\b(next|this) (week|month)\b|end of (the )?(week|month)\b|\bdeadline\b|\bdue\b|"
+    r"\bwithin\b|\bby the\b|"
+    + r"\b(january|february|march|april|june|july|august|september|october|november|december)\b",
+    r"\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b|"
+    r"\b(proxima|esta) semana\b|fin de(l)? mes\b|\bplazo\b|\bvencimiento\b|"
+    + r"\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|"
+    r"noviembre|diciembre)\b",
+)
+
+
 # Nor retell a demand for data, a click, haste or silence.
 _DEMAND = _rx(
     r"card (number|details)|password|\bpin\b|\bcode\b|click|\blink\b|personal (information|data|"
@@ -723,6 +786,7 @@ def plain_words(letter: str, lang: str, complete: Callable[[list[Message], dict]
         if not re.search(r"\d|://|www\.", s)
         and not _VERDICT.search(_fold(s))
         and not _DEMAND.search(_fold(s))
+        and not _MODEL_DATE.search(_fold(s))
         and not scam_check.links(s)
     ]
     return " ".join(kept[:MAX_SENTENCES])
@@ -782,9 +846,17 @@ def answer(
 
     # 4. Data.
     data = [f"- {_quote(s)}" for s in sentences if _MONEY.search(s)][:MAX_QUOTES]
+    seen = ibans(letter)
+    # Every IBAN whose checksum is wrong is shown; the right ones up to MAX_QUOTES.
+    right = 0
+    shown_ibans = []
+    for i in seen:
+        right += i.ok
+        if not i.ok or right <= MAX_QUOTES:
+            shown_ibans.append(i)
     data += [
         "- " + say["iban_ok" if i.ok else "iban_bad"].format(iban=f"`{plain_line(i.shown)}`")
-        for i in ibans(letter)[:MAX_QUOTES]
+        for i in shown_ibans
     ]
     data += [f"- {say['bad_date'].format(date=d)}" for d in bad_dates(letter)]
     parts.append((say["data"], data or [say["nothing"]]))

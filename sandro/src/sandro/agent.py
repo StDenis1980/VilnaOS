@@ -7,6 +7,8 @@ connects to ``/run/sandro/sandro.sock`` as the person, registers, and for
 each ``sandro.agent.ask`` request opens the same window as Sandro-lite
 (``sandro.dialog``: the question as JSON on stdin, the answer on stdout).
 ``sandro.agent.cancel`` closes the window: the time to answer is over.
+``sandro.agent.notice`` is a notification on the screen with no answer: an
+outside agent asked while agent access is off.
 While a window is open, the agent tells ``sandrod`` when the screen locks or
 blanks and when it is back (``sandro.agent.away``): time on a locked screen
 does not count towards the time to answer (Build15.6).
@@ -19,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import html
 import json
 import socket
 import subprocess
@@ -28,6 +31,7 @@ from collections.abc import Callable
 from typing import Any
 
 from sandro import PROTOCOL_VERSION
+from sandro.i18n import _
 
 SYSTEM_SOCKET = "/run/sandro/sandro.sock"
 # sandrod gives up long before this (confirm_timeout is at most an hour).
@@ -57,6 +61,45 @@ def screen_locked() -> bool | None:
     if out.returncode != 0:
         return None
     return "true" in out.stdout
+
+
+NOTIFY = [
+    "gdbus", "call", "--session",
+    "--dest", "org.freedesktop.Notifications",
+    "--object-path", "/org/freedesktop/Notifications",
+    "--method", "org.freedesktop.Notifications.Notify",
+]  # fmt: skip
+
+
+NOTICE_END = " You can turn agent access on in Permissions."
+NOTICE_PROGRAM = "«{program}» asked to connect and got nothing." + NOTICE_END
+NOTICE_SOMEONE = "A program asked to connect and got nothing." + NOTICE_END
+NOTICE_MESSAGES = (NOTICE_PROGRAM, NOTICE_SOMEONE)
+
+
+def notice_text(params: dict[str, Any]) -> tuple[str, str] | None:
+    """Title and text of a ``sandro.agent.notice``; None for one we do not know."""
+    if params.get("kind") != "agent_access_off":
+        return None
+    program = " ".join(str(params.get("program") or "").split())[:80]
+    body = _(NOTICE_PROGRAM if program else NOTICE_SOMEONE)
+    return _("Agent access is off"), body.format(program=program)
+
+
+def show_notice(title: str, body: str, popen=subprocess.Popen) -> None:
+    """A desktop notification. The body may be read as markup, so it is escaped;
+    each string goes to gdbus as a quoted GVariant string."""
+    words = (title, html.escape(body, quote=False))
+    title, body = (json.dumps(w, ensure_ascii=False) for w in words)
+    args = ['"Sandro"', "0", '"sandro-symbolic"', title, body, "[]", "{}", "10000"]
+    with contextlib.suppress(OSError):
+        proc = popen(
+            [*NOTIFY, *args],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        threading.Thread(target=proc.wait, daemon=True).start()
 
 
 class NotServed(ConnectionError):
@@ -181,6 +224,9 @@ class Agent:
                 threading.Thread(target=self.ask, args=(msg["id"], params), daemon=True).start()
             elif method == "sandro.agent.cancel" and isinstance(params.get("id"), str):
                 self.cancel(params["id"])
+            elif method == "sandro.agent.notice" and "id" not in msg:
+                if words := notice_text(params):
+                    show_notice(*words)
             elif "id" in msg and method is not None:
                 err = {"code": -32601, "message": f"unknown method {method}"}
                 self.send({"jsonrpc": "2.0", "id": msg["id"], "error": err})

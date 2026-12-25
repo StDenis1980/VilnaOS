@@ -231,7 +231,12 @@ class UrllibTransport:
             raise TransportError("timeout", "the request timed out") from exc
         except urllib.error.HTTPError as exc:
             code = int(getattr(exc, "code", 0) or 0)
-            reason = "rate_limited" if code == 429 else "http_error"
+            if code == 429:
+                reason = "rate_limited"
+            elif code in (401, 403):
+                reason = "auth_failed"
+            else:
+                reason = "http_error"
             raise TransportError(reason, f"HTTP {code}", status=code) from exc
         except (urllib.error.URLError, OSError, ValueError) as exc:
             raise TransportError("no_network", str(exc) or "the request failed") from exc
@@ -334,6 +339,7 @@ _KNOWN_REASONS = frozenset(
         "timeout",
         "oversize",
         "http_error",
+        "auth_failed",
         "rate_limited",
         "forbidden_host",
         "bad_response",
@@ -368,10 +374,28 @@ class Client:
             endpoint = None
         self.base_url = endpoint[0] if endpoint else ""
         self.host = endpoint[1] if endpoint else ""
-        allowed = brave.HOST if self.provider == "brave" else self.host or None
-        self.transport = transport or UrllibTransport(allowed_host=allowed)
+        # Neither a URL nor a provider given: the keyring says, on every search.
+        self._from_keyring = not endpoint and not wanted
+        self._given_transport = transport
+        self.transport = transport or self._https()
         self.timeout = float(timeout)
         self.max_bytes = min(max_bytes, MAX_BYTES)
+
+    def _https(self) -> Transport:
+        allowed = brave.HOST if self.provider == "brave" else self.host or None
+        return UrllibTransport(allowed_host=allowed)
+
+    def _read_target(self) -> None:
+        """The instance saved in Gloxi's window, if any; else Brave."""
+        try:
+            endpoint = configured_endpoint(searxng_login.read_url())
+        except WebSearchError:
+            endpoint = None
+        provider = "searxng" if endpoint else "brave"
+        base_url, host = endpoint or ("", "")
+        if (provider, base_url, host) != (self.provider, self.base_url, self.host):
+            self.provider, self.base_url, self.host = provider, base_url, host
+            self.transport = self._given_transport or self._https()
 
     def web_search(
         self,
@@ -388,6 +412,8 @@ class Client:
         wanted = check_limit(MAX_LIMIT if limit is None else limit)
         text = check_query(query)
         language = check_lang(lang)
+        if self._from_keyring:
+            self._read_target()
         key = ""
         if self.provider == "brave":
             # Read on every search: a key added or removed takes effect at once.

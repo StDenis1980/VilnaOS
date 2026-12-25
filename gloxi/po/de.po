@@ -1214,7 +1214,7 @@ msgstr "Das vergessen"
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxi merkt sich noch nichts über Sie."
 
-#: src/gloxi/gui/memory_dialog.py
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/search_dialog.py
 msgid "It takes effect the next time Gloxi starts."
 msgstr "Gilt ab dem nächsten Start von Gloxi."
 
@@ -1349,6 +1349,75 @@ msgstr "Gloxi ist in einem anderen Fenster geöffnet."
 #: src/gloxi/gui/remote.py
 msgid "The connection to the Gloxi service was lost. Try again."
 msgstr "Die Verbindung zum Gloxi-Dienst ist abgebrochen. Versuchen Sie es noch einmal."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "A SearXNG server"
+msgstr "Ein SearXNG-Server"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "API key"
+msgstr "API-Schlüssel"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Address"
+msgstr "Adresse"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave Search, with your own key"
+msgstr "Brave Search mit eigenem Schlüssel"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave gets your searches and keeps them for up to 90 days."
+msgstr "Brave erhält Ihre Suchanfragen und speichert sie bis zu 90 Tage."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Let Gloxi search the web"
+msgstr "Gloxi im Web suchen lassen"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Name"
+msgstr "Name"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Password"
+msgstr "Passwort"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Remove"
+msgstr "Entfernen"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Removed."
+msgstr "Entfernt."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Save"
+msgstr "Speichern"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Saved."
+msgstr "Gespeichert."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Service"
+msgstr "Dienst"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Testers: enter the name and password you were given. This server gets your searches."
+msgstr "Für Tester: Geben Sie den erhaltenen Namen und das Passwort ein. Dieser Server erhält Ihre Suchanfragen."
+
+#: src/gloxi/gui/search_dialog.py
+#, python-brace-format
+msgid "The administrator of this computer set the address {url}; it is used instead."
+msgstr "Die Administration dieses Rechners hat die Adresse {url} festgelegt; diese wird verwendet."
+
+#: src/gloxi/gui/search_dialog.py src/gloxi/gui/window.py
+msgid "Web search"
+msgstr "Websuche"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Where to search"
+msgstr "Wo gesucht wird"
 
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
@@ -1882,6 +1951,34 @@ msgstr "Sie haben dieses Programm in den Einstellungen von Gloxi eingeschaltet"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Hinweis: Das Cloud-Modell hat einige maskierte Werte verändert, daher konnten sie nicht zurückgesetzt werden. Prüfen Sie die Antwort, bevor Sie sie verwenden."
+
+#: src/gloxi/search_access.py
+msgid "Could not remove it from the GNOME keyring."
+msgstr "Aus dem GNOME-Schlüsselbund konnte nicht entfernt werden."
+
+#: src/gloxi/search_access.py
+msgid "Could not save it in the GNOME keyring."
+msgstr "Im GNOME-Schlüsselbund konnte nicht gespeichert werden."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password as you got them: at least 12 characters, no spaces."
+msgstr "Geben Sie Name und Passwort so ein, wie Sie sie erhalten haben: mindestens 12 Zeichen, keine Leerzeichen."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Geben Sie Name und Passwort für diese Adresse ein oder klicken Sie zuerst auf „Entfernen“."
+
+#: src/gloxi/search_access.py
+msgid "The GNOME keyring did not answer."
+msgstr "Der GNOME-Schlüsselbund hat nicht geantwortet."
+
+#: src/gloxi/search_access.py
+msgid "The address must start with https://."
+msgstr "Die Adresse muss mit https:// beginnen."
+
+#: src/gloxi/search_access.py
+msgid "This is not a valid API key."
+msgstr "Das ist kein gültiger API-Schlüssel."
 
 #: src/gloxi/sources.py
 msgid "I am not allowed to use the internet for this, so I did not search."

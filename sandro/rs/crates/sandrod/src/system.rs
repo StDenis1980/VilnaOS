@@ -17,7 +17,7 @@
 //! else gets no answer. Each person has their own permissions, journal and
 //! sessions in `<state>/<uid>/`, so one person's "always" never covers another.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{BufReader, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
@@ -156,11 +156,16 @@ struct Link {
     pid: Option<i32>,
 }
 
+/// At most this many "agent access is off" notifications for one person.
+const MAX_OFF_NOTICES: usize = 8;
+
 /// The registered session agents, one per person (the latest wins: a new
 /// login replaces the agent of the old one).
 pub struct Agents {
     links: Mutex<HashMap<u32, Link>>,
     next: AtomicU64,
+    /// Who was already told that agent access is off: once per program.
+    told_off: Mutex<HashSet<(u32, String)>>,
     /// [`AWAY_CAP`]; shorter in tests.
     away_cap: f64,
 }
@@ -170,6 +175,7 @@ impl Default for Agents {
         Agents {
             links: Mutex::default(),
             next: AtomicU64::default(),
+            told_off: Mutex::default(),
             away_cap: AWAY_CAP,
         }
     }
@@ -205,6 +211,34 @@ impl Agents {
             );
         }
         serial
+    }
+
+    /// A notification on the person's screen that a program asked while agent
+    /// access is off. Once per program until sandrod restarts; nobody to tell
+    /// (no session agent) does not count.
+    pub fn notice_access_off(&self, uid: u32, program: Option<&str>) {
+        let program: String = program.unwrap_or("").chars().take(80).collect();
+        let Some(writer) = self
+            .links
+            .lock()
+            .ok()
+            .and_then(|l| l.get(&uid).map(|l| Arc::clone(&l.writer)))
+        else {
+            return;
+        };
+        let Ok(mut told) = self.told_off.lock() else {
+            return;
+        };
+        // A program that changes its name each time must not flood the screen.
+        if told.iter().filter(|(u, _)| *u == uid).count() >= MAX_OFF_NOTICES
+            || !told.insert((uid, program.clone()))
+        {
+            return;
+        }
+        drop(told);
+        let msg = json!({"jsonrpc": "2.0", "method": "sandro.agent.notice",
+                         "params": {"kind": "agent_access_off", "program": program}});
+        send(&writer, &msg);
     }
 
     /// The process of the person's session agent, while it is connected.
@@ -322,6 +356,9 @@ impl Agents {
     }
 }
 
+/// An agent's gate and whether the agent is remembered now.
+type AgentGate = (Arc<Gate>, Arc<AtomicBool>);
+
 /// Ask a person through their session agent.
 pub struct AgentConfirmer {
     pub uid: u32,
@@ -348,7 +385,7 @@ pub struct System {
     shared_tools: Mutex<HashMap<u32, Arc<dyn Tools>>>,
     /// One gate per paired outside agent (ADR 0038): its own permissions
     /// and journal.
-    agent_gates: Mutex<HashMap<(u32, String), Arc<Gate>>>,
+    agent_gates: Mutex<HashMap<(u32, String), AgentGate>>,
     /// Where snapper keeps its configs: a person with `mitos-<uid>` there
     /// gets Mitos snapshots of their home (ADR 0026).
     pub snapper_configs: PathBuf,
@@ -391,12 +428,13 @@ impl System {
     ) -> Result<Arc<Gate>, String> {
         let uid = person.account.uid;
         let key = (uid, agent.id.clone());
-        if let Some(g) = self
+        if let Some((g, remember)) = self
             .agent_gates
             .lock()
             .map_err(|_| "gates poisoned".to_owned())?
             .get(&key)
         {
+            remember.store(agent.remember, Ordering::Relaxed);
             return Ok(Arc::clone(g));
         }
         let person_gate = self.gate(person)?;
@@ -413,12 +451,14 @@ impl System {
         config.max_level = crate::agents::OBSERVER_MAX_LEVEL;
         config.state_dir =
             crate::agents::agent_state(&self.state_root.join(uid.to_string()), &agent.id);
+        let remember = Arc::new(AtomicBool::new(agent.remember));
         let confirmer = crate::agents::NamedConfirmer {
             inner: AgentConfirmer {
                 uid,
                 agents: Arc::clone(&self.agents),
             },
             name: agent.name.clone(),
+            remember: Arc::clone(&remember),
         };
         let gate = Arc::new(crate::build_gate_from(
             config,
@@ -437,7 +477,7 @@ impl System {
         self.agent_gates
             .lock()
             .map_err(|_| "gates poisoned".to_owned())?
-            .insert(key, Arc::clone(&gate));
+            .insert(key, (Arc::clone(&gate), remember));
         Ok(gate)
     }
 
@@ -929,6 +969,7 @@ mod tests {
             taint_sources: Vec::new(),
             choices,
             content: None,
+            agent: None,
         }
     }
 
@@ -983,6 +1024,103 @@ mod tests {
                 q
             })
         }
+    }
+
+    /// A program that started a "bridge": `admit` reads who it is from /proc.
+    struct Bridge(std::process::Child);
+
+    impl Drop for Bridge {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+
+    fn agent_system(name: &str) -> (Arc<System>, Person, Bridge) {
+        let state =
+            std::env::temp_dir().join(format!("sandrod-admit-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&state);
+        let person = Person {
+            account: crate::passwd::Account {
+                name: "anna".into(),
+                uid: 1000,
+                home: state.join("home"),
+            },
+            gloxi_uid: 991,
+        };
+        let config = SystemConfig {
+            people: vec![person.clone()],
+        };
+        let tools: Box<ToolsFor> = Box::new(|_, _| Box::new(crate::gate::NoTools));
+        let system = System::new(config, state.join("system.toml"), state, tools);
+        let child = std::process::Command::new("sleep")
+            .arg("60")
+            .spawn()
+            .expect("sleep");
+        (Arc::new(system), person, Bridge(child))
+    }
+
+    #[test]
+    fn allow_once_is_not_remembered_and_always_allow_is() {
+        use crate::agents::{AgentStore, State, admit};
+        let (system, person, bridge) = agent_system("once");
+        let pid = i32::try_from(bridge.0.id()).expect("pid");
+        let store = AgentStore::new(&system.state_root.join("1000"));
+        store
+            .save(&State {
+                enabled: true,
+                agents: Vec::new(),
+            })
+            .expect("save");
+        let mut fake = FakeAgent::start(&system.agents);
+        let (tx, asked) = channel();
+        let answers = thread::spawn(move || {
+            for answer in ["once", "always"] {
+                let q = fake.read();
+                tx.send(q["params"].clone()).expect("seen");
+                let id = q["id"].clone();
+                fake.send(&json!({"jsonrpc": "2.0", "id": id, "result": {"answer": answer}}));
+            }
+            fake
+        });
+
+        let (gate, first) = admit(&system, &person, &store, pid).expect("once");
+        assert!(!first.remember);
+        let q = asked.recv().expect("asked");
+        assert_eq!(q["choices"], json!(["once", "always"]));
+        // What that connection was allowed does not come back with the next one.
+        gate.allow_for_tests("org.vilna.mcp.files", "list");
+        assert_ne!(gate.permissions()["permissions"], json!([]));
+
+        let (gate, second) = admit(&system, &person, &store, pid).expect("asked again");
+        assert!(second.remember);
+        assert_eq!(gate.permissions()["permissions"], json!([]));
+        assert_eq!(store.load().agents.len(), 1);
+        let _fake = answers.join().expect("answers");
+
+        // Remembered: no question (nobody would answer one here).
+        let (_, third) = admit(&system, &person, &store, pid).expect("remembered");
+        assert_eq!(third.id, first.id);
+        assert_eq!(asked.iter().count(), 1);
+    }
+
+    #[test]
+    fn the_person_is_told_once_that_access_is_off() {
+        use crate::agents::{AgentStore, admit};
+        let (system, person, bridge) = agent_system("off");
+        let pid = i32::try_from(bridge.0.id()).expect("pid");
+        let store = AgentStore::new(&system.state_root.join("1000"));
+        let mut fake = FakeAgent::start(&system.agents);
+        for _ in 0..2 {
+            let refused = admit(&system, &person, &store, pid).err().expect("off");
+            assert_eq!(refused.0, crate::agents::ACCESS_OFF);
+        }
+        let note = fake.read();
+        assert_eq!(note["method"], "sandro.agent.notice", "{note}");
+        assert!(note.get("id").is_none());
+        // Only one: the next thing on the line is another program's.
+        system.agents.notice_access_off(1000, Some("other"));
+        assert_eq!(fake.read()["params"]["program"], "other");
     }
 
     #[test]

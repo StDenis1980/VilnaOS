@@ -5,8 +5,10 @@ from pathlib import Path
 import pytest
 
 from sandro import i18n
+from sandro.agent import NOTICE_MESSAGES
 from sandro.confirm import (
     _LABELS,
+    AGENT_REASON,
     AGENT_SUMMARY,
     OWN_QUESTIONS,
     PREVIEW_LABELS,
@@ -33,7 +35,13 @@ def used_messages() -> set[str]:
     found.add(MODEL_FINDING.description)
     found |= set(_LABELS.values()) | set(LABELS.values()) | set(RISK_LABELS.values())
     found |= set(DONE.values()) | {ASKED} | set(MONTHS)
-    found |= set(PREVIEW_LABELS) | set(PREVIEW_PHRASES) | set(OWN_QUESTIONS) | {AGENT_SUMMARY}
+    found |= (
+        set(PREVIEW_LABELS)
+        | set(PREVIEW_PHRASES)
+        | set(OWN_QUESTIONS)
+        | {AGENT_SUMMARY, AGENT_REASON}
+        | set(NOTICE_MESSAGES)
+    )
     for tool in (
         "org.vilna.mcp.files",
         "org.vilna.mcp.backup",

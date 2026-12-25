@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Fri Dec 25 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- userdel hook: removing a person also removes (with their files) or sets
+  aside (root, 0700) what is kept about them in /var/lib: Gloxi, Sandro,
+  calendar and reminders. A new person with the same uid got them before.
+  Also from Settings: accounts-daemon may now write to these folders.
+
+-------------------------------------------------------------------
 Thu Dec 24 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - userdel hook vilna-userdel-home: removing a person together with their

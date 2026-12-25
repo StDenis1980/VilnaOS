@@ -76,7 +76,7 @@ test_most_serious_first (void)
 }
 
 static void
-test_every_mark_has_both_languages (void)
+test_every_mark_has_every_language (void)
 {
 	guint all = 0;
 
@@ -88,11 +88,35 @@ test_every_mark_has_both_languages (void)
 		for (guint i = 0; i < rules->len; i++) {
 			const VilnaPrivacyRule *rule = g_ptr_array_index (rules, i);
 
-			g_assert_cmpstr (vilna_privacy_rule_text (rule, "uk"), !=, "");
-			g_assert_cmpstr (vilna_privacy_rule_text (rule, "de"), ==, rule->en);
-			g_assert_cmpstr (rule->uk, !=, rule->en);
+			for (guint lang = 0; lang < VILNA_PRIVACY_N_LANGS; lang++) {
+				const gchar *words = vilna_privacy_rule_text (rule, lang);
+
+				g_assert_nonnull (words);
+				if (lang != VILNA_PRIVACY_EN)
+					g_assert_cmpstr (words, !=, rule->text[VILNA_PRIVACY_EN]);
+			}
 		}
 	}
+	for (guint lang = 0; lang < VILNA_PRIVACY_N_LANGS; lang++) {
+		g_assert_nonnull (vilna_privacy_heading (lang));
+		g_assert_nonnull (vilna_privacy_warning (lang));
+	}
+}
+
+static void
+test_language_of_the_person (void)
+{
+	const gchar *valencian[] = { "ca_ES.UTF-8@valencia", "ca_ES", "ca", "C", NULL };
+	const gchar *catalan[] = { "ca_ES.UTF-8", "ca_ES", "ca", "C", NULL };
+	const gchar *portuguese[] = { "pt_PT.UTF-8", "pt", "C", NULL };
+	const gchar *second_choice[] = { "nl_NL", "nl", "de", "C", NULL };
+	const gchar *unknown[] = { "ja_JP.UTF-8", "ja", "C", NULL };
+
+	g_assert_cmpint (vilna_privacy_language (valencian), ==, VILNA_PRIVACY_VA);
+	g_assert_cmpint (vilna_privacy_language (catalan), ==, VILNA_PRIVACY_CA);
+	g_assert_cmpint (vilna_privacy_language (portuguese), ==, VILNA_PRIVACY_PT);
+	g_assert_cmpint (vilna_privacy_language (second_choice), ==, VILNA_PRIVACY_DE);
+	g_assert_cmpint (vilna_privacy_language (unknown), ==, VILNA_PRIVACY_EN);
 }
 
 int
@@ -104,6 +128,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/vilna-privacy/no-network-bypass", test_no_network_claim_when_it_could_be_bypassed);
 	g_test_add_func ("/vilna-privacy/wider-hides-narrower", test_wider_access_hides_the_narrower);
 	g_test_add_func ("/vilna-privacy/order", test_most_serious_first);
-	g_test_add_func ("/vilna-privacy/words", test_every_mark_has_both_languages);
+	g_test_add_func ("/vilna-privacy/words", test_every_mark_has_every_language);
+	g_test_add_func ("/vilna-privacy/language", test_language_of_the_person);
 	return g_test_run ();
 }

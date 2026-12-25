@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Fri Dec 25 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- vilna-people-sync sets aside what is left in /var/lib of a removed
+  person, so a new person with the same uid does not get their data.
+
+-------------------------------------------------------------------
 Tue Dec 22 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Memory about the person (ADR 0040) is on by default, so

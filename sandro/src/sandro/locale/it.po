@@ -929,8 +929,8 @@ msgstr "Programma su questo computer"
 msgid "Revoke this agent?"
 msgstr "Revocare questo agente?"
 
-msgid "Sends what it reads to a cloud model"
-msgstr "Invia ciò che legge a un modello nel cloud"
+msgid "Counted as a cloud model: what it reads may leave this computer"
+msgstr "Considerato un modello nel cloud: ciò che legge può uscire da questo computer"
 
 msgid "Switch to a cloud model"
 msgstr "Passa a un modello cloud"
@@ -972,8 +972,8 @@ msgstr "Sandro chiede il tuo permesso"
 msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
 msgstr "Consentire al programma «{name}» di leggere lo stato di questo computer (accesso agente, osservatore)?"
 
-msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
-msgstr "Un programma che non è Gloxi chiede di usare Sandro come agente IA. Potrebbe solo leggere, nelle cartelle che hai consentito, e ogni chiamata viene scritta nel suo diario."
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal. \"Allow once\" lets it in until it disconnects; \"Always allow\" remembers it until you remove it in Permissions. Sandro cannot know where its model runs, so it counts it as a cloud one: what it reads may leave this computer."
+msgstr "Un programma che non è Gloxi chiede di usare Sandro come agente IA. Potrebbe solo leggere, nelle cartelle che ha consentito, e ogni chiamata viene scritta nel suo registro. «Consenti una volta» lo fa entrare finché non si disconnette; «Consenti sempre» lo ricorda finché non lo rimuove in «Permessi». Sandro non può sapere dove funziona il suo modello, quindi lo considera un modello nel cloud: ciò che legge può uscire da questo computer."
 
 msgid "Program «{name}»: {what}"
 msgstr "Programma «{name}»: {what}"
@@ -986,3 +986,18 @@ msgstr "{agent} ha chiesto di {what}"
 
 msgid "{agent}: {what}"
 msgstr "{agent}: {what}"
+
+msgid "What the program says (Sandro cannot check it): «{reason}»"
+msgstr "Cosa dice il programma (Sandro non può verificarlo): «{reason}»"
+
+msgid "Agent access is off"
+msgstr "L’accesso degli agenti è disattivato"
+
+msgid "«{program}» asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "«{program}» ha chiesto di connettersi e non ha ricevuto nulla. Può attivare l’accesso degli agenti in «Permessi»."
+
+msgid "A program asked to connect and got nothing. You can turn agent access on in Permissions."
+msgstr "Un programma ha chiesto di connettersi e non ha ricevuto nulla. Può attivare l’accesso degli agenti in «Permessi»."
+
+msgid "asks you each time it connects"
+msgstr "chiede conferma a ogni connessione"

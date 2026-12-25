@@ -1215,7 +1215,7 @@ msgstr "Ahaztu hau"
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxik oraindik ez du zuri buruz ezer gogoratzen."
 
-#: src/gloxi/gui/memory_dialog.py
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/search_dialog.py
 msgid "It takes effect the next time Gloxi starts."
 msgstr "Gloxi hurrengoan abiaraztean izango du eragina."
 
@@ -1350,6 +1350,75 @@ msgstr "Gloxi beste leiho batean irekita dago."
 #: src/gloxi/gui/remote.py
 msgid "The connection to the Gloxi service was lost. Try again."
 msgstr "Gloxiren zerbitzuarekiko konexioa galdu da. Saiatu berriro."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "A SearXNG server"
+msgstr "SearXNG zerbitzari bat"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "API key"
+msgstr "API gakoa"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Address"
+msgstr "Helbidea"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave Search, with your own key"
+msgstr "Brave Search, zure gakoarekin"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave gets your searches and keeps them for up to 90 days."
+msgstr "Brave-k zure bilaketak jasotzen ditu eta 90 egunera arte gordetzen ditu."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Let Gloxi search the web"
+msgstr "Utzi Gloxiri webean bilatzen"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Name"
+msgstr "Izena"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Password"
+msgstr "Pasahitza"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Remove"
+msgstr "Kendu"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Removed."
+msgstr "Kenduta."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Save"
+msgstr "Gorde"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Saved."
+msgstr "Gordeta."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Service"
+msgstr "Zerbitzua"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Testers: enter the name and password you were given. This server gets your searches."
+msgstr "Probatzaileak: sartu jaso dituzuen izena eta pasahitza. Zerbitzari honek zuen bilaketak jasotzen ditu."
+
+#: src/gloxi/gui/search_dialog.py
+#, python-brace-format
+msgid "The administrator of this computer set the address {url}; it is used instead."
+msgstr "Ordenagailu honen administratzaileak {url} helbidea ezarri du; hori erabiltzen da."
+
+#: src/gloxi/gui/search_dialog.py src/gloxi/gui/window.py
+msgid "Web search"
+msgstr "Web bilaketa"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Where to search"
+msgstr "Non bilatu"
 
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
@@ -1883,6 +1952,34 @@ msgstr "Programa hau Gloxiren ezarpenetan aktibatu duzu"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Kontuz: hodeiko ereduak maskaratutako balio batzuk aldatu ditu, beraz ezin izan dira berrezarri. Berrikusi erantzuna erabili aurretik."
+
+#: src/gloxi/search_access.py
+msgid "Could not remove it from the GNOME keyring."
+msgstr "Ezin izan da GNOMEren gako-sortatik kendu."
+
+#: src/gloxi/search_access.py
+msgid "Could not save it in the GNOME keyring."
+msgstr "Ezin izan da GNOMEren gako-sortan gorde."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password as you got them: at least 12 characters, no spaces."
+msgstr "Sartu izena eta pasahitza jaso bezala: gutxienez 12 karaktere, zuriunerik gabe."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Sartu helbide honetako izena eta pasahitza, edo sakatu lehenik «Kendu»."
+
+#: src/gloxi/search_access.py
+msgid "The GNOME keyring did not answer."
+msgstr "GNOMEren gako-sortak ez du erantzun."
+
+#: src/gloxi/search_access.py
+msgid "The address must start with https://."
+msgstr "Helbideak https:// aurrizkiarekin hasi behar du."
+
+#: src/gloxi/search_access.py
+msgid "This is not a valid API key."
+msgstr "Hau ez da API gako baliozkoa."
 
 #: src/gloxi/sources.py
 msgid "I am not allowed to use the internet for this, so I did not search."
