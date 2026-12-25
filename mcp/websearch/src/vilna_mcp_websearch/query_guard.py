@@ -1044,7 +1044,7 @@ def _lowercase_names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
         (m.start(), m.end(), m.group(0).casefold().replace("’", "'"))
         for m in _WORD_RE.finditer(text)
     ]
-    out: list[Span] = []
+    out = _initials(text, words, taken)
     for i, (start, end, word) in enumerate(words):
         given = word in GIVEN_NAMES or word in AMBIGUOUS
         if not given and not looks_like_patronymic(word):
@@ -1066,6 +1066,40 @@ def _lowercase_names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
                 if not looks_like_surname(other):
                     continue
             elif len(other) < 3 or other in _STOP or other in _NOT_SURNAME:
+                continue
+            spans = [(s.start, s.end) for s in out]
+            if _overlaps(low, high, taken) or _overlaps(low, high, spans):
+                continue
+            out.append(Span("name", low, high, text[low:high], mask=False))
+            break
+    return out
+
+
+def _initials(
+    text: str, words: list[tuple[int, int, str]], taken: list[tuple[int, int]]
+) -> list[Span]:
+    """An initial beside a surname or a given name: «петренко і.», «олена в. ...»."""
+
+    def initial(k: int) -> bool:
+        return len(words[k][2]) == 1 and text[words[k][1] :].startswith(".")
+
+    out: list[Span] = []
+    for i, (start, end, _) in enumerate(words):
+        if not initial(i):
+            continue
+        for step in (1, -1):
+            j = i + step
+            while 0 <= j < len(words) and initial(j):
+                j += step
+            if not 0 <= j < len(words):
+                continue
+            n_start, n_end, other = words[j]
+            low, high = min(start, n_start), max(end + 1, n_end)
+            # Initials, dots, spaces and a comma only.
+            between = text[min(end, n_end) : max(start, n_start)]
+            if any(len(part) > 1 for part in re.split(r"[ \t.,]+", between)):
+                continue
+            if other not in GIVEN_NAMES and not looks_like_surname(other):
                 continue
             spans = [(s.start, s.end) for s in out]
             if _overlaps(low, high, taken) or _overlaps(low, high, spans):
