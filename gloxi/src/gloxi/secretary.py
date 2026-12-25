@@ -1583,8 +1583,8 @@ class Secretary:
         if ruled and ruled.ask:
             yield when_words.question(ruled, self.lang)
             return
-        if ruled and ruled.rrule and not ruled.repeat:
-            yield when_words.no_repeat(self.lang)
+        if ruled and ruled.rrule and not (ruled.repeat or ruled.every):
+            yield when_words.no_repeat(self.lang, ruled.need)
             return
         answer = self._json(
             [
@@ -1601,14 +1601,15 @@ class Secretary:
         repeat = answer.get("repeat") if answer else ""
         if answer and ruled:
             answer = _ruled_reminder(answer, ruled, now)
-            repeat = ruled.repeat or repeat
+            repeat = ruled.repeat or ruled.every or repeat
         when = _reminder_time(answer or {}, now)
         if not what or when is None:
             yield say["need_reminder"]
             return
         arguments: dict[str, Any] = {"text": what}
         arguments.update({"in_minutes": when} if isinstance(when, int) else {"at": when})
-        if repeat in ("daily", "weekdays", "weekends"):
+        # Weekly and longer repeats come only from the rules: they need the right first day.
+        if repeat in ("daily", "weekdays", "weekends") or (ruled and repeat == ruled.every != ""):
             arguments["repeat"] = repeat
         outcome = self._call(REMINDERS_TOOL, "set", arguments)
         if outcome.status != "done":
@@ -1617,7 +1618,10 @@ class Secretary:
         result = outcome.result if isinstance(outcome.result, dict) else {}
         due = str(result.get("due") or "")
         shown = self._shown(due) if due else (self._shown(when) if isinstance(when, str) else "")
-        yield say["reminder_set"].format(when=shown, text=what).replace("  ", " ")
+        told = say["reminder_set"].format(when=shown, text=what).replace("  ", " ")
+        if "repeat" in arguments:
+            told += "\n" + when_words.repeats(arguments["repeat"], self.lang)
+        yield told
 
     # -- 5. an answer to an email (a draft, nothing is sent) -----------------------
 

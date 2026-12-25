@@ -82,3 +82,49 @@ def test_a_weekday_said_on_that_day_is_today_only_while_its_time_is_ahead():
 )
 def test_hostile_text_never_raises(text):
     when_words.read(text, NOW, "en")
+
+
+@pytest.mark.parametrize(
+    ("lang", "text", "every", "day"),
+    [  # now is Thursday 24.12.2026, 10:00
+        ("uk", "щопонеділка о 9", "weekly", "2026-12-28"),
+        ("uk", "по понеділках о 9", "weekly", "2026-12-28"),
+        ("en", "on Mondays at 9", "weekly", "2026-12-28"),
+        ("en", "every week, on Monday at 9", "weekly", "2026-12-28"),
+        ("en", "every week at 18:00", "weekly", "2026-12-24"),
+        ("en", "every two weeks on Friday at 9", "fortnightly", "2026-12-25"),
+        ("uk", "кожні два тижні в п'ятницю о 9", "fortnightly", "2026-12-25"),
+        ("de", "montags um 9 Uhr", "weekly", "2026-12-28"),
+        ("es", "los lunes a las 9", "weekly", "2026-12-28"),
+        ("fr", "tous les lundis à 9 heures", "weekly", "2026-12-28"),
+        ("eu", "astelehenero 9etan", "weekly", "2026-12-28"),
+        ("en", "on the 5th of every month at 9", "monthly", "2027-01-05"),
+        ("uk", "щомісяця 31-го о 9", "monthly", "2026-12-31"),
+        ("es", "el día 1 de cada mes a las 9", "monthly", "2027-01-01"),
+        ("cs", "každý měsíc 5. v 9", "monthly", "2027-01-05"),
+        ("en", "every month on the 5th, pay the 2 bills", "monthly", "2027-01-05"),
+        ("en", "every year on 5 March", "yearly", "2027-03-05"),
+    ],
+)
+def test_a_repeat_with_a_certain_first_day_can_be_set(lang, text, every, day):
+    found = when_words.read(text, NOW, lang)
+    assert found and (found.every, str(found.day), found.ask) == (every, day, "")
+
+
+@pytest.mark.parametrize(
+    ("lang", "text", "need"),
+    [
+        ("en", "every Monday and Wednesday at 9", ""),
+        ("uk", "щопонеділка і щосереди о 9", ""),
+        ("en", "every 3 weeks at 9", ""),
+        ("en", "every 2 months at 9", ""),
+        ("en", "the last Friday of every month", ""),
+        ("en", "every month at 9", "month_day"),
+        ("en", "every year at 9", "year_date"),
+        ("cs", "každý měsíc v 9.", "month_day"),
+    ],
+)
+def test_a_repeat_that_is_not_certain_is_not_set(lang, text, need):
+    found = when_words.read(text, NOW, lang)
+    assert found and found.rrule and not (found.repeat or found.every)
+    assert found.need == need
