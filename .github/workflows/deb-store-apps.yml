@@ -190,6 +190,9 @@ jobs:
           # Ubuntu 24.04 keeps bubblewrap from making a user namespace.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # Ubuntu's appstreamcli wants the icon at build time; ours comes with
+          # the .deb at install time. The metadata is checked in the job above.
+          sed -i '1i appstream-compose: false' thirdparty/kiro/$APP.yml
           flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --default-branch=stable \
             --repo=repo --force-clean build thirdparty/kiro/$APP.yml
           flatpak remote-add --user --no-gpg-verify check "file://$PWD/repo"
