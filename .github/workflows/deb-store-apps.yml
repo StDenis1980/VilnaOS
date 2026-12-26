@@ -168,3 +168,25 @@ jobs:
           ls "$loc/export/share/applications/$APP.desktop"
           ls "$loc"/export/share/icons/hicolor/*/apps/"$APP".png \
             || echo "::warning::the vendor's icon was not exported from /app/extra/export"
+      # Unpacking is not starting: a release that shrinks or moves files can
+      # install and still die at once. A virtual X screen, and a window of a
+      # real size that is still there a while later.
+      - name: Kiro starts and opens a window
+        if: matrix.app == 'kiro'
+        run: |
+          set -eu
+          dnf -y -q install xorg-x11-server-Xvfb xwininfo dbus-daemon
+          Xvfb :99 -screen 0 1280x800x24 -nolisten tcp &
+          export DISPLAY=:99
+          dbus-run-session -- bash -c '
+            flatpak run "$APP" --no-sandbox --disable-gpu --user-data-dir=/tmp/kiro-ci --verbose >kiro.log 2>&1 &
+            window() { xwininfo -root -tree | grep -iE "\"[^\"]*kiro[^\"]*\"" | grep -E " [0-9]{3,}x[0-9]{3,}\+"; }
+            for i in $(seq 90); do window && break; sleep 2; done
+            sleep 20
+            echo "windows after 20 more seconds:"
+            ok=0; window && ok=1
+            xwininfo -root -tree | head -40
+            tail -60 kiro.log
+            flatpak kill "$APP" || true
+            test "$ok" = 1
+          '
