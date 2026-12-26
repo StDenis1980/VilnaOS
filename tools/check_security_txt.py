@@ -81,6 +81,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ENV_FLAG = "VILNA_CHECK_SECURITY_TXT"
+ENABLE_ENV = ENV_FLAG  # tools/test_hostile_checks.py turns the tool on by this name
 TRUE_VALUES = frozenset({"1", "true", "yes", "on"})
 
 MIB = 1024 * 1024

@@ -463,7 +463,7 @@ def test_a_day_beside_a_known_month_name_is_left_to_the_translator(text):
 
 
 def test_markers_never_change_a_value_even_when_it_is_split():
-    for text in ("Population 1 000 000 people", "Call +34 600 000 000", "At 14h30 sharp"):
+    for text in ("Population 1 000 000 people", "Call +1 202 555 0143", "At 14h30 sharp"):
         _round_trip(text)
 
 
@@ -850,7 +850,7 @@ NOT_ARITHMETIC_QUESTIONS = [
     "What is 25.12.2026 on Monday?",
     "What is version 1.2.3?",
     "What is 192.168.0.1?",
-    "What is +34 600 000 000?",
+    "What is +1 202 555 0143?",
     "What is 3 plus 4 on 25.12.2026?",
     "What is 3 plus 4 on 25/12/2026?",
     "What is 3 plus 4 on 2026-12-25?",
@@ -1062,7 +1062,7 @@ def test_calc_plus_or_minus_a_percent_adds_the_fraction():
         "01/05/2026",
         "1/05/2026",
         "01/5/2026",
-        "+34 600 000 000",
+        "+1 202 555 0143",
         "044 000 00 00",
     ],
 )

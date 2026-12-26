@@ -212,6 +212,8 @@ def settings_path() -> Path:
 def load(path: Path | None = None) -> Settings:
     path = path or settings_path()
     try:
+        if path.exists() and not path.is_file():
+            raise SettingsError("the settings file is not a regular file")
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return Settings()

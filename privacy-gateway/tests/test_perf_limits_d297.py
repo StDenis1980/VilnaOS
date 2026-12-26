@@ -7,7 +7,7 @@ number, a specimen IBAN, and key-shaped strings built from pieces at run time.
 The time bounds are loose on purpose (several times the measured time on a
 loaded machine): they only separate linear work from quadratic or worse. A
 slow call is stopped by a timer, so a regression fails instead of hanging.
-Known slow cases are strict xfails with small inputs, so they finish in seconds.
+Cases that were once quadratic use small inputs, so they finish in seconds.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
 import pytest
+
 from privacy_gateway import Masker, detect
 
 MIB = 1 << 20
@@ -287,7 +288,6 @@ QUADRATIC_PERCENT = (
 )
 
 
-@pytest.mark.xfail(strict=True, reason=QUADRATIC_PERCENT)
 def test_percent_signs_in_email_near_match_stay_fast() -> None:
     text = "a%" * 25_000 + "@"  # 50 001 chars
     elapsed = timed(lambda: Masker().mask(text), limit=30.0)
@@ -310,7 +310,7 @@ def test_stream_of_single_characters_is_linear() -> None:
     assert t_large < 40 * max(t_small, 0.01)
 
 
-# --- known quadratic cases (strict xfail, small inputs) --------------------------
+# --- cases that were once quadratic (small inputs) --------------------------------
 
 QUADRATIC_PLACEHOLDERS = (
     "Masker.mask compares every finding with every placeholder-like span "
@@ -324,7 +324,6 @@ QUADRATIC_KNOWN = (
 )
 
 
-@pytest.mark.xfail(strict=True, reason=QUADRATIC_PLACEHOLDERS)
 @pytest.mark.parametrize(
     "unit",
     [
@@ -339,7 +338,6 @@ def test_many_findings_next_to_many_placeholders_stay_fast(unit: str) -> None:
     assert elapsed < 2.0, f"{elapsed:.2f}s for {len(text)} chars"
 
 
-@pytest.mark.xfail(strict=True, reason=QUADRATIC_KNOWN)
 def test_many_turns_with_distinct_values_stay_fast() -> None:
     masker = Masker()
 
@@ -352,7 +350,6 @@ def test_many_turns_with_distinct_values_stay_fast() -> None:
     assert len(masker) == 16_000
 
 
-@pytest.mark.xfail(strict=True, reason=QUADRATIC_KNOWN)
 def test_many_messages_with_distinct_values_stay_fast() -> None:
     messages = [{"role": "user", "content": f"hi u{i}@example.org"} for i in range(16_000)]
     holder: dict[str, int] = {}

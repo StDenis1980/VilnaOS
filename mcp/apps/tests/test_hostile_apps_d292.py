@@ -687,11 +687,6 @@ def test_a_name_is_never_accepted_in_place_of_an_id():
 HIDDEN_NAME = "Calc\u202eEVIL\u200b\x1b[31m"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="search, describe and list_installed return catalogue and appdata names "
-    "with direction marks and control characters; only facts (the dialog) are cleaned",
-)
 def test_model_facing_names_carry_no_hidden_characters():
     comps = [component(ID, HIDDEN_NAME, "sum\u2066mary", "dev\u202d")]
     server, _ = make(
@@ -711,10 +706,6 @@ def test_model_facing_names_carry_no_hidden_characters():
     assert leaked == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the JSON-RPC line carries raw U+202E and other direction marks from app names",
-)
 def test_the_wire_carries_no_raw_direction_marks():
     server, _ = make(components=[component(ID, "Calc\u202eEVIL")])
     (line,) = wire(server, [request(1, "search", {"query": "calc"})])

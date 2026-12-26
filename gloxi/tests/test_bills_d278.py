@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Amounts and due dates of bills that origin/main does not read yet (D278).
+"""Amounts and due dates of bills that are easy to miss (D278).
 
-Four gaps of the D262 set (``tests/test_bills_d262.py``, not in origin/main) are
-covered here with new invented bills in uk, es, pl and en:
+Four former gaps of the D262 set (``tests/test_bills_d262.py``) are covered
+here with new invented bills in uk, es, pl and en:
 
 * relative due terms ("протягом 14 днів", "within 14 days", "en un plazo de
   15 días", "w terminie 14 dni", "до кінця місяця"), shown as written, never
@@ -14,9 +14,7 @@ covered here with new invented bills in uk, es, pl and en:
   "15 / 01 / 2027") or written with spaces only ("15 01 2027");
 * amounts with one decimal digit and a currency ("460,8 грн", "12.5 EUR").
 
-The cases that origin/main does not read are marked ``xfail(strict=True)``: they
-assert the right value, so the proposed change to ``gloxi.bill_block`` shows up
-as a strict XPASS. The other cases guard against new false values: meter
+Some cases check that the gap is read; the others guard against new false values: meter
 readings, percentages, versions, phone and account numbers, impossible dates,
 durations that are not deadlines, and lines that disagree must stay unread.
 All companies, people and numbers are invented. Nothing here uses the network.
@@ -28,11 +26,6 @@ import pytest
 
 from gloxi import bill_block
 
-RELATIVE = "relative due term is not read on origin/main"
-LABEL = "label is not known on origin/main"
-SPACED = "date with spaces is not read on origin/main"
-ONE_DECIMAL = "amount with one decimal digit is not read on origin/main"
-
 
 def read(text: str) -> tuple[str, str]:
     """(total, due) shown for ``text`` as a PDF read by files_read."""
@@ -40,171 +33,165 @@ def read(text: str) -> tuple[str, str]:
     return (found.total, found.due) if found else ("", "")
 
 
-def gap(reason: str) -> tuple[pytest.MarkDecorator, ...]:
-    return (pytest.mark.xfail(strict=True, reason=reason),)
-
-
 # (text, total, due): the values as written in the bill.
 POSITIVE = [
     # 1. Relative due terms, quoted as written.
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити протягом 14 днів",
-        "460,80 грн", "протягом 14 днів", marks=gap(RELATIVE), id="uk-relative-within-days",
+        "460,80 грн", "протягом 14 днів", id="uk-relative-within-days",
     ),
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до кінця місяця",
-        "460,80 грн", "кінця місяця", marks=gap(RELATIVE), id="uk-relative-end-of-month",
+        "460,80 грн", "кінця місяця", id="uk-relative-end-of-month",
     ),
     pytest.param(
         "ТОВ «ВИГАДАНИЙ СЕРВІС»\nРазом до сплати: 1 200,00 грн\n"
         "Оплатити до 10 числа наступного місяця",
-        "1 200,00 грн", "10 числа наступного місяця",
-        marks=gap(RELATIVE), id="uk-relative-day-of-next-month",
+        "1 200,00 грн", "10 числа наступного місяця", id="uk-relative-day-of-next-month",
     ),
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСтрок оплати: до кінця місяця",
-        "460,80 грн", "кінця місяця", marks=gap(RELATIVE), id="uk-relative-after-label",
+        "460,80 грн", "кінця місяця", id="uk-relative-after-label",
     ),
     pytest.param(
         "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nPagar antes de fin de mes",
-        "51,00 €", "fin de mes", marks=gap(RELATIVE), id="es-relative-end-of-month",
+        "51,00 €", "fin de mes", id="es-relative-end-of-month",
     ),
     pytest.param(
         "SERVICIOS INVENTADOS, S.L.\nTotal a pagar: 51,00 €\n"
         "Fecha límite de pago: 30 días desde la fecha de la factura",
-        "51,00 €", "30 días desde la fecha de la factura",
-        marks=gap(RELATIVE), id="es-relative-days-from-invoice",
+        "51,00 €", "30 días desde la fecha de la factura", id="es-relative-days-from-invoice",
     ),
     pytest.param(
         "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\n"
         "Plazo de pago: en un plazo de 15 días",
-        "51,00 €", "en un plazo de 15 días", marks=gap(RELATIVE), id="es-relative-plazo",
+        "51,00 €", "en un plazo de 15 días", id="es-relative-plazo",
     ),
     pytest.param(
         "ZMYŚLONE USŁUGI sp. z o.o.\nDo zapłaty: 123,00 zł\n"
         "Termin płatności: w ciągu 14 dni",
-        "123,00 zł", "w ciągu 14 dni", marks=gap(RELATIVE), id="pl-relative-within-days",
+        "123,00 zł", "w ciągu 14 dni", id="pl-relative-within-days",
     ),
     pytest.param(
         "ZMYŚLONE USŁUGI sp. z o.o.\nDo zapłaty: 123,00 zł\nZapłacić do końca miesiąca",
-        "123,00 zł", "końca miesiąca", marks=gap(RELATIVE), id="pl-relative-end-of-month",
+        "123,00 zł", "końca miesiąca", id="pl-relative-end-of-month",
     ),
     pytest.param(
         "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nPłatne w terminie 14 dni",
-        "312,45 zł", "w terminie 14 dni", marks=gap(RELATIVE), id="pl-relative-termin",
+        "312,45 zł", "w terminie 14 dni", id="pl-relative-termin",
     ),
     pytest.param(
         "INVENTED HOSTING LTD\nAmount due: 10.00 EUR\nPlease pay within 14 days",
-        "10.00 EUR", "within 14 days", marks=gap(RELATIVE), id="en-relative-within-days",
+        "10.00 EUR", "within 14 days", id="en-relative-within-days",
     ),
     pytest.param(
         "INVENTED HOSTING LTD\nAmount due: 10.00 EUR\nPayment due within 30 days",
-        "10.00 EUR", "within 30 days", marks=gap(RELATIVE), id="en-relative-payment-due",
+        "10.00 EUR", "within 30 days", id="en-relative-payment-due",
     ),
     pytest.param(
         "INVENTED HOSTING LTD\nAmount due: 10.00 EUR\nPay by end of month",
-        "10.00 EUR", "end of month", marks=gap(RELATIVE), id="en-relative-end-of-month",
+        "10.00 EUR", "end of month", id="en-relative-end-of-month",
     ),
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до:\nпротягом 14 днів",
-        "460,80 грн", "протягом 14 днів", marks=gap(RELATIVE), id="uk-relative-next-line",
+        "460,80 грн", "протягом 14 днів", id="uk-relative-next-line",
     ),
     # 2. Labels of the amount and of the due date.
     pytest.param(
         "LUZ INVENTADA, S.A.\nImporte a pagar: 51,00 €\nFecha de pago: 15/01/2027",
-        "51,00 €", "15/01/2027", marks=gap(LABEL), id="es-label-importe-a-pagar",
+        "51,00 €", "15/01/2027", id="es-label-importe-a-pagar",
     ),
     pytest.param(
         "LUZ INVENTADA, S.A.\nTotal a pagar (IVA incluido): 51,00 €\n"
         "Domiciliación bancaria el 15/01/2027",
-        "51,00 €", "15/01/2027", marks=gap(LABEL), id="es-label-domiciliacion",
+        "51,00 €", "15/01/2027", id="es-label-domiciliacion",
     ),
     pytest.param(
         "ZMYŚLONE CIEPŁO S.A.\nNależność ogółem: 312,45 zł\nTermin płatności: 10.01.2027",
-        "312,45 zł", "10.01.2027", marks=gap(LABEL), id="pl-label-naleznosc-ogolem",
+        "312,45 zł", "10.01.2027", id="pl-label-naleznosc-ogolem",
     ),
     pytest.param(
         "ZMYŚLONE CIEPŁO S.A.\nKwota do zapłaty: 312,45 zł\nTermin zapłaty: 10.01.2027",
-        "312,45 zł", "10.01.2027", marks=gap(LABEL), id="pl-label-termin-zaplaty",
+        "312,45 zł", "10.01.2027", id="pl-label-termin-zaplaty",
     ),
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nСума до сплати: 460,80 грн\nОстанній день оплати: 15.01.2027",
-        "460,80 грн", "15.01.2027", marks=gap(LABEL), id="uk-label-last-day",
+        "460,80 грн", "15.01.2027", id="uk-label-last-day",
     ),
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nВсього до сплати: 460,80 грн\n"
         "Оплатіть, будь ласка, до 15.01.2027",
-        "460,80 грн", "15.01.2027", marks=gap(LABEL), id="uk-label-please-pay-by",
+        "460,80 грн", "15.01.2027", id="uk-label-please-pay-by",
     ),
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом: 460,80 грн\nСплатити до 15.01.2027",
-        "460,80 грн", "15.01.2027", marks=gap(LABEL), id="uk-label-bare-razom",
+        "460,80 грн", "15.01.2027", id="uk-label-bare-razom",
     ),
     pytest.param(
         "ZMYŚLONE USŁUGI sp. z o.o.\nRazem: 123,00 zł\nTermin płatności: 10.01.2027",
-        "123,00 zł", "10.01.2027", marks=gap(LABEL), id="pl-label-bare-razem",
+        "123,00 zł", "10.01.2027", id="pl-label-bare-razem",
     ),
     pytest.param(
         "INVENTED HOSTING LTD\nAmount payable: 10.00 EUR\nLast day to pay: 20/01/2027",
-        "10.00 EUR", "20/01/2027", marks=gap(LABEL), id="en-label-amount-payable",
+        "10.00 EUR", "20/01/2027", id="en-label-amount-payable",
     ),
     pytest.param(
         "INVENTED HOSTING LTD\nTotal payable: 10.00 EUR\nDue date: 2027-01-20",
-        "10.00 EUR", "2027-01-20", marks=gap(LABEL), id="en-label-total-payable",
+        "10.00 EUR", "2027-01-20", id="en-label-total-payable",
     ),
     # 3. Dates with spaces.
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до: 15. 01. 2027",
-        "460,80 грн", "15. 01. 2027", marks=gap(SPACED), id="uk-spaced-dots",
+        "460,80 грн", "15. 01. 2027", id="uk-spaced-dots",
     ),
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до 15 . 01 . 2027",
-        "460,80 грн", "15 . 01 . 2027", marks=gap(SPACED), id="uk-spaced-dots-both-sides",
+        "460,80 грн", "15 . 01 . 2027", id="uk-spaced-dots-both-sides",
     ),
     pytest.param(
         "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nVencimiento: 15 / 01 / 2027",
-        "51,00 €", "15 / 01 / 2027", marks=gap(SPACED), id="es-spaced-slashes",
+        "51,00 €", "15 / 01 / 2027", id="es-spaced-slashes",
     ),
     pytest.param(
         "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nTermin płatności: 10 - 01 - 2027",
-        "312,45 zł", "10 - 01 - 2027", marks=gap(SPACED), id="pl-spaced-dashes",
+        "312,45 zł", "10 - 01 - 2027", id="pl-spaced-dashes",
     ),
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до 15 01 2027",
-        "460,80 грн", "15 01 2027", marks=gap(SPACED), id="uk-spaces-only",
+        "460,80 грн", "15 01 2027", id="uk-spaces-only",
     ),
     pytest.param(
         "INVENTED HOSTING LTD\nAmount due: 10.00 EUR\nDue date: 2027 - 01 - 15",
-        "10.00 EUR", "2027 - 01 - 15", marks=gap(SPACED), id="en-spaced-iso",
+        "10.00 EUR", "2027 - 01 - 15", id="en-spaced-iso",
     ),
     pytest.param(
         "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nVencimiento:\n15 / 01 / 2027",
-        "51,00 €", "15 / 01 / 2027", marks=gap(SPACED), id="es-spaced-next-line",
+        "51,00 €", "15 / 01 / 2027", id="es-spaced-next-line",
     ),
     # 4. Amounts with one decimal digit and a currency.
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,8 грн\nСплатити до 15.01.2027",
-        "460,8 грн", "15.01.2027", marks=gap(ONE_DECIMAL), id="uk-one-decimal-comma",
+        "460,8 грн", "15.01.2027", id="uk-one-decimal-comma",
     ),
     pytest.param(
         "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 1 234,5 грн",
-        "1 234,5 грн", "", marks=gap(ONE_DECIMAL), id="uk-one-decimal-thousands",
+        "1 234,5 грн", "", id="uk-one-decimal-thousands",
     ),
     pytest.param(
         "LUZ INVENTADA, S.A.\nTotal a pagar: 12,5 €\nVencimiento: 15/01/2027",
-        "12,5 €", "15/01/2027", marks=gap(ONE_DECIMAL), id="es-one-decimal",
+        "12,5 €", "15/01/2027", id="es-one-decimal",
     ),
     pytest.param(
         "ZMYŚLONE USŁUGI sp. z o.o.\nDo zapłaty: 45,5 zł\nTermin płatności: 10.01.2027",
-        "45,5 zł", "10.01.2027", marks=gap(ONE_DECIMAL), id="pl-one-decimal",
+        "45,5 zł", "10.01.2027", id="pl-one-decimal",
     ),
     pytest.param(
         "INVENTED HOSTING LTD\nAmount due: 45.5 EUR\nPay by 2027-01-20",
-        "45.5 EUR", "2027-01-20", marks=gap(ONE_DECIMAL), id="en-one-decimal-dot",
+        "45.5 EUR", "2027-01-20", id="en-one-decimal-dot",
     ),
     pytest.param(
         "INVENTED HOSTING LTD\nTotal due: EUR 12.5",
-        "EUR 12.5", "", marks=gap(ONE_DECIMAL), id="en-one-decimal-currency-first",
+        "EUR 12.5", "", id="en-one-decimal-currency-first",
     ),
 ]  # fmt: skip
 
@@ -421,8 +408,7 @@ def test_a_relative_term_is_never_turned_into_a_calendar_date() -> None:
         if got:
             checked += 1
             assert got == due, param.id
-    if not checked:
-        pytest.xfail(RELATIVE)
+    assert checked
 
 
 def test_every_value_shown_is_written_in_the_bill() -> None:
@@ -437,6 +423,5 @@ def test_the_block_shows_a_relative_term_as_written() -> None:
     found = bill_block.find(
         {"format": "pdf", "text": "Amount due: 10.00 EUR\nPlease pay within 14 days"}
     )
-    if found is None or not found.due:
-        pytest.xfail(RELATIVE)
+    assert found is not None
     assert "due date: within 14 days" in bill_block.block([found], "en")

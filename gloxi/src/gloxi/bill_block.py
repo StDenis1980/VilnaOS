@@ -33,6 +33,8 @@ _TOTAL = (
     # invoice, which has no "to pay" words.
     # The second is how a scan of a turned photo reads it.
     "найменувань", "найменуване", "найменуван»",
+    "importe a pagar", "należność ogółem", "należności ogółem", "amount payable",
+    "total payable",
 )  # fmt: skip
 # Read only when no line above is there: a Spanish electricity bill also prints
 # "IMPORTE TOTAL" under the sum before tax.
@@ -48,6 +50,9 @@ _DUE = (
     "termen de plată", "splatnost", "apmokėti iki", "sumokėti iki", "mokėjimo terminas",
     "data límit", "venciment", "vencemento", "data límite", "epemuga", "data de vencimento",
     "vencimento", "pagar até",
+    "останній день оплати", "останній день сплати", "оплатіть, будь ласка, до",
+    "сплатіть, будь ласка, до", "fecha de pago", "domiciliación bancaria el",
+    "termin zapłaty", "last day to pay", "last date for payment",
 )  # fmt: skip
 
 # A labelled line ("Supplier: ...") that names who issued the bill; the second
@@ -115,7 +120,9 @@ _COUNT = re.compile(r"найменуван\w*\s+(\d+)", re.IGNORECASE)
 
 _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|czk\b|lei\b|ron\b)"
 _NUMBER = r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?"
-_MONEY_DIGITS = re.compile(_NUMBER)
+# One decimal digit is a sum only with a currency: "12,5 €", not "12,5" or "3.5".
+_NUMBER_1 = r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+[.,]\d(?!\d)|\d+[.,]\d(?!\d)"
+_MONEY_DIGITS = re.compile(rf"{_NUMBER}|{_NUMBER_1}")
 # A sum has a currency or two decimals, so "20 %" or an invoice number is none.
 # A minus or a typographic minus right before the sum is part of it (a refund).
 _SIGN = r"(?:(?<!\w)[-−]\s?)?"
@@ -124,12 +131,43 @@ _MONEY = re.compile(
     # after "грн." belong to the sum before them.
     rf"(?<![\w.,])(?:{_SIGN}{_CURRENCY}\s?{_SIGN}(?:{_NUMBER})(?!\s*коп)"
     rf"|{_SIGN}(?:{_NUMBER})\s?{_CURRENCY}(?:\s?\d{{2}}\s?коп\.?)?"
-    rf"|{_SIGN}(?:\d{{1,3}}(?:[ \u00a0\u202f.,]\d{{3}})+|\d+)[.,]\d{{2}})(?![\w%]|[.,]\d)",
+    rf"|{_SIGN}(?:\d{{1,3}}(?:[ \u00a0\u202f.,]\d{{3}})+|\d+)[.,]\d{{2}}"
+    rf"|{_SIGN}{_CURRENCY}\s?{_SIGN}(?:{_NUMBER_1})(?!\s*коп)"
+    rf"|{_SIGN}(?:{_NUMBER_1})\s?{_CURRENCY}(?:\s?\d{{2}}\s?коп\.?)?)(?![\w%]|[.,]\d)",
     re.IGNORECASE,
 )
 _DATE = re.compile(
     r"(?<![\d./-])(?:\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})(?![\d/-])"
     r"|(?<!\d)\d{1,2}\.?\s+(?:de\s+)?[^\W\d_]{3,}\.?\s+(?:de\s+)?\d{4}(?!\d)"
+)
+# A numeric date with spaces around its separators ("15 . 01 . 2027", "15 / 01 / 2027")
+# or written with spaces only ("15 01 2027"). Read only when day and month can exist.
+_SP = r"[ \u00a0\u202f]"
+_SEP = rf"(?:{_SP}*[./-]{_SP}*|{_SP}+)"
+_DATE_SPACED = re.compile(
+    rf"(?<![\d./-])(?:\d{{1,2}}{_SEP}\d{{1,2}}{_SEP}(?:\d{{4}}|\d{{2}})"
+    rf"|\d{{4}}(?:{_SP}*-{_SP}*|{_SP}+)\d{{1,2}}(?:{_SP}*-{_SP}*|{_SP}+)\d{{1,2}})(?![\d/]|[.-]\d)"
+)
+# Relative due terms, shown as written; no calendar date is computed from them.
+_RELATIVE = re.compile(
+    r"кінця\s+місяця"
+    r"|\d{1,2}\s+числа\s+наступного\s+місяця"
+    r"|протягом\s+\d{1,3}\s+(?:календарних\s+|робочих\s+|банківських\s+)?(?:днів|дня|дні)"
+    r"|fin\s+de\s+mes"
+    r"|\d{1,3}\s+días\s+desde\s+la\s+fecha\s+de\s+(?:la\s+factura|emisión)"
+    r"|en\s+(?:un|el)\s+plazo\s+de\s+\d{1,3}\s+días(?:\s+(?:naturales|hábiles))?"
+    r"|końca\s+miesiąca"
+    r"|w\s+ciągu\s+\d{1,3}\s+dni(?:\s+(?:roboczych|kalendarzowych))?"
+    r"|w\s+terminie\s+\d{1,3}\s+dni(?:\s+(?:roboczych|kalendarzowych))?"
+    r"|within\s+\d{1,3}\s+(?:working\s+|calendar\s+)?days"
+    r"|(?:the\s+)?end\s+of\s+(?:the\s+)?month",
+    re.IGNORECASE,
+)
+# A line with a relative term is a deadline only when it speaks of paying or of a term.
+_PAY_WORDS = re.compile(
+    r"сплатит|сплатіт|сплачу|сплачуй|оплатит|оплатіт|оплатіть|сплат[аіи]\b|строк|термін"
+    r"|\bpay|\bdue\b|pagar|pago\b|plazo|płatn|zapła|wpła|termin",
+    re.IGNORECASE,
 )
 
 WORDS = {
@@ -245,9 +283,10 @@ def _values(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) -
 
 
 def _amount(value: str) -> float:
-    digits = re.sub(r"\D", "", _MONEY_DIGITS.search(value).group())
-    decimals = re.search(r"[.,]\d{2}(?!\d)", value)
-    return int(digits) / (100 if decimals else 1)
+    number = _MONEY_DIGITS.search(value).group()
+    digits = re.sub(r"\D", "", number)
+    decimals = re.search(r"[.,](\d{1,2})$", number)
+    return int(digits) / 10 ** (len(decimals.group(1)) if decimals else 0)
 
 
 def _loose(lines: list[str]) -> list[str]:
@@ -357,13 +396,115 @@ def find(result: object) -> Bill | None:
     return replace(bill, unread=unread) if bill and isinstance(unread, int) else bill
 
 
+# A bare "Разом" or "Razem" is the whole label of its line; "Разом без ПДВ" is not.
+_BARE_TOTAL = re.compile(r"^\W*(?:разом|razem)\W*$", re.IGNORECASE)
+
+
+def _bare(lines: list[str]) -> list[str]:
+    """The sums of lines labelled only "Разом" or "Razem", without one before tax."""
+    found: dict[str, str] = {}
+    for at, line in enumerate(lines):
+        label, colon, rest = line.partition(":")
+        if not colon:
+            parts = re.split(r"\s+[\-–—]\s+|\s+(?=[\d€$£₴])", line, maxsplit=1)
+            if len(parts) == 2:
+                label, rest = parts
+            elif at + 1 < len(lines):
+                label, rest = line, lines[at + 1]
+            else:
+                continue
+        if not _BARE_TOTAL.match(label):
+            continue
+        hits = _MONEY.findall(rest)
+        if hits and (len(hits) == 1 or _MONEY.fullmatch(rest.strip())):
+            value = " ".join(hits[0].split())
+            found[re.sub(r"\D", "", value)] = value
+    if len(found) > 1:
+        # Two different sums under the same bare label: not chosen between.
+        return list(found.values())
+    sums = [_amount(m) for line in lines for m in _MONEY.findall(line)]
+    return [
+        v for v in found.values() if not any(_amount(v) < s <= _amount(v) * _MAX_TAX for s in sums)
+    ]
+
+
+def _plausible(date: str) -> bool:
+    """Whether a numeric date has a day and a month that can exist."""
+    parts = re.findall(r"\d+", date)
+    if len(parts) != 3:
+        return False
+    nums = [int(p) for p in parts]
+    day, month = (nums[2], nums[1]) if len(parts[0]) == 4 else (nums[0], nums[1])
+    days = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    return 1 <= month <= 12 and 1 <= day <= days[month - 1]
+
+
+def _due_hits(text: str, whole: bool = False) -> list[str]:
+    """The due dates or relative terms in ``text``; ``whole``: ``text`` is a whole line."""
+    if hits := _DATE.findall(text):
+        return hits
+    spaced = [m for m in _DATE_SPACED.findall(text) if _plausible(m)]
+    if spaced:
+        return spaced
+    relative = _RELATIVE.findall(text)
+    if whole and relative and not _RELATIVE.fullmatch(text.strip(" .:")):
+        return []
+    return relative
+
+
+def _relative_hits(text: str, whole: bool = False) -> list[str]:
+    """The relative terms in ``text``, unless ``text`` also has a calendar date."""
+    if _DATE.search(text) or any(_plausible(m) for m in _DATE_SPACED.findall(text)):
+        return []
+    relative = _RELATIVE.findall(text)
+    if whole and relative and not _RELATIVE.fullmatch(text.strip(" .:")):
+        return []
+    return relative
+
+
+def _due_values(lines: list[str]) -> list[str]:
+    """The different due dates or relative terms the lines about the due date give."""
+    found: dict[str, str] = {}
+    for at, line in enumerate(lines):
+        low = line.lower()
+        ends = [low.rfind(cue) + len(cue) for cue in _DUE if cue in low]
+        relative_line = bool(_PAY_WORDS.search(low))
+        if not ends and not relative_line:
+            continue
+        if ends:
+            hits = _due_hits(line[min(ends) :]) or _due_hits(line)
+            if not hits and at + 1 < len(lines):
+                hits = _due_hits(lines[at + 1], whole=True)
+        else:
+            # Without the words of a due date, only a relative term is read, and
+            # only on a line that speaks of paying: not an issue or payment date.
+            hits = _relative_hits(line) if relative_line else []
+            if not hits and relative_line and at + 1 < len(lines):
+                hits = _relative_hits(lines[at + 1], whole=True)
+        # A relative term is a deadline only on a line that speaks of paying.
+        hits = [
+            h
+            for h in hits
+            if _DATE.search(h)
+            or _DATE_SPACED.fullmatch(h)
+            or relative_line
+            or any(cue in low for cue in _DUE)
+        ]
+        if hits:
+            value = " ".join(hits[0].split())
+            key = re.sub(r"\D", "", value) if re.search(r"\d", value) else value.lower()
+            found[key] = value
+    return list(found.values())
+
+
 def from_text(text: str) -> Bill | None:
     """The bill in a text, or None."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     # Sums that disagree leave the total out; the loose words do not settle them.
-    totals = _values(lines, _TOTAL, _MONEY) or _loose(lines)
+    totals = _values(lines, _TOTAL, _MONEY) or _loose(lines) or _bare(lines)
     total = totals[0] if len(totals) == 1 else ""
-    due = _value(lines, _DUE, _DATE)
+    dues = _due_values(lines)
+    due = dues[0] if len(dues) == 1 else ""
     if not (total or due):
         return None
     return Bill(total, due, _sender(lines), _subject(lines))

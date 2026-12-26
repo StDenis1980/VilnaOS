@@ -146,12 +146,16 @@ class Disk:
             used = sum(p.size for p in self.partitions)
             return [max(self.size - used - (2 << 20), 0)]
         gaps, cursor = [], 1 << 20  # GPT and alignment take the first MiB
+        end = self.size - (1 << 20)  # the backup GPT at the end
         for p in sorted(self.partitions, key=lambda p: p.start or 0):
             start = p.start or 0
+            # Nothing past the usable end of the disk is free space of this disk:
+            # a damaged table may list a partition that starts beyond it.
+            if start >= end:
+                break
             if start > cursor:
                 gaps.append(start - cursor)
-            cursor = max(cursor, start + p.size)
-        end = self.size - (1 << 20)  # the backup GPT at the end
+            cursor = max(cursor, min(start + p.size, end))
         if end > cursor:
             gaps.append(end - cursor)
         return sorted((g for g in gaps if g >= 16 << 20), reverse=True)
@@ -343,7 +347,7 @@ def by_id_links(directory: Path = Path("/dev/disk/by-id")) -> dict[str, str]:
             continue
         try:
             target = link.resolve().name
-        except OSError:
+        except (OSError, RuntimeError):  # RuntimeError: a symlink loop, Python 3.11
             continue
         current = links.get(target)
         if current is None or current.startswith(("wwn-", "nvme-eui.")):

@@ -38,6 +38,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 import pytest
+
 from vilna_windisk import cli, scan
 from vilna_windisk import watch as watch_mod
 from vilna_windisk.cli import main
@@ -746,15 +747,13 @@ def test_mount_table_with_bitlocker_type_is_not_a_windows_ntfs_mount():
 
 
 # ======================================================================================
-# Real bugs on origin/main (strict xfail)
+# Defects found by these tests, now fixed
+
+# Root reads every folder, so there is nothing unreadable to test with.
+needs_permissions = pytest.mark.skipif(os.geteuid() == 0, reason="root ignores permissions")
 # ======================================================================================
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="cloud_folders follows a symlink at Users/ and lists cloud folders outside the "
-    "Windows disk, although scan.py says it never follows symbolic links",
-)
 def test_users_symlink_to_outside_is_not_followed(work):
     outside = work / "outside"
     (outside / "Bob" / "OneDrive").mkdir(parents=True)
@@ -781,11 +780,6 @@ HOSTILE_FOLDER = "OneDrive\x1b[31m\u202e"
 HOSTILE_FILE = "bad\x1b]0;x\x07\nname\u202e.txt"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="terminal output prints folder names and example file names with ESC, BEL, "
-    "newline and BiDi characters unchanged",
-)
 def test_terminal_output_escapes_control_and_bidi_characters(work, monkeypatch):
     volume = work / "win"
     folder = volume / "Users" / "Tester" / HOSTILE_FOLDER
@@ -800,11 +794,6 @@ def test_terminal_output_escapes_control_and_bidi_characters(work, monkeypatch):
     assert not has_unsafe(out)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="JSON output (ensure_ascii=False) leaves BiDi override characters raw in folder "
-    "and example names",
-)
 def test_json_output_escapes_bidi_characters(work, monkeypatch):
     volume = work / "win"
     folder = volume / "Users" / "Tester" / "OneDrive\u202e"
@@ -816,11 +805,7 @@ def test_json_output_escapes_bidi_characters(work, monkeypatch):
     assert "\u202e" not in out
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="a volume root without read/search permission raises an uncaught PermissionError "
-    "traceback instead of exit code 2",
-)
+@needs_permissions
 def test_unreadable_volume_root_fails_cleanly(work):
     volume = make_volume(work / "win")
     volume.chmod(0)
@@ -832,11 +817,7 @@ def test_unreadable_volume_root_fails_cleanly(work):
     assert "Traceback" not in err
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="an unreadable Users/ is reported as 'No cloud folders found.' with exit code 0, "
-    "which is not honest",
-)
+@needs_permissions
 def test_unreadable_users_is_not_reported_as_no_cloud_folders(work):
     volume = make_volume(work / "win")
     (volume / "Users").chmod(0)
@@ -847,11 +828,7 @@ def test_unreadable_users_is_not_reported_as_no_cloud_folders(work):
     assert not (rc == 0 and "No cloud folders found." in out)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="an unreadable cloud folder is reported as 'all 0 files are on the disk', which "
-    "is not honest",
-)
+@needs_permissions
 def test_unreadable_cloud_folder_is_not_reported_as_all_files_here(work):
     volume = make_volume(work / "win")
     folder = volume / "Users" / "Tester" / "OneDrive"

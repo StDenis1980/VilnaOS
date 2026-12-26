@@ -17,9 +17,7 @@ control characters in names, damaged settings, names that look like options or
 shell commands, and failures of the program (timeouts, missing program,
 partial or damaged output, failed uploads and services).
 
-Real defects are kept as strict xfails: the assertion states the correct
-behaviour, so the suite is clean on the base commit and turns red (XPASS) once
-the defect is fixed.
+Each test of a defect found here states the behaviour the code now has.
 """
 
 from __future__ import annotations
@@ -46,6 +44,7 @@ pytest.importorskip("vilna_cloudfolders", reason="the vilna_cloudfolders sources
 
 from vilna_cloudfolders import cli  # noqa: E402
 from vilna_cloudfolders.service import CloudFolders, Result  # noqa: E402
+
 from vilna_mcp_cloudfolders import server as srv  # noqa: E402
 from vilna_mcp_cloudfolders.server import Server  # noqa: E402
 
@@ -69,12 +68,6 @@ ABSOLUTE = ["/etc/passwd", "/tmp/root_evil", "//etc/passwd", "C:/Windows", "file
 HIDDEN = [".ssh", ".gnupg", ".env", "~/.ssh", "~", ".config/vilna-cloud-folders"]
 SHELL_LIKE = ["a;b", "$(id)", "`id`", "a|b", "a&b", "a>b", "a<b", 'a"b', "a'b", "a$b"]
 LINE_BREAKS = ["\x85", "\u2028", "\u2029"]
-LINE_BREAK_BUG = pytest.mark.xfail(
-    strict=True,
-    reason="the server splits the program output with str.splitlines(), which also breaks "
-    "on U+0085, U+2028 and U+2029 inside JSON strings, so a successful answer is reported "
-    "as 'vilna-cloud-folders failed: exit 0'",
-)
 
 
 # -- fixtures --------------------------------------------------------------------------
@@ -345,11 +338,6 @@ def test_a_fifo_in_the_cache_does_not_hang_status(world):
     assert not refused(result), text_of(result)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="a settings file that is a FIFO blocks the read forever; the program has no "
-    "check that the settings file is a regular file, and the in-process call never returns",
-)
 def test_a_fifo_as_the_settings_file_does_not_hang_status(world, tmp_path):
     world.settings_file.unlink()
     os.mkfifo(world.settings_file)
@@ -446,12 +434,6 @@ def test_cloud_names_that_escape_or_are_too_long_are_left_out_of_the_listing(wor
         "42",
         pytest.param(
             "[" * 5000,
-            marks=pytest.mark.xfail(
-                sys.version_info < (3, 12),
-                strict=True,
-                reason="list_folders catches only ValueError around json.loads of the rclone "
-                "listing; on Python 3.11 a deeply nested array raises RecursionError",
-            ),
         ),
     ],
 )
@@ -490,7 +472,6 @@ def test_unicode_lookalikes_and_bidi_names_stay_inside_the_cloud_folder(world, f
         assert ".." not in name.split("/")
 
 
-@LINE_BREAK_BUG
 @pytest.mark.parametrize("sep", LINE_BREAKS)
 def test_a_folder_name_with_a_unicode_line_break_reports_the_change_that_happened(world, sep):
     folder = f"a{sep}b"
@@ -500,7 +481,6 @@ def test_a_folder_name_with_a_unicode_line_break_reports_the_change_that_happene
     assert world.folders().get(folder) == "local"
 
 
-@LINE_BREAK_BUG
 @pytest.mark.parametrize("sep", LINE_BREAKS)
 def test_status_still_works_when_a_stored_folder_name_has_a_unicode_line_break(world, sep):
     world.call("keep_on_device", {"folder": f"a{sep}b"})
@@ -510,7 +490,6 @@ def test_status_still_works_when_a_stored_folder_name_has_a_unicode_line_break(w
     assert f"a{sep}b" in names
 
 
-@LINE_BREAK_BUG
 @pytest.mark.parametrize("sep", LINE_BREAKS)
 def test_status_still_works_when_the_account_name_has_a_unicode_line_break(world, sep):
     settings = json.loads(world.settings_text())

@@ -12,9 +12,7 @@ NUL bytes, instructions and control or direction characters in titles and
 links, redirects to local or private addresses, private or disallowed feed
 URLs, and malformed feed structures.
 
-Real defects are kept as strict xfails: the assertion states the safe
-behaviour, so the suite is clean on the base commit and turns red (XPASS)
-once the defect is fixed.
+Each test of a defect found here states the behaviour the code now has.
 """
 
 from __future__ import annotations
@@ -31,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 from vilna_mcp_news import feedparse, feeds
 from vilna_mcp_news.catalog import CatalogError, Source, source_from_row
 from vilna_mcp_news.client import (
@@ -212,7 +211,6 @@ def test_quadratic_blowup_utf8_is_refused_quickly():
 
 
 @pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
-@pytest.mark.xfail(strict=True, reason=DEFECT_UTF16)
 def test_billion_laughs_utf16_without_bom_is_refused(encoding):
     body = billion_laughs(6).encode(encoding)
     assert len(body) < MAX_BYTES
@@ -222,7 +220,6 @@ def test_billion_laughs_utf16_without_bom_is_refused(encoding):
 
 
 @pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
-@pytest.mark.xfail(strict=True, reason=DEFECT_UTF16)
 def test_quadratic_blowup_utf16_without_bom_is_refused(encoding):
     doc = ('<?xml version="1.0"?><!DOCTYPE rss [<!ENTITY q "' + "A" * 100_000 + '">]>') + rss(
         item("&q;" * 4)
@@ -247,7 +244,6 @@ def test_deep_nesting_inside_title_is_handled(depth):
 
 
 @pytest.mark.parametrize("depth", [1100, 3000, 8000])
-@pytest.mark.xfail(strict=True, reason=DEFECT_RECURSION)
 def test_very_deep_nesting_inside_title_does_not_raise(depth):
     body = rss(item("<b>" * depth + "Deep" + "</b>" * depth)).encode()
     assert len(body) < MAX_BYTES
@@ -258,11 +254,6 @@ def test_very_deep_nesting_inside_title_does_not_raise(depth):
 
 
 @pytest.mark.parametrize("depth", [1100, 3000])
-@pytest.mark.xfail(
-    strict=True,
-    reason="RecursionError from feeds._text_of escapes to the JSON-RPC server, which "
-    "answers a tool error naming RecursionError instead of an honest 'no data'",
-)
 def test_very_deep_nesting_gives_honest_answer_over_json_rpc(depth):
     body = rss(item("<b>" * depth + "Deep" + "</b>" * depth)).encode()
     reply = rpc(body)
@@ -406,14 +397,12 @@ DTD_ONLY_NAMES = ["external_dtd", "external_dtd_http", "public_dtd", "parameter_
 
 @pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
 @pytest.mark.parametrize("name", DTD_ONLY_NAMES)
-@pytest.mark.xfail(strict=True, reason=DEFECT_UTF16)
 def test_dtd_documents_in_utf16_without_bom_are_refused(name, encoding, secret_file):
     body = xxe_docs(secret_file)[name].encode(encoding)
     assert refused(headlines(body))
 
 
 @pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
-@pytest.mark.xfail(strict=True, reason=DEFECT_UTF16)
 def test_internal_entity_in_utf16_without_bom_is_not_expanded(encoding):
     body = (DTD_ENTITY + rss(item("&x;"))).encode(encoding)
     out = headlines(body)
@@ -607,11 +596,6 @@ def test_direction_and_invisible_characters_in_titles_are_only_data(char):
         "\x85",
         pytest.param(
             "\x9b",
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="feeds._clean_text drops C0 and DEL but keeps C1 controls U+0080..U+009F "
-                "(U+009B is the 8-bit CSI that starts terminal escape sequences)",
-            ),
         ),
     ],
 )

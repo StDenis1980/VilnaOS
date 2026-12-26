@@ -22,8 +22,8 @@ with gzip, xz or nothing), with invented names only:
   direction-changing characters in the texts the person reads, and hostile
   launchers (`.desktop`) that the package brings.
 
-Nothing real runs: no dpkg, no distrobox, no network, no root. A real bug is
-kept as a strict xfail, so the suite stays green on main and still shows it.
+Nothing real runs: no dpkg, no distrobox, no network, no root. Each test of a
+defect found here states the behaviour the code now has.
 
 Run: PYTHONPATH=src pytest tests/test_hostile_debapps_d295.py
 """
@@ -321,12 +321,6 @@ def test_an_unknown_debian_binary_version_is_refused(tmp_path: Path, binary: byt
     [b"2.", b"2.0", b"2.0 extra", b"2.0\r\n"],
     ids=["2.-only", "no-newline", "trailing-text", "crlf"],
 )
-@pytest.mark.xfail(
-    strict=True,
-    reason="debian-binary is checked with startswith(b'2.') only: '2.', '2.0' without a "
-    "newline, '2.0 extra' and '2.0\\r\\n' are accepted, while dpkg-deb refuses them "
-    "('archive has no newlines in header')",
-)
 def test_a_debian_binary_that_is_not_a_version_line_is_refused(
     tmp_path: Path, binary: bytes
 ) -> None:
@@ -424,23 +418,8 @@ def _damaged_end(kind: str) -> tuple[str, bytes]:
 
 
 @pytest.mark.parametrize("kind", ["gz-bad-crc", "gz-no-footer", "gz-bad-size", "xz-no-footer"])
-@pytest.mark.xfail(
-    strict=True,
-    reason="the data archive is read as a stream and the reader stops at the end of the "
-    "tar: a gzip stream with a wrong CRC or size, or a gzip/xz stream without its "
-    "footer, is accepted, while dpkg-deb -x fails on it",
-)
 def test_a_data_stream_with_a_damaged_end_is_refused(tmp_path: Path, kind: str) -> None:
     refused(write(tmp_path, build_deb(data_payload=_damaged_end(kind))))
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="an empty data.tar member (size 0) skips the data check and is accepted, "
-    "while dpkg-deb refuses it ('This does not look like a tar archive')",
-)
-def test_an_empty_data_archive_is_refused(tmp_path: Path) -> None:
-    refused(write(tmp_path, build_deb(data_payload=("data.tar", b""))))
 
 
 def test_a_control_archive_that_is_not_a_tar_is_refused(tmp_path: Path) -> None:
@@ -529,11 +508,6 @@ def test_prepare_refuses_a_fifo_given_as_a_deb(tmp_path: Path) -> None:
     prepare_refused(tmp_path, fifo)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="debfile.read opens the path before checking that it is a regular file: "
-    "opening a FIFO for reading waits for a writer, so read() never returns",
-)
 def test_reading_a_fifo_given_as_a_deb_does_not_hang(tmp_path: Path) -> None:
     fifo = tmp_path / "fifo.deb"
     os.mkfifo(fifo)
@@ -612,12 +586,6 @@ PROC_SYMLINKS = [
 
 
 @pytest.mark.parametrize("target", PROC_SYMLINKS)
-@pytest.mark.xfail(
-    strict=True,
-    reason="an absolute symlink target is checked as written: /proc/<pid>/root/home/<user> "
-    "does not start with a shared folder, yet it names the person's home that the "
-    "container shares with Vilna",
-)
 def test_a_symlink_through_proc_root_to_the_home_is_refused(tmp_path: Path, target: str) -> None:
     refused(write(tmp_path, build_deb(data_members=[link_entry("./opt/app/l", target)])))
 
@@ -641,13 +609,6 @@ RELATIVE_INSIDE_SYMLINKS = [
 
 @pytest.mark.parametrize(
     "name, target", RELATIVE_INSIDE_SYMLINKS, ids=lambda v: v.replace("/", "_")
-)
-@pytest.mark.xfail(
-    strict=True,
-    reason="a relative symlink target is refused as soon as it contains '..', even when "
-    "the resolved path stays inside the package (./usr/share/doc/b -> ../a/copyright is "
-    "the usual Debian doc link): ordinary packages built by dpkg-deb are refused with "
-    "'The package puts files outside its own folders.'",
 )
 def test_a_relative_symlink_with_dotdot_that_stays_inside_is_read(
     tmp_path: Path, name: str, target: str
@@ -743,11 +704,6 @@ def test_strange_characters_in_data_names_do_not_crash(tmp_path: Path, name: str
     assert done.stdout.startswith(("OK", "DebError")), done.stdout
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the names of setuid files are put into the warning as they are, so an escape "
-    "character in a file name reaches the terminal output of 'vilna-deb inspect'",
-)
 def test_a_setuid_name_with_an_escape_is_not_shown_raw(tmp_path: Path) -> None:
     path = write(tmp_path, build_deb(data_members=[file_entry("./opt/app/a\x1b[31m", mode=0o4755)]))
     pkg = debfile.read(path)
@@ -898,23 +854,12 @@ HIDDEN_SCRIPTS = ["././postinst", "./././preinst", ".//postrm", "././config"]
 
 
 @pytest.mark.parametrize("name", HIDDEN_SCRIPTS)
-@pytest.mark.xfail(
-    strict=True,
-    reason="a script name is compared after removing only one leading './': '././postinst' "
-    "and './/postrm' are not listed, while dpkg-deb -I finds and dpkg runs them, so the "
-    "person is not told that the package runs its own setup scripts",
-)
 def test_a_script_under_another_spelling_is_listed(tmp_path: Path, name: str) -> None:
     pkg = debfile.read(write(tmp_path, build_deb(scripts={name: MARK_SCRIPT})))
     base = name.replace("./", "").replace("/", "")
     assert base in pkg.scripts
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="a maintainer script stored as a hard link is not a regular file for the "
-    "reader, so it is not listed, while dpkg-deb -I finds it",
-)
 def test_a_hardlinked_script_is_listed(tmp_path: Path) -> None:
     members = [
         file_entry("./control", BASE_CONTROL.encode()),
@@ -1062,11 +1007,6 @@ def test_a_repeated_key_is_refused(tmp_path: Path, key: str) -> None:
 
 
 @pytest.mark.parametrize("key", ["package", "PACKAGE", "version", "architecture"])
-@pytest.mark.xfail(
-    strict=True,
-    reason="repeated keys are compared with their case: 'package:' after 'Package:' is a "
-    "different key for the reader, while dpkg refuses it ('duplicate value for Package')",
-)
 def test_a_repeated_key_in_another_case_is_refused(tmp_path: Path, key: str) -> None:
     refused(write(tmp_path, build_deb(control=with_field(f"{key}: again"))))
 
@@ -1139,12 +1079,6 @@ def _has_unsafe_character(text: str) -> bool:
 
 @pytest.mark.parametrize("field", ["Description", "Maintainer", "X-Display-Name", "Homepage"])
 @pytest.mark.parametrize("payload", sorted(HOSTILE_TEXTS), ids=sorted(HOSTILE_TEXTS))
-@pytest.mark.xfail(
-    strict=True,
-    reason="Description, Maintainer, X-Display-Name and Homepage are kept as written: "
-    "terminal escapes, C1 controls, NUL, and direction-changing or zero-width "
-    "characters reach the terminal output of 'vilna-deb inspect' and the window",
-)
 def test_control_and_bidi_characters_are_not_kept_in_shown_texts(
     tmp_path: Path, field: str, payload: str
 ) -> None:

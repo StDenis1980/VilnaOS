@@ -13,9 +13,7 @@ http addresses, interrupted and truncated transfers, empty and short answers,
 hanging and slow servers, bodies over the byte cap, absurd byte counts and
 clocks, and hostile tool arguments.
 
-Real defects are kept as strict xfails: the assertion states the correct
-behaviour, so the suite is clean on the base commit and turns red (XPASS) once
-the defect is fixed.
+Each test of a defect found here states the behaviour the code now has.
 """
 
 from __future__ import annotations
@@ -32,6 +30,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+
 from vilna_mcp_speedtest import client as cl
 from vilna_mcp_speedtest.client import MB, Client, SpeedError, UrllibTransport, parse_server
 from vilna_mcp_speedtest.server import Server
@@ -344,27 +343,11 @@ def test_a_download_that_rounds_to_zero_does_not_raise():
         assert finite_or_none(out.get("minutes_per_100_mb"))
 
 
-test_a_download_that_rounds_to_zero_does_not_raise = pytest.mark.xfail(
-    strict=True,
-    reason="a download speed that rounds to 0.0 Mbit/s is not None, so "
-    "minutes_per_100_mb divides by zero (ZeroDivisionError)",
-)(test_a_download_that_rounds_to_zero_does_not_raise)
-
-
 def test_a_download_that_rounds_to_zero_is_a_result_through_mcp_not_an_internal_error():
     clock = Clock()
     fake = Fake(clock, get=lambda f, u, m: 1 if "garbage" in u else 0, step=1.0)
     result = mcp_call(Client(SERVER, transport=fake, clock=clock, env={}))
     assert "ZeroDivisionError" not in result["content"][0]["text"]
-
-
-test_a_download_that_rounds_to_zero_is_a_result_through_mcp_not_an_internal_error = (
-    pytest.mark.xfail(
-        strict=True,
-        reason="the ZeroDivisionError of a near-zero download reaches the caller as the "
-        "tool error 'ZeroDivisionError: float division by zero'",
-    )(test_a_download_that_rounds_to_zero_is_a_result_through_mcp_not_an_internal_error)
-)
 
 
 def test_every_reported_number_is_finite():
@@ -600,14 +583,6 @@ def test_a_download_cut_short_before_its_content_length_is_not_counted_as_receiv
     out, _, _ = real(mode)
     # Each 4 MB chunk arrives as 1000 bytes because the server closes early.
     assert honest_no(out), out
-
-
-for _name in ("test_a_download_cut_short_before_its_content_length_is_not_counted_as_received",):
-    globals()[_name] = pytest.mark.xfail(
-        strict=True,
-        reason="a body shorter than its Content-Length ends the read without an error, so "
-        "the partial bytes are counted and a speed is reported as available",
-    )(globals()[_name])
 
 
 @needs_openssl

@@ -49,6 +49,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 FLAG = "VILNA_CHECK_GNOME52"
+ENABLE_ENV = FLAG  # tools/test_hostile_checks.py turns the tool on by this name
 DEFAULT_MAX_BYTES = 2_000_000
 DEFAULT_MAX_FILES = 5_000
 MAX_DEPTH = 64

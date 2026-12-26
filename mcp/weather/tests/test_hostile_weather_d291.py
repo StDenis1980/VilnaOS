@@ -16,9 +16,7 @@ resets, redirects to local or metadata addresses, DNS failures, honest
 refusal instead of invented weather, and hostile place names (control and
 direction characters, prompt injection, query and header injection).
 
-Real defects are kept as strict xfails: the assertion states the safe
-behaviour, so the suite is clean on the base commit and turns red (XPASS)
-once the defect is fixed.
+Each test of a defect found here states the behaviour the code now has.
 """
 
 from __future__ import annotations
@@ -38,6 +36,7 @@ from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
 import pytest
+
 from vilna_mcp_weather import client as client_mod
 from vilna_mcp_weather import geocode
 from vilna_mcp_weather.client import (
@@ -469,7 +468,6 @@ def test_forecast_with_wrong_daily_shapes_is_honest_no_data():
     assert_honest_refusal(forecast(nested))
 
 
-@pytest.mark.xfail(strict=True, reason=DEFECT_RANGE)
 def test_duplicate_json_keys_do_not_smuggle_impossible_values():
     body = (
         b'{"timezone": "Europe/Madrid", "current": {"time": "2027-03-10T15:00", '
@@ -621,31 +619,26 @@ def test_huge_geocoding_name_is_truncated():
 
 @pytest.mark.parametrize("field", ["temperature_2m", "apparent_temperature"])
 @pytest.mark.parametrize("value", [-300, -273.16, -1000.0])
-@pytest.mark.xfail(strict=True, reason=DEFECT_RANGE)
 def test_temperature_below_absolute_zero_is_refused(field, value):
     assert_honest_refusal(now(current_payload(**{field: value})))
 
 
 @pytest.mark.parametrize("field", ["temperature_2m", "apparent_temperature"])
 @pytest.mark.parametrize("value", [500, 1e6, 1e308])
-@pytest.mark.xfail(strict=True, reason=DEFECT_RANGE)
 def test_absurdly_hot_temperature_is_refused(field, value):
     assert_honest_refusal(now(current_payload(**{field: value})))
 
 
 @pytest.mark.parametrize("value", [-0.1, -5, -1e9])
-@pytest.mark.xfail(strict=True, reason=DEFECT_RANGE)
 def test_negative_wind_is_refused(value):
     assert_honest_refusal(now(current_payload(wind_speed_10m=value)))
 
 
-@pytest.mark.xfail(strict=True, reason=DEFECT_RANGE)
 def test_absurd_wind_is_refused():
     assert_honest_refusal(now(current_payload(wind_speed_10m=9999)))
 
 
 @pytest.mark.parametrize("value", [-0.1, -20])
-@pytest.mark.xfail(strict=True, reason=DEFECT_RANGE)
 def test_negative_precipitation_is_refused(value):
     assert_honest_refusal(now(current_payload(precipitation=value)))
 
@@ -662,7 +655,6 @@ def test_negative_precipitation_is_refused(value):
         ("precipitation_sum", -3),
     ],
 )
-@pytest.mark.xfail(strict=True, reason=DEFECT_RANGE)
 def test_impossible_daily_values_are_refused(field, value):
     body = daily_payload()
     body["daily"][field] = [value, value, value]
@@ -679,7 +671,6 @@ def test_plausible_extremes_are_kept():
 
 
 @pytest.mark.parametrize("value", [-1, 101, 250, -1e9])
-@pytest.mark.xfail(strict=True, reason=DEFECT_EXTRA)
 def test_impossible_humidity_is_not_shown(value):
     body = daily_payload(relative_humidity_2m_mean=[value, value, value])
     out = forecast(body)
@@ -691,7 +682,6 @@ def test_impossible_humidity_is_not_shown(value):
 
 
 @pytest.mark.parametrize("value", [-1, 150])
-@pytest.mark.xfail(strict=True, reason=DEFECT_EXTRA)
 def test_impossible_rain_chance_is_not_shown(value):
     out = forecast(daily_payload(precipitation_probability_max=[value] * 3))
     if out.get("available") is True:
@@ -699,7 +689,6 @@ def test_impossible_rain_chance_is_not_shown(value):
 
 
 @pytest.mark.parametrize("value", [-1, -50.5])
-@pytest.mark.xfail(strict=True, reason=DEFECT_EXTRA)
 def test_negative_gusts_are_not_shown(value):
     out = forecast(daily_payload(wind_gusts_10m_max=[value] * 3))
     if out.get("available") is True:
@@ -707,7 +696,6 @@ def test_negative_gusts_are_not_shown(value):
 
 
 @pytest.mark.parametrize("value", [-1, 361, 720, 999])
-@pytest.mark.xfail(strict=True, reason=DEFECT_EXTRA)
 def test_wind_direction_outside_compass_is_not_shown(value):
     out = forecast(daily_payload(wind_direction_10m_dominant=[value] * 3))
     if out.get("available") is True:
@@ -715,7 +703,6 @@ def test_wind_direction_outside_compass_is_not_shown(value):
 
 
 @pytest.mark.parametrize("value", [-1, 2, 7])
-@pytest.mark.xfail(strict=True, reason=DEFECT_EXTRA)
 def test_is_day_other_than_zero_or_one_is_not_shown(value):
     body = daily_payload()
     body["current"] = {**current_payload()["current"], "is_day": value}
@@ -732,14 +719,12 @@ def test_valid_extras_are_shown():
 
 
 @pytest.mark.parametrize("code", [-1, 4, 44, 50, 98, 100, 12345])
-@pytest.mark.xfail(strict=True, reason=DEFECT_WMO)
 def test_invalid_wmo_code_is_refused_for_now(code):
     assert code not in KNOWN_WMO
     assert_honest_refusal(now(current_payload(weather_code=code)))
 
 
 @pytest.mark.parametrize("code", [-1, 4, 98, 12345])
-@pytest.mark.xfail(strict=True, reason=DEFECT_WMO)
 def test_invalid_wmo_code_is_refused_for_forecast(code):
     body = daily_payload()
     body["daily"]["weather_code"] = [2, code, 2]
@@ -818,19 +803,16 @@ def test_response_coordinates_do_not_replace_the_requested_ones():
     "value",
     ["2027-02-30T15:00", "2027-02-29T15:00", "2027-13-01T00:00", "2027-00-10T00:00", "2027-03-00"],
 )
-@pytest.mark.xfail(strict=True, reason=DEFECT_DATE)
 def test_impossible_calendar_date_in_current_is_refused(value):
     assert_honest_refusal(now(current_payload(time=value)))
 
 
 @pytest.mark.parametrize("value", ["2027-03-10T24:00", "2027-03-10T99:99", "2027-03-10T12:60"])
-@pytest.mark.xfail(strict=True, reason=DEFECT_DATE)
 def test_impossible_clock_time_in_current_is_refused(value):
     assert_honest_refusal(now(current_payload(time=value)))
 
 
 @pytest.mark.parametrize("value", ["2027-02-30", "2027-04-31", "2027-13-01"])
-@pytest.mark.xfail(strict=True, reason=DEFECT_DATE)
 def test_impossible_calendar_date_in_forecast_is_refused(value):
     body = daily_payload()
     body["daily"]["time"] = [value, "2027-03-11", "2027-03-12"]
@@ -846,12 +828,10 @@ def test_impossible_calendar_date_in_forecast_is_refused(value):
         ["2027-03-10", "2027-03-11", "2027-03-11"],
     ],
 )
-@pytest.mark.xfail(strict=True, reason=DEFECT_DAYS)
 def test_duplicate_unordered_or_gapped_forecast_dates_are_refused(dates):
     assert_honest_refusal(forecast(daily_payload(time=dates)))
 
 
-@pytest.mark.xfail(strict=True, reason=DEFECT_DAYS)
 def test_daily_minimum_above_maximum_is_refused():
     body = daily_payload(temperature_2m_min=[20.0] * 3, temperature_2m_max=[5.0] * 3)
     assert_honest_refusal(forecast(body))
@@ -914,14 +894,12 @@ def test_connection_reset_mid_body_is_honest_no_data():
     assert out["reason"] == "no_network"
 
 
-@pytest.mark.xfail(strict=True, reason=DEFECT_INCOMPLETE)
 def test_body_cut_mid_way_is_honest_no_data():
     transport, _ = real_transport(reply(200, CutMidBody()))
     out = Client(transport, use_cache=False).weather_now(latitude=LAT, longitude=LON)
     assert_honest_refusal(out)
 
 
-@pytest.mark.xfail(strict=True, reason=DEFECT_INCOMPLETE)
 def test_body_cut_mid_way_is_honest_over_json_rpc():
     transport, _ = real_transport(reply(200, CutMidBody()))
     result = rpc(
@@ -933,7 +911,6 @@ def test_body_cut_mid_way_is_honest_over_json_rpc():
     assert_honest_refusal(result["structuredContent"])
 
 
-@pytest.mark.xfail(strict=True, reason=DEFECT_INCOMPLETE)
 def test_geocoding_body_cut_mid_way_is_honest_no_data():
     transport, _ = real_transport(reply(200, CutMidBody()), geocoding=True)
     result = geocode.Geocoder(transport, enabled=True).lookup(PLACE)

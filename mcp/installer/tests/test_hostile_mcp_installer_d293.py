@@ -17,7 +17,6 @@ This file asks two things the earlier hostile file (test_hostile_mcp_installer.p
 
 Everything is synthetic: disks are ``Disk`` objects or lsblk text written here, by-id
 directories are made in ``tmp_path``, and no real disk, partition or user is read or touched.
-Tests marked xfail(strict=True) pin defects found on unmodified main; see the delivery notes.
 
 Run (from ``mcp/installer/``): ``python -m pytest tests/test_hostile_mcp_installer_d293.py``.
 """
@@ -31,7 +30,6 @@ import json
 import os
 import socket
 import subprocess
-import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -819,14 +817,6 @@ def test_by_id_links_with_odd_names_give_ids_of_plain_characters(tmp_path):
         assert value and all(c.isascii() and (c.isalnum() or c in "._-:+") for c in value), value
 
 
-@pytest.mark.xfail(
-    sys.version_info < (3, 13),
-    strict=True,
-    reason=(
-        "Python 3.11: Path.resolve() raises RuntimeError for a symlink loop, "
-        "which by_id_links does not catch"
-    ),
-)
 def test_a_by_id_link_that_loops_does_not_stop_the_survey(tmp_path):
     folder = make_by_id(tmp_path, {"ata-Demo_A_0001": "sda"})
     os.symlink("loop-b", folder / "loop-a")
@@ -920,15 +910,6 @@ def test_replace_lists_every_partition_of_a_strange_table_as_erased():
     assert erased == {"a", "b", "c"}
 
 
-BEYOND = pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "a partition that starts past the end of the disk makes largest_free larger than the disk"
-    ),
-)
-
-
-@BEYOND
 @pytest.mark.parametrize("start", [10**12, "9" * 30, 200 * GiB // 512])
 def test_a_partition_that_starts_past_the_end_of_the_disk_does_not_invent_free_space(start):
     disks = parsed(
@@ -941,7 +922,6 @@ def test_a_partition_that_starts_past_the_end_of_the_disk_does_not_invent_free_s
     assert all(g <= disks[0].size for g in disks[0].free_regions())
 
 
-@BEYOND
 def test_a_full_disk_with_a_partition_past_its_end_is_not_a_place_for_new_partitions():
     disks = parsed(
         lsblk_disk(
@@ -960,7 +940,6 @@ def test_a_full_disk_with_a_partition_past_its_end_is_not_a_place_for_new_partit
     assert not report["valid"] and "not_enough_space" in codes(report)
 
 
-@BEYOND
 def test_new_partitions_of_a_manual_layout_never_add_up_to_more_than_the_disk():
     disks = parsed(
         lsblk_disk(
@@ -1003,13 +982,6 @@ def dup_table(second_type: str, second_fs: str, second_size: int) -> list[Disk]:
     )
 
 
-DUP = pytest.mark.xfail(
-    strict=True,
-    reason="two partitions with one PARTUUID are both taken by one choice in a manual layout",
-)
-
-
-@DUP
 def test_two_partitions_with_one_partuuid_are_not_both_used_as_efi_by_one_choice():
     disks = dup_table(machine.EFI, "vfat", 300 * MiB)
     p, s = manual_plan(
@@ -1020,7 +992,6 @@ def test_two_partitions_with_one_partuuid_are_not_both_used_as_efi_by_one_choice
     assert not report["valid"] or len(used_as_efi) == 1
 
 
-@DUP
 def test_one_choice_of_a_shared_partuuid_does_not_erase_two_partitions_unannounced():
     disks = dup_table(machine.MS_BASIC_DATA, "ntfs", 100 * GiB)
     p, s = manual_plan(
@@ -1039,7 +1010,7 @@ def test_a_shared_partuuid_where_the_second_partition_is_not_efi_is_refused():
         disks, [{"use": "efi", "partition": "dup"}, {"use": "system", "size": 100 * GiB}]
     )
     report = plans.validate(p, s)
-    assert not report["valid"] and "not_efi" in codes(report)
+    assert not report["valid"] and {"not_efi", "ambiguous_partition"} & set(codes(report))
 
 
 def test_partitions_without_a_partuuid_are_known_by_their_kernel_names():
