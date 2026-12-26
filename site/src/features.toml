@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # What the page /features/ says, and in which state each thing is (tools/build_site.py).
 # state: now  = in the released preview that `release` names
-#        off  = written, not released, and off by default
+#        off  = written after that preview (not in it), and off by default
 #        code = written, not released
 #        wip  = still in the making
 # source: where it lives in this repository; the build fails if the path is gone.
