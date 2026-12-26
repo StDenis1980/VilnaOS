@@ -1,16 +1,18 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- fprintd, the fingerprint service, from the upstream release tarball
-     (the same file and SHA-256 as openSUSE:Factory/fprintd 1.94.5). OBS
+<!-- fprintd, the fingerprint service, from the upstream release tarball as
+     openSUSE:Factory/fprintd keeps it, at revision 23. Not from
+     gitlab.freedesktop.org: it makes the archive of a tag anew, and on
+     25.12.2026 the same address gave other bytes. OBS
      fetches it and checks the SHA-256; CI fetches it with
      obs/tools/fetch_sources.py. A new version: change upstream_version in
-     fprintd.spec, the path, the file name and the checksum here, and check
+     fprintd.spec, the path with its revision, the file name and the checksum here, and check
      that vilna-fingerprint-conf.patch still applies (the rpm job in
      .github/workflows/obs.yml builds it). -->
 <services>
   <service name="download_url">
     <param name="protocol">https</param>
-    <param name="host">gitlab.freedesktop.org</param>
-    <param name="path">/libfprint/fprintd/-/archive/v1.94.5/fprintd-v1.94.5.tar.bz2</param>
+    <param name="host">api.opensuse.org</param>
+    <param name="path">/public/source/openSUSE:Factory/fprintd/fprintd-v1.94.5.tar.bz2?rev=23</param>
     <param name="filename">fprintd-v1.94.5.tar.bz2</param>
   </service>
   <service name="verify_file">
