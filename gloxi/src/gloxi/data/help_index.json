@@ -1288,7 +1288,7 @@
       "heading": "Upřímně o předběžné verzi",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Jde o ranou verzi k testování. V běžném Linuxu běží Sandro ve stejném sandboxu jako Gloxi, takže ochrana je slabší než ve Vilna OS, kde je Sandro samostatnou systémovou službou. Nedávejte Gloxi složky, o které si nemůžete dovolit přijít, a zálohujte."
+      "text": "Jde o ranou verzi k testování. V běžném Linuxu běží Sandro ve stejném sandboxu jako Gloxi, takže ochrana je slabší než ve Vilna OS, kde je Sandro samostatnou systémovou službou. Nedávejte Gloxi složky, o které si nemůžete dovolit přijít, a zálohujte.\n\n Měření: jak dobře a jak rychle Gloxi pracuje, i se slabými výsledky"
     },
     {
       "heading": "Vaše práva",
@@ -1414,7 +1414,7 @@
       "heading": "Ehrlich zur Vorschau",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Dies ist eine frühe Version zum Testen. Auf einem normalen Linux läuft Sandro in derselben Sandbox wie Gloxi, daher ist der Schutz schwächer als später in Vilna OS, wo Sandro ein eigener Systemdienst ist. Gib Gloxi keine Ordner, deren Verlust du dir nicht leisten kannst, und mach Sicherungen."
+      "text": "Dies ist eine frühe Version zum Testen. Auf einem normalen Linux läuft Sandro in derselben Sandbox wie Gloxi, daher ist der Schutz schwächer als später in Vilna OS, wo Sandro ein eigener Systemdienst ist. Gib Gloxi keine Ordner, deren Verlust du dir nicht leisten kannst, und mach Sicherungen.\n\n Messungen: wie gut und wie schnell Gloxi arbeitet, auch die schwachen Ergebnisse"
     },
     {
       "heading": "Ein offenes Wort zur Gloxi-Vorschau",
@@ -1654,7 +1654,7 @@
       "heading": "An honest word about the preview",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "This is an early version for testing. On a regular Linux, Sandro runs in the same sandbox as Gloxi, so the protection is weaker than it will be in Vilna OS, where Sandro is a separate system service. Do not give Gloxi folders you cannot afford to lose, and keep backups."
+      "text": "This is an early version for testing. On a regular Linux, Sandro runs in the same sandbox as Gloxi, so the protection is weaker than it will be in Vilna OS, where Sandro is a separate system service. Do not give Gloxi folders you cannot afford to lose, and keep backups.\n\n Measurements: how well and how fast Gloxi works, weak results included"
     },
     {
       "heading": "Asks first",
@@ -1972,7 +1972,7 @@
       "heading": "Con sinceridad sobre esta versión",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Es una versión temprana para pruebas. En un Linux normal, Sandro funciona en el mismo entorno aislado que Gloxi, así que la protección es más débil que en Vilna OS, donde Sandro es un servicio del sistema aparte. No des a Gloxi carpetas que no puedas permitirte perder y haz copias de seguridad."
+      "text": "Es una versión temprana para pruebas. En un Linux normal, Sandro funciona en el mismo entorno aislado que Gloxi, así que la protección es más débil que en Vilna OS, donde Sandro es un servicio del sistema aparte. No des a Gloxi carpetas que no puedas permitirte perder y haz copias de seguridad.\n\n Mediciones: lo bien y lo rápido que funciona Gloxi, con los resultados flojos"
     },
     {
       "heading": "Contacto",
@@ -2308,7 +2308,7 @@
       "heading": "En toute franchise sur cette préversion",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "C'est une version précoce destinée aux tests. Sur un Linux ordinaire, Sandro tourne dans le même bac à sable que Gloxi : la protection est donc plus faible que dans Vilna OS, où Sandro est un service système distinct. Ne confiez pas à Gloxi des dossiers que vous ne pouvez pas vous permettre de perdre, et faites des sauvegardes."
+      "text": "C'est une version précoce destinée aux tests. Sur un Linux ordinaire, Sandro tourne dans le même bac à sable que Gloxi : la protection est donc plus faible que dans Vilna OS, où Sandro est un service système distinct. Ne confiez pas à Gloxi des dossiers que vous ne pouvez pas vous permettre de perdre, et faites des sauvegardes.\n\n Mesures : qualité et vitesse de Gloxi, résultats faibles compris"
     },
     {
       "heading": "Et ensuite",
@@ -2722,7 +2722,7 @@
       "heading": "Onestamente, sull'anteprima",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "È una versione iniziale per i test. Su un Linux normale, Sandro gira nella stessa sandbox di Gloxi, quindi la protezione è più debole che in Vilna OS, dove Sandro è un servizio di sistema separato. Non dare a Gloxi cartelle che non puoi permetterti di perdere e fai dei backup."
+      "text": "È una versione iniziale per i test. Su un Linux normale, Sandro gira nella stessa sandbox di Gloxi, quindi la protezione è più debole che in Vilna OS, dove Sandro è un servizio di sistema separato. Non dare a Gloxi cartelle che non puoi permetterti di perdere e fai dei backup.\n\n Misurazioni: quanto bene e quanto in fretta lavora Gloxi, risultati deboli compresi"
     },
     {
       "heading": "Opinioni",
@@ -2884,7 +2884,7 @@
       "heading": "Atvirai apie peržiūros versiją",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Tai ankstyva versija testavimui. Įprastame Linux Sandro veikia toje pačioje smėlio dėžėje kaip Gloxi, todėl apsauga silpnesnė nei bus Vilna OS, kur Sandro yra atskira sistemos tarnyba. Neduokite Gloxi aplankų, kurių negalite sau leisti prarasti, ir darykite atsargines kopijas."
+      "text": "Tai ankstyva versija testavimui. Įprastame Linux Sandro veikia toje pačioje smėlio dėžėje kaip Gloxi, todėl apsauga silpnesnė nei bus Vilna OS, kur Sandro yra atskira sistemos tarnyba. Neduokite Gloxi aplankų, kurių negalite sau leisti prarasti, ir darykite atsargines kopijas.\n\n Matavimai: kaip gerai ir kaip greitai veikia Gloxi, įskaitant silpnus rezultatus"
     },
     {
       "heading": "Be garantijų",
@@ -3400,7 +3400,7 @@
       "heading": "Uczciwie o wersji wstępnej",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "To wczesna wersja do testów. W zwykłym Linuksie Sandro działa w tej samej piaskownicy co Gloxi, więc ochrona jest słabsza niż w Vilna OS, gdzie Sandro jest osobną usługą systemową. Nie dawaj Gloxi folderów, których utraty nie możesz sobie pozwolić, i rób kopie zapasowe."
+      "text": "To wczesna wersja do testów. W zwykłym Linuksie Sandro działa w tej samej piaskownicy co Gloxi, więc ochrona jest słabsza niż w Vilna OS, gdzie Sandro jest osobną usługą systemową. Nie dawaj Gloxi folderów, których utraty nie możesz sobie pozwolić, i rób kopie zapasowe.\n\n Pomiary: jak dobrze i jak szybko działa Gloxi, łącznie ze słabymi wynikami"
     },
     {
       "heading": "Uczciwie o wersji zapoznawczej Gloxi",
@@ -3700,7 +3700,7 @@
       "heading": "Sincer despre previzualizare",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Aceasta este o versiune timpurie pentru testare. Pe un Linux obișnuit, Sandro rulează în același sandbox cu Gloxi, așa că protecția este mai slabă decât va fi în Vilna OS, unde Sandro este un serviciu de sistem separat. Nu-i da lui Gloxi dosare pe care nu ți-ai permite să le pierzi și fă copii de rezervă."
+      "text": "Aceasta este o versiune timpurie pentru testare. Pe un Linux obișnuit, Sandro rulează în același sandbox cu Gloxi, așa că protecția este mai slabă decât va fi în Vilna OS, unde Sandro este un serviciu de sistem separat. Nu-i da lui Gloxi dosare pe care nu ți-ai permite să le pierzi și fă copii de rezervă.\n\n Măsurători: cât de bine și cât de repede lucrează Gloxi, inclusiv rezultatele slabe"
     },
     {
       "heading": "Sincer despre versiunea de previzualizare Gloxi",
@@ -3988,7 +3988,7 @@
       "heading": "Чесно про preview",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Це рання версія для тестування. У звичайному Linux Sandro працює в тій самій пісочниці, що й Gloxi, тож захист слабший, ніж буде у Vilna OS, де Sandro — окрема системна служба. Не давайте Gloxi доступ до тек, втрата яких вам болітиме, і робіть резервні копії."
+      "text": "Це рання версія для тестування. У звичайному Linux Sandro працює в тій самій пісочниці, що й Gloxi, тож захист слабший, ніж буде у Vilna OS, де Sandro — окрема системна служба. Не давайте Gloxi доступ до тек, втрата яких вам болітиме, і робіть резервні копії.\n\n Заміри: наскільки добре й швидко працює Gloxi, зі слабкими результатами"
     },
     {
       "heading": "Чесно про попередню версію Gloxi",
