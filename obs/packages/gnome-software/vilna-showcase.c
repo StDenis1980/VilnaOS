@@ -399,18 +399,28 @@ vilna_showcase_about (GsApp *app)
 	return box;
 }
 
-/* Whether the app may write the settings or the data of other apps, or add
- * itself to autostart. GNOME Software keeps such folders only as translated
- * titles (gs-flatpak-utils.c), so they are compared as those. */
+/* Whether the app may write where settings, start-up files or programs of
+ * the person are. GNOME Software keeps such folders only as translated titles
+ * (gs-flatpak-utils.c), so they are read as those. */
 static gboolean
 vilna_privacy_writes_settings (GsAppPermissions *permissions)
 {
-	g_autofree gchar *autostart =
-		g_strdup_printf (_("User configuration subfolder %s"), "autostart");
+	const VilnaPrivacyFolder folders[] = {
+		{ _("User configuration folder"), "~/.config" },
+		{ _("User configuration subfolder %s"), "~/.config" },
+		{ _("User data folder"), "~/.local/share" },
+		{ _("User data subfolder %s"), "~/.local/share" },
+		{ _("Home subfolder %s"), "~" },
+		{ _("System folder %s"), "" },
+	};
+	const GPtrArray *titles = gs_app_permissions_get_filesystem_full (permissions);
 
-	return gs_app_permissions_contains_filesystem_full (permissions, _("User configuration folder")) ||
-	       gs_app_permissions_contains_filesystem_full (permissions, _("User data folder")) ||
-	       gs_app_permissions_contains_filesystem_full (permissions, autostart);
+	for (guint i = 0; titles != NULL && i < titles->len; i++) {
+		if (vilna_privacy_folder_is_sensitive (g_ptr_array_index (titles, i),
+						       folders, G_N_ELEMENTS (folders)))
+			return TRUE;
+	}
+	return FALSE;
 }
 
 /* The privacy marks of the app page (ADR 0037 point 12): what the app is

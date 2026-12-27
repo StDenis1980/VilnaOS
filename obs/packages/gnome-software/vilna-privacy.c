@@ -523,6 +523,76 @@ vilna_privacy_warning (VilnaPrivacyLang lang)
  * these rules do not know yet. */
 #define VILNA_PRIVACY_HARMLESS F (NETWORK)
 
+/* What runs, or decides what runs, outside any sandbox. */
+static const gchar * const vilna_privacy_places[] = {
+	"~/.config/autostart", "~/.config/systemd", "~/.config/environment.d",
+	"~/.local/share/applications", "~/.local/share/dbus-1",
+	"~/.local/share/flatpak", "~/.local/share/gnome-shell",
+	"~/.local/share/systemd", "~/.local/bin", "~/bin", "~/.ssh",
+	"~/.bashrc", "~/.bash_profile", "~/.bash_login", "~/.profile",
+	"~/.zshrc", "~/.zshenv", "~/.zprofile",
+};
+
+/* Whether @path is @folder or lies in it. */
+static gboolean
+vilna_privacy_within (const gchar *path, const gchar *folder)
+{
+	gsize length = strlen (folder);
+
+	return strncmp (path, folder, length) == 0 &&
+	       (path[length] == '\0' || path[length] == '/');
+}
+
+static gboolean
+vilna_privacy_path_is_sensitive (const gchar *path)
+{
+	/* The homes of all people, whatever their names. */
+	if (vilna_privacy_within (path, "/home") || vilna_privacy_within (path, "/var/home"))
+		return TRUE;
+	for (guint i = 0; i < G_N_ELEMENTS (vilna_privacy_places); i++) {
+		if (vilna_privacy_within (path, vilna_privacy_places[i]) ||
+		    vilna_privacy_within (vilna_privacy_places[i], path))
+			return TRUE;
+	}
+	return FALSE;
+}
+
+gboolean
+vilna_privacy_folder_is_sensitive (const gchar *title,
+				   const VilnaPrivacyFolder *folders,
+				   guint n_folders)
+{
+	for (guint i = 0; i < n_folders; i++) {
+		const gchar *hole = strstr (folders[i].title, "%s");
+		g_autofree gchar *path = NULL;
+		gsize length = strlen (title);
+
+		if (hole == NULL) {
+			if (strcmp (title, folders[i].title) != 0)
+				continue;
+			path = g_strdup (folders[i].base);
+		} else {
+			/* A translation may put words on both sides of "%s". */
+			gsize before = hole - folders[i].title;
+			gsize after = strlen (hole + 2);
+			g_autofree gchar *rest = NULL;
+
+			if (length <= before + after ||
+			    strncmp (title, folders[i].title, before) != 0 ||
+			    strcmp (title + length - after, hole + 2) != 0)
+				continue;
+			rest = g_strndup (title + before, length - before - after);
+			path = folders[i].base[0] == '\0' ? g_steal_pointer (&rest) :
+				g_strconcat (folders[i].base, "/", rest, NULL);
+		}
+		while (strlen (path) > 1 && g_str_has_suffix (path, "/"))
+			path[strlen (path) - 1] = '\0';
+		if (vilna_privacy_path_is_sensitive (path))
+			return TRUE;
+	}
+	return FALSE;
+}
+
 VilnaPrivacyTier
 vilna_privacy_tier (GsAppPermissionsFlags flags, gboolean writes_settings)
 {
