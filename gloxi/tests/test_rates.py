@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Currency questions: read by rules, answered with the tool's figures (mcp/rates)."""
+
+from __future__ import annotations
+
+import pytest
+from fake_server import ScriptedLlamaServer
+from helpers import ask
+from test_tools import Connector, FakeSandro, args, conversation
+
+from gloxi import rates
+from gloxi.bench.mail_scenario import vilna_programs
+from gloxi.tools import RATES_TOOL, FileTools, rates_enabled
+
+
+@pytest.mark.parametrize(
+    ("text", "call"),
+    [
+        ("100 USD to EUR", ("100", "USD", "EUR")),
+        ("€50 в грн?", ("50", "EUR", "UAH")),
+        ("Скільки буде 1 000 гривень в євро?", ("1000", "UAH", "EUR")),
+        ("скільки євро в 100 доларах", ("100", "USD", "EUR")),
+        ("how many zlotys is 20 pounds", ("20", "GBP", "PLN")),
+        ("¿Cuánto son 1.500 dólares en euros?", ("1500", "USD", "EUR")),
+        ("convert 1,500 dollars to euros", ("1500", "USD", "EUR")),
+        ("1,5 долара в гривні", ("1.5", "USD", "UAH")),
+        ("1.234,56 eur -> usd", ("1234.56", "EUR", "USD")),
+    ],
+)
+def test_a_message_that_is_only_a_currency_question_is_read(text, call):
+    assert rates.parse(text) == call
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1,500 usd to eur",  # 1.5 or 1500: nobody's words say which
+        "10 pounds in kg",
+        "10 km to mi",
+        "100 australian dollars in euros",
+        "100 pesos in euros",
+        "чи варто міняти 100 доларів в євро",
+        "100 usd to usd",
+        "I sent 100 usd to eur account",
+        "скільки це в євро",
+        "1" * 200 + " usd to eur",
+    ],
+)
+def test_anything_else_is_left_to_the_model(text):
+    assert rates.parse(text) is None
+
+
+RESULT = {
+    "available": True,
+    "amount": "1500",
+    "from_currency": "USD",
+    "to_currency": "PLN",
+    "result": "6000.00",
+    "source": "ecb",
+    "date": "2026-12-24",
+    "rates": [
+        {"currency": "USD", "base": "EUR", "rate": "1.25"},
+        {"currency": "PLN", "base": "EUR", "rate": "5"},
+    ],
+    "saved": False,
+    "old": False,
+}
+
+
+def test_the_answer_names_the_date_and_the_source_of_the_figures():
+    said = rates.say("done", RESULT, "en")
+    assert said.startswith("1,500 USD ≈ 6,000.00 PLN")
+    assert "European Central Bank for 2026-12-24" in said
+    assert "1 EUR = 1.25 USD; 1 EUR = 5 PLN" in said
+    assert "calculated" in said and "saved" not in said
+
+
+def test_a_saved_old_rate_is_said_to_be_one():
+    said = rates.say("done", RESULT | {"saved": True, "old": True}, "en")
+    assert "saved earlier" in said and "more than 4 days old" in said
+
+
+def test_the_hryvnia_rate_reads_as_the_nbu_publishes_it():
+    nbu = RESULT | {
+        "source": "nbu",
+        "to_currency": "UAH",
+        "rates": [{"currency": "USD", "base": "UAH", "rate": "40.5"}],
+    }
+    said = rates.say("done", nbu, "en")
+    assert "National Bank of Ukraine" in said and "1 USD = 40.5 UAH" in said
+    assert "calculated" not in said
+
+
+@pytest.mark.parametrize(
+    ("status", "result"),
+    [
+        ("denied", None),
+        ("error", None),
+        ("done", {"available": False, "reason": "no_data", "source": "ecb"}),
+        ("done", {"available": False, "reason": "unknown_currency", "currency": "KZT",
+                  "source": "ecb"}),
+        ("done", RESULT | {"result": "about six thousand"}),
+        ("done", RESULT | {"source": "a blog"}),
+        ("done", {"preview": "{", "truncated": True}),
+    ],
+)  # fmt: skip
+def test_without_a_checked_figure_no_number_is_given(status, result):
+    said = rates.say(status, result, "en")
+    assert "≈" not in said and ("no number" in said or "no rate" in said)
+
+
+def test_the_flag_is_off_by_default():
+    assert rates_enabled({}) is False
+    assert rates_enabled({"GLOXI_RATES": "1"}) is True
+
+
+# -- in a conversation -------------------------------------------------------
+
+
+@pytest.fixture
+def sandro(monkeypatch):
+    """Sandro listing Vilna's programs, answering every call with ``RESULT``."""
+    pytest.importorskip("sandro")
+    monkeypatch.setenv("GLOXI_RATES", "1")
+    answer = {
+        "action_id": "a1",
+        "decision": "allowed",
+        "code": "allowed",
+        "level": "R3",
+        "message": "allowed",
+        "result": RESULT,
+    }
+    listed = FakeSandro.LISTED + vilna_programs({RATES_TOOL})
+    return FakeSandro(answer, listed=listed)
+
+
+def _conversation(sandro, *turns, network="ask"):
+    server = ScriptedLlamaServer(*turns)
+    conv = conversation(server, FileTools(Connector(sandro), []))
+    conv.network_live_data = network
+    conv.live_data = "honest"
+    return conv, server
+
+
+def test_a_plain_question_is_answered_without_the_model(sandro):
+    conv, server = _conversation(sandro)
+    said = ask(conv, "1500 usd to pln")
+    assert "6,000.00 PLN" in said or "6\u00a0000,00 PLN" in said
+    assert sandro.calls[0]["tool"] == RATES_TOOL
+    assert sandro.calls[0]["arguments"] == {
+        "amount": "1500",
+        "from_currency": "USD",
+        "to_currency": "PLN",
+    }
+    assert not server.requests
+
+
+def test_when_the_model_calls_the_function_the_program_writes_the_answer(sandro):
+    arguments = args(amount="1500", from_currency="USD", to_currency="PLN")
+    conv, server = _conversation(sandro, [("rates_exchange_rate", arguments)], "about 7000")
+    said = ask(conv, "What is my budget of 1500 dollars worth in Polish money, at the rate?")
+    assert "PLN" in said and "7000" not in said
+    assert len(server.requests) == 1
+
+
+def test_with_live_data_off_nothing_is_fetched_and_no_number_is_given(sandro):
+    conv, server = _conversation(sandro, network="never")
+    said = ask(conv, "1500 usd to pln")
+    assert "≈" not in said and not sandro.calls and not server.requests
+
+
+def test_with_the_flag_off_the_question_goes_on_as_before(sandro, monkeypatch):
+    monkeypatch.setenv("GLOXI_RATES", "0")
+    conv, server = _conversation(sandro, "the model")
+    ask(conv, "1500 usd to pln")
+    assert not sandro.calls

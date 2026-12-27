@@ -36,6 +36,7 @@ from gloxi import (
     net_live,
     official_letter,
     origin,
+    rates,
     recipes,
     refusals,
     scam_check,
@@ -59,7 +60,7 @@ from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
-from gloxi.tools import FileTools, ToolOutcome
+from gloxi.tools import RATES_TOOL, FileTools, ToolOutcome
 
 # Small local models have small context windows; keep the tail of the talk.
 DEFAULT_MAX_TURNS = 20
@@ -544,13 +545,29 @@ class Conversation:
             force = "local"  # fixed rules answer; the text goes nowhere
         if self._letter(text) is not None or self._about_letter(text):
             force = "local"  # a letter from an office or a bank stays here
-        if self._quick_answer(text) is not None or (
-            self.memory is not None
-            and self.memory.enabled
-            and memory_store.parse_intent(text).action != "none"
+        if (
+            self._quick_answer(text) is not None
+            or self._rate_question(text)
+            or (
+                self.memory is not None
+                and self.memory.enabled
+                and memory_store.parse_intent(text).action != "none"
+            )
         ):
             force = "local"  # the program answers: the caption must not say "cloud"
         return self.router.decide(text, force=force)
+
+    def _rate_question(self, text: str) -> tuple[str, str] | None:
+        """(function, arguments) when the message is only "100 USD to EUR" (gloxi.rates)."""
+        asked = rates.parse(text) if self.tools is not None else None
+        if asked is None or not self.tools.available():
+            return None
+        self.tools.offered()  # the listing that names the function
+        function = self.tools.function_for(RATES_TOOL, rates.OPERATION)
+        if function is None:
+            return None
+        keys = ("amount", "from_currency", "to_currency")
+        return function, json.dumps(dict(zip(keys, asked, strict=True)))
 
     def _quick_answer(self, text: str) -> str | None:
         """The answer to a message that is only a sum or a date, made without a model."""
@@ -772,6 +789,20 @@ class Conversation:
             self.cloud_from = len(self.history)
             yield told
             return
+        # A message that is only a currency question: the official rate, no model.
+        if question := self._rate_question(text):
+            said = mail_flow.language(text)
+            if net_live.hides_live_tools(self.network_live_data):
+                told = net_live.disabled_says(said)
+            else:
+                outcome = self.tools.call(*question, user_turn=self.user_turn)
+                self._tool_done(outcome)
+                told = rates.say(outcome.status, outcome.result, said)
+            self._way("rates")
+            self.history.append({"role": "user", "content": text})
+            self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
         # A message that is only a sum: the program answers, the model is not asked.
         quick = self._quick_answer(text)
         if quick is not None:
@@ -891,6 +922,7 @@ class Conversation:
         self._follow_ups -= 1
         dropped: list[str] = []  # addresses taken out of the model's words
         computed: list[calc_block.Computation] = []
+        converted: list[str] = []  # the program's answers to exchange_rate calls
         # Commands that open the computer up are not shown (#890).
         commands = command_guard.Filter(mail_flow.language(text))
         bills: list[bill_block.Bill] = []
@@ -1128,6 +1160,7 @@ class Conversation:
             if not calls or tools is None or not offered:
                 break  # in the last round no function was offered: none runs
             names = {d["function"]["name"] for d in offered}
+            rate_function = tools.function_for(RATES_TOOL, rates.OPERATION)
             request.append(
                 {
                     "role": "assistant",
@@ -1175,6 +1208,9 @@ class Conversation:
                         searched_in_vain = True  # the person refused this search
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
+                    if outcome.status == "done" and call.name == rate_function:
+                        lang = mail_flow.language(text)
+                        converted.append(rates.say(outcome.status, outcome.result, lang))
                     if outcome.status == "done" and call.name == "calculate":
                         found = calc_block.record(call.arguments, outcome.message)
                         if found is not None:
@@ -1221,6 +1257,12 @@ class Conversation:
                 if result.get("reason") == "not_configured":
                     told = search_confirm.no_key(lang)
                 told = f"\n\n{told}" if parts else told
+                parts.append(told)
+                yield told
+                break
+            if converted and not parts and len(calls) == 1 and calls[0].name == rate_function:
+                # The program writes the number, its date and source; the model is not asked.
+                told = converted.pop()
                 parts.append(told)
                 yield told
                 break
@@ -1293,6 +1335,10 @@ class Conversation:
         if computed:
             # The number is the program's, shown as fixed words after the model's text.
             told = calc_block.block("".join(parts), computed, mail_flow.language(text))
+            parts.append(told)
+            yield told
+        for told in converted:
+            told = f"\n\n{told}" if parts else told
             parts.append(told)
             yield told
         if bills:

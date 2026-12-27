@@ -1913,6 +1913,10 @@ msgid "data from the internet: {sources}"
 msgstr ""
 
 #: src/gloxi/origin.py
+msgid "exchange rates (ECB, National Bank of Ukraine)"
+msgstr ""
+
+#: src/gloxi/origin.py
 msgid "news feeds"
 msgstr ""
 
@@ -1938,6 +1942,57 @@ msgstr ""
 
 #: src/gloxi/programs.py
 msgid "You turned this program on in Gloxi's settings"
+msgstr ""
+
+#: src/gloxi/rates.py
+msgid "I could not get a newer rate, so this is the one saved earlier."
+msgstr ""
+
+#: src/gloxi/rates.py
+msgid "I could not get the official rate and none is saved on this computer, so I give no number."
+msgstr ""
+
+#: src/gloxi/rates.py
+#, python-brace-format
+msgid "Official rate of the National Bank of Ukraine for {date}: {rates}."
+msgstr ""
+
+#: src/gloxi/rates.py
+#, python-brace-format
+msgid "Reference rate of the European Central Bank for {date}: {rates}."
+msgstr ""
+
+#: src/gloxi/rates.py
+msgid "The European Central Bank"
+msgstr ""
+
+#: src/gloxi/rates.py
+msgid "The National Bank of Ukraine"
+msgstr ""
+
+#: src/gloxi/rates.py
+msgid "The exchange rate tool did not answer, so I give no number."
+msgstr ""
+
+#: src/gloxi/rates.py
+msgid "The result is calculated from these two rates."
+msgstr ""
+
+#: src/gloxi/rates.py
+msgid "This rate is more than 4 days old."
+msgstr ""
+
+#: src/gloxi/rates.py
+msgid "Without your permission I do not fetch the rate, so I give no number."
+msgstr ""
+
+#: src/gloxi/rates.py
+msgid "Your bank or card will use a different rate."
+msgstr ""
+
+#: src/gloxi/rates.py
+#, python-brace-format
+msgid "{source} publishes no rate for {currency}, so I give no number."
 msgstr ""
 
 #: src/gloxi/router.py

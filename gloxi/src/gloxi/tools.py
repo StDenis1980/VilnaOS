@@ -51,6 +51,7 @@ MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
 WEBSEARCH_TOOL = "org.vilna.mcp.websearch"
 NEWS_TOOL = "org.vilna.mcp.news"
+RATES_TOOL = "org.vilna.mcp.rates"
 WEATHER_TOOL = "org.vilna.mcp.weather"
 HARDWARE_TOOL = "org.vilna.mcp.hardware"
 REMINDERS_TOOL = "org.vilna.mcp.reminders"
@@ -1755,6 +1756,30 @@ def news_enabled(env: Mapping[str, str] | None = None) -> bool:
         return False
 
 
+RATES_FLAG_ENV = "GLOXI_RATES"
+
+
+def rates_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the exchange rate program (off by default).
+
+    ``GLOXI_RATES`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] rates`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if RATES_FLAG_ENV in env:
+        return str(env[RATES_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_rates
+    except Exception:
+        return False
+
+
 HARDWARE_FLAG_ENV = "GLOXI_HARDWARE"
 
 
@@ -1881,6 +1906,8 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
         if tool == WEBSEARCH_TOOL and not websearch_enabled():
             continue
         if tool == NEWS_TOOL and not news_enabled():
+            continue
+        if tool == RATES_TOOL and not rates_enabled():
             continue
         if tool == WEATHER_TOOL and not weather_enabled():
             continue

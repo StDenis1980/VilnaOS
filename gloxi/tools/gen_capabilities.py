@@ -149,6 +149,7 @@ GROUP_OF = {
     "org.vilna.mcp.speedtest": "internet_speed",
     "org.vilna.mcp.weather": "weather",
     "org.vilna.mcp.news": "news",
+    "org.vilna.mcp.rates": "exchange_rates",
     "org.vilna.mcp.websearch": "web_search",
     "org.vilna.mcp.reminders": "reminders",
     "org.vilna.mcp.system": "system",

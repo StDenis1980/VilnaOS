@@ -222,6 +222,7 @@ def test_flags_come_from_gloxi_tools_and_config():
     gates = gc.find_gates()
     assert {g.key: g.env for g in gates.values()} == {
         "news": "GLOXI_NEWS",
+        "rates": "GLOXI_RATES",
         "websearch": "GLOXI_WEBSEARCH",
         "weather": "GLOXI_WEATHER",
         "hardware": "GLOXI_HARDWARE",
