@@ -14,8 +14,16 @@ import sys
 from pathlib import Path
 
 from .i18n import _
-from .messages import message
-from .scan import _printable, check_volume, scan
+from .messages import disk_message, message
+from .scan import (
+    ALL_ENTRIES,
+    ALL_SECONDS,
+    Notes,
+    _printable,
+    check_volume,
+    disk_notes,
+    scan,
+)
 
 _UNSAFE = (
     set(range(0x20))
@@ -36,18 +44,29 @@ def _safe_json(text: str) -> str:
     )
 
 
-def _check(path: Path, as_json: bool) -> int:
+def _check(path: Path, as_json: bool, everything: bool = False) -> int:
+    limits = (
+        {"max_entries": ALL_ENTRIES, "max_seconds": ALL_SECONDS, "max_examples": ALL_ENTRIES}
+        if everything
+        else {}
+    )
     try:
         if not path.is_dir() and not path.is_symlink():
             print(_("Not a folder: {path}").format(path=_safe(str(path))), file=sys.stderr)
             return 2
         users = path / "Users"
-        reports = check_volume(path) if users.is_dir() and not users.is_symlink() else [scan(path)]
+        notes = Notes()
+        if users.is_dir() and not users.is_symlink():
+            reports = check_volume(path, **limits)
+            notes = disk_notes(path, **{k: v for k, v in limits.items() if k != "max_examples"})
+        else:
+            reports = [scan(path, **limits)]
     except OSError:
         print(_("Not a folder: {path}").format(path=_safe(str(path))), file=sys.stderr)
         return 2
     if as_json:
-        text = json.dumps([r.as_dict() for r in reports], ensure_ascii=False, indent=2)
+        items = [r.as_dict() for r in reports] + ([notes.as_dict()] if notes else [])
+        text = json.dumps(items, ensure_ascii=False, indent=2)
         print(_safe_json(text))
         return 0
     if not reports:
@@ -56,15 +75,23 @@ def _check(path: Path, as_json: bool) -> int:
     for report in reports:
         msg = message(report)
         if msg is None:
-            print(
-                _("{folder}: all {count} files are on the disk").format(
-                    folder=_safe(str(report.folder)), count=report.local
+            done = (
+                _("{folder}: all {count} files are on the disk")
+                if report.complete
+                else _(
+                    "{folder}: not fully checked. Files found on the disk: {count}; "
+                    "others may be only in the cloud."
                 )
             )
+            print(done.format(folder=_safe(str(report.folder)), count=report.local))
             continue
         print(f"{_safe(str(report.folder))}\n  {_safe(msg.title)}\n  {msg.body}")
         for example in report.examples:
             print(f"    {_safe(example)}")
+    before_copying = disk_message(notes)
+    if before_copying is not None:
+        body = "\n  ".join(_safe(line) for line in before_copying.body.split("\n"))
+        print(f"{before_copying.title}\n  {body}")
     return 0
 
 
@@ -74,10 +101,13 @@ def main(argv: list[str] | None = None) -> int:
     check = sub.add_parser("check", help="cloud folders of a Windows disk or one folder")
     check.add_argument("path", type=Path)
     check.add_argument("--json", action="store_true")
+    check.add_argument(
+        "--all", action="store_true", help="list every file that cannot be copied, without limits"
+    )
     sub.add_parser("watch", help="the user service")
     args = parser.parse_args(argv)
     if args.command == "check":
-        return _check(args.path, args.json)
+        return _check(args.path, args.json, args.all)
     from .watch import run
 
     return run()

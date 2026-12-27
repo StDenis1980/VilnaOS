@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .i18n import _
-from .scan import Report
+from .scan import Notes, Report
 
 # The notification's picture (vilna-icon-theme): a disk that cannot be read, or the
 # empty-cloud emblem that Files also puts on a folder with files only in the cloud.
@@ -49,3 +49,32 @@ def message(report: Report) -> Message | None:
             ICON_CLOUD_ONLY,
         )
     return None
+
+
+def disk_message(notes: Notes) -> Message | None:
+    """What to know before copying files from the Windows disk, or None."""
+    if not notes:
+        return None
+    lines = []
+    if notes.moved:
+        lines.append(
+            _(
+                "These folders were moved into OneDrive, so copy your files from there: {folders}."
+            ).format(folders=", ".join(notes.moved))
+        )
+    if notes.google_links:
+        count = str(notes.google_links) if notes.complete else f"{notes.google_links}+"
+        lines.append(
+            _(
+                "Google documents on this disk are only links, not the documents themselves: "
+                "{count}. Download them from drive.google.com."
+            ).format(count=count)
+        )
+    if notes.google_drive:
+        lines.append(
+            _(
+                "Google Drive was used on this computer. Files that it only streams are not "
+                "on this disk. Download them from drive.google.com."
+            )
+        )
+    return Message(_("Before you copy files from the Windows disk"), "\n".join(lines))

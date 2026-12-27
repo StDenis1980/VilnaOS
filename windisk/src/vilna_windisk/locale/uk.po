@@ -26,3 +26,18 @@ msgstr "{folder}: усі файли ({count}) є на диску"
 
 msgid "Show in Files"
 msgstr "Показати у Файлах"
+
+msgid "These folders were moved into OneDrive, so copy your files from there: {folders}."
+msgstr "Ці теки перенесено в OneDrive, тож копіюйте свої файли звідти: {folders}."
+
+msgid "Google documents on this disk are only links, not the documents themselves: {count}. Download them from drive.google.com."
+msgstr "Документи Google на цьому диску — лише посилання, а не самі документи: {count}. Завантажте їх із drive.google.com."
+
+msgid "Google Drive was used on this computer. Files that it only streams are not on this disk. Download them from drive.google.com."
+msgstr "На цьому комп'ютері був Google Drive. Файлів, які він лише транслює, на цьому диску немає. Завантажте їх із drive.google.com."
+
+msgid "Before you copy files from the Windows disk"
+msgstr "Перш ніж копіювати файли з диска Windows"
+
+msgid "{folder}: not fully checked. Files found on the disk: {count}; others may be only in the cloud."
+msgstr "{folder}: перевірено не все. Знайдено файлів на диску: {count}; інші можуть бути лише в хмарі."

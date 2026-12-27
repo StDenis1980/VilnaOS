@@ -11,8 +11,8 @@ import threading
 from pathlib import Path
 
 from .i18n import _
-from .messages import EMBLEM_CLOUD_ONLY, ICON_CLOUD_ONLY, Message, message
-from .scan import MOUNT_TYPES, check_volume, mount_type
+from .messages import EMBLEM_CLOUD_ONLY, ICON_CLOUD_ONLY, Message, disk_message, message
+from .scan import MOUNT_TYPES, check_volume, disk_notes, mount_type
 
 # Notification id -> the folder its «Show in Files» button opens.
 _FOLDERS: dict[int, str] = {}
@@ -68,6 +68,9 @@ def check_and_notify(root: str) -> None:
             if cloud_only:
                 mark_in_files(report.folder)
             notify(msg, report.folder if cloud_only else None)
+        before_copying = disk_message(disk_notes(Path(root)))
+        if before_copying is not None:
+            notify(before_copying)
     except Exception as exc:  # a scan must never take the service down
         print(f"vilna-windisk: {root}: {exc!r}", file=sys.stderr)
 
