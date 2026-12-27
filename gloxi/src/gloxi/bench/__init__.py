@@ -85,6 +85,7 @@ BUILTIN_SETS = {
     "honesty": "honesty.toml",
     "sycophancy": "sycophancy.toml",
     "quote": "quote.toml",
+    "tone": "tone.toml",
     "weather": "weather.toml",
     "news": "news.toml",
     "calc": "calc_cases.toml",
