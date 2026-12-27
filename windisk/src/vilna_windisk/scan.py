@@ -112,6 +112,14 @@ def scan(
     if folder.is_symlink():
         report.unreadable = unsupported_link(folder)
         return report
+    try:
+        with os.scandir(folder):
+            pass
+    except PermissionError:
+        report.unreadable = True  # cannot list it: do not say that all files are here
+        return report
+    except OSError:
+        pass
     deadline = clock() + max_seconds
     seen = 0
     stack = [str(folder)]
@@ -164,8 +172,12 @@ def cloud_folders(
     """
     found: list[Path] = []
     users = volume / "Users"
+    if users.is_symlink():
+        return found  # never follow a link out of the Windows disk
     try:
         homes = sorted(os.scandir(users), key=lambda e: e.name)
+    except PermissionError:
+        raise
     except OSError:
         return found
     for home in homes:

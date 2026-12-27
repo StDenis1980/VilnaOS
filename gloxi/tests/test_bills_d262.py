@@ -9,9 +9,9 @@ the thousands separator, currency before or after the sum), date formats
 (DD.MM.YYYY, DD/MM/YYYY, DD-MM-YYYY, YYYY-MM-DD, two-digit years, month names),
 issue date against due date, relative due terms, layouts and wordings.
 
-The expected values are what a person reads in the document, as written. Where
-``gloxi.bill_block`` on origin/main does not read them, the case asserts the
-right value and is marked ``xfail(strict=True)``, so a fix shows up as XPASS.
+The expected values are what a person reads in the document, as written. A bill that
+``gloxi.bill_block`` does not read goes into ``KNOWN_GAPS`` and is marked
+``xfail(strict=True)``, so a fix shows up as XPASS.
 ``report()`` lists every bill whose amount or due date was not read or was misread.
 """
 
@@ -34,24 +34,8 @@ CATEGORIES = frozenset(
      "issue_vs_due", "relative_due", "layout", "wording", "edge"}
 )  # fmt: skip
 
-# Bills that origin/main does not read as a person does: id -> why (strict xfail).
-KNOWN_GAPS = {
-    "uk-14": "an amount with one decimal digit (460,8 грн) is not read",
-    "uk-19": "a date with spaces around the dots (15. 01. 2027) is not read",
-    "uk-23": "a relative due term (до кінця місяця) is not read",
-    "uk-24": "a relative due term (до 10 числа наступного місяця) is not read",
-    "uk-29": "the due cue «Останній день оплати» is not known",
-    "uk-30": "the due cue «Оплатіть, будь ласка, до» is not known",
-    "es-19": "a date with spaces around the slashes (15 / 01 / 2027) is not read",
-    "es-24": "a relative due term (antes de fin de mes) is not read",
-    "es-25": "a relative due term (30 días desde la fecha de la factura) is not read",
-    "es-30": "the cues «Importe a pagar» and «Fecha de pago» are not known",
-    "es-31": "the due cue «Domiciliación bancaria el» is not known",
-    "pl-21": "a relative due term (w ciągu 14 dni) is not read",
-    "pl-22": "a relative due term (do końca miesiąca) is not read",
-    "pl-26": "the due cue «Termin zapłaty» is not known",
-    "pl-27": "the total cue «Należność ogółem» is not known",
-}
+# Bills not read as a person does: id -> why (strict xfail).
+KNOWN_GAPS: dict[str, str] = {}
 
 _SPACES = str.maketrans({"\u00a0": " ", "\u202f": " "})
 _NUMERIC_DATE = re.compile(r"\d{1,4}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{2,4}")

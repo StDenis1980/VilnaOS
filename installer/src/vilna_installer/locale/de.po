@@ -448,6 +448,9 @@ msgstr "Die gewählte Festplatte ist gerade nicht im Computer. Wählen Sie die F
 msgid "Two disks have the same id. Unplug the one that is not meant for Vilna."
 msgstr "Zwei Festplatten haben dieselbe Kennung. Trennen Sie die, auf die Vilna nicht soll."
 
+msgid "Two partitions have the same id, so they cannot be told apart. Choose another disk."
+msgstr "Zwei Partitionen haben dieselbe Kennung und lassen sich nicht unterscheiden. Wählen Sie eine andere Festplatte."
+
 msgid "This is the USB stick Vilna is running from. Choose another disk."
 msgstr "Das ist der USB-Stick, von dem Vilna gerade läuft. Wählen Sie eine andere Festplatte."
 

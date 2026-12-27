@@ -13,6 +13,7 @@ are kept.
 
 from __future__ import annotations
 
+import http.client
 import json
 import math
 import os
@@ -21,6 +22,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from gettext import gettext as _
 from pathlib import Path
@@ -74,6 +76,17 @@ EXTRA_DAILY = {
 }
 
 NO_DATA = _("No weather data.")
+# Physical bounds for values from the network. Outside them the answer is refused
+# (required fields) or the optional extra is left out.
+TEMP_MIN_C = -273.15  # absolute zero
+TEMP_MAX_C = 100.0
+WIND_MAX_KMH = 500.0
+PRECIP_MAX_MM = 3000.0
+# WMO weather interpretation codes that Open-Meteo returns (same list as wmo.py).
+WMO_CODES = frozenset(
+    {0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77}
+    | {80, 81, 82, 85, 86, 95, 96, 97, 99}
+)
 PLACE_UNRESOLVED = _("No weather data.")  # same honest sentence; reason is machine-readable
 
 _TZ = re.compile(r"^[A-Za-z0-9_+\-/]+$")
@@ -256,7 +269,7 @@ class UrllibTransport:
             raise TransportError("timeout", "the request timed out") from exc
         except urllib.error.HTTPError as exc:
             raise TransportError("http_error", f"HTTP {exc.code}") from exc
-        except (urllib.error.URLError, OSError, ValueError) as exc:
+        except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as exc:
             raise TransportError("no_network", str(exc) or "the request failed") from exc
 
 
@@ -276,7 +289,75 @@ def _code(value: Any) -> int | None:
         return None
     if float(value) != int(value):
         return None
-    return int(value)
+    code = int(value)
+    return code if code in WMO_CODES else None
+
+
+def _in_range(value: float | None, low: float, high: float) -> float | None:
+    if value is None or not low <= value <= high:
+        return None
+    return value
+
+
+def _temperature(value: Any) -> float | None:
+    return _in_range(_number(value), TEMP_MIN_C, TEMP_MAX_C)
+
+
+def _wind(value: Any) -> float | None:
+    return _in_range(_number(value), 0.0, WIND_MAX_KMH)
+
+
+def _precipitation(value: Any) -> float | None:
+    return _in_range(_number(value), 0.0, PRECIP_MAX_MM)
+
+
+def _percent(value: Any) -> float | None:
+    return _in_range(_number(value), 0.0, 100.0)
+
+
+def _direction(value: Any) -> float | None:
+    return _in_range(_number(value), 0.0, 360.0)
+
+
+def _is_day(value: Any) -> float | None:
+    number = _number(value)
+    return number if number in (0.0, 1.0) else None
+
+
+# How each optional extra is checked.
+EXTRA_CHECKS = {
+    "humidity_percent": _percent,
+    "gusts_kmh": _wind,
+    "wind_direction": _direction,
+    "rain_chance_percent": _percent,
+    "is_day": _is_day,
+}
+
+
+def _moment(value: Any) -> str | None:
+    """A current time that is a real calendar date and clock time."""
+    text = _text(value, _TIME)
+    if text is None:
+        return None
+    pattern = "%Y-%m-%d" if len(text) == 10 else "%Y-%m-%dT%H:%M"
+    if len(text) == 19:
+        pattern = "%Y-%m-%dT%H:%M:%S"
+    try:
+        datetime.strptime(text, pattern)
+    except ValueError:
+        return None
+    return text
+
+
+def _day(value: Any) -> date | None:
+    """A daily date that is a real calendar date."""
+    text = _text(value, _DATE, max_len=16)
+    if text is None:
+        return None
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        return None
 
 
 def _text(value: Any, pattern: re.Pattern[str], *, max_len: int = 64) -> str | None:
@@ -310,13 +391,13 @@ def _now_from(data: dict[str, Any], coords: Coords) -> dict[str, Any]:
     current = _object(data.get("current"))
     if current is None:
         return unavailable("missing_fields")
-    temperature = _number(current.get("temperature_2m"))
-    feels = _number(current.get("apparent_temperature"))
-    wind = _number(current.get("wind_speed_10m"))
-    precipitation = _number(current.get("precipitation"))
+    temperature = _temperature(current.get("temperature_2m"))
+    feels = _temperature(current.get("apparent_temperature"))
+    wind = _wind(current.get("wind_speed_10m"))
+    precipitation = _precipitation(current.get("precipitation"))
     code = _code(current.get("weather_code"))
     zone = _text(data.get("timezone"), _TZ)
-    time = _text(current.get("time"), _TIME)
+    time = _moment(current.get("time"))
     if None in (temperature, feels, wind, precipitation, code, zone, time):
         return unavailable("missing_fields")
     return {
@@ -349,26 +430,35 @@ def _forecast_from(data: dict[str, Any], coords: Coords, days: int) -> dict[str,
     if zone is None:
         return unavailable("missing_fields")
     out_days: list[dict[str, Any]] = []
+    previous: date | None = None
     for i in range(days):
-        date = _text(times[i], _DATE, max_len=16)
-        tmin = _number(columns["temperature_2m_min"][i])
-        tmax = _number(columns["temperature_2m_max"][i])
-        fmin = _number(columns["apparent_temperature_min"][i])
-        fmax = _number(columns["apparent_temperature_max"][i])
-        wind = _number(columns["wind_speed_10m_max"][i])
-        precip = _number(columns["precipitation_sum"][i])
+        day = _day(times[i])
+        tmin = _temperature(columns["temperature_2m_min"][i])
+        tmax = _temperature(columns["temperature_2m_max"][i])
+        fmin = _temperature(columns["apparent_temperature_min"][i])
+        fmax = _temperature(columns["apparent_temperature_max"][i])
+        wind = _wind(columns["wind_speed_10m_max"][i])
+        precip = _precipitation(columns["precipitation_sum"][i])
         code = _code(columns["weather_code"][i])
-        if None in (date, tmin, tmax, fmin, fmax, wind, precip, code):
+        if None in (day, tmin, tmax, fmin, fmax, wind, precip, code):
             return unavailable("missing_fields")
+        if day is None or tmin is None or tmax is None or fmin is None or fmax is None:
+            return unavailable("missing_fields")
+        # Days must follow each other, one calendar day apart.
+        if previous is not None and (day - previous).days != 1:
+            return unavailable("missing_fields")
+        if tmin > tmax or fmin > fmax:
+            return unavailable("missing_fields")
+        previous = day
         extra = {
-            name: value
+            name: checked
             for field, name in EXTRA_DAILY.items()
-            if (value := _at(daily.get(field), i)) is not None
+            if (checked := EXTRA_CHECKS[name](_raw_at(daily.get(field), i))) is not None
         }
         out_days.append(
             {
                 **extra,
-                "date": date,
+                "date": day.isoformat(),
                 "temperature_min_c": tmin,
                 "temperature_max_c": tmax,
                 "feels_like_min_c": fmin,
@@ -390,17 +480,17 @@ def _forecast_from(data: dict[str, Any], coords: Coords, days: int) -> dict[str,
     if now.get("available"):
         current = _object(data.get("current")) or {}
         extra = {
-            name: value
+            name: checked
             for field, name in EXTRA_CURRENT.items()
-            if (value := _number(current.get(field))) is not None
+            if (checked := EXTRA_CHECKS[name](current.get(field))) is not None
         }
         kept = ("temperature_c", "feels_like_c", "wind_kmh", "precipitation_mm", "weather_code")
         out["current"] = {**{k: now[k] for k in kept}, **extra}
     return out
 
 
-def _at(column: Any, i: int) -> float | None:
-    return _number(column[i]) if isinstance(column, list) and i < len(column) else None
+def _raw_at(column: Any, i: int) -> Any:
+    return column[i] if isinstance(column, list) and i < len(column) else None
 
 
 class Client:
