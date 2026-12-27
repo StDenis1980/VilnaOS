@@ -5,6 +5,7 @@ when it was not checked."""
 from __future__ import annotations
 
 import json
+import os
 
 from conftest import CLOUD_FILE, CLOUD_FOLDER
 
@@ -67,3 +68,11 @@ def test_check_all_lists_every_file_that_would_be_missed(disk, capsys, monkeypat
     monkeypatch.setitem(scan_mod.scan.__kwdefaults__, "attributes", lambda _p: CLOUD_FILE)
     assert main(["check", "--all", "--json", str(folder)]) == 0
     assert sorted(json.loads(capsys.readouterr().out)[0]["examples"]) == sorted(names)
+
+
+def test_a_folder_name_that_is_not_utf8_can_still_be_sent_as_a_notification(disk):
+    drive = os.fsdecode(b"OneDrive - \xff")
+    disk.file(f"Users/u/{drive}/Documents/a.txt")
+    msg = disk_message(scan_mod.disk_notes(disk.root))
+    assert msg is not None
+    msg.body.encode("utf-8")

@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .i18n import _
-from .scan import Notes, Report
+from .scan import Notes, Report, _printable
 
 # The notification's picture (vilna-icon-theme): a disk that cannot be read, or the
 # empty-cloud emblem that Files also puts on a folder with files only in the cloud.
@@ -24,7 +24,7 @@ class Message:
 
 def message(report: Report) -> Message | None:
     """One notification for one cloud folder, or None when all its files are here."""
-    name = report.folder.name
+    name = _printable(report.folder.name)
     if report.unreadable or report.unreadable_inside:
         # ntfs-3g: the folder (or one inside it) is a link that cannot be followed.
         return Message(
@@ -60,7 +60,7 @@ def disk_message(notes: Notes) -> Message | None:
         lines.append(
             _(
                 "These folders were moved into OneDrive, so copy your files from there: {folders}."
-            ).format(folders=", ".join(notes.moved))
+            ).format(folders=", ".join(_printable(m) for m in notes.moved))
         )
     if notes.google_links:
         count = str(notes.google_links) if notes.complete else f"{notes.google_links}+"
