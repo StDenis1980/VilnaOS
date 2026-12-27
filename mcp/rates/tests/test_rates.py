@@ -187,7 +187,7 @@ def test_bad_arguments_are_refused(web, clock, args):
         "http://www.ecb.europa.eu/x",
         "https://example.org/x",
         "https://www.ecb.europa.eu.example.org/x",
-        "https://user@bank.gov.ua/x",
+        "https://@bank.gov.ua/x",  # userinfo
         "file:///etc/passwd",
     ],
 )
