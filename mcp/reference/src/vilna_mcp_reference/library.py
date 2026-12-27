@@ -61,6 +61,11 @@ class Book:
         """Two files with one key are two snapshots or flavours of one reference."""
         return (self.project, self.lang)
 
+    @property
+    def variant(self) -> tuple[str, str, str, str]:
+        """Two files with one variant are two snapshots of one file."""
+        return (self.project, self.lang, self.selection, self.flavour)
+
 
 def parse(path: Path) -> Book | None:
     m = _NAME.match(path.name)

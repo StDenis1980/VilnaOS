@@ -67,7 +67,8 @@ class Kiwix:
                 if self.get("/catalog/v2/root.xml") is not None:
                     return
             except ReaderError:
-                time.sleep(0.05)
+                pass  # not listening yet
+            time.sleep(0.05)
         self.close()
         raise ReaderError(f"{PROGRAM} did not start in time")
 

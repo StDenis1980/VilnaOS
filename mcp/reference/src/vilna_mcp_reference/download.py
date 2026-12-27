@@ -147,10 +147,11 @@ def fetch(remote: Remote, folder: Path, opener: Opener = _open) -> Path:
         os.replace(part, target)
     finally:
         part.unlink(missing_ok=True)
-    # Only now may the older snapshot go.
+    # Only now may an older snapshot of this same file go; a file of another
+    # selection or flavour the person put here stays.
     for old in folder.glob("*.zim"):
         book = library.parse(old)
-        if old != target and book is not None and book.key == remote.book.key:
+        if old != target and book is not None and book.variant == remote.book.variant:
             old.unlink(missing_ok=True)
     return target
 

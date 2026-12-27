@@ -126,8 +126,10 @@ def test_download_only_after_yes(tmp_path):
 
     old = tmp_path / "wikipedia_uk_top_mini_2026-07.zim"
     old.write_bytes(b"old")
+    own = tmp_path / "wikipedia_uk_all_maxi_2026-04.zim"
+    own.write_bytes(b"put here by hand")
     assert download.get("uk", tmp_path, lambda _: "так", said.append, opener) == 0
-    assert [p.name for p in tmp_path.iterdir()] == [NAME]
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted([own.name, NAME])
 
 
 @pytest.mark.parametrize("kwargs", [{"sha": "0" * 64}, {"data": DATA + b"more"}])
