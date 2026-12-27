@@ -331,7 +331,7 @@ class CloudFolders:
         if r.returncode == 0:
             try:
                 items = json.loads(r.stdout or "[]")
-            except ValueError:
+            except (ValueError, RecursionError):
                 items = []
             for item in items if isinstance(items, list) else []:
                 name = item.get("Name") if isinstance(item, dict) else None

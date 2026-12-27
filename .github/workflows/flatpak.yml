@@ -123,8 +123,9 @@ jobs:
         run: |
           # A tiny test model (not the real one): this checks the build, not the answers.
           mkdir -p "$PWD/smoke"
-          curl -fsSL -o "$PWD/smoke/tiny.gguf" \
-            https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories260K.gguf
+          curl -fsSL --retry 3 -o "$PWD/smoke/tiny.gguf" \
+            https://huggingface.co/ggml-org/models-moved/resolve/499bc8821c6b12b4e53c5bffcb21ec206f212d81/tinyllamas/stories260K.gguf
+          echo "270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d  $PWD/smoke/tiny.gguf" | sha256sum -c -
           flatpak run --filesystem="$PWD/smoke" --command=python3 io.github.stdenis1980.Gloxi -c "
           from pathlib import Path
           import httpx

@@ -8,7 +8,7 @@
   <service name="download_url">
     <param name="protocol">https</param>
     <param name="host">huggingface.co</param>
-    <param name="path">/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf</param>
+    <param name="path">/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q8_0.gguf</param>
     <param name="filename">Qwen3-4B-Q8_0.gguf</param>
   </service>
   <service name="verify_file">

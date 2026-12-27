@@ -17,14 +17,38 @@ from .i18n import _
 from .messages import message
 from .scan import _printable, check_volume, scan
 
+_UNSAFE = (
+    set(range(0x20))
+    | set(range(0x7F, 0xA0))
+    | {0x061C, 0x200E, 0x200F, *range(0x202A, 0x202F), *range(0x2066, 0x206A)}
+)
+
+
+def _safe(text: str) -> str:
+    """Names from the disk shown in the terminal: control and BiDi characters as <U+XXXX>."""
+    return "".join(f"<U+{ord(ch):04X}>" if ord(ch) in _UNSAFE else ch for ch in _printable(text))
+
+
+def _safe_json(text: str) -> str:
+    """JSON text with BiDi and C1 characters escaped, so a terminal shows it as written."""
+    return "".join(
+        f"\\u{ord(ch):04x}" if ord(ch) in _UNSAFE and ord(ch) >= 0x7F else ch for ch in text
+    )
+
 
 def _check(path: Path, as_json: bool) -> int:
-    if not path.is_dir() and not path.is_symlink():
-        print(_("Not a folder: {path}").format(path=path), file=sys.stderr)
+    try:
+        if not path.is_dir() and not path.is_symlink():
+            print(_("Not a folder: {path}").format(path=_safe(str(path))), file=sys.stderr)
+            return 2
+        users = path / "Users"
+        reports = check_volume(path) if users.is_dir() and not users.is_symlink() else [scan(path)]
+    except OSError:
+        print(_("Not a folder: {path}").format(path=_safe(str(path))), file=sys.stderr)
         return 2
-    reports = check_volume(path) if (path / "Users").is_dir() else [scan(path)]
     if as_json:
-        print(json.dumps([r.as_dict() for r in reports], ensure_ascii=False, indent=2))
+        text = json.dumps([r.as_dict() for r in reports], ensure_ascii=False, indent=2)
+        print(_safe_json(text))
         return 0
     if not reports:
         print(_("No cloud folders found."))
@@ -34,13 +58,13 @@ def _check(path: Path, as_json: bool) -> int:
         if msg is None:
             print(
                 _("{folder}: all {count} files are on the disk").format(
-                    folder=report.folder, count=report.local
+                    folder=_safe(str(report.folder)), count=report.local
                 )
             )
             continue
-        print(f"{_printable(str(report.folder))}\n  {msg.title}\n  {msg.body}")
+        print(f"{_safe(str(report.folder))}\n  {_safe(msg.title)}\n  {msg.body}")
         for example in report.examples:
-            print(f"    {_printable(example)}")
+            print(f"    {_safe(example)}")
     return 0
 
 

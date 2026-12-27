@@ -15,6 +15,7 @@ numbers are never invented.
 
 from __future__ import annotations
 
+import http.client
 import math
 import os
 import socket
@@ -89,12 +90,15 @@ class UrllibTransport:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
         total = 0
         with self._open(req, timeout) as resp:
+            expected = resp.length
             while True:
                 try:
                     block = resp.read(65536)
-                except OSError as e:
+                except (OSError, http.client.IncompleteRead) as e:
                     raise SpeedError(type(e).__name__) from e
                 if not block:
+                    if expected is not None and total != expected:
+                        raise SpeedError("truncated")
                     return total
                 total += len(block)
                 if total > max_bytes:
@@ -205,7 +209,7 @@ class Client:
             upload_mbit_s=up,
             data_used_mb=round((down_bytes + up_bytes) / MB, 1),
         )
-        if down is not None:
+        if down:
             out["quality"] = "slow" if down < SLOW_MBIT else "fast" if down >= FAST_MBIT else "ok"
             # For the person's questions about how long a download takes.
             out["minutes_per_100_mb"] = round(100 * 8 / down / 60, 2)

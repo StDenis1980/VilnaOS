@@ -61,7 +61,12 @@ def _text_of(node: ET.Element | None) -> str:
 def _clean_text(value: str, *, max_len: int) -> str:
     # Drop NULs and other C0 controls so the JSON result stays a single line.
     # Direction marks and other injections are left for D136.
-    cleaned = "".join(ch if ch == "\t" or (ord(ch) >= 32 and ch != "\x7f") else " " for ch in value)
+    cleaned = "".join(
+        ch
+        if ch == "\t" or (ord(ch) >= 32 and ch != "\x7f" and not 0x80 <= ord(ch) <= 0x9F)
+        else " "
+        for ch in value
+    )
     return " ".join(cleaned.split())[:max_len]
 
 

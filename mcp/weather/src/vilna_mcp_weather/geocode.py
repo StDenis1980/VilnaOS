@@ -39,6 +39,7 @@ variable ``GLOXI_WEATHER_GEOCODE``).
 
 from __future__ import annotations
 
+import http.client
 import json
 import math
 import os
@@ -1178,6 +1179,8 @@ class UrllibTransport:
             raise TransportError(reason, str(exc.reason or exc)) from exc
         except OSError as exc:
             raise TransportError("no_network", str(exc)) from exc
+        except http.client.HTTPException as exc:
+            raise TransportError("no_network", str(exc) or "the response was cut") from exc
 
 
 def parse_body(raw: bytes) -> list[Place] | None:

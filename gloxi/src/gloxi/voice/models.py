@@ -4,11 +4,12 @@
 Every file is pinned by size and SHA-256, as the language model is
 (``gloxi.engine``). sherpa-onnx repackages the original models for the engine
 Gloxi uses; the licence is that of the original model, named here and shown
-to the person. The voices and the speech detector come from the releases of
-sherpa-onnx on GitHub. The speech recognition model comes file by file from
-the Hugging Face repository of the sherpa-onnx author, at a fixed commit
-(``PARAKEET``): a release file on GitHub can be replaced under the same name,
-a commit cannot. The Ukrainian stress dictionary comes from PyPI
+to the person. The voices and the speech detector are unchanged copies of
+files from the releases of sherpa-onnx on GitHub, kept in our own Hugging Face
+repository (``MIRROR_REPO``). The speech recognition model comes file by file
+from the Hugging Face repository of the sherpa-onnx author (``PARAKEET``).
+Both at a fixed commit: a release file on GitHub can be replaced under the
+same name, a commit cannot. The Ukrainian stress dictionary comes from PyPI
 (``STRESS_UK``). ``tools/check_voice.py`` checks these values against all three.
 
 Languages without a voice here are read by eSpeak NG (``VOICES``): it is
@@ -28,6 +29,8 @@ PYPI = "https://files.pythonhosted.org/packages"
 HUGGING_FACE = "https://huggingface.co"
 PARAKEET_REPO = "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"
 PARAKEET_COMMIT = "1b9656b62082e659d631466eedad15e7fa75b2e0"
+MIRROR_REPO = "StDenys1980/gloxi-voice-mirror"
+MIRROR_COMMIT = "a02697ed6cb260ab0bd7a3c9971821941530ae3f"
 
 
 @dataclass(frozen=True)
@@ -75,6 +78,7 @@ class Pack:
 _PARAKEET_NAME = "NVIDIA Parakeet TDT 0.6B v3 (int8)"
 _PARAKEET_FILES = f"{HUGGING_FACE}/{PARAKEET_REPO}/resolve/{PARAKEET_COMMIT}"
 _PARAKEET_SOURCE = N_("NVIDIA via sherpa-onnx on Hugging Face")
+_MIRROR = f"{HUGGING_FACE}/{MIRROR_REPO}/resolve/{MIRROR_COMMIT}"
 
 
 # Section 1: NVIDIA Parakeet TDT 0.6B v3, int8 (25 European languages: ours but ca, gl, eu).
@@ -132,10 +136,10 @@ SILERO_VAD = Pack(
     file=ModelFile(
         name="Silero VAD",
         filename="silero_vad.onnx",
-        url=f"{RELEASES}/asr-models/silero_vad.onnx",
+        url=f"{_MIRROR}/silero_vad.onnx",
         sha256="9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
         size=643_854,
-        source=N_("Silero via sherpa-onnx on GitHub"),
+        source=N_("Silero via sherpa-onnx on Hugging Face"),
         licence="MIT",
     ),
     folder="silero-vad",
@@ -149,10 +153,10 @@ PIPER_UK = Pack(
     file=ModelFile(
         name="Piper uk_UA ukrainian_tts (medium)",
         filename="vits-piper-uk_UA-ukrainian_tts-medium.tar.bz2",
-        url=f"{RELEASES}/tts-models/vits-piper-uk_UA-ukrainian_tts-medium.tar.bz2",
+        url=f"{_MIRROR}/vits-piper-uk_UA-ukrainian_tts-medium.tar.bz2",
         sha256="92be6ff21ebb1cbcc0c71121a6437db8d060cee5785287aaa6a19a2548f59c03",
         size=80_355_083,
-        source=N_("Piper via sherpa-onnx on GitHub"),
+        source=N_("Piper via sherpa-onnx on Hugging Face"),
         licence="CC0-1.0",
     ),
     folder="vits-piper-uk_UA-ukrainian_tts-medium",
@@ -168,10 +172,10 @@ KOKORO = Pack(
     file=ModelFile(
         name="Kokoro-82M v1.0 (int8)",
         filename="kokoro-int8-multi-lang-v1_0.tar.bz2",
-        url=f"{RELEASES}/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2",
+        url=f"{_MIRROR}/kokoro-int8-multi-lang-v1_0.tar.bz2",
         sha256="72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653",
         size=132_353_410,
-        source=N_("hexgrad via sherpa-onnx on GitHub"),
+        source=N_("hexgrad via sherpa-onnx on Hugging Face"),
         licence="Apache-2.0",
     ),
     folder="kokoro-int8-multi-lang-v1_0",
