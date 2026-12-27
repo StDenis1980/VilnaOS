@@ -168,3 +168,49 @@ jobs:
           ls "$loc/export/share/applications/$APP.desktop"
           ls "$loc"/export/share/icons/hicolor/*/apps/"$APP".png \
             || echo "::warning::the vendor's icon was not exported from /app/extra/export"
+
+  # Unpacking is not starting: a release that shrinks or moves files can
+  # install and still die at once. On the runner itself (the builder image of
+  # the job above has no X server): a virtual screen, and a window of a real
+  # size that is still there a while later.
+  kiro-start:
+    needs: pins
+    runs-on: ubuntu-latest
+    env:
+      APP: io.github.stdenis1980.Kiro
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and install the wrapper
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flatpak flatpak-builder xvfb x11-utils dbus-x11
+          # Ubuntu 24.04 keeps bubblewrap from making a user namespace.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # Ubuntu's appstreamcli wants the icon at build time; ours comes with
+          # the .deb at install time. The metadata is checked in the job above.
+          sed -i '1i appstream-compose: false' thirdparty/kiro/$APP.yml
+          flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --default-branch=stable \
+            --repo=repo --force-clean build thirdparty/kiro/$APP.yml
+          flatpak remote-add --user --no-gpg-verify check "file://$PWD/repo"
+          flatpak install --user -y --noninteractive check "$APP"
+      - name: Kiro opens a window and keeps it
+        run: |
+          set -eu
+          Xvfb :99 -screen 0 1280x800x24 -nolisten tcp &
+          export DISPLAY=:99
+          dbus-run-session -- bash -c '
+            flatpak run --user "$APP" --disable-gpu --verbose >kiro.log 2>&1 &
+            window() { xwininfo -root -tree | grep -iE "\"[^\"]*kiro[^\"]*\"" | grep -E " [0-9]{3,}x[0-9]{3,}\+"; }
+            for i in $(seq 90); do window && break; sleep 2; done
+            sleep 20
+            echo "windows after 20 more seconds:"
+            ok=0; window && ok=1
+            xwininfo -root -tree | head -40
+            tail -60 kiro.log
+            flatpak kill "$APP" || true
+            test "$ok" = 1
+          '

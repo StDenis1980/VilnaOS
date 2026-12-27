@@ -56,9 +56,9 @@ modules:
       - type: extra-data
         filename: app.deb
         only-arches: [x86_64]
-        url: https://releases.warp.dev/stable/v0.2026.12.02.08.21.stable_02/warp-terminal_0.2026.12.02.08.21.stable.02_amd64.deb
-        sha256: "1cf91cac211c3ea7772db15970b03eafddb4009776872125e568144fd2fe440e"
-        size: 130473560
+        url: https://releases.warp.dev/stable/v0.2026.12.16.08.18.stable_00/warp-terminal_0.2026.12.16.08.18.stable.00_amd64.deb
+        sha256: "a079d269cc10b59d490ecae25e2db9e3bd1506c492e9105b22d52471fc3ca10f"
+        size: 130132748
       - type: file
         path: apply_extra.sh
       - type: file
