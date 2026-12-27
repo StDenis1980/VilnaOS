@@ -50,6 +50,7 @@ PORTAL_FOLDER = re.compile(r"^/run/(?:flatpak|user/\d+)/doc/([0-9A-Za-z_-]+)((?:
 MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
 WEBSEARCH_TOOL = "org.vilna.mcp.websearch"
+REFERENCE_TOOL = "org.vilna.mcp.reference"
 NEWS_TOOL = "org.vilna.mcp.news"
 WEATHER_TOOL = "org.vilna.mcp.weather"
 HARDWARE_TOOL = "org.vilna.mcp.hardware"
@@ -1332,6 +1333,19 @@ def _external(
             result=result,
         )
     header: dict[str, Any] = {"status": "done", "external_data": True, "note": EXTERNAL_NOTE}
+    if op.name == "reference_search" and isinstance(result, dict):
+        from gloxi.sources import CITE_NOTE
+
+        # The model cites by number; the program writes the addresses (#774).
+        rows = [r for r in _items(result.get("articles")) if isinstance(r, dict)]
+        if rows:
+            header["note"] = f"{EXTERNAL_NOTE} {CITE_NOTE}"
+        result = result | {
+            "articles": [
+                {"number": first_source + i} | {k: v for k, v in r.items() if k != "url"}
+                for i, r in enumerate(rows)
+            ]
+        }
     if warnings:
         header |= {"warnings": list(warnings), "warning_note": WARNING_NOTE}
     text = _json(header) + "\n" + wrap(_json(result), source)
@@ -1755,6 +1769,30 @@ def news_enabled(env: Mapping[str, str] | None = None) -> bool:
         return False
 
 
+REFERENCE_FLAG_ENV = "GLOXI_REFERENCE"
+
+
+def reference_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the offline reference program (off by default).
+
+    ``GLOXI_REFERENCE`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] reference`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if REFERENCE_FLAG_ENV in env:
+        return str(env[REFERENCE_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_reference
+    except Exception:
+        return False
+
+
 HARDWARE_FLAG_ENV = "GLOXI_HARDWARE"
 
 
@@ -1881,6 +1919,8 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
         if tool == WEBSEARCH_TOOL and not websearch_enabled():
             continue
         if tool == NEWS_TOOL and not news_enabled():
+            continue
+        if tool == REFERENCE_TOOL and not reference_enabled():
             continue
         if tool == WEATHER_TOOL and not weather_enabled():
             continue

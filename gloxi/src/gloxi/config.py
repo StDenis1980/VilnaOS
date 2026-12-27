@@ -29,6 +29,7 @@ environment variables. The config file lives at
     enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
     websearch = false            # offer mcp/websearch (D138); off until measured
+    reference = false            # offer mcp/reference (offline Wikipedia); off until measured
     news = false                 # offer mcp/news (D132); off until measured
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
@@ -213,6 +214,9 @@ class Settings:
     tools_websearch: bool = False
     # Offer org.vilna.mcp.news (D132). Off until measured; GLOXI_NEWS overrides.
     tools_news: bool = False
+    # Offer org.vilna.mcp.reference (offline Wikipedia and Wiktionary). Off until
+    # measured; GLOXI_REFERENCE overrides.
+    tools_reference: bool = False
     # Forecast cache and caps (D128). Off until the weather client is wired.
     weather_cache: bool = False
     # Conservative default for one device; a setting or the environment can lower it.
@@ -377,6 +381,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     return Settings(
         tools_websearch=_flag(_get(env, "GLOXI_WEBSEARCH", tools, "websearch", False)),
         tools_news=_flag(_get(env, "GLOXI_NEWS", tools, "news", False)),
+        tools_reference=_flag(_get(env, "GLOXI_REFERENCE", tools, "reference", False)),
         open_meteo_credit=_flag(
             _get(env, "GLOXI_OPEN_METEO_CREDIT", tools, "open_meteo_credit", False)
         ),

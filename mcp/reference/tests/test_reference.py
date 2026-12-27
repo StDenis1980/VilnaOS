@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: Apache-2.0
+import base64
+import hashlib
+import io
+import shutil
+import subprocess
+
+import pytest
+
+from vilna_mcp_reference import download, library, text
+from vilna_mcp_reference.client import Client
+from vilna_mcp_reference.server import Server
+
+PNG = (
+    "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAN0lEQVR42u3OMQEAAAgDoK1/aM3g4QcJaCbD"
+    "nwxOTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTo0FZ0sBX1Sq1bIAAAAASUVORK5CYII="
+)
+PAGE = '<html><head><meta charset="utf-8"><title>{0}</title></head><body>{1}</body></html>'
+
+
+def test_only_named_snapshots_are_books_and_the_newest_wins(tmp_path):
+    for name in (
+        "wikipedia_uk_top_mini_2026-07.zim",
+        "wikipedia_uk_top_mini_2026-10.zim",
+        "wiktionary_en_simple_all_nopic_2026-10.zim",
+        "notes.zim",
+        "wikipedia_uk_top_mini_2026-11.zim.part",
+    ):
+        (tmp_path / name).write_bytes(b"x")
+    found = library.books(tmp_path)
+    assert [(b.project, b.lang, b.snapshot) for b in found] == [
+        ("wiktionary", "en_simple", "10.2026"),
+        ("wikipedia", "uk", "10.2026"),
+    ]
+    assert found[0].host == "simple.wiktionary.org"
+
+
+def test_text_leaves_out_scripts_and_footnotes():
+    html = "<p>Київ<sup>[1]</sup> — столиця.</p><script>evil()</script><style>p{}</style>"
+    assert text.plain(html, 100) == "Київ — столиця."
+    assert text.plain("<p>" + "слово " * 100 + "</p>", 20).endswith("…")
+
+
+def test_nothing_downloaded_is_said_not_invented(tmp_path):
+    out = Client(tmp_path).reference_search("Київ")
+    assert out["available"] is False and out["reason"] == "nothing_downloaded"
+    assert out["articles"] == []
+
+
+def test_server_refuses_unknown_arguments(tmp_path):
+    answer = Server(Client(tmp_path)).call("reference_search", {"query": "a", "url": "x"})
+    assert answer["isError"] is True
+
+
+needs_kiwix = pytest.mark.skipif(
+    not (shutil.which("kiwix-serve") and shutil.which("zimwriterfs")),
+    reason="needs kiwix-tools and zim-tools",
+)
+
+
+@needs_kiwix
+def test_search_a_real_file(tmp_path):
+    src, folder = tmp_path / "src", tmp_path / "books"
+    src.mkdir()
+    folder.mkdir()
+    (src / "i.png").write_bytes(base64.b64decode(PNG))
+    (src / "index.html").write_text(PAGE.format("Main", "main"), "utf-8")
+    body = "<h1>Київ</h1><p>Київ — столиця України, місто на річці Дніпро.</p>"
+    (src / "Київ").write_text(PAGE.format("Київ", body), "utf-8")
+    body = "<h1>Дніпро</h1><p>Дніпро — річка, на якій стоїть місто Київ.</p>"
+    (src / "Дніпро.html").write_text(PAGE.format("Дніпро", body), "utf-8")
+    subprocess.run(
+        ["zimwriterfs", "-w", "index.html", "-I", "i.png", "-l", "ukr", "-t", "test"]
+        + ["-d", "test", "-L", "test reference", "-c", "me", "-p", "me", "-n", "w"]
+        + [str(src), str(folder / "wikipedia_uk_top_mini_2026-10.zim")],
+        check=True,
+        capture_output=True,
+    )
+    client = Client(folder)
+    try:
+        out = client.reference_search("київ", lang="uk_UA.UTF-8")
+        found = client.reference_search("річка", limit=1)
+    finally:
+        client.close()
+    first = out["articles"][0]
+    assert first["title"] == "Київ" and "столиця України" in first["text"]
+    assert first["licence"] == "CC BY-SA 4.0" and first["snapshot"] == "10.2026"
+    assert first["url"].startswith("https://uk.wikipedia.org/wiki/")
+    assert [a["title"] for a in found["articles"]] == ["Дніпро"]  # full-text search
+
+
+DATA = b"zim bytes"
+NAME = "wikipedia_uk_top_mini_2026-10.zim"
+
+
+def _kiwix(sha=None, data=DATA, host="download.kiwix.org"):
+    href = f"https://{host}/zim/wikipedia/{NAME}.meta4"
+    feed = (
+        '<feed xmlns="http://www.w3.org/2005/Atom"><entry><flavour>mini</flavour>'
+        f'<link rel="{download.ACQUISITION}" href="{href}"/></entry></feed>'
+    )
+    meta = (
+        f'<metalink xmlns="urn:ietf:params:xml:ns:metalink"><file name="{NAME}">'
+        f'<size>{len(DATA)}</size><hash type="sha-256">{sha or hashlib.sha256(DATA).hexdigest()}'
+        "</hash></file></metalink>"
+    )
+    seen = []
+
+    def opener(url):
+        seen.append(url)
+        if url.startswith(download.CATALOG):
+            body = feed if "wikipedia_uk_top" in url else '<feed xmlns="x"/>'
+            return io.BytesIO(body.encode())
+        return io.BytesIO(meta.encode() if url.endswith(".meta4") else data)
+
+    return opener, seen
+
+
+def test_download_only_after_yes(tmp_path):
+    opener, seen = _kiwix()
+    said = []
+    assert download.get("uk", tmp_path, lambda _: "", said.append, opener) == 1
+    assert not list(tmp_path.iterdir())
+    assert not any(url.endswith(".zim") for url in seen)
+    assert any("10.2026" in line for line in said)
+
+    old = tmp_path / "wikipedia_uk_top_mini_2026-07.zim"
+    old.write_bytes(b"old")
+    assert download.get("uk", tmp_path, lambda _: "так", said.append, opener) == 0
+    assert [p.name for p in tmp_path.iterdir()] == [NAME]
+
+
+@pytest.mark.parametrize("kwargs", [{"sha": "0" * 64}, {"data": DATA + b"more"}])
+def test_a_damaged_file_is_not_kept(tmp_path, kwargs):
+    opener, _ = _kiwix(**kwargs)
+    old = tmp_path / "wikipedia_uk_top_mini_2026-07.zim"
+    old.write_bytes(b"old")
+    with pytest.raises(download.DownloadError):
+        download.get("uk", tmp_path, lambda _: "y", lambda _: None, opener)
+    assert [p.name for p in tmp_path.iterdir()] == [old.name]
+
+
+def test_another_host_in_the_catalog_is_not_used():
+    opener, _ = _kiwix(host="evil.example")
+    assert download.find("wikipedia_uk_top", "mini", opener) is None

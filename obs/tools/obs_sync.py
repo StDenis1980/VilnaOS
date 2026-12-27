@@ -210,6 +210,9 @@ TARBALLS: dict[str, Tarball] = {
     "vilna-mcp-reminders": Tarball(
         "mcp/reminders", pyproject_version("mcp/reminders"), extra=(("mcp/LICENSE", "LICENSE"),)
     ),
+    "vilna-mcp-reference": Tarball(
+        "mcp/reference", pyproject_version("mcp/reference"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
     "vilna-mcp-speedtest": Tarball(
         "mcp/speedtest", pyproject_version("mcp/speedtest"), extra=(("mcp/LICENSE", "LICENSE"),)
     ),

@@ -1277,6 +1277,8 @@ def test_a_stem_chosen_for_one_message_picks_its_own_program_first(monkeypatch):
     monkeypatch.setenv("GLOXI_REMINDERS", "1")
     # Speed test is behind [tools] speedtest / GLOXI_SPEEDTEST, off by default.
     monkeypatch.setenv("GLOXI_SPEEDTEST", "1")
+    # The offline reference is behind [tools] reference / GLOXI_REFERENCE, off by default.
+    monkeypatch.setenv("GLOXI_REFERENCE", "1")
     for tool in stem_file():
         stems = [w for w in gtools._program_words()[tool][""] if not w.endswith("$")]
         sample = stems[0]
