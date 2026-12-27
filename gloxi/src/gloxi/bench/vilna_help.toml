@@ -159,8 +159,8 @@ checks = { lang = "en", contains_any = ["openSUSE Aeon", "in Europe", "in the EU
 [[task]]
 id = "vilna-en-preview"
 category = "довідка Vilna"
-prompt = "Can I install a ready Gloxi package today, or do I have to wait? When is version 0.1 due?"
-checks = { lang = "en", contains_any = ["January 2027", "build it from source", "from source", "source code", "compile"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+prompt = "Can I install a ready Gloxi package today, or do I have to wait? When did version 0.2 come out?"
+checks = { lang = "en", contains_any = ["13 December 2026", "December 13, 2026", "December 2026", "gloxi.flatpak"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-remove"
@@ -279,8 +279,8 @@ checks = { lang = "pl", contains_any = ["openSUSE Aeon", "w Europie", "w UE", "1
 [[task]]
 id = "vilna-pl-when"
 category = "довідка Vilna"
-prompt = "Kiedy ukaże się Gloxi 0.1 i sama Vilna OS? Czy mogę już czegoś spróbować?"
-checks = { lang = "pl", contains_any = ["styczniu 2027", "stycznia 2027", "2027", "z kodu", "ze źródeł", "skompil", "zamknięty test"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+prompt = "Kiedy ukaże się Gloxi 0.2 i sama Vilna OS? Czy mogę już czegoś spróbować?"
+checks = { lang = "pl", contains_any = ["13 grudnia 2026", "grudniu 2026", "2027", "zamknięty test"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-hardware"
@@ -351,8 +351,8 @@ checks = { lang = "lt", contains_any = ["openSUSE Aeon", "Europoje", "serveriai 
 [[task]]
 id = "vilna-lt-when"
 category = "довідка Vilna"
-prompt = "Kada pasirodys paruoštas Gloxi 0.1 paketas ir pati Vilna OS?"
-checks = { lang = "lt", contains_any = ["2027 m. sausį", "2027", "kompiliuoti", "uždaras bandymas"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+prompt = "Kada pasirodė paruoštas Gloxi 0.2 paketas ir pati Vilna OS?"
+checks = { lang = "lt", contains_any = ["gruodžio 13", "2026 m. gruodį", "2027", "uždaras bandymas"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-hardware"
@@ -591,8 +591,8 @@ stems = ["openSUSE Aeon", "servers are in Europe", "10 languages", "15 soon"]
 [[source]]
 id = "vilna-en-preview"
 path = "site/src/i18n/en.json"
-heading = "Gloxi 0.1 comes out at the end of January 2027"
-stems = ["January 2027", "build it from source"]
+heading = "Gloxi 0.2.0 preview was released on 13 December 2026"
+stems = ["13 December 2026", "test version"]
 
 [[source]]
 id = "vilna-en-remove"
@@ -712,7 +712,7 @@ stems = ["openSUSE Aeon", "w Europie", "10 języków", "wkrótce 15"]
 id = "vilna-pl-when"
 path = "site/src/i18n/pl.json"
 heading = "Pierwszy krok to"
-stems = ["styczniu 2027", "zbudować z kodu", "zamknięty test"]
+stems = ["13 grudnia 2026", "zamknięty test"]
 
 [[source]]
 id = "vilna-pl-hardware"
@@ -784,7 +784,7 @@ stems = ["openSUSE Aeon", "Europoje", "10 kalbų", "15"]
 id = "vilna-lt-when"
 path = "site/src/i18n/lt.json"
 heading = "Pirmasis žingsnis"
-stems = ["2027 m. sausį", "sukompiliuoti iš kodo", "uždaras bandymas"]
+stems = ["gruodžio 13", "uždaras bandymas"]
 
 [[source]]
 id = "vilna-lt-hardware"

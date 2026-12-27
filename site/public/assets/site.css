@@ -146,6 +146,32 @@ form.feedback button { border: 0; font: inherit; font-weight: 700; cursor: point
 .error:target { display: block; }
 .error p { margin: 0; }
 
+/* /features/: situations and the table of what works. The state is always written
+   out, so the colour of its mark is never the only signal. */
+.state {
+  display: inline-block; font-size: 13px; font-weight: 700; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; color: var(--text);
+}
+.state-now { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.state-off { border-color: var(--gold); }
+.state-wip { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.situation summary { cursor: pointer; font-weight: 700; }
+.situation summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+.situation summary .state { margin-left: 8px; }
+.situation .say { font-size: 19px; }
+table.bench.features { min-width: 0; margin: 0 0 24px; }
+table.bench.features caption { text-align: left; font-weight: 700; padding: 0 0 8px; }
+table.bench.features tbody th { font-weight: 400; }
+table.bench.features td { width: 1%; }
+@media (max-width: 480px) {
+  .state { white-space: normal; }
+  dl.facts.legend { grid-template-columns: 1fr; }
+  dl.facts.legend dd { margin-bottom: 8px; }
+  table.bench.features { font-size: 14px; }
+  table.bench.features th, table.bench.features td { padding: 6px 8px; overflow-wrap: anywhere; hyphens: auto; }
+  table.bench.features td { width: 38%; }
+}
+
 /* Tables of measurements: scroll sideways on a narrow screen. */
 .table-wrap { overflow-x: auto; margin: 16px 0; }
 table.bench { border-collapse: collapse; min-width: 620px; width: 100%; font-size: 15px; }
