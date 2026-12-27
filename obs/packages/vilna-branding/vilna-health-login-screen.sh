@@ -1,0 +1,101 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# health-checker plugin: can the person log in after the update?
+#
+# health-checker runs every plugin in /usr/libexec/health-checker with
+# "check"; a failure of any of them ends in a rollback. The openSUSE plugins
+# already cover the file systems, /etc, /tmp, logind and the RPM database.
+# This one adds the message bus and the login screen.
+#
+# Only local things are required here. The network, Gloxi, the cloud,
+# Flatpak, sound and Bluetooth never fail this check: a person offline, or a
+# server that is down, must not undo a good update. Failed units are written
+# to the journal as a warning and nothing more.
+#
+# The check is required only while the boot entry is still being tried (a
+# new snapshot). On one that has already booted well there is nothing newer
+# to take back, and a failure would mean a reboot and then an emergency
+# shell, so it only warns there.
+
+# A command that fails by surprise must not by itself undo an update.
+set -euo pipefail
+
+BLESS_BOOT=${VILNA_BLESS_BOOT:-/usr/lib/systemd/systemd-bless-boot}
+CMDLINE=${VILNA_CMDLINE:-/proc/cmdline}
+# Seconds: how long the login screen may take to start, and how long it has
+# to stay up after that. Generous, for slow disks.
+WAIT=${VILNA_HEALTH_WAIT:-180}
+SETTLE=${VILNA_HEALTH_SETTLE:-20}
+STEP=${VILNA_HEALTH_STEP:-2}
+
+warn() { logger -p user.warning -t vilna-health "$*" || true; }
+
+trying_new_entry() {
+    case $("$BLESS_BOOT" status 2>/dev/null) in
+    indeterminate | dirty) return 0 ;;
+    *) return 1 ;;
+    esac
+}
+
+# Someone who boots to text mode, by setting or for one boot, has no login
+# screen to check.
+graphical_boot() {
+    local word target=""
+    for word in $(cat "$CMDLINE" 2>/dev/null); do
+        case $word in
+        systemd.unit=graphical.target | 5) target=graphical.target ;;
+        systemd.unit=* | single | rescue | emergency | [13]) target=text ;;
+        esac
+    done
+    [ "${target:-$(systemctl get-default 2>/dev/null)}" = graphical.target ]
+}
+
+dm() { systemctl show -p "$1" --value display-manager.service 2>/dev/null; }
+
+login_screen_up() {
+    local waited=0 state restarts
+    while :; do
+        state=$(dm ActiveState)
+        [ "$state" = active ] && break
+        [ "$state" = failed ] && return 1
+        [ "$waited" -ge "$WAIT" ] && return 1
+        sleep "$STEP"
+        waited=$((waited + STEP))
+    done
+    # A display manager that starts and crashes is "active" for a moment.
+    restarts=$(dm NRestarts)
+    sleep "$SETTLE"
+    [ "$(dm ActiveState)" = active ] && [ "$(dm NRestarts)" = "$restarts" ]
+}
+
+check() {
+    local problem="" failed
+    failed=$(systemctl list-units --state=failed --plain --no-legend --no-pager 2>/dev/null |
+        awk '{print $1}' | tr '\n' ' ') || failed=""
+    [ -z "${failed// /}" ] || warn "failed units (not a reason to roll back by themselves): $failed"
+
+    if ! timeout 30 busctl --system list >/dev/null 2>&1; then
+        problem="the system message bus does not answer"
+    elif graphical_boot && ! login_screen_up; then
+        problem="the login screen did not start or did not stay up"
+    fi
+    [ -n "$problem" ] || return 0
+
+    if trying_new_entry; then
+        logger -p user.err -t vilna-health "$problem" || true
+        return 1
+    fi
+    warn "$problem; this state has booted well before, so no rollback"
+    return 0
+}
+
+case ${1:-} in
+check) check ;;
+# Nothing to stop: the person needs what is left of the system to repair it.
+stop) ;;
+*)
+    echo "Usage: $0 {check|stop}" >&2
+    exit 1
+    ;;
+esac
