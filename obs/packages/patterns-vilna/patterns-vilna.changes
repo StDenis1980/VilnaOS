@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Sun Dec 27 11:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.31: vilna-mcp-rates, official exchange rates for Gloxi (VilnaOS #936);
+  0.30 is left to the pull requests opened before
+
+-------------------------------------------------------------------
 Thu Dec 24 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.29: vilna-mcp-websearch, the web search of Gloxi (VilnaOS #415)
