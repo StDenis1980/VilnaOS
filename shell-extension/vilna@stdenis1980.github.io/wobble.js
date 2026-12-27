@@ -16,6 +16,7 @@ import St from 'gi://St';
 
 import {Jelly, MAX_OFFSET, wobbles} from './lib/wobble.js';
 import {liftPivot} from './lib/windowMotion.js';
+import {reducedMotion} from './reducedMotion.js';
 
 const MOVING = new Set([Meta.GrabOp.MOVING, Meta.GrabOp.KEYBOARD_MOVING]
     .filter(op => op !== undefined));
@@ -87,7 +88,7 @@ export class Wobble {
 
     _on() {
         return wobbles(this._settings.get_string('window-motion'), this._settings.get_boolean('window-wobble')) &&
-            St.Settings.get().enable_animations;
+            St.Settings.get().enable_animations && !reducedMotion();
     }
 
     _begin(window, op) {

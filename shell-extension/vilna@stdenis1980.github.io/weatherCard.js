@@ -13,6 +13,7 @@ import {skyColours} from './lib/weatherSky.js';
 import {weatherKind, weatherScene} from './lib/widgets.js';
 import {Sky} from './sky.js';
 import {verticalBox} from './vbox.js';
+import {reducedMotion} from './reducedMotion.js';
 
 // Half of a turn; the whole is «panel» of docs/design/motion/tokens.json,
 // as is the opening of the card.
@@ -150,6 +151,12 @@ export function answerCard(model, code, words) {
 // Turns the card: half way round, swap() changes what is on it, and it
 // comes back. With animations off, ease() jumps to the end.
 export function turn(actor, swap) {
+    if (reducedMotion()) {
+        actor.remove_all_transitions();
+        actor.rotation_angle_y = 0;
+        swap();
+        return;
+    }
     actor.set_pivot_point(0.5, 0.5);
     actor.ease({
         rotation_angle_y: 90,

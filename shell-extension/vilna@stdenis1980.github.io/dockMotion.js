@@ -20,6 +20,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {iconMotion, pivotFor} from './lib/dock.js';
+import {reducedMotion} from './reducedMotion.js';
 
 const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 
@@ -82,7 +83,7 @@ export class DockMotion {
     _options() {
         return {
             motion: this._settings.get_string('dock-icon-motion'),
-            reduced: this._settings.get_string('window-motion') === 'reduced',
+            reduced: this._settings.get_string('window-motion') === 'reduced' || reducedMotion(),
             animations: St.Settings.get().enable_animations,
         };
     }

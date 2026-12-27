@@ -19,6 +19,7 @@ import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {liftFor, liftPivot, motionFor} from './lib/windowMotion.js';
+import {reducedMotion} from './reducedMotion.js';
 
 // GNOME Shell's sets of windows it is animating, by event.
 const EVENTS = [
@@ -72,7 +73,8 @@ export class WindowMotion {
     }
 
     get style() {
-        return this._settings.get_string('window-motion');
+        const style = this._settings.get_string('window-motion');
+        return style === 'vilna' && reducedMotion() ? 'reduced' : style;
     }
 
     enable() {
