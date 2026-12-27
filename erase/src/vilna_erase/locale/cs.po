@@ -3,7 +3,7 @@ msgid ""
 msgstr "Language: cs\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\nX-Vilna-Review: not reviewed by a native speaker\n"
 
 msgid "Erase everything"
-msgstr "Vymazat vše"
+msgstr "Smazat vše"
 
 msgid "The disk of this computer is not encrypted, so it cannot be erased securely from here."
 msgstr "Disk tohoto počítače není šifrovaný, takže ho odtud nelze bezpečně vymazat."

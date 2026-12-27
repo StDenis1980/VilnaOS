@@ -15,7 +15,7 @@ msgid "Every account, file, program, setting and password on this computer will 
 msgstr "Буде стерто всі облікові записи, файли, програми, налаштування й паролі на цьому комп'ютері."
 
 msgid "This cannot be undone. The computer switches off and Vilna has to be installed again."
-msgstr "Це не можна скасувати. Комп'ютер вимкнеться, а Вільну доведеться встановити заново."
+msgstr "Це не можна скасувати. Комп'ютер вимкнеться, і систему «Вільна» треба буде встановити заново."
 
 msgid "Copies in backups and clouds stay. Remove this computer from your online accounts yourself."
 msgstr "Копії та файли в хмарах залишаються. Видаліть цей комп'ютер зі своїх облікових записів в інтернеті самостійно."
