@@ -79,3 +79,30 @@ def test_second_device_of_the_system_btrfs():
 def test_live_system_has_nothing_to_erase():
     got = plan(disk(dev("/dev/sda1", fstype="iso9660", mounts=["/run/overlay"]), path="/dev/sda"))
     assert got.blockers == (p.NO_SYSTEM,)
+
+
+def volume(mounts=("/",)):
+    return dev("/dev/mapper/vg-root", "lvm", "btrfs", mounts, uuid="L")
+
+
+def test_volume_partly_outside_luks_is_refused():
+    pv = dev("/dev/mapper/cr_pv", "crypt", "LVM2_member", children=[volume()])
+    bare = dev("/dev/sdb1", fstype="LVM2_member", children=[volume()])
+    got = plan(disk(luks("/dev/sda2", pv)), disk(bare, path="/dev/sdb"))
+    assert got.blockers == (p.NOT_ENCRYPTED,)
+    assert not got.erase
+
+
+def test_volume_over_two_luks_containers_erases_both():
+    one = dev("/dev/mapper/cr_one", "crypt", "LVM2_member", children=[volume()])
+    two = dev("/dev/mapper/cr_two", "crypt", "LVM2_member", children=[volume()])
+    got = plan(disk(luks("/dev/sda2", one)), disk(luks("/dev/sdb1", two), path="/dev/sdb"))
+    assert {v.path for v in got.erase} == {"/dev/sda2", "/dev/sdb1"}
+
+
+def test_memory_cards_and_bare_swap_are_named():
+    got = plan(
+        disk(ESP, luks("/dev/nvme0n1p2", root()), dev("/dev/nvme0n1p3", fstype="swap")),
+        disk(dev("/dev/sda1", fstype="vfat"), path="/dev/sda"),
+    )
+    assert [v.path for v in got.keep] == ["/dev/nvme0n1p3", "/dev/sda1"]

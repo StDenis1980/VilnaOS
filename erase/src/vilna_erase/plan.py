@@ -62,7 +62,8 @@ class _Node:
     uuid: str
     size: int
     mounts: tuple[str, ...]
-    parent: str | None
+    #: Every device underneath: an LVM volume or RAID can have several.
+    parents: set[str]
 
 
 def _walk(devices: list[dict[str, Any]], parent: str | None = None):
@@ -74,24 +75,32 @@ def _walk(devices: list[dict[str, Any]], parent: str | None = None):
             uuid=d.get("uuid") or "",
             size=int(d.get("size") or 0),
             mounts=tuple(m for m in d.get("mountpoints") or () if m),
-            parent=parent,
+            parents={parent} if parent else set(),
         )
         yield from _walk(d.get("children") or [], d["path"])
 
 
 def make_plan(lsblk: dict[str, Any]) -> Plan:
     nodes: dict[str, _Node] = {}
+    # lsblk lists such a device once under each of its parents.
     for node in _walk(lsblk.get("blockdevices") or []):
-        nodes.setdefault(node.path, node)
+        nodes.setdefault(node.path, node).parents.update(node.parents)
 
-    def container(node: _Node) -> _Node | None:
-        """The LUKS container ``node`` lives in (also through LVM or RAID)."""
-        while node.parent is not None:
-            parent = nodes[node.parent]
+    def containers(node: _Node) -> set[str] | None:
+        """The LUKS containers ``node`` lives in; None when a part of it is outside."""
+        if not node.parents:
+            return None
+        found: set[str] = set()
+        for path in node.parents:
+            parent = nodes[path]
             if node.type == "crypt" and parent.fstype == "crypto_LUKS":
-                return parent
-            node = parent
-        return None
+                found.add(path)
+                continue
+            below = containers(parent)
+            if below is None:
+                return None
+            found |= below
+        return found
 
     holding = [n for n in nodes.values() if set(n.mounts) & set(DATA_PATHS)]
     if not any("/" in n.mounts for n in holding):
@@ -102,10 +111,11 @@ def make_plan(lsblk: dict[str, Any]) -> Plan:
 
     targets: dict[str, bool] = {}  # container path -> holds "/"
     for node in holding:
-        luks = container(node)
+        luks = containers(node)
         if luks is None:
             return Plan(blockers=(NOT_ENCRYPTED,))
-        targets[luks.path] = targets.get(luks.path, False) or "/" in node.mounts
+        for path in luks:
+            targets[path] = targets.get(path, False) or "/" in node.mounts
 
     erase = tuple(
         Volume(path, nodes[path].size, "crypto_LUKS")
@@ -113,14 +123,16 @@ def make_plan(lsblk: dict[str, Any]) -> Plan:
     )
 
     def erased(node: _Node) -> bool:
-        luks = container(node)
-        return node.path in targets or (luks is not None and luks.path in targets)
+        luks = containers(node)
+        return node.path in targets or (luks is not None and luks <= targets.keys())
 
     keep = tuple(
         Volume(n.path, n.size, n.fstype)
         for n in nodes.values()
-        # The EFI partition holds only start-up files; swap and zram are not listed.
-        if n.fstype not in ("", "swap", "vfat", "squashfs", "iso9660")
+        # Our EFI partition holds only start-up files; zram is memory, not a disk.
+        # A swap partition outside LUKS may hold pieces of files, so it is listed.
+        if n.fstype not in ("", "squashfs", "iso9660")
+        and not set(n.mounts) & {"/boot/efi", "/efi"}
         and not erased(n)
         and not n.path.startswith(("/dev/zram", "/dev/loop"))
     )
