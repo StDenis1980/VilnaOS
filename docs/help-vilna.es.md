@@ -15,6 +15,10 @@ Un procesador Intel o AMD de 64 bits y al menos 8 GB de memoria; con 16 GB va m�
 
 Vilna guarda estados del sistema antes de las actualizaciones. Para volver, pídeselo a Gloxi: muestra los estados guardados (número, fecha, cuál está en uso) y propone volver al que elijas. Volver atrás es una acción de riesgo: Sandro pide permiso cada vez y muestra el número del estado, y Gloxi no lo hace por sí solo. Solo un administrador puede hacerlo. Surte efecto tras reiniciar, y se puede deshacer volviendo al estado anterior. No pierdes tus archivos personales.
 
+## ¿Cómo borro todo antes de vender o regalar el ordenador?
+
+Abra «Borrar todo», lea qué se borrará y qué se conservará, escriba el nombre del equipo y la contraseña de administrador. El equipo se apaga y los datos ya no se pueden abrir ni con la contraseña ni con la clave de recuperación. No se puede deshacer, así que copie antes lo que necesite. Las copias de seguridad y los archivos en la nube se conservan. Un disco sin cifrar no se puede borrar así. Gloxi no puede hacerlo por usted.
+
 ## ¿Cómo instalo un programa desde un archivo .deb?
 
 Haz doble clic en el archivo `.deb`: se abre la ventana `vilna-deb`. Muestra nombre, versión, autor, tamaño y suma de comprobación, y avisa de que el programa se ejecuta fuera del entorno aislado y ve tu carpeta personal; la primera vez Vilna descarga unos 300 MB para un contenedor Debian aparte. Para programas conocidos la ventana ofrece antes la versión de la tienda (Flatpak). Instalar requiere que pulses el botón «Instalar». Para quitarlo, clic derecho o `vilna-deb remove`.

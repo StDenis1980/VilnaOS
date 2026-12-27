@@ -345,6 +345,7 @@ class TestLiveRepo(unittest.TestCase):
                 "backup",
                 "cloudfolders",
                 "debapps",
+                "erase",
                 "gloxi",
                 "installer",
                 "reports/feedback",
@@ -352,7 +353,7 @@ class TestLiveRepo(unittest.TestCase):
                 "windisk",
             ],
         )
-        self.assertEqual(len(report.rows), 99)
+        self.assertEqual(len(report.rows), 113)
         self.assertEqual(report.total_syntax_errors, 0)
         self.assertEqual(report.total_placeholder_mismatches, 0)
         self.assertEqual(report.total_untranslated, 0)

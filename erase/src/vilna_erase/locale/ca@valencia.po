@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr "Language: ca@valencia\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Erase everything"
+msgstr "Esborra-ho tot"
+
+msgid "The disk of this computer is not encrypted, so it cannot be erased securely from here."
+msgstr "El disc d’este ordinador no està xifrat, així que no es pot esborrar de manera segura des d’aquí."
+
+msgid "The system disk could not be found, so nothing can be erased."
+msgstr "No s’ha trobat el disc del sistema, així que no es pot esborrar res."
+
+msgid "Every account, file, program, setting and password on this computer will be erased."
+msgstr "S’esborraran tots els comptes, fitxers, programes, paràmetres i contrasenyes d’este ordinador."
+
+msgid "This cannot be undone. The computer switches off and Vilna has to be installed again."
+msgstr "Açò no es pot desfer. L’ordinador s’apagarà i caldrà tornar a instal·lar Vilna."
+
+msgid "Copies in backups and clouds stay. Remove this computer from your online accounts yourself."
+msgstr "Les còpies de seguretat i els fitxers al núvol es conserven. Lleveu vosaltres este ordinador dels vostres comptes en línia."
+
+msgid "These stay as they are and may hold your files:"
+msgstr "Açò es queda com està i pot contindre els vostres fitxers:"
+
+msgid "Accounts that will be erased: {names}"
+msgstr "Comptes que s’esborraran: {names}"
+
+msgid "To confirm, type the name of this computer: {name}"
+msgstr "Per a confirmar, escriviu el nom d’este ordinador: {name}"
+
+msgid "The name does not match. Nothing was erased."
+msgstr "El nom no coincideix. No s’ha esborrat res."
+
+msgid "Cancelled. Nothing was erased."
+msgstr "Cancel·lat. No s’ha esborrat res."
+
+msgid "Erasing did not finish. Do not give the computer away yet."
+msgstr "L’esborrament no ha acabat. No entregueu encara l’ordinador."
+
+msgid "The disks could not be read, so nothing can be erased."
+msgstr "No s’han pogut llegir els discos, així que no es pot esborrar res."
+
+msgid "Run this in a terminal yourself. Nothing was erased."
+msgstr "Executeu-ho vosaltres en un terminal. No s’ha esborrat res."

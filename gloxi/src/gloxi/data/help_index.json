@@ -385,6 +385,12 @@
       "text": "Abra la ventana de Gloxi y pulse el botón «Búsqueda web» de arriba (el icono del globo). Active «Permitir que Gloxi busque en la web» (desactivado por defecto; se aplica la próxima vez que arranque Gloxi). Los probadores eligen «Un servidor SearXNG», dejan la dirección https://search.vilnaos.com y escriben el nombre y la contraseña que recibieron; un servidor SearXNG propio se escribe igual. La otra opción es Brave Search con su propia clave, que se obtiene en Brave según sus condiciones. Pulse «Guardar». La contraseña y la clave se guardan en el anillo de claves de GNOME. El servicio elegido recibe lo que usted busca. «Quitar» borra lo guardado."
     },
     {
+      "heading": "¿Cómo borro todo antes de vender o regalar el ordenador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Abra «Borrar todo», lea qué se borrará y qué se conservará, escriba el nombre del equipo y la contraseña de administrador. El equipo se apaga y los datos ya no se pueden abrir ni con la contraseña ni con la clave de recuperación. No se puede deshacer, así que copie antes lo que necesite. Las copias de seguridad y los archivos en la nube se conservan. Un disco sin cifrar no se puede borrar así. Gloxi no puede hacerlo por usted."
+    },
+    {
       "heading": "¿Cómo entro y firmo en España: Cl@ve, certificado digital FNMT, AutoFirma, DNIe?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -563,6 +569,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Yes. Gloxi thinks on your computer. The first start downloads the model (about 2.5 GB); after that it works without the internet: conversations, files in the allowed folders, settings. Only features that need live data from the network do not answer offline, and Gloxi says plainly that there is no data."
+    },
+    {
+      "heading": "How do I erase everything before I sell or give away the computer?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Open \"Erase everything\", read what will be erased and what stays, type the name of the computer and the administrator password. The computer switches off, and the data can no longer be opened, neither with the password nor with the recovery key. This cannot be undone, so copy what you need first. Backups and files in clouds stay. A disk that is not encrypted cannot be erased this way. Gloxi cannot do it for you."
     },
     {
       "heading": "How do I install a program from a .deb file?",
@@ -809,6 +821,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Підписують на сайті в браузері, наприклад на czo.gov.ua/sign або ca.diia.gov.ua/sign. Найпростіше з Дія.Підписом: на сайті оберіть «Дія.Підпис», відскануйте QR-код застосунком Дія на телефоні й підтвердьте там. Дія.Підпис доступний власникам ID-картки або біометричного закордонного паспорта. Хмарний підпис банку чи сервісу працює схоже: оберіть на сайті «Хмарний», свого надавача й підтвердьте в його застосунку. Файловий ключ (Key-6.dat, .pfx, .jks) сайти підпису приймають так: вибираєте файл і вводите пароль. У Vilna ми ці способи ще не перевіряли на практиці. Апаратні ключі (токени, смарт-картки) потребують додаткових програм, їхня робота у Vilna не перевірена, тож не розраховуйте на них. Файл ключа й пароль вводьте лише на офіційному сайті; Gloxi їх не давайте, він не підписує документи."
+    },
+    {
+      "heading": "Як стерти все перед продажем чи передачею комп'ютера?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Відкрийте «Стерти все», прочитайте, що буде стерто й що залишиться, введіть назву комп'ютера й пароль адміністратора. Комп'ютер вимкнеться, і дані вже не відкрити ні паролем, ні ключем відновлення. Скасувати це не можна, тому спершу скопіюйте потрібне. Копії та файли в хмарах залишаються. Незашифрований диск так стерти не можна. Gloxi не може зробити це за вас."
     },
     {
       "heading": "Як увійти на сайти держави й підписати документ в Іспанії: Cl@ve, сертифікат FNMT, AutoFirma, DNIe?",

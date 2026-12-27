@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr "Language: gl\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Erase everything"
+msgstr "Borrar todo"
+
+msgid "The disk of this computer is not encrypted, so it cannot be erased securely from here."
+msgstr "O disco deste computador non está cifrado, así que non se pode borrar de forma segura desde aquí."
+
+msgid "The system disk could not be found, so nothing can be erased."
+msgstr "Non se atopou o disco do sistema, así que non se pode borrar nada."
+
+msgid "Every account, file, program, setting and password on this computer will be erased."
+msgstr "Borraranse todas as contas, ficheiros, programas, axustes e contrasinais deste computador."
+
+msgid "This cannot be undone. The computer switches off and Vilna has to be installed again."
+msgstr "Isto non se pode desfacer. O computador apagarase e haberá que instalar Vilna de novo."
+
+msgid "Copies in backups and clouds stay. Remove this computer from your online accounts yourself."
+msgstr "As copias de seguridade e os ficheiros na nube consérvanse. Retire vostede este computador das súas contas en liña."
+
+msgid "These stay as they are and may hold your files:"
+msgstr "Isto queda como está e pode conter os seus ficheiros:"
+
+msgid "Accounts that will be erased: {names}"
+msgstr "Contas que se borrarán: {names}"
+
+msgid "To confirm, type the name of this computer: {name}"
+msgstr "Para confirmar, escriba o nome deste computador: {name}"
+
+msgid "The name does not match. Nothing was erased."
+msgstr "O nome non coincide. Non se borrou nada."
+
+msgid "Cancelled. Nothing was erased."
+msgstr "Cancelado. Non se borrou nada."
+
+msgid "Erasing did not finish. Do not give the computer away yet."
+msgstr "O borrado non rematou. Non entregue aínda o computador."
+
+msgid "The disks could not be read, so nothing can be erased."
+msgstr "Non se puideron ler os discos, así que non se pode borrar nada."
+
+msgid "Run this in a terminal yourself. Nothing was erased."
+msgstr "Execúteo vostede nun terminal. Non se borrou nada."

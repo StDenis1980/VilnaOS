@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Vilna: erase the whole computer (ADR 0044). Only a person at the screen, with an
+     administrator's password, asked every time: no _keep, nothing over ssh. -->
+<policyconfig>
+  <vendor>Vilna OS</vendor>
+  <vendor_url>https://vilnaos.com</vendor_url>
+  <action id="org.vilna.erase.computer">
+    <description>Erase everything on this computer</description>
+    <description xml:lang="uk">Стерти все</description>
+    <description xml:lang="es">Borrar todo</description>
+    <description xml:lang="pl">Wymaż wszystko</description>
+    <description xml:lang="de">Alles löschen</description>
+    <description xml:lang="fr">Tout effacer</description>
+    <description xml:lang="it">Cancella tutto</description>
+    <description xml:lang="ro">Șterge tot</description>
+    <description xml:lang="cs">Vymazat vše</description>
+    <description xml:lang="lt">Ištrinti viską</description>
+    <description xml:lang="ca">Esborra-ho tot</description>
+    <description xml:lang="ca@valencia">Esborra-ho tot</description>
+    <description xml:lang="gl">Borrar todo</description>
+    <description xml:lang="eu">Ezabatu dena</description>
+    <description xml:lang="pt">Apagar tudo</description>
+    <message>Authentication is required to erase everything on this computer. This cannot be undone.</message>
+    <message xml:lang="uk">Щоб стерти все на цьому комп'ютері, потрібен пароль адміністратора. Це не можна скасувати.</message>
+    <message xml:lang="es">Se necesita autenticación para borrar todo en este equipo. No se puede deshacer.</message>
+    <message xml:lang="pl">Aby wymazać wszystko na tym komputerze, wymagane jest uwierzytelnienie. Nie można tego cofnąć.</message>
+    <message xml:lang="de">Zum Löschen von allem auf diesem Computer ist eine Authentifizierung nötig. Das kann nicht rückgängig gemacht werden.</message>
+    <message xml:lang="fr">Une authentification est requise pour tout effacer sur cet ordinateur. Cette action est irréversible.</message>
+    <message xml:lang="it">È richiesta l’autenticazione per cancellare tutto su questo computer. L’operazione non può essere annullata.</message>
+    <message xml:lang="ro">Este necesară autentificarea pentru a șterge totul de pe acest calculator. Acțiunea nu poate fi anulată.</message>
+    <message xml:lang="cs">K vymazání všeho v tomto počítači je nutné ověření. Akci nelze vrátit.</message>
+    <message xml:lang="lt">Norint ištrinti viską šiame kompiuteryje, reikia patvirtinimo. To atšaukti negalima.</message>
+    <message xml:lang="ca">Cal autenticar-se per a esborrar-ho tot en aquest ordinador. No es pot desfer.</message>
+    <message xml:lang="ca@valencia">Cal autenticar-se per a esborrar-ho tot en este ordinador. No es pot desfer.</message>
+    <message xml:lang="gl">Precísase autenticación para borrar todo neste computador. Non se pode desfacer.</message>
+    <message xml:lang="eu">Autentifikazioa behar da ordenagailu honetako dena ezabatzeko. Ezin da desegin.</message>
+    <message xml:lang="pt">É necessária autenticação para apagar tudo neste computador. Não pode ser anulado.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/vilna/erase-computer</annotate>
+  </action>
+</policyconfig>

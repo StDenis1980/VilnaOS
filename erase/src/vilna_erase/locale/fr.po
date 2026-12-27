@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr "Language: fr\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n > 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Erase everything"
+msgstr "Tout effacer"
+
+msgid "The disk of this computer is not encrypted, so it cannot be erased securely from here."
+msgstr "Le disque de cet ordinateur n’est pas chiffré : il ne peut pas être effacé de façon sûre d’ici."
+
+msgid "The system disk could not be found, so nothing can be erased."
+msgstr "Le disque système est introuvable : rien ne peut être effacé."
+
+msgid "Every account, file, program, setting and password on this computer will be erased."
+msgstr "Tous les comptes, fichiers, programmes, réglages et mots de passe de cet ordinateur seront effacés."
+
+msgid "This cannot be undone. The computer switches off and Vilna has to be installed again."
+msgstr "Cette action est irréversible. L’ordinateur s’éteint et Vilna devra être réinstallé."
+
+msgid "Copies in backups and clouds stay. Remove this computer from your online accounts yourself."
+msgstr "Les sauvegardes et les fichiers dans le cloud sont conservés. Retirez vous-même cet ordinateur de vos comptes en ligne."
+
+msgid "These stay as they are and may hold your files:"
+msgstr "Ceci reste tel quel et peut contenir vos fichiers :"
+
+msgid "Accounts that will be erased: {names}"
+msgstr "Comptes qui seront effacés : {names}"
+
+msgid "To confirm, type the name of this computer: {name}"
+msgstr "Pour confirmer, saisissez le nom de cet ordinateur : {name}"
+
+msgid "The name does not match. Nothing was erased."
+msgstr "Le nom ne correspond pas. Rien n’a été effacé."
+
+msgid "Cancelled. Nothing was erased."
+msgstr "Annulé. Rien n’a été effacé."
+
+msgid "Erasing did not finish. Do not give the computer away yet."
+msgstr "L’effacement n’est pas terminé. Ne cédez pas encore l’ordinateur."
+
+msgid "The disks could not be read, so nothing can be erased."
+msgstr "Les disques n’ont pas pu être lus : rien ne peut être effacé."
+
+msgid "Run this in a terminal yourself. Nothing was erased."
+msgstr "Lancez cette commande vous-même dans un terminal. Rien n’a été effacé."

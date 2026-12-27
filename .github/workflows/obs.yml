@@ -6,9 +6,9 @@ name: OBS packages
 on:
   push:
     branches: [main]
-    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
+    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "erase/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
   pull_request:
-    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
+    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "erase/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
   workflow_dispatch:
     inputs:
       snapshot:

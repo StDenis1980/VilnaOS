@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+from vilna_erase import plan as p
+
+
+def dev(path, type_="part", fstype="", mounts=(), children=(), uuid=""):
+    return {
+        "path": path,
+        "type": type_,
+        "fstype": fstype,
+        "uuid": uuid,
+        "size": 500_000_000_000,
+        "mountpoints": list(mounts) or [None],
+        "children": list(children),
+    }
+
+
+def luks(path, inner):
+    return dev(path, fstype="crypto_LUKS", children=[inner])
+
+
+def root(mounts=("/", "/var", "/home")):
+    return dev("/dev/mapper/cr_root", "crypt", "btrfs", mounts, uuid="R")
+
+
+def disk(*parts, path="/dev/nvme0n1"):
+    return dev(path, "disk", children=parts)
+
+
+def plan(*disks):
+    return p.make_plan({"blockdevices": list(disks)})
+
+
+ESP = dev("/dev/nvme0n1p1", fstype="vfat", mounts=["/boot/efi"])
+
+
+def test_encrypted_system_is_erased_and_windows_and_cards_stay():
+    got = plan(
+        disk(ESP, luks("/dev/nvme0n1p2", root()), dev("/dev/nvme0n1p3", fstype="ntfs")),
+        disk(dev("/dev/sda1", fstype="exfat"), path="/dev/sda"),
+    )
+    assert not got.blockers
+    assert [v.path for v in got.erase] == ["/dev/nvme0n1p2"]
+    assert [v.path for v in got.keep] == ["/dev/nvme0n1p3", "/dev/sda1"]
+
+
+def test_unencrypted_system_is_refused():
+    got = plan(disk(ESP, dev("/dev/nvme0n1p2", fstype="btrfs", mounts=["/"])))
+    assert got.blockers == (p.NOT_ENCRYPTED,)
+    assert not got.erase
+
+
+def test_unencrypted_home_blocks_an_encrypted_system():
+    got = plan(
+        disk(
+            luks("/dev/nvme0n1p2", root(("/", "/var"))),
+            dev("/dev/nvme0n1p3", fstype="ext4", mounts=["/home"]),
+        )
+    )
+    assert got.blockers == (p.NOT_ENCRYPTED,)
+
+
+def test_separate_encrypted_home_goes_first_and_the_system_last():
+    home = dev("/dev/mapper/cr_home", "crypt", "ext4", ["/home"], uuid="H")
+    got = plan(disk(luks("/dev/nvme0n1p2", root(("/",))), luks("/dev/nvme0n1p3", home)))
+    assert [v.path for v in got.erase] == ["/dev/nvme0n1p3", "/dev/nvme0n1p2"]
+
+
+def test_second_device_of_the_system_btrfs():
+    second = dev("/dev/mapper/cr_two", "crypt", "btrfs", uuid="R")
+    got = plan(
+        disk(luks("/dev/nvme0n1p2", root())), disk(luks("/dev/sdb1", second), path="/dev/sdb")
+    )
+    assert {v.path for v in got.erase} == {"/dev/nvme0n1p2", "/dev/sdb1"}
+    bare = dev("/dev/sdb1", fstype="btrfs", uuid="R")
+    got = plan(disk(luks("/dev/nvme0n1p2", root())), disk(bare, path="/dev/sdb"))
+    assert got.blockers == (p.NOT_ENCRYPTED,)
+
+
+def test_live_system_has_nothing_to_erase():
+    got = plan(disk(dev("/dev/sda1", fstype="iso9660", mounts=["/run/overlay"]), path="/dev/sda"))
+    assert got.blockers == (p.NO_SYSTEM,)
