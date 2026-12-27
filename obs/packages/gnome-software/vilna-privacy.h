@@ -64,4 +64,21 @@ const gchar		*vilna_privacy_rule_text	(const VilnaPrivacyRule *rule,
 const gchar		*vilna_privacy_heading		(VilnaPrivacyLang lang);
 const gchar		*vilna_privacy_warning		(VilnaPrivacyLang lang);
 
+/* The level shown over the marks. */
+typedef enum {
+	VILNA_PRIVACY_TIER_ISOLATED,
+	VILNA_PRIVACY_TIER_EXTENDED,
+	VILNA_PRIVACY_TIER_BROAD,
+	VILNA_PRIVACY_N_TIERS
+} VilnaPrivacyTier;
+
+/* @writes_settings: the app may write to the whole configuration or data
+ * folder of the person, or to autostart, which the flags do not tell. */
+VilnaPrivacyTier	 vilna_privacy_tier		(GsAppPermissionsFlags flags,
+							 gboolean writes_settings);
+const gchar		*vilna_privacy_tier_name	(VilnaPrivacyTier tier,
+							 VilnaPrivacyLang lang);
+const gchar		*vilna_privacy_tier_sentence	(VilnaPrivacyTier tier,
+							 VilnaPrivacyLang lang);
+
 G_END_DECLS

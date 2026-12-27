@@ -119,6 +119,24 @@ test_language_of_the_person (void)
 	g_assert_cmpint (vilna_privacy_language (unknown), ==, VILNA_PRIVACY_EN);
 }
 
+static void
+test_the_level (void)
+{
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_NONE, FALSE), ==, VILNA_PRIVACY_TIER_ISOLATED);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_NETWORK, FALSE), ==, VILNA_PRIVACY_TIER_ISOLATED);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_DOWNLOADS_READ, FALSE), ==, VILNA_PRIVACY_TIER_EXTENDED);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_BUS_POLICY_OTHER, FALSE), ==, VILNA_PRIVACY_TIER_EXTENDED);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_HOME_FULL, FALSE), ==, VILNA_PRIVACY_TIER_BROAD);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_ESCAPE_SANDBOX, FALSE), ==, VILNA_PRIVACY_TIER_BROAD);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_NONE, TRUE), ==, VILNA_PRIVACY_TIER_BROAD);
+	for (guint tier = 0; tier < VILNA_PRIVACY_N_TIERS; tier++) {
+		for (guint lang = 0; lang < VILNA_PRIVACY_N_LANGS; lang++) {
+			g_assert_nonnull (vilna_privacy_tier_name (tier, lang));
+			g_assert_nonnull (vilna_privacy_tier_sentence (tier, lang));
+		}
+	}
+}
+
 int
 main (int argc, char **argv)
 {
@@ -130,5 +148,6 @@ main (int argc, char **argv)
 	g_test_add_func ("/vilna-privacy/order", test_most_serious_first);
 	g_test_add_func ("/vilna-privacy/words", test_every_mark_has_every_language);
 	g_test_add_func ("/vilna-privacy/language", test_language_of_the_person);
+	g_test_add_func ("/vilna-privacy/level", test_the_level);
 	return g_test_run ();
 }

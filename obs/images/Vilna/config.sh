@@ -237,4 +237,14 @@ if [ -n "$leftover" ]; then
     echo "$leftover"
 fi
 
+# Release gate: no image with a Flatpak older than 1.18.6, where any app
+# could leave its sandbox (CVE-2026-133845) or, through extra-data, make a
+# setuid root file (CVE-2026-133842). patterns-vilna asks the same of the
+# installed system.
+flatpak_version=$(rpm -q --qf '%{VERSION}' flatpak)
+if [ "$(printf '%s\n' 1.18.6 "$flatpak_version" | sort -V | head -n 1)" != 1.18.6 ]; then
+    echo "ERROR: flatpak $flatpak_version in the image is older than 1.18.6"
+    exit 1
+fi
+
 exit 0

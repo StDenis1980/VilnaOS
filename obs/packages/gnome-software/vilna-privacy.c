@@ -511,3 +511,144 @@ vilna_privacy_warning (VilnaPrivacyLang lang)
 {
 	return vilna_privacy_warnings[lang];
 }
+
+/* The three levels over the marks: what the app reaches, not what it does.
+ * Reading or changing all of your files, seeing the screen or the keys, the
+ * old X11 windows and every way out of the sandbox are "broad". */
+#define VILNA_PRIVACY_BROAD (F (ESCAPE_SANDBOX) | F (SYSTEM_BUS) | F (SESSION_BUS) | \
+			     F (FILESYSTEM_FULL) | F (FILESYSTEM_READ) | F (HOME_FULL) | \
+			     F (HOME_READ) | F (SCREEN) | F (INPUT_DEVICES) | F (X11))
+/* The internet alone leaves an app "isolated": it has nothing of yours to
+ * send. Everything else is "extended", also a permission added upstream that
+ * these rules do not know yet. */
+#define VILNA_PRIVACY_HARMLESS F (NETWORK)
+
+VilnaPrivacyTier
+vilna_privacy_tier (GsAppPermissionsFlags flags, gboolean writes_settings)
+{
+	if ((flags & VILNA_PRIVACY_BROAD) != 0 || writes_settings)
+		return VILNA_PRIVACY_TIER_BROAD;
+	if ((flags & ~VILNA_PRIVACY_HARMLESS) != 0)
+		return VILNA_PRIVACY_TIER_EXTENDED;
+	return VILNA_PRIVACY_TIER_ISOLATED;
+}
+
+static const gchar * const vilna_privacy_tier_names[VILNA_PRIVACY_N_TIERS][VILNA_PRIVACY_N_LANGS] = {
+	[VILNA_PRIVACY_TIER_ISOLATED] = {
+		[VILNA_PRIVACY_UK] = "Ізольована",
+		[VILNA_PRIVACY_EN] = "Isolated",
+		[VILNA_PRIVACY_ES] = "Aislada",
+		[VILNA_PRIVACY_PL] = "Odizolowany",
+		[VILNA_PRIVACY_DE] = "Isoliert",
+		[VILNA_PRIVACY_FR] = "Isolée",
+		[VILNA_PRIVACY_IT] = "Isolata",
+		[VILNA_PRIVACY_RO] = "Izolată",
+		[VILNA_PRIVACY_CS] = "Izolovaná",
+		[VILNA_PRIVACY_LT] = "Izoliuota",
+		[VILNA_PRIVACY_CA] = "Aïllada",
+		[VILNA_PRIVACY_VA] = "Aïllada",
+		[VILNA_PRIVACY_GL] = "Illada",
+		[VILNA_PRIVACY_EU] = "Isolatua",
+		[VILNA_PRIVACY_PT] = "Isolada",
+	},
+	[VILNA_PRIVACY_TIER_EXTENDED] = {
+		[VILNA_PRIVACY_UK] = "Розширений доступ",
+		[VILNA_PRIVACY_EN] = "Extended access",
+		[VILNA_PRIVACY_ES] = "Acceso ampliado",
+		[VILNA_PRIVACY_PL] = "Rozszerzony dostęp",
+		[VILNA_PRIVACY_DE] = "Erweiterter Zugriff",
+		[VILNA_PRIVACY_FR] = "Accès étendu",
+		[VILNA_PRIVACY_IT] = "Accesso esteso",
+		[VILNA_PRIVACY_RO] = "Acces extins",
+		[VILNA_PRIVACY_CS] = "Rozšířený přístup",
+		[VILNA_PRIVACY_LT] = "Išplėsta prieiga",
+		[VILNA_PRIVACY_CA] = "Accés ampliat",
+		[VILNA_PRIVACY_VA] = "Accés ampliat",
+		[VILNA_PRIVACY_GL] = "Acceso ampliado",
+		[VILNA_PRIVACY_EU] = "Sarbide hedatua",
+		[VILNA_PRIVACY_PT] = "Acesso alargado",
+	},
+	[VILNA_PRIVACY_TIER_BROAD] = {
+		[VILNA_PRIVACY_UK] = "Широкий доступ",
+		[VILNA_PRIVACY_EN] = "Broad access",
+		[VILNA_PRIVACY_ES] = "Acceso amplio",
+		[VILNA_PRIVACY_PL] = "Szeroki dostęp",
+		[VILNA_PRIVACY_DE] = "Weitreichender Zugriff",
+		[VILNA_PRIVACY_FR] = "Accès large",
+		[VILNA_PRIVACY_IT] = "Accesso ampio",
+		[VILNA_PRIVACY_RO] = "Acces larg",
+		[VILNA_PRIVACY_CS] = "Široký přístup",
+		[VILNA_PRIVACY_LT] = "Plati prieiga",
+		[VILNA_PRIVACY_CA] = "Accés ampli",
+		[VILNA_PRIVACY_VA] = "Accés ampli",
+		[VILNA_PRIVACY_GL] = "Acceso amplo",
+		[VILNA_PRIVACY_EU] = "Sarbide zabala",
+		[VILNA_PRIVACY_PT] = "Acesso amplo",
+	},
+};
+
+static const gchar * const vilna_privacy_tier_sentences[VILNA_PRIVACY_N_TIERS][VILNA_PRIVACY_N_LANGS] = {
+	[VILNA_PRIVACY_TIER_ISOLATED] = {
+		[VILNA_PRIVACY_UK] = "Не має постійного доступу до ваших файлів і пристроїв.",
+		[VILNA_PRIVACY_EN] = "Has no standing access to your files or devices.",
+		[VILNA_PRIVACY_ES] = "No tiene acceso permanente a tus archivos ni dispositivos.",
+		[VILNA_PRIVACY_PL] = "Nie ma stałego dostępu do twoich plików ani urządzeń.",
+		[VILNA_PRIVACY_DE] = "Hat keinen dauerhaften Zugriff auf Ihre Dateien oder Geräte.",
+		[VILNA_PRIVACY_FR] = "N'a pas d'accès permanent à vos fichiers ni à vos périphériques.",
+		[VILNA_PRIVACY_IT] = "Non ha accesso permanente ai tuoi file né ai dispositivi.",
+		[VILNA_PRIVACY_RO] = "Nu are acces permanent la fișierele sau dispozitivele dumneavoastră.",
+		[VILNA_PRIVACY_CS] = "Nemá trvalý přístup k vašim souborům ani zařízením.",
+		[VILNA_PRIVACY_LT] = "Neturi nuolatinės prieigos prie jūsų failų ar įrenginių.",
+		[VILNA_PRIVACY_CA] = "No té accés permanent als teus fitxers ni dispositius.",
+		[VILNA_PRIVACY_VA] = "No té accés permanent als teus fitxers ni dispositius.",
+		[VILNA_PRIVACY_GL] = "Non ten acceso permanente aos teus ficheiros nin dispositivos.",
+		[VILNA_PRIVACY_EU] = "Ez du sarbide iraunkorrik zure fitxategi eta gailuetara.",
+		[VILNA_PRIVACY_PT] = "Não tem acesso permanente aos seus ficheiros nem dispositivos.",
+	},
+	[VILNA_PRIVACY_TIER_EXTENDED] = {
+		[VILNA_PRIVACY_UK] = "Має постійний доступ до частини ваших даних, пристроїв або служб.",
+		[VILNA_PRIVACY_EN] = "Has standing access to some of your data, devices or services.",
+		[VILNA_PRIVACY_ES] = "Tiene acceso permanente a parte de tus datos, dispositivos o servicios.",
+		[VILNA_PRIVACY_PL] = "Ma stały dostęp do części twoich danych, urządzeń lub usług.",
+		[VILNA_PRIVACY_DE] = "Hat dauerhaften Zugriff auf einen Teil Ihrer Daten, Geräte oder Dienste.",
+		[VILNA_PRIVACY_FR] = "A un accès permanent à une partie de vos données, périphériques ou services.",
+		[VILNA_PRIVACY_IT] = "Ha accesso permanente a parte dei tuoi dati, dispositivi o servizi.",
+		[VILNA_PRIVACY_RO] = "Are acces permanent la o parte din datele, dispozitivele sau serviciile dumneavoastră.",
+		[VILNA_PRIVACY_CS] = "Má trvalý přístup k části vašich dat, zařízení nebo služeb.",
+		[VILNA_PRIVACY_LT] = "Turi nuolatinę prieigą prie dalies jūsų duomenų, įrenginių ar paslaugų.",
+		[VILNA_PRIVACY_CA] = "Té accés permanent a una part de les teves dades, dispositius o serveis.",
+		[VILNA_PRIVACY_VA] = "Té accés permanent a una part de les teues dades, dispositius o servicis.",
+		[VILNA_PRIVACY_GL] = "Ten acceso permanente a parte dos teus datos, dispositivos ou servizos.",
+		[VILNA_PRIVACY_EU] = "Zure datu, gailu edo zerbitzu batzuetarako sarbide iraunkorra du.",
+		[VILNA_PRIVACY_PT] = "Tem acesso permanente a parte dos seus dados, dispositivos ou serviços.",
+	},
+	[VILNA_PRIVACY_TIER_BROAD] = {
+		[VILNA_PRIVACY_UK] = "Дістається далеко за власні межі. Встановлюйте, лише якщо довіряєте видавцю.",
+		[VILNA_PRIVACY_EN] = "Reaches far beyond itself. Install it only if you trust its publisher.",
+		[VILNA_PRIVACY_ES] = "Llega mucho más allá de sí misma. Instálala solo si confías en quien la publica.",
+		[VILNA_PRIVACY_PL] = "Sięga daleko poza siebie. Instaluj tylko, jeśli ufasz wydawcy.",
+		[VILNA_PRIVACY_DE] = "Reicht weit über sich selbst hinaus. Installieren Sie sie nur, wenn Sie dem Herausgeber vertrauen.",
+		[VILNA_PRIVACY_FR] = "Va bien au-delà d'elle-même. Ne l'installez que si vous faites confiance à son éditeur.",
+		[VILNA_PRIVACY_IT] = "Arriva ben oltre se stessa. Installala solo se ti fidi di chi la pubblica.",
+		[VILNA_PRIVACY_RO] = "Ajunge mult dincolo de propriile limite. Instalați-o doar dacă aveți încredere în cel care o publică.",
+		[VILNA_PRIVACY_CS] = "Dosáhne daleko za sebe. Instalujte jen, pokud vydavateli důvěřujete.",
+		[VILNA_PRIVACY_LT] = "Pasiekia daug daugiau nei pati. Diekite tik jei pasitikite leidėju.",
+		[VILNA_PRIVACY_CA] = "Arriba molt més enllà d'ella mateixa. Instal·la-la només si confies en qui la publica.",
+		[VILNA_PRIVACY_VA] = "Arriba molt més enllà d'ella mateixa. Instal·la-la només si confies en qui la publica.",
+		[VILNA_PRIVACY_GL] = "Chega moito máis alá de si mesma. Instálaa só se confías en quen a publica.",
+		[VILNA_PRIVACY_EU] = "Bere mugetatik harago iristen da. Instalatu argitaratzailearengan konfiantza baduzu soilik.",
+		[VILNA_PRIVACY_PT] = "Vai muito além de si própria. Instale-a apenas se confiar em quem a publica.",
+	},
+};
+
+const gchar *
+vilna_privacy_tier_name (VilnaPrivacyTier tier, VilnaPrivacyLang lang)
+{
+	return vilna_privacy_tier_names[tier][lang];
+}
+
+const gchar *
+vilna_privacy_tier_sentence (VilnaPrivacyTier tier, VilnaPrivacyLang lang)
+{
+	return vilna_privacy_tier_sentences[tier][lang];
+}
