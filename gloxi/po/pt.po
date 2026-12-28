@@ -1926,6 +1926,10 @@ msgid "data from the internet: {sources}"
 msgstr "dados da internet: {sources}"
 
 #: src/gloxi/origin.py
+msgid "exchange rates (ECB, National Bank of Ukraine)"
+msgstr "taxas de câmbio (BCE, Banco Nacional da Ucrânia)"
+
+#: src/gloxi/origin.py
 msgid "news feeds"
 msgstr "fontes de notícias"
 
@@ -1952,6 +1956,62 @@ msgstr "Ligado: inicia quando o Sandro reiniciar"
 #: src/gloxi/programs.py
 msgid "You turned this program on in Gloxi's settings"
 msgstr "Ativou este programa nas definições do Gloxi"
+
+#: src/gloxi/rates.py
+#, python-brace-format
+msgid "I am not sure which currencies you mean, so I give no number. Write it like this: {example}"
+msgstr "Não tenho a certeza de que moedas fala, por isso não dou nenhum número. Escreva assim: {example}"
+
+#: src/gloxi/rates.py
+msgid "I could not get a newer rate, so this is the one saved earlier."
+msgstr "Não consegui obter uma taxa mais recente; esta é a guardada antes."
+
+#: src/gloxi/rates.py
+msgid "I could not get the official rate and none is saved on this computer, so I give no number."
+msgstr "Não consegui obter a taxa oficial e não há nenhuma guardada neste computador, por isso não indico nenhum número."
+
+#: src/gloxi/rates.py
+#, python-brace-format
+msgid "Official rate of the National Bank of Ukraine for {date}: {rates}."
+msgstr "Taxa oficial do Banco Nacional da Ucrânia de {date}: {rates}."
+
+#: src/gloxi/rates.py
+#, python-brace-format
+msgid "Reference rate of the European Central Bank for {date}: {rates}."
+msgstr "Taxa de referência do Banco Central Europeu de {date}: {rates}."
+
+#: src/gloxi/rates.py
+msgid "The European Central Bank"
+msgstr "O Banco Central Europeu"
+
+#: src/gloxi/rates.py
+msgid "The National Bank of Ukraine"
+msgstr "O Banco Nacional da Ucrânia"
+
+#: src/gloxi/rates.py
+msgid "The exchange rate tool did not answer, so I give no number."
+msgstr "A ferramenta de câmbios não respondeu, por isso não indico nenhum número."
+
+#: src/gloxi/rates.py
+msgid "The result is calculated from these two rates."
+msgstr "O resultado é calculado a partir destas duas taxas."
+
+#: src/gloxi/rates.py
+msgid "This rate is more than 4 days old."
+msgstr "Esta taxa tem mais de 4 dias."
+
+#: src/gloxi/rates.py
+msgid "Without your permission I do not fetch the rate, so I give no number."
+msgstr "Sem a sua autorização não descarrego a taxa, por isso não indico nenhum número."
+
+#: src/gloxi/rates.py
+msgid "Your bank or card will use a different rate."
+msgstr "O seu banco ou cartão aplicará outra taxa."
+
+#: src/gloxi/rates.py
+#, python-brace-format
+msgid "{source} publishes no rate for {currency}, so I give no number."
+msgstr "{source} não publica taxa para {currency}, por isso não indico nenhum número."
 
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."

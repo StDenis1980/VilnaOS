@@ -61,7 +61,7 @@ const MAX_FIXED: usize = 16;
 const MAX_ROOT_FLAGS: usize = 4;
 
 /// The manifests shipped with Sandro: the same files Sandro-lite reads.
-const BUILTIN: [(&str, &str); 21] = [
+const BUILTIN: [(&str, &str); 22] = [
     (
         "org.vilna.gloxi.network.toml",
         include_str!("../../../../src/sandro/manifests/org.vilna.gloxi.network.toml"),
@@ -109,6 +109,10 @@ const BUILTIN: [(&str, &str); 21] = [
     (
         "org.vilna.mcp.news.toml",
         include_str!("../../../../src/sandro/manifests/org.vilna.mcp.news.toml"),
+    ),
+    (
+        "org.vilna.mcp.rates.toml",
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.rates.toml"),
     ),
     (
         "org.vilna.mcp.websearch.toml",

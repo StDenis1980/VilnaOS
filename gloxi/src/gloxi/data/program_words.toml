@@ -885,6 +885,45 @@ news_headlines = [
   "titulos", "titulo",
 ]
 
+# Exchange rates (mcp/rates). Offered only when [tools] rates / GLOXI_RATES is on.
+["org.vilna.mcp.rates"]
+words = [
+  "курс", "валют", "долар", "євро", "гривн", "гривен",
+  "currency", "dollar", "hryvnia",
+  "divisa", "dolares",
+  "walut", "zlot",
+  "wechselkurs", "wahrung",
+  "devise$", "devises",
+  "valuta", "cambio",
+  "curs$", "valutar",
+  "kurz", "kurzu",
+  "valiut",
+  "canvi", "divises",
+  "canvi",
+  "moeda", "cambio",
+  "truke",
+  "cambio", "moeda",
+]
+
+["org.vilna.mcp.rates".operations]
+exchange_rate = [
+  "курс", "валют", "долар", "євро", "гривн", "гривен",
+  "exchange", "currency", "dollar", "euro",
+  "cambio", "divisa", "euros",
+  "walut", "kurs$",
+  "wechselkurs", "wahrung",
+  "devise$", "devises",
+  "valuta", "cambio",
+  "valutar", "curs$",
+  "kurz", "kurzu",
+  "valiut",
+  "canvi", "divises",
+  "canvi",
+  "moeda", "cambio",
+  "truke",
+  "cambio", "moeda",
+]
+
 # Weather (mcp/weather, D124). Offered only when [tools] weather / GLOXI_WEATHER
 # is on. "tiempo" / "temps" / "tempo" are not here: they also mean "time".
 ["org.vilna.mcp.weather"]
