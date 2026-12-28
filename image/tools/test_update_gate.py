@@ -2,10 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Tests of the gate's verdict and of the promotion check (no VM, no OBS)."""
 
+import contextlib
+import io
+import subprocess
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -103,6 +107,52 @@ class Promotion(unittest.TestCase):
     def test_result_without_sources_blocks(self):
         with self.assertRaises(pc.Refused):
             pc.check_result(result(sources=None), {}, NOW)
+
+
+def results(state="published", code="succeeded", dirty=""):
+    return (
+        f'<resultlist><result repository="openSUSE_Tumbleweed" state="{state}" {dirty}>'
+        f'<status package="a" code="{code}"/><status package="img" code="disabled"/></result>'
+        '<result repository="images" state="building"/></resultlist>'
+    )
+
+
+class Channels(unittest.TestCase):
+    def test_only_a_built_and_published_test_channel_counts(self):
+        pc.check_ready(results())
+        for bad in (results(state="building"), results(code="failed"), results(code="scheduled"),
+                    results(dirty='dirty="true"'), "<resultlist/>"):
+            with self.assertRaises(pc.Refused):
+                pc.check_ready(bad)
+
+    def test_copies_only_what_differs_by_content_not_by_history(self):
+        test = {p: {"rev": "1", "srcmd5": "t" + p, "verifymd5": v} for p, v in (("same", "1"), ("new", "2"), ("changed", "3"))}
+        stable = {"same": {"verifymd5": "1", "srcmd5": "other"}, "changed": {"verifymd5": "old"}, "gone": {"verifymd5": "9"}}
+        self.assertEqual(pc.outdated(test, stable), ["changed", "new"])
+
+    def test_publishing_stays_off_until_every_package_is_copied(self):
+        test = {p: {"rev": "1"} for p in ("a", "b")}
+
+        def run(fail_on=None):
+            calls = []
+
+            def osc(*args):
+                calls.append(args[-1])
+                if args[-1] == fail_on:
+                    raise subprocess.CalledProcessError(1, "osc")
+
+            with mock.patch.object(pc, "osc", osc), contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    pc.copy_held("t", "s", test, ["a", "b"])
+                except subprocess.CalledProcessError:
+                    pass
+            return calls
+
+        off, on = run()[0], run()[-1]
+        self.assertTrue(off.endswith("status=disable") and on.endswith("status=enable"))
+        broken = run(fail_on="b")
+        self.assertEqual(broken[0], off)
+        self.assertNotIn(on, broken)
 
 
 if __name__ == "__main__":
