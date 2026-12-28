@@ -22,6 +22,7 @@ from gloxi import (
     crisis_guard,
     delete_guard,
     dose_guard,
+    file_change,
     freelance,
     general_question,
     help_inject,
@@ -242,6 +243,7 @@ def extras(
     ui_lang: str | None = None,
     quote_hint: bool | None = None,
     can_read: bool = False,
+    can_write: bool = False,
 ) -> str:
     """What goes after the person's message in one request to the local model.
 
@@ -254,7 +256,8 @@ def extras(
     quote (``lang_hint.quote_hint``). ``quote_hint`` keeps that one on for a
     later message of a conversation; by default it follows ``language_hint``.
     Without ``can_read`` (no function reads files now) a named file path gets
-    a note that it has not been read (``unread_file``).
+    a note that it has not been read (``unread_file``). A request to change a
+    file gets a note that nothing has been changed (``file_change``).
     """
     if quote_hint is None:
         quote_hint = language_hint == "inline"
@@ -266,6 +269,10 @@ def extras(
     unread = None if can_read else unread_file.note(text)
     if unread:
         added.append(unread)
+    if not is_howto(text):
+        changing = file_change.note(text, can_write=can_write)
+        if changing:
+            added.append(changing)
     guessed = helpdocs.guess_language(lang_hint.own_words(text)) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
     if help_mode == "inline" and not (
@@ -822,6 +829,9 @@ class Conversation:
                 can_read=unread_file.note(text) is not None
                 and self.tools is not None
                 and self.tools.can_read(),
+                can_write=file_change.wants(text)
+                and self.tools is not None
+                and self.tools.can_write(),
             )
             if pasted:
                 whole = bill is not None and bill.total and bill.due

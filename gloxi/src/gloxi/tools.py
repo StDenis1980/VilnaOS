@@ -614,6 +614,10 @@ class FileTools:
         """Whether the model is offered a function that reads files now."""
         return not self._lost and self._available() and "read" in self._file_operations()
 
+    def can_write(self) -> bool:
+        """Whether the model is offered a function that changes a file's text now."""
+        return not self._lost and self._available() and "write" in self._file_operations()
+
     def definitions(self, query: str | None = None) -> list[dict]:
         """Functions for the model: files, then the programs' that fit ``query`` best."""
         out = []
