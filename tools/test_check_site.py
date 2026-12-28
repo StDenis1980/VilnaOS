@@ -20,6 +20,7 @@ import tempfile
 import unittest
 from collections.abc import Callable
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
@@ -470,6 +471,16 @@ class CommittedSite(unittest.TestCase):
         if not public.is_dir():
             self.skipTest("site/public is not in this tree")
         self.assertEqual(cs.check(public), [])
+
+
+class SparseCheckoutTest(unittest.TestCase):
+    def test_feature_sources_are_looked_for_only_with_the_program_there(self):
+        # The spare host checks out site/ and tools/ only (site/deploy/update.sh).
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(build_site, "ROOT", Path(tmp)):
+            build_site.load_features()
+            (Path(tmp) / "gloxi").mkdir()
+            with self.assertRaises(build_site.BuildError):
+                build_site.load_features()
 
 
 if __name__ == "__main__":

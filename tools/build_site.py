@@ -278,7 +278,9 @@ def load_features() -> dict:
         for entry in entries:
             if entry["state"] not in STATES:
                 raise BuildError(f"features.toml: {entry['id']}: unknown state {entry['state']!r}")
-            for source in entry["source"]:
+            # The spare host checks out only site/ and tools/ (site/deploy/update.sh),
+            # so the sources can be looked for only where the program is there.
+            for source in entry["source"] if (ROOT / "gloxi").is_dir() else []:
                 if not (ROOT / source).exists():
                     raise BuildError(f"features.toml: {entry['id']}: {source} does not exist")
     except (OSError, ValueError, KeyError, TypeError) as err:
@@ -477,7 +479,7 @@ def main(argv: list[str]) -> int:
     check = "--check" in argv[1:]
     try:
         files = build()
-    except BuildError as err:
+    except (BuildError, OSError, UnicodeDecodeError) as err:  # a missing or broken page too
         print(f"build_site: {err}", file=sys.stderr)
         return 1
     stale = []
