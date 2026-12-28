@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Sun Dec 27 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.39
+- The check after an update also looks at the message bus and the login
+  screen. It is required only while the new state is being tried; the
+  network and other online things never cause a rollback
+
+-------------------------------------------------------------------
 Thu Dec 24 22:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.38
