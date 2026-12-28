@@ -8,9 +8,12 @@ Run: python3 tools/test_claude_desktop.py
 from __future__ import annotations
 
 import datetime
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +65,41 @@ class Release(unittest.TestCase):
         hashes = cd.release_hashes(text)
         self.assertEqual(hashes["main/binary-amd64/Packages"], ("cd" * 32, 500))
         self.assertIn("main/binary-amd64/Packages.gz", hashes)
+
+
+class DetachedSignature(unittest.TestCase):
+    """Release + Release.gpg with a throwaway key: only the pinned key's signature passes."""
+
+    @classmethod
+    def setUpClass(cls):
+        with tempfile.TemporaryDirectory() as home:
+            def gpg(*args: str, data: bytes = b"") -> bytes:
+                return subprocess.run(
+                    ["gpg", "--batch", "--quiet", "--homedir", home, "--passphrase", "",
+                     "--pinentry-mode", "loopback", *args],
+                    input=data, capture_output=True, check=True,
+                ).stdout
+
+            gpg("--quick-generate-key", "test <test@example.org>", "ed25519", "sign", "never")
+            listing = gpg("--with-colons", "--list-keys").decode()
+            cls.fingerprint = next(l.split(":")[9] for l in listing.splitlines() if l.startswith("fpr:"))
+            cls.key = gpg("--armor", "--export")
+            cls.release = b"Suite: stable\nSHA256:\n " + b"cd" * 32 + b" 500 main/binary-amd64/Packages\n"
+            cls.signature = gpg("--armor", "--detach-sign", data=cls.release)
+            subprocess.run(["gpgconf", "--homedir", home, "--kill", "all"], capture_output=True)
+
+    def verify(self, release: bytes, fingerprint: str) -> str:
+        served = {"key.asc": self.key, "Release": release, "Release.gpg": self.signature}
+        with mock.patch.object(cd, "fetch", lambda url: served[url.rsplit("/", 1)[1]]), \
+                mock.patch.object(cd, "KEY_FINGERPRINT", fingerprint):
+            return cd.signed_index()
+
+    def test_only_the_signed_text_of_the_pinned_key_passes(self):
+        self.assertEqual(self.verify(self.release, self.fingerprint), self.release.decode())
+        with self.assertRaises(cd.PinError):
+            self.verify(self.release.replace(b"500", b"501"), self.fingerprint)
+        with self.assertRaises(cd.PinError):
+            self.verify(self.release, "0" * 40)
 
 
 class Manifest(unittest.TestCase):

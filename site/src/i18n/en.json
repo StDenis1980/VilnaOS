@@ -314,7 +314,6 @@
   "card_data_say": "“Help me write a letter to my landlord.”",
   "card_data_p": "Gloxi answers with a model on your own computer. It turns to a cloud only if you switch it on with your own key, and personal data is masked first.",
   "card_safe_h": "What if the assistant breaks something?",
-  "card_safe_say": "“Change the date in my notes file.”",
   "card_safe_p": "Gloxi works only in the folders you choose. Before a change Sandro shows what will happen and waits for your “yes”. In the preview the protection is weaker than it will be in Vilna OS.",
   "card_settings_h": "Where on earth is that setting?",
   "card_settings_say": "“Turn on the dark style.”",

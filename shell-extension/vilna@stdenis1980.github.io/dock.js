@@ -41,6 +41,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import {clearOfStrip, dockMonitor, dockStrip} from './lib/geometry.js';
 import {isGloxiSource, panelText} from './lib/gloxiPanel.js';
 import {PanelView, hasKeyFocus} from './gloxiPanel.js';
+import {reducedMotion} from './reducedMotion.js';
 
 const SLIDE_MS = 250;
 
@@ -79,7 +80,7 @@ class VilnaGloxiPanelButton extends PanelMenu.Button {
 });
 
 function animate() {
-    return St.Settings.get().enable_animations;
+    return St.Settings.get().enable_animations && !reducedMotion();
 }
 
 // Maximised (either way, which tiled is too) or fullscreen: Mutter keeps
