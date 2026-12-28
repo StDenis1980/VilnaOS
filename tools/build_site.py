@@ -291,10 +291,13 @@ def features_html(data: dict) -> dict[str, str]:
     cards = []
     for card in data["card"]:
         key = f"card_{card['id']}"
+        say = ""
+        if card.get("example", True):
+            say = f'    <p class="say">{{{{features_say}}}} <strong>{{{{{key}_say}}}}</strong></p>\n'
         cards.append(
             f'  <details class="card situation">\n'
             f"    <summary><span>{{{{{key}_h}}}}</span> {mark(card['state'])}</summary>\n"
-            f'    <p class="say">{{{{features_say}}}} <strong>{{{{{key}_say}}}}</strong></p>\n'
+            f"{say}"
             f"    <p>{{{{{key}_p}}}}</p>\n"
             f"  </details>"
         )
