@@ -617,3 +617,17 @@ purpose = "A link relation name inside the OPDS catalog; nothing connects to it"
 flag = "none"
 consent = "explicit_user_action"
 where = ["mcp/reference/src/vilna_mcp_reference/download.py"]
+
+[[endpoint]]
+host = "www.ecb.europa.eu"
+purpose = "Euro reference rates of the European Central Bank for the exchange rate tool; the whole table is downloaded, amounts and currencies are not sent"
+flag = "[tools] rates (off by default), GLOXI_RATES; Sandro asks the person before the network call"
+consent = "opt_in_setting"
+where = ["mcp/rates/src/vilna_mcp_rates/sources.py"]
+
+[[endpoint]]
+host = "bank.gov.ua"
+purpose = "Official hryvnia rates of the National Bank of Ukraine for the exchange rate tool; the request carries only the date"
+flag = "[tools] rates (off by default), GLOXI_RATES; Sandro asks the person before the network call"
+consent = "opt_in_setting"
+where = ["mcp/rates/src/vilna_mcp_rates/sources.py"]
