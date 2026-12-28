@@ -2054,6 +2054,11 @@ msgid "I searched and found nothing about this."
 msgstr "Bilatu dut eta ez dut ezer aurkitu honi buruz."
 
 #: src/gloxi/sources.py
+#, python-brace-format
+msgid "No offline reference is on this computer yet. To download one, run in a terminal: vilna-reference get {lang}"
+msgstr "Ordenagailu honetan ez dago oraindik lineaz kanpoko erreferentzia-lanik. Deskargatzeko, exekutatu terminal batean: vilna-reference get {lang}"
+
+#: src/gloxi/sources.py
 msgid "Sources:"
 msgstr "Iturriak:"
 

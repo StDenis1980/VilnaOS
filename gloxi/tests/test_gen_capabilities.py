@@ -170,6 +170,7 @@ def test_image_groups(image):
         "internet_speed",
         "news",
         "web_search",
+        "reference",
         "reminders",
     ]
     assert image.group_ids(gc.PERSON) == ["mail", "documents"]
@@ -228,6 +229,7 @@ def test_flags_come_from_gloxi_tools_and_config():
         "hardware": "GLOXI_HARDWARE",
         "reminders": "GLOXI_REMINDERS",
         "speedtest": "GLOXI_SPEEDTEST",
+        "reference": "GLOXI_REFERENCE",
     }
     assert [g.key for g in gates.values() if g.default] == ["weather"]
     assert gates["org.vilna.mcp.weather"].tool == "org.vilna.mcp.weather"

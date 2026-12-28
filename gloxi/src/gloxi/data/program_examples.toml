@@ -1309,6 +1309,25 @@ gl = ["Retoma a sincronización da nube", "Quita OneDrive da pausa", "Continúa 
 eu = ["Berrekin hodeiaren sinkronizazioari", "Kendu OneDrive pausatik", "Jarraitu karpetak sinkronizatzen"]
 pt = ["Retoma a sincronização da nuvem", "Tira o OneDrive da pausa", "Continua a sincronizar as pastas"]
 
+['org.vilna.mcp.reference']
+
+['org.vilna.mcp.reference'.operations.reference_search]
+uk = ["Що пише Вікіпедія про фотосинтез?", "Знайди в офлайн-довіднику: Дніпро", "Що означає слово «толока» у Вікісловнику?"]
+en = ["What does Wikipedia say about photosynthesis?", "Look up the Dnipro river in the offline encyclopedia", "What does the word serendipity mean in Wiktionary?"]
+es = ["¿Qué dice Wikipedia sobre la fotosíntesis?", "Busca el río Dniéper en la enciclopedia sin conexión", "¿Qué significa sobremesa según el Wikcionario?"]
+pl = ["Co Wikipedia mówi o fotosyntezie?", "Sprawdź w encyklopedii offline: Dniepr", "Co znaczy słowo serendypność w Wikisłowniku?"]
+de = ["Was sagt Wikipedia über Photosynthese?", "Schlag den Dnipro im Offline-Lexikon nach", "Was bedeutet das Wort Fernweh im Wiktionary?"]
+fr = ["Que dit Wikipédia sur la photosynthèse ?", "Cherche le Dniepr dans l'encyclopédie hors ligne", "Que signifie le mot sérendipité dans le Wiktionnaire ?"]
+it = ["Cosa dice Wikipedia sulla fotosintesi?", "Cerca il Dnepr nell'enciclopedia offline", "Cosa significa la parola abbiocco nel Wikizionario?"]
+ro = ["Ce spune Wikipedia despre fotosinteză?", "Caută Niprul în enciclopedia offline", "Ce înseamnă cuvântul dor în Wikționar?"]
+cs = ["Co říká Wikipedie o fotosyntéze?", "Najdi Dněpr v offline encyklopedii", "Co znamená slovo prozřetelnost ve Wikislovníku?"]
+lt = ["Ką Vikipedija rašo apie fotosintezę?", "Surask Dnieprą neprisijungus veikiančioje enciklopedijoje", "Ką reiškia žodis ilgesys Vikižodyne?"]
+ca = ["Què diu la Viquipèdia sobre la fotosíntesi?", "Busca el Dnièper a l'enciclopèdia sense connexió", "Què vol dir la paraula seny al Viccionari?"]
+"ca@valencia" = ["Què diu la Viquipèdia sobre la fotosíntesi?", "Busca el Dniéper en l'enciclopèdia sense connexió", "Què vol dir la paraula trellat en el Viccionari?"]
+gl = ["Que di a Wikipedia sobre a fotosíntese?", "Busca o Dniéper na enciclopedia sen conexión", "Que significa a palabra morriña no Wiktionary?"]
+eu = ["Zer dio Wikipediak fotosintesiari buruz?", "Bilatu Dnieper entziklopedia lineaz kanpokoan", "Zer esan nahi du goxo hitzak Wikiztegian?"]
+pt = ["O que diz a Wikipédia sobre a fotossíntese?", "Procura o rio Dniepre na enciclopédia offline", "O que significa a palavra saudade no Wikcionário?"]
+
 ['org.vilna.mcp.websearch']
 
 ['org.vilna.mcp.websearch'.operations.web_search]

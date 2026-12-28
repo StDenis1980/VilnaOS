@@ -13,6 +13,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {FPS, keepSky, newSky, skyShapes, stepSky} from './lib/weatherSky.js';
+import {reducedMotion} from './reducedMotion.js';
 
 // How often to look whether a window covers the card, in seconds.
 const COVER_CHECK = 1;
@@ -100,6 +101,7 @@ export class Sky {
         this.actor.connect('destroy', () => this._release());
         this._settings = St.Settings.get();
         this._animId = this._settings.connect('notify::enable-animations', () => this._update());
+        this._motionId = this._settings.connect('notify::reduced-motion', () => this._update());
         this._lockId = Main.sessionMode.connect('updated', () => this._update());
     }
 
@@ -111,6 +113,7 @@ export class Sky {
     _release() {
         this._stopAll();
         this._settings.disconnect(this._animId);
+        this._settings.disconnect(this._motionId);
         Main.sessionMode.disconnect(this._lockId);
     }
 
@@ -182,7 +185,7 @@ export class Sky {
     }
 
     _canMove() {
-        return Boolean(this._sky) && this.actor.mapped && this._settings.enable_animations &&
+        return Boolean(this._sky) && this.actor.mapped && this._settings.enable_animations && !reducedMotion() &&
             !Main.sessionMode.isLocked && !Main.overview.visible && !this._covered();
     }
 

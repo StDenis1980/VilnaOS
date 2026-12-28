@@ -26,3 +26,18 @@ msgstr "{folder}: fitxategi guztiak ({count}) diskoan daude"
 
 msgid "Show in Files"
 msgstr "Erakutsi Fitxategietan"
+
+msgid "These folders were moved into OneDrive, so copy your files from there: {folders}."
+msgstr "Karpeta hauek OneDrivera eraman dira; kopiatu fitxategiak handik: {folders}."
+
+msgid "Google documents on this disk are only links, not the documents themselves: {count}. Download them from drive.google.com."
+msgstr "Disko honetako Google dokumentuak estekak baino ez dira, ez dokumentuak beraiek: {count}. Deskargatu drive.google.com helbidetik."
+
+msgid "Google Drive was used on this computer. Files that it only streams are not on this disk. Download them from drive.google.com."
+msgstr "Ordenagailu honetan Google Drive erabili da. Zuzenean transmititzen dituen fitxategiak ez daude disko honetan. Deskargatu drive.google.com helbidetik."
+
+msgid "Before you copy files from the Windows disk"
+msgstr "Windows diskotik fitxategiak kopiatu aurretik"
+
+msgid "{folder}: not fully checked. Files found on the disk: {count}; others may be only in the cloud."
+msgstr "{folder}: ez da dena egiaztatu. Diskoan aurkitutako fitxategiak: {count}; beste batzuk hodeian bakarrik egon daitezke."

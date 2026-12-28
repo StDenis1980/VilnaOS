@@ -314,7 +314,6 @@
   "card_data_say": "«Ayúdame a escribir una carta a mi casero».",
   "card_data_p": "Gloxi responde con un modelo en su propio ordenador. Solo usa una nube si usted la activa con su propia clave, y antes oculta los datos personales.",
   "card_safe_h": "¿Y si el asistente estropea algo?",
-  "card_safe_say": "«Cambia la fecha en mi archivo de notas».",
   "card_safe_p": "Gloxi trabaja solo en las carpetas que usted elija. Antes de un cambio, Sandro muestra qué va a pasar y espera su «sí». En la versión preliminar la protección es más débil que la que tendrá Vilna OS.",
   "card_settings_h": "¿Dónde se configura esto?",
   "card_settings_say": "«Activa el modo oscuro».",

@@ -111,6 +111,24 @@ check_clean() {  # check_clean STAGE: no failed units, SELinux enforcing, the ag
     say "$stage" INFO "snapshot $(snapshot_now), no failed units, SELinux Enforcing"
 }
 
+# Did the update take the packages of the test channel? zypper marks a package
+# of that repository "installed", "not-installed" or "other-version". A dup
+# that could not read the repository only warns, so this has to look.
+check_channel() {
+    local stage=$1 list other taken
+    list=$(zypper --non-interactive --no-refresh --xmlout search --details --repo vilna-gate-test 2>&1) || {
+        say "$stage" FAIL "cannot list the test channel: $(echo "$list" | tail -n 3 | tr '\n' '|' | cut -c1-300)"
+        finish FAIL "test channel"
+    }
+    taken=$(echo "$list" | grep -c 'status="installed"') || true
+    other=$(echo "$list" | grep 'status="other-version"' | sed -n 's/.* name="\([^"]*\)".*/\1/p' | tr '\n' ' ') || true
+    if [ "$taken" -eq 0 ] || [ -n "$other" ]; then
+        say "$stage" FAIL "the update did not take the test channel: $taken packages from it, not taken: ${other:-none}"
+        finish FAIL "test channel not taken"
+    fi
+    say "$stage" INFO "$taken packages come from the test channel"
+}
+
 main() {
     mkdir -p "$STATE_DIR"
     [ -e "$STATE_DIR/done" ] && exit 0
@@ -143,6 +161,11 @@ autorefresh=1
 gpgcheck=0
 priority=90
 REPO
+            # Only the test channel may offer Vilna packages: the update is
+            # then what people get once these packages are the stable ones.
+            if ! sed -i 's/^enabled=.*/enabled=0/' /etc/zypp/repos.d/vilna.repo; then
+                say update FAIL "cannot switch the stable Vilna repository off"; finish FAIL "stable repository"
+            fi
         fi
         local log=$STATE_DIR/dup.log
         if ! transactional-update --non-interactive dup >"$log" 2>&1; then
@@ -174,6 +197,7 @@ REPO
                 finish FAIL "empty update"
             fi
         fi
+        if [ -n "${GATE_REPO:-}" ]; then check_channel updated; fi
         if ! systemctl is-active --quiet health-checker.service &&
            [ "$(systemctl show -p Result --value health-checker.service)" != success ]; then
             say updated FAIL "health-checker did not finish OK"; finish FAIL "health-checker"

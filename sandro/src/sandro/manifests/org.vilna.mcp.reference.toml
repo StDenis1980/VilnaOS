@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Manifest for the "reference" MCP server (mcp/reference): Wikipedia and
+# Wiktionary files the person downloaded with vilna-reference. No network.
+# Article text is other people's words, so a read taints the conversation
+# (permissions.md 6). Gloxi offers the operation only when [tools] reference
+# is on (off by default).
+tool = "org.vilna.mcp.reference"
+description = "Offline reference"
+
+[launch]
+program = "vilna-mcp-reference"
+module = "vilna_mcp_reference"
+args = []
+
+[operations.reference_search]
+level = "R0"
+summary = "Look up the offline reference"
+returns_external = true

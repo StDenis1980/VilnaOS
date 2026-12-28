@@ -755,6 +755,43 @@ clear_cache = [
   "cache", "limpar",
 ]
 
+["org.vilna.mcp.reference"]
+words = [
+  "вікіпеді", "вікіслов", "довідник", "енциклопед",
+  "wikipedia", "wiktionary", "encyclop",
+  "wikipedia", "wikcionari",
+  "wikipedi", "wikislown",
+  "wikipedia", "wiktionary",
+  "wikipedia", "wiktionnaire",
+  "wikipedia", "wikizionari",
+  "wikipedia", "wiktionar",
+  "wikipedi", "wikislovnik",
+  "vikipedij", "vikizodyn",
+  "viquipedia", "viccionari",
+  "wikipedia", "wiktionary",
+  "wikipedia", "wikiztegi",
+  "wikipedia", "wikcionario",
+]
+
+["org.vilna.mcp.reference".operations]
+reference_search = [
+  "вікіпеді", "означа",
+  "wikipedia", "meaning$",
+  "wikipedia", "significa",
+  "wikipedi", "znaczy$",
+  "wikipedia", "bedeutet",
+  "wikipedia", "signifie",
+  "wikipedia", "significa",
+  "wikipedia", "inseamna",
+  "wikipedi", "znamena",
+  "vikipedij", "reiskia",
+  "viquipedia", "significa",
+  "wikipedia", "significa",
+  "wikipedia", "esan$",
+  "wikipedia", "significa",
+]
+
+
 ["org.vilna.mcp.websearch"]
 words = [
   "вебпошук", "вебі$",

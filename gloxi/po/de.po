@@ -2053,6 +2053,11 @@ msgid "I searched and found nothing about this."
 msgstr "Ich habe gesucht und nichts dazu gefunden."
 
 #: src/gloxi/sources.py
+#, python-brace-format
+msgid "No offline reference is on this computer yet. To download one, run in a terminal: vilna-reference get {lang}"
+msgstr "Auf diesem Computer gibt es noch kein Offline-Nachschlagewerk. Zum Herunterladen im Terminal ausführen: vilna-reference get {lang}"
+
+#: src/gloxi/sources.py
 msgid "Sources:"
 msgstr "Quellen:"
 

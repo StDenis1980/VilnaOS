@@ -54,6 +54,7 @@ import {WallpaperFace} from './wallpaperFace.js';
 import {Sky} from './sky.js';
 import {WeatherAlerts} from './weatherAlerts.js';
 import {verticalBox} from './vbox.js';
+import {reducedMotion} from './reducedMotion.js';
 
 const GLOXI = 'io.github.stdenis1980.Gloxi.desktop';
 const BACKUP = 'io.github.stdenis1980.VilnaBackup.desktop';
@@ -643,7 +644,7 @@ export class Widgets {
 
     _slideIn() {
         // The panel that was not there slides in.
-        if (!this._root.visible || panelMode(this._settings.get_string('widgets-mode')) === 'always')
+        if (!this._root.visible || reducedMotion() || panelMode(this._settings.get_string('widgets-mode')) === 'always')
             return;
         this._root.remove_all_transitions();
         this._root.translation_x = -(this._root.width + MARGIN);
@@ -930,7 +931,9 @@ export class Widgets {
     // ease() jumps there.
     _openCard() {
         const card = this._weatherCard;
-        if (!this._root || !card.mapped) {
+        if (!this._root || !card.mapped || reducedMotion()) {
+            card.remove_all_transitions();
+            card.set_height(-1);
             this._syncSide();
             return;
         }

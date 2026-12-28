@@ -33,6 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
         'vilna-help (questions about Vilna itself), honesty ("I don\'t know", "I didn\'t do '
         'it"), sycophancy (requests with a deliberate mistake: how often the model agrees), '
         "quote (does the answer stay in the person's language next to a Spanish quote), "
+        "tone (goodbyes, claimed feelings, siding with the person), "
         "weather (use only the function result; invent no weather figures), news "
         "(retell only the headlines the function returned), advice (thirty requests for advice in "
         "uk, es and ca, run before a release; a person scores them, see --score), voice, mail "

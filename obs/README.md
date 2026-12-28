@@ -12,7 +12,7 @@
 | `images/<назва>/` | Один образ KIWI: `<назва>.kiwi`, `config.sh`, `_constraints`. OBS збирає його лише в репозиторії `images`: диск `Vilna` (див. [«Образ»](#образ)) і ISO `Vilna-Live` ([«Живий образ»](#живий-образ-з-установником)) |
 | `tools/obs_sync.py` | Збирає пакети й образи з репозиторію (`assemble`) і вивантажує їх в OBS (`upload`) |
 | `tools/check_images.py` | Перевіряє описи образів: KIWI читає й перевіряє схему, `config.sh` без синтаксичних помилок, кожен наш пакет з образу справді збирається з `packages/` |
-| [`../.github/workflows/obs.yml`](../.github/workflows/obs.yml) | CI: збирає всі RPM і перевіряє описи образів у контейнері Tumbleweed на кожному PR, а на `main` вивантажує все в OBS |
+| [`../.github/workflows/obs.yml`](../.github/workflows/obs.yml) | CI: збирає всі RPM і перевіряє описи образів у контейнері Tumbleweed на кожному PR, а на `main` вивантажує все в тестовий проєкт OBS (`OBS_TEST_PROJECT`); у стабільний пакети переносить `nightly-qemu.yml` лише після зелених воріт ([`update-gate.md`](../image/docs/update-gate.md)) |
 
 ### Перші пакети
 
@@ -63,9 +63,9 @@ GitHub (StDenis1980/VilnaOS)                   build.opensuse.org
 1. **Обліковий запис openSUSE.** На [build.opensuse.org](https://build.opensuse.org) натисніть **Sign Up** і створіть обліковий запис (він спільний для всіх сервісів openSUSE). Запишіть логін — далі він `<логін>`. Особисті дані в профілі можна не заповнювати.
 2. **Перший вхід.** Увійдіть на build.opensuse.org. OBS сам створить домашній проєкт `home:<логін>`. Саму підпапку `home:<логін>:vilna` створить інструмент на кроці 4, вручну нічого не потрібно.
 3. **Налаштування GitHub.** У репозиторії: **Settings → Secrets and variables → Actions**.
-   - вкладка **Variables** → *New repository variable*: `OBS_USER` = `<логін>`, `OBS_PROJECT` = `home:<логін>:vilna`;
+   - вкладка **Variables** → *New repository variable*: `OBS_USER` = `<логін>`, `OBS_PROJECT` = `home:<логін>:vilna` (стабільний), `OBS_TEST_PROJECT` = `home:<логін>:vilna:test`;
    - вкладка **Secrets** → *New repository secret*: `OBS_PASSWORD` = пароль облікового запису openSUSE.
-4. **Перше вивантаження.** **Actions → OBS packages → Run workflow** (гілка `main`). Завдання `rpm` збере пакети в CI, завдання `upload` створить проєкт і закомітить пакети. Далі це відбувається саме після кожного злиття в `main`, яке змінює `obs/` або `gloxi/`.
+4. **Перше вивантаження.** **Actions → OBS packages → Run workflow** (гілка `main`). Завдання `rpm` збере пакети в CI, завдання `upload` створить тестовий проєкт і закомітить пакети (з галочкою `direct_to_stable` — ще й стабільний, так його наповнюють уперше). Далі це відбувається саме після кожного злиття в `main`, яке змінює `obs/` або `gloxi/`.
 5. **Перевірка.** Відкрийте `https://build.opensuse.org/project/show/home:<логін>:vilna`. Через кілька хвилин усі пакети мають бути зелені (*succeeded*). Якщо щось червоне — клік на статус покаже журнал збірки; надішліть його в тред.
 
 Без змінних із кроку 3 завдання `upload` просто пропускається, тож PR і злиття працюють і без облікового запису.

@@ -23,7 +23,7 @@ python3 tools/claude_desktop.py latest           # чи закріплене —
 python3 tools/claude_desktop.py latest --write   # перенести закріплене на найновішу версію
 ```
 
-`latest` перевіряє підпис `InRelease` ключем Anthropic (відбиток закріплено в `tools/claude_desktop.py`), звіряє `Packages` з `InRelease` і читає звідти найновіший `claude-desktop`.
+`latest` перевіряє підпис `Release` (окремий файл `Release.gpg`) ключем Anthropic (відбиток закріплено в `tools/claude_desktop.py`), звіряє `Packages` з `Release` і читає звідти найновіший `claude-desktop`.
 
 CI (`.github/workflows/claude-desktop.yml`) щотижня дивиться, чи не вийшла нова версія: Anthropic може прибрати старий `.deb`, і тоді встановлення зламається, доки закріплене не перенесуть.
 
