@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Išbandykite Vilną kartu su mumis · Vilna OS</title>
 <meta name="description" content="Padėkite išbandyti Vilna OS ir Gloxi 0.3: ieškome pirmųjų bandytojų.">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://vilnaos.com/lt/alpha/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/alpha/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/alpha/">
@@ -60,9 +59,10 @@
 <main id="main"><div class="wrap">
   <section class="hero">
     <div>
-      <span class="badge">Ieškome bandytojų · 2027 m. sausis–vasaris</span>
+      <span class="badge">Registracija atvira · testai nuo 2027 m. sausio</span>
       <h1>Išbandykite Vilną kartu su mumis</h1>
-      <p class="lead">Ieškome žmonių, kurie kelias savaites naudosis Gloxi 0.3 ir sąžiningai pasakys, kas veikia, o kas ne. Pradedame nuo penkių pažįstamų, paskui pakviesime dar 10–20.</p>
+      <p class="lead">Užsirašykite į testuotojų sąrašą. Pirmiausia tikriname Gloxi, mūsų asistentą: Gloxi 0.3 iki 2027 m. kovo. Visa Vilna sistema bus vėliau, kaip alfa versija su nedidele grupe iki 2028 m. sausio.</p>
+      <p><a class="button" href="#apply">Užsirašyti</a></p>
     </div>
   </section>
 
@@ -73,18 +73,63 @@
   </div>
 
   <h2>Jūsų duomenys</h2>
-  <p>Be jūsų atsakymo niekas nesiunčiama. Atsiliepimo languje prieš siunčiant matoma tiksli užklausa. Paraiškas saugome tik bandytojams atrinkti, paskui jas ištriname. Daugiau skiltyje <a href="/lt/privacy/">Privatumas</a>.</p>
+  <p>Jūsų el. paštą, kalbą, kompiuterį ir pasirinkimą saugome savo serveryje ES ne ilgiau kaip 18 mėnesių, tik kad pakviestume jus į testą. Paprašius ištrinsime anksčiau. Daugiau skiltyje <a href="/lt/privacy/#testers">Privatumas</a>.</p>
 
-  <div class="card warn">
-    <h3>Kaip pateikti paraišką</h3>
-    <p>Parašykite per <a href="/lt/feedback/">atsiliepimo formą</a>: pasirinkite „Kita“, pradėkite žodžiu „Bandytojas“ ir nurodykite kalbą, kompiuterį (modelį ir atmintį) bei kam naudotumėte asistentą. Pridėkite el. paštą, jei norite kvietimo kodo.</p>
-    <p>Vietų ribotai. Atsakysime visiems, bet pakviesti visų iškart gal nespėsime.</p>
-  </div>
+  <h2 id="apply">Užsirašyti</h2>
+  <p>Keturi trumpi atsakymai ir dvi varnelės. Parašysime, kai teste atsiras vieta.</p>
+
+  <div class="card warn error" id="error-email" role="alert"><p>El. pašto adresas atrodo neteisingas, todėl nebuvote įrašyti. Užpildykite formą dar kartą.</p></div>
+  <div class="card warn error" id="error-computer" role="alert"><p>Nurodykite savo kompiuterį (iki 200 ženklų) ir siųskite formą dar kartą.</p></div>
+  <div class="card warn error" id="error-interest" role="alert"><p>Pasirinkite, ką norėtumėte testuoti, ir siųskite formą dar kartą.</p></div>
+  <div class="card warn error" id="error-consent" role="alert"><p>Norint užsirašyti, reikia pažymėti abu langelius.</p></div>
+  <div class="card warn error" id="error-server" role="alert"><p>Mūsų serveris negalėjo išsaugoti atsakymų. Pabandykite vėliau.</p></div>
+
+  <form class="feedback" method="post" action="https://reports.vilnaos.com/v1/tester" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="lt">
+
+    <label for="email">Jūsų el. paštas</label>
+    <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
+
+    <label for="language">Kalba, kuria testuotumėte</label>
+    <select id="language" name="language">
+      <option value="en" lang="en">English</option>
+      <option value="uk" lang="uk">Українська</option>
+      <option value="es" lang="es">Español</option>
+      <option value="pl" lang="pl">Polski</option>
+      <option value="de" lang="de">Deutsch</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="it" lang="it">Italiano</option>
+      <option value="ro" lang="ro">Română</option>
+      <option value="cs" lang="cs">Čeština</option>
+      <option value="lt" lang="lt" selected>Lietuvių</option>
+    </select>
+
+    <label for="computer">Jūsų kompiuteris</label>
+    <p class="hint" id="computer-hint">Modelis ir atmintis, pavyzdžiui: ThinkPad T480, 16 GB. Užtenka apytiksliai.</p>
+    <input type="text" id="computer" name="computer" maxlength="200" required aria-describedby="computer-hint">
+
+    <fieldset>
+      <legend>Ką norėtumėte testuoti?</legend>
+      <label class="choice"><input type="radio" name="interest" value="gloxi" required> Asistentą Gloxi (programa Linux sistemoje), nuo 2027 m. pradžios</label>
+      <label class="choice"><input type="radio" name="interest" value="system"> Visą Vilna sistemą (alfa, vėliau)</label>
+      <label class="choice"><input type="radio" name="interest" value="both"> Abu</label>
+    </fieldset>
+
+    <label class="choice"><input type="checkbox" name="adult" required> Man yra bent 18 metų.</label>
+    <label class="choice"><input type="checkbox" name="consent" required> Sutinku, kad Vilna OS projektas saugotų šiuos atsakymus testuotojams atrinkti ir rašytų man apie testavimą. Sutikimą galiu bet kada atšaukti.</label>
+
+    <div class="hp" aria-hidden="true">
+      <label>Palikite šį lauką tuščią <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <p class="hint">Vietų nedaug, todėl pakviesime ne visus iš sąrašo. Naujienlaiškių nesiunčiame.</p>
+    <button type="submit" class="button">Įrašykite mane</button>
+  </form>
 </div></main>
 
 <footer class="site"><div class="wrap">
   <span>Vilna OS · Sukurta openSUSE pagrindu</span>
-  <span><a href="/lt/privacy/">Privatumas</a> · <a href="/lt/feedback/">Atsiliepimai</a> · <a href="/lt/security/">Saugumas</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/lt/alpha/" aria-current="page">Tapti testuotoju</a> · <a href="/lt/privacy/">Privatumas</a> · <a href="/lt/feedback/">Atsiliepimai</a> · <a href="/lt/security/">Saugumas</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

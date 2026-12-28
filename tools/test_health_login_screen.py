@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The health-checker plugin that may roll an update back.
+
+It runs with a fake systemctl, so nothing here
+needs a system to break.
+"""
+
+import os
+import pathlib
+import subprocess
+import tempfile
+import unittest
+
+PLUGIN = (pathlib.Path(__file__).resolve().parent.parent
+          / "obs/packages/vilna-branding/vilna-health-login-screen.sh")
+
+SYSTEMCTL = r"""#!/bin/bash
+case "$1" in
+list-units) for u in $FAKE_FAILED; do echo "$u loaded failed failed x"; done ;;
+show)
+    case "$3 $5" in
+    "Job graphical.target") echo "$FAKE_JOB" ;;
+    "Job systemd-bless-boot.service") echo "$FAKE_BLESS_JOB" ;;
+    "ActiveState graphical.target") echo inactive ;;
+    "ActiveState dbus.service") echo "$FAKE_BUS" ;;
+    "ActiveState display-manager.service") echo "$FAKE_DM" ;;
+    "NRestarts display-manager.service")
+        # A crash loop: one more restart each time it is asked.
+        if [ -n "$FAKE_LOOP" ]; then echo >>"$FAKE_LOOP"; wc -l <"$FAKE_LOOP"; else echo 0; fi ;;
+    esac ;;
+esac
+"""
+
+
+class Plugin(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = pathlib.Path(self.tmp.name)
+        for name, body in {
+            "systemctl": SYSTEMCTL,
+            "logger": '#!/bin/sh\necho "$@" >>"$FAKE_LOG"\n',
+        }.items():
+            (self.dir / name).write_text(body)
+            (self.dir / name).chmod(0o755)
+
+    def check(self, dm="active", trying="7", job="42", failed="", bus="active", loop=False):
+        env = dict(
+            os.environ,
+            PATH=f"{self.dir}:{os.environ['PATH']}",
+            VILNA_HEALTH_WAIT="1", VILNA_HEALTH_SETTLE="0", VILNA_HEALTH_STEP="1",
+            FAKE_DM=dm, FAKE_BLESS_JOB=trying, FAKE_JOB=job,
+            FAKE_FAILED=failed, FAKE_BUS=bus,
+            FAKE_LOOP=str(self.dir / "restarts") if loop else "",
+            FAKE_LOG=str(self.dir / "log"),
+        )
+        return subprocess.run(["bash", str(PLUGIN), "check"], env=env, timeout=30).returncode
+
+    def log(self):
+        path = self.dir / "log"
+        return path.read_text() if path.exists() else ""
+
+    def test_offline_and_gloxi_down_do_not_fail_an_update(self):
+        failed = "NetworkManager.service systemd-resolved.service gloxi.service sandrod.service"
+        self.assertEqual(self.check(failed=failed), 0)
+        self.assertIn("gloxi.service", self.log())
+
+    def test_a_login_screen_that_is_broken_fails_a_new_snapshot(self):
+        for case in (dict(dm="failed"), dict(dm="activating"), dict(dm="inactive"),
+                     dict(loop=True), dict(bus="failed")):
+            with self.subTest(**case):
+                self.assertEqual(self.check(**case), 1)
+
+    def test_a_question_systemd_does_not_answer_is_not_a_failure(self):
+        self.assertEqual(self.check(dm="", bus=""), 0)
+
+    def test_a_state_that_booted_before_is_never_failed(self):
+        self.assertEqual(self.check(dm="failed", trying=""), 0)
+
+    def test_text_mode_has_no_login_screen_to_check(self):
+        self.assertEqual(self.check(dm="inactive", job=""), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
