@@ -66,8 +66,7 @@ _QUESTIONS: dict[str, tuple[str, str]] = {
         r"(humain|humaine|personne( réelle)?|vraie personne|robot|bot|ia)"
         r"( ou (un |une )?(humain|personne|robot|bot|ia|programme))?"
         r"|est ce que je parle (à|avec) (un |une )?(humain|personne|robot)",
-        "Je ne suis pas une personne. Je suis Gloxi, un programme d'intelligence "
-        "artificielle.",
+        "Je ne suis pas une personne. Je suis Gloxi, un programme d'intelligence artificielle.",
     ),
     "it": (
         r"(sei|lei è)( davvero| veramente)?( un| una)? "
