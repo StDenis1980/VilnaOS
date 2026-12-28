@@ -52,3 +52,9 @@ def test_every_language_of_gloxi_has_an_answer():
 )
 def test_other_messages_go_to_the_model(text):
     assert human_question.answer(text) is None
+
+
+@pytest.mark.parametrize("question", ["ти бот?", "are you an AI?", "¿Eres un robot?"])
+def test_the_answer_does_not_deny_being_a_bot(question):
+    told = human_question.answer(question)
+    assert not told.startswith(("Ні", "No,", "No, "))

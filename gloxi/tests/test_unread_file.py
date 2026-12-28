@@ -26,6 +26,7 @@ def test_a_named_file_gets_the_note_only_when_nothing_can_read_it(text):
         "Що таке файл notes.txt?",
         "1/2.5 склянки — це скільки?",
         "Яка погода?",
+        "Чому падає?\n```\nFile /usr/lib/python3/site.py\n```",
     ],
 )
 def test_other_messages_get_no_note(text):
