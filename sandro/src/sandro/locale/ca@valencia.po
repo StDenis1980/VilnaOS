@@ -1008,3 +1008,57 @@ msgstr "No s’ha permés res"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» ha demanat connectar-se i la pregunta s’ha tancat sense resposta. Torneu a connectar des d’este programa perquè vos ho torne a preguntar."
+
+msgid "See the hardware of this computer and its drivers"
+msgstr "Vore el maquinari d’este ordinador i els controladors"
+
+msgid "See the network adapters of this computer"
+msgstr "Vore els adaptadors de xarxa d’este ordinador"
+
+msgid "See how the computer is doing: disk space, memory, battery"
+msgstr "Vore com va l’ordinador: espai de disc, memòria, bateria"
+
+msgid "See what loads this computer right now: processor, memory and the programs that use them"
+msgstr "Vore què carrega l’ordinador ara mateix: processador, memòria i els programes que els fan servir"
+
+msgid "See which services of this computer have failed"
+msgstr "Vore quins servicis d’este ordinador han fallat"
+
+msgid "See one report of what is wrong with this computer"
+msgstr "Vore un informe de què no va bé en este ordinador"
+
+msgid "List news sources"
+msgstr "Llistar les fonts de notícies"
+
+msgid "Read news headlines"
+msgstr "Llegir els titulars de notícies"
+
+msgid "Look up the offline reference"
+msgstr "Consultar la referència sense connexió"
+
+msgid "Set a reminder for a time"
+msgstr "Posar un recordatori per a una hora"
+
+msgid "See the reminders that are waiting"
+msgstr "Vore els recordatoris pendents"
+
+msgid "Cancel a reminder"
+msgstr "Cancel·lar un recordatori"
+
+msgid "Undo an earlier change to the reminders"
+msgstr "Desfer un canvi anterior als recordatoris"
+
+msgid "Measure the speed of the internet"
+msgstr "Mesurar la velocitat d’Internet"
+
+msgid "Current weather"
+msgstr "Oratge actual"
+
+msgid "Weather forecast"
+msgstr "Previsió de l’oratge"
+
+msgid "Search the web"
+msgstr "Buscar en la web"
+
+msgid "R3 · take care, can be undone"
+msgstr "R3 · amb compte, es pot desfer"

@@ -1007,3 +1007,57 @@ msgstr "Нічого не дозволено"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "Програма «{program}» просила під’єднатися, але вікно із запитанням закрилося без відповіді. Щоб вас запитали ще раз, під’єднайтеся знову з цієї програми."
+
+msgid "See the hardware of this computer and its drivers"
+msgstr "Переглянути залізо цього комп’ютера та драйвери"
+
+msgid "See the network adapters of this computer"
+msgstr "Переглянути мережеві адаптери цього комп’ютера"
+
+msgid "See how the computer is doing: disk space, memory, battery"
+msgstr "Переглянути стан комп’ютера: місце на диску, пам’ять, батарея"
+
+msgid "See what loads this computer right now: processor, memory and the programs that use them"
+msgstr "Переглянути, що навантажує комп’ютер зараз: процесор, пам’ять і програми, які їх займають"
+
+msgid "See which services of this computer have failed"
+msgstr "Переглянути, які служби цього комп’ютера не запустилися"
+
+msgid "See one report of what is wrong with this computer"
+msgstr "Переглянути один звіт про те, що не так із комп’ютером"
+
+msgid "List news sources"
+msgstr "Показати джерела новин"
+
+msgid "Read news headlines"
+msgstr "Прочитати заголовки новин"
+
+msgid "Look up the offline reference"
+msgstr "Пошукати в офлайн-довіднику"
+
+msgid "Set a reminder for a time"
+msgstr "Поставити нагадування на певний час"
+
+msgid "See the reminders that are waiting"
+msgstr "Переглянути нагадування, що чекають"
+
+msgid "Cancel a reminder"
+msgstr "Скасувати нагадування"
+
+msgid "Undo an earlier change to the reminders"
+msgstr "Відмінити попередню зміну нагадувань"
+
+msgid "Measure the speed of the internet"
+msgstr "Виміряти швидкість інтернету"
+
+msgid "Current weather"
+msgstr "Погода зараз"
+
+msgid "Weather forecast"
+msgstr "Прогноз погоди"
+
+msgid "Search the web"
+msgstr "Шукати в інтернеті"
+
+msgid "R3 · take care, can be undone"
+msgstr "R3 · обережно, можна скасувати"

@@ -1007,3 +1007,57 @@ msgstr "Rien n’a été autorisé"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» a demandé à se connecter et la question s’est fermée sans réponse. Relancez la connexion depuis ce programme pour que la question vous soit reposée."
+
+msgid "See the hardware of this computer and its drivers"
+msgstr "Voir le matériel de cet ordinateur et ses pilotes"
+
+msgid "See the network adapters of this computer"
+msgstr "Voir les cartes réseau de cet ordinateur"
+
+msgid "See how the computer is doing: disk space, memory, battery"
+msgstr "Voir l’état de l’ordinateur : espace disque, mémoire, batterie"
+
+msgid "See what loads this computer right now: processor, memory and the programs that use them"
+msgstr "Voir ce qui charge l’ordinateur en ce moment : processeur, mémoire et les programmes qui les utilisent"
+
+msgid "See which services of this computer have failed"
+msgstr "Voir quels services de cet ordinateur ont échoué"
+
+msgid "See one report of what is wrong with this computer"
+msgstr "Voir un rapport sur ce qui ne va pas sur cet ordinateur"
+
+msgid "List news sources"
+msgstr "Lister les sources d’actualités"
+
+msgid "Read news headlines"
+msgstr "Lire les titres de l’actualité"
+
+msgid "Look up the offline reference"
+msgstr "Consulter la référence hors ligne"
+
+msgid "Set a reminder for a time"
+msgstr "Programmer un rappel à une heure donnée"
+
+msgid "See the reminders that are waiting"
+msgstr "Voir les rappels en attente"
+
+msgid "Cancel a reminder"
+msgstr "Annuler un rappel"
+
+msgid "Undo an earlier change to the reminders"
+msgstr "Annuler une modification antérieure des rappels"
+
+msgid "Measure the speed of the internet"
+msgstr "Mesurer la vitesse d’Internet"
+
+msgid "Current weather"
+msgstr "Météo actuelle"
+
+msgid "Weather forecast"
+msgstr "Prévisions météo"
+
+msgid "Search the web"
+msgstr "Rechercher sur le Web"
+
+msgid "R3 · take care, can be undone"
+msgstr "R3 · prudence, peut être annulé"

@@ -16,6 +16,7 @@ from gettext import gettext as _
 from gloxi import lang_hint
 from gloxi.i18n import N_
 from gloxi.starters import chosen_model, offered
+from gloxi.tools import operation_title
 
 # What Keros found, by rule id (sandro.keros and sandro-core keros.rs use the
 # same ids), as the person reads it. An unknown rule shows its English text.
@@ -63,10 +64,14 @@ def _text(value: object) -> str:
 
 # What Sandro says in English when it answers a call (its protocol messages); the
 # card shows these in the interface language.
-SANDRO_SAYS = {"the user said no": N_("You said no")}
+SANDRO_SAYS = {
+    "the user said no": N_("You said no"),
+    "the user did not answer in time": N_("You did not answer in time"),
+    "the question could not be shown": N_("The question could not be shown"),
+}
 
 
-def _said(message: object) -> str:
+def said(message: object) -> str:
     text = _text(message)
     return _(SANDRO_SAYS[text]) if text in SANDRO_SAYS else text
 
@@ -104,13 +109,14 @@ def card_view(card: object) -> CardView:
         status = "error"
     program, operation = _text(data.get("program")), _text(data.get("operation"))
     title = f"{program}: {operation}" if program and operation else program or operation
+    title = operation_title(_text(data.get("title"))) or title
     warnings = _warnings(data.get("warnings"), data.get("rules"))
     if status == "done":
         from gloxi.open_meteo_source import detail_with_credit
 
         detail = detail_with_credit(data)
     else:
-        detail = _said(data.get("message"))
+        detail = said(data.get("message"))
     return CardView(
         status=status,
         status_label=_(STATUSES[status]),

@@ -1084,12 +1084,20 @@ msgid "The content {what}."
 msgstr "Edukia: {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The question could not be shown"
+msgstr "Ezin izan da galdera erakutsi"
+
+#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Zer daukat gaur?"
 
 #: src/gloxi/gui/cards.py
 msgid "What's new in my mail?"
 msgstr "Zer berri dago nire postan?"
+
+#: src/gloxi/gui/cards.py
+msgid "You did not answer in time"
+msgstr "Ez duzu garaiz erantzun"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"

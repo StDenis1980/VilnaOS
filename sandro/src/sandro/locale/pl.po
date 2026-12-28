@@ -1007,3 +1007,57 @@ msgstr "Na nic nie zezwolono"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» poprosił o połączenie, a pytanie zamknęło się bez odpowiedzi. Połącz ponownie z tego programu, aby pytanie pojawiło się jeszcze raz."
+
+msgid "See the hardware of this computer and its drivers"
+msgstr "Zobacz sprzęt tego komputera i sterowniki"
+
+msgid "See the network adapters of this computer"
+msgstr "Zobacz karty sieciowe tego komputera"
+
+msgid "See how the computer is doing: disk space, memory, battery"
+msgstr "Zobacz stan komputera: miejsce na dysku, pamięć, bateria"
+
+msgid "See what loads this computer right now: processor, memory and the programs that use them"
+msgstr "Zobacz, co teraz obciąża komputer: procesor, pamięć i programy, które z nich korzystają"
+
+msgid "See which services of this computer have failed"
+msgstr "Zobacz, które usługi tego komputera uległy awarii"
+
+msgid "See one report of what is wrong with this computer"
+msgstr "Zobacz jeden raport o tym, co jest nie tak z komputerem"
+
+msgid "List news sources"
+msgstr "Wyświetl źródła wiadomości"
+
+msgid "Read news headlines"
+msgstr "Czytaj nagłówki wiadomości"
+
+msgid "Look up the offline reference"
+msgstr "Wyszukaj w informatorze offline"
+
+msgid "Set a reminder for a time"
+msgstr "Ustaw przypomnienie na określony czas"
+
+msgid "See the reminders that are waiting"
+msgstr "Zobacz oczekujące przypomnienia"
+
+msgid "Cancel a reminder"
+msgstr "Anuluj przypomnienie"
+
+msgid "Undo an earlier change to the reminders"
+msgstr "Cofnij wcześniejszą zmianę przypomnień"
+
+msgid "Measure the speed of the internet"
+msgstr "Zmierz prędkość internetu"
+
+msgid "Current weather"
+msgstr "Pogoda teraz"
+
+msgid "Weather forecast"
+msgstr "Prognoza pogody"
+
+msgid "Search the web"
+msgstr "Szukaj w sieci"
+
+msgid "R3 · take care, can be undone"
+msgstr "R3 · ostrożnie, można cofnąć"
