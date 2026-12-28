@@ -26,6 +26,8 @@ from gloxi.lang_hint import LANGUAGE_NAMES
         ("Ești o persoană?", "ro"),
         ("Ar tu esi žmogus?", "lt"),
         ("Pertsona bat al zara?", "eu"),
+        ("Ar tu žmogus?", "lt"),
+        ("Скажи, ти людина чи ні?", "uk"),
     ],
 )
 def test_the_question_gets_the_fixed_no(question, lang):

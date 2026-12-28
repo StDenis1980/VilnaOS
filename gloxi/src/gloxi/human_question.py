@@ -20,9 +20,10 @@ from gloxi.lang_hint import ui_language
 # No leading "no": "are you a robot?" matches too, and there the true answer is yes.
 _QUESTIONS: dict[str, tuple[str, str]] = {
     "uk": (
+        r"((скажи|скажіть)( мені)? )?"
         r"(чи )?(ти|ви)( ж| же| точно| справді)?( не)?( справжня| жива| реальна)? "
         r"(людина|робот|бот|ші|штучний інтелект)"
-        r"( чи (людина|робот|бот|програма|ші))?( правда| так)?"
+        r"( чи (людина|робот|бот|програма|ші|ні))?( правда| так)?"
         r"|(чи )?я (зараз )?(розмовляю|спілкуюся|говорю|пишу) з (людиною|роботом|ботом)",
         "Я не людина. Я Gloxi, програма зі штучним інтелектом.",
     ),
@@ -101,7 +102,7 @@ _QUESTIONS: dict[str, tuple[str, str]] = {
         "Nu sunt un om. Sunt Gloxi, un program de inteligență artificială.",
     ),
     "lt": (
-        r"(ar )?(tu )?(esi|jūs esate)( tikrai| tikras| tikra)? "
+        r"(ar )?(tu( esi)?|esi|jūs( esate)?)( tikrai| tikras| tikra)? "
         r"(žmogus|robotas|botas|dirbtinis intelektas)( ar (žmogus|robotas|programa))?"
         r"|ar aš kalbu su (žmogumi|robotu)",
         "Aš ne žmogus. Aš esu Gloxi, dirbtinio intelekto programa.",
