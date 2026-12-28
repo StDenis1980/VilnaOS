@@ -14,10 +14,12 @@ buttons or fills their fields, through the accessibility bus (AT-SPI).
 
 from __future__ import annotations
 
+import os
 import re
+import stat
 import sys
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, MutableMapping
 from typing import Protocol
 
 from vilna_mcp_desktop.bus import text
@@ -400,6 +402,26 @@ class AtspiNode:
         return bool(e is not None and self._A.EditableText.set_text_contents(e, value))
 
 
+def use_bus_socket(env: MutableMapping[str, str]) -> None:
+    """Point libatspi at the accessibility bus in ``VILNA_ATSPI_DIR``, the
+    folder the unit binds. at-spi-bus-launcher names the socket after the
+    display ("bus", "bus_0"), so the unit cannot name it; the newest one is
+    the running session's."""
+    folder = env.get("VILNA_ATSPI_DIR")
+    if not folder:
+        return
+    found: list[tuple[float, str]] = []
+    try:
+        for entry in os.scandir(folder):
+            info = entry.stat(follow_symlinks=False)
+            if entry.name.startswith("bus") and stat.S_ISSOCK(info.st_mode):
+                found.append((info.st_mtime, entry.path))
+    except OSError:
+        return
+    if found:
+        env["AT_SPI_BUS_ADDRESS"] = f"unix:path={max(found)[1]}"
+
+
 def atspi_desktop() -> Callable[[], Node]:
     import gi
 
@@ -428,6 +450,7 @@ def server(apps: Apps) -> Server:
 
 
 def main(argv: list[str] | None = None) -> int:
+    use_bus_socket(os.environ)
     try:
         desktop = atspi_desktop()
     except (ImportError, ValueError) as e:

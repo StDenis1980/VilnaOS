@@ -31,8 +31,10 @@ TemporaryFileSystem=/run/user:ro
 # /run/user is silently left out (VilnaOS #962).
 RuntimeDirectory=vilna-mcp-atspi-%i
 RuntimeDirectoryMode=0700
-BindReadOnlyPaths=-/run/user/%i/at-spi/bus:/run/vilna-mcp-atspi-%i/bus
-Environment=AT_SPI_BUS_ADDRESS=unix:path=/run/vilna-mcp-atspi-%i/bus
+# The whole at-spi folder: the socket's name depends on the display, and the
+# tool picks it at start.
+BindReadOnlyPaths=-/run/user/%i/at-spi:/run/vilna-mcp-atspi-%i/at-spi
+Environment=VILNA_ATSPI_DIR=/run/vilna-mcp-atspi-%i/at-spi
 InaccessiblePaths=-/run/dbus
 NoNewPrivileges=yes
 ProtectSystem=strict
