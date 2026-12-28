@@ -463,6 +463,18 @@
       "text": "Sí. Gloxi puede leer un PDF de una carpeta permitida (al principio `~/Documents`) o un fichero que arrastraste a su ventana: entonces solo puede leer ese fichero y solo hasta que termine la conversación, y en el campo de escritura aparece una petición que tú envías o cambias. Se pueden arrastrar hasta tres ficheros a la vez. La lectura ocurre en este ordenador. Si el PDF tiene texto, el programa lo toma; las páginas que son solo una imagen (un escaneo) se reconocen, y entonces Gloxi recibe una nota de que el texto reconocido puede tener errores y de que conviene comprobar los importes, las fechas y los números de cuenta con el original. Los límites son: un tamaño de hasta 25 MB, las primeras 20 páginas, de las cuales se reconocen hasta 5 páginas escaneadas; si el PDF es más largo, solo se leen las primeras 20 páginas. Gloxi ve el principio del texto, hasta 5500 caracteres. Un PDF con contraseña o dañado no se puede leer. La búsqueda por contenido de documentos no busca en los PDF."
     },
     {
+      "heading": "¿Necesito un antivirus en Vilna, hay virus en Linux, está protegido mi ordenador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "El peligro más común es el engaño: un correo o una web falsos, la petición de pegar un comando en el terminal, una «ayuda» por acceso remoto, una extensión maliciosa del navegador. No ejecutes comandos ni programas de webs desconocidas, no des a nadie contraseñas ni códigos, reinicia el ordenador después de las actualizaciones y guarda copias de tus archivos en otro disco o en la nube: volver el sistema atrás no protege tus documentos. El antivirus ClamAV puede servir para revisar archivos antes de enviarlos a personas que usan Windows. Vilna no lo trae y aquí no lo hemos probado."
+    },
+    {
+      "heading": "¿Necesito un antivirus en Vilna, hay virus en Linux, está protegido mi ordenador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "En Linux sí existen virus y otros programas maliciosos. Vilna no tiene un antivirus que revise cada archivo, como en Windows, ni un icono de escudo. Protegen varias cosas a la vez: el sistema se actualiza solo (los cambios se aplican al reiniciar); la base del sistema no se puede modificar sin más, y tras una actualización fallida puedes volver atrás; SELinux limita lo que pueden hacer los servicios; la mayoría de los programas de la Tienda se ejecutan en el entorno aislado de Flatpak. El aislamiento no es absoluto: algunos programas tienen permiso para ver todos tus archivos, así que mira qué permisos pide un programa. Sandro solo revisa las acciones de Gloxi, no los programas que ejecutas tú."
+    },
+    {
       "heading": "¿Puede Gloxi decirme qué ordenador tengo, el disco, la memoria, la batería, el Wi-Fi?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -565,6 +577,12 @@
       "text": "Gloxi obtiene el tiempo y la previsión de 1–7 días de Open-Meteo, cuando la herramienta del tiempo está activada y has permitido la red. En la petición solo van las coordenadas redondeadas a 0,1°, sin el nombre del lugar. Si falta la herramienta o la red está desactivada, Gloxi dice claramente que no hay datos, en vez de inventar una temperatura o una previsión."
     },
     {
+      "heading": "¿Tiene Vilna cortafuegos, firewall, están cerrados los puertos?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí, el cortafuegos firewalld está activado. No deja entrar conexiones desde fuera, con algunas excepciones: encontrar impresoras y escáneres en tu red (mDNS), recibir una dirección del router (DHCPv6) y SSH. El servicio SSH está desactivado por defecto, así que nada responde por esa excepción; si lo activas, se podrá conectar con el ordenador desde la red. El cortafuegos no pide permiso para cada programa ni limita las conexiones que los programas abren hacia fuera. Si otro dispositivo tiene que conectarse a tu ordenador (escritorio remoto, transferencia de archivos, un juego en red), el cortafuegos puede impedirlo. Vilna no tiene una ventana para configurarlo, solo el comando firewall-cmd con permisos de administrador. No desactives el cortafuegos porque lo aconseje una web cualquiera."
+    },
+    {
       "heading": "",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -613,6 +631,12 @@
       "text": "Yes, with limits. Steam is in the Store (section \"Games\") as a Flatpak, marked as non-free software because it is a closed program from Valve; most Windows games run in it through Proton. Epic Games has no client for Linux, so Vilna offers Heroic Games Launcher, a free program that opens your Epic, GOG and Amazon libraries. Lutris is also in the Store. Games with kernel-level anti-cheat (for example Fortnite and Valorant) do not run on Linux at all, and a few others refuse to start. Gloxi can find and install these programs, and Sandro asks for your confirmation first."
     },
     {
+      "heading": "Do I need an antivirus on Vilna, are there viruses on Linux, is my computer protected?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Viruses and other malicious programs do exist on Linux. Vilna has no antivirus that checks every file, as Windows does, and no shield icon. Several things protect you together: the system updates itself (changes take effect after a restart); the base of the system cannot simply be changed, and after a bad update you can go back; SELinux limits what services may do; most programs from the Store run in the Flatpak sandbox. The sandbox is not absolute: some programs have permission to see all your files, so look at what a program asks for. Sandro checks only what Gloxi does, not the programs you run yourself.\n\nThe most common danger is deception: a fake letter or website, a request to paste a command into the terminal, \"help\" through remote access, a malicious browser extension. Do not run commands or programs from unknown sites, tell no one your passwords or codes, restart the computer after updates, and keep copies of your own files on a separate disk or in the cloud: rolling the system back does not protect your documents. The ClamAV antivirus can be useful to check files before you pass them on to people who use Windows. Vilna does not come with it, and we have not tested it here."
+    },
+    {
       "heading": "Does Gloxi know the weather, and where does it get it?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -641,6 +665,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Yes. Gloxi thinks on your computer. The first start downloads the model (about 2.5 GB); after that it works without the internet: conversations, files in the allowed folders, settings. Only features that need live data from the network do not answer offline, and Gloxi says plainly that there is no data."
+    },
+    {
+      "heading": "Does Vilna have a firewall, are the ports closed?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes, the firewalld firewall is on. It does not let connections in from outside, with a few exceptions: finding printers and scanners on your network (mDNS), getting an address from the router (DHCPv6) and SSH. The SSH service is off by default, so nothing answers through that exception; if you turn it on, the computer can be reached from the network. The firewall does not ask for permission for each program and does not limit the connections programs open outwards themselves. If another device has to connect to your computer (remote desktop, file transfer, a network game), the firewall may block it. Vilna has no window to configure it, only the firewall-cmd command with administrator rights. Do not turn the firewall off on the advice of a random website."
     },
     {
       "heading": "How do I bring memory from another assistant into Gloxi?",
@@ -853,10 +883,22 @@
       "text": "Так, але з обмеженнями. Steam є в Крамниці (розділ «Ігри») як Flatpak і позначений «Невільна програма», бо це закрита програма Valve; більшість ігор для Windows запускаються в ньому через Proton. Для Epic Games клієнта під Linux не існує, тому Vilna пропонує Heroic Games Launcher: це вільна програма, яка відкриває вашу бібліотеку Epic, GOG і Amazon. Lutris теж є в Крамниці. Ігри з античитом рівня ядра (наприклад, Fortnite і Valorant) на Linux не працюють узагалі, а кілька інших відмовляються запускатися. Gloxi може знайти й поставити ці програми, а Sandro спершу попросить вашого підтвердження."
     },
     {
+      "heading": "Чи потрібен антивірус у Vilna, чи бувають віруси на Linux, чи захищений мій комп'ютер?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Віруси та інші шкідливі програми на Linux бувають. Антивіруса, який перевіряв би кожен файл, як у Windows, у Vilna немає, і значка щита теж. Захищають кілька речей разом: система оновлюється сама (зміни діють після перезапуску); основу системи не можна просто так змінити, а після невдалого оновлення можна повернутися назад; SELinux обмежує, що можуть робити служби; програми з Крамниці здебільшого працюють у пісочниці Flatpak. Пісочниця не абсолютна: деякі програми мають дозвіл бачити всі ваші файли, тож дивіться, яких дозволів просить програма. Sandro перевіряє лише дії Gloxi, а не програми, які ви запускаєте самі.\n\nНайчастіша небезпека це обман: підроблений лист чи сайт, прохання вставити команду в термінал, «допомога» через віддалений доступ, шкідливе розширення браузера. Не запускайте команд і програм зі сторонніх сайтів, не називайте нікому паролів і кодів, перезапускайте комп'ютер після оновлень і тримайте копії особистих файлів на окремому диску чи в хмарі: повернення системи назад не захищає ваші документи. Антивірус ClamAV може знадобитися, щоб перевірити файли перед тим, як переслати їх людям із Windows. У Vilna його немає з коробки, і ми його тут не перевіряли."
+    },
+    {
       "heading": "Чи працює Gloxi без інтернету, без мережі?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Так. Gloxi думає на вашому комп'ютері. Перший запуск завантажує модель (близько 2,5 ГБ), після цього він працює без інтернету і без мережі: розмови, файли в дозволених папках, налаштування. Без інтернету не відповідають лише ті можливості, яким потрібні живі дані з мережі, і Gloxi чесно скаже, що даних немає."
+    },
+    {
+      "heading": "Чи є у Vilna брандмауер, фаєрвол, чи закриті порти?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так, брандмауер firewalld увімкнений. Він не пускає з'єднання ззовні, крім кількох винятків: пошук принтерів і сканерів у вашій мережі (mDNS), отримання адреси від роутера (DHCPv6) і SSH. Служба SSH за замовчуванням вимкнена, тож відповідати за цим винятком нікому; якщо ви її ввімкнете, до комп'ютера можна буде під'єднатися з мережі. Брандмауер не питає дозволу для кожної програми й не обмежує з'єднань, які програми самі відкривають назовні. Якщо іншому пристрою треба під'єднатися до вашого комп'ютера (віддалений робочий стіл, передавання файлів, гра по мережі), брандмауер може це блокувати. Вікна для його налаштування у Vilna немає, лише команда firewall-cmd з правами адміністратора. Не вимикайте брандмауер за порадою з випадкового сайту."
     },
     {
       "heading": "Що вміє Gloxi? Що ти вмієш, з чим можеш допомогти?",
@@ -1264,7 +1306,7 @@
       "heading": "Gloxi 0.2",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Předběžná verze pro testery\n\nAI asistent pro GNOME, který mluví s modelem na vašem vlastním počítači a jedná jen s vaším svolením.\n\n Okno Gloxi po otevření: hned říká, že je AI a může se mýlit. Snímek vývojové verze s obyčejným motivem plochy."
+      "text": "Předběžná verze pro testery\n\nAI asistent pro GNOME, který mluví s modelem na vašem vlastním počítači a jedná jen s vaším svolením.\n\n Vyzkoušet Gloxi\n\n Okno Gloxi po otevření: hned říká, že je AI a může se mýlit. Snímek vývojové verze s obyčejným motivem plochy."
     },
     {
       "heading": "Gloxi a Vilna OS",
@@ -1399,6 +1441,12 @@
       "text": "Gloxi používá malý model přímo na vašem počítači a vaše slova z něj neodcházejí. Cloud použije jen tehdy, když ho zapnete a souhlasíte, a než cokoli odešle, citlivé údaje se skryjí už na počítači."
     },
     {
+      "heading": "Přihlášky k testování",
+      "lang": "cs",
+      "path": "site/src/i18n/cs.json",
+      "text": "Seznam testerů se ptá na e-mail, jazyk testování, počítač a to, co chcete testovat. Je jen pro osoby od 18 let.\n\n Základem je váš souhlas (čl. 6(1)(a) GDPR); zaznamenáváme datum a verzi textu, který jste zaškrtli. Odpovědi používáme jen k výběru testerů a abychom vám psali o testování. Jsou uloženy na našem serveru reports.vilnaos.com u IONOS v EU, bez IP adres, a nikomu je nepředáváme. Záložní kopie pro případ ztráty serveru je uložena na jednom z počítačů projektu v EU a každý den se nahrazuje novou.\n\n Smažeme je nejpozději po 18 měsících. Chcete-li je smazat dříve, pošlete svůj e-mail přes formulář zpětné vazby a napište to."
+    },
+    {
       "heading": "Sandro",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
@@ -1432,7 +1480,7 @@
       "heading": "Upřímně o předběžné verzi",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Jde o ranou verzi k testování. V běžném Linuxu běží Sandro ve stejném sandboxu jako Gloxi, takže ochrana je slabší než ve Vilna OS, kde je Sandro samostatnou systémovou službou. Nedávejte Gloxi složky, o které si nemůžete dovolit přijít, a zálohujte.\n\n Podívejte se, co Vilna umí, na konkrétních situacích\n\n Měření: jak dobře a jak rychle Gloxi pracuje, i se slabými výsledky"
+      "text": "Jde o ranou verzi k testování. V běžném Linuxu běží Sandro ve stejném sandboxu jako Gloxi, takže ochrana je slabší než ve Vilna OS, kde je Sandro samostatnou systémovou službou. Nedávejte Gloxi složky, o které si nemůžete dovolit přijít, a zálohujte.\n\n Měření: jak dobře a jak rychle Gloxi pracuje, i se slabými výsledky"
     },
     {
       "heading": "Vaše práva",
@@ -1468,7 +1516,7 @@
       "heading": "Změny",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Když se něco změní, tuto stránku aktualizujeme; celá její historie je ve veřejném repozitáři. Naposledy aktualizováno: 12. listopadu 2026."
+      "text": "Když se něco změní, tuto stránku aktualizujeme; celá její historie je ve veřejném repozitáři. Poslední aktualizace: 28. prosince 2026."
     },
     {
       "heading": "Zpětná vazba",
@@ -1511,6 +1559,12 @@
       "lang": "de",
       "path": "site/src/i18n/de.json",
       "text": "Wenn Sie lieber öffentlich schreiben, nutzen Sie GitHub Issues . Sicherheitslücken melden Sie bitte vertraulich: siehe Sicherheit ."
+    },
+    {
+      "heading": "Anmeldung zum Testen",
+      "lang": "de",
+      "path": "site/src/i18n/de.json",
+      "text": "Die Testerliste fragt nach Ihrer E-Mail, der Testsprache, Ihrem Computer und was Sie testen möchten. Sie ist nur für Personen ab 18 Jahren.\n\n Grundlage ist Ihre Einwilligung (Art. 6(1)(a) DSGVO); wir halten Datum und Version des Textes fest, den Sie angehakt haben. Die Antworten nutzen wir nur, um Tester auszuwählen und Ihnen zum Testen zu schreiben. Sie liegen auf unserem Server reports.vilnaos.com bei IONOS in der EU, ohne IP-Adressen, und werden an niemanden weitergegeben. Eine Sicherungskopie für den Fall, dass der Server verloren geht, liegt auf einem Computer des Projekts in der EU und wird täglich ersetzt.\n\n Spätestens nach 18 Monaten löschen wir sie. Für eine frühere Löschung senden Sie Ihre E-Mail über das Feedback-Formular und schreiben Sie das dazu."
     },
     {
       "heading": "Cloud nur mit deinem Schlüssel",
@@ -1558,7 +1612,7 @@
       "heading": "Ehrlich zur Vorschau",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Dies ist eine frühe Version zum Testen. Auf einem normalen Linux läuft Sandro in derselben Sandbox wie Gloxi, daher ist der Schutz schwächer als später in Vilna OS, wo Sandro ein eigener Systemdienst ist. Gib Gloxi keine Ordner, deren Verlust du dir nicht leisten kannst, und mach Sicherungen.\n\n Was Vilna kann, an Situationen aus dem Alltag\n\n Messungen: wie gut und wie schnell Gloxi arbeitet, auch die schwachen Ergebnisse"
+      "text": "Dies ist eine frühe Version zum Testen. Auf einem normalen Linux läuft Sandro in derselben Sandbox wie Gloxi, daher ist der Schutz schwächer als später in Vilna OS, wo Sandro ein eigener Systemdienst ist. Gib Gloxi keine Ordner, deren Verlust du dir nicht leisten kannst, und mach Sicherungen.\n\n Messungen: wie gut und wie schnell Gloxi arbeitet, auch die schwachen Ergebnisse"
     },
     {
       "heading": "Ein offenes Wort zur Gloxi-Vorschau",
@@ -1612,7 +1666,7 @@
       "heading": "Gloxi 0.2",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Vorschau für Tester\n\nEin KI-Assistent für GNOME, der mit einem Modell auf deinem eigenen Computer spricht und nur mit deiner Erlaubnis handelt.\n\n Das Gloxi-Fenster beim Öffnen: Es sagt gleich, dass es eine KI ist und sich irren kann. Bildschirmfoto der Entwicklungsversion mit einem schlichten Desktop-Thema."
+      "text": "Vorschau für Tester\n\nEin KI-Assistent für GNOME, der mit einem Modell auf deinem eigenen Computer spricht und nur mit deiner Erlaubnis handelt.\n\n Gloxi ausprobieren\n\n Das Gloxi-Fenster beim Öffnen: Es sagt gleich, dass es eine KI ist und sich irren kann. Bildschirmfoto der Entwicklungsversion mit einem schlichten Desktop-Thema."
     },
     {
       "heading": "Gloxi und Vilna OS",
@@ -1786,7 +1840,7 @@
       "heading": "Änderungen",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Wenn sich etwas ändert, aktualisieren wir diese Seite; ihre ganze Geschichte steht im öffentlichen Repository. Zuletzt aktualisiert: 12. November 2026."
+      "text": "Wenn sich etwas ändert, aktualisieren wir diese Seite; ihr ganzer Verlauf liegt im öffentlichen Repository. Zuletzt aktualisiert: 28. Dezember 2026."
     },
     {
       "heading": "An honest word about the Gloxi preview",
@@ -1798,7 +1852,7 @@
       "heading": "An honest word about the preview",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "This is an early version for testing. On a regular Linux, Sandro runs in the same sandbox as Gloxi, so the protection is weaker than it will be in Vilna OS, where Sandro is a separate system service. Do not give Gloxi folders you cannot afford to lose, and keep backups.\n\n See what Vilna can do, situation by situation\n\n Measurements: how well and how fast Gloxi works, weak results included"
+      "text": "This is an early version for testing. On a regular Linux, Sandro runs in the same sandbox as Gloxi, so the protection is weaker than it will be in Vilna OS, where Sandro is a separate system service. Do not give Gloxi folders you cannot afford to lose, and keep backups.\n\n Measurements: how well and how fast Gloxi works, weak results included"
     },
     {
       "heading": "Asks first",
@@ -1810,7 +1864,7 @@
       "heading": "Changes",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "When something changes, we update this page; its full history is in the public repository. Last updated: 12 November 2026."
+      "text": "When something changes, we update this page; its full history is in the public repository. Last updated: 28 December 2026."
     },
     {
       "heading": "Cloud only with your key",
@@ -1870,7 +1924,7 @@
       "heading": "Gloxi 0.2",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Preview for testers\n\nAn AI assistant for GNOME that talks to a model on your own computer and acts only with your permission.\n\n The Gloxi window as it opens: it says it is an AI and can be wrong. Screenshot of the development build, on a plain desktop theme."
+      "text": "Preview for testers\n\nAn AI assistant for GNOME that talks to a model on your own computer and acts only with your permission.\n\n Try Gloxi\n\n The Gloxi window as it opens: it says it is an AI and can be wrong. Screenshot of the development build, on a plain desktop theme."
     },
     {
       "heading": "Gloxi and Vilna OS",
@@ -1979,6 +2033,12 @@
       "lang": "en",
       "path": "site/src/i18n/en.json",
       "text": "Found a vulnerability in Vilna OS, Gloxi or Sandro? Please tell us privately first, so we can fix it before anyone can misuse it."
+    },
+    {
+      "heading": "Signing up to test",
+      "lang": "en",
+      "path": "site/src/i18n/en.json",
+      "text": "The testers list asks for your email, the language you would test in, your computer and what you would like to test. It is only for people aged 18 or older.\n\n The basis is your consent (Art. 6(1)(a) GDPR); we record the date and the version of the text you ticked. We use the answers only to choose testers and to write to you about testing. They are stored on our server reports.vilnaos.com at IONOS in the EU, without IP addresses, and are not passed to anyone else. A spare copy, in case the server is lost, is kept on one of the project's computers in the EU and replaced every day.\n\n We delete them after 18 months at the latest. To have them deleted sooner, send your email address through the feedback form and say so."
     },
     {
       "heading": "Study it, change it, pass it on",
@@ -2110,13 +2170,13 @@
       "heading": "Cambios",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Cuando algo cambia, actualizamos esta página; todo su historial está en el repositorio público. Última actualización: 12 de noviembre de 2026."
+      "text": "Cuando algo cambia, actualizamos esta página; todo su historial está en el repositorio público. Última actualización: 28 de diciembre de 2026."
     },
     {
       "heading": "Con sinceridad sobre esta versión",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Es una versión temprana para pruebas. En un Linux normal, Sandro funciona en el mismo entorno aislado que Gloxi, así que la protección es más débil que en Vilna OS, donde Sandro es un servicio del sistema aparte. No des a Gloxi carpetas que no puedas permitirte perder y haz copias de seguridad.\n\n Vea qué sabe hacer Vilna, situación por situación\n\n Mediciones: lo bien y lo rápido que funciona Gloxi, con los resultados flojos"
+      "text": "Es una versión temprana para pruebas. En un Linux normal, Sandro funciona en el mismo entorno aislado que Gloxi, así que la protección es más débil que en Vilna OS, donde Sandro es un servicio del sistema aparte. No des a Gloxi carpetas que no puedas permitirte perder y haz copias de seguridad.\n\n Mediciones: lo bien y lo rápido que funciona Gloxi, con los resultados flojos"
     },
     {
       "heading": "Contacto",
@@ -2176,7 +2236,7 @@
       "heading": "Gloxi 0.2",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Versión preliminar para testers\n\nUn asistente de IA para GNOME que habla con un modelo en tu propio ordenador y solo actúa con tu permiso.\n\n La ventana de Gloxi al abrirse: avisa de que es una IA y puede equivocarse. Captura de la versión de desarrollo, con un tema de escritorio sencillo."
+      "text": "Versión preliminar para testers\n\nUn asistente de IA para GNOME que habla con un modelo en tu propio ordenador y solo actúa con tu permiso.\n\n Probar Gloxi\n\n La ventana de Gloxi al abrirse: avisa de que es una IA y puede equivocarse. Captura de la versión de desarrollo, con un tema de escritorio sencillo."
     },
     {
       "heading": "Gloxi y Vilna OS",
@@ -2195,6 +2255,12 @@
       "lang": "es",
       "path": "site/src/i18n/es.json",
       "text": "Usa el aviso privado de vulnerabilidades de GitHub: solo tú y nosotros vemos el informe. No abras un issue público ni lo cuentes en opiniones públicas.\n\n Informar de una vulnerabilidad\n\n Si no tienes cuenta de GitHub, escríbenos por correo. Todavía no ciframos el correo, así que empieza con una descripción breve, sin detalles del exploit: security@vilnaos.com"
+    },
+    {
+      "heading": "Inscripción para probar",
+      "lang": "es",
+      "path": "site/src/i18n/es.json",
+      "text": "La lista de probadores pide su correo, el idioma de las pruebas, su ordenador y qué quiere probar. Es solo para mayores de 18 años.\n\n La base es su consentimiento (art. 6(1)(a) del RGPD); anotamos la fecha y la versión del texto que marcó. Usamos las respuestas solo para elegir probadores y escribirle sobre las pruebas. Se guardan en nuestro servidor reports.vilnaos.com, en IONOS en la UE, sin direcciones IP, y no se entregan a nadie más. Una copia de reserva, por si se pierde el servidor, se guarda en uno de los ordenadores del proyecto en la UE y se sustituye cada día.\n\n Las borramos como máximo a los 18 meses. Para borrarlas antes, envíe su correo por el formulario de opinión y pídalo."
     },
     {
       "heading": "Instalación",
@@ -2452,7 +2518,7 @@
       "heading": "En toute franchise sur cette préversion",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "C'est une version précoce destinée aux tests. Sur un Linux ordinaire, Sandro tourne dans le même bac à sable que Gloxi : la protection est donc plus faible que dans Vilna OS, où Sandro est un service système distinct. Ne confiez pas à Gloxi des dossiers que vous ne pouvez pas vous permettre de perdre, et faites des sauvegardes.\n\n Voir ce que Vilna sait faire, situation par situation\n\n Mesures : qualité et vitesse de Gloxi, résultats faibles compris"
+      "text": "C'est une version précoce destinée aux tests. Sur un Linux ordinaire, Sandro tourne dans le même bac à sable que Gloxi : la protection est donc plus faible que dans Vilna OS, où Sandro est un service système distinct. Ne confiez pas à Gloxi des dossiers que vous ne pouvez pas vous permettre de perdre, et faites des sauvegardes.\n\n Mesures : qualité et vitesse de Gloxi, résultats faibles compris"
     },
     {
       "heading": "Et ensuite",
@@ -2470,7 +2536,7 @@
       "heading": "Gloxi 0.2",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Préversion pour les testeurs\n\nUn assistant IA pour GNOME qui dialogue avec un modèle sur votre propre ordinateur et n'agit qu'avec votre permission.\n\n La fenêtre de Gloxi à l’ouverture : elle indique d’emblée qu’elle est une IA et peut se tromper. Capture de la version de développement, avec un thème de bureau simple."
+      "text": "Préversion pour les testeurs\n\nUn assistant IA pour GNOME qui dialogue avec un modèle sur votre propre ordinateur et n'agit qu'avec votre permission.\n\n Essayer Gloxi\n\n La fenêtre de Gloxi à l’ouverture : elle indique d’emblée qu’elle est une IA et peut se tromper. Capture de la version de développement, avec un thème de bureau simple."
     },
     {
       "heading": "Gloxi et Vilna OS",
@@ -2489,6 +2555,12 @@
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
       "text": "Gloxi utilise un petit modèle directement sur votre ordinateur, et vos mots n'en sortent pas. Il ne fait appel au cloud que si vous l'activez et l'acceptez, et avant tout envoi, les données sensibles sont masquées sur votre ordinateur."
+    },
+    {
+      "heading": "Inscription aux tests",
+      "lang": "fr",
+      "path": "site/src/i18n/fr.json",
+      "text": "La liste des testeurs demande votre e-mail, la langue de test, votre ordinateur et ce que vous voulez tester. Elle est réservée aux personnes de 18 ans ou plus.\n\n La base est votre consentement (art. 6(1)(a) du RGPD) ; nous notons la date et la version du texte que vous avez coché. Les réponses servent uniquement à choisir des testeurs et à vous écrire au sujet des tests. Elles sont conservées sur notre serveur reports.vilnaos.com chez IONOS dans l'UE, sans adresses IP, et ne sont transmises à personne d'autre. Une copie de secours, au cas où le serveur serait perdu, est conservée sur l'un des ordinateurs du projet dans l'UE et remplacée chaque jour.\n\n Nous les supprimons au plus tard après 18 mois. Pour les supprimer plus tôt, envoyez votre e-mail par le formulaire d'avis en le demandant."
     },
     {
       "heading": "Installation",
@@ -2542,7 +2614,7 @@
       "heading": "Modifications",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Quand quelque chose change, nous mettons cette page à jour ; tout son historique se trouve dans le dépôt public. Dernière mise à jour : 12 novembre 2026."
+      "text": "Quand quelque chose change, nous mettons cette page à jour ; tout son historique est dans le dépôt public. Dernière mise à jour : 28 décembre 2026."
     },
     {
       "heading": "Noms et logos",
@@ -2782,7 +2854,7 @@
       "heading": "Gloxi 0.2",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Anteprima per i tester\n\nUn assistente IA per GNOME che parla con un modello sul tuo computer e agisce solo con il tuo permesso.\n\n La finestra di Gloxi all’apertura: dice subito di essere un’IA e di poter sbagliare. Schermata della versione di sviluppo, con un semplice tema del desktop."
+      "text": "Anteprima per i tester\n\nUn assistente IA per GNOME che parla con un modello sul tuo computer e agisce solo con il tuo permesso.\n\n Prova Gloxi\n\n La finestra di Gloxi all’apertura: dice subito di essere un’IA e di poter sbagliare. Schermata della versione di sviluppo, con un semplice tema del desktop."
     },
     {
       "heading": "Gloxi e Vilna OS",
@@ -2821,6 +2893,12 @@
       "text": "Versione di prova: non rispetta ancora il regolamento UE sulla ciberresilienza (CRA) ed è disponibile solo per i test.\n\n Gloxi 0.2.0 preview è uscito il 13 dicembre 2026. È una versione di prova.\n\n Scarica gloxi.flatpak e gloxi.flatpak.sha256 dall'ultima versione:\n\n Versioni su GitHub\n\n Verifica che il file sia completo e non sia stato sostituito:\n sha256sum -c gloxi.flatpak.sha256\n\n Installa l'ambiente GNOME da Flathub (se non ce l'hai ancora) e Gloxi stesso:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Avvia Gloxi dal menu delle applicazioni o con flatpak run io.github.stdenis1980.Gloxi . Al primo avvio Gloxi chiede prima di scaricare il modello (Qwen3 4B, circa 2,5 GB) e ne verifica il checksum. Nulla che ti riguardi viene inviato.\n\n Per rimuoverlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (aggiungi --delete-data per cancellare anche il modello e le impostazioni)."
     },
     {
+      "heading": "Iscrizione ai test",
+      "lang": "it",
+      "path": "site/src/i18n/it.json",
+      "text": "La lista dei tester chiede email, lingua del test, computer e che cosa vuole provare. È solo per chi ha almeno 18 anni.\n\n La base è il suo consenso (art. 6(1)(a) del GDPR); registriamo la data e la versione del testo che ha selezionato. Usiamo le risposte solo per scegliere i tester e scriverle riguardo ai test. Sono conservate sul nostro server reports.vilnaos.com presso IONOS nell'UE, senza indirizzi IP, e non vengono cedute a nessuno. Una copia di riserva, in caso di perdita del server, è conservata su uno dei computer del progetto nell'UE e viene sostituita ogni giorno.\n\n Le cancelliamo al più tardi dopo 18 mesi. Per cancellarle prima, invii la sua email tramite il modulo di feedback e lo chieda."
+    },
+    {
       "heading": "Link",
       "lang": "it",
       "path": "site/src/i18n/it.json",
@@ -2836,7 +2914,7 @@
       "heading": "Modifiche",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Quando qualcosa cambia, aggiorniamo questa pagina; tutta la sua storia è nel repository pubblico. Ultimo aggiornamento: 12 novembre 2026."
+      "text": "Quando qualcosa cambia, aggiorniamo questa pagina; la sua cronologia completa è nel repository pubblico. Ultimo aggiornamento: 28 dicembre 2026."
     },
     {
       "heading": "Nessuna garanzia",
@@ -2866,7 +2944,7 @@
       "heading": "Onestamente, sull'anteprima",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "È una versione iniziale per i test. Su un Linux normale, Sandro gira nella stessa sandbox di Gloxi, quindi la protezione è più debole che in Vilna OS, dove Sandro è un servizio di sistema separato. Non dare a Gloxi cartelle che non puoi permetterti di perdere e fai dei backup.\n\n Guarda cosa sa fare Vilna, situazione per situazione\n\n Misurazioni: quanto bene e quanto in fretta lavora Gloxi, risultati deboli compresi"
+      "text": "È una versione iniziale per i test. Su un Linux normale, Sandro gira nella stessa sandbox di Gloxi, quindi la protezione è più debole che in Vilna OS, dove Sandro è un servizio di sistema separato. Non dare a Gloxi cartelle che non puoi permetterti di perdere e fai dei backup.\n\n Misurazioni: quanto bene e quanto in fretta lavora Gloxi, risultati deboli compresi"
     },
     {
       "heading": "Opinioni",
@@ -3028,7 +3106,7 @@
       "heading": "Atvirai apie peržiūros versiją",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Tai ankstyva versija testavimui. Įprastame Linux Sandro veikia toje pačioje smėlio dėžėje kaip Gloxi, todėl apsauga silpnesnė nei bus Vilna OS, kur Sandro yra atskira sistemos tarnyba. Neduokite Gloxi aplankų, kurių negalite sau leisti prarasti, ir darykite atsargines kopijas.\n\n Pažiūrėkite, ką moka Vilna, pagal situacijas\n\n Matavimai: kaip gerai ir kaip greitai veikia Gloxi, įskaitant silpnus rezultatus"
+      "text": "Tai ankstyva versija testavimui. Įprastame Linux Sandro veikia toje pačioje smėlio dėžėje kaip Gloxi, todėl apsauga silpnesnė nei bus Vilna OS, kur Sandro yra atskira sistemos tarnyba. Neduokite Gloxi aplankų, kurių negalite sau leisti prarasti, ir darykite atsargines kopijas.\n\n Matavimai: kaip gerai ir kaip greitai veikia Gloxi, įskaitant silpnus rezultatus"
     },
     {
       "heading": "Be garantijų",
@@ -3052,7 +3130,7 @@
       "heading": "Gloxi 0.2",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Peržiūros versija testuotojams\n\nGNOME DI asistentas, kuris kalbasi su modeliu jūsų kompiuteryje ir veikia tik jums leidus.\n\n Gloxi langas jį atidarius: iš karto sako, kad yra DI ir gali klysti. Kūrimo versijos ekrano nuotrauka su paprasta darbalaukio tema."
+      "text": "Peržiūros versija testuotojams\n\nGNOME DI asistentas, kuris kalbasi su modeliu jūsų kompiuteryje ir veikia tik jums leidus.\n\n Išbandyti Gloxi\n\n Gloxi langas jį atidarius: iš karto sako, kad yra DI ir gali klysti. Kūrimo versijos ekrano nuotrauka su paprasta darbalaukio tema."
     },
     {
       "heading": "Gloxi ir Vilna OS",
@@ -3172,7 +3250,7 @@
       "heading": "Pakeitimai",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Kai kas nors pasikeičia, šį puslapį atnaujiname; visa jo istorija yra viešoje saugykloje. Paskutinį kartą atnaujinta 2026 m. lapkričio 12 d."
+      "text": "Kai kas nors pasikeičia, atnaujiname šį puslapį; visa jo istorija yra viešoje saugykloje. Paskutinį kartą atnaujinta: 2026 m. gruodžio 28 d."
     },
     {
       "heading": "Pavadinimai ir logotipai",
@@ -3209,6 +3287,12 @@
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
       "text": "Vilna OS, Gloxi ir Sandro yra laisvoji programinė įranga. Jų kodas yra viešoje saugykloje pagal GPL-3.0-or-later arba Apache-2.0; kiekviename faile nurodyta kurią. Šios svetainės kodas ir tekstai pateikiami pagal GPL-3.0-or-later."
+    },
+    {
+      "heading": "Registracija testuoti",
+      "lang": "lt",
+      "path": "site/src/i18n/lt.json",
+      "text": "Testuotojų sąrašas klausia el. pašto, testavimo kalbos, kompiuterio ir ką norite testuoti. Jis skirtas tik asmenims nuo 18 metų.\n\n Pagrindas yra jūsų sutikimas (BDAR 6(1)(a) str.); užrašome datą ir teksto, kurį pažymėjote, versiją. Atsakymus naudojame tik testuotojams atrinkti ir rašyti jums apie testavimą. Jie saugomi mūsų serveryje reports.vilnaos.com, IONOS duomenų centre ES, be IP adresų, ir niekam neperduodami. Atsarginė kopija, jei serveris būtų prarastas, laikoma viename iš projekto kompiuterių ES ir kasdien pakeičiama nauja.\n\n Ištriname juos vėliausiai po 18 mėnesių. Kad ištrintume anksčiau, atsiųskite savo el. paštą per atsiliepimų formą ir apie tai parašykite."
     },
     {
       "heading": "Sandro",
@@ -3358,7 +3442,7 @@
       "heading": "Gloxi 0.2",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Wersja wstępna dla testerów\n\nAsystent AI dla GNOME, który rozmawia z modelem na Twoim komputerze i działa tylko za Twoją zgodą.\n\n Okno Gloxi tuż po otwarciu: od razu mówi, że jest AI i może się mylić. Zrzut wersji deweloperskiej, ze zwykłym motywem pulpitu."
+      "text": "Wersja wstępna dla testerów\n\nAsystent AI dla GNOME, który rozmawia z modelem na Twoim komputerze i działa tylko za Twoją zgodą.\n\n Wypróbuj Gloxi\n\n Okno Gloxi tuż po otwarciu: od razu mówi, że jest AI i może się mylić. Zrzut wersji deweloperskiej, ze zwykłym motywem pulpitu."
     },
     {
       "heading": "Gloxi i Vilna OS",
@@ -3544,7 +3628,7 @@
       "heading": "Uczciwie o wersji wstępnej",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "To wczesna wersja do testów. W zwykłym Linuksie Sandro działa w tej samej piaskownicy co Gloxi, więc ochrona jest słabsza niż w Vilna OS, gdzie Sandro jest osobną usługą systemową. Nie dawaj Gloxi folderów, których utraty nie możesz sobie pozwolić, i rób kopie zapasowe.\n\n Zobacz, co potrafi Vilna, na przykładach z życia\n\n Pomiary: jak dobrze i jak szybko działa Gloxi, łącznie ze słabymi wynikami"
+      "text": "To wczesna wersja do testów. W zwykłym Linuksie Sandro działa w tej samej piaskownicy co Gloxi, więc ochrona jest słabsza niż w Vilna OS, gdzie Sandro jest osobną usługą systemową. Nie dawaj Gloxi folderów, których utraty nie możesz sobie pozwolić, i rób kopie zapasowe.\n\n Pomiary: jak dobrze i jak szybko działa Gloxi, łącznie ze słabymi wynikami"
     },
     {
       "heading": "Uczciwie o wersji zapoznawczej Gloxi",
@@ -3565,6 +3649,12 @@
       "text": "Właściciel\n projekt Vilna OS\n\n Kontakt\n formularz opinii (zostaw e-mail, jeśli chcesz odpowiedzi)\n\n Strona\n vilnaos.com"
     },
     {
+      "heading": "Zapisy na testy",
+      "lang": "pl",
+      "path": "site/src/i18n/pl.json",
+      "text": "Lista testerów pyta o e-mail, język testów, komputer i to, co chcesz testować. Jest tylko dla osób, które ukończyły 18 lat.\n\n Podstawą jest twoja zgoda (art. 6(1)(a) RODO); zapisujemy datę i wersję tekstu, który zaznaczono. Odpowiedzi używamy tylko do wyboru testerów i pisania w sprawie testów. Są przechowywane na naszym serwerze reports.vilnaos.com w IONOS w UE, bez adresów IP, i nikomu ich nie przekazujemy. Kopia zapasowa na wypadek utraty serwera znajduje się na jednym z komputerów projektu w UE i jest codziennie zastępowana nową.\n\n Usuwamy je najpóźniej po 18 miesiącach. Aby usunąć wcześniej, wyślij swój e-mail przez formularz opinii i napisz o tym."
+    },
+    {
       "heading": "Zgłoś prywatnie",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
@@ -3574,7 +3664,7 @@
       "heading": "Zmiany",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Gdy coś się zmienia, aktualizujemy tę stronę; cała jej historia jest w publicznym repozytorium. Ostatnia aktualizacja: 12 listopada 2026."
+      "text": "Gdy coś się zmienia, aktualizujemy tę stronę; cała jej historia jest w publicznym repozytorium. Ostatnia aktualizacja: 28 grudnia 2026 r."
     },
     {
       "heading": "Acest site",
@@ -3700,7 +3790,7 @@
       "heading": "Gloxi 0.2",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Previzualizare pentru testeri\n\nUn asistent AI pentru GNOME care vorbește cu un model de pe propriul tău calculator și acționează doar cu permisiunea ta.\n\n Fereastra Gloxi la deschidere: spune de la început că este un AI și se poate înșela. Captură din versiunea de dezvoltare, cu o temă simplă de desktop."
+      "text": "Previzualizare pentru testeri\n\nUn asistent AI pentru GNOME care vorbește cu un model de pe propriul tău calculator și acționează doar cu permisiunea ta.\n\n Încearcă Gloxi\n\n Fereastra Gloxi la deschidere: spune de la început că este un AI și se poate înșela. Captură din versiunea de dezvoltare, cu o temă simplă de desktop."
     },
     {
       "heading": "Gloxi și Vilna OS",
@@ -3748,7 +3838,7 @@
       "heading": "Modificări",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Când se schimbă ceva, actualizăm această pagină; întregul ei istoric se află în depozitul public. Ultima actualizare: 12 noiembrie 2026."
+      "text": "Când se schimbă ceva, actualizăm această pagină; tot istoricul ei este în depozitul public. Ultima actualizare: 28 decembrie 2026."
     },
     {
       "heading": "Nimic fără permisiunea ta",
@@ -3844,7 +3934,7 @@
       "heading": "Sincer despre previzualizare",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Aceasta este o versiune timpurie pentru testare. Pe un Linux obișnuit, Sandro rulează în același sandbox cu Gloxi, așa că protecția este mai slabă decât va fi în Vilna OS, unde Sandro este un serviciu de sistem separat. Nu-i da lui Gloxi dosare pe care nu ți-ai permite să le pierzi și fă copii de rezervă.\n\n Vedeți ce știe Vilna, situație cu situație\n\n Măsurători: cât de bine și cât de repede lucrează Gloxi, inclusiv rezultatele slabe"
+      "text": "Aceasta este o versiune timpurie pentru testare. Pe un Linux obișnuit, Sandro rulează în același sandbox cu Gloxi, așa că protecția este mai slabă decât va fi în Vilna OS, unde Sandro este un serviciu de sistem separat. Nu-i da lui Gloxi dosare pe care nu ți-ai permite să le pierzi și fă copii de rezervă.\n\n Măsurători: cât de bine și cât de repede lucrează Gloxi, inclusiv rezultatele slabe"
     },
     {
       "heading": "Sincer despre versiunea de previzualizare Gloxi",
@@ -3871,6 +3961,12 @@
       "text": "Prima versiune · în dezvoltare\n\nPrima versiune Vilna se numește Blavet. În valenciană, cuvântul înseamnă atât albăstreaua, cât și pescărușul albastru, o pasăre mică albastră cu pieptul portocaliu."
     },
     {
+      "heading": "Înscrierea la teste",
+      "lang": "ro",
+      "path": "site/src/i18n/ro.json",
+      "text": "Lista testerilor cere e-mailul, limba de testare, calculatorul și ce doriți să testați. Este doar pentru persoane de cel puțin 18 ani.\n\n Temeiul este consimțământul dumneavoastră (art. 6(1)(a) GDPR); notăm data și versiunea textului pe care l-ați bifat. Folosim răspunsurile doar pentru a alege testeri și a vă scrie despre testare. Sunt păstrate pe serverul nostru reports.vilnaos.com la IONOS în UE, fără adrese IP, și nu le dăm nimănui altcuiva. O copie de rezervă, pentru cazul în care serverul se pierde, este păstrată pe unul dintre calculatoarele proiectului din UE și este înlocuită zilnic.\n\n Le ștergem cel târziu după 18 luni. Pentru ștergere mai devreme, trimiteți e-mailul prin formularul de feedback și cereți acest lucru."
+    },
+    {
       "heading": "Întâi întreabă",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
@@ -3886,7 +3982,7 @@
       "heading": "Gloxi 0.2",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Preview для тестувальників\n\nAI-асистент для GNOME, який говорить із моделлю на вашому комп'ютері й діє лише з вашого дозволу.\n\n Вікно Gloxi, яким воно відкривається: воно одразу каже, що це ШІ і може помилятися. Знімок збірки для розробки, зі звичайною темою стільниці."
+      "text": "Preview для тестувальників\n\nAI-асистент для GNOME, який говорить із моделлю на вашому комп'ютері й діє лише з вашого дозволу.\n\n Спробувати Gloxi\n\n Вікно Gloxi, яким воно відкривається: воно одразу каже, що це ШІ і може помилятися. Знімок збірки для розробки, зі звичайною темою стільниці."
     },
     {
       "heading": "Gloxi і Vilna OS",
@@ -3991,6 +4087,12 @@
       "text": "Файли Gloxi і код лежать на GitHub. Коли ви переходите туди чи завантажуєте випуск, діє політика приватності GitHub . Відгуки в GitHub Issues публічні."
     },
     {
+      "heading": "Запис на тестування",
+      "lang": "uk",
+      "path": "site/src/i18n/uk.json",
+      "text": "Список тестерів питає вашу пошту, мову тестування, комп'ютер і що ви хочете тестувати. Він лише для людей від 18 років.\n\n Підстава — ваша згода (ст. 6(1)(a) GDPR); ми записуємо дату й версію тексту, під яким ви поставили позначку. Відповіді використовуємо лише щоб відбирати тестерів і писати вам про тестування. Вони зберігаються на нашому сервері reports.vilnaos.com в IONOS у ЄС, без IP-адрес, і нікому не передаються. Запасна копія на випадок втрати сервера лежить на одному з комп'ютерів проєкту в ЄС і щодня замінюється новою.\n\n Видаляємо їх найпізніше через 18 місяців. Щоб видалити раніше, надішліть свою пошту через форму відгуку й напишіть про це."
+    },
+    {
       "heading": "Звіти про збої",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
@@ -4000,7 +4102,7 @@
       "heading": "Зміни",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Коли щось змінюється, ми оновлюємо цю сторінку; уся її історія — у відкритому репозиторії. Останнє оновлення: 12 листопада 2026 року."
+      "text": "Коли щось змінюється, ми оновлюємо цю сторінку; уся її історія — у відкритому репозиторії. Останнє оновлення: 28 грудня 2026 року."
     },
     {
       "heading": "Коли",
@@ -4132,7 +4234,7 @@
       "heading": "Чесно про preview",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Це рання версія для тестування. У звичайному Linux Sandro працює в тій самій пісочниці, що й Gloxi, тож захист слабший, ніж буде у Vilna OS, де Sandro — окрема системна служба. Не давайте Gloxi доступ до тек, втрата яких вам болітиме, і робіть резервні копії.\n\n Подивитися, що вміє Vilna, на життєвих ситуаціях\n\n Заміри: наскільки добре й швидко працює Gloxi, зі слабкими результатами"
+      "text": "Це рання версія для тестування. У звичайному Linux Sandro працює в тій самій пісочниці, що й Gloxi, тож захист слабший, ніж буде у Vilna OS, де Sandro — окрема системна служба. Не давайте Gloxi доступ до тек, втрата яких вам болітиме, і робіть резервні копії.\n\n Заміри: наскільки добре й швидко працює Gloxi, зі слабкими результатами"
     },
     {
       "heading": "Чесно про попередню версію Gloxi",

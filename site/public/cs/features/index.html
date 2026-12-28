@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umí to Vilna? · Vilna OS</title>
-<meta name="description" content="Co umí Vilna OS a asistent Gloxi: situace z běžného života a tabulka funkcí, každá se stavem: k vyzkoušení, napsaná, ale nevydaná, nebo ještě ve vývoji.">
+<meta name="description" content="Co umí samotný systém Vilna OS: situace ze života a tabulka funkcí, u každé je uvedeno, v jaké je fázi.">
 <link rel="canonical" href="https://vilnaos.com/cs/features/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/features/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/features/">
@@ -22,7 +22,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vilna OS">
 <meta property="og:title" content="Umí to Vilna? · Vilna OS">
-<meta property="og:description" content="Co umí Vilna OS a asistent Gloxi: situace z běžného života a tabulka funkcí, každá se stavem: k vyzkoušení, napsaná, ale nevydaná, nebo ještě ve vývoji.">
+<meta property="og:description" content="Co umí samotný systém Vilna OS: situace ze života a tabulka funkcí, u každé je uvedeno, v jaké je fázi.">
 <meta property="og:url" content="https://vilnaos.com/cs/features/">
 <meta property="og:image" content="https://vilnaos.com/assets/og/home.jpg">
 <meta property="og:image:width" content="1200">
@@ -60,81 +60,47 @@
   <section class="hero">
     <div>
       <h1>Umí to Vilna?</h1>
-      <p class="lead">Najděte svou situaci. U každé je na rovinu napsáno, zda ji můžete vyzkoušet už dnes.</p>
+      <p class="lead">Vilna je svobodný systém s otevřeným kódem postavený na openSUSE s prostředím GNOME, udělaný tak, aby byly běžné věci srozumitelné. Tohle umí. Obraz pro všechny je plánován na rok 2027 a značky ukazují, v jaké fázi je která část.</p>
     </div>
-    <img src="/assets/gloxi.svg" alt="Ikona Gloxi" width="140" height="140">
+    <img src="/assets/vilna-icon.svg" alt="" width="140" height="140">
   </section>
 
   <h2>Co znamenají štítky</h2>
   <dl class="facts legend">
-    <dt><span class="state state-now">K vyzkoušení</span></dt><dd>Je v testovací verzi Gloxi 0.2.0, kterou lze stáhnout.</dd>
-    <dt><span class="state state-off">Napsané, vypnuté</span></dt><dd>V testovací verzi 0.2.0 to ještě není. Kód je napsaný a v pozdější verzi zůstane ve výchozím stavu vypnutý, dokud ho lépe neověříme.</dd>
     <dt><span class="state state-code">Napsané, nevydané</span></dt><dd>Kód je napsaný; přijde s pozdější verzí Gloxi nebo s obrazem Vilna OS.</dd>
-    <dt><span class="state state-wip">Ve vývoji</span></dt><dd>Stále na tom pracujeme.</dd>
   </dl>
 
   <h2>Situace</h2>
   <details class="card situation">
-    <summary><span>Nechci své údaje v cizím cloudu</span> <span class="state state-now">K vyzkoušení</span></summary>
-    <p class="say">Napíšete: <strong>„Pomoz mi napsat dopis majiteli bytu.“</strong></p>
-    <p>Gloxi odpovídá modelem ve vašem počítači. Do cloudu se obrací, jen když ho sami zapnete se svým klíčem, a osobní údaje nejprve zamaskuje.</p>
+    <summary><span>Bojím se, že instalaci nezvládnu</span> <span class="state state-code">Napsané, nevydané</span></summary>
+    <p>Instalátorem Vilny lze projít jako rozhovorem s Gloxi, nebo jako obyčejným průvodcem bez asistenta. Než smaže disk, ukáže každou změnu jednoduchými slovy a počká na vaše potvrzení.</p>
   </details>
   <details class="card situation">
-    <summary><span>Co když asistent něco pokazí?</span> <span class="state state-now">K vyzkoušení</span></summary>
-    <p>Gloxi pracuje jen ve složkách, které vyberete. Před změnou Sandro ukáže, co se stane, a počká na vaše „ano“. V testovací verzi je ochrana slabší, než bude ve Vilna OS.</p>
+    <summary><span>A co když mi ukradnou notebook?</span> <span class="state state-code">Napsané, nevydané</span></summary>
+    <p>Disk lze při instalaci zašifrovat. Otevírá ho čip TPM2, volitelně s PINem, nebo vaše heslová fráze; nejlépe chrání PIN nebo fráze. Instalátor ukáže obnovovací klíč a požádá vás, abyste si ho uschovali.</p>
   </details>
   <details class="card situation">
-    <summary><span>Kde se to vlastně nastavuje?</span> <span class="state state-now">K vyzkoušení</span></summary>
-    <p class="say">Napíšete: <strong>„Zapni tmavý režim.“</strong></p>
-    <p>Gloxi mění motiv, noční světlo, velikost textu, režim „nerušit“ a zvuk a každou změnu lze vrátit. Odpovídá také na otázky o Vilna z vestavěné nápovědy.</p>
+    <summary><span>Po aktualizaci se všechno rozbilo</span> <span class="state state-code">Napsané, nevydané</span></summary>
+    <p>Aktualizace se nainstaluje do samostatného snímku systému a projeví se po restartu. Pokud systém nenaběhne správně, Vilna se sama vrátí k předchozímu snímku; můžete ho také vybrat v zaváděcí nabídce.</p>
   </details>
   <details class="card situation">
-    <summary><span>Úřední dopis, kterému nerozumíte</span> <span class="state state-off">Napsané, vypnuté</span></summary>
-    <p class="say">Napíšete: <strong>“Explain this letter.”</strong></p>
-    <p>Vložíte text. Gloxi uvede úřad, pokud ho zná, ukáže částky a lhůtu tak, jak stojí v dopise, a hledá známky podvodu. Zatím ukrajinsky, anglicky, španělsky a polsky. Není to právní rada.</p>
+    <summary><span>Bojím se, že přijdu o soubory</span> <span class="state state-code">Napsané, nevydané</span></summary>
+    <p>Šifrované zálohy na disk, USB nebo server a složky OneDrive, u kterých si vybíráte: ponechat v zařízení, otevírat na vyžádání, nebo nesynchronizovat. Obojí je zatím prototyp.</p>
   </details>
   <details class="card situation">
-    <summary><span>Nejsou to náhodou podvodníci?</span> <span class="state state-off">Napsané, vypnuté</span></summary>
-    <p class="say">Napíšete: <strong>“Is this a scam?”</strong></p>
-    <p>Vložte zprávu. Gloxi hledá obvyklé známky: žádost o kód nebo peníze, spěch, zamaskovanou webovou adresu. Nikdy neřekne, že je zpráva bezpečná. Zatím ukrajinsky, anglicky, španělsky a polsky.</p>
+    <summary><span>Můžu téhle aplikaci věřit?</span> <span class="state state-code">Napsané, nevydané</span></summary>
+    <p>Obchod jednoduchými slovy řekne, k čemu má aplikace Flatpak přístup.</p>
   </details>
   <details class="card situation">
-    <summary><span>Pořád zapomínám na měsíční platby</span> <span class="state state-off">Napsané, vypnuté</span></summary>
-    <p class="say">Napíšete: <strong>„Připomínej mi každý měsíc 5. zaplatit internet.“</strong></p>
-    <p>Gloxi vede připomínky, které se opakují každý týden, měsíc nebo rok, a data počítá program podle pravidel, model je nehádá.</p>
+    <summary><span>Přecházím z Windows</span> <span class="state state-code">Napsané, nevydané</span></summary>
+    <p>Disk Windows lze číst a Vilna otevřeně říká, které soubory jsou jen v cloudu. Hry běží přes Steam a balíčky .deb se instalují do samostatného kontejneru Debianu.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Cizí agent AI chce ovládat můj počítač</span> <span class="state state-code">Napsané, nevydané</span></summary>
+    <p>Claude Desktop, Cursor nebo Goose můžete dát přístup do systému přes službu Sandro: pak vidíte, co se stane, a rozhodujete vy.</p>
   </details>
 
   <h2>Všechny funkce</h2>
-  <table class="bench features">
-    <caption>Každý den s Gloxi</caption>
-    <thead><tr><th scope="col">Funkce</th><th scope="col">Stav</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Rozhovor s modelem ve vašem počítači, i bez internetu</th><td><span class="state state-now">K vyzkoušení</span></td></tr>
-      <tr><th scope="row">Cloudový model s vaším klíčem, osobní údaje se nejprve zamaskují</th><td><span class="state state-now">K vyzkoušení</span></td></tr>
-      <tr><th scope="row">Hledání, čtení a úpravy souborů v povolených složkách s vaším svolením</th><td><span class="state state-now">K vyzkoušení</span></td></tr>
-      <tr><th scope="row">Tmavý režim, noční světlo, velikost textu, zvuk, s možností vrácení</th><td><span class="state state-now">K vyzkoušení</span></td></tr>
-      <tr><th scope="row">Odpovědi o Vilna z vestavěné nápovědy</th><td><span class="state state-now">K vyzkoušení</span></td></tr>
-      <tr><th scope="row">Řekne, že data nemá, místo aby si vymyslel počasí nebo kurz</th><td><span class="state state-now">K vyzkoušení</span></td></tr>
-      <tr><th scope="row">Rozhraní: dnes 10 jazyků, brzy 15</th><td><span class="state state-now">K vyzkoušení</span></td></tr>
-      <tr><th scope="row">Kalendář a pošta: z e-mailu událost a koncept odpovědi</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
-      <tr><th scope="row">Počasí s oficiálními výstrahami</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
-      <tr><th scope="row">Hledání na webu, když ho nastavíte</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
-      <tr><th scope="row">Pamatuje si, o co požádáte, a přenese paměť z jiného asistenta</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
-      <tr><th scope="row">Mluvení místo psaní a čtení odpovědí nahlas</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
-    </tbody>
-  </table>
-  <table class="bench features">
-    <caption>Dokumenty a bezpečí</caption>
-    <thead><tr><th scope="col">Funkce</th><th scope="col">Stav</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Čtení PDF, dokumentů Word, fotek a skenů</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
-      <tr><th scope="row">Vysvětlení úředního dopisu</th><td><span class="state state-off">Napsané, vypnuté</span></td></tr>
-      <tr><th scope="row">Kontrola zprávy, zda nejde o podvod</th><td><span class="state state-off">Napsané, vypnuté</span></td></tr>
-      <tr><th scope="row">Data a výpočty podle pravidel, ne modelem</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
-      <tr><th scope="row">Opakované připomínky</th><td><span class="state state-off">Napsané, vypnuté</span></td></tr>
-      <tr><th scope="row">Jiní AI agenti (Claude Desktop, Cursor, Goose) se k systému dostanou jen přes Sandro</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
-    </tbody>
-  </table>
   <table class="bench features">
     <caption>Systém Vilna OS</caption>
     <thead><tr><th scope="col">Funkce</th><th scope="col">Stav</th></tr></thead>
@@ -144,24 +110,18 @@
       <tr><th scope="row">Zálohy a cloudové složky</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
       <tr><th scope="row">Instalátor, se kterým si můžete psát, s uložením obnovovacího klíče</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
       <tr><th scope="row">Přechod z Windows: hry přes Steam, balíčky .deb</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
-    </tbody>
-  </table>
-  <table class="bench features">
-    <caption>Co dál</caption>
-    <thead><tr><th scope="col">Funkce</th><th scope="col">Stav</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Požádat Gloxi o aplikaci pro daný úkol</th><td><span class="state state-wip">Ve vývoji</span></td></tr>
-      <tr><th scope="row">Gloxi v programech Tinta Office</th><td><span class="state state-wip">Ve vývoji</span></td></tr>
+      <tr><th scope="row">Jiným AI agentům (Claude Desktop, Cursor, Goose) lze dát přístup k systému přes Sandro</th><td><span class="state state-code">Napsané, nevydané</span></td></tr>
     </tbody>
   </table>
 
-  <p><a class="button" href="/cs/gloxi/#install">Instalace</a></p>
-  <p><a href="/cs/measurements/">Měření: jak dobře a jak rychle Gloxi pracuje, i se slabými výsledky</a></p>
+  <h2>A asistent?</h2>
+  <p>Asistentem je Gloxi. Jeho preview 0.2.0 si můžete vyzkoušet už dnes na jakémkoli Linuxu s GNOME. Co už umí a co ještě ne, popisuje jeho stránka.</p>
+  <p><a class="button" href="/cs/gloxi/#install">Vyzkoušet Gloxi</a> <a class="button secondary" href="/cs/gloxi/#features">Co umí Gloxi</a></p>
 </div></main>
 
 <footer class="site"><div class="wrap">
   <span>Vilna OS · Postaveno na openSUSE</span>
-  <span><a href="/cs/privacy/">Soukromí</a> · <a href="/cs/feedback/">Zpětná vazba</a> · <a href="/cs/security/">Bezpečnost</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/cs/alpha/">Staňte se testerem</a> · <a href="/cs/privacy/">Soukromí</a> · <a href="/cs/feedback/">Zpětná vazba</a> · <a href="/cs/security/">Bezpečnost</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

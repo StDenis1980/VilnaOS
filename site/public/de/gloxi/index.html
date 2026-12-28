@@ -116,6 +116,7 @@
       <span class="badge">Vorschau für Tester</span>
       <h1>Gloxi 0.2</h1>
       <p class="lead">Ein KI-Assistent für GNOME, der mit einem Modell auf deinem eigenen Computer spricht und nur mit deiner Erlaubnis handelt.</p>
+      <p><a class="button" href="#install">Gloxi ausprobieren</a></p>
     </div>
     <img src="/assets/gloxi.svg" alt="Gloxi-Symbol" width="140" height="140">
   </section>
@@ -145,8 +146,81 @@
     <p>Dies ist eine frühe Version zum Testen. Auf einem normalen Linux läuft Sandro in derselben Sandbox wie Gloxi, daher ist der Schutz schwächer als später in Vilna OS, wo Sandro ein eigener Systemdienst ist. Gib Gloxi keine Ordner, deren Verlust du dir nicht leisten kannst, und mach Sicherungen.</p>
   </div>
 
-  <p><a href="/de/features/">Was Vilna kann, an Situationen aus dem Alltag</a></p>
   <p><a href="/de/measurements/">Messungen: wie gut und wie schnell Gloxi arbeitet, auch die schwachen Ergebnisse</a></p>
+
+  <h2 id="features">Situationen</h2>
+  <details class="card situation">
+    <summary><span>Ich will meine Daten nicht in einer fremden Cloud</span> <span class="state state-now">Zum Ausprobieren</span></summary>
+    <p class="say">Sie schreiben: <strong>„Hilf mir, einen Brief an meinen Vermieter zu schreiben.“</strong></p>
+    <p>Gloxi antwortet mit einem Modell auf Ihrem eigenen Rechner. In eine Cloud geht es nur, wenn Sie sie mit eigenem Schlüssel einschalten, und persönliche Daten werden vorher maskiert.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Und wenn der Assistent etwas kaputt macht?</span> <span class="state state-now">Zum Ausprobieren</span></summary>
+    <p>Gloxi arbeitet nur in den Ordnern, die Sie wählen. Vor einer Änderung zeigt Sandro, was passieren wird, und wartet auf Ihr „Ja“. In der Vorschauversion ist der Schutz schwächer als später in Vilna OS.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Wo stellt man das bloß ein?</span> <span class="state state-now">Zum Ausprobieren</span></summary>
+    <p>Gloxi ändert Stil, Nachtlicht, Textgröße, „Nicht stören“ und Ton, und jede Änderung lässt sich rückgängig machen. Fragen zu Vilna beantwortet es aus der eingebauten Hilfe.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Ein amtlicher Brief, den man nicht versteht</span> <span class="state state-off">Geschrieben, abgeschaltet</span></summary>
+    <p>Sie fügen den Text ein. Gloxi nennt die Behörde, wenn es sie kennt, zeigt Beträge und Frist so, wie sie im Brief stehen, und prüft auf Zeichen von Betrug. Vorerst auf Ukrainisch, Englisch, Spanisch und Polnisch. Das ist keine Rechtsberatung.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Sind das etwa Betrüger?</span> <span class="state state-off">Geschrieben, abgeschaltet</span></summary>
+    <p>Fügen Sie die Nachricht ein. Gloxi sucht die üblichen Zeichen: Bitte um einen Code oder Geld, Eile, eine getarnte Webadresse. Es sagt nie, eine Nachricht sei sicher. Vorerst auf Ukrainisch, Englisch, Spanisch und Polnisch.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Ich vergesse ständig die monatlichen Zahlungen</span> <span class="state state-off">Geschrieben, abgeschaltet</span></summary>
+    <p>Gloxi führt Erinnerungen, die sich wöchentlich, monatlich oder jährlich wiederholen, und Daten berechnet das Programm nach Regeln, das Modell rät sie nicht.</p>
+  </details>
+
+  <h2>Alle Funktionen</h2>
+  <table class="bench features">
+    <caption>Alltag mit Gloxi</caption>
+    <thead><tr><th scope="col">Funktion</th><th scope="col">Stand</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Gespräch mit einem Modell auf dem eigenen Rechner, auch ohne Internet</th><td><span class="state state-now">Zum Ausprobieren</span></td></tr>
+      <tr><th scope="row">Cloud-Modell mit eigenem Schlüssel, persönliche Daten vorher maskiert</th><td><span class="state state-now">Zum Ausprobieren</span></td></tr>
+      <tr><th scope="row">Dateien in erlaubten Ordnern finden, lesen und ändern, mit Ihrer Zustimmung</th><td><span class="state state-now">Zum Ausprobieren</span></td></tr>
+      <tr><th scope="row">Dunkler Stil, Nachtlicht, Textgröße, Ton, mit Rückgängig</th><td><span class="state state-now">Zum Ausprobieren</span></td></tr>
+      <tr><th scope="row">Antworten über Vilna aus der eingebauten Hilfe</th><td><span class="state state-now">Zum Ausprobieren</span></td></tr>
+      <tr><th scope="row">Sagt, dass Daten fehlen, statt Wetter oder Kurs zu erfinden</th><td><span class="state state-now">Zum Ausprobieren</span></td></tr>
+      <tr><th scope="row">Oberfläche: heute 10 Sprachen, bald 15</th><td><span class="state state-now">Zum Ausprobieren</span></td></tr>
+      <tr><th scope="row">Kalender und E-Mail: aus einer Nachricht ein Termin und ein Antwortentwurf</th><td><span class="state state-code">Geschrieben, unveröffentlicht</span></td></tr>
+      <tr><th scope="row">Wetter mit amtlichen Warnungen</th><td><span class="state state-code">Geschrieben, unveröffentlicht</span></td></tr>
+      <tr><th scope="row">Websuche, wenn Sie sie einrichten</th><td><span class="state state-code">Geschrieben, unveröffentlicht</span></td></tr>
+      <tr><th scope="row">Merkt sich, worum Sie bitten, und übernimmt das Gedächtnis eines anderen Assistenten</th><td><span class="state state-code">Geschrieben, unveröffentlicht</span></td></tr>
+      <tr><th scope="row">Sprechen statt Tippen und Antworten vorlesen</th><td><span class="state state-code">Geschrieben, unveröffentlicht</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Dokumente und Sicherheit</caption>
+    <thead><tr><th scope="col">Funktion</th><th scope="col">Stand</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">PDF, Word-Dokumente, Fotos und Scans lesen</th><td><span class="state state-code">Geschrieben, unveröffentlicht</span></td></tr>
+      <tr><th scope="row">Amtlichen Brief erklären</th><td><span class="state state-off">Geschrieben, abgeschaltet</span></td></tr>
+      <tr><th scope="row">Nachricht auf Betrugszeichen prüfen</th><td><span class="state state-off">Geschrieben, abgeschaltet</span></td></tr>
+      <tr><th scope="row">Daten und Summen nach Regeln statt durch das Modell</th><td><span class="state state-code">Geschrieben, unveröffentlicht</span></td></tr>
+      <tr><th scope="row">Wiederkehrende Erinnerungen</th><td><span class="state state-off">Geschrieben, abgeschaltet</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Als Nächstes</caption>
+    <thead><tr><th scope="col">Funktion</th><th scope="col">Stand</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Gloxi eine App für eine Aufgabe suchen lassen</th><td><span class="state state-wip">In Arbeit</span></td></tr>
+      <tr><th scope="row">Gloxi in den Programmen von Tinta Office</th><td><span class="state state-wip">In Arbeit</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Was die Kennzeichen bedeuten</h3>
+  <dl class="facts legend">
+    <dt><span class="state state-now">Zum Ausprobieren</span></dt><dd>Steckt in der Vorschauversion Gloxi 0.2.0, die man herunterladen kann.</dd>
+    <dt><span class="state state-off">Geschrieben, abgeschaltet</span></dt><dd>In der Vorschauversion 0.2.0 noch nicht enthalten. Der Code ist geschrieben und bleibt in einer späteren Version von Haus aus abgeschaltet, bis wir ihn besser geprüft haben.</dd>
+    <dt><span class="state state-code">Geschrieben, unveröffentlicht</span></dt><dd>Der Code ist geschrieben; er kommt mit einer späteren Gloxi-Version oder mit dem Vilna-OS-Abbild.</dd>
+    <dt><span class="state state-wip">In Arbeit</span></dt><dd>Daran arbeiten wir noch.</dd>
+  </dl>
 
   <h2>Was du brauchst</h2>
   <ul>
@@ -182,7 +256,7 @@ flatpak install --user gloxi.flatpak</code></pre></li>
 
 <footer class="site"><div class="wrap">
   <span>Gloxi ist Teil von Vilna OS · GPL-3.0-or-later</span>
-  <span><a href="/de/privacy/">Datenschutz</a> · <a href="/de/feedback/">Feedback</a> · <a href="/de/security/">Sicherheit</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/de/alpha/">Tester werden</a> · <a href="/de/privacy/">Datenschutz</a> · <a href="/de/feedback/">Feedback</a> · <a href="/de/security/">Sicherheit</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

@@ -1008,3 +1008,6 @@ msgstr "Nada foi permitido"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» pediu para se ligar e a pergunta fechou-se sem resposta. Volte a ligar a partir desse programa para que lhe perguntem outra vez."
+
+msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
+msgstr "Um programa pediu para se ligar e não obteve nada: o Sandro não conseguiu saber que programa era. Foi explicado ao seu agente como se ligar."

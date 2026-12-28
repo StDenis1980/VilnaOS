@@ -690,3 +690,24 @@ def test_answer_check_takes_the_language_from_langid_when_the_flag_is_on(monkeyp
     monkeypatch.setenv("LANGUAGE", "uk")
     assert answer_check._language("ok") == "uk"
     assert answer_check._language("Nie wiem, czy ten plik jest już zapisany.") == "pl"
+
+
+@pytest.mark.parametrize(
+    ("text", "lang"),
+    [
+        # Questions about money and units from a measurement (#957).
+        ("Tengo 5000 pesos mexicanos, ¿a cuántos euros equivalen?", "es"),
+        ("Combien font 120 euros en dollars américains ?", "fr"),
+        ("Quanto sono 90 sterline in euro?", "it"),
+        ("Vado in Giappone: quanti yen ricevo per 300 euro?", "it"),
+        ("¿Cuántos euros son 300 dólares canadienses?", "es"),
+        ("Convert 10 kilometres to miles.", "en"),
+        ("Quanto fanno 80 sterline in euro?", "it"),
+    ],
+)
+def test_a_question_about_money_or_units_keeps_its_language(text, lang):
+    assert langid.detect(text, ui_lang="uk")[0] == lang
+
+
+def test_a_bare_amount_is_not_taken_for_german():
+    assert langid.detect("€75 in usd", ui_lang="uk")[0] != "de"
