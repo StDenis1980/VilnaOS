@@ -26,6 +26,13 @@ _ASKS = re.compile(
     r"|zer da|nor da)"
 )
 _MAX = 200
+# The same words ask for the clock, a sum or the person's own mail.
+_ELSEWHERE = re.compile(
+    r"\d\s*(?:%|[+*×÷=]|[-/]\s*\d)|\d\s*відсот|percent"
+    r"|\b(?:the time|the date|today|tonight|tomorrow|email|e-mail|inbox|message|the last)\b"
+    r"|\b(?:година|дата|сьогодні|завтра|листі|повідомленн|останн)"
+    r"|\b(?:la hora|la fecha|hoy|mañana|correo)\b"
+)
 # Beyond general_question's words: other forms of "my" and of "folder".
 _OWN = re.compile(r"\b(?:мої[йм]|моєму|моєю|моїм|тец[ія]|тек[оу]ю|завантаженнях)\b")
 
@@ -37,5 +44,6 @@ def asks(text: str) -> bool:
         and _ASKS.search(low)
         and not general_question._OURS.search(low)
         and not _OWN.search(low)
+        and not _ELSEWHERE.search(low)
         and not live_data.kind(low)
     )

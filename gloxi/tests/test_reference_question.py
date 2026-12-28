@@ -12,6 +12,8 @@ from gloxi import reference_question
         "яка столиця Австралії?",
         "подивись в довіднику про Марс",
         "what is serendipity",
+        "what was the Cold War",
+        "хто був президентом у 1991 році",
         "¿Quién fue Ada Lovelace?",
     ],
 )
@@ -27,6 +29,10 @@ def test_questions_about_the_world_bring_the_reference(text):
         "нагадай о 18:00 подзвонити",
         "що таке у моїй теці Завантаження",
         "what is in my documents folder",
+        "what is the time",
+        "what is 15% of 80",
+        "what was in the last email",
+        "що означає останнє повідомлення",
     ],
 )
 def test_orders_live_data_and_own_things_do_not(text):

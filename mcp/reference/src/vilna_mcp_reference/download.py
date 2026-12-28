@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import os
 import shutil
 import sys
@@ -163,7 +164,7 @@ def fetch(remote: Remote, folder: Path, opener: Opener = _open) -> Path:
     for attempt in range(TRIES):
         try:
             _receive(remote, part, opener)
-        except OSError:
+        except (OSError, http.client.HTTPException):  # also a cut chunked answer
             if attempt == TRIES - 1:
                 raise
         if part.exists() and part.stat().st_size >= remote.size:
@@ -179,8 +180,8 @@ def fetch(remote: Remote, folder: Path, opener: Opener = _open) -> Path:
     os.replace(part, target)
     # Only now may an older snapshot of this same file go; a file of another
     # selection or flavour the person put here stays.
-    for old in folder.glob("*.zim"):
-        book = library.parse(old)
+    for old in [*folder.glob("*.zim"), *folder.glob("*.zim.part")]:
+        book = library.parse(folder / old.name.removesuffix(".part"))
         if old != target and book is not None and book.variant == remote.book.variant:
             old.unlink(missing_ok=True)
     return target
@@ -249,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         return get(lang, folder, input, print)
-    except (DownloadError, OSError) as e:
+    except (DownloadError, OSError, http.client.HTTPException) as e:
         print(f"vilna-reference: {e}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

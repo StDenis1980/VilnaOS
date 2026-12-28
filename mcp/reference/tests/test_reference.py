@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import base64
 import hashlib
+import http.client
 import io
 import shutil
 import subprocess
@@ -130,6 +131,7 @@ def test_download_only_after_yes(tmp_path):
 
     old = tmp_path / "wikipedia_uk_top_mini_2026-07.zim"
     old.write_bytes(b"old")
+    (tmp_path / "wikipedia_uk_top_mini_2026-08.zim.part").write_bytes(b"half")
     own = tmp_path / "wikipedia_uk_all_maxi_2026-04.zim"
     own.write_bytes(b"put here by hand")
     assert download.get("uk", tmp_path, lambda _: "так", said.append, opener) == 0
@@ -170,7 +172,9 @@ def test_a_broken_download_goes_on_where_it_stopped(tmp_path):
 
     def broken(url, start=0):
         starts.append(start)
+        if len(starts) == 1:
+            raise http.client.IncompleteRead(b"")
         return _Answer(DATA[start : start + 4], 206 if start else 200)
 
     assert download.fetch(remote, tmp_path, broken).read_bytes() == DATA
-    assert starts == [0, 4, 8]
+    assert starts == [0, 0, 4, 8]
