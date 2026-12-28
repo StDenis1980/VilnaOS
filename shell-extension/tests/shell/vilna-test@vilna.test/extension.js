@@ -332,6 +332,27 @@ async function windows() {
     await sleep(600);
     check('motion: reduced unminimise settles', [lastEase(OTHER), otherActor.opacity, otherActor.scale_x],
         [[100, Mode.EASE_OUT_QUAD], 255, 1]);
+    // «Reduce motion» of GNOME 51 (not the animations switch): the vilna
+    // style then behaves as «reduced».
+    if (St.ReducedMotion !== undefined) {
+        const a11y = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.interface'});
+        settings.set_string('window-motion', 'vilna');
+        a11y.set_string('reduced-motion', 'reduce');
+        check('reduced motion: the Shell sees the setting',
+            await waitFor(() => St.Settings.get().reducedMotion === St.ReducedMotion.REDUCE), true);
+        findWindow(OTHER).minimize();
+        await sleep(600);
+        check('reduced motion: minimise is a 100 ms fade', lastEase(OTHER), [100, Mode.EASE_OUT_QUAD]);
+        findWindow(OTHER).unminimize();
+        await sleep(600);
+        emitGrab('grab-op-begin', findWindow(OTHER), Meta.GrabOp.MOVING);
+        await sleep(400);
+        check('reduced motion: a drag does not lift the window', otherActor.scale_x, 1);
+        emitGrab('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
+        a11y.reset('reduced-motion');
+        await waitFor(() => St.Settings.get().reducedMotion !== St.ReducedMotion.REDUCE);
+    }
+
     settings.set_string('window-motion', 'gnome');
     findWindow(OTHER).minimize();
     await sleep(800);
