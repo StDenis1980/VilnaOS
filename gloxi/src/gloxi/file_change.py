@@ -62,10 +62,19 @@ _ELSEWHERE = re.compile(
 )
 
 
+# "Fix the typo in this sentence: I has a file." asks for words, not for a file.
+_WORDS_ONLY = re.compile(
+    r"(?<![\w-])(?:sentence|phrase|paragraph|word|речен\w*|фраз\w*|абзац\w*|слов[оіа]\w*|"
+    r"oración|frase|párrafo|palabra|paraula|palavra|parola|zdani\w*|satz|"
+    r"věta|větu|propoziți\w*|sakin\w*|esaldi\w*)(?![\w-])"
+)
+
+
 def wants(text: str) -> bool:
     """Whether ``text`` asks to change what a file says."""
-    low = lang_hint.prose(text).lower()
-    if _ELSEWHERE.search(low):
+    # What follows a colon is usually the text to work on, not the request.
+    low = lang_hint.prose(text).lower().split(": ", 1)[0]
+    if _ELSEWHERE.search(low) or _WORDS_ONLY.search(low):
         return False
     return bool(_VERB.search(low) and _FILE.search(low))
 
