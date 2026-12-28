@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr "Language: uk\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Erase everything"
+msgstr "Стерти все"
+
+msgid "The disk of this computer is not encrypted, so it cannot be erased securely from here."
+msgstr "Диск цього комп'ютера не зашифрований, тому звідси його не стерти надійно."
+
+msgid "The system disk could not be found, so nothing can be erased."
+msgstr "Системний диск не знайдено, тому стерти нічого не можна."
+
+msgid "Every account, file, program, setting and password on this computer will be erased."
+msgstr "Буде стерто всі облікові записи, файли, програми, налаштування й паролі на цьому комп'ютері."
+
+msgid "This cannot be undone. The computer switches off and Vilna has to be installed again."
+msgstr "Це не можна скасувати. Комп'ютер вимкнеться, і систему «Вільна» треба буде встановити заново."
+
+msgid "Copies in backups and clouds stay. Remove this computer from your online accounts yourself."
+msgstr "Копії та файли в хмарах залишаються. Видаліть цей комп'ютер зі своїх облікових записів в інтернеті самостійно."
+
+msgid "These stay as they are and may hold your files:"
+msgstr "Це залишиться без змін, і там можуть бути ваші файли:"
+
+msgid "Accounts that will be erased: {names}"
+msgstr "Облікові записи, які буде стерто: {names}"
+
+msgid "To confirm, type the name of this computer: {name}"
+msgstr "Щоб підтвердити, введіть назву цього комп'ютера: {name}"
+
+msgid "The name does not match. Nothing was erased."
+msgstr "Назва не збігається. Нічого не стерто."
+
+msgid "Cancelled. Nothing was erased."
+msgstr "Скасовано. Нічого не стерто."
+
+msgid "Erasing did not finish. Do not give the computer away yet."
+msgstr "Стирання не завершилося. Поки що не віддавайте комп'ютер."
+
+msgid "The disks could not be read, so nothing can be erased."
+msgstr "Не вдалося прочитати диски, тому стерти нічого не можна."
+
+msgid "Run this in a terminal yourself. Nothing was erased."
+msgstr "Запустіть це самі в терміналі. Нічого не стерто."

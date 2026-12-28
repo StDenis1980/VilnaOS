@@ -15,6 +15,10 @@ A 64-bit Intel or AMD processor and at least 8 GB of memory; 16 GB is more comfo
 
 Vilna keeps system states before updates. To go back, ask Gloxi: it shows the saved states (number, date, which one is running) and offers a rollback to the one you choose. A rollback is a risky action: Sandro asks your permission every time and shows the state number, and Gloxi does not do it by itself. Only an administrator can roll back. It takes effect after a restart, and the rollback itself can be undone by returning to the previous state. Your personal files are not lost.
 
+## How do I erase everything before I sell or give away the computer?
+
+Open "Erase everything", read what will be erased and what stays, type the name of the computer and the administrator password. The computer switches off, and the data can no longer be opened, neither with the password nor with the recovery key. This cannot be undone, so copy what you need first. Backups and files in clouds stay. A disk that is not encrypted cannot be erased this way. Gloxi cannot do it for you.
+
 ## How do I install a program from a .deb file?
 
 Double-click the `.deb` file: the `vilna-deb` window opens. It shows the name, version, author, size and checksum, and warns that the program runs outside the sandbox and sees your home folder; the first time Vilna downloads about 300 MB for a separate Debian container. For known programs the window first offers the store version (Flatpak). Installing needs you to press the "Install" button. To remove the program, right-click it or use `vilna-deb remove`.
