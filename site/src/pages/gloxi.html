@@ -7,6 +7,7 @@
       <span class="badge">{{gloxi_badge}}</span>
       <h1>Gloxi 0.2</h1>
       <p class="lead">{{gloxi_lead}}</p>
+      <p><a class="button" href="#install">{{gloxi_try}}</a></p>
     </div>
     <img src="/assets/gloxi.svg" alt="{{gloxi_icon_alt}}" width="140" height="140">
   </section>
@@ -36,8 +37,18 @@
     <p>{{gloxi_warn_p}}</p>
   </div>
 
-  <p><a href="{{features_url}}">{{features_link}}</a></p>
   <p><a href="{{measurements_url}}">{{bench_link}}</a></p>
+
+  <h2 id="features">{{features_cards_h}}</h2>
+{{gloxi_features_cards}}
+
+  <h2>{{features_table_h}}</h2>
+{{gloxi_features_tables}}
+
+  <h3>{{features_legend_h}}</h3>
+  <dl class="facts legend">
+{{gloxi_features_legend}}
+  </dl>
 
   <h2>{{gloxi_need_h}}</h2>
   <ul>

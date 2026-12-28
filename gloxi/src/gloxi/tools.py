@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import quote
 
-from gloxi import compact, net_consent
+from gloxi import compact, net_consent, saved_place
 from gloxi.actionlog import ActionLog
 from gloxi.net_permission import NetPermission
 
@@ -52,6 +52,7 @@ CALENDAR_TOOL = "org.vilna.mcp.calendar"
 WEBSEARCH_TOOL = "org.vilna.mcp.websearch"
 REFERENCE_TOOL = "org.vilna.mcp.reference"
 NEWS_TOOL = "org.vilna.mcp.news"
+RATES_TOOL = "org.vilna.mcp.rates"
 WEATHER_TOOL = "org.vilna.mcp.weather"
 HARDWARE_TOOL = "org.vilna.mcp.hardware"
 REMINDERS_TOOL = "org.vilna.mcp.reminders"
@@ -367,6 +368,26 @@ def _same_word(word: str, said: str) -> bool:
     "києві", "Valencia" and "валенсії"."""
     start = min(max(2, len(word) - 2), 4)
     return said[:start] == word[:start] and len(said) <= len(word) + 3
+
+
+def _with_saved_place(raw: str) -> tuple[str, str]:
+    """The weather asked with no place gets the one picked for the Vilna widget: the weather
+    server cannot read the person's settings (saved_place). Also gives its name, or "", since
+    a call by coordinates is answered without one."""
+    try:
+        args = json.loads(raw or "{}")
+    except (ValueError, RecursionError):
+        return raw, ""
+    if not isinstance(args, dict) or any(
+        args.get(k) not in (None, "") for k in ("place", "latitude", "longitude")
+    ):
+        return raw, ""
+    stored = saved_place.read()
+    if stored is None:
+        return raw, ""
+    args.pop("place", None)
+    filled = {**args, "latitude": stored[1], "longitude": stored[2]}
+    return json.dumps(filled), stored[0]
 
 
 class FileTools:
@@ -918,11 +939,21 @@ class FileTools:
             if program.tool == WEATHER_TOOL and self._made_up_place(raw_arguments):
                 why = "write the place exactly as the person wrote it"
                 return replace(self.not_run(name, why), label=program.label)
+            town = ""
+            if program.tool == WEATHER_TOOL:
+                raw_arguments, town = _with_saved_place(raw_arguments)
             if name in self._called:
                 self._called.remove(name)
             self._called.append(name)
             outcome = self._call_program(program, raw_arguments, user_turn)
             result = outcome.result
+            if town and isinstance(result, Mapping) and result.get("available"):
+                # The model reads for_model, not result: name the town there too.
+                outcome = replace(
+                    outcome,
+                    result={**result, "place_name": town},
+                    for_model=f"{outcome.for_model}\nThe weather above is for {town}.",
+                )
             if outcome.status == "done" and not (
                 isinstance(result, Mapping) and result.get("available") is False
             ):
@@ -1805,6 +1836,30 @@ def news_enabled(env: Mapping[str, str] | None = None) -> bool:
         return False
 
 
+RATES_FLAG_ENV = "GLOXI_RATES"
+
+
+def rates_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the exchange rate program (off by default).
+
+    ``GLOXI_RATES`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] rates`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if RATES_FLAG_ENV in env:
+        return str(env[RATES_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_rates
+    except Exception:
+        return False
+
+
 REFERENCE_FLAG_ENV = "GLOXI_REFERENCE"
 
 
@@ -1955,6 +2010,8 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
         if tool == WEBSEARCH_TOOL and not websearch_enabled():
             continue
         if tool == NEWS_TOOL and not news_enabled():
+            continue
+        if tool == RATES_TOOL and not rates_enabled():
             continue
         if tool == REFERENCE_TOOL and not reference_enabled():
             continue

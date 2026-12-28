@@ -35,6 +35,16 @@ The Sandro safety layer sits between Gloxi and the computer. It lets ordinary ac
 
 No, not the whole disk. By default Gloxi works only with allowed folders (at first `~/Documents`). You can allow other folders in the Sandro settings. Gloxi cannot delete files. Sandro keeps every file change for 30 days, so it can be undone.
 
+## Do I need an antivirus on Vilna, are there viruses on Linux, is my computer protected?
+
+Viruses and other malicious programs do exist on Linux. Vilna has no antivirus that checks every file, as Windows does, and no shield icon. Several things protect you together: the system updates itself (changes take effect after a restart); the base of the system cannot simply be changed, and after a bad update you can go back; SELinux limits what services may do; most programs from the Store run in the Flatpak sandbox. The sandbox is not absolute: some programs have permission to see all your files, so look at what a program asks for. Sandro checks only what Gloxi does, not the programs you run yourself.
+
+The most common danger is deception: a fake letter or website, a request to paste a command into the terminal, "help" through remote access, a malicious browser extension. Do not run commands or programs from unknown sites, tell no one your passwords or codes, restart the computer after updates, and keep copies of your own files on a separate disk or in the cloud: rolling the system back does not protect your documents. The ClamAV antivirus can be useful to check files before you pass them on to people who use Windows. Vilna does not come with it, and we have not tested it here.
+
+## Does Vilna have a firewall, are the ports closed?
+
+Yes, the firewalld firewall is on. It does not let connections in from outside, with a few exceptions: finding printers and scanners on your network (mDNS), getting an address from the router (DHCPv6) and SSH. The SSH service is off by default, so nothing answers through that exception; if you turn it on, the computer can be reached from the network. The firewall does not ask for permission for each program and does not limit the connections programs open outwards themselves. If another device has to connect to your computer (remote desktop, file transfer, a network game), the firewall may block it. Vilna has no window to configure it, only the firewall-cmd command with administrator rights. Do not turn the firewall off on the advice of a random website.
+
 ## What is Sandro? What does Sandro do?
 
 Sandro is the Vilna safety layer between Gloxi and the computer. Sandro is not an assistant and not a program you talk to. Gloxi changes nothing on the computer by itself: it asks Sandro, and Sandro checks how risky the action is. Sandro runs a safe action at once, runs a risky one only after your "yes", and writes every action to a log. File changes made through Sandro can be undone for 30 days.

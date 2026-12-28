@@ -54,6 +54,7 @@ Recommends:     vilna-mcp-speedtest
 Recommends:     vilna-mcp-reminders
 Recommends:     vilna-mcp-reference
 Recommends:     vilna-mcp-news
+Recommends:     vilna-mcp-rates
 Recommends:     vilna-mcp-weather
 Recommends:     vilna-mcp-websearch
 Recommends:     vilna-mcp-calendar
@@ -174,6 +175,7 @@ install -Dm0644 systemd/vilna-mcp-speedtest@.service %{buildroot}%{_unitdir}/vil
 install -Dm0644 systemd/vilna-mcp-reminders@.service %{buildroot}%{_unitdir}/vilna-mcp-reminders@.service
 install -Dm0644 systemd/vilna-mcp-reference@.service %{buildroot}%{_unitdir}/vilna-mcp-reference@.service
 install -Dm0644 systemd/vilna-mcp-news@.service %{buildroot}%{_unitdir}/vilna-mcp-news@.service
+install -Dm0644 systemd/vilna-mcp-rates@.service %{buildroot}%{_unitdir}/vilna-mcp-rates@.service
 install -Dm0644 systemd/vilna-mcp-weather@.service %{buildroot}%{_unitdir}/vilna-mcp-weather@.service
 install -Dm0644 systemd/vilna-mcp-websearch@.service %{buildroot}%{_unitdir}/vilna-mcp-websearch@.service
 install -Dm0644 systemd/vilna-mcp-calendar@.service %{buildroot}%{_unitdir}/vilna-mcp-calendar@.service
@@ -332,6 +334,7 @@ fi
 %{_unitdir}/vilna-mcp-reminders@.service
 %{_unitdir}/vilna-mcp-reference@.service
 %{_unitdir}/vilna-mcp-news@.service
+%{_unitdir}/vilna-mcp-rates@.service
 %{_unitdir}/vilna-mcp-weather@.service
 %{_unitdir}/vilna-mcp-websearch@.service
 %{_unitdir}/vilna-mcp-calendar@.service

@@ -79,7 +79,17 @@ NOTICE_LATE = (
     "«{program}» asked to connect, and the question closed without an answer. "
     "Connect it again from that program to be asked once more."
 )
-NOTICE_MESSAGES = (NOTICE_PROGRAM, NOTICE_SOMEONE, NOTICE_LATE_TITLE, NOTICE_LATE)
+NOTICE_UNKNOWN = (
+    "A program asked to connect and got nothing: Sandro could not tell which program "
+    "it was. Its agent was told how to connect."
+)
+NOTICE_MESSAGES = (
+    NOTICE_PROGRAM,
+    NOTICE_SOMEONE,
+    NOTICE_LATE_TITLE,
+    NOTICE_LATE,
+    NOTICE_UNKNOWN,
+)
 
 
 def notice_text(params: dict[str, Any]) -> tuple[str, str] | None:
@@ -87,6 +97,8 @@ def notice_text(params: dict[str, Any]) -> tuple[str, str] | None:
     program = " ".join(str(params.get("program") or "").split())[:80]
     if params.get("kind") == "agent_pairing_unanswered" and program:
         return _(NOTICE_LATE_TITLE), _(NOTICE_LATE).format(program=program)
+    if params.get("kind") == "agent_unidentified":
+        return _(NOTICE_LATE_TITLE), _(NOTICE_UNKNOWN)
     if params.get("kind") != "agent_access_off":
         return None
     body = _(NOTICE_PROGRAM if program else NOTICE_SOMEONE)
