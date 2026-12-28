@@ -212,6 +212,8 @@ jobs:
         run: |
           python3 tools/check_ci_coverage.py
           python3 tools/test_check_ci_coverage.py
+      - name: An image release is checksummed, signed and torrented as ADR 0028 says
+        run: python3 tools/test_release_image.py
       - name: The driver report reads the images
         run: |
           python3 tools/report_drivers.py > /dev/null
