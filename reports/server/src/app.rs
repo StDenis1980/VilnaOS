@@ -445,7 +445,7 @@ fn serde_urlencoded_from(body: &[u8]) -> SiteForm {
 /// The "become a tester" form on `/alpha/` (no JavaScript). Every answer is a
 /// redirect back to the site, in the language of the page.
 async fn tester(State(state): State<Shared>, client: Client, body: Bytes) -> Response {
-    if let Some(res) = state.limit(&client, Bucket::Feedback) {
+    if let Some(res) = state.limit(&client, Bucket::Tester) {
         return res;
     }
     let pairs: Vec<(String, String)> = serde_urlencoded::from_bytes(&body).unwrap_or_default();
