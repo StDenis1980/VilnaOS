@@ -159,6 +159,9 @@ form.feedback button { border: 0; font: inherit; font-weight: 700; cursor: point
 .situation summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 .situation summary .state { margin-left: 8px; }
 .situation .say { font-size: 19px; }
+.card-shot { margin: 16px 0 0; max-width: 560px; }
+.card-shot img { width: 100%; height: auto; display: block; }
+.card-shot figcaption { margin-top: 8px; font-size: 0.9em; opacity: 0.8; }
 table.bench.features { min-width: 0; margin: 0 0 24px; }
 table.bench.features caption { text-align: left; font-weight: 700; padding: 0 0 8px; }
 table.bench.features tbody th { font-weight: 400; }

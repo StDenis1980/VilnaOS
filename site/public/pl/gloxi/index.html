@@ -137,7 +137,7 @@
     </div>
     <div class="card">
       <h3>Najpierw pyta</h3>
-      <p>Gloxi działa tylko w wybranych przez Ciebie folderach i tylko przez Sandro, który pokazuje, co się zmieni, pyta o zgodę i prowadzi dziennik.</p>
+      <p>Gloxi działa tylko w wybranych przez Ciebie folderach i tylko przez Sandro, który pokazuje, jakie działanie chce wykonać i na czym, pyta o zgodę i prowadzi dziennik.</p>
     </div>
   </div>
 
@@ -156,10 +156,11 @@
   </details>
   <details class="card situation">
     <summary><span>A jeśli asystent coś zepsuje?</span> <span class="state state-now">Można wypróbować</span></summary>
-    <p>Gloxi działa tylko w wybranych przez ciebie folderach. Przed zmianą Sandro pokazuje, co się stanie, i czeka na twoje „tak”. W wersji testowej ochrona jest słabsza niż będzie w Vilna OS.</p>
+    <p>Gloxi działa tylko w wybranych przez ciebie folderach. Przed zmianą Sandro pokazuje, co Gloxi chce zrobić i z którym plikiem, i czeka na twoje „tak”. W wersji testowej ochrona jest słabsza niż będzie w Vilna OS.</p>
   </details>
   <details class="card situation">
     <summary><span>Gdzie to się w ogóle ustawia?</span> <span class="state state-now">Można wypróbować</span></summary>
+    <p class="say">Piszesz: <strong>„Włącz ciemny motyw”.</strong></p>
     <p>Gloxi zmienia motyw, podświetlenie nocne, rozmiar tekstu, tryb „nie przeszkadzać” i dźwięk, a każdą zmianę można cofnąć. Odpowiada też na pytania o Vilna z wbudowanej pomocy.</p>
   </details>
   <details class="card situation">
@@ -246,6 +247,8 @@ flatpak install --user gloxi.flatpak</code></pre></li>
     <li>Uruchom Gloxi z menu aplikacji albo poleceniem <code>flatpak run io.github.stdenis1980.Gloxi</code>. Przy pierwszym uruchomieniu Gloxi zapyta, zanim pobierze model (Qwen3 4B, około 2,5 GB), i sprawdzi jego sumę kontrolną. Nic o Tobie nie jest wysyłane.</li>
   </ol>
   <p>Aby usunąć: <code>flatpak uninstall --user io.github.stdenis1980.Gloxi</code> (dodaj <code>--delete-data</code>, żeby skasować też model i ustawienia).</p>
+
+  <p><a href="/pl/alpha/">Przetestuj Vilnę razem z nami</a></p>
 
   <h2 id="feedback">Opinie</h2>
   <p>Najbardziej chcemy wiedzieć, co zadziałało, co nie i czym Gloxi Cię zaskoczył. Podaj, proszę, dystrybucję, ilość pamięci i o co prosiłeś.</p>
