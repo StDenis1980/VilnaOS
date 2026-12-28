@@ -184,8 +184,11 @@ NOT_A_CHECK: dict[str, str] = {
         "a service of the IONOS server, not a check: it runs there between Uptime Kuma and ntfy "
         "(infra/monitoring) and holds alerts in the shabbat quiet time; tools/test_quiet_gate.py tests it in ci.yml"
     ),
+    "tools/a11y_apps_tour.py": (
+        "a helper: tools/test_a11y_windows.py starts it for each program inside a display of its own"
+    ),
     "tools/a11y_audit.py": (
-        "a helper: the live tests of sandro (sandro/tests/a11y_tour.py) start it as a process "
+        "a helper: the screen reader tests (sandro, the installer, tools) start it as a process "
         "of their own to read the AT-SPI tree; it needs a desktop session, so it is not a check"
     ),
     "tools/quality_report.py": (

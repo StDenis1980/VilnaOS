@@ -27,6 +27,7 @@ from gi.repository import Atspi  # noqa: E402
 # Roles a person acts on: each needs a name of its own.
 CONTROLS = frozenset(
     {
+        "button",
         "push button",
         "toggle button",
         "check box",
