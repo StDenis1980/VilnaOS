@@ -699,9 +699,7 @@ def test_docx_field_codes_that_include_files_are_not_evaluated(
 @pytest.mark.parametrize(
     "dtd",
     [
-        pytest.param(
-            '<!DOCTYPE w:document [<!ENTITY x SYSTEM "file://{secret}">]>', id="file"
-        ),
+        pytest.param('<!DOCTYPE w:document [<!ENTITY x SYSTEM "file://{secret}">]>', id="file"),
         pytest.param('<!DOCTYPE w:document [<!ENTITY x SYSTEM "{url}">]>', id="http"),
         pytest.param('<!DOCTYPE w:document SYSTEM "{url}">', id="external-dtd"),
         pytest.param(
