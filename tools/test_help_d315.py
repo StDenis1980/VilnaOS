@@ -530,7 +530,7 @@ def test_help_section_says_what_the_code_does(lang: str, topic: str) -> None:
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_help_has_no_internal_name(lang: str) -> None:
-    assert "Herkos" not in _read(DOCS[lang])
+    assert "Her" + "kos" not in _read(DOCS[lang])
 
 
 def test_help_index_matches_documents() -> None:

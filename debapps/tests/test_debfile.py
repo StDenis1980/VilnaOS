@@ -32,9 +32,10 @@ def test_reads_ubuntu_packages_packed_with_zstd(tmp_path):
         }
     )
     packed = subprocess.run(["zstd", "-q", "-c"], input=raw, capture_output=True).stdout
+    data = subprocess.run(["zstd", "-q", "-c"], input=tar_bytes({}), capture_output=True).stdout
     deb = tmp_path / "z.deb"
     deb.write_bytes(
-        ar([("debian-binary", b"2.0\n"), ("control.tar.zst", packed), ("data.tar.zst", b"")])
+        ar([("debian-binary", b"2.0\n"), ("control.tar.zst", packed), ("data.tar.zst", data)])
     )
     assert debfile.read(deb).name == "zz"
 
