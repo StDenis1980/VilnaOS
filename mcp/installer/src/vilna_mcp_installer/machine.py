@@ -20,7 +20,9 @@ import json
 import os
 import platform
 import re
+import struct
 import subprocess
+import uuid
 import zoneinfo
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -415,6 +417,89 @@ def secure_boot(efivars: Path = Path("/sys/firmware/efi/efivars")) -> bool | Non
     return bool(data[-1]) if data else None
 
 
+# The Secure Boot databases of the firmware and their EFI variables. Only
+# read: Vilna never changes the keys a computer trusts.
+EFI_DB = "db-d719b2cb-3d3a-4596-a3bc-dad00e67656f"
+EFI_KEK = "KEK-8be4df61-93ca-11d2-aa0d-00e098032b8c"
+EFI_CERT_X509 = uuid.UUID("a5c059a1-94e4-4aa7-87b5-ab155c2bf072").bytes_le
+MICROSOFT_2011 = "Microsoft Corporation UEFI CA 2011"
+MICROSOFT_2023 = "Microsoft UEFI CA 2023"
+MICROSOFT_KEK_2023 = "Microsoft Corporation KEK 2K CA 2023"
+
+
+def _der(data: bytes) -> list[tuple[int, bytes]]:
+    """The DER values that follow one another in ``data``; cut-off ones are left out."""
+    out, pos = [], 0
+    while pos + 2 <= len(data):
+        tag, length = data[pos], data[pos + 1]
+        pos += 2
+        if length & 0x80:
+            count = length & 0x7F
+            if not 0 < count <= 4:
+                break
+            length = int.from_bytes(data[pos : pos + count], "big")
+            pos += count
+        if pos + length > len(data):
+            break
+        out.append((tag, data[pos : pos + length]))
+        pos += length
+    return out
+
+
+def certificate_name(der: bytes) -> str | None:
+    """The common name of an X.509 certificate's subject."""
+    try:
+        fields = _der(_der(_der(der)[0][1])[0][1])
+        if fields[0][0] == 0xA0:  # the version, absent in old certificates
+            fields = fields[1:]
+        for _, rdn in _der(fields[4][1]):  # serial, signature, issuer, validity, subject
+            for _, attribute in _der(rdn):
+                (_, oid), (_, value) = _der(attribute)[:2]
+                if oid == b"\x55\x04\x03":
+                    return value.decode("utf-8", errors="replace")
+    except (IndexError, ValueError):
+        return None
+    return None
+
+
+def signature_list_names(data: bytes) -> set[str]:
+    """The names of the certificates in an EFI signature database (db, KEK)."""
+    names: set[str] = set()
+    pos = 0
+    while pos + 28 <= len(data):
+        kind = data[pos : pos + 16]
+        size, header, entry = struct.unpack_from("<III", data, pos + 16)
+        if size < 28 + header or pos + size > len(data):
+            break
+        if kind == EFI_CERT_X509 and entry > 16:
+            for at in range(pos + 28 + header, pos + size - entry + 1, entry):
+                name = certificate_name(data[at + 16 : at + entry])  # after the owner's GUID
+                if name:
+                    names.add(name)
+        pos += size
+    return names
+
+
+def secure_boot_certs(efivars: Path = Path("/sys/firmware/efi/efivars")) -> dict[str, bool] | None:
+    """Which Microsoft certificates this computer trusts; None when it cannot be read."""
+    try:
+        # The first 4 bytes of an efivarfs file are the variable's attributes.
+        db = signature_list_names((efivars / EFI_DB).read_bytes()[4:])
+    except OSError:
+        return None
+    if not db:
+        return None  # nothing understood: better silent than a wrong warning
+    try:
+        kek = signature_list_names((efivars / EFI_KEK).read_bytes()[4:])
+    except OSError:
+        kek = set()
+    return {
+        "db_2011": MICROSOFT_2011 in db,
+        "db_2023": MICROSOFT_2023 in db,
+        "kek_2023": MICROSOFT_KEK_2023 in kek,
+    }
+
+
 def tpm_version(sys_tpm: Path = Path("/sys/class/tpm/tpm0")) -> int | None:
     try:
         return _int((sys_tpm / "tpm_version_major").read_text().strip()) or None
@@ -575,6 +660,7 @@ class Machine:
             "memory": parse_meminfo(read("/proc/meminfo")),
             "uefi": Path("/sys/firmware/efi").is_dir(),
             "secure_boot": secure_boot(),
+            "secure_boot_certs": secure_boot_certs(),
             "tpm": tpm_version(),
         }
 
@@ -624,6 +710,7 @@ class DemoMachine(Machine):
             "memory": 16 * GiB,
             "uefi": True,
             "secure_boot": True,
+            "secure_boot_certs": {"db_2011": True, "db_2023": True, "kek_2023": True},
             "tpm": 2,
         }
 

@@ -469,3 +469,24 @@ def test_the_seal_check_fails_while_the_enrollment_key_is_there(tmp_path):
         assert subprocess.run(["sh", "-c", script], capture_output=True).returncode == code
     with pytest.raises(ValueError):
         encryption.not_sealed_check("$(rm -rf /)")
+
+
+@pytest.mark.parametrize(
+    "hardware, codes",
+    [
+        ({"uefi": False, "secure_boot": False}, []),
+        ({"uefi": True, "secure_boot": None, "secure_boot_certs": None}, []),
+        ({"uefi": True, "secure_boot": False}, ["secure_boot_off"]),
+        ({"db_2011": True, "db_2023": True, "kek_2023": True}, []),
+        ({"db_2011": True, "db_2023": True, "kek_2023": False}, ["secure_boot_old_kek"]),
+        ({"db_2011": True, "db_2023": False, "kek_2023": False}, ["secure_boot_2011_only"]),
+        ({"db_2011": False, "db_2023": False, "kek_2023": True}, ["secure_boot_untrusted"]),
+    ],
+)
+def test_secure_boot_warnings_say_what_the_computer_trusts(hardware, codes):
+    if "uefi" not in hardware:
+        hardware = {"uefi": True, "secure_boot": True, "secure_boot_certs": hardware}
+    warnings = summary.secure_boot_warnings(hardware)
+    assert [w["code"] for w in warnings] == codes
+    for warning in warnings:
+        assert summary.problem_text(warning, lambda text: text) in summary.PROBLEMS.values()
