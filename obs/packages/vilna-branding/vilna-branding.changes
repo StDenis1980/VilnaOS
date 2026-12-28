@@ -1,9 +1,17 @@
 -------------------------------------------------------------------
-Mon Dec 28 17:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Mon Dec 28 19:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- Version 0.40
+- Version 0.41
 - The search of GNOME Settings finds a panel by everyday words, such as
   "вайфай", "мишка" or "тачпад", in uk, es, ca, pl and en
+
+-------------------------------------------------------------------
+Mon Dec 28 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.40
+- The system asks the network for less by itself: no «Donate to GNOME»
+  notification, and the Store takes no ratings and reviews from
+  odrs.gnome.org (#986)
 
 -------------------------------------------------------------------
 Sun Dec 27 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

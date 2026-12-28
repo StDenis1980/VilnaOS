@@ -202,6 +202,8 @@ def test_the_notice_that_access_is_off_reaches_gdbus_as_one_quoted_string():
     assert body.startswith('"') and "<b>" not in body and "&lt;b&gt;" in body
     late = agent.notice_text({"kind": "agent_pairing_unanswered", "program": "Goose"})
     assert late is not None and "«Goose»" in late[1]
+    unknown = agent.notice_text({"kind": "agent_unidentified"})
+    assert unknown is not None and "Sandro" in unknown[1]
     assert agent.notice_text({"kind": "something new"}) is None
 
 

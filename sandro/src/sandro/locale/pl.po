@@ -1007,3 +1007,6 @@ msgstr "Na nic nie zezwolono"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» poprosił o połączenie, a pytanie zamknęło się bez odpowiedzi. Połącz ponownie z tego programu, aby pytanie pojawiło się jeszcze raz."
+
+msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
+msgstr "Jakiś program poprosił o połączenie i nic nie dostał: Sandro nie mógł ustalić, co to za program. Jego agentowi wyjaśniono, jak się połączyć."

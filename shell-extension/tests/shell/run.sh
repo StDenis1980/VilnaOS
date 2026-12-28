@@ -42,8 +42,8 @@ export HOME=$work/home GSETTINGS_BACKEND=keyfile VILNA_TEST_OUT=$work/result.txt
 # Pictures of the Gloxi side panel, when VILNA_TEST_SHOTS names a folder.
 export VILNA_TEST_SHOTS=${VILNA_TEST_SHOTS:-}
 export VILNA_TEST_MODE=$mode VILNA_TEST_HERE=$here
-# Widgets: the weather comes from this file instead of Open-Meteo, and the
-# clock is in Madrid, so the default place is that capital.
+# Widgets: the weather comes from this file instead of Open-Meteo. The clock
+# is in Madrid, and there is still no weather until a town is chosen.
 export VILNA_TEST_WEATHER_FILE=$here/weather.json TZ=Europe/Madrid
 # Weather warnings: a synthetic feed, warning text and zone boundaries
 # (alerts.atom, alert-cap.xml, geocodes.json) instead of MeteoAlarm.
