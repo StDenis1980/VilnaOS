@@ -1186,7 +1186,7 @@
       "heading": "Instalace",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Testovací verze: zatím nesplňuje požadavky unijního aktu o kybernetické odolnosti (CRA) a je dostupná pouze k testování.\n\n Gloxi 0.2.0 preview vyšlo 13. prosince 2026. Je to testovací verze.\n\n Stáhněte gloxi.flatpak a gloxi.flatpak.sha256 z nejnovějšího vydání:\n\n Vydání na GitHubu\n\n Ověřte, že je soubor úplný a nebyl podvržen:\n sha256sum -c gloxi.flatpak.sha256\n\n Nainstalujte prostředí GNOME z Flathubu (pokud ho ještě nemáte) a samotný Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Spusťte Gloxi z nabídky aplikací nebo příkazem flatpak run io.github.stdenis1980.Gloxi . Při prvním spuštění se Gloxi zeptá, než stáhne model (Qwen3 4B, asi 2,5 GB), a ověří jeho kontrolní součet. Nic o vás se přitom neodesílá.\n\n Odinstalace: flatpak uninstall --user io.github.stdenis1980.Gloxi (přidejte --delete-data , chcete-li smazat i model a nastavení)."
+      "text": "Testovací verze: zatím nesplňuje požadavky unijního aktu o kybernetické odolnosti (CRA) a je dostupná pouze k testování.\n\n Gloxi 0.2.0 preview vyšlo 13. prosince 2026. Je to testovací verze.\n\n Stáhněte gloxi.flatpak a gloxi.flatpak.sha256 z nejnovějšího vydání:\n\n Vydání na GitHubu\n\n Ověřte, že je soubor úplný a nebyl podvržen:\n sha256sum -c gloxi.flatpak.sha256\n\n Nainstalujte prostředí GNOME z Flathubu (pokud ho ještě nemáte) a samotný Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Spusťte Gloxi z nabídky aplikací nebo příkazem flatpak run io.github.stdenis1980.Gloxi . Při prvním spuštění se Gloxi zeptá, než stáhne model (Qwen3 4B, asi 2,5 GB), a ověří jeho kontrolní součet. Nic o vás se přitom neodesílá.\n\n Odinstalace: flatpak uninstall --user io.github.stdenis1980.Gloxi (přidejte --delete-data , chcete-li smazat i model a nastavení).\n\n Vyzkoušejte Vilnu s námi"
     },
     {
       "heading": "Jak vypadá",
@@ -1228,7 +1228,7 @@
       "heading": "Nejdřív se zeptá",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Gloxi pracuje jen ve složkách, které vyberete, a jen přes Sandro, který ukáže, co se změní, zeptá se vás a vede záznam."
+      "text": "Gloxi pracuje jen ve složkách, které vyberete, a jen přes Sandro, který ukáže, jakou akci chce provést a s čím, zeptá se vás a vede záznam."
     },
     {
       "heading": "Nic bez vašeho svolení",
@@ -1306,7 +1306,7 @@
       "heading": "Sandro",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Strážce mezi Gloxi a systémem: ukáže, co se změní, zeptá se vás a vede záznam."
+      "text": "Strážce mezi Gloxi a systémem: ukáže, co chce udělat, zeptá se vás a vede záznam."
     },
     {
       "heading": "Soukromí",
@@ -1504,7 +1504,7 @@
       "heading": "Fragt zuerst",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Gloxi arbeitet nur in den Ordnern, die du auswählst, und nur über Sandro. Sandro zeigt, was sich ändert, fragt dich und führt ein Protokoll."
+      "text": "Gloxi arbeitet nur in den Ordnern, die du auswählst, und nur über Sandro. Sandro zeigt, welche Aktion Gloxi ausführen will und womit, fragt dich und führt ein Protokoll."
     },
     {
       "heading": "Für wen",
@@ -1552,7 +1552,7 @@
       "heading": "Installation",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Testversion: Sie erfüllt die Anforderungen der EU-Cyberresilienz-Verordnung (CRA) noch nicht und steht nur zum Testen bereit.\n\n Gloxi 0.2.0 preview ist am 13. Dezember 2026 erschienen. Es ist eine Testversion.\n\n Lade gloxi.flatpak und gloxi.flatpak.sha256 aus der neuesten Version herunter:\n\n Versionen auf GitHub\n\n Prüfe, ob die Datei vollständig ist und nicht ausgetauscht wurde:\n sha256sum -c gloxi.flatpak.sha256\n\n Installiere die GNOME-Laufzeitumgebung von Flathub (falls du sie noch nicht hast) und Gloxi selbst:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Starte Gloxi aus dem Anwendungsmenü oder mit flatpak run io.github.stdenis1980.Gloxi . Beim ersten Start fragt Gloxi, bevor es das Modell herunterlädt (Qwen3 4B, etwa 2,5 GB), und prüft dessen Prüfsumme. Dabei wird nichts über dich gesendet.\n\n Zum Entfernen: flatpak uninstall --user io.github.stdenis1980.Gloxi (mit --delete-data werden auch Modell und Einstellungen gelöscht)."
+      "text": "Testversion: Sie erfüllt die Anforderungen der EU-Cyberresilienz-Verordnung (CRA) noch nicht und steht nur zum Testen bereit.\n\n Gloxi 0.2.0 preview ist am 13. Dezember 2026 erschienen. Es ist eine Testversion.\n\n Lade gloxi.flatpak und gloxi.flatpak.sha256 aus der neuesten Version herunter:\n\n Versionen auf GitHub\n\n Prüfe, ob die Datei vollständig ist und nicht ausgetauscht wurde:\n sha256sum -c gloxi.flatpak.sha256\n\n Installiere die GNOME-Laufzeitumgebung von Flathub (falls du sie noch nicht hast) und Gloxi selbst:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Starte Gloxi aus dem Anwendungsmenü oder mit flatpak run io.github.stdenis1980.Gloxi . Beim ersten Start fragt Gloxi, bevor es das Modell herunterlädt (Qwen3 4B, etwa 2,5 GB), und prüft dessen Prüfsumme. Dabei wird nichts über dich gesendet.\n\n Zum Entfernen: flatpak uninstall --user io.github.stdenis1980.Gloxi (mit --delete-data werden auch Modell und Einstellungen gelöscht).\n\n Teste Vilna mit uns"
     },
     {
       "heading": "Keine Gewährleistung",
@@ -1600,7 +1600,7 @@
       "heading": "Sandro",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Der Wächter zwischen Gloxi und Ihrem System: zeigt, was sich ändert, fragt nach und führt ein Protokoll."
+      "text": "Der Wächter zwischen Gloxi und Ihrem System: zeigt, was es tun will, fragt nach und führt ein Protokoll."
     },
     {
       "heading": "Sicherheit",
@@ -1714,7 +1714,7 @@
       "heading": "Asks first",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Gloxi works only in the folders you choose, and only through Sandro, which shows what will change, asks you and keeps a log."
+      "text": "Gloxi works only in the folders you choose, and only through Sandro, which shows which action it wants and on what, asks you and keeps a log."
     },
     {
       "heading": "Changes",
@@ -1810,7 +1810,7 @@
       "heading": "Install",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Test version: it does not yet comply with the EU Cyber Resilience Act (CRA) and is available only for testing.\n\n Gloxi 0.2.0 preview was released on 13 December 2026. It is a test version.\n\n Download gloxi.flatpak and gloxi.flatpak.sha256 from the latest release:\n\n Releases on GitHub\n\n Check that the file is complete and has not been replaced:\n sha256sum -c gloxi.flatpak.sha256\n\n Install the GNOME runtime from Flathub (if you do not have it yet) and Gloxi itself:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Start Gloxi from the app menu or with flatpak run io.github.stdenis1980.Gloxi . On the first start Gloxi asks before it downloads the model (Qwen3 4B, about 2.5 GB) and checks its checksum. Nothing about you is sent.\n\n To remove it: flatpak uninstall --user io.github.stdenis1980.Gloxi (add --delete-data to erase the model and settings too)."
+      "text": "Test version: it does not yet comply with the EU Cyber Resilience Act (CRA) and is available only for testing.\n\n Gloxi 0.2.0 preview was released on 13 December 2026. It is a test version.\n\n Download gloxi.flatpak and gloxi.flatpak.sha256 from the latest release:\n\n Releases on GitHub\n\n Check that the file is complete and has not been replaced:\n sha256sum -c gloxi.flatpak.sha256\n\n Install the GNOME runtime from Flathub (if you do not have it yet) and Gloxi itself:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Start Gloxi from the app menu or with flatpak run io.github.stdenis1980.Gloxi . On the first start Gloxi asks before it downloads the model (Qwen3 4B, about 2.5 GB) and checks its checksum. Nothing about you is sent.\n\n To remove it: flatpak uninstall --user io.github.stdenis1980.Gloxi (add --delete-data to erase the model and settings too).\n\n Test Vilna with us"
     },
     {
       "heading": "It thinks on your computer",
@@ -1882,7 +1882,7 @@
       "heading": "Sandro",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "The guard between Gloxi and your system: it shows what will change, asks you and keeps a log."
+      "text": "The guard between Gloxi and your system: it shows what it wants to do, asks you and keeps a log."
     },
     {
       "heading": "Security",
@@ -2122,7 +2122,7 @@
       "heading": "Instalación",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Versión de prueba: todavía no cumple el Reglamento de Ciberresiliencia de la UE (CRA) y solo está disponible para pruebas.\n\n Gloxi 0.2.0 preview se publicó el 13 de diciembre de 2026. Es una versión de prueba.\n\n Descarga gloxi.flatpak y gloxi.flatpak.sha256 de la última versión:\n\n Versiones en GitHub\n\n Comprueba que el archivo está completo y no ha sido sustituido:\n sha256sum -c gloxi.flatpak.sha256\n\n Instala el entorno de GNOME desde Flathub (si aún no lo tienes) y el propio Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Abre Gloxi desde el menú de aplicaciones o con flatpak run io.github.stdenis1980.Gloxi . La primera vez, Gloxi pregunta antes de descargar el modelo (Qwen3 4B, unos 2,5 GB) y comprueba su suma de verificación. No se envía nada sobre ti.\n\n Para desinstalarlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (añade --delete-data para borrar también el modelo y los ajustes)."
+      "text": "Versión de prueba: todavía no cumple el Reglamento de Ciberresiliencia de la UE (CRA) y solo está disponible para pruebas.\n\n Gloxi 0.2.0 preview se publicó el 13 de diciembre de 2026. Es una versión de prueba.\n\n Descarga gloxi.flatpak y gloxi.flatpak.sha256 de la última versión:\n\n Versiones en GitHub\n\n Comprueba que el archivo está completo y no ha sido sustituido:\n sha256sum -c gloxi.flatpak.sha256\n\n Instala el entorno de GNOME desde Flathub (si aún no lo tienes) y el propio Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Abre Gloxi desde el menú de aplicaciones o con flatpak run io.github.stdenis1980.Gloxi . La primera vez, Gloxi pregunta antes de descargar el modelo (Qwen3 4B, unos 2,5 GB) y comprueba su suma de verificación. No se envía nada sobre ti.\n\n Para desinstalarlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (añade --delete-data para borrar también el modelo y los ajustes).\n\n Prueba Vilna con nosotros"
     },
     {
       "heading": "Local por defecto",
@@ -2200,7 +2200,7 @@
       "heading": "Primero pregunta",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Gloxi solo trabaja en las carpetas que eliges y siempre a través de Sandro, que muestra qué va a cambiar, te pide permiso y lleva un registro."
+      "text": "Gloxi solo trabaja en las carpetas que eliges y siempre a través de Sandro, que muestra qué acción quiere hacer y sobre qué, te pide permiso y lleva un registro."
     },
     {
       "heading": "Primeros pasos",
@@ -2254,7 +2254,7 @@
       "heading": "Sandro",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "El guardián entre Gloxi y tu sistema: muestra qué cambiará, te pregunta y lleva un registro."
+      "text": "El guardián entre Gloxi y tu sistema: muestra qué quiere hacer, te pregunta y lleva un registro."
     },
     {
       "heading": "Seguridad",
@@ -2368,7 +2368,7 @@
       "heading": "Demande d'abord",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Gloxi ne travaille que dans les dossiers que vous choisissez, et uniquement via Sandro, qui montre ce qui va changer, vous demande votre accord et tient un journal."
+      "text": "Gloxi ne travaille que dans les dossiers que vous choisissez, et uniquement via Sandro, qui montre quelle action il veut effectuer et sur quoi, vous demande votre accord et tient un journal."
     },
     {
       "heading": "En toute franchise sur cette préversion",
@@ -2422,7 +2422,7 @@
       "heading": "Installation",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Version de test : elle ne respecte pas encore le règlement européen sur la cyberrésilience (CRA) et n'est proposée qu'à des fins de test.\n\n Gloxi 0.2.0 preview est sorti le 13 décembre 2026. C’est une version de test.\n\n Téléchargez gloxi.flatpak et gloxi.flatpak.sha256 depuis la dernière version :\n\n Versions sur GitHub\n\n Vérifiez que le fichier est complet et n'a pas été remplacé :\n sha256sum -c gloxi.flatpak.sha256\n\n Installez l'environnement GNOME depuis Flathub (si vous ne l'avez pas encore) et Gloxi lui-même :\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Lancez Gloxi depuis le menu des applications ou avec flatpak run io.github.stdenis1980.Gloxi . Au premier lancement, Gloxi demande avant de télécharger le modèle (Qwen3 4B, environ 2,5 Go) et vérifie sa somme de contrôle. Rien vous concernant n'est envoyé.\n\n Pour le supprimer : flatpak uninstall --user io.github.stdenis1980.Gloxi (ajoutez --delete-data pour effacer aussi le modèle et les réglages)."
+      "text": "Version de test : elle ne respecte pas encore le règlement européen sur la cyberrésilience (CRA) et n'est proposée qu'à des fins de test.\n\n Gloxi 0.2.0 preview est sorti le 13 décembre 2026. C’est une version de test.\n\n Téléchargez gloxi.flatpak et gloxi.flatpak.sha256 depuis la dernière version :\n\n Versions sur GitHub\n\n Vérifiez que le fichier est complet et n'a pas été remplacé :\n sha256sum -c gloxi.flatpak.sha256\n\n Installez l'environnement GNOME depuis Flathub (si vous ne l'avez pas encore) et Gloxi lui-même :\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Lancez Gloxi depuis le menu des applications ou avec flatpak run io.github.stdenis1980.Gloxi . Au premier lancement, Gloxi demande avant de télécharger le modèle (Qwen3 4B, environ 2,5 Go) et vérifie sa somme de contrôle. Rien vous concernant n'est envoyé.\n\n Pour le supprimer : flatpak uninstall --user io.github.stdenis1980.Gloxi (ajoutez --delete-data pour effacer aussi le modèle et les réglages).\n\n Testez Vilna avec nous"
     },
     {
       "heading": "L'étudier, le modifier, le partager",
@@ -2530,7 +2530,7 @@
       "heading": "Sandro",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Le gardien entre Gloxi et votre système : il montre ce qui va changer, vous demande et tient un journal."
+      "text": "Le gardien entre Gloxi et votre système : il montre ce qu’il veut faire, vous demande et tient un journal."
     },
     {
       "heading": "Signalez-la en privé",
@@ -2746,7 +2746,7 @@
       "heading": "Installazione",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Versione di prova: non rispetta ancora il regolamento UE sulla ciberresilienza (CRA) ed è disponibile solo per i test.\n\n Gloxi 0.2.0 preview è uscito il 13 dicembre 2026. È una versione di prova.\n\n Scarica gloxi.flatpak e gloxi.flatpak.sha256 dall'ultima versione:\n\n Versioni su GitHub\n\n Verifica che il file sia completo e non sia stato sostituito:\n sha256sum -c gloxi.flatpak.sha256\n\n Installa l'ambiente GNOME da Flathub (se non ce l'hai ancora) e Gloxi stesso:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Avvia Gloxi dal menu delle applicazioni o con flatpak run io.github.stdenis1980.Gloxi . Al primo avvio Gloxi chiede prima di scaricare il modello (Qwen3 4B, circa 2,5 GB) e ne verifica il checksum. Nulla che ti riguardi viene inviato.\n\n Per rimuoverlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (aggiungi --delete-data per cancellare anche il modello e le impostazioni)."
+      "text": "Versione di prova: non rispetta ancora il regolamento UE sulla ciberresilienza (CRA) ed è disponibile solo per i test.\n\n Gloxi 0.2.0 preview è uscito il 13 dicembre 2026. È una versione di prova.\n\n Scarica gloxi.flatpak e gloxi.flatpak.sha256 dall'ultima versione:\n\n Versioni su GitHub\n\n Verifica che il file sia completo e non sia stato sostituito:\n sha256sum -c gloxi.flatpak.sha256\n\n Installa l'ambiente GNOME da Flathub (se non ce l'hai ancora) e Gloxi stesso:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Avvia Gloxi dal menu delle applicazioni o con flatpak run io.github.stdenis1980.Gloxi . Al primo avvio Gloxi chiede prima di scaricare il modello (Qwen3 4B, circa 2,5 GB) e ne verifica il checksum. Nulla che ti riguardi viene inviato.\n\n Per rimuoverlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (aggiungi --delete-data per cancellare anche il modello e le impostazioni).\n\n Prova Vilna con noi"
     },
     {
       "heading": "Iscrizione ai test",
@@ -2836,7 +2836,7 @@
       "heading": "Prima chiede",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Gloxi lavora solo nelle cartelle che scegli e solo tramite Sandro, che mostra cosa cambierà, ti chiede il permesso e tiene un registro."
+      "text": "Gloxi lavora solo nelle cartelle che scegli e solo tramite Sandro, che mostra quale azione vuole eseguire e su che cosa, ti chiede il permesso e tiene un registro."
     },
     {
       "heading": "Primi passi",
@@ -2872,7 +2872,7 @@
       "heading": "Sandro",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Il guardiano tra Gloxi e il sistema: mostra cosa cambierà, ti chiede il permesso e tiene un registro."
+      "text": "Il guardiano tra Gloxi e il sistema: mostra che cosa vuole fare, ti chiede il permesso e tiene un registro."
     },
     {
       "heading": "Segnalala in privato",
@@ -3118,7 +3118,7 @@
       "heading": "Pirmiausia klausia",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Gloxi dirba tik jūsų pasirinktuose aplankuose ir tik per Sandro, kuris parodo, kas pasikeis, paklausia jūsų ir veda žurnalą."
+      "text": "Gloxi dirba tik jūsų pasirinktuose aplankuose ir tik per Sandro, kuris parodo, kokį veiksmą ir su kuo jis nori atlikti, paklausia jūsų ir veda žurnalą."
     },
     {
       "heading": "Pirmieji žingsniai",
@@ -3154,7 +3154,7 @@
       "heading": "Sandro",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Sargas tarp Gloxi ir sistemos: parodo, kas pasikeis, paklausia ir veda žurnalą."
+      "text": "Sargas tarp Gloxi ir sistemos: parodo, ką jis nori daryti, paklausia ir veda žurnalą."
     },
     {
       "heading": "Saugumas",
@@ -3208,7 +3208,7 @@
       "heading": "Įdiegimas",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Bandomoji versija: ji dar neatitinka ES Kibernetinio atsparumo akto (CRA) reikalavimų ir teikiama tik bandymams.\n\n Gloxi 0.2.0 preview išleista 2026 m. gruodžio 13 d. Tai bandomoji versija.\n\n Atsisiųskite gloxi.flatpak ir gloxi.flatpak.sha256 iš naujausios laidos:\n\n Laidos GitHub\n\n Patikrinkite, ar failas pilnas ir nebuvo pakeistas:\n sha256sum -c gloxi.flatpak.sha256\n\n Įdiekite GNOME aplinką iš Flathub (jei jos dar neturite) ir patį Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Paleiskite Gloxi iš programų meniu arba komanda flatpak run io.github.stdenis1980.Gloxi . Pirmą kartą paleistas Gloxi paklaus prieš atsisiųsdamas modelį (Qwen3 4B, apie 2,5 GB) ir patikrins jo kontrolinę sumą. Jokie duomenys apie jus nesiunčiami.\n\n Kaip pašalinti: flatpak uninstall --user io.github.stdenis1980.Gloxi (pridėkite --delete-data , kad ištrintumėte ir modelį bei nustatymus)."
+      "text": "Bandomoji versija: ji dar neatitinka ES Kibernetinio atsparumo akto (CRA) reikalavimų ir teikiama tik bandymams.\n\n Gloxi 0.2.0 preview išleista 2026 m. gruodžio 13 d. Tai bandomoji versija.\n\n Atsisiųskite gloxi.flatpak ir gloxi.flatpak.sha256 iš naujausios laidos:\n\n Laidos GitHub\n\n Patikrinkite, ar failas pilnas ir nebuvo pakeistas:\n sha256sum -c gloxi.flatpak.sha256\n\n Įdiekite GNOME aplinką iš Flathub (jei jos dar neturite) ir patį Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Paleiskite Gloxi iš programų meniu arba komanda flatpak run io.github.stdenis1980.Gloxi . Pirmą kartą paleistas Gloxi paklaus prieš atsisiųsdamas modelį (Qwen3 4B, apie 2,5 GB) ir patikrins jo kontrolinę sumą. Jokie duomenys apie jus nesiunčiami.\n\n Kaip pašalinti: flatpak uninstall --user io.github.stdenis1980.Gloxi (pridėkite --delete-data , kad ištrintumėte ir modelį bei nustatymus).\n\n Išbandykite Vilną kartu su mumis"
     },
     {
       "heading": "Ši svetainė",
@@ -3322,7 +3322,7 @@
       "heading": "Instalacja",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Wersja testowa: nie spełnia jeszcze wymagań unijnego aktu o cyberodporności (CRA) i jest dostępna wyłącznie do testów.\n\n Gloxi 0.2.0 preview wydano 13 grudnia 2026 roku. To wersja testowa.\n\n Pobierz gloxi.flatpak i gloxi.flatpak.sha256 z najnowszego wydania:\n\n Wydania na GitHubie\n\n Sprawdź, czy plik jest kompletny i nie został podmieniony:\n sha256sum -c gloxi.flatpak.sha256\n\n Zainstaluj środowisko GNOME z Flathuba (jeśli jeszcze go nie masz) i samo Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Uruchom Gloxi z menu aplikacji albo poleceniem flatpak run io.github.stdenis1980.Gloxi . Przy pierwszym uruchomieniu Gloxi zapyta, zanim pobierze model (Qwen3 4B, około 2,5 GB), i sprawdzi jego sumę kontrolną. Nic o Tobie nie jest wysyłane.\n\n Aby usunąć: flatpak uninstall --user io.github.stdenis1980.Gloxi (dodaj --delete-data , żeby skasować też model i ustawienia)."
+      "text": "Wersja testowa: nie spełnia jeszcze wymagań unijnego aktu o cyberodporności (CRA) i jest dostępna wyłącznie do testów.\n\n Gloxi 0.2.0 preview wydano 13 grudnia 2026 roku. To wersja testowa.\n\n Pobierz gloxi.flatpak i gloxi.flatpak.sha256 z najnowszego wydania:\n\n Wydania na GitHubie\n\n Sprawdź, czy plik jest kompletny i nie został podmieniony:\n sha256sum -c gloxi.flatpak.sha256\n\n Zainstaluj środowisko GNOME z Flathuba (jeśli jeszcze go nie masz) i samo Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Uruchom Gloxi z menu aplikacji albo poleceniem flatpak run io.github.stdenis1980.Gloxi . Przy pierwszym uruchomieniu Gloxi zapyta, zanim pobierze model (Qwen3 4B, około 2,5 GB), i sprawdzi jego sumę kontrolną. Nic o Tobie nie jest wysyłane.\n\n Aby usunąć: flatpak uninstall --user io.github.stdenis1980.Gloxi (dodaj --delete-data , żeby skasować też model i ustawienia).\n\n Przetestuj Vilnę razem z nami"
     },
     {
       "heading": "Jak wygląda",
@@ -3370,7 +3370,7 @@
       "heading": "Najpierw pyta",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Gloxi działa tylko w wybranych przez Ciebie folderach i tylko przez Sandro, który pokazuje, co się zmieni, pyta o zgodę i prowadzi dziennik."
+      "text": "Gloxi działa tylko w wybranych przez Ciebie folderach i tylko przez Sandro, który pokazuje, jakie działanie chce wykonać i na czym, pyta o zgodę i prowadzi dziennik."
     },
     {
       "heading": "Nazwy i logo",
@@ -3460,7 +3460,7 @@
       "heading": "Sandro",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Strażnik między Gloxi a systemem: pokazuje, co się zmieni, pyta o zgodę i prowadzi dziennik."
+      "text": "Strażnik między Gloxi a systemem: pokazuje, co chce zrobić, pyta o zgodę i prowadzi dziennik."
     },
     {
       "heading": "Ta strona",
@@ -3676,7 +3676,7 @@
       "heading": "Instalare",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Versiune de test: nu respectă încă Regulamentul UE privind reziliența cibernetică (CRA) și este disponibilă numai pentru testare.\n\n Gloxi 0.2.0 preview a apărut la 13 decembrie 2026. Este o versiune de test.\n\n Descarcă gloxi.flatpak și gloxi.flatpak.sha256 din cea mai recentă versiune:\n\n Versiuni pe GitHub\n\n Verifică dacă fișierul este complet și nu a fost înlocuit:\n sha256sum -c gloxi.flatpak.sha256\n\n Instalează mediul GNOME din Flathub (dacă nu îl ai deja) și pe Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Pornește Gloxi din meniul de aplicații sau cu flatpak run io.github.stdenis1980.Gloxi . La prima pornire, Gloxi întreabă înainte să descarce modelul (Qwen3 4B, aproximativ 2,5 GB) și îi verifică suma de control. Nu se trimite nimic despre tine.\n\n Pentru dezinstalare: flatpak uninstall --user io.github.stdenis1980.Gloxi (adaugă --delete-data ca să ștergi și modelul și setările)."
+      "text": "Versiune de test: nu respectă încă Regulamentul UE privind reziliența cibernetică (CRA) și este disponibilă numai pentru testare.\n\n Gloxi 0.2.0 preview a apărut la 13 decembrie 2026. Este o versiune de test.\n\n Descarcă gloxi.flatpak și gloxi.flatpak.sha256 din cea mai recentă versiune:\n\n Versiuni pe GitHub\n\n Verifică dacă fișierul este complet și nu a fost înlocuit:\n sha256sum -c gloxi.flatpak.sha256\n\n Instalează mediul GNOME din Flathub (dacă nu îl ai deja) și pe Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Pornește Gloxi din meniul de aplicații sau cu flatpak run io.github.stdenis1980.Gloxi . La prima pornire, Gloxi întreabă înainte să descarce modelul (Qwen3 4B, aproximativ 2,5 GB) și îi verifică suma de control. Nu se trimite nimic despre tine.\n\n Pentru dezinstalare: flatpak uninstall --user io.github.stdenis1980.Gloxi (adaugă --delete-data ca să ștergi și modelul și setările).\n\n Testează Vilna împreună cu noi"
     },
     {
       "heading": "Linkuri",
@@ -3778,7 +3778,7 @@
       "heading": "Sandro",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Paznicul dintre Gloxi și sistem: arată ce se va schimba, îți cere permisiunea și ține un jurnal."
+      "text": "Paznicul dintre Gloxi și sistem: arată ce vrea să facă, îți cere permisiunea și ține un jurnal."
     },
     {
       "heading": "Securitate",
@@ -3826,7 +3826,7 @@
       "heading": "Întâi întreabă",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Gloxi lucrează doar în dosarele pe care le alegi și doar prin Sandro, care arată ce se va schimba, îți cere acordul și ține un jurnal."
+      "text": "Gloxi lucrează doar în dosarele pe care le alegi și doar prin Sandro, care arată ce acțiune vrea să facă și asupra a ce, îți cere acordul și ține un jurnal."
     },
     {
       "heading": "Gloxi",
@@ -3850,7 +3850,7 @@
       "heading": "Sandro",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Охоронець між Gloxi і системою: показує, що зміниться, питає дозволу й веде журнал."
+      "text": "Охоронець між Gloxi і системою: показує, що він хоче зробити, питає дозволу й веде журнал."
     },
     {
       "heading": "Vilna Blavet",
@@ -3898,7 +3898,7 @@
       "heading": "Встановлення",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Тестова версія: вона ще не відповідає вимогам Закону ЄС про кіберстійкість (CRA) і доступна лише для тестування.\n\n Gloxi 0.2.0 preview вийшов 13 грудня 2026 року. Це тестова версія.\n\n Завантажте gloxi.flatpak і gloxi.flatpak.sha256 з останнього випуску:\n\n Випуски на GitHub\n\n Перевірте, що файл не пошкоджено і не підмінено:\n sha256sum -c gloxi.flatpak.sha256\n\n Встановіть середовище GNOME з Flathub (якщо його ще немає) і сам Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Запустіть Gloxi з меню застосунків або командою flatpak run io.github.stdenis1980.Gloxi . Під час першого запуску Gloxi спитає, чи завантажити модель (Qwen3 4B, близько 2,5 ГБ), і перевірить її контрольну суму. Про вас при цьому нічого не надсилається.\n\n Видалити: flatpak uninstall --user io.github.stdenis1980.Gloxi (додайте --delete-data , щоб стерти й модель та налаштування)."
+      "text": "Тестова версія: вона ще не відповідає вимогам Закону ЄС про кіберстійкість (CRA) і доступна лише для тестування.\n\n Gloxi 0.2.0 preview вийшов 13 грудня 2026 року. Це тестова версія.\n\n Завантажте gloxi.flatpak і gloxi.flatpak.sha256 з останнього випуску:\n\n Випуски на GitHub\n\n Перевірте, що файл не пошкоджено і не підмінено:\n sha256sum -c gloxi.flatpak.sha256\n\n Встановіть середовище GNOME з Flathub (якщо його ще немає) і сам Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Запустіть Gloxi з меню застосунків або командою flatpak run io.github.stdenis1980.Gloxi . Під час першого запуску Gloxi спитає, чи завантажити модель (Qwen3 4B, близько 2,5 ГБ), і перевірить її контрольну суму. Про вас при цьому нічого не надсилається.\n\n Видалити: flatpak uninstall --user io.github.stdenis1980.Gloxi (додайте --delete-data , щоб стерти й модель та налаштування).\n\n Перевірте Vilna OS разом із нами"
     },
     {
       "heading": "Відгук",
@@ -4054,7 +4054,7 @@
       "heading": "Спершу питає",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Gloxi працює лише в теках, які ви обрали, і лише через Sandro: він показує, що саме зміниться, питає дозволу й веде журнал."
+      "text": "Gloxi працює лише в теках, які ви обрали, і лише через Sandro: він показує, яку дію й з чим він хоче виконати, питає дозволу й веде журнал."
     },
     {
       "heading": "Хмара — лише за вашим ключем",
