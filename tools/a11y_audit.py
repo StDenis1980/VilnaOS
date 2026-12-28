@@ -27,7 +27,6 @@ from gi.repository import Atspi  # noqa: E402
 # Roles a person acts on: each needs a name of its own.
 CONTROLS = frozenset(
     {
-        "button",
         "push button",
         "toggle button",
         "check box",
@@ -44,8 +43,16 @@ CONTROLS = frozenset(
         "page tab",
     }
 )
+# Newer libraries (GTK 4.22, at-spi2-core 2.60) call the same things otherwise:
+# the older names are used here and in the tests, on either.
+ROLE_NAMES = {"button": "push button", "grouping": "panel", "password text": "text"}
 WINDOWS = frozenset({"frame", "dialog", "alert", "window"})
 MAX_DEPTH = 80
+
+
+def role_of(obj) -> str:
+    name = obj.get_role_name()
+    return ROLE_NAMES.get(name, name)
 
 
 def has(obj, state: str) -> bool:
@@ -64,8 +71,8 @@ def find_app(name: str):
 
 def where(obj) -> str:
     parts = []
-    while obj is not None and obj.get_role_name() != "application" and len(parts) < 3:
-        parts.append(f"{obj.get_role_name()}:{obj.get_name()!r}")
+    while obj is not None and role_of(obj) != "application" and len(parts) < 3:
+        parts.append(f"{role_of(obj)}:{obj.get_name()!r}")
         obj = obj.get_parent()
     return " < ".join(parts)
 
@@ -76,7 +83,7 @@ def inside_combo(obj) -> bool:
         obj = obj.get_parent()
         if obj is None:
             return False
-        if obj.get_role_name() == "combo box":
+        if role_of(obj) == "combo box":
             return True
     return False
 
@@ -85,7 +92,7 @@ def audit(app) -> dict:
     nodes, problems = [], []
 
     def walk(obj, depth: int) -> None:
-        role = obj.get_role_name()
+        role = role_of(obj)
         if depth > MAX_DEPTH or (not has(obj, "SHOWING") and role not in WINDOWS):
             return
         name = (obj.get_name() or "").strip()
@@ -115,7 +122,7 @@ def audit(app) -> dict:
 
 def focused(app):
     def walk(obj, depth: int):
-        role = obj.get_role_name()
+        role = role_of(obj)
         if depth > MAX_DEPTH:
             return None
         if has(obj, "FOCUSED") and role not in WINDOWS:
@@ -134,7 +141,7 @@ def focused(app):
         hit = walk(window, 0) if window is not None else None
         if hit is not None:
             return {
-                "role": hit.get_role_name(),
+                "role": role_of(hit),
                 "name": (hit.get_name() or "").strip(),
                 "description": hit.get_description() or "",
             }
