@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test Vilna with us · Vilna OS</title>
 <meta name="description" content="Help test Vilna OS and Gloxi 0.3: we are looking for the first testers.">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://vilnaos.com/alpha/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/alpha/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/alpha/">
@@ -60,9 +59,10 @@
 <main id="main"><div class="wrap">
   <section class="hero">
     <div>
-      <span class="badge">Testers wanted · January–February 2027</span>
+      <span class="badge">Open for sign-ups · tests from January 2027</span>
       <h1>Test Vilna with us</h1>
-      <p class="lead">We are looking for people who will use Gloxi 0.3 for a few weeks and tell us honestly what works and what does not. We start with five people we know, then invite 10 to 20 more.</p>
+      <p class="lead">Sign up for the testers list. Gloxi, our assistant, is tested first: Gloxi 0.3 by March 2027. The whole Vilna system follows as an alpha with a small group by January 2028.</p>
+      <p><a class="button" href="#apply">Sign up</a></p>
     </div>
   </section>
 
@@ -73,18 +73,63 @@
   </div>
 
   <h2>Your data</h2>
-  <p>Nothing is sent without your answer. The feedback window shows the exact request before it is sent. We keep applications only to choose testers and delete them afterwards. More in <a href="/privacy/">Privacy</a>.</p>
+  <p>We keep your email, language, computer and choice on our server in the EU for no longer than 18 months, only to invite you to a test. We delete them sooner if you ask. More in <a href="/privacy/#testers">Privacy</a>.</p>
 
-  <div class="card warn">
-    <h3>How to apply</h3>
-    <p>Write to us through the <a href="/feedback/">feedback form</a>: choose “Something else”, begin with the word “Tester” and tell us your language, your computer (model and memory) and what you would use an assistant for. Add an email if you want an invitation code.</p>
-    <p>Places are limited. We reply to everyone, but we may not invite everyone at once.</p>
-  </div>
+  <h2 id="apply">Sign up</h2>
+  <p>Four short answers and two ticks. We write to you when there is a place in a test.</p>
+
+  <div class="card warn error" id="error-email" role="alert"><p>That email address does not look right, so you were not signed up. Please fill in the form again.</p></div>
+  <div class="card warn error" id="error-computer" role="alert"><p>Please tell us your computer in up to 200 characters and send the form again.</p></div>
+  <div class="card warn error" id="error-interest" role="alert"><p>Please choose what you would like to test and send the form again.</p></div>
+  <div class="card warn error" id="error-consent" role="alert"><p>To sign up, both boxes have to be ticked.</p></div>
+  <div class="card warn error" id="error-server" role="alert"><p>Our server could not save your answers. Please try again later.</p></div>
+
+  <form class="feedback" method="post" action="https://reports.vilnaos.com/v1/tester" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="en">
+
+    <label for="email">Your email</label>
+    <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
+
+    <label for="language">Language you would test in</label>
+    <select id="language" name="language">
+      <option value="en" lang="en" selected>English</option>
+      <option value="uk" lang="uk">Українська</option>
+      <option value="es" lang="es">Español</option>
+      <option value="pl" lang="pl">Polski</option>
+      <option value="de" lang="de">Deutsch</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="it" lang="it">Italiano</option>
+      <option value="ro" lang="ro">Română</option>
+      <option value="cs" lang="cs">Čeština</option>
+      <option value="lt" lang="lt">Lietuvių</option>
+    </select>
+
+    <label for="computer">Your computer</label>
+    <p class="hint" id="computer-hint">Model and memory, for example: ThinkPad T480, 16 GB. Approximately is fine.</p>
+    <input type="text" id="computer" name="computer" maxlength="200" required aria-describedby="computer-hint">
+
+    <fieldset>
+      <legend>What would you like to test?</legend>
+      <label class="choice"><input type="radio" name="interest" value="gloxi" required> Gloxi, the assistant (a program on Linux), from early 2027</label>
+      <label class="choice"><input type="radio" name="interest" value="system"> The whole Vilna system (alpha, later)</label>
+      <label class="choice"><input type="radio" name="interest" value="both"> Both</label>
+    </fieldset>
+
+    <label class="choice"><input type="checkbox" name="adult" required> I am 18 or older.</label>
+    <label class="choice"><input type="checkbox" name="consent" required> I agree that the Vilna OS project keeps these answers to choose testers and to write to me about testing. I can withdraw this at any time.</label>
+
+    <div class="hp" aria-hidden="true">
+      <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <p class="hint">Places are limited, so not everyone on the list is invited. We send no newsletters.</p>
+    <button type="submit" class="button">Sign me up</button>
+  </form>
 </div></main>
 
 <footer class="site"><div class="wrap">
   <span>Vilna OS · Based on openSUSE</span>
-  <span><a href="/privacy/">Privacy</a> · <a href="/feedback/">Feedback</a> · <a href="/security/">Security</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/alpha/" aria-current="page">Become a tester</a> · <a href="/privacy/">Privacy</a> · <a href="/feedback/">Feedback</a> · <a href="/security/">Security</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>
