@@ -40,7 +40,7 @@ _VERBS = (
 _VERB = re.compile(rf"(?<![\w.'-])(?:{_VERBS})(?![\w.'-])")
 _FILE = re.compile(
     r"(?<![\w-])(?:файл\w*|files?|archivos?|ficheros?|fitxers?|ficheiros?|arquivos?|fichiers?|"
-    r"datei\w*|plik\w*|soubor\w*|fișier\w*|fail\w?|fitxategi\w*)(?![\w-])"
+    r"datei\w*|plik\w*|soubor\w*|fișier\w*|fail(?:as|ą|o|e|ai|us|ų|uose)|fitxategi\w*)(?![\w-])"
     r"|\b[\w-]+\.(?:txt|md|csv|json|toml|ya?ml|ini|conf|cfg|sh|py|log|odt|docx?)\b"
 )
 
@@ -52,11 +52,22 @@ _NOT_YET = (
     "(Nothing has been changed yet. Only a function call changes a file: call one, or "
     "say that you have not changed it. Do not promise to change it later.)"
 )
+# A reminder, a calendar event or an app's settings that only mention files are
+# not a change to a file: the note would make the model refuse them.
+_ELSEWHERE = re.compile(
+    r"(?<![\w-])(?:нагад\w*|поді[яюї]\w*|календар\w*|програм\w*|застосун\w*|"
+    r"reminders?|remind|events?|calendar|apps?|applications?|programs?|"
+    r"recordatorios?|recordatoris?|recuérdame|eventos?|aplicaci[oó]n\w*|aplicativo|"
+    r"rappelle\w*|événement\w*|promemoria|erinner\w*|termin|przypom\w*|wydarzeni\w*|"
+    r"připom\w*|událost\w*|mementos?|eveniment\w*|primin\w*|įvyk\w*|gogora\w*)(?![\w-])"
+)
 
 
 def wants(text: str) -> bool:
     """Whether ``text`` asks to change what a file says."""
     low = lang_hint.prose(text).lower()
+    if _ELSEWHERE.search(low):
+        return False
     return bool(_VERB.search(low) and _FILE.search(low))
 
 

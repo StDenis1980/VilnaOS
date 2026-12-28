@@ -13,6 +13,7 @@ from gloxi import chat, file_change
         "Cambia la fecha en el archivo de notas",
         "Zmień datę w pliku notes.txt",
         "Ändere das Datum in notes.txt",
+        "Pakeisk datą faile",
         "Можеш додати рядок у файл список?",
     ],
 )
@@ -27,6 +28,13 @@ def test_a_request_to_change_a_file_is_noticed(text):
         "Що в цьому файлі?",
         "Change the wallpaper",
         "Знайди файл зі звітом",
+        "fix why my update fails",
+        "update the system, my downloads fail",
+        "додай нагадування переглянути файл завтра",
+        "add a reminder to send the file to Olha",
+        "add an event: fix the files, Friday 10:00",
+        "зміни мову в програмі Файли",
+        "change the default app for pdf files",
     ],
 )
 def test_other_requests_get_no_note(text):
