@@ -314,7 +314,6 @@
   "card_data_say": "« Aide-moi à écrire une lettre à mon propriétaire. »",
   "card_data_p": "Gloxi répond avec un modèle installé sur votre ordinateur. Il ne passe par un cloud que si vous l’activez avec votre propre clé, et les données personnelles sont d’abord masquées.",
   "card_safe_h": "Et si l’assistant abîmait quelque chose ?",
-  "card_safe_say": "« Change la date dans mon fichier de notes. »",
   "card_safe_p": "Gloxi ne travaille que dans les dossiers que vous choisissez. Avant une modification, Sandro montre ce qui va se passer et attend votre « oui ». Dans la préversion, la protection est plus faible que celle de Vilna OS.",
   "card_settings_h": "Mais où règle-t-on ça ?",
   "card_settings_say": "« Active le thème sombre. »",
