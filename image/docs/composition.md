@@ -1,6 +1,6 @@
 # Структура і склад образу Vilna
 
-Стан: **чернетка v0.5** (2 листопада 2026). Документ визначає, з яких шарів складається Vilna, що ми беремо з openSUSE Aeon без змін, що замінюємо і що додаємо. Машиночитний список пакетів — [`../packages.yaml`](../packages.yaml).
+Стан: **чернетка v0.5** (2 листопада 2026). Документ визначає, з яких шарів складається Vilna, що ми беремо з Aeon Desktop без змін, що замінюємо і що додаємо. Машиночитний список пакетів — [`../packages.yaml`](../packages.yaml).
 
 Збірка образу запланована на етап 2 дорожньої карти (квітень–вересень 2027, див. [`../../docs/roadmap.md`](../../docs/roadmap.md)). Склад визначаємо вже зараз, паралельно з Gloxi 0.1, щоб компоненти Gloxi й Sandro одразу писалися під реальну систему.
 
@@ -132,9 +132,9 @@
 | `systemd-icon-branding-openSUSE` | — (прибрано) | Нікому в образі не потрібен |
 | `gnome-backgrounds` (лишається) | `vilna-backgrounds` | Сім пар шпалер (світла й темна): «Сонце» (за замовчуванням), «Схід», «Тюльпан», «Соняшник», «Волошка», «Мальва», «Blavet»; петриківський розпис майстрів — пізніше, після договорів |
 
-`gio-branding-openSUSE` поки лишається: конфігурація openSUSE:Factory (`image_package_conflicts`) забороняє `gio-branding-upstream` в усіх образах KIWI, тож образ із ним не розв'язується. Його `20_openSUSE-branding.gschema.override` перекриває `30_Vilna.gschema.override` (логотип на екрані входу, тема, док). Замінимо власним `gio-branding-Vilna`, коли буде що в ньому налаштувати (шпалери).
+`gio-branding-openSUSE` і `distrobox-branding-openSUSE` замінено власними `gio-branding-Vilna` і `distrobox-branding-Vilna` (пакет `vilna-branding`). `obs/tools/check_images.py --resolve` у CI і `config.sh` під час збірки образу зупиняються з помилкою, якщо в образі з'являється пакет брендування openSUSE чи Aeon.
 
-Ще лишаються пакети openSUSE без `branding` в назві брендування, але з налаштуваннями openSUSE: `distrobox-branding-openSUSE` (образ контейнера за замовчуванням), `chrony-pool-openSUSE`, `libcontainers-openSUSE-policy`, `openSUSE-build-key`, `aeon-check`. Їх замінимо, коли будуть свої налаштування або сервери.
+Ще лишаються пакети openSUSE без `branding` в назві брендування, але з налаштуваннями openSUSE: `chrony-pool-openSUSE`, `libcontainers-openSUSE-policy`, `openSUSE-build-key`, `aeon-check`. Їх замінимо, коли будуть свої налаштування або сервери.
 
 #### Правила торгових марок openSUSE
 

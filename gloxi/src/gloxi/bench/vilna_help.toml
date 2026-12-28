@@ -154,7 +154,7 @@ checks = { lang = "en", contains_any = ["GPL-3.0-or-later", "Tinta Office", "fre
 id = "vilna-en-who"
 category = "довідка Vilna"
 prompt = "Who is Vilna OS for? Where are the project servers, and how many languages does it speak?"
-checks = { lang = "en", contains_any = ["openSUSE Aeon", "in Europe", "in the EU", "10 languages", "ten languages", "15 soon", "15 coming soon"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["Aeon", "in Europe", "in the EU", "10 languages", "ten languages", "15 soon", "15 coming soon"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-preview"
@@ -274,7 +274,7 @@ checks = { lang = "pl", contains_any = ["GPL-3.0-or-later", "Tinta Office", "wol
 id = "vilna-pl-who"
 category = "довідка Vilna"
 prompt = "Dla kogo jest Vilna OS? Gdzie są serwery projektu i ile ma języków?"
-checks = { lang = "pl", contains_any = ["openSUSE Aeon", "w Europie", "w UE", "10 języków", "dziesięć języków", "wkrótce 15"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["Aeon", "w Europie", "w UE", "10 języków", "dziesięć języków", "wkrótce 15"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-when"
@@ -310,7 +310,7 @@ checks = { lang = "pl", contains_any = ["pyta o zgodę", "najpierw pyta", "dzien
 id = "vilna-pl-updates-bg"
 category = "довідка Vilna"
 prompt = "Jak Vilna instaluje aktualizacje systemu — czy mogę je cofnąć?"
-checks = { lang = "pl", contains_any = ["openSUSE Aeon", "w tle", "można cofnąć", "można wycofać", "poprzedniej wersji", "po cichu"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["Aeon", "w tle", "można cofnąć", "można wycofać", "poprzedniej wersji", "po cichu"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-no-stats"
@@ -346,7 +346,7 @@ checks = { lang = "lt", contains_any = ["GPL-3.0-or-later", "Tinta Office", "lai
 id = "vilna-lt-who"
 category = "довідка Vilna"
 prompt = "Kam skirta Vilna OS? Kur yra projekto serveriai ir keliomis kalbomis ji kalba?"
-checks = { lang = "lt", contains_any = ["openSUSE Aeon", "Europoje", "serveriai ES", "10 kalbų", "dešimt kalbų", "netrukus 15"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["Aeon", "Europoje", "serveriai ES", "10 kalbų", "dešimt kalbų", "netrukus 15"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-when"
@@ -382,7 +382,7 @@ checks = { lang = "lt", contains_any = ["Sargas", "Sandro", "žurnal", "paklausi
 id = "vilna-lt-updates-bg"
 category = "довідка Vilna"
 prompt = "Kaip Vilna atnaujina sistemą ir ar atnaujinimą galima atšaukti?"
-checks = { lang = "lt", contains_any = ["openSUSE Aeon", "fone", "galima atšaukti", "atsinaujina", "ankstesnės versijos", "automatiškai"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["Aeon", "fone", "galima atšaukti", "atsinaujina", "ankstesnės versijos", "automatiškai"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-site-privacy"
@@ -586,7 +586,7 @@ stems = ["GPL-3.0-or-later", "Tinta Office", "free software"]
 id = "vilna-en-who"
 path = "site/src/i18n/en.json"
 heading = "Who it is for"
-stems = ["openSUSE Aeon", "servers are in Europe", "10 languages", "15 soon"]
+stems = ["Aeon", "servers are in Europe", "10 languages", "15 soon"]
 
 [[source]]
 id = "vilna-en-preview"
@@ -706,7 +706,7 @@ stems = ["GPL-3.0-or-later", "Tinta Office", "wolne oprogramowanie"]
 id = "vilna-pl-who"
 path = "site/src/i18n/pl.json"
 heading = "Dla kogo"
-stems = ["openSUSE Aeon", "w Europie", "10 języków", "wkrótce 15"]
+stems = ["Aeon", "w Europie", "10 języków", "wkrótce 15"]
 
 [[source]]
 id = "vilna-pl-when"
@@ -742,7 +742,7 @@ stems = ["Sandro", "pyta o zgodę", "prowadzi dziennik"]
 id = "vilna-pl-updates-bg"
 path = "site/src/i18n/pl.json"
 heading = "Aktualizacje"
-stems = ["openSUSE Aeon", "w tle", "można cofnąć"]
+stems = ["Aeon", "w tle", "można cofnąć"]
 
 [[source]]
 id = "vilna-pl-no-stats"
@@ -778,7 +778,7 @@ stems = ["GPL-3.0-or-later", "Tinta Office", "laisvoji programinė įranga"]
 id = "vilna-lt-who"
 path = "site/src/i18n/lt.json"
 heading = "Kam skirta"
-stems = ["openSUSE Aeon", "Europoje", "10 kalbų", "15"]
+stems = ["Aeon", "Europoje", "10 kalbų", "15"]
 
 [[source]]
 id = "vilna-lt-when"
@@ -814,7 +814,7 @@ stems = ["Sargas tarp Gloxi ir sistemos", "paklausia", "veda žurnalą"]
 id = "vilna-lt-updates-bg"
 path = "site/src/i18n/lt.json"
 heading = "Atnaujinimai"
-stems = ["openSUSE Aeon", "fone", "galima atšaukti"]
+stems = ["Aeon", "fone", "galima atšaukti"]
 
 [[source]]
 id = "vilna-lt-site-privacy"

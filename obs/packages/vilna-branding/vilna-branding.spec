@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.38
+Version:        0.39
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -45,7 +45,13 @@ Source30:       50-vilna-update-notice.conf
 Source31:       vilna-not-metered
 Source32:       50-vilna-metered.conf
 Source33:       vilna-update-now.service
+Source34:       vilna-gnome-defaults.conf
+Source35:       vilna-distrobox.conf
 BuildRequires:  systemd-rpm-macros
+# gio-branding-Vilna: libgio requires "gio-branding = its own version", so
+# OBS rebuilds this package when GLib changes (as for openSUSE's branding).
+BuildRequires:  glib2-devel
+%define gio_version %(rpm -q --qf '%%{version}' --whatprovides gio 2>/dev/null | grep '^[0-9]' || echo 0)
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
 # own with another mode makes rpm refuse the update (file conflict).
@@ -55,7 +61,7 @@ BuildArch:      noarch
 
 %description
 The Vilna replacements for the *-branding-Aeon and *-branding-openSUSE
-packages of openSUSE Aeon (image/docs/composition.md, section 4.5).
+packages of Aeon Desktop (image/docs/composition.md, section 4.5).
 Each subpackage provides the same capability as the package it replaces.
 
 %package -n gnome-branding-Vilna
@@ -107,7 +113,7 @@ Conflicts:      otherproviders(systemd-presets-branding)
 Requires:       systemd-presets-common-SUSE
 
 %description -n systemd-presets-branding-Vilna
-The services enabled by default on Vilna, after openSUSE Aeon's
+The services enabled by default on Vilna, after Aeon Desktop's
 presets. vilna-presets adds Vilna's own choices on top.
 
 %package -n x86_64_v3-branding-Vilna
@@ -117,7 +123,7 @@ Conflicts:      x86_64_v3-branding-Aeon
 
 %description -n x86_64_v3-branding-Vilna
 After each transactional-update, installs the libraries built for
-x86_64_v3 on processors that support it, as openSUSE Aeon does.
+x86_64_v3 on processors that support it, as Aeon Desktop does.
 
 %package -n NetworkManager-branding-Vilna
 Summary:        NetworkManager defaults for Vilna
@@ -135,6 +141,27 @@ systemd-resolved, encrypted (DNS-over-TLS) to Quad9. A dispatcher script puts
 those resolvers on Wi-Fi and cable links too, so that a router with dead DNS
 does not leave a question mark on the network icon. The firewall's default
 zone lets mDNS in, for printers and scanners found by Avahi.
+
+%package -n gio-branding-Vilna
+Summary:        Default applications for Vilna
+Requires:       gio = %{gio_version}
+Provides:       gio-branding = %{gio_version}
+Conflicts:      gio-branding
+
+%description -n gio-branding-Vilna
+The list of preferred applications (/etc/gnome_defaults.conf), in place of
+openSUSE's gio-branding package. The GNOME settings of Vilna are in
+gnome-branding-Vilna.
+
+%package -n distrobox-branding-Vilna
+Summary:        Distrobox defaults for Vilna
+Requires:       distrobox
+Provides:       distrobox-branding
+Conflicts:      otherproviders(distrobox-branding)
+
+%description -n distrobox-branding-Vilna
+The default container image and name of Distrobox, in place of openSUSE's
+branding package.
 
 %prep
 
@@ -183,6 +210,16 @@ for unit in transactional-update x86_64_v3-transactional-update; do
   install -D -m 0644 %{SOURCE32} %{buildroot}%{_unitdir}/$unit.service.d/50-vilna-metered.conf
 done
 install -D -m 0644 %{SOURCE33} %{buildroot}%{_unitdir}/vilna-update-now.service
+
+install -D -m 0644 %{SOURCE34} %{buildroot}%{_sysconfdir}/gnome_defaults.conf
+install -D -m 0644 %{SOURCE35} %{buildroot}%{_prefix}/etc/distrobox/distrobox.conf
+
+%files -n gio-branding-Vilna
+%config(noreplace) %{_sysconfdir}/gnome_defaults.conf
+
+%files -n distrobox-branding-Vilna
+%dir %{_prefix}/etc/distrobox
+%{_prefix}/etc/distrobox/distrobox.conf
 
 %files -n gnome-branding-Vilna
 %dir %{_prefix}/lib/systemd/system.conf.d

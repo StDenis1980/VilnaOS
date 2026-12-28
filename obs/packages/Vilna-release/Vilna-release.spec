@@ -35,7 +35,7 @@ Conflicts:      openSUSE-release
 
 %description
 Identifies the system as Vilna: /usr/lib/os-release and the
-/etc/os-release link. Vilna is based on openSUSE Aeon.
+/etc/os-release link. Vilna is based on Aeon Desktop.
 
 Also adds Vilna's package repository and its signing key; the
 openSUSE Tumbleweed repositories come from openSUSE-repos-Tumbleweed

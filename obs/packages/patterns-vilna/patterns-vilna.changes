@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Mon Dec 28 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.31: gio-branding-Vilna and distrobox-branding-Vilna instead of
+  openSUSE's branding packages; descriptions name Aeon Desktop
+
+-------------------------------------------------------------------
 Sun Dec 27 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.30: require flatpak 1.18.6 or newer, which closes the sandbox escape

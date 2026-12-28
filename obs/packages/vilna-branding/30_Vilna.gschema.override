@@ -1,5 +1,4 @@
-# Vilna defaults for GNOME (replace Aeon's 30_Aeon, override openSUSE's
-# 20_openSUSE-branding overrides). Design: light by default (decision 2026-11-09), the system
+# Vilna defaults for GNOME (replace Aeon's 30_Aeon). Design: light by default (decision 2026-11-09), the system
 # accent colour (image/docs/composition.md, Vilna design brief).
 
 [org.gnome.desktop.interface]
@@ -127,6 +126,10 @@ ignore-paths=['/boot/efi']
 # stayed empty).
 [org.gnome.settings-daemon.plugins.media-keys]
 terminal=['<Super>Return', '<Primary><Alt>t']
+help=['Help', '<Super>F1']
+# Ctrl+Alt+Del asks to shut down, not to log out.
+logout=['']
+shutdown=['<Control><Alt>Delete']
 
 [org.gnome.desktop.default-applications.terminal]
 exec='ptyxis'
