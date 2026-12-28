@@ -1,11 +1,19 @@
 -------------------------------------------------------------------
 Mon Dec 28 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- Version 0.39
+- Version 0.40
 - gio-branding-Vilna and distrobox-branding-Vilna replace openSUSE's
   branding packages (openSUSE trademark guidelines)
 - The keyboard shortcuts openSUSE's override set for help and
   Ctrl+Alt+Del are now in 30_Vilna
+
+-------------------------------------------------------------------
+Sun Dec 27 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.39
+- The check after an update also looks at the message bus and the login
+  screen. It is required only while the new state is being tried; the
+  network and other online things never cause a rollback
 
 -------------------------------------------------------------------
 Thu Dec 24 22:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

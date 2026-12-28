@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vyzkoušejte Vilnu s námi · Vilna OS</title>
 <meta name="description" content="Pomozte otestovat Vilna OS a Gloxi 0.3: hledáme první testery.">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://vilnaos.com/cs/alpha/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/alpha/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/alpha/">
@@ -60,9 +59,10 @@
 <main id="main"><div class="wrap">
   <section class="hero">
     <div>
-      <span class="badge">Hledáme testery · leden–únor 2027</span>
+      <span class="badge">Přihlášky otevřeny · testy od ledna 2027</span>
       <h1>Vyzkoušejte Vilnu s námi</h1>
-      <p class="lead">Hledáme lidi, kteří budou několik týdnů používat Gloxi 0.3 a upřímně řeknou, co funguje a co ne. Začneme s pěti známými, pak pozveme dalších 10 až 20.</p>
+      <p class="lead">Zapište se na seznam testerů. Nejdřív testujeme Gloxi, našeho asistenta: Gloxi 0.3 do března 2027. Celý systém Vilna přijde později jako alfa s malou skupinou do ledna 2028.</p>
+      <p><a class="button" href="#apply">Přihlásit se</a></p>
     </div>
   </section>
 
@@ -73,18 +73,63 @@
   </div>
 
   <h2>Vaše údaje</h2>
-  <p>Bez vaší odpovědi se nic neodesílá. Okno zpětné vazby ukáže přesný požadavek před odesláním. Přihlášky uchováváme jen k výběru testerů a poté je smažeme. Více v části <a href="/cs/privacy/">Soukromí</a>.</p>
+  <p>Váš e-mail, jazyk, počítač a volbu uchováváme na našem serveru v EU nejdéle 18 měsíců, jen abychom vás pozvali k testu. Na požádání je smažeme dříve. Více v části <a href="/cs/privacy/#testers">Soukromí</a>.</p>
 
-  <div class="card warn">
-    <h3>Jak se přihlásit</h3>
-    <p>Napište nám přes <a href="/cs/feedback/">formulář zpětné vazby</a>: vyberte „Něco jiného“, začněte slovem „Tester“ a napište jazyk, počítač (model a paměť) a k čemu byste asistenta používali. Přidejte e-mail, pokud chcete pozvánkový kód.</p>
-    <p>Míst je málo. Odpovíme všem, ale nemusíme pozvat všechny najednou.</p>
-  </div>
+  <h2 id="apply">Přihlásit se</h2>
+  <p>Čtyři krátké odpovědi a dvě zaškrtnutí. Napíšeme vám, až bude v testu volné místo.</p>
+
+  <div class="card warn error" id="error-email" role="alert"><p>E-mailová adresa nevypadá správně, takže jste nebyli zapsáni. Vyplňte formulář znovu.</p></div>
+  <div class="card warn error" id="error-computer" role="alert"><p>Napište, jaký máte počítač (nejvýše 200 znaků), a odešlete formulář znovu.</p></div>
+  <div class="card warn error" id="error-interest" role="alert"><p>Vyberte, co chcete testovat, a odešlete formulář znovu.</p></div>
+  <div class="card warn error" id="error-consent" role="alert"><p>K přihlášení je třeba zaškrtnout obě políčka.</p></div>
+  <div class="card warn error" id="error-server" role="alert"><p>Náš server nemohl odpovědi uložit. Zkuste to později.</p></div>
+
+  <form class="feedback" method="post" action="https://reports.vilnaos.com/v1/tester" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="cs">
+
+    <label for="email">Váš e-mail</label>
+    <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
+
+    <label for="language">Jazyk, ve kterém byste testovali</label>
+    <select id="language" name="language">
+      <option value="en" lang="en">English</option>
+      <option value="uk" lang="uk">Українська</option>
+      <option value="es" lang="es">Español</option>
+      <option value="pl" lang="pl">Polski</option>
+      <option value="de" lang="de">Deutsch</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="it" lang="it">Italiano</option>
+      <option value="ro" lang="ro">Română</option>
+      <option value="cs" lang="cs" selected>Čeština</option>
+      <option value="lt" lang="lt">Lietuvių</option>
+    </select>
+
+    <label for="computer">Váš počítač</label>
+    <p class="hint" id="computer-hint">Model a paměť, například: ThinkPad T480, 16 GB. Stačí přibližně.</p>
+    <input type="text" id="computer" name="computer" maxlength="200" required aria-describedby="computer-hint">
+
+    <fieldset>
+      <legend>Co chcete testovat?</legend>
+      <label class="choice"><input type="radio" name="interest" value="gloxi" required> Asistenta Gloxi (program v Linuxu), od začátku roku 2027</label>
+      <label class="choice"><input type="radio" name="interest" value="system"> Celý systém Vilna (alfa, později)</label>
+      <label class="choice"><input type="radio" name="interest" value="both"> Obojí</label>
+    </fieldset>
+
+    <label class="choice"><input type="checkbox" name="adult" required> Je mi alespoň 18 let.</label>
+    <label class="choice"><input type="checkbox" name="consent" required> Souhlasím, aby projekt Vilna OS tyto odpovědi uchovával kvůli výběru testerů a psal mi o testování. Souhlas mohu kdykoli odvolat.</label>
+
+    <div class="hp" aria-hidden="true">
+      <label>Toto pole nechte prázdné <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <p class="hint">Míst je málo, takže nepozveme každého ze seznamu. Zpravodaje neposíláme.</p>
+    <button type="submit" class="button">Zapište mě</button>
+  </form>
 </div></main>
 
 <footer class="site"><div class="wrap">
   <span>Vilna OS · Postaveno na openSUSE</span>
-  <span><a href="/cs/privacy/">Soukromí</a> · <a href="/cs/feedback/">Zpětná vazba</a> · <a href="/cs/security/">Bezpečnost</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/cs/alpha/" aria-current="page">Staňte se testerem</a> · <a href="/cs/privacy/">Soukromí</a> · <a href="/cs/feedback/">Zpětná vazba</a> · <a href="/cs/security/">Bezpečnost</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

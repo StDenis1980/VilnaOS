@@ -27,11 +27,17 @@ use vilna_reports_protocol::{
 
 use crate::config::Config;
 use crate::limit::{Bucket, Limiter, Limits};
-use crate::store::{Group, MILESTONES, Store};
+use crate::store::{Group, MILESTONES, Store, Tester};
 use crate::tracker::Tracker;
 
 /// The ten languages of ADR 0009: the site has a thank-you page in each.
 const SITE_LANGUAGES: &[&str] = &["uk", "en", "es", "pl", "de", "fr", "it", "ro", "cs", "lt"];
+
+/// The consent text of the tester form (`site/src/pages/alpha.html`). Change
+/// it together with the wording there.
+const TESTER_CONSENT: &str = "2026-12-28";
+/// "Model and memory" needs no more.
+const MAX_COMPUTER_CHARS: usize = 200;
 
 pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
 
@@ -63,6 +69,7 @@ pub fn router(state: Shared) -> Router {
         .route("/healthz", get(|| async { "ok" }))
         .route("/v1/crash", post(crash))
         .route("/v1/feedback", post(feedback))
+        .route("/v1/tester", post(tester))
         .route("/v1/forget", post(forget))
         .route("/v1/status/{id}", get(status))
         .route("/admin", get(admin_page))
@@ -77,6 +84,11 @@ pub fn router(state: Shared) -> Router {
         .route(
             "/admin/v1/feedback/{id}",
             axum::routing::delete(admin_delete_feedback),
+        )
+        .route("/admin/v1/testers", get(admin_testers))
+        .route(
+            "/admin/v1/testers/{id}",
+            axum::routing::delete(admin_delete_tester),
         )
         .fallback(|| async {
             error(
@@ -430,6 +442,74 @@ fn serde_urlencoded_from(body: &[u8]) -> SiteForm {
     form
 }
 
+/// The "become a tester" form on `/alpha/` (no JavaScript). Every answer is a
+/// redirect back to the site, in the language of the page.
+async fn tester(State(state): State<Shared>, client: Client, body: Bytes) -> Response {
+    if let Some(res) = state.limit(&client, Bucket::Tester) {
+        return res;
+    }
+    let pairs: Vec<(String, String)> = serde_urlencoded::from_bytes(&body).unwrap_or_default();
+    let field = |name: &str| {
+        pairs
+            .iter()
+            .find(|(k, _)| k == name)
+            .map_or("", |(_, v)| v.trim())
+    };
+    let lang = SITE_LANGUAGES
+        .iter()
+        .find(|l| **l == field("lang"))
+        .copied()
+        .unwrap_or("en");
+    let prefix = if lang == "en" {
+        String::new()
+    } else {
+        format!("/{lang}")
+    };
+    let page = format!("{}{prefix}/alpha/", state.config.site);
+    let back = |name: &str| Redirect::to(&format!("{page}?error={name}#error-{name}"));
+    let thanks = Redirect::to(&format!("{page}thanks/"));
+    if !field("website").is_empty() {
+        return thanks.into_response();
+    }
+    // Both boxes first: without them nothing else is even looked at.
+    if field("adult") != "on" || field("consent") != "on" {
+        return back("consent").into_response();
+    }
+    let email = field("email").to_lowercase();
+    if !protocol::is_email(&email) {
+        return back("email").into_response();
+    }
+    let computer = field("computer");
+    if computer.is_empty() || computer.chars().count() > MAX_COMPUTER_CHARS {
+        return back("computer").into_response();
+    }
+    let interest = field("interest");
+    if !["gloxi", "system", "both"].contains(&interest) {
+        return back("interest").into_response();
+    }
+    let application = Tester {
+        id: 0,
+        received: (state.now)(),
+        email,
+        language: SITE_LANGUAGES
+            .iter()
+            .find(|l| **l == field("language"))
+            .copied()
+            .unwrap_or(lang)
+            .to_owned(),
+        computer: protocol::scrub(computer, MAX_COMPUTER_CHARS),
+        interest: interest.to_owned(),
+        consent: TESTER_CONSENT.to_owned(),
+    };
+    match state.store.insert_tester(&application) {
+        Ok(()) => thanks.into_response(),
+        Err(e) => {
+            eprintln!("{e}");
+            back("server").into_response()
+        }
+    }
+}
+
 async fn forget(State(state): State<Shared>, client: Client, body: Bytes) -> Response {
     if let Some(res) = state.limit(&client, Bucket::Other) {
         return res;
@@ -773,6 +853,31 @@ async fn admin_delete_feedback(
     }
 }
 
+async fn admin_testers(State(state): State<Shared>, headers: HeaderMap) -> Response {
+    if let Some(res) = admin_refusal(&state, &headers) {
+        return res;
+    }
+    match state.store.testers(5000) {
+        Ok(t) => Json(t).into_response(),
+        Err(e) => storage_failed(&e),
+    }
+}
+
+async fn admin_delete_tester(
+    State(state): State<Shared>,
+    headers: HeaderMap,
+    Path(id): Path<i64>,
+) -> Response {
+    if let Some(res) = admin_refusal(&state, &headers) {
+        return res;
+    }
+    match state.store.delete_tester(id) {
+        Ok(true) => Json(json!({"deleted": 1})).into_response(),
+        Ok(false) => error(StatusCode::NOT_FOUND, "not_found", "no such application"),
+        Err(e) => storage_failed(&e),
+    }
+}
+
 fn esc(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -836,6 +941,22 @@ async fn admin_page(State(state): State<Shared>, headers: HeaderMap) -> Response
             esc(&text),
             esc(f.contact.as_deref().unwrap_or("")),
             if f.feedback.may_publish { "yes" } else { "no" },
+        ));
+    }
+    html.push_str("</table><h1>Testers</h1><table><tr><th>Id<th>Received<th>Email<th>Language<th>Computer<th>Wants</tr>");
+    let testers = match state.store.testers(500) {
+        Ok(t) => t,
+        Err(e) => return storage_failed(&e),
+    };
+    for t in &testers {
+        html.push_str(&format!(
+            "<tr><td>{}<td>{}<td>{}<td>{}<td>{}<td>{}</tr>",
+            t.id,
+            esc(&when(t.received)),
+            esc(&t.email),
+            esc(&t.language),
+            esc(&t.computer),
+            esc(&t.interest),
         ));
     }
     html.push_str("</table><p>Approve, mark fixed and delete: see reports/docs/operations.md.</p>");

@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prova Vilna con noi · Vilna OS</title>
 <meta name="description" content="Aiuta a provare Vilna OS e Gloxi 0.3: cerchiamo i primi tester.">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://vilnaos.com/it/alpha/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/alpha/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/alpha/">
@@ -60,9 +59,10 @@
 <main id="main"><div class="wrap">
   <section class="hero">
     <div>
-      <span class="badge">Cerchiamo tester · gennaio–febbraio 2027</span>
+      <span class="badge">Iscrizioni aperte · test da gennaio 2027</span>
       <h1>Prova Vilna con noi</h1>
-      <p class="lead">Cerchiamo persone che usino Gloxi 0.3 per qualche settimana e ci dicano con sincerità cosa funziona e cosa no. Partiamo con cinque conoscenti, poi invitiamo da 10 a 20 persone.</p>
+      <p class="lead">Si iscriva alla lista dei tester. Prima proviamo Gloxi, il nostro assistente: Gloxi 0.3 entro marzo 2027. L'intero sistema Vilna arriva dopo, come alfa con un piccolo gruppo entro gennaio 2028.</p>
+      <p><a class="button" href="#apply">Iscriversi</a></p>
     </div>
   </section>
 
@@ -73,18 +73,63 @@
   </div>
 
   <h2>I tuoi dati</h2>
-  <p>Non viene inviato nulla senza la tua risposta. La finestra del riscontro mostra la richiesta esatta prima dell'invio. Conserviamo le candidature solo per scegliere i tester e poi le cancelliamo. Altro in <a href="/it/privacy/">Privacy</a>.</p>
+  <p>Conserviamo email, lingua, computer e scelta sul nostro server nell'UE per non più di 18 mesi, solo per invitarla a un test. Li cancelliamo prima se lo chiede. Maggiori informazioni in <a href="/it/privacy/#testers">Privacy</a>.</p>
 
-  <div class="card warn">
-    <h3>Come candidarsi</h3>
-    <p>Scrivici dal <a href="/it/feedback/">modulo di riscontro</a>: scegli «Altro», inizia con la parola «Tester» e indica lingua, computer (modello e memoria) e per cosa useresti un assistente. Aggiungi un'email se vuoi un codice d'invito.</p>
-    <p>I posti sono limitati. Rispondiamo a tutti, ma potremmo non invitare tutti subito.</p>
-  </div>
+  <h2 id="apply">Iscriversi</h2>
+  <p>Quattro risposte brevi e due caselle. Le scriveremo quando ci sarà un posto in un test.</p>
+
+  <div class="card warn error" id="error-email" role="alert"><p>L'indirizzo email non sembra corretto, quindi non è stato iscritto. Compili di nuovo il modulo.</p></div>
+  <div class="card warn error" id="error-computer" role="alert"><p>Indichi il suo computer in non più di 200 caratteri e invii di nuovo il modulo.</p></div>
+  <div class="card warn error" id="error-interest" role="alert"><p>Scelga che cosa vorrebbe provare e invii di nuovo il modulo.</p></div>
+  <div class="card warn error" id="error-consent" role="alert"><p>Per iscriversi bisogna selezionare entrambe le caselle.</p></div>
+  <div class="card warn error" id="error-server" role="alert"><p>Il nostro server non ha potuto salvare le risposte. Riprovi più tardi.</p></div>
+
+  <form class="feedback" method="post" action="https://reports.vilnaos.com/v1/tester" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="it">
+
+    <label for="email">La sua email</label>
+    <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
+
+    <label for="language">Lingua in cui farebbe il test</label>
+    <select id="language" name="language">
+      <option value="en" lang="en">English</option>
+      <option value="uk" lang="uk">Українська</option>
+      <option value="es" lang="es">Español</option>
+      <option value="pl" lang="pl">Polski</option>
+      <option value="de" lang="de">Deutsch</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="it" lang="it" selected>Italiano</option>
+      <option value="ro" lang="ro">Română</option>
+      <option value="cs" lang="cs">Čeština</option>
+      <option value="lt" lang="lt">Lietuvių</option>
+    </select>
+
+    <label for="computer">Il suo computer</label>
+    <p class="hint" id="computer-hint">Modello e memoria, per esempio: ThinkPad T480, 16 GB. Va bene anche approssimativo.</p>
+    <input type="text" id="computer" name="computer" maxlength="200" required aria-describedby="computer-hint">
+
+    <fieldset>
+      <legend>Che cosa vorrebbe provare?</legend>
+      <label class="choice"><input type="radio" name="interest" value="gloxi" required> Gloxi, l'assistente (un programma su Linux), da inizio 2027</label>
+      <label class="choice"><input type="radio" name="interest" value="system"> L'intero sistema Vilna (alfa, più avanti)</label>
+      <label class="choice"><input type="radio" name="interest" value="both"> Entrambi</label>
+    </fieldset>
+
+    <label class="choice"><input type="checkbox" name="adult" required> Ho almeno 18 anni.</label>
+    <label class="choice"><input type="checkbox" name="consent" required> Accetto che il progetto Vilna OS conservi queste risposte per scegliere i tester e scrivermi riguardo ai test. Posso revocare il consenso in qualsiasi momento.</label>
+
+    <div class="hp" aria-hidden="true">
+      <label>Lascia vuoto questo campo <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <p class="hint">I posti sono limitati, quindi non inviteremo tutta la lista. Non inviamo newsletter.</p>
+    <button type="submit" class="button">Iscrivimi</button>
+  </form>
 </div></main>
 
 <footer class="site"><div class="wrap">
   <span>Vilna OS · Basato su openSUSE</span>
-  <span><a href="/it/privacy/">Privacy</a> · <a href="/it/feedback/">Opinioni</a> · <a href="/it/security/">Sicurezza</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/it/alpha/" aria-current="page">Diventare tester</a> · <a href="/it/privacy/">Privacy</a> · <a href="/it/feedback/">Opinioni</a> · <a href="/it/security/">Sicurezza</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

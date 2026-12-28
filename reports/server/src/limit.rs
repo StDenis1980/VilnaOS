@@ -12,6 +12,8 @@ use sha2::{Digest, Sha256};
 pub enum Bucket {
     Crash,
     Feedback,
+    /// The tester form: its own count, so spam there does not stop feedback.
+    Tester,
     Other,
 }
 
@@ -87,6 +89,11 @@ impl Limiter {
                 self.limits.feedback_per_client,
                 Some(self.limits.feedback_total),
             ),
+            // The same numbers as feedback, counted apart.
+            Bucket::Tester => (
+                self.limits.feedback_per_client,
+                Some(self.limits.feedback_total),
+            ),
             Bucket::Other => (self.limits.other_per_client, None),
         };
         let used_total = w.totals.get(&bucket).copied().unwrap_or(0);
@@ -123,6 +130,7 @@ mod tests {
         assert_eq!(l.check("a", Bucket::Feedback, 102), Err(3598));
         assert!(l.check("b", Bucket::Feedback, 102).is_ok());
         assert!(l.check("a", Bucket::Crash, 102).is_ok());
+        assert!(l.check("a", Bucket::Tester, 102).is_ok());
         assert!(l.check("a", Bucket::Feedback, 3700).is_ok());
     }
 
