@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Mon Dec 28 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.40
+- The system asks the network for less by itself: no «Donate to GNOME»
+  notification, and the Store takes no ratings and reviews from
+  odrs.gnome.org (#986)
+
+-------------------------------------------------------------------
 Sun Dec 27 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.39

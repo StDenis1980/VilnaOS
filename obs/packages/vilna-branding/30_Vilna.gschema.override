@@ -92,6 +92,10 @@ animation-time=0.28
 [org.gnome.software]
 install-bundles-system-wide=false
 enable-repos-dialog=false
+# No ratings and reviews: they come from odrs.gnome.org, which the Store
+# would ask with a hash made of the user name and the machine id (#986).
+# An empty address turns them off.
+review-server=''
 
 # Alt+Shift switches the keyboard layout, as on Windows; Super+Space, GNOME's
 # own, works too (issue #776). Also on the login screen. The system's
@@ -118,6 +122,8 @@ theme-name='vilna-wood'
 
 [org.gnome.settings-daemon.plugins.housekeeping]
 ignore-paths=['/boot/efi']
+# No «Donate to GNOME» notification: the system asks for nothing by itself (#986).
+donation-reminder-enabled=false
 
 # Super+Return (and GNOME's Ctrl+Alt+T) open the terminal through
 # gnome-settings-daemon's own «Launch terminal» key, which starts the
