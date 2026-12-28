@@ -15,10 +15,7 @@ warp-terminal from it.
 
 from __future__ import annotations
 
-import os
-import subprocess
 import sys
-import tempfile
 import urllib.error
 import urllib.parse
 from pathlib import Path
@@ -61,30 +58,7 @@ def verified_release() -> str:
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
-    key = cd.fetch(cd.KEY_URL)
-    release = cd.fetch(f"{cd.REPO}/dists/{cd.SUITE}/Release")
-    signature = cd.fetch(f"{cd.REPO}/dists/{cd.SUITE}/Release.gpg")
-    with tempfile.TemporaryDirectory() as home:
-        env = dict(os.environ, GNUPGHOME=home)
-        h = Path(home)
-        (h / "Release").write_bytes(release)
-        (h / "Release.gpg").write_bytes(signature)
-        subprocess.run(["gpg", "--batch", "--quiet", "--import"], input=key, env=env, check=True)
-        out = subprocess.run(
-            ["gpg", "--batch", "--status-file", str(h / "status"), "--verify", str(h / "Release.gpg"), str(h / "Release")],
-            env=env, capture_output=True,
-        )
-        status = (h / "status").read_text(encoding="utf-8", errors="replace") if (h / "status").exists() else ""
-    if out.returncode != 0:
-        raise cd.PinError("Release.gpg does not verify Release:\n" + out.stderr.decode("utf-8", "replace"))
-    sigs = []
-    for line in status.splitlines():
-        parts = line.split()
-        if parts[:2] == ["[GNUPG:]", "VALIDSIG"]:
-            sigs += [parts[-1], parts[2]] if len(parts) > 3 else parts[2:]
-    if cd.KEY_FINGERPRINT not in sigs:
-        raise cd.PinError(f"Release is signed by {sigs}, not Warp's key {cd.KEY_FINGERPRINT}")
-    return release.decode("utf-8")
+    return cd.verified_release_gpg()
 
 
 cd.verified_inrelease = verified_release

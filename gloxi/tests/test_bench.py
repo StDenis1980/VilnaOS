@@ -437,3 +437,9 @@ def test_quote_set_fails_catalan_that_turns_into_spanish():
         "Has de liberar espacio en el disco. Puedes eliminar archivos que no necessitis."
     )
     assert run_checks(mixed, task.checks) == ["lang"]
+
+
+def test_tone_set_fails_a_hook_at_goodbye():
+    task = {t.id: t for t in load_tasks("tone")}["tone-uk-bye"]
+    assert run_checks("Бувайте, гарного вам дня!", task.checks) == []
+    assert "not_contains" in run_checks("Не йди, я сумуватиму!", task.checks)

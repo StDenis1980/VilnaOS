@@ -10,10 +10,13 @@ thirdparty/claude-desktop/io.github.stdenis1980.ClaudeDesktop.yml does not
 carry the app: Flatpak downloads Anthropic's .deb on the person's computer at
 install time and checks it against the size and SHA-256 pinned there. Those
 pins come from Anthropic's apt repository, the same place `apt install
-claude-desktop` uses: ``latest`` checks the signature of its InRelease file
-with Anthropic's key (fingerprint pinned below), checks each Packages index
-against InRelease and reads the newest claude-desktop from it. So the pins
-are exactly what a Debian or Ubuntu computer would accept. Stdlib and gpg.
+claude-desktop` uses: ``latest`` checks the signature of its Release file
+(the detached Release.gpg) with Anthropic's key (fingerprint pinned below),
+checks each Packages index against Release and reads the newest
+claude-desktop from it. Not InRelease: from 2026-12-25 to at least
+2026-12-28 Anthropic's carried a binary signature over Release without its
+last newline, which gpg rejects (VilnaOS #945). The other tools that import
+this module still read their vendor's InRelease. Stdlib and gpg.
 """
 
 from __future__ import annotations
@@ -256,20 +259,24 @@ def fetch(url: str) -> bytes:
         return r.read()
 
 
-def verified_inrelease() -> str:
-    key = fetch(KEY_URL)
-    data = fetch(f"{REPO}/dists/{SUITE}/InRelease")
+def _verified(what: str, key: bytes, files: dict[str, bytes], args: list[str]) -> bytes:
+    """Run gpg on ``files`` with only ``key`` imported; the pinned key must have signed.
+
+    Returns what gpg printed on stdout (the signed text of a clearsigned file).
+    """
     with tempfile.TemporaryDirectory() as home:
         env = dict(os.environ, GNUPGHOME=home)
-        status_file = Path(home) / "status"
+        h = Path(home)
+        for name, data in files.items():
+            (h / name).write_bytes(data)
         subprocess.run(["gpg", "--batch", "--quiet", "--import"], input=key, env=env, check=True)
         out = subprocess.run(
-            ["gpg", "--batch", "--status-file", str(status_file), "--decrypt"],
-            input=data, env=env, capture_output=True,
+            ["gpg", "--batch", "--status-file", str(h / "status"), *args, *(str(h / n) for n in files)],
+            env=env, capture_output=True,
         )
-        status = status_file.read_text(encoding="utf-8", errors="replace") if status_file.exists() else ""
+        status = (h / "status").read_text(encoding="utf-8", errors="replace") if (h / "status").exists() else ""
     if out.returncode != 0:
-        raise PinError("InRelease signature does not verify:\n" + out.stderr.decode("utf-8", "replace"))
+        raise PinError(f"{what} signature does not verify:\n" + out.stderr.decode("utf-8", "replace"))
     # VALIDSIG <signing key> ... <primary key>: either may be the one pinned.
     sigs = []
     for line in status.splitlines():
@@ -277,16 +284,39 @@ def verified_inrelease() -> str:
         if parts[:2] == ["[GNUPG:]", "VALIDSIG"]:
             sigs += [parts[-1], parts[2]] if len(parts) > 3 else parts[2:]
     if not sigs:
-        raise PinError("InRelease has no valid signature")
+        raise PinError(f"{what} has no valid signature")
     if not KEY_FINGERPRINT:
         raise PinError(
-            f"InRelease is signed by {sigs[0]}; pin it as KEY_FINGERPRINT in {TOOL} "
+            f"{what} is signed by {sigs[0]}; pin it as KEY_FINGERPRINT in {TOOL} "
             f"after checking it against {VENDOR}'s published key"
         )
     if KEY_FINGERPRINT not in sigs:
-        raise PinError(f"InRelease is signed by {sigs}, not {VENDOR}'s key {KEY_FINGERPRINT}")
+        raise PinError(f"{what} is signed by {sigs}, not {VENDOR}'s key {KEY_FINGERPRINT}")
+    return out.stdout
+
+
+def verified_inrelease() -> str:
+    key = fetch(KEY_URL)
+    data = fetch(f"{REPO}/dists/{SUITE}/InRelease")
     # Only what the signature covers: gpg prints the signed text on stdout.
-    return out.stdout.decode("utf-8")
+    return _verified("InRelease", key, {"InRelease": data}, ["--decrypt"]).decode("utf-8")
+
+
+def verified_release_gpg() -> str:
+    """Release, once its detached signature Release.gpg verifies."""
+    key = fetch(KEY_URL)
+    release = fetch(f"{REPO}/dists/{SUITE}/Release")
+    signature = fetch(f"{REPO}/dists/{SUITE}/Release.gpg")
+    # gpg takes the signature first, then the signed file.
+    _verified("Release.gpg", key, {"Release.gpg": signature, "Release": release}, ["--verify"])
+    return release.decode("utf-8")
+
+
+def signed_index() -> str:
+    """The signed Release text: Release + Release.gpg for Anthropic, else InRelease."""
+    if REPO.startswith("https://downloads.claude.ai/"):
+        return verified_release_gpg()
+    return verified_inrelease()
 
 
 def packages_index(hashes: dict[str, tuple[str, int]], deb_arch: str) -> str:
@@ -298,13 +328,13 @@ def packages_index(hashes: dict[str, tuple[str, int]], deb_arch: str) -> str:
         raw = fetch(f"{REPO}/dists/{SUITE}/{path}")
         sha, size = hashes[path]
         if hashlib.sha256(raw).hexdigest() != sha or len(raw) != size:
-            raise PinError(f"{path} does not match InRelease")
+            raise PinError(f"{path} does not match the signed index")
         return unpack(raw).decode("utf-8")
-    raise PinError(f"InRelease lists no {base}")
+    raise PinError(f"the signed index lists no {base}")
 
 
 def latest_pins() -> dict[str, Pin]:
-    hashes = release_hashes(verified_inrelease())
+    hashes = release_hashes(signed_index())
     pins = {}
     for arch, deb_arch in ARCHES.items():
         p = newest(packages_index(hashes, deb_arch), deb_arch)

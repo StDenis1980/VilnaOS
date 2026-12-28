@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 from gloxi.i18n import N_
 from gloxi.live_data import translate
 
-FUNCTIONS = ("news_headlines", "web_search")
+FUNCTIONS = ("news_headlines", "reference_search", "web_search")
 # Sources listed when the model cites no number.
 MAX_UNCITED = 4
 # Later messages that may still ask about the last search ("give me the link").
@@ -34,6 +34,10 @@ NO_NETWORK = N_("There is no network connection, so I could not search.")
 NOT_ALLOWED = N_("I am not allowed to use the internet for this, so I did not search.")
 NOT_FOUND = N_("I searched and found nothing about this.")
 SEARCH_FAILED = N_("I could not search: the source did not answer.")
+NO_REFERENCE = N_(
+    "No offline reference is on this computer yet. To download one, run in a terminal: "
+    "vilna-reference get {lang}"
+)
 
 CITE_NOTE = (
     "Cite a source only by its number in square brackets, like [1]. "
@@ -127,6 +131,21 @@ def from_result(function: str, result: object) -> list[Source]:
             Source(_title(i.title), _title(i.domain), _address(i.url), show_date(i.date))
             for i in parse_items(result)
         ]
+    if function == "reference_search":
+        rows = result.get("articles")
+        if not isinstance(rows, list):
+            return []
+        # The snapshot is a month, and the licence goes with the name.
+        return [
+            Source(
+                _title(r.get("title")),
+                f"{_title(r.get('source'))}, {_title(r.get('licence'))}",
+                _address(r.get("url")),
+                _title(r.get("snapshot")),
+            )
+            for r in rows
+            if isinstance(r, Mapping)
+        ]
     if function == "news_headlines":
         from gloxi.news_frame import MAX_ITEMS
 
@@ -152,6 +171,9 @@ def from_result(function: str, result: object) -> list[Source]:
 def why_nothing(status: str, result: object, lang: str | None) -> str:
     """Fixed words for a search that gave no source."""
     reason = result.get("reason") if isinstance(result, Mapping) else None
+    if reason == "nothing_downloaded":
+        code = (lang or "en").split("_")[0].split("-")[0].split("@")[0]
+        return translate(NO_REFERENCE, lang).replace("{lang}", code)
     if reason in ("no_network", "timeout"):
         text = NO_NETWORK
     elif reason == "no_permission":
