@@ -44,6 +44,19 @@ def _subject(query: str) -> str:
     return bare or query
 
 
+_CYRILLIC_LANGS = {"uk", "be", "bg", "mk", "ru", "sr"}
+_CYRILLIC = re.compile("[\u0400-\u04ff]")
+
+
+def _other_language(query: str, lang: str | None, books: Sequence[Book]) -> bool:
+    """A question in a Latin script for a language that is not here, when every
+    file is Cyrillic: its articles only look like an answer (KLX, 28.12.2026)."""
+    have = {b.lang.split("_")[0] for b in books}
+    return bool(
+        lang and _lang(lang) not in have and have <= _CYRILLIC_LANGS and not _CYRILLIC.search(query)
+    )
+
+
 def _title_paths(query: str) -> list[str]:
     """Paths an article named exactly like the query would have."""
     word = query.strip().rstrip("?!.").replace(" ", "_")
@@ -93,6 +106,8 @@ class Client:
             return _nothing("nothing_downloaded", "No offline reference has been downloaded.")
         if not kiwix.installed() and self._start is kiwix.Kiwix:
             return _nothing("no_reader", "The program kiwix-serve is not installed.")
+        if _other_language(query, lang, books):
+            return _nothing("no_language", f"Nothing is downloaded in '{_lang(lang)}'.")
         wanted = [b for b in books if lang and b.lang.split("_")[0] == _lang(lang)] or books
         try:
             reader = self._open(books)

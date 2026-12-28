@@ -23,10 +23,14 @@ _FOOTER = re.compile(
 )
 
 
+# What is left of the wiki's own markup: footnote arrows and unfilled templates.
+_MARKUP = re.compile(r"\{\{[^{}]*\}\}|↑|Шаблон:\S*|Template:\S*")
+
+
 def _body(parts: list[str]) -> list[str]:
     lines = []
     for line in "".join(parts).split("\n"):
-        line = " ".join(line.split())
+        line = " ".join(_MARKUP.sub(" ", line).split())
         if _FOOTER.match(line):
             break
         if line:

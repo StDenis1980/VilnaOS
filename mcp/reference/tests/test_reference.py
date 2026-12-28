@@ -43,6 +43,7 @@ def test_text_leaves_out_scripts_and_footnotes():
     assert text.plain(boxed, 100) == "Київ — столиця.\nКраїна"
     footer = "<p>Дім.</p><div>Приховані категорії:</div><p>службове</p>"
     assert text.plain(footer, 100) == "Дім."
+    assert text.plain("<p>↑ Київ {{cite web}} Шаблон:Місто</p>", 100) == "Київ"
     assert text.plain("<p>" + "слово " * 100 + "</p>", 20).endswith("…")
 
 
@@ -178,3 +179,10 @@ def test_a_broken_download_goes_on_where_it_stopped(tmp_path):
 
     assert download.fetch(remote, tmp_path, broken).read_bytes() == DATA
     assert starts == [0, 0, 4, 8]
+
+
+def test_an_english_question_gets_nothing_from_a_ukrainian_set(tmp_path):
+    (tmp_path / "wikipedia_uk_top_mini_2026-10.zim").write_bytes(b"x")
+    client = Client(tmp_path, start=lambda books: pytest.fail("not searched"))
+    out = client.reference_search("photosynthesis", lang="en")
+    assert out["reason"] == "no_language" and out["articles"] == []

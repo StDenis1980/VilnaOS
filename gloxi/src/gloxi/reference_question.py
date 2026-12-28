@@ -23,7 +23,10 @@ _ASKS = re.compile(
     r"|co to (?:jest)?|kim (?:jest|był)|was ist|wer (?:ist|war)|qu'est-ce|qui (?:est|était)"
     r"|che cos'è|chi (?:è|era)|ce este|cine (?:este|a fost)|co je|kdo (?:je|byl)"
     r"|kas yra|kas buvo|què és|qui (?:és|va ser)|que é|quen (?:é|foi)|quem (?:é|foi)"
-    r"|zer da|nor da)"
+    r"|zer da|nor da"
+    r"|де (?:знаходиться|розташован)|коли (?:заснува|заснован|народи|помер|відбу)"
+    r"|розкажи(?: мені)? про |скільки \w+ (?:має|у |в )"
+    r"|where is |when was |tell me about |how many \w+ (?:does|are there))"
 )
 _MAX = 200
 # The same words ask for the clock, a sum or the person's own mail.
@@ -32,6 +35,7 @@ _ELSEWHERE = re.compile(
     r"|\b(?:the time|the date|today|tonight|tomorrow|email|e-mail|inbox|message|the last)\b"
     r"|\b(?:година|дата|сьогодні|завтра|листі|повідомленн|останн)"
     r"|\b(?:la hora|la fecha|hoy|mañana|correo)\b"
+    r"|\b(?:файл|пошт|лист|календар|нагадуван)|\b(?:file|folder|reminder|calendar)s?\b"
 )
 # Beyond general_question's words: other forms of "my" and of "folder".
 _OWN = re.compile(r"\b(?:мої[йм]|моєму|моєю|моїм|тец[ія]|тек[оу]ю|завантаженнях)\b")
