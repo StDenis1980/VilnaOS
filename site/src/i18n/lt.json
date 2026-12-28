@@ -155,7 +155,7 @@
   "privacy_crash_h": "Strigčių ataskaitos",
   "privacy_test_h": "Registracija testuoti",
   "privacy_test_1": "<a href=\"{{alpha_url}}\">Testuotojų sąrašas</a> klausia el. pašto, testavimo kalbos, kompiuterio ir ką norite testuoti. Jis skirtas tik asmenims nuo 18 metų.",
-  "privacy_test_2": "Pagrindas yra jūsų sutikimas (BDAR 6(1)(a) str.); užrašome datą ir teksto, kurį pažymėjote, versiją. Atsakymus naudojame tik testuotojams atrinkti ir rašyti jums apie testavimą. Jie saugomi mūsų serveryje reports.vilnaos.com, IONOS duomenų centre ES, be IP adresų, ir niekam neperduodami.",
+  "privacy_test_2": "Pagrindas yra jūsų sutikimas (BDAR 6(1)(a) str.); užrašome datą ir teksto, kurį pažymėjote, versiją. Atsakymus naudojame tik testuotojams atrinkti ir rašyti jums apie testavimą. Jie saugomi mūsų serveryje reports.vilnaos.com, IONOS duomenų centre ES, be IP adresų, ir niekam neperduodami. Atsarginė kopija, jei serveris būtų prarastas, laikoma viename iš projekto kompiuterių ES ir kasdien pakeičiama nauja.",
   "privacy_test_3": "Ištriname juos vėliausiai po 18 mėnesių. Kad ištrintume anksčiau, atsiųskite savo el. paštą per <a href=\"{{feedback_url}}\">atsiliepimų formą</a> ir apie tai parašykite.",
   "privacy_crash_1": "Vilna OS ir Gloxi siunčia strigčių ataskaitas tik jums sutikus. Jos paklausia vieną kartą (diegimo programoje arba pirmą kartą paleidus Gloxi), o atsakymą bet kada galite pakeisti nustatymuose arba pasakę Gloxi.",
   "privacy_crash_2": "Ataskaitoje nurodoma, kuri programa strigo, jos versija, strigties rūšis ir vieta kode. Joje niekada nebūna atminties kopijos, failų turinio, kelių, naudotojo ar kompiuterio vardų, tinklų pavadinimų, IP adresų ar klaidų pranešimų teksto.",

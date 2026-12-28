@@ -43,7 +43,7 @@ curl -X POST -H "authorization: Bearer $K" -H 'content-type: application/json' \
 
 - Переглянути: таблиця Testers на `/admin` або `curl -H "authorization: Bearer $K" $R/admin/v1/testers`.
 - Видалити (людина попросила): знайти `id` за поштою, потім `curl -X DELETE -H "authorization: Bearer $K" $R/admin/v1/testers/<id>`.
-- Через 18 місяців заявки видаляються самі. Список нікуди не копіюємо в репозиторій чи спільну теку.
+- Через 18 місяців заявки видаляються самі. Є одна щоденна копія на комп'ютері проєкту; в репозиторій, спільну теку чи хмару список не кладемо.
 
 ## Прохання видалити дані
 

@@ -155,7 +155,7 @@
   "privacy_crash_h": "Raporty o awariach",
   "privacy_test_h": "Zapisy na testy",
   "privacy_test_1": "<a href=\"{{alpha_url}}\">Lista testerów</a> pyta o e-mail, język testów, komputer i to, co chcesz testować. Jest tylko dla osób, które ukończyły 18 lat.",
-  "privacy_test_2": "Podstawą jest twoja zgoda (art. 6(1)(a) RODO); zapisujemy datę i wersję tekstu, który zaznaczono. Odpowiedzi używamy tylko do wyboru testerów i pisania w sprawie testów. Są przechowywane na naszym serwerze reports.vilnaos.com w IONOS w UE, bez adresów IP, i nikomu ich nie przekazujemy.",
+  "privacy_test_2": "Podstawą jest twoja zgoda (art. 6(1)(a) RODO); zapisujemy datę i wersję tekstu, który zaznaczono. Odpowiedzi używamy tylko do wyboru testerów i pisania w sprawie testów. Są przechowywane na naszym serwerze reports.vilnaos.com w IONOS w UE, bez adresów IP, i nikomu ich nie przekazujemy. Kopia zapasowa na wypadek utraty serwera znajduje się na jednym z komputerów projektu w UE i jest codziennie zastępowana nową.",
   "privacy_test_3": "Usuwamy je najpóźniej po 18 miesiącach. Aby usunąć wcześniej, wyślij swój e-mail przez <a href=\"{{feedback_url}}\">formularz opinii</a> i napisz o tym.",
   "privacy_crash_1": "Vilna OS i Gloxi wysyłają raporty o awariach tylko za twoją zgodą. Pytają raz (w instalatorze lub przy pierwszym uruchomieniu Gloxi), a odpowiedź możesz zmienić w każdej chwili w ustawieniach albo mówiąc o tym Gloxi.",
   "privacy_crash_2": "Raport mówi, który program uległ awarii, jego wersję, rodzaj awarii i miejsce w kodzie. Nigdy nie zawiera zrzutu pamięci, zawartości plików, ścieżek, nazw użytkownika i komputera, nazw sieci, adresów IP ani treści komunikatów o błędach.",

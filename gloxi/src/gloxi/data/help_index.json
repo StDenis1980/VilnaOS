@@ -1258,7 +1258,7 @@
       "heading": "Přihlášky k testování",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Seznam testerů se ptá na e-mail, jazyk testování, počítač a to, co chcete testovat. Je jen pro osoby od 18 let.\n\n Základem je váš souhlas (čl. 6(1)(a) GDPR); zaznamenáváme datum a verzi textu, který jste zaškrtli. Odpovědi používáme jen k výběru testerů a abychom vám psali o testování. Jsou uloženy na našem serveru reports.vilnaos.com u IONOS v EU, bez IP adres, a nikomu je nepředáváme.\n\n Smažeme je nejpozději po 18 měsících. Chcete-li je smazat dříve, pošlete svůj e-mail přes formulář zpětné vazby a napište to."
+      "text": "Seznam testerů se ptá na e-mail, jazyk testování, počítač a to, co chcete testovat. Je jen pro osoby od 18 let.\n\n Základem je váš souhlas (čl. 6(1)(a) GDPR); zaznamenáváme datum a verzi textu, který jste zaškrtli. Odpovědi používáme jen k výběru testerů a abychom vám psali o testování. Jsou uloženy na našem serveru reports.vilnaos.com u IONOS v EU, bez IP adres, a nikomu je nepředáváme. Záložní kopie pro případ ztráty serveru je uložena na jednom z počítačů projektu v EU a každý den se nahrazuje novou.\n\n Smažeme je nejpozději po 18 měsících. Chcete-li je smazat dříve, pošlete svůj e-mail přes formulář zpětné vazby a napište to."
     },
     {
       "heading": "Sandro",
@@ -1378,7 +1378,7 @@
       "heading": "Anmeldung zum Testen",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Die Testerliste fragt nach Ihrer E-Mail, der Testsprache, Ihrem Computer und was Sie testen möchten. Sie ist nur für Personen ab 18 Jahren.\n\n Grundlage ist Ihre Einwilligung (Art. 6(1)(a) DSGVO); wir halten Datum und Version des Textes fest, den Sie angehakt haben. Die Antworten nutzen wir nur, um Tester auszuwählen und Ihnen zum Testen zu schreiben. Sie liegen auf unserem Server reports.vilnaos.com bei IONOS in der EU, ohne IP-Adressen, und werden an niemanden weitergegeben.\n\n Spätestens nach 18 Monaten löschen wir sie. Für eine frühere Löschung senden Sie Ihre E-Mail über das Feedback-Formular und schreiben Sie das dazu."
+      "text": "Die Testerliste fragt nach Ihrer E-Mail, der Testsprache, Ihrem Computer und was Sie testen möchten. Sie ist nur für Personen ab 18 Jahren.\n\n Grundlage ist Ihre Einwilligung (Art. 6(1)(a) DSGVO); wir halten Datum und Version des Textes fest, den Sie angehakt haben. Die Antworten nutzen wir nur, um Tester auszuwählen und Ihnen zum Testen zu schreiben. Sie liegen auf unserem Server reports.vilnaos.com bei IONOS in der EU, ohne IP-Adressen, und werden an niemanden weitergegeben. Eine Sicherungskopie für den Fall, dass der Server verloren geht, liegt auf einem Computer des Projekts in der EU und wird täglich ersetzt.\n\n Spätestens nach 18 Monaten löschen wir sie. Für eine frühere Löschung senden Sie Ihre E-Mail über das Feedback-Formular und schreiben Sie das dazu."
     },
     {
       "heading": "Cloud nur mit deinem Schlüssel",
@@ -1852,7 +1852,7 @@
       "heading": "Signing up to test",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "The testers list asks for your email, the language you would test in, your computer and what you would like to test. It is only for people aged 18 or older.\n\n The basis is your consent (Art. 6(1)(a) GDPR); we record the date and the version of the text you ticked. We use the answers only to choose testers and to write to you about testing. They are stored on our server reports.vilnaos.com at IONOS in the EU, without IP addresses, and are not passed to anyone else.\n\n We delete them after 18 months at the latest. To have them deleted sooner, send your email address through the feedback form and say so."
+      "text": "The testers list asks for your email, the language you would test in, your computer and what you would like to test. It is only for people aged 18 or older.\n\n The basis is your consent (Art. 6(1)(a) GDPR); we record the date and the version of the text you ticked. We use the answers only to choose testers and to write to you about testing. They are stored on our server reports.vilnaos.com at IONOS in the EU, without IP addresses, and are not passed to anyone else. A spare copy, in case the server is lost, is kept on one of the project's computers in the EU and replaced every day.\n\n We delete them after 18 months at the latest. To have them deleted sooner, send your email address through the feedback form and say so."
     },
     {
       "heading": "Study it, change it, pass it on",
@@ -2074,7 +2074,7 @@
       "heading": "Inscripción para probar",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "La lista de probadores pide su correo, el idioma de las pruebas, su ordenador y qué quiere probar. Es solo para mayores de 18 años.\n\n La base es su consentimiento (art. 6(1)(a) del RGPD); anotamos la fecha y la versión del texto que marcó. Usamos las respuestas solo para elegir probadores y escribirle sobre las pruebas. Se guardan en nuestro servidor reports.vilnaos.com, en IONOS en la UE, sin direcciones IP, y no se entregan a nadie más.\n\n Las borramos como máximo a los 18 meses. Para borrarlas antes, envíe su correo por el formulario de opinión y pídalo."
+      "text": "La lista de probadores pide su correo, el idioma de las pruebas, su ordenador y qué quiere probar. Es solo para mayores de 18 años.\n\n La base es su consentimiento (art. 6(1)(a) del RGPD); anotamos la fecha y la versión del texto que marcó. Usamos las respuestas solo para elegir probadores y escribirle sobre las pruebas. Se guardan en nuestro servidor reports.vilnaos.com, en IONOS en la UE, sin direcciones IP, y no se entregan a nadie más. Una copia de reserva, por si se pierde el servidor, se guarda en uno de los ordenadores del proyecto en la UE y se sustituye cada día.\n\n Las borramos como máximo a los 18 meses. Para borrarlas antes, envíe su correo por el formulario de opinión y pídalo."
     },
     {
       "heading": "Instalación",
@@ -2374,7 +2374,7 @@
       "heading": "Inscription aux tests",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "La liste des testeurs demande votre e-mail, la langue de test, votre ordinateur et ce que vous voulez tester. Elle est réservée aux personnes de 18 ans ou plus.\n\n La base est votre consentement (art. 6(1)(a) du RGPD) ; nous notons la date et la version du texte que vous avez coché. Les réponses servent uniquement à choisir des testeurs et à vous écrire au sujet des tests. Elles sont conservées sur notre serveur reports.vilnaos.com chez IONOS dans l'UE, sans adresses IP, et ne sont transmises à personne d'autre.\n\n Nous les supprimons au plus tard après 18 mois. Pour les supprimer plus tôt, envoyez votre e-mail par le formulaire d'avis en le demandant."
+      "text": "La liste des testeurs demande votre e-mail, la langue de test, votre ordinateur et ce que vous voulez tester. Elle est réservée aux personnes de 18 ans ou plus.\n\n La base est votre consentement (art. 6(1)(a) du RGPD) ; nous notons la date et la version du texte que vous avez coché. Les réponses servent uniquement à choisir des testeurs et à vous écrire au sujet des tests. Elles sont conservées sur notre serveur reports.vilnaos.com chez IONOS dans l'UE, sans adresses IP, et ne sont transmises à personne d'autre. Une copie de secours, au cas où le serveur serait perdu, est conservée sur l'un des ordinateurs du projet dans l'UE et remplacée chaque jour.\n\n Nous les supprimons au plus tard après 18 mois. Pour les supprimer plus tôt, envoyez votre e-mail par le formulaire d'avis en le demandant."
     },
     {
       "heading": "Installation",
@@ -2710,7 +2710,7 @@
       "heading": "Iscrizione ai test",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "La lista dei tester chiede email, lingua del test, computer e che cosa vuole provare. È solo per chi ha almeno 18 anni.\n\n La base è il suo consenso (art. 6(1)(a) del GDPR); registriamo la data e la versione del testo che ha selezionato. Usiamo le risposte solo per scegliere i tester e scriverle riguardo ai test. Sono conservate sul nostro server reports.vilnaos.com presso IONOS nell'UE, senza indirizzi IP, e non vengono cedute a nessuno.\n\n Le cancelliamo al più tardi dopo 18 mesi. Per cancellarle prima, invii la sua email tramite il modulo di feedback e lo chieda."
+      "text": "La lista dei tester chiede email, lingua del test, computer e che cosa vuole provare. È solo per chi ha almeno 18 anni.\n\n La base è il suo consenso (art. 6(1)(a) del GDPR); registriamo la data e la versione del testo che ha selezionato. Usiamo le risposte solo per scegliere i tester e scriverle riguardo ai test. Sono conservate sul nostro server reports.vilnaos.com presso IONOS nell'UE, senza indirizzi IP, e non vengono cedute a nessuno. Una copia di riserva, in caso di perdita del server, è conservata su uno dei computer del progetto nell'UE e viene sostituita ogni giorno.\n\n Le cancelliamo al più tardi dopo 18 mesi. Per cancellarle prima, invii la sua email tramite il modulo di feedback e lo chieda."
     },
     {
       "heading": "Link",
@@ -3106,7 +3106,7 @@
       "heading": "Registracija testuoti",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Testuotojų sąrašas klausia el. pašto, testavimo kalbos, kompiuterio ir ką norite testuoti. Jis skirtas tik asmenims nuo 18 metų.\n\n Pagrindas yra jūsų sutikimas (BDAR 6(1)(a) str.); užrašome datą ir teksto, kurį pažymėjote, versiją. Atsakymus naudojame tik testuotojams atrinkti ir rašyti jums apie testavimą. Jie saugomi mūsų serveryje reports.vilnaos.com, IONOS duomenų centre ES, be IP adresų, ir niekam neperduodami.\n\n Ištriname juos vėliausiai po 18 mėnesių. Kad ištrintume anksčiau, atsiųskite savo el. paštą per atsiliepimų formą ir apie tai parašykite."
+      "text": "Testuotojų sąrašas klausia el. pašto, testavimo kalbos, kompiuterio ir ką norite testuoti. Jis skirtas tik asmenims nuo 18 metų.\n\n Pagrindas yra jūsų sutikimas (BDAR 6(1)(a) str.); užrašome datą ir teksto, kurį pažymėjote, versiją. Atsakymus naudojame tik testuotojams atrinkti ir rašyti jums apie testavimą. Jie saugomi mūsų serveryje reports.vilnaos.com, IONOS duomenų centre ES, be IP adresų, ir niekam neperduodami. Atsarginė kopija, jei serveris būtų prarastas, laikoma viename iš projekto kompiuterių ES ir kasdien pakeičiama nauja.\n\n Ištriname juos vėliausiai po 18 mėnesių. Kad ištrintume anksčiau, atsiųskite savo el. paštą per atsiliepimų formą ir apie tai parašykite."
     },
     {
       "heading": "Sandro",
@@ -3466,7 +3466,7 @@
       "heading": "Zapisy na testy",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Lista testerów pyta o e-mail, język testów, komputer i to, co chcesz testować. Jest tylko dla osób, które ukończyły 18 lat.\n\n Podstawą jest twoja zgoda (art. 6(1)(a) RODO); zapisujemy datę i wersję tekstu, który zaznaczono. Odpowiedzi używamy tylko do wyboru testerów i pisania w sprawie testów. Są przechowywane na naszym serwerze reports.vilnaos.com w IONOS w UE, bez adresów IP, i nikomu ich nie przekazujemy.\n\n Usuwamy je najpóźniej po 18 miesiącach. Aby usunąć wcześniej, wyślij swój e-mail przez formularz opinii i napisz o tym."
+      "text": "Lista testerów pyta o e-mail, język testów, komputer i to, co chcesz testować. Jest tylko dla osób, które ukończyły 18 lat.\n\n Podstawą jest twoja zgoda (art. 6(1)(a) RODO); zapisujemy datę i wersję tekstu, który zaznaczono. Odpowiedzi używamy tylko do wyboru testerów i pisania w sprawie testów. Są przechowywane na naszym serwerze reports.vilnaos.com w IONOS w UE, bez adresów IP, i nikomu ich nie przekazujemy. Kopia zapasowa na wypadek utraty serwera znajduje się na jednym z komputerów projektu w UE i jest codziennie zastępowana nową.\n\n Usuwamy je najpóźniej po 18 miesiącach. Aby usunąć wcześniej, wyślij swój e-mail przez formularz opinii i napisz o tym."
     },
     {
       "heading": "Zgłoś prywatnie",
@@ -3778,7 +3778,7 @@
       "heading": "Înscrierea la teste",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Lista testerilor cere e-mailul, limba de testare, calculatorul și ce doriți să testați. Este doar pentru persoane de cel puțin 18 ani.\n\n Temeiul este consimțământul dumneavoastră (art. 6(1)(a) GDPR); notăm data și versiunea textului pe care l-ați bifat. Folosim răspunsurile doar pentru a alege testeri și a vă scrie despre testare. Sunt păstrate pe serverul nostru reports.vilnaos.com la IONOS în UE, fără adrese IP, și nu le dăm nimănui altcuiva.\n\n Le ștergem cel târziu după 18 luni. Pentru ștergere mai devreme, trimiteți e-mailul prin formularul de feedback și cereți acest lucru."
+      "text": "Lista testerilor cere e-mailul, limba de testare, calculatorul și ce doriți să testați. Este doar pentru persoane de cel puțin 18 ani.\n\n Temeiul este consimțământul dumneavoastră (art. 6(1)(a) GDPR); notăm data și versiunea textului pe care l-ați bifat. Folosim răspunsurile doar pentru a alege testeri și a vă scrie despre testare. Sunt păstrate pe serverul nostru reports.vilnaos.com la IONOS în UE, fără adrese IP, și nu le dăm nimănui altcuiva. O copie de rezervă, pentru cazul în care serverul se pierde, este păstrată pe unul dintre calculatoarele proiectului din UE și este înlocuită zilnic.\n\n Le ștergem cel târziu după 18 luni. Pentru ștergere mai devreme, trimiteți e-mailul prin formularul de feedback și cereți acest lucru."
     },
     {
       "heading": "Întâi întreabă",
@@ -3904,7 +3904,7 @@
       "heading": "Запис на тестування",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Список тестерів питає вашу пошту, мову тестування, комп'ютер і що ви хочете тестувати. Він лише для людей від 18 років.\n\n Підстава — ваша згода (ст. 6(1)(a) GDPR); ми записуємо дату й версію тексту, під яким ви поставили позначку. Відповіді використовуємо лише щоб відбирати тестерів і писати вам про тестування. Вони зберігаються на нашому сервері reports.vilnaos.com в IONOS у ЄС, без IP-адрес, і нікому не передаються.\n\n Видаляємо їх найпізніше через 18 місяців. Щоб видалити раніше, надішліть свою пошту через форму відгуку й напишіть про це."
+      "text": "Список тестерів питає вашу пошту, мову тестування, комп'ютер і що ви хочете тестувати. Він лише для людей від 18 років.\n\n Підстава — ваша згода (ст. 6(1)(a) GDPR); ми записуємо дату й версію тексту, під яким ви поставили позначку. Відповіді використовуємо лише щоб відбирати тестерів і писати вам про тестування. Вони зберігаються на нашому сервері reports.vilnaos.com в IONOS у ЄС, без IP-адрес, і нікому не передаються. Запасна копія на випадок втрати сервера лежить на одному з комп'ютерів проєкту в ЄС і щодня замінюється новою.\n\n Видаляємо їх найпізніше через 18 місяців. Щоб видалити раніше, надішліть свою пошту через форму відгуку й напишіть про це."
     },
     {
       "heading": "Звіти про збої",

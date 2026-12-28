@@ -155,7 +155,7 @@
   "privacy_crash_h": "Hlášení o pádech",
   "privacy_test_h": "Přihlášky k testování",
   "privacy_test_1": "<a href=\"{{alpha_url}}\">Seznam testerů</a> se ptá na e-mail, jazyk testování, počítač a to, co chcete testovat. Je jen pro osoby od 18 let.",
-  "privacy_test_2": "Základem je váš souhlas (čl. 6(1)(a) GDPR); zaznamenáváme datum a verzi textu, který jste zaškrtli. Odpovědi používáme jen k výběru testerů a abychom vám psali o testování. Jsou uloženy na našem serveru reports.vilnaos.com u IONOS v EU, bez IP adres, a nikomu je nepředáváme.",
+  "privacy_test_2": "Základem je váš souhlas (čl. 6(1)(a) GDPR); zaznamenáváme datum a verzi textu, který jste zaškrtli. Odpovědi používáme jen k výběru testerů a abychom vám psali o testování. Jsou uloženy na našem serveru reports.vilnaos.com u IONOS v EU, bez IP adres, a nikomu je nepředáváme. Záložní kopie pro případ ztráty serveru je uložena na jednom z počítačů projektu v EU a každý den se nahrazuje novou.",
   "privacy_test_3": "Smažeme je nejpozději po 18 měsících. Chcete-li je smazat dříve, pošlete svůj e-mail přes <a href=\"{{feedback_url}}\">formulář zpětné vazby</a> a napište to.",
   "privacy_crash_1": "Vilna OS a Gloxi posílají hlášení o pádech jen s vaším souhlasem. Zeptají se jednou (v instalátoru nebo při prvním spuštění Gloxi) a odpověď můžete kdykoli změnit v nastavení nebo tím, že to řeknete Gloxi.",
   "privacy_crash_2": "Hlášení uvádí, který program spadl, jeho verzi, druh pádu a místo v kódu. Nikdy neobsahuje výpis paměti, obsah souborů, cesty, jména uživatele či počítače, názvy sítí, IP adresy ani text chybových hlášek.",
