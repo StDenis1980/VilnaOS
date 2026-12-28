@@ -93,7 +93,7 @@ If your bank has a web version, open it in Firefox: sign in, and confirm the sig
 
 ## Which file system should a USB stick use between Windows, Mac and Vilna? Will a Mac disk open?
 
-For a USB stick or external disk that moves between Windows, Mac and Vilna, exFAT is best: all three systems read and write it, and it takes large files. FAT32 is only needed for old devices, because it does not accept a file of 4 GB or more. NTFS suits Windows, but a Mac usually only reads it. Formatting erases everything on the stick, so copy your files elsewhere first. In the "Disks" program exFAT may be under "Other".
+For a USB stick or external disk that moves between Windows, Mac and Vilna, use exFAT: all three systems read and write it, and it takes large files. FAT32 is only needed for old devices, because it does not accept a file of 4 GB or more. NTFS suits Windows, but a Mac usually only reads it. Formatting erases everything on the stick, so copy your files elsewhere first. In the "Disks" program exFAT may be under "Other".
 
 Vilna does not open Mac disks in the APFS format (including Time Machine backups). The disk is not broken: on the Mac, copy the files to an exFAT stick or send them over the network or cloud. A BitLocker disk encrypted on Windows should open with its password or recovery key, but we have not tested this on Vilna yet. LUKS encryption in "Disks" suits only disks you will open on Linux.
 
