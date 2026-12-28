@@ -105,8 +105,8 @@ WORDS: dict[str, str] = {
     "sur je j' tu il vous ce cette c' merci oui non très mais quand d' l' s'",
     "it": "quanto in il lo la le i e è che non no un una di da a o se del della nel nella per "
     "con sono mi ma anche grazie sì molto questo questa perché quando più come l' c'",
-    "ro": "și este în nu de la cu un o a se sunt pentru că care să sau toate dar cum ce mi "
-    "îmi te rog mulțumesc da bine acest această pe din mai după până când foarte aici "
+    "ro": "și este în in nu de la cu un o a se sunt pentru că care să sau toate dar cum ce mi "
+    "îmi te rog mulțumesc da bine acest această pe din mai după până când foarte "
     "asta",
     "cs": "a je se na v že to není jsem pro jak s z do nebo ale co tak ano ne děkuji díky "
     "prosím mi mě který která když proč kde už ještě také jsi od po dobře všechny "
