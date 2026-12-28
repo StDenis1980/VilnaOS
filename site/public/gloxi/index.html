@@ -116,6 +116,7 @@
       <span class="badge">Preview for testers</span>
       <h1>Gloxi 0.2</h1>
       <p class="lead">An AI assistant for GNOME that talks to a model on your own computer and acts only with your permission.</p>
+      <p><a class="button" href="#install">Try Gloxi</a></p>
     </div>
     <img src="/assets/gloxi.svg" alt="Gloxi icon" width="140" height="140">
   </section>
@@ -145,8 +146,81 @@
     <p>This is an early version for testing. On a regular Linux, Sandro runs in the same sandbox as Gloxi, so the protection is weaker than it will be in Vilna OS, where Sandro is a separate system service. Do not give Gloxi folders you cannot afford to lose, and keep backups.</p>
   </div>
 
-  <p><a href="/features/">See what Vilna can do, situation by situation</a></p>
   <p><a href="/measurements/">Measurements: how well and how fast Gloxi works, weak results included</a></p>
+
+  <h2 id="features">Situations</h2>
+  <details class="card situation">
+    <summary><span>I don’t want my data in someone else’s cloud</span> <span class="state state-now">Ready to try</span></summary>
+    <p class="say">You write: <strong>“Help me write a letter to my landlord.”</strong></p>
+    <p>Gloxi answers with a model on your own computer. It turns to a cloud only if you switch it on with your own key, and personal data is masked first.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>What if the assistant breaks something?</span> <span class="state state-now">Ready to try</span></summary>
+    <p>Gloxi works only in the folders you choose. Before a change Sandro shows what will happen and waits for your “yes”. In the preview the protection is weaker than it will be in Vilna OS.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Where on earth is that setting?</span> <span class="state state-now">Ready to try</span></summary>
+    <p>Gloxi changes the style, night light, text size, do not disturb and sound, and each change can be undone. It also answers questions about Vilna from built-in help.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>An official letter that makes no sense</span> <span class="state state-off">Written, switched off</span></summary>
+    <p>You paste the text. Gloxi names the office if it knows it, shows the amounts and the deadline as the letter gives them, and checks for signs of a scam. For now in Ukrainian, English, Spanish and Polish. This is not legal advice.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Could this be fraudsters?</span> <span class="state state-off">Written, switched off</span></summary>
+    <p>Paste the message. Gloxi looks for the usual signs: a request for a code or money, haste, a disguised web address. It never says a message is safe. For now in Ukrainian, English, Spanish and Polish.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>I keep forgetting the monthly payments</span> <span class="state state-off">Written, switched off</span></summary>
+    <p>Gloxi keeps reminders that repeat every week, month or year, and dates are worked out by the program’s own rules, not guessed by the model.</p>
+  </details>
+
+  <h2>All features</h2>
+  <table class="bench features">
+    <caption>Everyday with Gloxi</caption>
+    <thead><tr><th scope="col">Feature</th><th scope="col">State</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Talking to a model on your own computer, also without the internet</th><td><span class="state state-now">Ready to try</span></td></tr>
+      <tr><th scope="row">A cloud model with your own key, personal data masked first</th><td><span class="state state-now">Ready to try</span></td></tr>
+      <tr><th scope="row">Finding, reading and changing files in folders you allow, with your permission</th><td><span class="state state-now">Ready to try</span></td></tr>
+      <tr><th scope="row">Dark style, night light, text size, sound, with undo</th><td><span class="state state-now">Ready to try</span></td></tr>
+      <tr><th scope="row">Answers about Vilna from built-in help</th><td><span class="state state-now">Ready to try</span></td></tr>
+      <tr><th scope="row">Says it has no data instead of inventing the weather or a rate</th><td><span class="state state-now">Ready to try</span></td></tr>
+      <tr><th scope="row">The interface in 10 languages today, and 15 soon</th><td><span class="state state-now">Ready to try</span></td></tr>
+      <tr><th scope="row">Calendar and mail: from a letter to an event and a draft reply</th><td><span class="state state-code">Written, not released</span></td></tr>
+      <tr><th scope="row">Weather with official weather warnings</th><td><span class="state state-code">Written, not released</span></td></tr>
+      <tr><th scope="row">Web search, when you set it up</th><td><span class="state state-code">Written, not released</span></td></tr>
+      <tr><th scope="row">Remembering what you ask, and bringing memory over from another assistant</th><td><span class="state state-code">Written, not released</span></td></tr>
+      <tr><th scope="row">Speaking instead of typing, and reading answers aloud</th><td><span class="state state-code">Written, not released</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Documents and safety</caption>
+    <thead><tr><th scope="col">Feature</th><th scope="col">State</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Reading PDF, Word documents, photos and scans</th><td><span class="state state-code">Written, not released</span></td></tr>
+      <tr><th scope="row">Explaining an official letter</th><td><span class="state state-off">Written, switched off</span></td></tr>
+      <tr><th scope="row">Checking a message for signs of a scam</th><td><span class="state state-off">Written, switched off</span></td></tr>
+      <tr><th scope="row">Dates and sums worked out by rules, not by the model</th><td><span class="state state-code">Written, not released</span></td></tr>
+      <tr><th scope="row">Reminders that repeat</th><td><span class="state state-off">Written, switched off</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Next</caption>
+    <thead><tr><th scope="col">Feature</th><th scope="col">State</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Asking Gloxi to find an app for a task</th><td><span class="state state-wip">In the making</span></td></tr>
+      <tr><th scope="row">Gloxi inside the Tinta Office programs</th><td><span class="state state-wip">In the making</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>What the marks mean</h3>
+  <dl class="facts legend">
+    <dt><span class="state state-now">Ready to try</span></dt><dd>It is in the Gloxi 0.2.0 preview that you can download.</dd>
+    <dt><span class="state state-off">Written, switched off</span></dt><dd>Not in the 0.2.0 preview yet. The code is written, and in a later version it stays off by default until we have checked it better.</dd>
+    <dt><span class="state state-code">Written, not released</span></dt><dd>The code is written; it will come with a later version of Gloxi or with the Vilna OS image.</dd>
+    <dt><span class="state state-wip">In the making</span></dt><dd>We are still working on it.</dd>
+  </dl>
 
   <h2>What you need</h2>
   <ul>
