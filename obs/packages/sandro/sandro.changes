@@ -1,8 +1,8 @@
 -------------------------------------------------------------------
 Mon Dec 28 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- vilna-mcp-websearch@.service: a simpler sandbox for the home and
-  runtime folders; the unit failed on the first boot of the image.
+- vilna-mcp-websearch@.service: the session bus is bound into a folder
+  of the unit; SELinux made the unit fail on the first boot of the image.
 
 -------------------------------------------------------------------
 Fri Dec 25 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
