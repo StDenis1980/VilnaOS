@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-    CARDS, CARD_KEYS, CAPITALS, LANGUAGES, NOTICE_HOURS, askArgv, cardOrder, dayPart, gloxiMessage, placeCard, backupWhen, checkTables, countryOfLocale, countryOfZone, forecastBase, forecastUrl,
+    CARDS, CARD_KEYS, LANGUAGES, NOTICE_HOURS, askArgv, cardOrder, dayPart, gloxiMessage, placeCard, backupWhen, checkTables, countryOfLocale, countryOfZone, forecastBase, forecastUrl,
     geocodeUrl, homeCountry, lastBackup, parseForecast, parseGeocode, roundForPrivacy, todayEvents,
     HOT, WINDY_GUSTS, WINDY_WIND, weatherKind, weatherPlace, weatherScene, widgetText,
 } from '../vilna@stdenis1980.github.io/lib/widgets.js';
@@ -21,16 +21,11 @@ test('the country comes from the time zone first, then the region, then the lang
     assert.equal(homeCountry({}), null);
 });
 
-test('by default the weather is for the capital; a chosen place wins', () => {
-    assert.deepEqual(weatherPlace(['', 0, 0], 'ES'), {name: 'Madrid', lat: 40.42, lon: -3.70, capital: true});
-    assert.deepEqual(weatherPlace(['Valencia', 39.47, -0.38], 'ES'), {name: 'Valencia', lat: 39.47, lon: -0.38, capital: false});
-    assert.equal(weatherPlace(['', 0, 0], 'XX'), null);
-    assert.equal(weatherPlace(['Nowhere', 120, 0], null), null, 'junk coordinates are ignored');
-    assert.equal(weatherPlace(['Nowhere', NaN, 0], 'UA').name, 'Київ');
-    for (const [code, [name, lat, lon]] of Object.entries(CAPITALS)) {
-        assert.match(code, /^[A-Z]{2}$/);
-        assert.ok(name && Math.abs(lat) <= 90 && Math.abs(lon) <= 180, code);
-    }
+test('the weather is only for a place the person chose', () => {
+    assert.equal(weatherPlace(['', 0, 0]), null, 'nothing chosen: no capital, nothing to ask for');
+    assert.deepEqual(weatherPlace(['Valencia', 39.47, -0.38]), {name: 'Valencia', lat: 39.47, lon: -0.38});
+    assert.equal(weatherPlace(['Nowhere', 120, 0]), null, 'junk coordinates are ignored');
+    assert.equal(weatherPlace(['Nowhere', NaN, 0]), null);
 });
 
 test('the forecast goes to the own server only when the setting names a valid host', () => {
@@ -180,7 +175,7 @@ test('words in all main languages, English as the fallback', () => {
         assert.ok(t.nextEvent.includes('{what}') && t.nextEvent.includes('{time}') && t.allDayEvent.includes('{what}'), code);
         assert.ok(t.backupOk.split(/\s*:/)[0].length < t.backupOk.length, `${code}: the card name comes before the colon`);
         assert.equal(t.kinds.length, 12, code);
-        assert.ok(t.capital.includes('%s') && t.last.today.includes('%s') && t.last.on.includes('%s'), code);
+        assert.ok(t.last.today.includes('%s') && t.last.on.includes('%s'), code);
         assert.ok(t.dataBy.includes('Open-Meteo'), code);
     }
     assert.equal(widgetText(['uk_UA.UTF-8', 'uk', 'C']).help, 'Чим допомогти?');

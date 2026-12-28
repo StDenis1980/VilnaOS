@@ -6,9 +6,8 @@
 // the dock (place, icon size, hiding, transparency, springy icons) and
 // the fingerprint (tries before the password, and whether a
 // key in the TPM unlocks the «Login» keyring after a fingerprint login).
-// The weather is for the capital of
-// the system's country and nothing about the person's location leaves
-// the computer. To change it the person either types a town (only that
+// There is no weather, and nothing
+// goes to the network, until the person chooses a place. To choose it the person either types a town (only that
 // text goes to Open-Meteo's search) or, after agreeing in a dialog, lets
 // the system find their approximate position, rounded to about 10 km.
 
@@ -24,7 +23,7 @@ import Soup from 'gi://Soup?version=3.0';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
-    CARD_KEYS, cardOrder, geocodeUrl, homeCountry, languageOf, parseGeocode, placeCard, roundForPrivacy, weatherPlace,
+    CARD_KEYS, cardOrder, geocodeUrl, languageOf, parseGeocode, placeCard, roundForPrivacy, weatherPlace,
     widgetText,
 } from './lib/widgets.js';
 import {DISCLAIMER, SITE_URL, alertText} from './lib/alerts.js';
@@ -69,15 +68,6 @@ function readText(path) {
     } catch {
         return null;
     }
-}
-
-function country() {
-    return homeCountry({
-        zone: GLib.TimeZone.new_local().get_identifier(),
-        zoneTab: readText('/usr/share/zoneinfo/zone.tab'),
-        region: new Gio.Settings({schema_id: 'org.gnome.system.locale'}).get_string('region'),
-        lang: GLib.getenv('LANG'),
-    });
 }
 
 export default class VilnaPreferences extends ExtensionPreferences {
@@ -144,16 +134,14 @@ export default class VilnaPreferences extends ExtensionPreferences {
         current.add_suffix(creditLink);
         where.add(current);
 
-        const capitalButton = new Gtk.Button({label: t.backToCapital, valign: Gtk.Align.CENTER});
-        capitalButton.connect('clicked', () => settings.set_value('weather-location', new GLib.Variant('(sdd)', ['', 0, 0])));
-        current.add_suffix(capitalButton);
+        const clearButton = new Gtk.Button({label: t.clearPlace, valign: Gtk.Align.CENTER});
+        clearButton.connect('clicked', () => settings.set_value('weather-location', new GLib.Variant('(sdd)', ['', 0, 0])));
+        current.add_suffix(clearButton);
 
         const showCurrent = () => {
-            const [name, lat, lon] = settings.get_value('weather-location').deepUnpack();
-            const place = weatherPlace([name, lat, lon], country());
-            current.title = !place ? t.chooseCity
-                : place.capital ? t.capital.replace('%s', place.name) : place.name;
-            capitalButton.visible = Boolean(place && !place.capital);
+            const place = weatherPlace(settings.get_value('weather-location').deepUnpack());
+            current.title = place ? place.name : t.chooseCity;
+            clearButton.visible = Boolean(place);
         };
         settings.connect('changed::weather-location', showCurrent);
         showCurrent();

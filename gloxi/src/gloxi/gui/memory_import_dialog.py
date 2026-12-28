@@ -141,6 +141,7 @@ class MemoryImportDialog:
             memory_import.SECRET: _("A password or secret: never saved"),
             memory_import.CARD: _("A card number: never saved"),
             memory_import.IBAN: _("An IBAN: never saved"),
+            memory_import.ID_NUMBER: _("A passport or ID number: never saved"),
         }
 
         def update(*_args) -> None:

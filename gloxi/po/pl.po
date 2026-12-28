@@ -1239,6 +1239,10 @@ msgid "A card number: never saved"
 msgstr "Numer karty: nigdy nie jest zapisywany"
 
 #: src/gloxi/gui/memory_import_dialog.py
+msgid "A passport or ID number: never saved"
+msgstr "Numer paszportu lub dowodu: nigdy nie jest zapisywany"
+
+#: src/gloxi/gui/memory_import_dialog.py
 msgid "A password or secret: never saved"
 msgstr "Hasło lub sekret: nigdy nie jest zapisywane"
 
