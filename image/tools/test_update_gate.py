@@ -105,5 +105,27 @@ class Promotion(unittest.TestCase):
             pc.check_result(result(sources=None), {}, NOW)
 
 
+def results(state="published", code="succeeded", dirty=""):
+    return (
+        f'<resultlist><result repository="openSUSE_Tumbleweed" state="{state}" {dirty}>'
+        f'<status package="a" code="{code}"/><status package="img" code="disabled"/></result>'
+        '<result repository="images" state="building"/></resultlist>'
+    )
+
+
+class Channels(unittest.TestCase):
+    def test_only_a_built_and_published_test_channel_counts(self):
+        pc.check_ready(results())
+        for bad in (results(state="building"), results(code="failed"), results(code="scheduled"),
+                    results(dirty='dirty="true"'), "<resultlist/>"):
+            with self.assertRaises(pc.Refused):
+                pc.check_ready(bad)
+
+    def test_copies_only_what_differs_by_content_not_by_history(self):
+        test = {p: {"rev": "1", "srcmd5": "t" + p, "verifymd5": v} for p, v in (("same", "1"), ("new", "2"), ("changed", "3"))}
+        stable = {"same": {"verifymd5": "1", "srcmd5": "other"}, "changed": {"verifymd5": "old"}, "gone": {"verifymd5": "9"}}
+        self.assertEqual(pc.outdated(test, stable), ["changed", "new"])
+
+
 if __name__ == "__main__":
     unittest.main()

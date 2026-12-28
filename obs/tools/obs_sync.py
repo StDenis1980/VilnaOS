@@ -11,6 +11,7 @@ is taken from the code, so the spec never drifts from it.
 
     obs_sync.py assemble OUT            # write every package to OUT/<name>/
     obs_sync.py upload --project P --user U [--message M] [--dry-run]
+    obs_sync.py project --project P --user U [--dry-run]
 
 ``upload`` needs ``osc`` with credentials for build.opensuse.org. It
 creates or updates the project (``obs/project/_meta``, ``_prjconf``), then
@@ -431,15 +432,20 @@ class Osc:
         return result.stdout
 
 
+def set_project(osc: Osc, work: Path, project: str, user: str) -> None:
+    """Create or update the project itself: its meta and configuration."""
+    (work / "_meta").write_text(render_meta(project, user), encoding="utf-8")
+    osc("meta", "prj", project, "-F", str(work / "_meta"))
+    osc("meta", "prjconf", project, "-F", str(PROJECT / "_prjconf"))
+
+
 def upload(project: str, user: str, message: str, dry_run: bool) -> None:
     if shutil.which("osc") is None:
         raise SystemExit("osc is not installed (zypper in osc, or pip install osc)")
     osc = Osc(dry_run)
     with tempfile.TemporaryDirectory(prefix="vilna-obs-") as tmp:
         work = Path(tmp)
-        (work / "_meta").write_text(render_meta(project, user), encoding="utf-8")
-        osc("meta", "prj", project, "-F", str(work / "_meta"))
-        osc("meta", "prjconf", project, "-F", str(PROJECT / "_prjconf"))
+        set_project(osc, work, project, user)
 
         built = work / "assembled"
         names = assemble(built)
@@ -474,10 +480,17 @@ def main(argv: list[str] | None = None) -> int:
     u.add_argument("--user", required=True, help="OBS user who maintains the project")
     u.add_argument("--message", default=None, help="commit message for changed packages")
     u.add_argument("--dry-run", action="store_true", help="show osc calls, change nothing")
+    s = sub.add_parser("project", help="create/update only the OBS project's meta and configuration")
+    s.add_argument("--project", required=True)
+    s.add_argument("--user", required=True)
+    s.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
     if args.command == "assemble":
         assemble(args.out)
+    elif args.command == "project":
+        with tempfile.TemporaryDirectory(prefix="vilna-obs-") as tmp:
+            set_project(Osc(args.dry_run), Path(tmp), args.project, args.user)
     else:
         message = args.message or "Update from git " + git("rev-parse", "--short", "HEAD").strip()
         upload(args.project, args.user, message, args.dry_run)

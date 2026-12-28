@@ -13,21 +13,32 @@ is fresh, and describes exactly the sources that the test project has now.
         --test home:X:vilna:test --stable home:X:vilna            # dry run
     promote_channel.py promote ... --yes                          # does it
 
-``sources`` and ``promote --yes`` need ``osc`` with credentials. Without
-``--yes`` nothing is written: the tool says what it would copy. Publishing is
+Both commands read OBS through its public API, without credentials, and both
+refuse while the test project is still building or has a failed package: then
+its repository does not hold what its sources say. Only ``promote --yes``
+writes, with ``osc copypac``, and needs ``osc`` with credentials. Publishing is
 a step that is hard to take back, so ``--yes`` is for the person who owns the
-channel, or for a job that person has switched on.
+channel, or for a job that person has switched on (``nightly-qemu.yml``).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
 import subprocess
 import sys
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+
+API = "https://api.opensuse.org/public"
+# The repository that people update from; images are not part of an update.
+REPOSITORY = "openSUSE_Tumbleweed"
+# Package results that leave the published repository as the sources say.
+BUILT = {"succeeded", "disabled", "excluded"}
 
 
 class Refused(Exception):
@@ -65,27 +76,88 @@ def check_result(result: dict, current: dict[str, str], now: datetime, max_age_h
     return sorted(current)
 
 
-def osc(*args: str) -> str:
-    return subprocess.run(["osc", *args], check=True, capture_output=True, text=True).stdout
+def check_ready(results_xml: str) -> None:
+    """Raise ``Refused`` unless the project is fully built and published.
+
+    ``results_xml`` is the answer of ``/build/<project>/_result``. While OBS
+    builds, or when a package fails, the repository still holds the older
+    binary, so a gate run would test something else than the sources.
+    """
+    results = [r for r in ET.fromstring(results_xml).findall("result") if r.get("repository") == REPOSITORY]
+    if not results:
+        raise Refused(f"no build results for the repository {REPOSITORY}")
+    for r in results:
+        if r.get("state") != "published" or r.get("dirty") == "true":
+            raise Refused(f"the repository is not published yet (state {r.get('state')})")
+        bad = sorted(f"{s.get('package')} ({s.get('code')})" for s in r.findall("status") if s.get("code") not in BUILT)
+        if bad:
+            raise Refused("packages are not built: " + ", ".join(bad))
 
 
-def project_sources(project: str) -> dict[str, str]:
-    """``{package: srcmd5}`` of an OBS project (expanded, so links count)."""
-    listing = osc("api", f"/source/{project}")
-    out: dict[str, str] = {}
-    for name in re.findall(r'<entry name="([^"]+)"', listing):
-        info = osc("api", f"/source/{project}/{name}?view=info")
-        m = re.search(r'srcmd5="([0-9a-f]+)"', info)
-        if not m:
-            raise SystemExit(f"promote_channel: no srcmd5 for {project}/{name}")
-        out[name] = m.group(1)
+def parse_sources(listing_xml: str) -> dict[str, dict[str, str]]:
+    """``{package: {rev, srcmd5, verifymd5}}`` from ``/source/<project>?view=info``.
+
+    ``srcmd5`` changes with every change inside one project; ``verifymd5``
+    is the same in two projects that hold the same files.
+    """
+    out: dict[str, dict[str, str]] = {}
+    for info in ET.fromstring(listing_xml).findall("sourceinfo"):
+        name = info.get("package", "")
+        entry = {k: info.get(k, "") for k in ("rev", "srcmd5", "verifymd5")}
+        if not name or not all(entry.values()) or info.find("error") is not None:
+            raise Refused(f"OBS has no complete source information for {name or 'a package'}")
+        out[name] = entry
+    if not out:
+        raise Refused("the project lists no packages")
     return out
+
+
+def outdated(test: dict[str, dict[str, str]], stable: dict[str, dict[str, str]]) -> list[str]:
+    """The packages of the test project whose files the stable one does not have."""
+    return sorted(p for p, t in test.items() if stable.get(p, {}).get("verifymd5") != t["verifymd5"])
+
+
+def fetch(path: str) -> str:
+    with urllib.request.urlopen(API + path, timeout=120) as answer:
+        return answer.read().decode()
+
+
+def project_sources(project: str) -> dict[str, dict[str, str]]:
+    return parse_sources(fetch(f"/source/{project}?view=info"))
+
+
+def ready_sources(project: str) -> dict[str, dict[str, str]]:
+    check_ready(fetch(f"/build/{project}/_result"))
+    return project_sources(project)
+
+
+def osc(*args: str) -> None:
+    subprocess.run(["osc", *args], check=True)
+
+
+def promote(args: argparse.Namespace) -> None:
+    result = json.loads(args.result.read_text())
+    test = ready_sources(args.test)
+    check_result(result, {p: e["srcmd5"] for p, e in test.items()}, datetime.now(timezone.utc), args.max_age_hours)
+    packages = outdated(test, project_sources(args.stable))
+    if not packages:
+        print("nothing to promote: the stable project has the same files")
+        return
+    for name in packages:
+        if not args.yes:
+            print(f"would copy {args.test}/{name} -> {args.stable}/{name}")
+            continue
+        # -r: exactly the revision that was compared, not what lands meanwhile.
+        osc("copypac", "--expand", "-r", test[name]["rev"], args.test, name, args.stable, name)
+        print(f"copied {name}")
+    if not args.yes:
+        print("dry run: nothing was copied (add --yes)")
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("sources", help="print {package: srcmd5} of a project as JSON")
+    s = sub.add_parser("sources", help="print {package: srcmd5} of a fully built project as JSON")
     s.add_argument("--project", required=True)
     g = sub.add_parser("promote", help="copy the tested packages to the stable project")
     g.add_argument("--result", type=Path, required=True)
@@ -95,27 +167,19 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--yes", action="store_true", help="really copy (default: only say what would be copied)")
     args = p.parse_args(argv)
 
-    if args.cmd == "sources":
-        json.dump(project_sources(args.project), sys.stdout, indent=2, sort_keys=True)
-        print()
-        return 0
     try:
-        result = json.loads(args.result.read_text())
-        packages = check_result(result, project_sources(args.test), datetime.now(timezone.utc), args.max_age_hours)
-    except (OSError, ValueError) as e:
-        print(f"promote_channel: cannot read the result: {e}", file=sys.stderr)
-        return 2
+        if args.cmd == "sources":
+            found = ready_sources(args.project)
+            json.dump({p: e["srcmd5"] for p, e in found.items()}, sys.stdout, indent=2, sort_keys=True)
+            print()
+        else:
+            promote(args)
     except Refused as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 1
-    for name in packages:
-        if not args.yes:
-            print(f"would copy {args.test}/{name} -> {args.stable}/{name}")
-            continue
-        osc("copypac", "--expand", args.test, name, args.stable, name)
-        print(f"copied {name}")
-    if not args.yes:
-        print("dry run: nothing was copied (add --yes)")
+    except (OSError, ValueError, urllib.error.URLError, ET.ParseError, subprocess.CalledProcessError) as e:
+        print(f"promote_channel: {e}", file=sys.stderr)
+        return 2
     return 0
 
 
