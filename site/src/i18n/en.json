@@ -342,7 +342,7 @@
   "row_scam": "Checking a message for signs of a scam",
   "row_math": "Dates and sums worked out by rules, not by the model",
   "row_remind": "Reminders that repeat",
-  "row_agents": "Other AI agents (Claude Desktop, Cursor, Goose) reach the system only through Sandro",
+  "row_agents": "Other AI agents (Claude Desktop, Cursor, Goose) can be given access to the system through Sandro",
   "group_os": "The Vilna OS system",
   "row_rollback": "Going back if an update goes wrong",
   "row_store": "An app store that shows what each app may access",
@@ -368,6 +368,6 @@
   "card_windows_h": "I am used to Windows",
   "card_windows_p": "The Windows disk is there to read, and Vilna says plainly which files are only in the cloud. Games run through Steam, and .deb packages install into a separate Debian container.",
   "card_agents_h": "Another AI agent wants to control my computer",
-  "card_agents_p": "Claude Desktop, Cursor or Goose reach the system only through Sandro: you see what will happen and decide.",
+  "card_agents_p": "You can give Claude Desktop, Cursor or Goose access to the system through Sandro: then you see what will happen and decide.",
   "gloxi_try": "Try Gloxi"
 }

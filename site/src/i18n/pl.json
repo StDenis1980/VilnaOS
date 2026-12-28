@@ -342,7 +342,7 @@
   "row_scam": "Sprawdzanie wiadomości pod kątem oszustwa",
   "row_math": "Daty i obliczenia według reguł, nie przez model",
   "row_remind": "Przypomnienia cykliczne",
-  "row_agents": "Inne agenty AI (Claude Desktop, Cursor, Goose) mają dostęp do systemu tylko przez Sandro",
+  "row_agents": "Obcym agentom AI (Claude Desktop, Cursor, Goose) można dać dostęp do systemu przez Sandro",
   "group_os": "System Vilna OS",
   "row_rollback": "Powrót, gdy aktualizacja pójdzie źle",
   "row_store": "Sklep, który pokazuje, do czego ma dostęp każda aplikacja",
@@ -365,9 +365,9 @@
   "card_files_p": "Szyfrowane kopie zapasowe na dysk, pamięć USB lub serwer oraz foldery OneDrive, przy których wybiera się: trzymać na urządzeniu, otwierać na żądanie albo nie synchronizować. Obie rzeczy to na razie prototypy.",
   "card_trust_h": "Czy można ufać tej aplikacji?",
   "card_trust_p": "Sklep mówi prostymi słowami, do czego ma dostęp aplikacja Flatpak.",
-  "card_windows_h": "Jestem przyzwyczajony do Windows",
+  "card_windows_h": "Na co dzień używam Windows",
   "card_windows_p": "Dysk Windows można odczytać, a Vilna mówi wprost, które pliki są tylko w chmurze. Gry działają przez Steam, a pakiety .deb instalują się w osobnym kontenerze Debiana.",
   "card_agents_h": "Obcy agent AI chce sterować moim komputerem",
-  "card_agents_p": "Claude Desktop, Cursor czy Goose docierają do systemu tylko przez usługę Sandro: widać, co się stanie, i to Ty decydujesz.",
+  "card_agents_p": "Claude Desktop, Cursor czy Goose można dać dostęp do systemu przez usługę Sandro: wtedy widać, co się stanie, i to Ty decydujesz.",
   "gloxi_try": "Wypróbuj Gloxi"
 }

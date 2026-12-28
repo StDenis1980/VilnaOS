@@ -342,7 +342,7 @@
   "row_scam": "Žinutės tikrinimas dėl sukčiavimo požymių",
   "row_math": "Datas ir sumas skaičiuoja taisyklės, ne modelis",
   "row_remind": "Pasikartojantys priminimai",
-  "row_agents": "Kiti DI agentai (Claude Desktop, Cursor, Goose) sistemą pasiekia tik per Sandro",
+  "row_agents": "Kitiems DI agentams (Claude Desktop, Cursor, Goose) prieigą prie sistemos galima suteikti per Sandro",
   "group_os": "Sistema Vilna OS",
   "row_rollback": "Grįžimas atgal, jei atnaujinimas nepavyksta",
   "row_store": "Parduotuvė, rodanti, ką pasiekia kiekviena programa",
@@ -365,9 +365,9 @@
   "card_files_p": "Šifruotos atsarginės kopijos į diską, USB atmintinę ar serverį ir OneDrive aplankai, kurių kiekvienam pasirenkate: laikyti įrenginyje, atverti pagal poreikį ar nesinchronizuoti. Abu dalykai kol kas yra prototipai.",
   "card_trust_h": "Ar galima pasitikėti šia programa?",
   "card_trust_p": "Programų parduotuvė paprastais žodžiais pasako, prie ko turi prieigą Flatpak programa.",
-  "card_windows_h": "Esu pripratęs prie Windows",
+  "card_windows_h": "Įprasta dirbti su Windows",
   "card_windows_p": "Windows diską galima skaityti, o Vilna tiesiai pasako, kurie failai yra tik debesyje. Žaidimai veikia per Steam, o .deb paketai įdiegiami į atskirą Debian konteinerį.",
   "card_agents_h": "Svetimas DI agentas nori valdyti mano kompiuterį",
-  "card_agents_p": "Claude Desktop, Cursor ar Goose sistemą pasiekia tik per Sandro: matote, kas nutiks, ir sprendžiate jūs.",
+  "card_agents_p": "Claude Desktop, Cursor ar Goose prieigą prie sistemos galite suteikti per Sandro: tada matote, kas nutiks, ir sprendžiate jūs.",
   "gloxi_try": "Išbandyti Gloxi"
 }

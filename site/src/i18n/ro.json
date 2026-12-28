@@ -342,7 +342,7 @@
   "row_scam": "Verificarea unui mesaj pentru semne de înșelătorie",
   "row_math": "Date și calcule făcute după reguli, nu de model",
   "row_remind": "Mementouri repetate",
-  "row_agents": "Alți agenți AI (Claude Desktop, Cursor, Goose) ajung la sistem doar prin Sandro",
+  "row_agents": "Altor agenți AI (Claude Desktop, Cursor, Goose) li se poate da acces la sistem prin Sandro",
   "group_os": "Sistemul Vilna OS",
   "row_rollback": "Revenire dacă o actualizare dă greș",
   "row_store": "Un magazin care arată la ce are acces fiecare aplicație",
@@ -365,9 +365,9 @@
   "card_files_p": "Copii de siguranță criptate pe un disc, un stick USB sau un server și dosare OneDrive pentru care alegi la fiecare: păstrat pe dispozitiv, deschis la cerere sau nesincronizat. Deocamdată ambele sunt prototipuri.",
   "card_trust_h": "Pot avea încredere în această aplicație?",
   "card_trust_p": "Magazinul spune în cuvinte simple la ce are acces o aplicație Flatpak.",
-  "card_windows_h": "Sunt obișnuit cu Windows",
+  "card_windows_h": "Vin din Windows",
   "card_windows_p": "Discul Windows poate fi citit, iar Vilna spune deschis ce fișiere sunt doar în cloud. Jocurile merg prin Steam, iar pachetele .deb se instalează într-un container Debian separat.",
   "card_agents_h": "Alt agent IA vrea să-mi controleze calculatorul",
-  "card_agents_p": "Claude Desktop, Cursor sau Goose ajung la sistem doar prin Sandro: vezi ce urmează să se întâmple și tu hotărăști.",
+  "card_agents_p": "Poți da lui Claude Desktop, Cursor sau Goose acces la sistem prin Sandro: atunci vezi ce urmează să se întâmple și tu hotărăști.",
   "gloxi_try": "Încearcă Gloxi"
 }

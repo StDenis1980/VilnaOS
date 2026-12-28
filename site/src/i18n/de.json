@@ -342,7 +342,7 @@
   "row_scam": "Nachricht auf Betrugszeichen prüfen",
   "row_math": "Daten und Summen nach Regeln statt durch das Modell",
   "row_remind": "Wiederkehrende Erinnerungen",
-  "row_agents": "Andere KI-Agenten (Claude Desktop, Cursor, Goose) kommen nur über Sandro ans System",
+  "row_agents": "Anderen KI-Agenten (Claude Desktop, Cursor, Goose) kann man über Sandro Zugriff auf das System geben",
   "group_os": "Das System Vilna OS",
   "row_rollback": "Zurück, wenn ein Update schiefgeht",
   "row_store": "Ein Store, der zeigt, worauf jede App zugreifen darf",
@@ -368,6 +368,6 @@
   "card_windows_h": "Ich bin Windows gewohnt",
   "card_windows_p": "Die Windows-Festplatte lässt sich lesen, und Vilna sagt offen, welche Dateien nur in der Cloud liegen. Spiele laufen über Steam, und .deb-Pakete werden in einen eigenen Debian-Container installiert.",
   "card_agents_h": "Ein fremder KI-Agent will meinen Computer steuern",
-  "card_agents_p": "Claude Desktop, Cursor oder Goose erreichen das System nur über Sandro: Sie sehen, was passieren wird, und entscheiden.",
+  "card_agents_p": "Claude Desktop, Cursor oder Goose können Sie über Sandro Zugriff auf das System geben: Dann sehen Sie, was passieren wird, und entscheiden.",
   "gloxi_try": "Gloxi ausprobieren"
 }

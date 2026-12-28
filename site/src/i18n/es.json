@@ -342,7 +342,7 @@
   "row_scam": "Revisar un mensaje en busca de señales de estafa",
   "row_math": "Fechas y cuentas calculadas con reglas, no por el modelo",
   "row_remind": "Recordatorios que se repiten",
-  "row_agents": "Otros agentes de IA (Claude Desktop, Cursor, Goose) acceden al sistema solo a través de Sandro",
+  "row_agents": "A otros agentes de IA (Claude Desktop, Cursor, Goose) se les puede dar acceso al sistema a través de Sandro",
   "group_os": "El sistema Vilna OS",
   "row_rollback": "Volver atrás si una actualización sale mal",
   "row_store": "Una tienda que muestra a qué puede acceder cada aplicación",
@@ -365,9 +365,9 @@
   "card_files_p": "Copias de seguridad cifradas en un disco, una memoria USB o un servidor, y carpetas de OneDrive en las que eliges para cada una: guardarla en el equipo, abrirla bajo demanda o no sincronizarla. Las dos cosas son todavía prototipos.",
   "card_trust_h": "¿Puedo fiarme de esta aplicación?",
   "card_trust_p": "La tienda dice con palabras sencillas a qué tiene acceso una aplicación Flatpak.",
-  "card_windows_h": "Estoy acostumbrado a Windows",
+  "card_windows_h": "Vengo de Windows",
   "card_windows_p": "El disco de Windows se puede leer, y Vilna dice claramente qué archivos están solo en la nube. Los juegos funcionan con Steam y los paquetes .deb se instalan en un contenedor Debian aparte.",
   "card_agents_h": "Otro agente de IA quiere controlar mi equipo",
-  "card_agents_p": "Claude Desktop, Cursor o Goose solo llegan al sistema a través de Sandro: ves lo que va a pasar y decides tú.",
+  "card_agents_p": "Puedes dar a Claude Desktop, Cursor o Goose acceso al sistema a través de Sandro: entonces ves lo que va a pasar y decides tú.",
   "gloxi_try": "Probar Gloxi"
 }

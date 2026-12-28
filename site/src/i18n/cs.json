@@ -342,7 +342,7 @@
   "row_scam": "Kontrola zprávy, zda nejde o podvod",
   "row_math": "Data a výpočty podle pravidel, ne modelem",
   "row_remind": "Opakované připomínky",
-  "row_agents": "Jiní AI agenti (Claude Desktop, Cursor, Goose) se k systému dostanou jen přes Sandro",
+  "row_agents": "Jiným AI agentům (Claude Desktop, Cursor, Goose) lze dát přístup k systému přes Sandro",
   "group_os": "Systém Vilna OS",
   "row_rollback": "Návrat zpět, když se aktualizace nepovede",
   "row_store": "Obchod, který ukazuje, k čemu má každá aplikace přístup",
@@ -365,9 +365,9 @@
   "card_files_p": "Šifrované zálohy na disk, USB nebo server a složky OneDrive, u kterých si vybíráte: ponechat v zařízení, otevírat na vyžádání, nebo nesynchronizovat. Obojí je zatím prototyp.",
   "card_trust_h": "Můžu téhle aplikaci věřit?",
   "card_trust_p": "Obchod jednoduchými slovy řekne, k čemu má aplikace Flatpak přístup.",
-  "card_windows_h": "Jsem zvyklý na Windows",
+  "card_windows_h": "Přecházím z Windows",
   "card_windows_p": "Disk Windows lze číst a Vilna otevřeně říká, které soubory jsou jen v cloudu. Hry běží přes Steam a balíčky .deb se instalují do samostatného kontejneru Debianu.",
   "card_agents_h": "Cizí agent AI chce ovládat můj počítač",
-  "card_agents_p": "Claude Desktop, Cursor nebo Goose se do systému dostanou jen přes službu Sandro: vidíte, co se stane, a rozhodujete vy.",
+  "card_agents_p": "Claude Desktop, Cursor nebo Goose můžete dát přístup do systému přes službu Sandro: pak vidíte, co se stane, a rozhodujete vy.",
   "gloxi_try": "Vyzkoušet Gloxi"
 }
