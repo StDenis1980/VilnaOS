@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import time
 import traceback
+from pathlib import Path
 
 import pytest
 
@@ -99,8 +100,16 @@ def assert_no_leak(exc: BaseException) -> None:
 
 
 def test_package_under_test_is_this_worktree() -> None:
+    # An rpm build tests the installed copy, so compare the code, not the path.
     assert privacy_gateway.__file__ is not None
-    assert "privacy-gateway/src/privacy_gateway" in privacy_gateway.__file__.replace("\\", "/")
+    tested = Path(privacy_gateway.__file__).parent
+    source = Path(__file__).resolve().parents[1] / "src" / "privacy_gateway"
+
+    def modules(root: Path) -> dict[str, bytes]:
+        return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*.py")}
+
+    assert modules(source)
+    assert modules(tested) == modules(source)
 
 
 # --- flag off: today's behaviour stays ------------------------------------------
