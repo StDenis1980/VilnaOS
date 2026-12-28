@@ -23,7 +23,7 @@ from pathlib import Path
 
 REQUIRED = ("Microsoft Corporation UEFI CA 2011", "Microsoft UEFI CA 2023")
 DEFAULT = "/usr/share/efi/*/shim*.efi"
-OID_COMMON_NAME = b"\x55\x04\x03"  # 2.5.4.3
+OID_COMMON_NAME = b"\x55\x04\x03"  # the X.520 commonName attribute
 PKCS_SIGNED_DATA = 2  # WIN_CERTIFICATE.wCertificateType
 MAX_SIZE = 32 << 20  # a shim is about 1 MiB
 
