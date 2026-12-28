@@ -623,9 +623,32 @@ _BEFORE_PLACE = re.compile(r"\b(?:(?i:в|у|во|w|we|v|ve|in|en|orai|oras|egura
 _WEATHER_WORDS = frozenset(("orai", "oras", "eguraldia", "pogoda", "počasí", "weather", "погода"))
 
 
+# Polish words for a day relative to today, as whole words. After the conjunction
+# "a" ("a jutro?", "a dzisiaj?") the preposition pattern reads them as a place.
+_POLISH_DAY_WORDS = frozenset(
+    _fold(w) for w in ("jutro", "dzisiaj", "dziś", "dzis", "wczoraj", "pojutrze", "przedwczoraj")
+)
+# Words that may stand beside such a day word in the model's place ("jutro rano").
+_POLISH_DAY_BESIDE = frozenset(
+    _fold(w) for w in ("rano", "wieczorem", "wieczór", "nocą", "w", "we", "na", "od", "do", "po")
+)
+
+
+def _polish_day_place(place: str) -> bool:
+    """Whether ``place`` is only a Polish day word, which is never the town asked about."""
+    words = [_fold(w) for w in re.findall(r"[^\W\d_]+", place)]
+    if not words or not any(w in _POLISH_DAY_WORDS for w in words):
+        return False
+    return all(w in _POLISH_DAY_WORDS or w in _POLISH_DAY_BESIDE for w in words)
+
+
 def _not_a_place(word: str) -> bool:
     folded = _folded_words(word)
-    return _said(folded, _NOT_PLACES) or _said(folded, _NOT_PLACES_PL_CS)
+    return (
+        _said(folded, _NOT_PLACES)
+        or _said(folded, _NOT_PLACES_PL_CS)
+        or _fold(word) in _POLISH_DAY_WORDS
+    )
 
 
 def _place_named(text: str) -> bool:
@@ -2034,6 +2057,16 @@ class Secretary:
             # The model echoed a weekday of the message as the place ("pogoda w piątek" ->
             # "piątek"). A weekday kept from the previous question is left alone.
             place = previous["place"] if previous else ""
+            other = ""
+        elif place and _polish_day_place(place) and _day_word_said(place.split()[0], text):
+            # The model echoed a Polish day word of the message as the place
+            # ("pogoda jutro" -> "jutro"). The town written after "w"/"we" is used when
+            # there is one, else the town of the previous weather answer.
+            named = _named_after(text)
+            if named and not _polish_day_place(named):
+                place = named
+            else:
+                place = previous["place"] if previous else ""
             other = ""
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = weather_card.days_until(text, self.today) or (_days_ahead(text) if days <= 2 else 0)

@@ -113,7 +113,10 @@ def test_files_in_folders_of_the_control_archive_are_not_the_control_file(tmp_pa
             ).encode(),
         }
     )
-    deb = _deb(tmp_path, [("debian-binary", b"2.0\n"), ("control.tar", raw), ("data.tar", b"")])
+    deb = _deb(
+        tmp_path,
+        [("debian-binary", b"2.0\n"), ("control.tar", raw), ("data.tar", tar_bytes({}))],
+    )
     assert debfile.read(deb).name == "good"
 
 

@@ -147,18 +147,56 @@ def _attr(attrs: dict[str, str], name: str) -> str:
     return ""
 
 
-def _clean_text(value: str, *, max_len: int) -> str:
-    """Strip bidirectional and control characters; collapse whitespace."""
+# Invisible format characters (D300): zero-width space/joiners, word joiner
+# and invisible operators, BOM, soft hyphen, Mongolian vowel separator,
+# combining grapheme joiner, interlinear annotation, variation selectors,
+# deprecated format controls and Unicode tag characters.
+_INVISIBLE_RANGES: tuple[tuple[int, int], ...] = (
+    (0x00AD, 0x00AD),
+    (0x034F, 0x034F),
+    (0x115F, 0x1160),
+    (0x17B4, 0x17B5),
+    (0x180B, 0x180F),
+    (0x200B, 0x200D),
+    (0x2060, 0x2064),
+    (0x206A, 0x206F),
+    (0x3164, 0x3164),
+    (0xFE00, 0xFE0F),
+    (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0),
+    (0xFFF9, 0xFFFB),
+    (0xE0000, 0xE007F),
+    (0xE0100, 0xE01EF),
+)
+
+
+def _is_invisible(code: int) -> bool:
+    return any(low <= code <= high for low, high in _INVISIBLE_RANGES)
+
+
+def clean_text(value: str, *, max_len: int) -> str:
+    """Strip control, C1, bidirectional and invisible characters; collapse whitespace.
+
+    Line breaks, tabs, U+0085, U+2028 and U+2029 become spaces. Letters of any
+    script, combining marks and ordinary spaces are kept.
+    """
     out: list[str] = []
     for ch in value:
         code = ord(ch)
-        if ch in "\t\n\r\u2028\u2029":
+        if ch in "\t\n\r\x85\u2028\u2029":
             out.append(" ")
             continue
         if code < 32 or code == 0x7F or 0x80 <= code <= 0x9F or code in _BIDI:
             continue
+        if 0xD800 <= code <= 0xDFFF or code in {0xFFFE, 0xFFFF} or _is_invisible(code):
+            continue
         out.append(ch)
     return " ".join("".join(out).split())[:max_len]
+
+
+def _clean_text(value: str, *, max_len: int) -> str:
+    """Strip bidirectional and control characters; collapse whitespace."""
+    return clean_text(value, max_len=max_len)
 
 
 def _drop_illegal_xml_chars(text: str) -> str:

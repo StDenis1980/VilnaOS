@@ -200,9 +200,47 @@ class Store:
                 return item
         raise ReminderError(f"no reminder {id_!r}")
 
+    def _follow_zone(self, data: dict, now: datetime) -> bool:
+        """Move a repeating reminder whose stored offset is not the current zone's
+        to its anchor wall time in the current zone. Returns whether anything changed.
+        """
+        changed = False
+        for index, item in enumerate(data["items"]):
+            if "repeat" not in item or "anchor" not in item:
+                continue
+            due = datetime.fromisoformat(item["due"])
+            here = due.astimezone()
+            if here.utcoffset() == due.utcoffset() and here.replace(tzinfo=None) == due.replace(
+                tzinfo=None
+            ):
+                continue
+            anchor = datetime.fromisoformat(item["anchor"])
+            if here.replace(tzinfo=None).time() == anchor.time() and here.date() == due.date():
+                # Same wall time already (only the offset text differs): just restamp.
+                data["items"][index] = {**item, "due": here.isoformat(timespec="minutes")}
+                changed = True
+                continue
+            try:
+                if here > now:
+                    # Not yet rung: the same day at the anchor wall time, if still ahead.
+                    same_day = datetime.combine(here.date(), anchor.time()).astimezone()
+                    if same_day > now and same_day.date() == here.date():
+                        ring = same_day
+                    else:
+                        ring = next_ring(here, item["repeat"], now, item["anchor"])
+                else:
+                    ring = here  # already due: shown once, then rescheduled as usual
+            except ReminderError:
+                continue
+            data["items"][index] = {**item, "due": ring.isoformat(timespec="minutes")}
+            changed = True
+        return changed
+
     def take_due(self, now: datetime) -> list[dict]:
         """Remove and return the reminders whose moment has come."""
         data = self._read()
+        if self._follow_zone(data, now):
+            self._write(data)
         due = [i for i in data["items"] if datetime.fromisoformat(i["due"]) <= now]
         if due:
             kept = []

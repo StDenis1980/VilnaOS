@@ -494,6 +494,22 @@ jobs:
           uv run pytest ../tools/test_po_lengths_d241.py
           uv run pytest ../tools/test_no_raw_bidi_d243.py
           uv run pytest ../tools/test_xfail_report.py
+          uv run pytest ../tools/test_network_endpoints.py
+          uv run pytest ../tools/test_check_site_privacy.py
+          uv run pytest ../tools/test_secureboot_certs.py
+          uv run pytest ../tools/test_verify_download.py
+          uv run pytest ../tools/test_drive_report.py
+          uv run pytest ../tools/test_net_diagnose_d307.py
+          uv run pytest ../tools/test_check_crisis_lines.py
+          uv run pytest ../tools/test_check_site_numbers.py
+          uv run pytest ../tools/test_help_d315.py
+          uv run pytest ../tools/test_check_cra_docs.py
+          uv run pytest ../tools/test_advisory_page.py
+          PYTHONPATH=../mcp/websearch/src uv run pytest tests/test_web_search_setup_d311.py
+          VILNA_CHECK_SITE_PRIVACY=1 uv run python ../tools/check_site_privacy.py
+          VILNA_CHECK_SITE_NUMBERS=1 uv run python ../tools/check_site_numbers.py
+          VILNA_CHECK_CRA_DOCS=1 uv run python ../tools/check_cra_docs.py
+          VILNA_NETWORK_ENDPOINTS=1 uv run python ../tools/network_endpoints.py
       # The window needs PyGObject, which uv's Python has not: the system one runs it.
       - name: What the chat window tells a screen reader (#775)
         if: matrix.python == '3.13'

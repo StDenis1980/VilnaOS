@@ -33,6 +33,11 @@ def usb_devices(plan: dict[str, Any], survey: dict[str, Any]) -> dict[str, str]:
     return out
 
 
+def _owner_only(path: str, flags: int) -> int:
+    # 0o600: only the owner reads the key where the file system keeps modes.
+    return os.open(path, flags | os.O_NOFOLLOW, 0o600)
+
+
 def write(directory: Path, key: str, heading: str) -> Path:
     """The key in a new text file in ``directory``; never over an older one.
 
@@ -43,15 +48,22 @@ def write(directory: Path, key: str, heading: str) -> Path:
     data = f"{heading}\r\n\r\n{key}\r\n".encode()
     for n in range(1, 100):
         path = Path(directory) / (f"{FILE_NAME}.txt" if n == 1 else f"{FILE_NAME}-{n}.txt")
+        made = False
         try:
-            with open(path, "xb") as f:
+            with open(path, "xb", opener=_owner_only) as f:
+                made = True
                 f.write(data)
                 f.flush()
                 os.fsync(f.fileno())
+            if path.read_bytes() != data:
+                raise OSError("the file read back differs")
         except FileExistsError:
             continue
-        if path.read_bytes() != data:
-            raise OSError("the file read back differs")
+        except BaseException:
+            # A failed or interrupted write leaves no half file with the key.
+            if made:
+                path.unlink(missing_ok=True)
+            raise
         return path
     raise OSError("too many recovery key files on the stick")
 

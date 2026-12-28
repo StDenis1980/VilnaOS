@@ -40,8 +40,9 @@ def available() -> bool:
 def _secret_tool(run: Runner, *args: str, text: str | None = None) -> subprocess.CompletedProcess:
     try:
         return run(("secret-tool", *args), input=text, capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.SubprocessError, UnicodeDecodeError) as exc:
-        raise SearchAccessError(_("The GNOME keyring did not answer.")) from exc
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+        pass  # raised below, so that no traceback keeps what the keyring printed
+    raise SearchAccessError(_("The GNOME keyring did not answer."))
 
 
 def _item(provider: str) -> tuple[str, ...]:

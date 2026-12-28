@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from vilna_mcp_news.catalog import host_is_local_or_private
+
 MAX_ID = 80
 MAX_NAME = 200
 MAX_URL = 2048
@@ -84,6 +86,12 @@ def _feed_url(value: Any) -> str:
         raise CatalogError("source URLs must have a host")
     if parts.port not in (None, 443):
         raise CatalogError("source URLs may use only the default https port")
+    try:
+        host = parts.hostname or ""
+    except ValueError as exc:
+        raise CatalogError("source URLs must have a valid host") from exc
+    if host_is_local_or_private(host):
+        raise CatalogError("source URLs must not point to local or private addresses")
     return url
 
 

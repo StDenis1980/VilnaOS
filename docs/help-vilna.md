@@ -47,9 +47,39 @@ Open "Appearance" in the system settings and choose the dark style (dark mode). 
 
 No. By default Gloxi uses the model on your computer and your conversations do not leave it. You turn the cloud on yourself, with your own key to a service you choose, and personal data is masked on your device before sending. What the service does with the masked text is set by its own policy. Gloxi sends no usage statistics; feedback and crash reports leave the computer only with your consent.
 
+## Can Gloxi show the news, and where does it get the headlines?
+
+Yes, when this ability is turned on in the Gloxi settings (it is off by default). Gloxi reads only the sources from the catalogue that you chose yourself, and shows the headlines with the source name, the time and a link. It does not return the article texts and does not invent anything: if there is no network or the source did not answer, it says plainly that there is no news. News is live data, so it needs network access, and Gloxi asks for permission for it.
+
+## Can Gloxi tell me what computer I have, the disk, memory, battery, Wi-Fi?
+
+Yes, when the hardware tool is turned on (it is off by default). Gloxi only reads: the processor model, the memory, the graphics card, the free space on the disks, the wear and charge of the battery, the speed and signal of Wi-Fi or the cable, and which system services have failed. It does not show serial numbers, MAC and IP addresses, network names, the computer name or the user name. This tool does not measure internet speed. Drivers in Vilna come with the kernel and the system update, so the answer to "do the drivers need updating" is a system update.
+
+## How do I set a reminder or an alarm through Gloxi?
+
+Say, for example, "remind me at 18:00 to buy bread" or "in 20 minutes turn off the stove". Gloxi sets the reminder, and a separate service shows it at its time. A one-time reminder is not repeated after it is shown. You can list and cancel reminders in words, and a cancellation can be undone. This ability is turned on in the Gloxi settings (it is off by default) and does not need the network.
+
+A repeating reminder, including an alarm, can be asked for every day, on weekdays, on weekends, every week, every two weeks, every month or every year. It rings at the same time by the local clock, so the change to summer or winter time does not shift it. Weekly and longer repeats are counted from the first time: "every month on the 31st" rings on the last day of a shorter month, and on the 31st again when the month has that day. Every year on 29 February it rings on 28 February in a year that is not a leap year, and on 29 February again in a leap year. Gloxi sets a weekly, monthly or yearly repeat only when it is clear which day to start from; otherwise it asks instead of inventing a date. Gloxi does not set a repeat with an end, such as "until March" or "5 times", and says so.
+
+If the computer was off, a missed reminder is shown once after it is turned on, marked as late when more than 5 minutes have passed. A repeating one then moves on to the next future time and does not show each missed time separately.
+
+Cancelling a repeating reminder cancels the whole series. Skipping only one time is not possible yet.
+
+## How do I bring memory from another assistant into Gloxi?
+
+Open the Gloxi window and press the "What Gloxi remembers about you" button at the top, then "Bring memory from another assistant". Ask your old assistant to write out what it remembers about you and the instructions you gave it (the "Copy the request" button copies such a request), and paste the answer. Or press "Choose a file…" and choose a .md or .txt file, or a ZIP archive with such files. Gloxi does not bring over a whole chat history. Everything stays on this computer. The same works on the command line with `gloxi memory import`: a file, or `-` for pasted text.
+
+Press "Show entries": Gloxi shows the entries it found, and none of them is ticked in advance. Only the ones you tick yourself and save with "Save ticked" are stored. On the command line, `gloxi memory import` without `--keep` only shows the numbered entries and saves nothing; to save, run it again with `--keep` and the numbers, for example `--keep 1,3-5`.
+
+An entry that Gloxi already remembers is marked "Already remembered" and is not saved a second time. Passwords and secrets, payment card numbers and IBANs that Gloxi recognises are not shown and are never saved. An entry that reads like an order to the assistant gets the note "Reads like an order to the assistant: check it"; it is saved only if you tick it yourself. Gloxi remembers at most 50 facts.
+
 ## How do I turn on web search in Gloxi, where do I enter the tester password or the Brave key?
 
 Open the Gloxi window and press the "Web search" button at the top (the globe icon). Turn on "Let Gloxi search the web" (off by default; it takes effect the next time Gloxi starts). Testers choose "A SearXNG server", keep the address https://search.vilnaos.com and enter the name and password they were given; your own SearXNG server is entered the same way. The other choice is Brave Search with your own key, which you get from Brave under its terms. Press "Save". The password and the key are kept in the GNOME keyring. The service you choose gets what you search for. "Remove" erases what was saved.
+
+## Does Gloxi know the weather, and where does it get it?
+
+Gloxi gets the weather and a forecast for 1–7 days from Open-Meteo, when the weather tool is turned on and you allowed the network. The request carries only coordinates rounded to 0.1°, without the name of the place. If the tool is missing or the network is off, Gloxi says plainly that there is no data, instead of inventing a temperature or a forecast.
 
 ## Does Gloxi tell whether a letter or a message is a scam?
 
@@ -82,6 +112,16 @@ Gloxi is the assistant of the Vilna system and runs on your computer. Among othe
 - show the state of backups and start a backup, and show the saved system states for rolling back an update.
 
 Gloxi does anything risky only after your "yes" through Sandro. Some abilities are turned on separately in the Gloxi settings: reminders, hardware information, weather and news. Live data from the network (weather, news) is available only when it is turned on and the network is allowed; otherwise Gloxi says plainly that there is no data.
+
+## What is the disk recovery key, and when does the installer show it?
+
+If disk encryption is chosen during installation ("Encrypted, with a recovery key", "Encrypted, with a PIN at every start" or "Encrypted with a passphrase"), the Sandro screen "Confirm the installation" shows the recovery key before the installation starts: eight groups of eight letters, separated by dashes. If "Not encrypted" is chosen, there is no key.
+
+The key opens the encrypted disk if it does not open any other way. When the TPM chip opens the disk, the key is needed after a change of the hardware or of Secure Boot; with a PIN at start, also when the PIN is forgotten; with a passphrase, when it is forgotten. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna. Nobody else has the key, not even Vilna.
+
+You can write the key down or take a photo of it, save it as a file on a USB stick with "Save to a USB stick", or show it as a QR code for a phone camera with "Show as a QR code for a phone". For a screen reader there is the button "Read the key aloud". The key is not sent to the network, a printer or a cloud. The stick can only be a removable or USB disk, not the one the live system runs from and not the one Vilna is installed to; if there is more than one stick, leave only one. The file on the stick has a name with the words recovery key and the extension .txt. Saving again does not replace the older file: the new one gets a number in its name. If the stick was plugged in after the plan was made, it has to be taken out before the installation.
+
+This step cannot be skipped while the disk is encrypted: the install button becomes available only after you type two random groups of the key and tick "I saved the key, and not only on this computer". "Back to the plan" installs nothing; if you come back to this screen later, the key is the same. The temporary copy of the key that the installation itself uses is overwritten and removed by the installer afterwards.
 
 ## How do I sign a document in Ukraine with an electronic signature: Diia.Signature, a qualified signature, a key file?
 

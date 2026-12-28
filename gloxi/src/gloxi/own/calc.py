@@ -178,6 +178,8 @@ def _calculate(expression: str) -> tuple[Decimal, str | None]:
     converted = _try_convert(text)
     if converted is not None:
         return converted
+    if _DATE_LIKE.search(text):
+        raise CalcError("a date is not arithmetic")
     text = _ROUNDED_TO.sub(r"round(\1; \2)", text)
     return _evaluate(_to_python(text)), None
 
@@ -254,6 +256,19 @@ def _temperature(amount: Decimal, src: str, dst: str) -> Decimal:
         return _bounded((amount - Decimal(32)) * Decimal(5) / Decimal(9))
     raise CalcError("temperature can only be converted between C and F")
 
+
+# D298: three numbers joined by the same "/" or "-" with a year (four digits, or two at
+# the end): "25/12/2026", "2026/12/25", "12/25/26", "2026-12-25", "25-12-2026". Such a
+# date is refused, not computed as a division or a subtraction, also with more after it
+# ("2026-12-25 + 1", "2026-12-25-1"). "1/2/3" and "5-3-1" stay.
+_DATE_LIKE = re.compile(
+    r"(?<![\d/.,])(?:"
+    r"\d{4}\s*/\s*\d{1,2}\s*/\s*\d{1,2}"
+    r"|\d{1,2}\s*/\s*\d{1,2}\s*/\s*(?:\d{4}|\d{2})"
+    r"|\d{4}\s*-\s*\d{1,2}\s*-\s*\d{1,2}"
+    r"|\d{1,2}\s*-\s*\d{1,2}\s*-\s*(?:\d{4}|\d{2})"
+    r")(?!\d|[.,]\d)"
+)
 
 # A scientific number such as 1e2 or 3,14E-2: the letter is part of the number.
 _SCI = re.compile(r"\d+(?:[.,]\d+)?[eE][+-]?\d+")

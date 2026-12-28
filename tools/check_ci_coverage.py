@@ -156,6 +156,24 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/tester_selfcheck.py": (
         "an interactive checklist for alpha testers; its tests run in ci.yml"
     ),
+    "tools/check_crisis_lines.py": (
+        "it asks for a language on every line, which gloxi/src/gloxi/data/crisis_lines.toml gives only where it differs; off unless VILNA_CHECK_CRISIS_LINES=1; tools/test_check_crisis_lines.py tests it in ci.yml"
+    ),
+    "tools/advisory_page.py": (
+        "it builds an advisory page from data a person gives it, off unless VILNA_ADVISORY_PAGE=1; tools/test_advisory_page.py tests it in ci.yml"
+    ),
+    "tools/drive_report.py": (
+        "it reports on a drive from data a person collects, off unless enabled; tools/test_drive_report.py tests it in ci.yml"
+    ),
+    "tools/net_diagnose_portal.py": (
+        "it reads a network snapshot a person gives it, off unless enabled; tools/test_net_diagnose_d307.py tests it in ci.yml"
+    ),
+    "tools/secureboot_certs.py": (
+        "it reads Secure Boot certificate lists from the computer it runs on, off unless enabled; tools/test_secureboot_certs.py tests it in ci.yml"
+    ),
+    "tools/verify_download.py": (
+        "a person runs it on a downloaded image, off unless enabled; tools/test_verify_download.py tests it in ci.yml"
+    ),
     "tools/questionnaire_score.py": (
         "scores SUS and UEQ-S answers from an anonymised CSV a person supplies, "
         "off unless VILNA_QUESTIONNAIRE_SCORE=1; tools/test_questionnaire_score.py tests it in ci.yml"
