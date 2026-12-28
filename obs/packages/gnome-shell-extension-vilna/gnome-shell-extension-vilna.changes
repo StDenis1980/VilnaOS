@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Sun Dec 27 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.52: «reduce motion» of GNOME 51 is followed: windows only fade, no
+  wobble or springy dock icons, panels and the weather card change without
+  sliding or turning, the sky stands still.
+-------------------------------------------------------------------
 Wed Dec 23 19:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.50: the weather widget can ask the person's own Open-Meteo server

@@ -26,3 +26,18 @@ msgstr "{folder}: toate cele {count} fișiere sunt pe disc"
 
 msgid "Show in Files"
 msgstr "Arată în Fișiere"
+
+msgid "These folders were moved into OneDrive, so copy your files from there: {folders}."
+msgstr "Aceste dosare au fost mutate în OneDrive, așa că copiați fișierele de acolo: {folders}."
+
+msgid "Google documents on this disk are only links, not the documents themselves: {count}. Download them from drive.google.com."
+msgstr "Documentele Google de pe acest disc sunt doar legături, nu documentele în sine: {count}. Descărcați-le de pe drive.google.com."
+
+msgid "Google Drive was used on this computer. Files that it only streams are not on this disk. Download them from drive.google.com."
+msgstr "Pe acest calculator s-a folosit Google Drive. Fișierele pe care doar le transmite nu sunt pe acest disc. Descărcați-le de pe drive.google.com."
+
+msgid "Before you copy files from the Windows disk"
+msgstr "Înainte de a copia fișiere de pe discul Windows"
+
+msgid "{folder}: not fully checked. Files found on the disk: {count}; others may be only in the cloud."
+msgstr "{folder}: verificare incompletă. Fișiere găsite pe disc: {count}; altele pot fi doar în cloud."
