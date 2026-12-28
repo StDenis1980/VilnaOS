@@ -50,7 +50,7 @@ CHECKED = {
 MAKES_A_WINDOW = re.compile(
     r"\b(?:Adw\.(?:Application|Preferences)?Window|Gtk\.(?:Application)?Window|"
     r"Adw\.(?:Alert|Preferences|Message|About)?Dialog|Gtk\.(?:Message)?Dialog)\b"
-    r"(?=\(|\):)"
+    r"(?=(?:\.new\w*)?\(|\):)"
 )
 
 
