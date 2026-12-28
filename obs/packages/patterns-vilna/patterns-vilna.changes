@@ -1,8 +1,13 @@
 -------------------------------------------------------------------
 Mon Dec 28 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.31: gio-branding-Vilna and distrobox-branding-Vilna instead of
+- 0.32: gio-branding-Vilna and distrobox-branding-Vilna instead of
   openSUSE's branding packages; descriptions name Aeon Desktop
+
+-------------------------------------------------------------------
+Sun Dec 27 11:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.31: vilna-mcp-rates, official exchange rates for Gloxi (VilnaOS #936)
 
 -------------------------------------------------------------------
 Sun Dec 27 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
