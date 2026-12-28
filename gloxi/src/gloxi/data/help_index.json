@@ -1255,6 +1255,12 @@
       "text": "Gloxi používá malý model přímo na vašem počítači a vaše slova z něj neodcházejí. Cloud použije jen tehdy, když ho zapnete a souhlasíte, a než cokoli odešle, citlivé údaje se skryjí už na počítači."
     },
     {
+      "heading": "Přihlášky k testování",
+      "lang": "cs",
+      "path": "site/src/i18n/cs.json",
+      "text": "Seznam testerů se ptá na e-mail, jazyk testování, počítač a to, co chcete testovat. Je jen pro osoby od 18 let.\n\n Základem je váš souhlas (čl. 6(1)(a) GDPR); zaznamenáváme datum a verzi textu, který jste zaškrtli. Odpovědi používáme jen k výběru testerů a abychom vám psali o testování. Jsou uloženy na našem serveru reports.vilnaos.com u IONOS v EU, bez IP adres, a nikomu je nepředáváme.\n\n Smažeme je nejpozději po 18 měsících. Chcete-li je smazat dříve, pošlete svůj e-mail přes formulář zpětné vazby a napište to."
+    },
+    {
       "heading": "Sandro",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
@@ -1324,7 +1330,7 @@
       "heading": "Změny",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Když se něco změní, tuto stránku aktualizujeme; celá její historie je ve veřejném repozitáři. Naposledy aktualizováno: 12. listopadu 2026."
+      "text": "Když se něco změní, tuto stránku aktualizujeme; celá její historie je ve veřejném repozitáři. Poslední aktualizace: 28. prosince 2026."
     },
     {
       "heading": "Zpětná vazba",
@@ -1367,6 +1373,12 @@
       "lang": "de",
       "path": "site/src/i18n/de.json",
       "text": "Wenn Sie lieber öffentlich schreiben, nutzen Sie GitHub Issues . Sicherheitslücken melden Sie bitte vertraulich: siehe Sicherheit ."
+    },
+    {
+      "heading": "Anmeldung zum Testen",
+      "lang": "de",
+      "path": "site/src/i18n/de.json",
+      "text": "Die Testerliste fragt nach Ihrer E-Mail, der Testsprache, Ihrem Computer und was Sie testen möchten. Sie ist nur für Personen ab 18 Jahren.\n\n Grundlage ist Ihre Einwilligung (Art. 6(1)(a) DSGVO); wir halten Datum und Version des Textes fest, den Sie angehakt haben. Die Antworten nutzen wir nur, um Tester auszuwählen und Ihnen zum Testen zu schreiben. Sie liegen auf unserem Server reports.vilnaos.com bei IONOS in der EU, ohne IP-Adressen, und werden an niemanden weitergegeben.\n\n Spätestens nach 18 Monaten löschen wir sie. Für eine frühere Löschung senden Sie Ihre E-Mail über das Feedback-Formular und schreiben Sie das dazu."
     },
     {
       "heading": "Cloud nur mit deinem Schlüssel",
@@ -1642,7 +1654,7 @@
       "heading": "Änderungen",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Wenn sich etwas ändert, aktualisieren wir diese Seite; ihre ganze Geschichte steht im öffentlichen Repository. Zuletzt aktualisiert: 12. November 2026."
+      "text": "Wenn sich etwas ändert, aktualisieren wir diese Seite; ihr ganzer Verlauf liegt im öffentlichen Repository. Zuletzt aktualisiert: 28. Dezember 2026."
     },
     {
       "heading": "An honest word about the Gloxi preview",
@@ -1666,7 +1678,7 @@
       "heading": "Changes",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "When something changes, we update this page; its full history is in the public repository. Last updated: 12 November 2026."
+      "text": "When something changes, we update this page; its full history is in the public repository. Last updated: 28 December 2026."
     },
     {
       "heading": "Cloud only with your key",
@@ -1837,6 +1849,12 @@
       "text": "Found a vulnerability in Vilna OS, Gloxi or Sandro? Please tell us privately first, so we can fix it before anyone can misuse it."
     },
     {
+      "heading": "Signing up to test",
+      "lang": "en",
+      "path": "site/src/i18n/en.json",
+      "text": "The testers list asks for your email, the language you would test in, your computer and what you would like to test. It is only for people aged 18 or older.\n\n The basis is your consent (Art. 6(1)(a) GDPR); we record the date and the version of the text you ticked. We use the answers only to choose testers and to write to you about testing. They are stored on our server reports.vilnaos.com at IONOS in the EU, without IP addresses, and are not passed to anyone else.\n\n We delete them after 18 months at the latest. To have them deleted sooner, send your email address through the feedback form and say so."
+    },
+    {
       "heading": "Study it, change it, pass it on",
       "lang": "en",
       "path": "site/src/i18n/en.json",
@@ -1966,7 +1984,7 @@
       "heading": "Cambios",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Cuando algo cambia, actualizamos esta página; todo su historial está en el repositorio público. Última actualización: 12 de noviembre de 2026."
+      "text": "Cuando algo cambia, actualizamos esta página; todo su historial está en el repositorio público. Última actualización: 28 de diciembre de 2026."
     },
     {
       "heading": "Con sinceridad sobre esta versión",
@@ -2051,6 +2069,12 @@
       "lang": "es",
       "path": "site/src/i18n/es.json",
       "text": "Usa el aviso privado de vulnerabilidades de GitHub: solo tú y nosotros vemos el informe. No abras un issue público ni lo cuentes en opiniones públicas.\n\n Informar de una vulnerabilidad\n\n Si no tienes cuenta de GitHub, escríbenos por correo. Todavía no ciframos el correo, así que empieza con una descripción breve, sin detalles del exploit: security@vilnaos.com"
+    },
+    {
+      "heading": "Inscripción para probar",
+      "lang": "es",
+      "path": "site/src/i18n/es.json",
+      "text": "La lista de probadores pide su correo, el idioma de las pruebas, su ordenador y qué quiere probar. Es solo para mayores de 18 años.\n\n La base es su consentimiento (art. 6(1)(a) del RGPD); anotamos la fecha y la versión del texto que marcó. Usamos las respuestas solo para elegir probadores y escribirle sobre las pruebas. Se guardan en nuestro servidor reports.vilnaos.com, en IONOS en la UE, sin direcciones IP, y no se entregan a nadie más.\n\n Las borramos como máximo a los 18 meses. Para borrarlas antes, envíe su correo por el formulario de opinión y pídalo."
     },
     {
       "heading": "Instalación",
@@ -2347,6 +2371,12 @@
       "text": "Gloxi utilise un petit modèle directement sur votre ordinateur, et vos mots n'en sortent pas. Il ne fait appel au cloud que si vous l'activez et l'acceptez, et avant tout envoi, les données sensibles sont masquées sur votre ordinateur."
     },
     {
+      "heading": "Inscription aux tests",
+      "lang": "fr",
+      "path": "site/src/i18n/fr.json",
+      "text": "La liste des testeurs demande votre e-mail, la langue de test, votre ordinateur et ce que vous voulez tester. Elle est réservée aux personnes de 18 ans ou plus.\n\n La base est votre consentement (art. 6(1)(a) du RGPD) ; nous notons la date et la version du texte que vous avez coché. Les réponses servent uniquement à choisir des testeurs et à vous écrire au sujet des tests. Elles sont conservées sur notre serveur reports.vilnaos.com chez IONOS dans l'UE, sans adresses IP, et ne sont transmises à personne d'autre.\n\n Nous les supprimons au plus tard après 18 mois. Pour les supprimer plus tôt, envoyez votre e-mail par le formulaire d'avis en le demandant."
+    },
+    {
       "heading": "Installation",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
@@ -2398,7 +2428,7 @@
       "heading": "Modifications",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Quand quelque chose change, nous mettons cette page à jour ; tout son historique se trouve dans le dépôt public. Dernière mise à jour : 12 novembre 2026."
+      "text": "Quand quelque chose change, nous mettons cette page à jour ; tout son historique est dans le dépôt public. Dernière mise à jour : 28 décembre 2026."
     },
     {
       "heading": "Noms et logos",
@@ -2677,6 +2707,12 @@
       "text": "Versione di prova: non rispetta ancora il regolamento UE sulla ciberresilienza (CRA) ed è disponibile solo per i test.\n\n Gloxi 0.2.0 preview è uscito il 13 dicembre 2026. È una versione di prova.\n\n Scarica gloxi.flatpak e gloxi.flatpak.sha256 dall'ultima versione:\n\n Versioni su GitHub\n\n Verifica che il file sia completo e non sia stato sostituito:\n sha256sum -c gloxi.flatpak.sha256\n\n Installa l'ambiente GNOME da Flathub (se non ce l'hai ancora) e Gloxi stesso:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Avvia Gloxi dal menu delle applicazioni o con flatpak run io.github.stdenis1980.Gloxi . Al primo avvio Gloxi chiede prima di scaricare il modello (Qwen3 4B, circa 2,5 GB) e ne verifica il checksum. Nulla che ti riguardi viene inviato.\n\n Per rimuoverlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (aggiungi --delete-data per cancellare anche il modello e le impostazioni)."
     },
     {
+      "heading": "Iscrizione ai test",
+      "lang": "it",
+      "path": "site/src/i18n/it.json",
+      "text": "La lista dei tester chiede email, lingua del test, computer e che cosa vuole provare. È solo per chi ha almeno 18 anni.\n\n La base è il suo consenso (art. 6(1)(a) del GDPR); registriamo la data e la versione del testo che ha selezionato. Usiamo le risposte solo per scegliere i tester e scriverle riguardo ai test. Sono conservate sul nostro server reports.vilnaos.com presso IONOS nell'UE, senza indirizzi IP, e non vengono cedute a nessuno.\n\n Le cancelliamo al più tardi dopo 18 mesi. Per cancellarle prima, invii la sua email tramite il modulo di feedback e lo chieda."
+    },
+    {
       "heading": "Link",
       "lang": "it",
       "path": "site/src/i18n/it.json",
@@ -2692,7 +2728,7 @@
       "heading": "Modifiche",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Quando qualcosa cambia, aggiorniamo questa pagina; tutta la sua storia è nel repository pubblico. Ultimo aggiornamento: 12 novembre 2026."
+      "text": "Quando qualcosa cambia, aggiorniamo questa pagina; la sua cronologia completa è nel repository pubblico. Ultimo aggiornamento: 28 dicembre 2026."
     },
     {
       "heading": "Nessuna garanzia",
@@ -3028,7 +3064,7 @@
       "heading": "Pakeitimai",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Kai kas nors pasikeičia, šį puslapį atnaujiname; visa jo istorija yra viešoje saugykloje. Paskutinį kartą atnaujinta 2026 m. lapkričio 12 d."
+      "text": "Kai kas nors pasikeičia, atnaujiname šį puslapį; visa jo istorija yra viešoje saugykloje. Paskutinį kartą atnaujinta: 2026 m. gruodžio 28 d."
     },
     {
       "heading": "Pavadinimai ir logotipai",
@@ -3065,6 +3101,12 @@
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
       "text": "Vilna OS, Gloxi ir Sandro yra laisvoji programinė įranga. Jų kodas yra viešoje saugykloje pagal GPL-3.0-or-later arba Apache-2.0; kiekviename faile nurodyta kurią. Šios svetainės kodas ir tekstai pateikiami pagal GPL-3.0-or-later."
+    },
+    {
+      "heading": "Registracija testuoti",
+      "lang": "lt",
+      "path": "site/src/i18n/lt.json",
+      "text": "Testuotojų sąrašas klausia el. pašto, testavimo kalbos, kompiuterio ir ką norite testuoti. Jis skirtas tik asmenims nuo 18 metų.\n\n Pagrindas yra jūsų sutikimas (BDAR 6(1)(a) str.); užrašome datą ir teksto, kurį pažymėjote, versiją. Atsakymus naudojame tik testuotojams atrinkti ir rašyti jums apie testavimą. Jie saugomi mūsų serveryje reports.vilnaos.com, IONOS duomenų centre ES, be IP adresų, ir niekam neperduodami.\n\n Ištriname juos vėliausiai po 18 mėnesių. Kad ištrintume anksčiau, atsiųskite savo el. paštą per atsiliepimų formą ir apie tai parašykite."
     },
     {
       "heading": "Sandro",
@@ -3421,6 +3463,12 @@
       "text": "Właściciel\n projekt Vilna OS\n\n Kontakt\n formularz opinii (zostaw e-mail, jeśli chcesz odpowiedzi)\n\n Strona\n vilnaos.com"
     },
     {
+      "heading": "Zapisy na testy",
+      "lang": "pl",
+      "path": "site/src/i18n/pl.json",
+      "text": "Lista testerów pyta o e-mail, język testów, komputer i to, co chcesz testować. Jest tylko dla osób, które ukończyły 18 lat.\n\n Podstawą jest twoja zgoda (art. 6(1)(a) RODO); zapisujemy datę i wersję tekstu, który zaznaczono. Odpowiedzi używamy tylko do wyboru testerów i pisania w sprawie testów. Są przechowywane na naszym serwerze reports.vilnaos.com w IONOS w UE, bez adresów IP, i nikomu ich nie przekazujemy.\n\n Usuwamy je najpóźniej po 18 miesiącach. Aby usunąć wcześniej, wyślij swój e-mail przez formularz opinii i napisz o tym."
+    },
+    {
       "heading": "Zgłoś prywatnie",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
@@ -3430,7 +3478,7 @@
       "heading": "Zmiany",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Gdy coś się zmienia, aktualizujemy tę stronę; cała jej historia jest w publicznym repozytorium. Ostatnia aktualizacja: 12 listopada 2026."
+      "text": "Gdy coś się zmienia, aktualizujemy tę stronę; cała jej historia jest w publicznym repozytorium. Ostatnia aktualizacja: 28 grudnia 2026 r."
     },
     {
       "heading": "Acest site",
@@ -3604,7 +3652,7 @@
       "heading": "Modificări",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Când se schimbă ceva, actualizăm această pagină; întregul ei istoric se află în depozitul public. Ultima actualizare: 12 noiembrie 2026."
+      "text": "Când se schimbă ceva, actualizăm această pagină; tot istoricul ei este în depozitul public. Ultima actualizare: 28 decembrie 2026."
     },
     {
       "heading": "Nimic fără permisiunea ta",
@@ -3727,6 +3775,12 @@
       "text": "Prima versiune · în dezvoltare\n\nPrima versiune Vilna se numește Blavet. În valenciană, cuvântul înseamnă atât albăstreaua, cât și pescărușul albastru, o pasăre mică albastră cu pieptul portocaliu."
     },
     {
+      "heading": "Înscrierea la teste",
+      "lang": "ro",
+      "path": "site/src/i18n/ro.json",
+      "text": "Lista testerilor cere e-mailul, limba de testare, calculatorul și ce doriți să testați. Este doar pentru persoane de cel puțin 18 ani.\n\n Temeiul este consimțământul dumneavoastră (art. 6(1)(a) GDPR); notăm data și versiunea textului pe care l-ați bifat. Folosim răspunsurile doar pentru a alege testeri și a vă scrie despre testare. Sunt păstrate pe serverul nostru reports.vilnaos.com la IONOS în UE, fără adrese IP, și nu le dăm nimănui altcuiva.\n\n Le ștergem cel târziu după 18 luni. Pentru ștergere mai devreme, trimiteți e-mailul prin formularul de feedback și cereți acest lucru."
+    },
+    {
       "heading": "Întâi întreabă",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
@@ -3847,6 +3901,12 @@
       "text": "Файли Gloxi і код лежать на GitHub. Коли ви переходите туди чи завантажуєте випуск, діє політика приватності GitHub . Відгуки в GitHub Issues публічні."
     },
     {
+      "heading": "Запис на тестування",
+      "lang": "uk",
+      "path": "site/src/i18n/uk.json",
+      "text": "Список тестерів питає вашу пошту, мову тестування, комп'ютер і що ви хочете тестувати. Він лише для людей від 18 років.\n\n Підстава — ваша згода (ст. 6(1)(a) GDPR); ми записуємо дату й версію тексту, під яким ви поставили позначку. Відповіді використовуємо лише щоб відбирати тестерів і писати вам про тестування. Вони зберігаються на нашому сервері reports.vilnaos.com в IONOS у ЄС, без IP-адрес, і нікому не передаються.\n\n Видаляємо їх найпізніше через 18 місяців. Щоб видалити раніше, надішліть свою пошту через форму відгуку й напишіть про це."
+    },
+    {
       "heading": "Звіти про збої",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
@@ -3856,7 +3916,7 @@
       "heading": "Зміни",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Коли щось змінюється, ми оновлюємо цю сторінку; уся її історія — у відкритому репозиторії. Останнє оновлення: 12 листопада 2026 року."
+      "text": "Коли щось змінюється, ми оновлюємо цю сторінку; уся її історія — у відкритому репозиторії. Останнє оновлення: 28 грудня 2026 року."
     },
     {
       "heading": "Коли",
