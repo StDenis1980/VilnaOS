@@ -717,3 +717,33 @@ def test_next_ring_never_returns_a_moment_that_is_not_after_now() -> None:
         now = local("2026-03-29T02:30")
         nxt = next_ring(due, repeat, now, "2026-03-29T02:30")
         assert nxt > now, repeat
+
+
+@pytest.mark.parametrize(
+    ("repeat", "switch_utc", "first_ring"),
+    [
+        # Well before the ring, just before it, and between the new and the old moment:
+        # in the last case the ring keeps its old moment, already Tuesday in Kyiv.
+        ("weekly", "2026-12-12T10:00", "2026-12-14"),
+        ("weekly", "2026-12-14T21:00", "2026-12-14"),
+        ("weekly", "2026-12-14T22:00", "2026-12-15"),
+        ("monthly", "2026-12-12T10:00", "2026-12-14"),
+    ],
+)
+def test_a_change_of_zone_keeps_the_day_of_a_late_reminder(
+    person: Person, repeat: str, switch_utc: str, first_ring: str
+) -> None:
+    use_tz(MADRID)
+    person.add("medicine", "2026-12-14T23:30", repeat)
+    fired = person.simulate(
+        utc("2026-12-11T00:00"),
+        utc("2027-01-20T00:00"),
+        step=timedelta(minutes=30),
+        switches=((utc(switch_utc), KYIV), (utc("2026-12-16T12:00"), MADRID)),
+    )
+    days = [f.day for f in fired]
+    series = ["2026-12-14", "2026-12-21", "2026-12-28", "2027-01-04", "2027-01-11", "2027-01-18"]
+    wanted = series if repeat == "weekly" else ["2026-12-14", "2027-01-14"]
+    # A ring moved past midnight by the trip still counts for its own day, once.
+    assert days == [first_ring, *wanted[1:]], days
+    assert all(f.clock == "23:30" for f in fired[1:]), [(f.day, f.clock) for f in fired]

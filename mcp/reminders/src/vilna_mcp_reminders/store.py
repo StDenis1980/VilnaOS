@@ -89,6 +89,18 @@ def _ring_days(repeat: str, first: date, after: date) -> Iterator[date]:
             yield date(year, month + 1, min(first.day, calendar.monthrange(year, month + 1)[1]))
 
 
+def _series_day(repeat: str, first: date, around: date) -> date:
+    """The day of the series that ``around`` stands for.
+
+    A change of zone can have moved a late or early reminder over midnight, so
+    the day before and the day after are looked at too.
+    """
+    for day in (around, around - timedelta(days=1), around + timedelta(days=1)):
+        if day in _ring_days(repeat, first, day):
+            return day
+    return around
+
+
 def clean_text(text: Any) -> str:
     if not isinstance(text, str):
         raise ReminderError("text must be a string")
@@ -222,12 +234,15 @@ class Store:
                 continue
             try:
                 if here > now:
-                    # Not yet rung: the same day at the anchor wall time, if still ahead.
-                    same_day = datetime.combine(here.date(), anchor.time()).astimezone()
-                    if same_day > now and same_day.date() == here.date():
+                    # Not yet rung: its own day at the anchor wall time, if still ahead.
+                    day = _series_day(item["repeat"], anchor.date(), due.date())
+                    same_day = datetime.combine(day, anchor.time()).astimezone()
+                    if same_day > now and same_day.date() == day:
                         ring = same_day
-                    else:
+                    elif item["repeat"] in _DAYS:
                         ring = next_ring(here, item["repeat"], now, item["anchor"])
+                    else:
+                        ring = here  # skipping it would lose a whole week or month
                 else:
                     ring = here  # already due: shown once, then rescheduled as usual
             except ReminderError:
