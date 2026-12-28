@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Manifest for the "rates" MCP server (mcp/rates): official exchange rates of
+# the ECB and the National Bank of Ukraine. The requests carry no amount and no
+# currency. The answer holds only numbers, currency codes and a date, all
+# checked by the program, so it does not taint the conversation. The server
+# marks the call as reaching the internet, so Sandro asks (R3).
+# Gloxi offers this operation only when [tools] rates is on (off by default).
+tool = "org.vilna.mcp.rates"
+description = "Official exchange rates"
+
+[launch]
+program = "vilna-mcp-rates"
+module = "vilna_mcp_rates"
+args = []
+
+[operations.exchange_rate]
+level = "R1"
+summary = "Convert a sum at the official exchange rate"

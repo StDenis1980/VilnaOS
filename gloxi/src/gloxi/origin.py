@@ -15,13 +15,14 @@ from dataclasses import dataclass
 from gettext import gettext as _
 
 from gloxi.i18n import N_
-from gloxi.tools import NEWS_TOOL, SPEEDTEST_TOOL, WEATHER_TOOL, WEBSEARCH_TOOL
+from gloxi.tools import NEWS_TOOL, RATES_TOOL, SPEEDTEST_TOOL, WEATHER_TOOL, WEBSEARCH_TOOL
 from gloxi.where import THIS_COMPUTER
 
 # The programs whose data comes from a public service on the internet.
 ONLINE: dict[str, str] = {
     WEATHER_TOOL: N_("weather (Open-Meteo)"),
     NEWS_TOOL: N_("news feeds"),
+    RATES_TOOL: N_("exchange rates (ECB, National Bank of Ukraine)"),
     WEBSEARCH_TOOL: N_("web search"),
     SPEEDTEST_TOOL: N_("connection speed test"),
 }
