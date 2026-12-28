@@ -93,8 +93,8 @@ DATA = b"zim bytes"
 NAME = "wikipedia_uk_top_mini_2026-10.zim"
 
 
-def _kiwix(sha=None, data=DATA, host="download.kiwix.org"):
-    href = f"https://{host}/zim/wikipedia/{NAME}.meta4"
+def _kiwix(sha=None, data=DATA, host="lb.download.kiwix.org"):
+    href = f"https://{host}/zim/wikipedia/{NAME}"
     feed = (
         '<feed xmlns="http://www.w3.org/2005/Atom"><entry><flavour>mini</flavour>'
         f'<link rel="{download.ACQUISITION}" href="{href}"/></entry></feed>'
@@ -145,3 +145,9 @@ def test_a_damaged_file_is_not_kept(tmp_path, kwargs):
 def test_another_host_in_the_catalog_is_not_used():
     opener, _ = _kiwix(host="evil.example")
     assert download.find("wikipedia_uk_top", "mini", opener) is None
+
+
+def test_english_asks_for_the_simple_wiktionary():
+    assert download.wanted("en")[1] == ("wiktionary_en-simple_all", "nopic")
+    book = library.parse(library.Path("wiktionary_en-simple_all_nopic_2026-10.zim"))
+    assert book is not None and book.host == "simple.wiktionary.org"

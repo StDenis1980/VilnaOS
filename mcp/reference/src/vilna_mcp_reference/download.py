@@ -27,8 +27,9 @@ from typing import IO
 
 from vilna_mcp_reference import library
 
-CATALOG = "https://library.kiwix.org/catalog/v2/entries"
-HOST = "download.kiwix.org"
+CATALOG = "https://opds.library.kiwix.org/catalog/v2/entries"
+# The catalog links to the load balancer; adding ".meta4" gives size and checksum.
+HOSTS = ("lb.download.kiwix.org", "download.kiwix.org")
 MAX_XML = 2 * 1024 * 1024
 _ATOM = "{http://www.w3.org/2005/Atom}"
 _META = "{urn:ietf:params:xml:ns:metalink}"
@@ -79,7 +80,7 @@ def _xml(url: str, opener: Opener) -> ET.Element:
 def wanted(lang: str) -> list[tuple[str, str]]:
     """``(catalog name, flavour)`` of the light set for a language."""
     # The English Wiktionary alone is about 15 GB; the simple one is small.
-    words = "wiktionary_en_simple_all" if lang == "en" else f"wiktionary_{lang}_all"
+    words = "wiktionary_en-simple_all" if lang == "en" else f"wiktionary_{lang}_all"
     return [(f"wikipedia_{lang}_top", "mini"), (words, "nopic")]
 
 
@@ -92,21 +93,21 @@ def find(name: str, flavour: str, opener: Opener = _open) -> Remote | None:
             continue
         for link in entry.iter(f"{_ATOM}link"):
             href = link.get("href") or ""
-            if link.get("rel") != ACQUISITION or not href.endswith(".meta4"):
+            if link.get("rel") != ACQUISITION:
                 continue
             parts = urllib.parse.urlsplit(href)
-            if parts.scheme != "https" or parts.hostname != HOST:
+            if parts.scheme != "https" or parts.hostname not in HOSTS:
                 continue
-            book = library.parse(Path(parts.path.removesuffix(".meta4")))
+            book = library.parse(Path(parts.path))
             if book is None or book.flavour != flavour:
                 continue
             when = (book.year, book.month)
             if newest is None or when > newest[0]:
-                newest = (when, href, book)
+                newest = (when, href.removesuffix(".meta4"), book)
     if newest is None:
         return None
     _, href, book = newest
-    meta = _xml(href, opener)
+    meta = _xml(f"{href}.meta4", opener)
     node = meta.find(f"{_META}file")
     size = node.findtext(f"{_META}size", "") if node is not None else ""
     sha = ""
@@ -115,7 +116,7 @@ def find(name: str, flavour: str, opener: Opener = _open) -> Remote | None:
             sha = (item.text or "").strip().lower()
     if not size.isdigit() or len(sha) != 64:
         raise DownloadError(f"Kiwix gave no size or checksum for {book.path.name}")
-    return Remote(book.path.name, href.removesuffix(".meta4"), int(size), sha, book)
+    return Remote(book.path.name, href, int(size), sha, book)
 
 
 def human(size: int) -> str:
