@@ -58,15 +58,15 @@ modules:
       - type: extra-data
         filename: claude-desktop.deb
         only-arches: [x86_64]
-        url: https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_amd64.deb
-        sha256: "7e381601d86570149643d52e9b89c26575ab12fa788aa41ffdd4cca5b0638cf8"
-        size: 191718584
+        url: https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.3155.2_amd64.deb
+        sha256: "e99991bef3885b50237c0abd65259d2c501f1d4f86638efc708320f0e9dbcdd0"
+        size: 190710684
       - type: extra-data
         filename: claude-desktop.deb
         only-arches: [aarch64]
-        url: https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_arm64.deb
-        sha256: "239c20d218456cacc656d48382fd59116325ac679aa4e476377af1456ac85715"
-        size: 184303444
+        url: https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.3155.2_arm64.deb
+        sha256: "0f4e299dbffd9cec7bc96be3cdfdbe4f0576fa1e24559f30caa27ff7ddb3ce67"
+        size: 182428032
       - type: file
         path: apply_extra.sh
       - type: file

@@ -1985,6 +1985,11 @@ msgid "I searched and found nothing about this."
 msgstr ""
 
 #: src/gloxi/sources.py
+#, python-brace-format
+msgid "No offline reference is on this computer yet. To download one, run in a terminal: vilna-reference get {lang}"
+msgstr ""
+
+#: src/gloxi/sources.py
 msgid "Sources:"
 msgstr ""
 
