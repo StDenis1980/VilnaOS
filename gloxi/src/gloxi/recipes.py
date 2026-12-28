@@ -1474,6 +1474,39 @@ def _leftover_query(text: str, stems: Sequence[str]) -> str:
     return plain_line(" ".join(parts))[:MAX_QUERY]
 
 
+# Words that may stand between "install" and the name of a shown app, and after it.
+_AROUND_NAME = frozenset(
+    {"the", "a", "app", "program", "please", "me", "програму", "застосунок", "мені"}
+    | {"будь", "ласка", "el", "la", "programa", "por", "favor", "aplicación"}
+)
+# A whole app id written out ("org.telegram.desktop"): three or more dotted parts.
+_APP_ID = re.compile(r"(?<![\w./-])[A-Za-z]\w*(?:\.[A-Za-z0-9_-]+){2,}(?![\w/])")
+
+
+def _app_id_asked(text: str, offered: Sequence[Mapping[str, str]]) -> str:
+    """The one app the message names beyond doubt, or "".
+
+    An app id written out, or the name of an app the last answer showed with nothing but
+    the request around it: "Install Paint" after "Tux Paint" was shown is not Tux Paint.
+    """
+    if found := _APP_ID.search(text):
+        return found.group()
+    said = text.casefold().rstrip(" .!?…»”\"'")
+    for polite in ("please", "будь ласка", "por favor"):
+        said = said.removesuffix(polite).rstrip(" ,")
+    for app in sorted(offered, key=lambda a: -len(a["name"])):
+        name = app["name"].casefold().rstrip(".")
+        if not name or not said.endswith(name):
+            continue
+        before = said[: -len(name)]
+        if before and before[-1].isalnum():
+            continue
+        left = _leftover_query(before, _INSTALL).casefold().split()
+        if all(word in _AROUND_NAME for word in left):
+            return app["app_id"]
+    return ""
+
+
 def _format_desc(description: str) -> str:
     return f", {description}" if description else ""
 
@@ -1603,7 +1636,9 @@ class RecipeEngine:
         today: date,
         user_turn: int,
         on_tool: Callable[[ToolOutcome], None] | None = None,
+        offered: Sequence[Mapping[str, str]] = (),
     ) -> None:
+        self.offered = offered  # apps the last answer showed (name, app_id)
         self.tools = tools
         self.complete = complete
         self.today = today
@@ -1714,12 +1749,16 @@ class RecipeEngine:
                 ctx["place"] = _place_to_list(ctx["destination"])
             return
         if name == "query":
-            ctx["query"] = _leftover_query(str(ctx.get("text") or ""), _INSTALL)
+            text = str(ctx.get("text") or "")
+            ctx["app_id_asked"] = _app_id_asked(text, self.offered)
+            ctx["query"] = ctx["app_id_asked"] or _leftover_query(text, _INSTALL)
             return
         if name == "apps":
             found = ctx.get("found")
             result = found.result if isinstance(found, ToolOutcome) else None
-            ctx["apps"] = apps_from(result)
+            apps = apps_from(result)
+            exact = app_in(ctx.get("app_id_asked"), apps)
+            ctx["apps"] = [exact] if exact else apps
             return
 
     def _check(self, name: str, ctx: Mapping[str, Any]) -> bool:

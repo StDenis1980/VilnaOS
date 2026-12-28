@@ -24,7 +24,7 @@ def _phrases(phrases: str) -> frozenset[str]:
 
 # "find", "recommend", "I need": the start of a request for an app.
 ASK = _folded("""
-    знайди знаити пошук пошукаи шукаи шукаю порадь порад підкажи запропонуи потрібн треба
+    знайди знаити пошук пошукаи шукаи шукаю порадь порад підкажи запропонуи потрібн потрібен треба
     порекомендуи хочу$
     find search recommend suggest looking need$ know$ want$
     busca buscar encuentra recomienda recomiend sugiere necesito quiero$
@@ -43,13 +43,14 @@ ASK = _folded("""
 # "which", "what", "is there": also the start of a question about the computer ("which
 # app is using the memory?"), so on its own it asks for nothing: a purpose must follow.
 QUESTION = _folded("""
-    яка$ який$ які$ яку$ яке$ чи$ which$ what$ qué$ cuál$ jaki$ jaka$ jakie$ welche gibt$ quel
+    яка$ який$ які$ яку$ яке$ чи$ якась$ якиись$ якісь$ which$ what$ qué$ cuál$ jaki$ jaka$ jakie$
+    welche gibt$ quel
     quelle quale jaký$ jaká$ kokia kokią quin$ qual$ cal$
 """)
 # What marks that purpose after the program word. A bare "to" does not: "which app is
 # connected to the internet?"
 PURPOSE = _folded("""
-    для$ щоб$ for$ para$ pour$ pro$ dla$ zum$ zur$ für$ per$ pentru$ skirta$
+    для$ щоб$ вміє$ вміють$ for$ para$ pour$ pro$ dla$ zum$ zur$ für$ per$ pentru$ skirta$
     use$ використ usar$ używać benutzen utiliser usare folosi použít naudoti
 """)
 # A question about what is already here is not a search of the store.
@@ -69,7 +70,7 @@ PROGRAM = _folded("""
 KIND = _folded("""
     редактор editor editeur éditeur плеєр player гру$ гра$ ігри game games juego juegos
     spiel jeu gioco joc hra$ hrę gra$ grę žaidim xogo joko jogo
-    *programm *software *app$
+    *programm *software *app$ *-клієнт$ *-client$
 """)
 FOR = _phrases("для щоб for to para pour pro do dla zum zur für per pentru skirta per")
 # Between the request and the program: the program word belongs to something else then
@@ -119,6 +120,9 @@ FILLERS = _phrases("""
     um uma algum alguma boa grátis há favor
     among серед
 """)
+# "Чим тут редагувати фото?": no word for a program, the verb asks for one.
+WITH_WHAT = _folded("редагувати монтувати малювати сканувати")
+WITH_WHAT_WORDS = 6
 FIND_STEPS = 5  # words between the request and the program word, at most
 MAX_WORDS = 25
 MAX_QUERY = 120
@@ -155,6 +159,9 @@ def query(asked: str) -> str | None:
         and not (i + 1 < len(folded) and _is(folded[i + 1], NOT_AFTER))
     ]
     if not programs:
+        verb = [i for i, w in enumerate(folded[1:4], 1) if _is(w, WITH_WHAT)]
+        if folded[0] == _fold("чим") and verb and len(folded) <= WITH_WHAT_WORDS:
+            return " ".join(tokens[verb[0] :])[:MAX_QUERY]
         return None
     asks = [i for i, w in enumerate(folded) if _is(w, ASK) and i not in programs]
     questions = [i for i, w in enumerate(folded) if _is(w, QUESTION) and i not in programs]
@@ -182,12 +189,15 @@ def query(asked: str) -> str | None:
 
     # "Програма для монтажу відео": the program and its purpose, nothing else.
     opening = programs[0] == 0 and len(folded) > 2 and folded[1] in FOR
-    if not (opening or any(asked_for(i) for i in programs)):
+    # "Є програма для читання книжок?": only as the first word, "у мене є…" is no search.
+    there_is = folded[0] == "є" and purpose_after(programs[0])
+    if not (opening or there_is or any(asked_for(i) for i in programs)):
         return None
     kept = [
         token
         for i, (token, word) in enumerate(zip(tokens, folded, strict=True))
         if not (i in asks or i in questions or word in FILLERS or _is(word, PROGRAM))
+        and not (there_is and i == 0)
     ]
     while kept and _fold(kept[0]) in FOR:
         kept.pop(0)

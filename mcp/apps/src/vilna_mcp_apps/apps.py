@@ -311,7 +311,7 @@ class Apps:
         An app is found when every telling word of the query is in its name,
         summary or keywords, or when it serves a purpose the query names in one of
         the 15 languages (``purposes``). An app named exactly so comes first, then
-        «Рекомендовано Vilna» (ADR 0012, section 6), then apps verified on
+        the installed ones, «Рекомендовано Vilna» (ADR 0012, section 6), then apps verified on
         Flathub, then the rest. Apps the store hides are not offered.
         """
         said = query.casefold().split()
@@ -338,7 +338,9 @@ class Apps:
                     name = c.name(language).casefold()
                     in_name = by_words and all(w in name for w in telling)
                     verified = c.verified or remote == "vilna"
-                    rank = (name != exact, c.id not in self.picks, not verified)
+                    # What the person has already comes before what they could get.
+                    rank = (name != exact, c.id not in installed, c.id not in self.picks)
+                    rank += (not verified,)
                     hits.append((rank, not in_name, not by_words, name, remote, c))
         hits.sort(key=lambda h: h[:4])
         apps = [self._entry(r, c, installed, language) for *_, r, c in hits[:limit]]

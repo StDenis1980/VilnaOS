@@ -1465,6 +1465,9 @@ WHY: dict[str, dict[str, str]] = {
 }
 
 
+_ONLY_SPANISH = frozenset({"una", "unas", "aplicación", "aplicaciones", "necesito", "recomiéndame"})
+
+
 def language(text: str, ui_lang: str | None = None, previous: str | None = None) -> str:
     """The language of the message for the fixed sentences (as ``mail_flow.language``).
 
@@ -1478,6 +1481,9 @@ def language(text: str, ui_lang: str | None = None, previous: str | None = None)
     if previous in SAY and not (guess_language(text) or mail_flow._by_request_words(text)):
         return previous
     found = mail_flow.language(text)
+    # "Busca una aplicación…" is guessed as Portuguese, which says "uma", never "una".
+    if found == "pt" and _ONLY_SPANISH.intersection(re.findall(r"\w+", text.lower())):
+        found = "gl" if ui_lang == "gl" else "es"
     if found in SAY:
         return found
     return ui_lang if ui_lang in SAY else "en"
@@ -2406,7 +2412,7 @@ class Secretary:
         if outcome.status != "done" or not isinstance(listed, list):
             yield self._not_done(say, outcome, "find_failed")
             return
-        rows, offer, names = [], None, []
+        rows, offer, names, offered = [], None, [], []
         for app in [a for a in listed if isinstance(a, dict)][:MAX_FOUND]:
             name = plain_line(str(app.get("name") or app.get("app_id") or ""))[:MAX_TITLE]
             if not name:
@@ -2418,8 +2424,12 @@ class Secretary:
                 marks.append(say["find_installed"])
             else:
                 offer = offer or (name, plain_line(str(app.get("app_id") or name))[:MAX_LINE])
+                if isinstance(app.get("app_id"), str):
+                    offered.append({"name": name, "app_id": app["app_id"]})
             row = f"• {name} — {summary}" if summary else f"• {name}"
             rows.append(f"{row} ({', '.join(marks)})" if marks else row)
+        # "Install HandBrake" after this answer means the HandBrake that was shown.
+        self.state.remember("found_apps", offered)
         if not rows:
             yield say["find_none"].format(query=plain_line(wanted))
             return

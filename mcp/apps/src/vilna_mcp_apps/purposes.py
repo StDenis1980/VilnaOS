@@ -254,7 +254,7 @@ PURPOSES: tuple[Purpose, ...] = (
     ),  # fmt: skip
     _p(
         "e-books",
-        "книжк книг читалк ebook e-book book$ books libro książk ksiazk bücher buecher "
+        "книжк книжо книг читалк ebook e-book book$ books libro książk ksiazk bücher buecher "
         "livre libri cărți carti knih knyg llibre liburu livro epub$",
         text=r"e-?books?|\bepub\b",
     ),  # fmt: skip
@@ -337,11 +337,22 @@ def _said(stem: str, word: str) -> bool:
 def purposes(query: str) -> list[Purpose]:
     """The purposes a request names."""
     asked = words(query)
-    return [
-        p
-        for p in PURPOSES
-        if all(any(_said(s, w) for s in group for w in asked) for group in p.said)
-    ]
+    return narrowest(
+        [
+            p
+            for p in PURPOSES
+            if all(any(_said(s, w) for s in group for w in asked) for group in p.said)
+        ]
+    )
+
+
+# Purposes that only say what kind of thing: "a chess game", "scan documents".
+_BROAD = frozenset({"games", "documents"})
+
+
+def narrowest(found: list[Purpose]) -> list[Purpose]:
+    """Without the broad purposes, when a narrower one is named beside them."""
+    return [p for p in found if p.name not in _BROAD] or found
 
 
 def serves(component: Component, purpose: Purpose) -> bool:

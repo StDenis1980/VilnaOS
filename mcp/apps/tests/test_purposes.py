@@ -7,6 +7,7 @@ import pytest
 
 from vilna_mcp_apps.apps import Apps, MemoryBackend
 from vilna_mcp_apps.appstream import Component, parse_components, read_hidden, read_picks
+from vilna_mcp_apps.purposes import purposes
 
 
 def app(id_, name, summary, *categories, keywords=()):
@@ -119,3 +120,9 @@ def test_a_pick_whose_id_ends_in_desktop_is_still_a_pick(tmp_path):
         '<custom><value key="Vilna::Pick">internet</value></custom></component></components>'
     )
     assert read_picks([xml]) == {"org.telegram.desktop": "internet"}
+
+
+def test_the_narrower_purpose_wins_over_games_and_documents():
+    assert [p.name for p in purposes("гру в шахи")] == ["chess"]
+    assert [p.name for p in purposes("escanear documentos")] == ["scanning"]
+    assert [p.name for p in purposes("для читання книжок")] == ["e-books"]

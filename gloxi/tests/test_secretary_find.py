@@ -3,6 +3,9 @@
 
 from __future__ import annotations
 
+import json
+from datetime import date
+
 import pytest
 from test_secretary import PROGRAMS, Tools, run
 
@@ -156,3 +159,79 @@ def test_a_name_that_is_part_of_another_is_offered_by_its_id():
         }
     )
     assert "Install org.x.Cut”" in run(t, "Find an app to edit videos")[0]
+
+
+# Phrases that were missed on a real computer (KLX, 28.12).
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Яка програма вміє читати електронні книжки?",
+        "Чим тут редагувати фото?",
+        "Є програма для читання книжок?",
+        "Є якась програма для відеодзвінків?",
+        "Порадь торент-клієнт",
+        "Потрібен застосунок для резервних копій",
+    ],
+)
+def test_more_ways_to_ask_that_were_missed_on_a_real_computer(text):
+    assert detect(tools(), text, State()) == "apps_find"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["У мене є програма для фото, вона зависає", "Чим зайнятий диск?"],
+)
+def test_having_a_program_or_asking_about_the_disk_is_no_search(text):
+    assert detect(tools(), text, State()) != "apps_find"
+
+
+def test_a_spanish_request_is_not_answered_in_portuguese():
+    answer = run(tools(search=FOUND), "Busca una aplicación para escanear documentos")[0]
+    assert secretary_find.SAY["es"]["find_head"] in answer
+
+
+class Install:
+    """The programs tool for the install recipe: two apps answer every search."""
+
+    def __init__(self, apps):
+        self.tools = tools(search={"apps": apps}, install={})
+
+    def run(self, text, offered):
+        engine = recipes.RecipeEngine(
+            self.tools,
+            lambda *a, **k: json.dumps({"app_id": offered[-1]["app_id"]}),
+            today=date(2026, 12, 28),
+            user_turn=1,
+            offered=offered,
+        )
+        "".join(engine.run(text))
+        return [args for name, args in self.tools.calls if name == "apps_install"]
+
+
+PAINT = {"app_id": "org.x.Paint", "name": "Paint"}
+TUX = {"app_id": "org.x.TuxPaint", "name": "Tux Paint"}
+ZERO = {"app_id": "org.x.Zero", "name": "0 A.D."}
+
+
+@pytest.mark.parametrize(
+    ("text", "shown", "installed"),
+    [
+        ("Встанови Paint", [PAINT], "org.x.Paint"),
+        ("Встанови Tux Paint, будь ласка", [PAINT, TUX], "org.x.TuxPaint"),
+        ("Install 0 A.D.", [ZERO], "org.x.Zero"),
+        ("Install org.x.TuxPaint", [TUX], "org.x.TuxPaint"),
+    ],
+)
+def test_installing_a_shown_app_picks_that_one_among_several(text, shown, installed):
+    (call,) = Install([PAINT, TUX, ZERO]).run(text, shown)
+    assert call["app_id"] == installed
+
+
+def test_a_longer_name_is_not_taken_for_the_shorter_one_that_was_shown():
+    assert not Install([PAINT, TUX]).run("Install Tux Paint", [PAINT])
+
+
+def test_the_find_answer_is_remembered_for_the_install():
+    state = State()
+    run(tools(search=FOUND), "Find an app to edit videos", state=state)
+    assert state.recent("found_apps") == [{"name": "Cut", "app_id": "org.x.Cut"}]
