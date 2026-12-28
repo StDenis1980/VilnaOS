@@ -1031,6 +1031,7 @@ class Conversation:
                 today=self.today(),
                 user_turn=self.user_turn,
                 on_tool=self._tool_done,
+                offered=self.secretary_state.recent("found_apps") or (),
             ).run(text):
                 parts.append(piece)
                 yield piece
