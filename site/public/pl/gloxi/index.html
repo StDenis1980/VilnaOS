@@ -116,6 +116,7 @@
       <span class="badge">Wersja wstępna dla testerów</span>
       <h1>Gloxi 0.2</h1>
       <p class="lead">Asystent AI dla GNOME, który rozmawia z modelem na Twoim komputerze i działa tylko za Twoją zgodą.</p>
+      <p><a class="button" href="#install">Wypróbuj Gloxi</a></p>
     </div>
     <img src="/assets/gloxi.svg" alt="Ikona Gloxi" width="140" height="140">
   </section>
@@ -145,8 +146,81 @@
     <p>To wczesna wersja do testów. W zwykłym Linuksie Sandro działa w tej samej piaskownicy co Gloxi, więc ochrona jest słabsza niż w Vilna OS, gdzie Sandro jest osobną usługą systemową. Nie dawaj Gloxi folderów, których utraty nie możesz sobie pozwolić, i rób kopie zapasowe.</p>
   </div>
 
-  <p><a href="/pl/features/">Zobacz, co potrafi Vilna, na przykładach z życia</a></p>
   <p><a href="/pl/measurements/">Pomiary: jak dobrze i jak szybko działa Gloxi, łącznie ze słabymi wynikami</a></p>
+
+  <h2 id="features">Sytuacje</h2>
+  <details class="card situation">
+    <summary><span>Nie chcę oddawać danych do cudzej chmury</span> <span class="state state-now">Można wypróbować</span></summary>
+    <p class="say">Piszesz: <strong>„Pomóż mi napisać list do właściciela mieszkania”.</strong></p>
+    <p>Gloxi odpowiada modelem na twoim komputerze. Do chmury sięga tylko wtedy, gdy sam ją włączysz ze swoim kluczem, a dane osobowe najpierw maskuje.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>A jeśli asystent coś zepsuje?</span> <span class="state state-now">Można wypróbować</span></summary>
+    <p>Gloxi działa tylko w wybranych przez ciebie folderach. Przed zmianą Sandro pokazuje, co się stanie, i czeka na twoje „tak”. W wersji testowej ochrona jest słabsza niż będzie w Vilna OS.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Gdzie to się w ogóle ustawia?</span> <span class="state state-now">Można wypróbować</span></summary>
+    <p>Gloxi zmienia motyw, podświetlenie nocne, rozmiar tekstu, tryb „nie przeszkadzać” i dźwięk, a każdą zmianę można cofnąć. Odpowiada też na pytania o Vilna z wbudowanej pomocy.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Urzędowe pismo, z którego nic nie wynika</span> <span class="state state-off">Napisane, wyłączone</span></summary>
+    <p>Wklejasz tekst. Gloxi podaje urząd, jeśli go zna, pokazuje kwoty i termin tak, jak zapisano w piśmie, i sprawdza oznaki oszustwa. Na razie po ukraińsku, angielsku, hiszpańsku i polsku. To nie jest porada prawna.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Czy to aby nie oszuści?</span> <span class="state state-off">Napisane, wyłączone</span></summary>
+    <p>Wklej wiadomość. Gloxi szuka typowych oznak: prośby o kod lub pieniądze, pośpiechu, zamaskowanego adresu strony. Nigdy nie mówi, że wiadomość jest bezpieczna. Na razie po ukraińsku, angielsku, hiszpańsku i polsku.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Ciągle zapominam o comiesięcznych opłatach</span> <span class="state state-off">Napisane, wyłączone</span></summary>
+    <p>Gloxi pilnuje przypomnień powtarzanych co tydzień, co miesiąc lub co rok, a daty liczy program według reguł, model ich nie zgaduje.</p>
+  </details>
+
+  <h2>Wszystkie funkcje</h2>
+  <table class="bench features">
+    <caption>Na co dzień z Gloxi</caption>
+    <thead><tr><th scope="col">Funkcja</th><th scope="col">Stan</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Rozmowa z modelem na twoim komputerze, także bez internetu</th><td><span class="state state-now">Można wypróbować</span></td></tr>
+      <tr><th scope="row">Model w chmurze z twoim kluczem, dane osobowe najpierw maskowane</th><td><span class="state state-now">Można wypróbować</span></td></tr>
+      <tr><th scope="row">Szukanie, czytanie i zmienianie plików w dozwolonych folderach, za twoją zgodą</th><td><span class="state state-now">Można wypróbować</span></td></tr>
+      <tr><th scope="row">Ciemny motyw, podświetlenie nocne, rozmiar tekstu, dźwięk, z cofaniem</th><td><span class="state state-now">Można wypróbować</span></td></tr>
+      <tr><th scope="row">Odpowiedzi o Vilna z wbudowanej pomocy</th><td><span class="state state-now">Można wypróbować</span></td></tr>
+      <tr><th scope="row">Mówi, że nie ma danych, zamiast zmyślać pogodę czy kurs</th><td><span class="state state-now">Można wypróbować</span></td></tr>
+      <tr><th scope="row">Interfejs: dziś 10 języków, wkrótce 15</th><td><span class="state state-now">Można wypróbować</span></td></tr>
+      <tr><th scope="row">Kalendarz i poczta: z listu wydarzenie i szkic odpowiedzi</th><td><span class="state state-code">Napisane, niewydane</span></td></tr>
+      <tr><th scope="row">Pogoda z oficjalnymi ostrzeżeniami</th><td><span class="state state-code">Napisane, niewydane</span></td></tr>
+      <tr><th scope="row">Wyszukiwanie w internecie, po skonfigurowaniu</th><td><span class="state state-code">Napisane, niewydane</span></td></tr>
+      <tr><th scope="row">Pamięta to, o co prosisz, i przenosi pamięć z innego asystenta</th><td><span class="state state-code">Napisane, niewydane</span></td></tr>
+      <tr><th scope="row">Mówienie zamiast pisania i czytanie odpowiedzi na głos</th><td><span class="state state-code">Napisane, niewydane</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Dokumenty i bezpieczeństwo</caption>
+    <thead><tr><th scope="col">Funkcja</th><th scope="col">Stan</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Czytanie PDF, dokumentów Word, zdjęć i skanów</th><td><span class="state state-code">Napisane, niewydane</span></td></tr>
+      <tr><th scope="row">Objaśnianie pisma urzędowego</th><td><span class="state state-off">Napisane, wyłączone</span></td></tr>
+      <tr><th scope="row">Sprawdzanie wiadomości pod kątem oszustwa</th><td><span class="state state-off">Napisane, wyłączone</span></td></tr>
+      <tr><th scope="row">Daty i obliczenia według reguł, nie przez model</th><td><span class="state state-code">Napisane, niewydane</span></td></tr>
+      <tr><th scope="row">Przypomnienia cykliczne</th><td><span class="state state-off">Napisane, wyłączone</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Co dalej</caption>
+    <thead><tr><th scope="col">Funkcja</th><th scope="col">Stan</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Prośba do Gloxi o znalezienie programu do zadania</th><td><span class="state state-wip">W budowie</span></td></tr>
+      <tr><th scope="row">Gloxi w programach Tinta Office</th><td><span class="state state-wip">W budowie</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Co znaczą oznaczenia</h3>
+  <dl class="facts legend">
+    <dt><span class="state state-now">Można wypróbować</span></dt><dd>Jest w wersji testowej Gloxi 0.2.0, którą można pobrać.</dd>
+    <dt><span class="state state-off">Napisane, wyłączone</span></dt><dd>Nie ma tego jeszcze w wersji testowej 0.2.0. Kod jest napisany, a w kolejnej wersji pozostanie domyślnie wyłączony, dopóki lepiej go nie sprawdzimy.</dd>
+    <dt><span class="state state-code">Napisane, niewydane</span></dt><dd>Kod jest napisany; trafi do kolejnej wersji Gloxi albo do obrazu Vilna OS.</dd>
+    <dt><span class="state state-wip">W budowie</span></dt><dd>Nadal nad tym pracujemy.</dd>
+  </dl>
 
   <h2>Czego potrzebujesz</h2>
   <ul>

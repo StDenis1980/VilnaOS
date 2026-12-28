@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>А Vilna так може? · Vilna OS</title>
-<meta name="description" content="Що вміють Vilna OS і помічник Gloxi: життєві ситуації й таблиця функцій, кожна з позначкою — можна спробувати, написано, але не випущено, чи ще робимо.">
+<meta name="description" content="Що вміє сама система Vilna OS: життєві ситуації й таблиця функцій, кожна з позначкою, на якій вона стадії.">
 <link rel="canonical" href="https://vilnaos.com/uk/features/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/features/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/features/">
@@ -22,7 +22,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vilna OS">
 <meta property="og:title" content="А Vilna так може? · Vilna OS">
-<meta property="og:description" content="Що вміють Vilna OS і помічник Gloxi: життєві ситуації й таблиця функцій, кожна з позначкою — можна спробувати, написано, але не випущено, чи ще робимо.">
+<meta property="og:description" content="Що вміє сама система Vilna OS: життєві ситуації й таблиця функцій, кожна з позначкою, на якій вона стадії.">
 <meta property="og:url" content="https://vilnaos.com/uk/features/">
 <meta property="og:image" content="https://vilnaos.com/assets/og/home.jpg">
 <meta property="og:image:width" content="1200">
@@ -60,81 +60,47 @@
   <section class="hero">
     <div>
       <h1>А Vilna так може?</h1>
-      <p class="lead">Знайдіть свою ситуацію. Біля кожної чесно написано, чи можна це спробувати вже сьогодні.</p>
+      <p class="lead">Vilna — вільна система з відкритим кодом на основі openSUSE зі стільницею GNOME, зроблена так, щоб звичні речі були зрозумілими. Ось що вона вміє. Образ для всіх запланований на 2027 рік, а позначки показують, на якій стадії кожна частина.</p>
     </div>
-    <img src="/assets/gloxi.svg" alt="Значок Gloxi" width="140" height="140">
+    <img src="/assets/vilna-icon.svg" alt="" width="140" height="140">
   </section>
 
   <h2>Що означають позначки</h2>
   <dl class="facts legend">
-    <dt><span class="state state-now">Можна спробувати</span></dt><dd>Є в Gloxi 0.2.0 preview, який можна завантажити.</dd>
-    <dt><span class="state state-off">Написано, вимкнено</span></dt><dd>У 0.2.0 preview цього ще немає. Код написано, і в наступній версії він буде за замовчуванням вимкнений, доки не перевіримо краще.</dd>
     <dt><span class="state state-code">Написано, не випущено</span></dt><dd>Код написано; з’явиться в наступній версії Gloxi або в образі Vilna OS.</dd>
-    <dt><span class="state state-wip">Робимо</span></dt><dd>Ще працюємо над цим.</dd>
   </dl>
 
   <h2>Ситуації</h2>
   <details class="card situation">
-    <summary><span>Не хочу віддавати свої дані в чужу хмару</span> <span class="state state-now">Можна спробувати</span></summary>
-    <p class="say">Ви пишете: <strong>«Допоможи написати листа власникові квартири».</strong></p>
-    <p>Gloxi відповідає моделлю на вашому комп’ютері. До хмари звертається, лише якщо ви самі її ввімкнете зі своїм ключем, а особисті дані спершу маскує.</p>
+    <summary><span>Боюся, що не зможу встановити</span> <span class="state state-code">Написано, не випущено</span></summary>
+    <p>Установник Vilna можна пройти як розмову з Gloxi або як звичайний майстер без асистента. Перш ніж стерти диск, він показує кожну зміну простими словами й чекає вашого підтвердження.</p>
   </details>
   <details class="card situation">
-    <summary><span>А раптом асистент щось зіпсує?</span> <span class="state state-now">Можна спробувати</span></summary>
-    <p>Gloxi працює лише в теках, які ви обрали. Перед зміною Sandro показує, що станеться, і чекає вашого «так». У preview захист слабший, ніж буде у Vilna OS.</p>
+    <summary><span>А якщо ноутбук вкрадуть?</span> <span class="state state-code">Написано, не випущено</span></summary>
+    <p>Диск можна зашифрувати під час установлення. Його відкриває чип TPM2, за бажанням із PIN-кодом, або ваша фраза; найнадійніше — з PIN чи фразою. Установник показує ключ відновлення й просить його зберегти.</p>
   </details>
   <details class="card situation">
-    <summary><span>Де ж це налаштовується?</span> <span class="state state-now">Можна спробувати</span></summary>
-    <p class="say">Ви пишете: <strong>«Увімкни темну тему».</strong></p>
-    <p>Gloxi змінює тему, нічне світло, розмір тексту, «Не турбувати» та звук, і кожну зміну можна скасувати. А ще відповідає на запитання про Vilna з вбудованої довідки.</p>
+    <summary><span>Після оновлення все зламалося</span> <span class="state state-code">Написано, не випущено</span></summary>
+    <p>Оновлення ставиться в окремий знімок системи й запрацьовує після перезапуску. Якщо система не запуститься як слід, Vilna сама повертає попередній знімок; його можна вибрати й у меню запуску.</p>
   </details>
   <details class="card situation">
-    <summary><span>Прийшов офіційний лист, нічого не зрозуміло</span> <span class="state state-off">Написано, вимкнено</span></summary>
-    <p class="say">Ви пишете: <strong>«Поясни цей лист».</strong></p>
-    <p>Ви вставляєте текст. Gloxi називає установу, якщо знає її, показує суми й строк так, як написано в листі, і перевіряє ознаки шахрайства. Поки українською, англійською, іспанською та польською. Це не юридична порада.</p>
+    <summary><span>Боюся втратити файли</span> <span class="state state-code">Написано, не випущено</span></summary>
+    <p>Зашифровані резервні копії на диск, USB чи сервер і теки OneDrive, де для кожної ви обираєте: тримати на пристрої, відкривати на вимогу чи не синхронізувати. Обидві речі поки прототипи.</p>
   </details>
   <details class="card situation">
-    <summary><span>Це часом не шахраї?</span> <span class="state state-off">Написано, вимкнено</span></summary>
-    <p class="say">Ви пишете: <strong>«Це шахрайство?»</strong></p>
-    <p>Вставте повідомлення. Gloxi шукає звичні ознаки: просять код чи гроші, квапить, замаскована адреса сайту. Він ніколи не каже, що повідомлення безпечне. Поки українською, англійською, іспанською та польською.</p>
+    <summary><span>Чи можна довіряти цій програмі?</span> <span class="state state-code">Написано, не випущено</span></summary>
+    <p>Крамниця простими словами каже, куди має доступ програма з Flatpak.</p>
   </details>
   <details class="card situation">
-    <summary><span>Постійно забуваю про щомісячні платежі</span> <span class="state state-off">Написано, вимкнено</span></summary>
-    <p class="say">Ви пишете: <strong>«Нагадуй щомісяця 5-го оплатити інтернет».</strong></p>
-    <p>Gloxi веде нагадування, що повторюються щотижня, щомісяця чи щороку, а дати рахує програма за правилами, а не вгадує модель.</p>
+    <summary><span>Звичніше з Windows</span> <span class="state state-code">Написано, не випущено</span></summary>
+    <p>Диск Windows відкривається для читання, а про файли, які лежать лише в хмарі, Vilna каже прямо. Ігри йдуть через Steam, а пакети .deb встановлюються в окремий контейнер Debian.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Чужий ШІ-агент хоче керувати комп’ютером</span> <span class="state state-code">Написано, не випущено</span></summary>
+    <p>Claude Desktop, Cursor чи Goose можна дати доступ до системи через Sandro: тоді ви бачите, що станеться, і вирішуєте.</p>
   </details>
 
   <h2>Усі функції</h2>
-  <table class="bench features">
-    <caption>Щодня з Gloxi</caption>
-    <thead><tr><th scope="col">Функція</th><th scope="col">Стан</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Розмова з моделлю на вашому комп’ютері, також без інтернету</th><td><span class="state state-now">Можна спробувати</span></td></tr>
-      <tr><th scope="row">Хмарна модель за вашим ключем, особисті дані спершу маскуються</th><td><span class="state state-now">Можна спробувати</span></td></tr>
-      <tr><th scope="row">Пошук, читання й зміна файлів у дозволених теках, з вашого дозволу</th><td><span class="state state-now">Можна спробувати</span></td></tr>
-      <tr><th scope="row">Темна тема, нічне світло, розмір тексту, звук, зі скасуванням</th><td><span class="state state-now">Можна спробувати</span></td></tr>
-      <tr><th scope="row">Відповіді про Vilna з вбудованої довідки</th><td><span class="state state-now">Можна спробувати</span></td></tr>
-      <tr><th scope="row">Каже, що даних немає, а не вигадує погоду чи курс</th><td><span class="state state-now">Можна спробувати</span></td></tr>
-      <tr><th scope="row">Інтерфейс: зараз 10 мов, скоро 15</th><td><span class="state state-now">Можна спробувати</span></td></tr>
-      <tr><th scope="row">Календар і пошта: з листа — подія й чернетка відповіді</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
-      <tr><th scope="row">Погода з офіційними попередженнями</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
-      <tr><th scope="row">Пошук в інтернеті, якщо ви його налаштуєте</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
-      <tr><th scope="row">Пам’ятає те, що ви просите, і переносить пам’ять з іншого асистента</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
-      <tr><th scope="row">Говорити замість набору й читання відповідей уголос</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
-    </tbody>
-  </table>
-  <table class="bench features">
-    <caption>Документи й безпека</caption>
-    <thead><tr><th scope="col">Функція</th><th scope="col">Стан</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Читання PDF, документів Word, фото й сканів</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
-      <tr><th scope="row">Пояснення офіційного листа</th><td><span class="state state-off">Написано, вимкнено</span></td></tr>
-      <tr><th scope="row">Перевірка повідомлення на ознаки шахрайства</th><td><span class="state state-off">Написано, вимкнено</span></td></tr>
-      <tr><th scope="row">Дати й підрахунки за правилами, а не моделлю</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
-      <tr><th scope="row">Повторювані нагадування</th><td><span class="state state-off">Написано, вимкнено</span></td></tr>
-      <tr><th scope="row">Чужі ШІ-агенти (Claude Desktop, Cursor, Goose) дістаються системи лише через Sandro</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
-    </tbody>
-  </table>
   <table class="bench features">
     <caption>Система Vilna OS</caption>
     <thead><tr><th scope="col">Функція</th><th scope="col">Стан</th></tr></thead>
@@ -144,19 +110,13 @@
       <tr><th scope="row">Резервні копії та хмарні теки</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
       <tr><th scope="row">Установник, з яким можна розмовляти, зі збереженням ключа відновлення</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
       <tr><th scope="row">Перехід з Windows: ігри через Steam, пакети .deb</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
-    </tbody>
-  </table>
-  <table class="bench features">
-    <caption>Далі</caption>
-    <thead><tr><th scope="col">Функція</th><th scope="col">Стан</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Попросити Gloxi знайти програму під задачу</th><td><span class="state state-wip">Робимо</span></td></tr>
-      <tr><th scope="row">Gloxi всередині програм Tinta Office</th><td><span class="state state-wip">Робимо</span></td></tr>
+      <tr><th scope="row">Чужим ШІ-агентам (Claude Desktop, Cursor, Goose) можна дати доступ до системи через Sandro</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
     </tbody>
   </table>
 
-  <p><a class="button" href="/uk/gloxi/#install">Встановлення</a></p>
-  <p><a href="/uk/measurements/">Заміри: наскільки добре й швидко працює Gloxi, зі слабкими результатами</a></p>
+  <h2>А помічник?</h2>
+  <p>Помічник — це Gloxi. Його preview 0.2.0 можна спробувати вже сьогодні на будь-якому Linux з GNOME. Що він уже вміє, а що ще ні, написано на його сторінці.</p>
+  <p><a class="button" href="/uk/gloxi/#install">Спробувати Gloxi</a> <a class="button secondary" href="/uk/gloxi/#features">Що вміє Gloxi</a></p>
 </div></main>
 
 <footer class="site"><div class="wrap">
