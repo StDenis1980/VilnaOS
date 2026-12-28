@@ -96,7 +96,7 @@
 
 ### Flatpak-агенти: доступ до моста
 
-Пакунки Вільної для Claude Desktop, Cursor і Lumo (`thirdparty/`) з 25.12.2026 (рішення Denys) мають `--filesystem=/run/sandro-agents:ro` і `--filesystem=host-os:ro`: команда моста `/run/host/usr/bin/vilna-agent-bridge`, ручний override не потрібен. Зібрані з цими дозволами пакунки у VM ще не перевіряли. `me.proton.Lumo` і Newelle з Flathub не наші, тож їм потрібен `flatpak override --user --filesystem=/run/sandro-agents:ro --filesystem=host-os:ro <app-id>`.
+Пакунки Вільної для Claude Desktop, Cursor і Lumo (`thirdparty/`) з 25.12.2026 (рішення Denys) мають `--filesystem=/run/sandro-agents:ro` і `--filesystem=host-os:ro`: команда моста `/run/host/usr/bin/vilna-agent-bridge`, ручний override не потрібен. Зібрані з цими дозволами пакунки перевірено у VM 28.12 (Claude Desktop 6.28899.6, Cursor 3.36.4, Lumo 0.5.12, без ручних override): вікно Sandro називає саме програму, її агент дістав дані (список установлених програм), вхід після оновлення зберігся. Відмову при вимкненому доступі перевірено тестовим MCP-клієнтом у пісочниці кожної програми, не її агентом. `me.proton.Lumo` і Newelle з Flathub не наші, тож їм потрібен `flatpak override --user --filesystem=/run/sandro-agents:ro --filesystem=host-os:ro <app-id>`.
 
 Обхід через `flatpak-spawn --host` (він є в редакторів коду) не годиться: `sandrod` бачив би всі такі програми як одну, тому відмовляє їм.
 
