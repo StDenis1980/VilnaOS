@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Mon Dec 28 16:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.40
+- An update whose boot tries ran out before it was ever checked (three
+  boots cut off early) gets its tries back, once
+
+-------------------------------------------------------------------
 Sun Dec 27 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.39

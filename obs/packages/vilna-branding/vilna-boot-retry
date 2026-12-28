@@ -1,0 +1,77 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# One more chance for an update that was never checked (issue #950).
+#
+# systemd-boot takes a try off a new entry before the kernel starts. Three
+# boots cut off before health-checker (the computer switched off at the disk
+# password, say) use them all up: the new snapshot is skipped from then on,
+# although nothing ever looked at it, and nobody is told.
+#
+#   boot-retry checking   health-checker is about to check this snapshot
+#   boot-retry retry      after a good check: if the default snapshot is
+#                         newer than this one, has no tries left and was
+#                         never checked, give it its tries back, once
+#
+# A kernel that crashes early looks the same from here as a switched-off
+# computer, so it gets one more round of failed boots too, and no third one:
+# the snapshot is written down before its entry is touched.
+
+set -euo pipefail
+
+ENTRIES=${VILNA_ENTRIES:-/boot/efi/loader/entries}
+STATE=${VILNA_STATE:-/var/lib/misc}
+CHECKED=$STATE/vilna-health-checked
+RETRIED=$STATE/vilna-boot-retried
+# Read by the Vilna Shell extension (lib/rollbackNotice.js).
+NOTE=$STATE/vilna-boot-retry
+# What a new entry gets (/etc/kernel/tries of health-checker).
+TRIES=3
+
+log() { logger -p user.warning -t vilna-boot-retry "$*" || true; }
+
+snapshot_in() { sed -n 's|.*@/\.snapshots/\([0-9]\+\)/snapshot.*|\1|p' | head -n 1; }
+
+listed() { grep -qx "$1" "$2" 2>/dev/null; }
+
+current=$(findmnt -no OPTIONS / | snapshot_in) || current=""
+[ -n "$current" ] || exit 0
+
+case ${1:-} in
+checking)
+    listed "$current" "$CHECKED" || echo "$current" >>"$CHECKED"
+    ;;
+retry)
+    next=$(btrfs subvolume get-default / | snapshot_in) || next=""
+    [ -n "$next" ] && [ "$next" -gt "$current" ] || exit 0
+    listed "$next" "$CHECKED" && exit 0
+    listed "$next" "$RETRIED" && exit 0
+
+    spent=()
+    for entry in "$ENTRIES"/*.conf; do
+        grep -q "@/\.snapshots/$next/snapshot" "$entry" 2>/dev/null || continue
+        # name+LEFT-DONE.conf. One entry that can still boot, and
+        # systemd-boot has not given up on the snapshot.
+        [[ $entry =~ \+0(-[0-9]+)?\.conf$ ]] || exit 0
+        spent+=("$entry")
+    done
+    [ ${#spent[@]} -gt 0 ] || exit 0
+
+    echo "$next" >>"$RETRIED"
+    sync "$RETRIED"
+    for entry in "${spent[@]}"; do
+        mv "$entry" "${entry%+*}+$TRIES.conf"
+    done
+    sync -f "$ENTRIES"
+    log "snapshot $next used up its boot tries before it was ever checked; it gets $TRIES more, once"
+    printf 'retried=%s\ntime=%s\n' "$next" "$(date +%s)" >"$NOTE"
+    chmod 0644 "$NOTE"
+    # The boot entries changed, so the TPM2 predictions are made again.
+    systemctl start --no-block sdbootutil-update-predictions.service ||
+        log "could not ask for new TPM2 predictions"
+    ;;
+*)
+    echo "Usage: $0 {checking|retry}" >&2
+    exit 1
+    ;;
+esac

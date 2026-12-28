@@ -84,6 +84,11 @@
       <summary>Failed snapshot whose automatic rollback was already shown</summary>
       <description>After an update fails its boot health check and Vilna goes back to a snapshot that worked, the Shell shows one notification. This is the number of the failed snapshot it was shown for, so that it is shown once. Clear it to see the notification again.</description>
     </key>
+    <key name="retry-noticed" type="s">
+      <default>''</default>
+      <summary>Update whose extra boot tries were already announced</summary>
+      <description>When an update whose boot tries ran out before it was ever checked gets them back, the Shell shows one notification. This is the number of the snapshot it was shown for.</description>
+    </key>
     <key name="window-motion" enum="org.gnome.shell.extensions.vilna.WindowMotion">
       <default>'vilna'</default>
       <summary>How windows move</summary>
