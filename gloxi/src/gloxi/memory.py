@@ -9,10 +9,10 @@ remember about me?" in one of Gloxi's 15 languages (stems in
 (``$XDG_DATA_HOME/gloxi/memory.json``), mode 0600, written atomically,
 at most ``MAX_FACTS`` facts of ``MAX_FACT_CHARS`` characters each.
 
-Passwords, other secrets, payment card numbers and IBANs are refused:
-the same kinds the privacy gateway hides (``Kind.SECRET``, ``Kind.CARD``,
-``Kind.IBAN``). The person is told why, and the value is not kept in the
-conversation history.
+Passwords, other secrets, payment card numbers, IBANs, passport and national
+identity numbers are refused: what the privacy gateway finds of those kinds,
+and the rules of ``gloxi.memory_secrets``. The person is told why, and the
+value is not kept in the conversation history.
 
 The block added to a local-model system prompt is marked as data, not
 instructions, and is rebuilt only when the facts change, so the model
@@ -43,6 +43,7 @@ from functools import cache
 from pathlib import Path
 from typing import TextIO
 
+from . import memory_secrets
 from . import memory_vault as vault
 
 MAX_FACTS = 50
@@ -163,7 +164,13 @@ def _kinds():
     if _SECRET_KINDS is None:
         from privacy_gateway import Kind
 
-        _SECRET_KINDS = (Kind.SECRET, Kind.CARD, Kind.IBAN)
+        _SECRET_KINDS = (
+            Kind.SECRET,
+            Kind.CARD,
+            Kind.IBAN,
+            Kind.PASSPORT,
+            Kind.NATIONAL_ID,
+        )
     return _SECRET_KINDS
 
 
@@ -176,6 +183,7 @@ FULL = "I already remember 50 facts, the most I can keep. Forget one first, or c
 SECRET = "I cannot remember passwords or secrets. That stays only with you."
 CARD = "I cannot remember payment card numbers."
 IBAN = "I cannot remember IBAN numbers."
+ID_NUMBER = "I cannot remember passport or identity numbers."
 FORGOTTEN = "I have forgotten that."
 FORGOTTEN_ALL = "I have forgotten everything you asked me to remember."
 NOT_FOUND = "I could not find that in what I remember."
@@ -478,22 +486,28 @@ _STATED_SECRET_RE = re.compile(
 
 
 def secret_kind(text: str) -> str | None:
-    """``'secret'``, ``'card'`` or ``'iban'`` if ``text`` must not be stored."""
+    """``'secret'``, ``'card'``, ``'iban'`` or ``'id'`` if ``text`` must not be stored."""
     from privacy_gateway import Kind, detect
 
-    found = detect(text, _kinds())
-    if not found:
-        return "secret" if _STATED_SECRET_RE.search(text) else None
-    mapping = {Kind.SECRET: "secret", Kind.CARD: "card", Kind.IBAN: "iban"}
-    for item in found:
-        code = mapping.get(item.kind)
-        if code:
+    text = memory_secrets.fold(text)
+    mapping = {
+        Kind.SECRET: "secret",
+        Kind.CARD: "card",
+        Kind.IBAN: "iban",
+        Kind.PASSPORT: "id",
+        Kind.NATIONAL_ID: "id",
+    }
+    found = {mapping[item.kind] for item in detect(text, _kinds()) if item.kind in mapping}
+    for code in ("secret", "card", "iban", "id"):
+        if code in found:
             return code
-    return None
+    if _STATED_SECRET_RE.search(text):
+        return "secret"
+    return memory_secrets.extra_kind(text)
 
 
 def _secret_message(code: str) -> str:
-    return {"secret": SECRET, "card": CARD, "iban": IBAN}.get(code, SECRET)
+    return {"secret": SECRET, "card": CARD, "iban": IBAN, "id": ID_NUMBER}.get(code, SECRET)
 
 
 class Memory:
@@ -873,7 +887,7 @@ def history_safe(text: str, outcome: Outcome | None) -> bool:
     A message that was refused because it held a secret must not be kept:
     a later turn may be sent to a cloud model.
     """
-    return outcome is None or outcome.reason not in {"secret", "card", "iban"}
+    return outcome is None or outcome.reason not in {"secret", "card", "iban", "id"}
 
 
 def _block_text(facts: tuple[str, ...], max_tokens: int | None) -> str:
@@ -964,6 +978,7 @@ _ENTRY_PROBLEMS = {
     "secret": "a password or secret: not shown, never saved",
     "card": "a payment card number: not shown, never saved",
     "iban": "an IBAN: not shown, never saved",
+    "id": "a passport or identity number: not shown, never saved",
 }
 
 
