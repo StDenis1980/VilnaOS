@@ -179,7 +179,15 @@ def test_more_ways_to_ask_that_were_missed_on_a_real_computer(text):
 
 @pytest.mark.parametrize(
     "text",
-    ["У мене є програма для фото, вона зависає", "Чим зайнятий диск?"],
+    [
+        "У мене є програма для фото, вона зависає",
+        "Чим зайнятий диск?",
+        "Чим небезпечно сканувати QR-коди?",
+        "Чим шкідливо довго монтувати відео?",
+        "Чим відрізняється сканувати від фотографувати?",
+        "Чим корисно малювати дітям?",
+        "Є app для банку, чи безпечно ним користуватися?",
+    ],
 )
 def test_having_a_program_or_asking_about_the_disk_is_no_search(text):
     assert detect(tools(), text, State()) != "apps_find"
@@ -235,3 +243,10 @@ def test_the_find_answer_is_remembered_for_the_install():
     state = State()
     run(tools(search=FOUND), "Find an app to edit videos", state=state)
     assert state.recent("found_apps") == [{"name": "Cut", "app_id": "org.x.Cut"}]
+
+
+def test_a_web_address_in_an_install_request_is_not_searched_as_an_app_id():
+    install = Install([PAINT, TUX])
+    install.run("Встанови Telegram з www.telegram.org", [PAINT])
+    assert install.tools.calls[0][1]["query"] != "www.telegram.org"
+    assert "Telegram" in install.tools.calls[0][1]["query"]

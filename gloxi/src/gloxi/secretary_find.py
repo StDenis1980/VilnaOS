@@ -122,7 +122,11 @@ FILLERS = _phrases("""
 """)
 # "Чим тут редагувати фото?": no word for a program, the verb asks for one.
 WITH_WHAT = _folded("редагувати монтувати малювати сканувати")
+# Only these may stand between "чим" and the verb: "чим небезпечно сканувати…" asks no app.
+WITH_WHAT_BETWEEN = _phrases("тут мені можна краще")
 WITH_WHAT_WORDS = 6
+# A second question after "є програма…?" is about that program, not a search.
+MORE_ASKED = _phrases("чи як чому")
 FIND_STEPS = 5  # words between the request and the program word, at most
 MAX_WORDS = 25
 MAX_QUERY = 120
@@ -159,9 +163,14 @@ def query(asked: str) -> str | None:
         and not (i + 1 < len(folded) and _is(folded[i + 1], NOT_AFTER))
     ]
     if not programs:
-        verb = [i for i, w in enumerate(folded[1:4], 1) if _is(w, WITH_WHAT)]
-        if folded[0] == _fold("чим") and verb and len(folded) <= WITH_WHAT_WORDS:
-            return " ".join(tokens[verb[0] :])[:MAX_QUERY]
+        verb = next((i for i, w in enumerate(folded) if i and _is(w, WITH_WHAT)), 0)
+        if (
+            folded[0] == _fold("чим")
+            and verb
+            and WITH_WHAT_BETWEEN.issuperset(folded[1:verb])
+            and len(folded) <= WITH_WHAT_WORDS
+        ):
+            return " ".join(tokens[verb:])[:MAX_QUERY]
         return None
     asks = [i for i, w in enumerate(folded) if _is(w, ASK) and i not in programs]
     questions = [i for i, w in enumerate(folded) if _is(w, QUESTION) and i not in programs]
@@ -190,7 +199,9 @@ def query(asked: str) -> str | None:
     # "Програма для монтажу відео": the program and its purpose, nothing else.
     opening = programs[0] == 0 and len(folded) > 2 and folded[1] in FOR
     # "Є програма для читання книжок?": only as the first word, "у мене є…" is no search.
-    there_is = folded[0] == "є" and purpose_after(programs[0])
+    there_is = (
+        folded[0] == "є" and purpose_after(programs[0]) and not MORE_ASKED.intersection(folded)
+    )
     if not (opening or there_is or any(asked_for(i) for i in programs)):
         return None
     kept = [

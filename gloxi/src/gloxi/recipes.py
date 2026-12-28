@@ -1483,14 +1483,16 @@ _AROUND_NAME = frozenset(
 _APP_ID = re.compile(r"(?<![\w./-])[A-Za-z]\w*(?:\.[A-Za-z0-9_-]+){2,}(?![\w/])")
 
 
-def _app_id_asked(text: str, offered: Sequence[Mapping[str, str]]) -> str:
-    """The one app the message names beyond doubt, or "".
+def _shown_app_asked(text: str, offered: Sequence[Mapping[str, str]]) -> str:
+    """The id of the app of the last answer that the message names, or "".
 
-    An app id written out, or the name of an app the last answer showed with nothing but
-    the request around it: "Install Paint" after "Tux Paint" was shown is not Tux Paint.
+    By its id, or by its name with nothing but the request around it: "Install Paint"
+    after "Tux Paint" was shown is not Tux Paint.
     """
-    if found := _APP_ID.search(text):
-        return found.group()
+    written = {found.group() for found in _APP_ID.finditer(text)}
+    for app in offered:
+        if app["app_id"] in written:
+            return app["app_id"]
     said = text.casefold().rstrip(" .!?…»”\"'")
     for polite in ("please", "будь ласка", "por favor"):
         said = said.removesuffix(polite).rstrip(" ,")
@@ -1750,8 +1752,10 @@ class RecipeEngine:
             return
         if name == "query":
             text = str(ctx.get("text") or "")
-            ctx["app_id_asked"] = _app_id_asked(text, self.offered)
-            ctx["query"] = ctx["app_id_asked"] or _leftover_query(text, _INSTALL)
+            shown = _shown_app_asked(text, self.offered)
+            written = _APP_ID.search(text)  # may be a web address: it only narrows
+            ctx["app_id_asked"] = shown or (written.group() if written else "")
+            ctx["query"] = shown or _leftover_query(text, _INSTALL)
             return
         if name == "apps":
             found = ctx.get("found")
