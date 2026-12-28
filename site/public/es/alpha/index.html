@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba Vilna con nosotros · Vilna OS</title>
 <meta name="description" content="Ayuda a probar Vilna OS y Gloxi 0.3: buscamos a los primeros probadores.">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://vilnaos.com/es/alpha/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/alpha/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/alpha/">
@@ -60,9 +59,10 @@
 <main id="main"><div class="wrap">
   <section class="hero">
     <div>
-      <span class="badge">Buscamos probadores · enero–febrero de 2027</span>
+      <span class="badge">Inscripción abierta · pruebas desde enero de 2027</span>
       <h1>Prueba Vilna con nosotros</h1>
-      <p class="lead">Buscamos personas que usen Gloxi 0.3 durante unas semanas y nos digan con franqueza qué funciona y qué no. Empezamos con cinco personas conocidas y después invitaremos a entre 10 y 20 más.</p>
+      <p class="lead">Apúntese a la lista de probadores. Primero probamos Gloxi, nuestro asistente: Gloxi 0.3 antes de marzo de 2027. El sistema Vilna completo llega después, como alfa con un grupo pequeño antes de enero de 2028.</p>
+      <p><a class="button" href="#apply">Apuntarse</a></p>
     </div>
   </section>
 
@@ -73,18 +73,63 @@
   </div>
 
   <h2>Tus datos</h2>
-  <p>No se envía nada sin tu respuesta. La ventana de comentarios muestra la solicitud exacta antes de enviarla. Guardamos las solicitudes solo para elegir probadores y las borramos después. Más en <a href="/es/privacy/">Privacidad</a>.</p>
+  <p>Guardamos su correo, idioma, ordenador y elección en nuestro servidor en la UE durante un máximo de 18 meses, solo para invitarle a una prueba. Los borramos antes si lo pide. Más en <a href="/es/privacy/#testers">Privacidad</a>.</p>
 
-  <div class="card warn">
-    <h3>Cómo apuntarse</h3>
-    <p>Escríbenos con el <a href="/es/feedback/">formulario de comentarios</a>: elige «Otra cosa», empieza con la palabra «Probador» e indica tu idioma, tu ordenador (modelo y memoria) y para qué usarías un asistente. Añade un correo si quieres un código de invitación.</p>
-    <p>Las plazas son limitadas. Respondemos a todos, pero quizá no podamos invitar a todos a la vez.</p>
-  </div>
+  <h2 id="apply">Apuntarse</h2>
+  <p>Cuatro respuestas cortas y dos casillas. Le escribiremos cuando haya una plaza en una prueba.</p>
+
+  <div class="card warn error" id="error-email" role="alert"><p>La dirección de correo no parece correcta, así que no le hemos apuntado. Rellene el formulario otra vez.</p></div>
+  <div class="card warn error" id="error-computer" role="alert"><p>Indíquenos su ordenador en un máximo de 200 caracteres y envíe el formulario otra vez.</p></div>
+  <div class="card warn error" id="error-interest" role="alert"><p>Elija qué le gustaría probar y envíe el formulario otra vez.</p></div>
+  <div class="card warn error" id="error-consent" role="alert"><p>Para apuntarse hay que marcar las dos casillas.</p></div>
+  <div class="card warn error" id="error-server" role="alert"><p>Nuestro servidor no ha podido guardar sus respuestas. Inténtelo más tarde.</p></div>
+
+  <form class="feedback" method="post" action="https://reports.vilnaos.com/v1/tester" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="es">
+
+    <label for="email">Su correo</label>
+    <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
+
+    <label for="language">Idioma en el que haría las pruebas</label>
+    <select id="language" name="language">
+      <option value="en" lang="en">English</option>
+      <option value="uk" lang="uk">Українська</option>
+      <option value="es" lang="es" selected>Español</option>
+      <option value="pl" lang="pl">Polski</option>
+      <option value="de" lang="de">Deutsch</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="it" lang="it">Italiano</option>
+      <option value="ro" lang="ro">Română</option>
+      <option value="cs" lang="cs">Čeština</option>
+      <option value="lt" lang="lt">Lietuvių</option>
+    </select>
+
+    <label for="computer">Su ordenador</label>
+    <p class="hint" id="computer-hint">Modelo y memoria, por ejemplo: ThinkPad T480, 16 GB. Basta con una idea aproximada.</p>
+    <input type="text" id="computer" name="computer" maxlength="200" required aria-describedby="computer-hint">
+
+    <fieldset>
+      <legend>¿Qué le gustaría probar?</legend>
+      <label class="choice"><input type="radio" name="interest" value="gloxi" required> Gloxi, el asistente (un programa en Linux), desde principios de 2027</label>
+      <label class="choice"><input type="radio" name="interest" value="system"> El sistema Vilna completo (alfa, más adelante)</label>
+      <label class="choice"><input type="radio" name="interest" value="both"> Ambos</label>
+    </fieldset>
+
+    <label class="choice"><input type="checkbox" name="adult" required> Tengo 18 años o más.</label>
+    <label class="choice"><input type="checkbox" name="consent" required> Acepto que el proyecto Vilna OS guarde estas respuestas para elegir probadores y escribirme sobre las pruebas. Puedo retirar este consentimiento en cualquier momento.</label>
+
+    <div class="hp" aria-hidden="true">
+      <label>Deja este campo vacío <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <p class="hint">Las plazas son limitadas, así que no invitaremos a toda la lista. No enviamos boletines.</p>
+    <button type="submit" class="button">Apuntarme</button>
+  </form>
 </div></main>
 
 <footer class="site"><div class="wrap">
   <span>Vilna OS · Basado en openSUSE</span>
-  <span><a href="/es/privacy/">Privacidad</a> · <a href="/es/feedback/">Opiniones</a> · <a href="/es/security/">Seguridad</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/es/alpha/" aria-current="page">Ser probador</a> · <a href="/es/privacy/">Privacidad</a> · <a href="/es/feedback/">Opiniones</a> · <a href="/es/security/">Seguridad</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

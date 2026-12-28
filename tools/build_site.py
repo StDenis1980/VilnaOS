@@ -54,6 +54,9 @@ REPO = "https://github.com/StDenis1980/VilnaOS"
 # site/public/_headers allows it in form-action.
 FEEDBACK_ACTION = "https://reports.vilnaos.com/v1/feedback"
 
+# The tester form on /alpha/ posts here.
+TESTER_ACTION = "https://reports.vilnaos.com/v1/tester"
+
 # page id -> (source body, path under the language root, extra <head> lines)
 NOINDEX = '<meta name="robots" content="noindex">\n'
 PAGES = {
@@ -65,7 +68,9 @@ PAGES = {
     "measurements": ("measurements.html", "measurements/index.html", ""),
     "privacy": ("privacy.html", "privacy/index.html", NOINDEX),
     "blavet": ("blavet.html", "blavet/index.html", NOINDEX),
-    "alpha": ("alpha.html", "alpha/index.html", NOINDEX),
+    "alpha": ("alpha.html", "alpha/index.html", ""),
+    # The reports server sends the tester form here.
+    "alpha-thanks": ("alpha-thanks.html", "alpha/thanks/index.html", NOINDEX),
     "security": ("security.html", "security/index.html", NOINDEX),
     "feedback": ("feedback.html", "feedback/index.html", NOINDEX),
     # The reports server sends the site form here (reports/server/src/app.rs).
@@ -355,6 +360,14 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
             feedback_url=page_url(lang, PAGES["feedback"][1]),
             security_url=page_url(lang, PAGES["security"][1]),
             feedback_action=FEEDBACK_ACTION,
+            tester_action=TESTER_ACTION,
+            tester_languages="\n".join(
+                f'      <option value="{code}" lang="{code}"'
+                f'{" selected" if code == lang else ""}>{name}</option>'
+                for code, name in LANGUAGES.items()
+            ),
+            alpha_url=page_url(lang, PAGES["alpha"][1]),
+            alpha_current=' aria-current="page"' if page == "alpha" else "",
             guide_url=f"{REPO}/blob/main/docs/getting-started"
             + (f".{lang}.md" if lang in GUIDE_LANGS else ".md"),
             repo_url=REPO,

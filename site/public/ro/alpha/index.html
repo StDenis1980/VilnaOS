@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Testează Vilna împreună cu noi · Vilna OS</title>
 <meta name="description" content="Ajută la testarea Vilna OS și Gloxi 0.3: căutăm primii testeri.">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://vilnaos.com/ro/alpha/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/alpha/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/alpha/">
@@ -60,9 +59,10 @@
 <main id="main"><div class="wrap">
   <section class="hero">
     <div>
-      <span class="badge">Căutăm testeri · ianuarie–februarie 2027</span>
+      <span class="badge">Înscrieri deschise · teste din ianuarie 2027</span>
       <h1>Testează Vilna împreună cu noi</h1>
-      <p class="lead">Căutăm oameni care vor folosi Gloxi 0.3 câteva săptămâni și ne vor spune sincer ce merge și ce nu. Începem cu cinci cunoscuți, apoi invităm încă 10–20.</p>
+      <p class="lead">Înscrieți-vă pe lista testerilor. Mai întâi testăm Gloxi, asistentul nostru: Gloxi 0.3 până în martie 2027. Întregul sistem Vilna urmează, ca versiune alfa cu un grup mic, până în ianuarie 2028.</p>
+      <p><a class="button" href="#apply">Înscriere</a></p>
     </div>
   </section>
 
@@ -73,18 +73,63 @@
   </div>
 
   <h2>Datele dvs.</h2>
-  <p>Nu se trimite nimic fără răspunsul dvs. Fereastra de păreri arată cererea exactă înainte de trimitere. Păstrăm cererile doar pentru a alege testerii, apoi le ștergem. Mai multe la <a href="/ro/privacy/">Confidențialitate</a>.</p>
+  <p>Păstrăm e-mailul, limba, calculatorul și alegerea dumneavoastră pe serverul nostru din UE cel mult 18 luni, doar pentru a vă invita la un test. Le ștergem mai devreme la cerere. Mai multe în <a href="/ro/privacy/#testers">Confidențialitate</a>.</p>
 
-  <div class="card warn">
-    <h3>Cum vă înscrieți</h3>
-    <p>Scrieți-ne prin <a href="/ro/feedback/">formularul de păreri</a>: alegeți „Altceva”, începeți cu cuvântul „Tester” și spuneți-ne limba, calculatorul (model și memorie) și pentru ce ați folosi un asistent. Adăugați un e-mail dacă doriți un cod de invitație.</p>
-    <p>Locurile sunt limitate. Răspundem tuturor, dar s-ar putea să nu invităm pe toți deodată.</p>
-  </div>
+  <h2 id="apply">Înscriere</h2>
+  <p>Patru răspunsuri scurte și două bife. Vă scriem când apare un loc într-un test.</p>
+
+  <div class="card warn error" id="error-email" role="alert"><p>Adresa de e-mail nu pare corectă, deci nu ați fost înscris. Completați din nou formularul.</p></div>
+  <div class="card warn error" id="error-computer" role="alert"><p>Scrieți ce calculator aveți, în cel mult 200 de caractere, și trimiteți din nou formularul.</p></div>
+  <div class="card warn error" id="error-interest" role="alert"><p>Alegeți ce ați dori să testați și trimiteți din nou formularul.</p></div>
+  <div class="card warn error" id="error-consent" role="alert"><p>Pentru înscriere trebuie bifate ambele căsuțe.</p></div>
+  <div class="card warn error" id="error-server" role="alert"><p>Serverul nostru nu a putut salva răspunsurile. Încercați mai târziu.</p></div>
+
+  <form class="feedback" method="post" action="https://reports.vilnaos.com/v1/tester" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="ro">
+
+    <label for="email">E-mailul dumneavoastră</label>
+    <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
+
+    <label for="language">Limba în care ați testa</label>
+    <select id="language" name="language">
+      <option value="en" lang="en">English</option>
+      <option value="uk" lang="uk">Українська</option>
+      <option value="es" lang="es">Español</option>
+      <option value="pl" lang="pl">Polski</option>
+      <option value="de" lang="de">Deutsch</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="it" lang="it">Italiano</option>
+      <option value="ro" lang="ro" selected>Română</option>
+      <option value="cs" lang="cs">Čeština</option>
+      <option value="lt" lang="lt">Lietuvių</option>
+    </select>
+
+    <label for="computer">Calculatorul dumneavoastră</label>
+    <p class="hint" id="computer-hint">Model și memorie, de exemplu: ThinkPad T480, 16 GB. Ajunge și aproximativ.</p>
+    <input type="text" id="computer" name="computer" maxlength="200" required aria-describedby="computer-hint">
+
+    <fieldset>
+      <legend>Ce ați dori să testați?</legend>
+      <label class="choice"><input type="radio" name="interest" value="gloxi" required> Asistentul Gloxi (un program pe Linux), de la începutul lui 2027</label>
+      <label class="choice"><input type="radio" name="interest" value="system"> Întregul sistem Vilna (alfa, mai târziu)</label>
+      <label class="choice"><input type="radio" name="interest" value="both"> Amândouă</label>
+    </fieldset>
+
+    <label class="choice"><input type="checkbox" name="adult" required> Am cel puțin 18 ani.</label>
+    <label class="choice"><input type="checkbox" name="consent" required> Sunt de acord ca proiectul Vilna OS să păstreze aceste răspunsuri pentru a alege testeri și a-mi scrie despre testare. Îmi pot retrage acordul oricând.</label>
+
+    <div class="hp" aria-hidden="true">
+      <label>Lăsați acest câmp gol <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <p class="hint">Locurile sunt puține, așa că nu vom invita toată lista. Nu trimitem buletine informative.</p>
+    <button type="submit" class="button">Înscrie-mă</button>
+  </form>
 </div></main>
 
 <footer class="site"><div class="wrap">
   <span>Vilna OS · Bazat pe openSUSE</span>
-  <span><a href="/ro/privacy/">Confidențialitate</a> · <a href="/ro/feedback/">Păreri</a> · <a href="/ro/security/">Securitate</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/ro/alpha/" aria-current="page">Deveniți tester</a> · <a href="/ro/privacy/">Confidențialitate</a> · <a href="/ro/feedback/">Păreri</a> · <a href="/ro/security/">Securitate</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

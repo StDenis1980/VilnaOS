@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Перевірте Vilna OS разом із нами · Vilna OS</title>
 <meta name="description" content="Допоможіть перевірити Vilna OS і Gloxi 0.3: шукаємо перших тестерів.">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://vilnaos.com/uk/alpha/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/alpha/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/alpha/">
@@ -60,9 +59,10 @@
 <main id="main"><div class="wrap">
   <section class="hero">
     <div>
-      <span class="badge">Шукаємо тестерів · січень–лютий 2027</span>
+      <span class="badge">Запис відкрито · тести з січня 2027</span>
       <h1>Перевірте Vilna OS разом із нами</h1>
-      <p class="lead">Шукаємо людей, які кілька тижнів користуватимуться Gloxi 0.3 і чесно скажуть, що працює, а що ні. Починаємо з п'яти знайомих, потім запросимо ще 10–20.</p>
+      <p class="lead">Запишіться до списку тестерів. Спершу перевіряємо Gloxi, нашого асистента: Gloxi 0.3 до березня 2027. Уся система Vilna — пізніше, альфою з невеликою групою до січня 2028.</p>
+      <p><a class="button" href="#apply">Записатися</a></p>
     </div>
   </section>
 
@@ -73,18 +73,63 @@
   </div>
 
   <h2>Ваші дані</h2>
-  <p>Нічого не надсилається без вашої відповіді. Вікно відгуку показує точний запит перед надсиланням. Заявки зберігаємо лише для вибору тестерів і потім видаляємо. Докладніше в розділі <a href="/uk/privacy/">Приватність</a>.</p>
+  <p>Вашу пошту, мову, комп'ютер і вибір зберігаємо на нашому сервері в ЄС не довше 18 місяців і лише щоб запросити вас на тест. Видалимо раніше, якщо попросите. Докладніше в розділі <a href="/uk/privacy/#testers">Приватність</a>.</p>
 
-  <div class="card warn">
-    <h3>Як подати заявку</h3>
-    <p>Напишіть нам через <a href="/uk/feedback/">форму відгуку</a>: оберіть «Щось інше», почніть зі слова «Тестер» і розкажіть про свою мову, комп'ютер (модель і пам'ять) та для чого вам асистент. Додайте пошту, якщо хочете отримати код запрошення.</p>
-    <p>Місць небагато. Ми відповімо кожному, але запросити всіх одразу можемо не встигнути.</p>
-  </div>
+  <h2 id="apply">Записатися</h2>
+  <p>Чотири короткі відповіді й дві позначки. Напишемо вам, коли з'явиться місце в тесті.</p>
+
+  <div class="card warn error" id="error-email" role="alert"><p>Адреса пошти схожа на помилкову, тому вас не записано. Заповніть форму ще раз.</p></div>
+  <div class="card warn error" id="error-computer" role="alert"><p>Напишіть, який у вас комп'ютер (до 200 знаків), і надішліть форму ще раз.</p></div>
+  <div class="card warn error" id="error-interest" role="alert"><p>Оберіть, що хочете тестувати, і надішліть форму ще раз.</p></div>
+  <div class="card warn error" id="error-consent" role="alert"><p>Щоб записатися, потрібні обидві позначки.</p></div>
+  <div class="card warn error" id="error-server" role="alert"><p>Наш сервер не зміг зберегти відповіді. Спробуйте пізніше.</p></div>
+
+  <form class="feedback" method="post" action="https://reports.vilnaos.com/v1/tester" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="uk">
+
+    <label for="email">Ваша пошта</label>
+    <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
+
+    <label for="language">Мова, якою будете тестувати</label>
+    <select id="language" name="language">
+      <option value="en" lang="en">English</option>
+      <option value="uk" lang="uk" selected>Українська</option>
+      <option value="es" lang="es">Español</option>
+      <option value="pl" lang="pl">Polski</option>
+      <option value="de" lang="de">Deutsch</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="it" lang="it">Italiano</option>
+      <option value="ro" lang="ro">Română</option>
+      <option value="cs" lang="cs">Čeština</option>
+      <option value="lt" lang="lt">Lietuvių</option>
+    </select>
+
+    <label for="computer">Ваш комп'ютер</label>
+    <p class="hint" id="computer-hint">Модель і пам'ять, наприклад: ThinkPad T480, 16 ГБ. Приблизно теж добре.</p>
+    <input type="text" id="computer" name="computer" maxlength="200" required aria-describedby="computer-hint">
+
+    <fieldset>
+      <legend>Що хочете тестувати?</legend>
+      <label class="choice"><input type="radio" name="interest" value="gloxi" required> Асистента Gloxi (програма в Linux), з початку 2027</label>
+      <label class="choice"><input type="radio" name="interest" value="system"> Усю систему Vilna (альфа, пізніше)</label>
+      <label class="choice"><input type="radio" name="interest" value="both"> Обидва</label>
+    </fieldset>
+
+    <label class="choice"><input type="checkbox" name="adult" required> Мені виповнилося 18 років.</label>
+    <label class="choice"><input type="checkbox" name="consent" required> Я погоджуюся, що проєкт Vilna OS зберігає ці відповіді, щоб відбирати тестерів і писати мені про тестування. Згоду можу відкликати будь-коли.</label>
+
+    <div class="hp" aria-hidden="true">
+      <label>Залиште це поле порожнім <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <p class="hint">Місць небагато, тому запросимо не всіх зі списку. Розсилок не надсилаємо.</p>
+    <button type="submit" class="button">Записатися</button>
+  </form>
 </div></main>
 
 <footer class="site"><div class="wrap">
   <span>Vilna OS · На основі openSUSE</span>
-  <span><a href="/uk/privacy/">Приватність</a> · <a href="/uk/feedback/">Відгук</a> · <a href="/uk/security/">Безпека</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/uk/alpha/" aria-current="page">Стати тестером</a> · <a href="/uk/privacy/">Приватність</a> · <a href="/uk/feedback/">Відгук</a> · <a href="/uk/security/">Безпека</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

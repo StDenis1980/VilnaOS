@@ -39,6 +39,12 @@ curl -X POST -H "authorization: Bearer $K" -H 'content-type: application/json' \
 - Опублікувати (`may_publish: true`): переписати суть у публічний issue **без** пошти й особистих подробиць.
 - Видалити (людина попросила листом): `curl -X DELETE -H "authorization: Bearer $K" $R/admin/v1/feedback/<id>`.
 
+## Заявки тестерів
+
+- Переглянути: таблиця Testers на `/admin` або `curl -H "authorization: Bearer $K" $R/admin/v1/testers`.
+- Видалити (людина попросила): знайти `id` за поштою, потім `curl -X DELETE -H "authorization: Bearer $K" $R/admin/v1/testers/<id>`.
+- Через 18 місяців заявки видаляються самі. Список нікуди не копіюємо в репозиторій чи спільну теку.
+
 ## Прохання видалити дані
 
 З пристрою — `POST /v1/forget` з номерами (робить `vilna-reportd` чи Gloxi). Якщо людина пише листом без номерів, ми не можемо знайти її звіти про збої (вони не пов'язані з людиною); відгук шукаємо за поштою в `/admin/v1/feedback` і видаляємо. Усе інше зникає само за 90 днів.
