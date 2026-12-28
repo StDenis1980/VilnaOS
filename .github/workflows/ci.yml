@@ -121,6 +121,7 @@ jobs:
           python3 tools/test_agent_action_log.py
           python3 tools/test_tinta_compat_table.py
           python3 tools/test_secureboot_report.py
+          python3 tools/test_shim_check.py
       - name: Translation review ledger and the MCP client matrix (D181, D183)
         run: |
           python3 tools/test_translation_review.py
