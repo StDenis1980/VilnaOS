@@ -29,6 +29,9 @@ For every script the checker verifies:
   comment on the line above it (a run of such lines may share one comment); KIWI scripts
   are not checked for this, they configure the image root.
 
+A file over 1 MiB is an error and is not parsed: the largest script here is about 12 KiB,
+and the reader takes about a second per MiB.
+
 Errors make the exit code 1. Warnings (``path: warning: ...``) are listed but do not fail
 the check; some mark things the repo already does today (see ``LEGACY``). Only
 ``git ls-files`` is run. Nothing else is executed, nothing is written.
@@ -54,6 +57,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SHEBANGS = ("#!/bin/sh", "#!/bin/bash", "#!/usr/bin/env bash")
 SPDX_LINES = 5  # the same window as tools/check_spdx.py
 STRICT_LINES = 20
+MAX_BYTES = 1024 * 1024  # a bigger script is refused, not parsed
 KIWI_NAMES = frozenset({"config.sh", "disk.sh"})
 KIWI_DIR = "obs/images/"
 
@@ -1094,7 +1098,13 @@ def check_files(root: Path, paths: Sequence[str]) -> list[Problem]:
     problems: list[Problem] = []
     for rel in paths:
         try:
-            text = (root / rel).read_bytes().decode("utf-8")
+            with (root / rel).open("rb") as handle:
+                data = handle.read(MAX_BYTES + 1)
+            if len(data) > MAX_BYTES:
+                message = f"the file is bigger than {MAX_BYTES} bytes, not checked"
+                problems.append(Problem(rel, message, rule="size"))
+                continue
+            text = data.decode("utf-8")
         except OSError as err:
             problems.append(Problem(rel, f"cannot read the file: {err.strerror or err}"))
             continue
