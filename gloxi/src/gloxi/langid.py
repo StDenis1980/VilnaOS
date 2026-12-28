@@ -89,23 +89,22 @@ FLAG_ENV = "GLOXI_LANGID"
 WORDS: dict[str, str] = {
     "uk": "і й та що це як ні так дякую будь ласка добре мені ти ви ми він вона воно "
     "чи щоб бо або який яка яке коли де чому його її вже ще теж тут там привіт зроби",
-    "en": "the and is are you your to of it that with this what how why please thanks "
-    "thank yes can could would will my me i a an am hi no for from about have do did "
-    "should not all",
-    "es": "el los las y que qué es en un una con del al se mi tu de a no muy pero cómo "
-    "cuándo cuánto dónde sí si la gracias vale hazlo también hasta por me mis ya está "
-    "favor porque",
+    "en": "convert the and is are you your to of it that with this what how why please thanks "
+    "thank yes can could would will my me i a an am hi no for from about have do should "
+    "not all",
+    "es": "cuántos el los las y que qué es en un una con del al se mi tu de a no muy pero cómo "
+    "cuándo cuánto dónde sí si la gracias vale también hasta por me mis ya está favor "
+    "porque",
     "pl": "i a o w nie się jest to na z że do jak czy tak proszę dzięki dziękuję mi mnie co "
     "ale bo ten ta dla od po już jeszcze kiedy gdzie dlaczego wszystkie który która "
     "być dobrze też przez",
     "de": "der die das und ist nicht ich du sie es ein eine einen mit auf für im am in zu "
     "zum den dem des von vom bitte danke ja nein auch aber wie was warum wenn mir mich "
     "noch schon",
-    "fr": "le la les et est que qu' ne pas un une de des du au aux en à dans avec pour sur "
-    "je j' tu il vous nous ce cette c' merci oui non très mais quand d' l' s'",
-    "it": "il lo la gli le i e è che non no un una di da a o se del della dell' nel nella "
-    "per con sono mi ma anche grazie sì molto questo questa perché quando più come "
-    "l' c'",
+    "fr": "combien le la les et est que qu' ne pas un une de des du au aux en à dans avec pour "
+    "sur je j' tu il vous ce cette c' merci oui non très mais quand d' l' s'",
+    "it": "quanto in il lo la le i e è che non no un una di da a o se del della nel nella per "
+    "con sono mi ma anche grazie sì molto questo questa perché quando più come l' c'",
     "ro": "și este în nu de la cu un o a se sunt pentru că care să sau toate dar cum ce mi "
     "îmi te rog mulțumesc da bine acest această pe din mai după până când foarte aici "
     "asta",
@@ -122,7 +121,7 @@ WORDS: dict[str, str] = {
     "eu": "eta da ez bai bat zure nire dut duzu du naiz zara baina hau hori edo ere dira "
     "dago zer nola zergatik non noiz mesedez eskerrik asko ondo ezin nahi behar egin "
     "ari gabe hemen oso arte den duen",
-    "pt": "o os a as e é que de se não uma um do da dos no na com por ao à às pelo muito "
+    "pt": "o os a as e é que de se não uma um do da dos no na com por ao à às quanto muito "
     "também obrigado já sim você isso mais até quando para em mas bem está favor vai",
 }
 
@@ -433,6 +432,10 @@ def details(text: object, *, previous: object = None, ui_lang: object = None) ->
         return Detection(lang, 0.5, "russian", words)
 
     scores, solid = _score(tokens)
+    # ¿ and ¡ are not part of any word; only Spanish writes them.
+    if "¿" in raw or "¡" in raw:
+        scores["es"] += LETTER_WEIGHT
+        solid = True
     if not solid and max(scores.values()) < PIECES_ALONE:
         # A few word pieces alone ("Gloxi" has the Galician "xi") are no evidence.
         scores = dict.fromkeys(scores, 0.0)
