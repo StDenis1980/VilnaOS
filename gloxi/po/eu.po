@@ -1248,6 +1248,10 @@ msgid "A card number: never saved"
 msgstr "Txartel-zenbaki bat: ez da inoiz gordetzen"
 
 #: src/gloxi/gui/memory_import_dialog.py
+msgid "A passport or ID number: never saved"
+msgstr "Pasaporte- edo nortasun-zenbaki bat: ez da inoiz gordetzen"
+
+#: src/gloxi/gui/memory_import_dialog.py
 msgid "A password or secret: never saved"
 msgstr "Pasahitz edo sekretu bat: ez da inoiz gordetzen"
 

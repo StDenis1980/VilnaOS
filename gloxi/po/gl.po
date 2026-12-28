@@ -1248,6 +1248,10 @@ msgid "A card number: never saved"
 msgstr "Un número de tarxeta: nunca se garda"
 
 #: src/gloxi/gui/memory_import_dialog.py
+msgid "A passport or ID number: never saved"
+msgstr "Un número de pasaporte ou de identidade: nunca se garda"
+
+#: src/gloxi/gui/memory_import_dialog.py
 msgid "A password or secret: never saved"
 msgstr "Un contrasinal ou un segredo: nunca se garda"
 
