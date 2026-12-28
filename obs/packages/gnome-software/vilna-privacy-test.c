@@ -119,6 +119,59 @@ test_language_of_the_person (void)
 	g_assert_cmpint (vilna_privacy_language (unknown), ==, VILNA_PRIVACY_EN);
 }
 
+static void
+test_the_level (void)
+{
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_NONE, FALSE), ==, VILNA_PRIVACY_TIER_ISOLATED);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_NETWORK, FALSE), ==, VILNA_PRIVACY_TIER_ISOLATED);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_DOWNLOADS_READ, FALSE), ==, VILNA_PRIVACY_TIER_EXTENDED);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_BUS_POLICY_OTHER, FALSE), ==, VILNA_PRIVACY_TIER_EXTENDED);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_HOME_FULL, FALSE), ==, VILNA_PRIVACY_TIER_BROAD);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_ESCAPE_SANDBOX, FALSE), ==, VILNA_PRIVACY_TIER_BROAD);
+	g_assert_cmpint (vilna_privacy_tier (GS_APP_PERMISSIONS_FLAGS_NONE, TRUE), ==, VILNA_PRIVACY_TIER_BROAD);
+	for (guint tier = 0; tier < VILNA_PRIVACY_N_TIERS; tier++) {
+		for (guint lang = 0; lang < VILNA_PRIVACY_N_LANGS; lang++) {
+			g_assert_nonnull (vilna_privacy_tier_name (tier, lang));
+			g_assert_nonnull (vilna_privacy_tier_sentence (tier, lang));
+		}
+	}
+}
+
+static void
+test_folders_that_lead_out (void)
+{
+	const VilnaPrivacyFolder folders[] = {
+		{ "User configuration folder", "~/.config" },
+		{ "User configuration subfolder %s", "~/.config" },
+		{ "User data folder", "~/.local/share" },
+		{ "User data subfolder %s", "~/.local/share" },
+		{ "Home subfolder %s", "~" },
+		{ "System folder %s", "" },
+		{ "%s in your music", "~/Music" },
+	};
+	const gchar *out[] = {
+		"User configuration folder", "User data folder",
+		"User configuration subfolder autostart", "User configuration subfolder systemd/user",
+		"User data subfolder flatpak/overrides", "Home subfolder .config",
+		"Home subfolder .config/autostart/", "Home subfolder .local/share",
+		"Home subfolder .local", "Home subfolder .bashrc", "System folder /var/home",
+	};
+	const gchar *in[] = {
+		"User configuration subfolder gtk-3.0", "User data subfolder Steam",
+		"Home subfolder .bashrc-backup", "Home subfolder Games", "Home subfolder .var/app/x",
+		"System folder /media", "Live in your music", "Music folder",
+	};
+
+	for (guint i = 0; i < G_N_ELEMENTS (out); i++) {
+		g_test_message ("%s", out[i]);
+		g_assert_true (vilna_privacy_folder_is_sensitive (out[i], folders, G_N_ELEMENTS (folders)));
+	}
+	for (guint i = 0; i < G_N_ELEMENTS (in); i++) {
+		g_test_message ("%s", in[i]);
+		g_assert_false (vilna_privacy_folder_is_sensitive (in[i], folders, G_N_ELEMENTS (folders)));
+	}
+}
+
 int
 main (int argc, char **argv)
 {
@@ -130,5 +183,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/vilna-privacy/order", test_most_serious_first);
 	g_test_add_func ("/vilna-privacy/words", test_every_mark_has_every_language);
 	g_test_add_func ("/vilna-privacy/language", test_language_of_the_person);
+	g_test_add_func ("/vilna-privacy/level", test_the_level);
+	g_test_add_func ("/vilna-privacy/folders", test_folders_that_lead_out);
 	return g_test_run ();
 }

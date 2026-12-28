@@ -8,6 +8,7 @@
 
 #include <string.h>
 #include <adwaita.h>
+#include <glib/gi18n-lib.h>
 #include <json-glib/json-glib.h>
 
 #include "vilna-showcase.h"
@@ -398,6 +399,30 @@ vilna_showcase_about (GsApp *app)
 	return box;
 }
 
+/* Whether the app may write where settings, start-up files or programs of
+ * the person are. GNOME Software keeps such folders only as translated titles
+ * (gs-flatpak-utils.c), so they are read as those. */
+static gboolean
+vilna_privacy_writes_settings (GsAppPermissions *permissions)
+{
+	const VilnaPrivacyFolder folders[] = {
+		{ _("User configuration folder"), "~/.config" },
+		{ _("User configuration subfolder %s"), "~/.config" },
+		{ _("User data folder"), "~/.local/share" },
+		{ _("User data subfolder %s"), "~/.local/share" },
+		{ _("Home subfolder %s"), "~" },
+		{ _("System folder %s"), "" },
+	};
+	const GPtrArray *titles = gs_app_permissions_get_filesystem_full (permissions);
+
+	for (guint i = 0; titles != NULL && i < titles->len; i++) {
+		if (vilna_privacy_folder_is_sensitive (g_ptr_array_index (titles, i),
+						       folders, G_N_ELEMENTS (folders)))
+			return TRUE;
+	}
+	return FALSE;
+}
+
 /* The privacy marks of the app page (ADR 0037 point 12): what the app is
  * allowed to do, in plain words, from the permissions of its Flatpak. */
 GtkWidget *
@@ -406,7 +431,8 @@ vilna_showcase_privacy (GsApp *app)
 	g_autoptr(GsAppPermissions) permissions = NULL;
 	g_autoptr(GPtrArray) rules = NULL;
 	VilnaPrivacyLang lang = vilna_privacy_language (g_get_language_names ());
-	GtkWidget *box, *marks;
+	GtkWidget *box, *marks, *level;
+	VilnaPrivacyTier tier;
 
 	if (gs_app_get_bundle_kind (app) != AS_BUNDLE_KIND_FLATPAK)
 		return NULL;
@@ -420,6 +446,16 @@ vilna_showcase_privacy (GsApp *app)
 	gtk_widget_set_margin_top (box, 6);
 	gtk_box_append (GTK_BOX (box), vilna_about_label (vilna_privacy_heading (lang),
 							 "heading"));
+	tier = vilna_privacy_tier (gs_app_permissions_get_flags (permissions),
+				   vilna_privacy_writes_settings (permissions));
+	level = vilna_about_label (vilna_privacy_tier_name (tier, lang), "vilna-trust");
+	gtk_widget_set_halign (level, GTK_ALIGN_START);
+	/* Told by its words and a border, not by colour. */
+	if (tier == VILNA_PRIVACY_TIER_BROAD)
+		gtk_widget_add_css_class (level, "vilna-trust-warning");
+	gtk_box_append (GTK_BOX (box), level);
+	gtk_box_append (GTK_BOX (box), vilna_about_label (vilna_privacy_tier_sentence (tier, lang),
+							 "body"));
 	marks = adw_wrap_box_new ();
 	adw_wrap_box_set_child_spacing (ADW_WRAP_BOX (marks), 6);
 	adw_wrap_box_set_line_spacing (ADW_WRAP_BOX (marks), 6);
