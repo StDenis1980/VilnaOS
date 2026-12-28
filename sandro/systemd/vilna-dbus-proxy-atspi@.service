@@ -11,16 +11,19 @@ StopWhenUnneeded=yes
 [Service]
 Type=simple
 User=%i
-Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%i/bus
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/vilna-dbus-proxy-atspi-%i/bus
 Environment=DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
-RuntimeDirectory=sandro-bus/%i/atspi
+RuntimeDirectory=sandro-bus/%i/atspi vilna-dbus-proxy-atspi-%i
 RuntimeDirectoryMode=0700
 ExecStart=/usr/libexec/sandro/sandrod dbus-proxy org.vilna.mcp.atspi /run/sandro-bus/%i/atspi
 Restart=no
 
 NoNewPrivileges=yes
 ProtectSystem=strict
+# ProtectHome hides /run/user, so only the session bus is bound into a
+# folder of this unit (VilnaOS #962).
 ProtectHome=yes
+BindReadOnlyPaths=/run/user/%i/bus:/run/vilna-dbus-proxy-atspi-%i/bus
 PrivateTmp=yes
 PrivateDevices=yes
 # Path sockets only: no network, no abstract sockets.

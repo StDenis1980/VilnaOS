@@ -27,7 +27,12 @@ Restart=no
 TemporaryFileSystem=/run/user:ro
 # The accessibility bus: its calls are the same for every app, so the line
 # is drawn in the tool by the app's process (protect.py), not by a filter.
-BindReadOnlyPaths=-/run/user/%i/at-spi
+# Bound into a folder of the unit: under ProtectHome a mount inside
+# /run/user is silently left out (VilnaOS #962).
+RuntimeDirectory=vilna-mcp-atspi-%i
+RuntimeDirectoryMode=0700
+BindReadOnlyPaths=-/run/user/%i/at-spi/bus:/run/vilna-mcp-atspi-%i/bus
+Environment=AT_SPI_BUS_ADDRESS=unix:path=/run/vilna-mcp-atspi-%i/bus
 InaccessiblePaths=-/run/dbus
 NoNewPrivileges=yes
 ProtectSystem=strict
