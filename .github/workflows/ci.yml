@@ -121,6 +121,7 @@ jobs:
           python3 tools/test_agent_action_log.py
           python3 tools/test_tinta_compat_table.py
           python3 tools/test_secureboot_report.py
+          python3 tools/test_shim_check.py
       - name: Translation review ledger and the MCP client matrix (D181, D183)
         run: |
           python3 tools/test_translation_review.py
@@ -212,6 +213,8 @@ jobs:
         run: |
           python3 tools/check_ci_coverage.py
           python3 tools/test_check_ci_coverage.py
+      - name: An image release is checksummed, signed and torrented as ADR 0028 says
+        run: python3 tools/test_release_image.py
       - name: The driver report reads the images
         run: |
           python3 tools/report_drivers.py > /dev/null

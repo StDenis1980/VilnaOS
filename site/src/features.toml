@@ -63,6 +63,8 @@ source = ["sandro", "mcp/files"]
 page = "gloxi"
 id = "settings"
 state = "now"
+example = true
+shot = { name = "theme", width = 749, height = 243 }
 source = ["mcp/settings", "gloxi/src/gloxi/helpdocs.py"]
 
 [[card]]

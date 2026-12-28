@@ -137,7 +137,7 @@
     </div>
     <div class="card">
       <h3>Спершу питає</h3>
-      <p>Gloxi працює лише в теках, які ви обрали, і лише через Sandro: він показує, що саме зміниться, питає дозволу й веде журнал.</p>
+      <p>Gloxi працює лише в теках, які ви обрали, і лише через Sandro: він показує, яку дію й з чим він хоче виконати, питає дозволу й веде журнал.</p>
     </div>
   </div>
 
@@ -156,11 +156,16 @@
   </details>
   <details class="card situation">
     <summary><span>А раптом асистент щось зіпсує?</span> <span class="state state-now">Можна спробувати</span></summary>
-    <p>Gloxi працює лише в теках, які ви обрали. Перед зміною Sandro показує, що станеться, і чекає вашого «так». У preview захист слабший, ніж буде у Vilna OS.</p>
+    <p>Gloxi працює лише в теках, які ви обрали. Перед зміною Sandro показує, що Gloxi хоче зробити і з яким файлом, і чекає вашого «так». У preview захист слабший, ніж буде у Vilna OS.</p>
   </details>
   <details class="card situation">
     <summary><span>Де ж це налаштовується?</span> <span class="state state-now">Можна спробувати</span></summary>
+    <p class="say">Ви пишете: <strong>«Увімкни темну тему».</strong></p>
     <p>Gloxi змінює тему, нічне світло, розмір тексту, «Не турбувати» та звук, і кожну зміну можна скасувати. А ще відповідає на запитання про Vilna з вбудованої довідки.</p>
+    <figure class="card-shot">
+      <img src="/assets/features/theme-uk.png" alt="Вікно Sandro: Gloxi просить дозволу перемкнути світлу чи темну тему. Кнопки: відхилити, дозволити один раз, на цей сеанс або завжди." width="749" height="243" loading="lazy">
+      <figcaption>Gloxi 0.2.0 на тестовому ноутбуці просить дозволу перед зміною теми.</figcaption>
+    </figure>
   </details>
   <details class="card situation">
     <summary><span>Прийшов офіційний лист, нічого не зрозуміло</span> <span class="state state-off">Написано, вимкнено</span></summary>
@@ -246,6 +251,8 @@ flatpak install --user gloxi.flatpak</code></pre></li>
     <li>Запустіть Gloxi з меню застосунків або командою <code>flatpak run io.github.stdenis1980.Gloxi</code>. Під час першого запуску Gloxi спитає, чи завантажити модель (Qwen3 4B, близько 2,5 ГБ), і перевірить її контрольну суму. Про вас при цьому нічого не надсилається.</li>
   </ol>
   <p>Видалити: <code>flatpak uninstall --user io.github.stdenis1980.Gloxi</code> (додайте <code>--delete-data</code>, щоб стерти й модель та налаштування).</p>
+
+  <p><a href="/uk/alpha/">Перевірте Vilna OS разом із нами</a></p>
 
   <h2 id="feedback">Відгук</h2>
   <p>Нам найважливіше знати, що спрацювало, що ні і де Gloxi вас здивував. Напишіть, будь ласка, дистрибутив, обсяг пам'яті й що ви просили.</p>

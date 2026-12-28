@@ -236,6 +236,11 @@ def check(
     if method in plans.TPM_METHODS and tpm is False:
         extra.append({"code": "no_tpm", "field": "disk.encryption.method"})
     extra += layout.problems(plan, survey)
+    try:
+        hardware = machine.hardware()
+    except (machines.MachineError, OSError):
+        hardware = {}
+    report["warnings"] = [*report["warnings"], *summary.secure_boot_warnings(hardware)]
     return Check(
         plan, survey, report, summary.summarize(plan, report, survey, texts, extra_problems=extra)
     )

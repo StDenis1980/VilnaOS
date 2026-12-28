@@ -1,8 +1,14 @@
 -------------------------------------------------------------------
-Mon Dec 28 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Mon Dec 28 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.32: vilna-erase, "Erase everything" before the computer is sold or
+- 0.33: vilna-erase, "Erase everything" before the computer is sold or
   given away (VilnaOS #937)
+
+-------------------------------------------------------------------
+Mon Dec 28 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.32: require vilna-shim-check, which the image build runs to make
+  sure the Secure Boot shim is signed for old and new computers
 
 -------------------------------------------------------------------
 Sun Dec 27 11:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

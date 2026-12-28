@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import memory as store
+from . import memory_secrets
 
 # A memory export is small. Anything larger is something else, or hostile.
 MAX_FILE_BYTES = 5_000_000
@@ -42,6 +43,7 @@ ALREADY = "already"
 SECRET = "secret"
 CARD = "card"
 IBAN = "iban"
+ID_NUMBER = "id"
 
 
 class ImportProblem(Exception):
@@ -146,9 +148,16 @@ def parse_texts(texts: list[str], known: list[str] | None = None, skipped: int =
         text, keys = _PEM_RE.subn("\n", text)
         if keys:
             entries.append(Entry("", SECRET))
-        for line in _lines(text):
-            for piece in _pieces(_plain_line(line)):
-                entry = _entry(piece, seen_known)
+        lines = [_plain_line(line) for line in _lines(text)]
+        # A secret split over lines is one hidden entry, not harmless halves.
+        split = memory_secrets.across_lines(lines)
+        for number, line in enumerate(lines):
+            if number in split:
+                pieces = [] if number - 1 in split else [Entry("", split[number])]
+            else:
+                pieces = _pieces(line)
+            for piece in pieces:
+                entry = piece if isinstance(piece, Entry) else _entry(piece, seen_known)
                 if entry is None:
                     continue
                 if entry.text:

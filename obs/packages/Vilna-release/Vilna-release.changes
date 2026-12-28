@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Mon Dec 28 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.7: zypper sends no number of this computer
+  (X-ZYpp-AnonymousId) to openSUSE (#986)
+
+-------------------------------------------------------------------
 Sun Dec  6 15:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.6: /etc/zypp/vendors.d/vilna.conf makes openSUSE and the Vilna OBS
