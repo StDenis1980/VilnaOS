@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.40
+Version:        0.41
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -47,6 +47,8 @@ Source32:       50-vilna-metered.conf
 Source33:       vilna-update-now.service
 Source34:       vilna-health-login-screen.sh
 Source35:       50-vilna-health-after-login.conf
+Source40:       vilna-settings-words
+Source41:       vilna-settings-words.toml
 BuildRequires:  systemd-rpm-macros
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
@@ -89,6 +91,8 @@ Requires:       glib2-tools
 Requires:       /usr/bin/python3
 # The update notice (vilna-update-notice).
 Requires:       python3-gobject
+# tomllib, for vilna-settings-words.
+Requires:       python3-base >= 3.11
 # nm-online, for the check before automatic updates (vilna-not-metered).
 Requires:       NetworkManager
 
@@ -102,6 +106,7 @@ settings, GNOME Initial Setup pages (and a quick stop of its session
 on poweroff) and a daily distrobox upgrade. Automatic updates of the
 system and of distroboxes wait while the connection is metered; after
 two weeks of waiting the person is told and can update at once.
+The search of GNOME Settings also knows everyday words ("вайфай").
 The first-boot Flatpak install is vilna-flatpak-defaults.
 
 %package -n systemd-presets-branding-Vilna
@@ -190,7 +195,17 @@ for unit in transactional-update x86_64_v3-transactional-update; do
 done
 install -D -m 0644 %{SOURCE33} %{buildroot}%{_unitdir}/vilna-update-now.service
 
+install -D -m 0755 %{SOURCE40} %{buildroot}%{_libexecdir}/vilna/settings-words
+install -D -m 0644 %{SOURCE41} %{buildroot}%{_datadir}/vilna/settings-words.toml
+
+# Everyday words for the search of GNOME Settings, put back after an update
+# of a panel. It also runs when this package is installed after the panels.
+%transfiletriggerin -n gnome-branding-Vilna -- %{_datadir}/applications
+%{_libexecdir}/vilna/settings-words || :
+
 %files -n gnome-branding-Vilna
+%{_libexecdir}/vilna/settings-words
+%{_datadir}/vilna/settings-words.toml
 %dir %{_prefix}/lib/systemd/system.conf.d
 %{_prefix}/lib/systemd/system.conf.d/50-vilna-stop-timeout.conf
 %dir %{_prefix}/lib/systemd/user.conf.d
