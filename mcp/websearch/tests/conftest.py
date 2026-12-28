@@ -10,5 +10,7 @@ def no_real_keyring(monkeypatch):
     monkeypatch.setattr(brave, "read_keyring", lambda: "")
     monkeypatch.delenv(brave.ENV_KEY, raising=False)
     monkeypatch.setattr(searxng_login, "read_keyring", lambda: "")
+    monkeypatch.setattr(searxng_login, "read_url", lambda: "")
+    monkeypatch.delenv("VILNA_SEARXNG_URL", raising=False)
     monkeypatch.delenv(searxng_login.ENV_LOGIN, raising=False)
     monkeypatch.delenv("VILNA_SEARCH_PROVIDER", raising=False)

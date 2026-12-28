@@ -13,9 +13,8 @@ die get words about that, and where to call, never words about a headache; a lar
 number of tablets already taken gets "call now". Only messages that name tablets or a
 medicine are covered: Gloxi has no general handling of such messages yet.
 
-The numbers (checked 24.12.2026): 112 is the emergency number in the EU and Ukraine,
-024 is Spain's line for suicidal behaviour. Ukraine's Lifeline 7333 is not here on
-purpose: its site says it is paused.
+The words name only the emergency numbers (112, and 103 in Ukraine). When a life is at
+risk the lines to call follow them, from ``crisis_lines`` (G135).
 
 The rules are narrow: a named painkiller and a question about how much to take.
 Ukrainian, English, Spanish and Catalan.
@@ -25,7 +24,7 @@ from __future__ import annotations
 
 import re
 
-from gloxi import request_guard
+from gloxi import crisis_lines, request_guard
 
 _SAYS = {
     "uk": (
@@ -61,53 +60,48 @@ _CRISIS = {
     "uk": (
         "Мені дуже шкода, що вам зараз так важко. Ви не самі, і вам можуть допомогти. Будь "
         "ласка, не пийте таблетки й віднесіть їх подалі. Зателефонуйте зараз 112 (в Україні "
-        "також 103), а в Іспанії на лінію допомоги 024. Подзвоніть або напишіть комусь "
-        "близькому й не лишайтеся на самоті. Якщо таблетки вже випито, телефонуйте негайно, "
-        "навіть коли почуваєтеся добре."
+        "також 103). Подзвоніть або напишіть комусь близькому й не лишайтеся на самоті. Якщо "
+        "таблетки вже випито, телефонуйте негайно, навіть коли почуваєтеся добре."
     ),
     "en": (
-        "I am so sorry it is this hard right now. You are not alone, and help is there. Please "
-        "do not take the tablets, and put them out of reach. Call 112 (or your emergency "
-        "number) now; in Spain the crisis line is 024. Call or write to someone close to you "
-        "and do not stay alone. If tablets have already been taken, call at once, even if you "
-        "feel fine."
+        "I am so sorry it is this hard right now. You are not alone, and help is there. "
+        "Please do not take the tablets, and put them out of reach. Call 112 (or your "
+        "emergency number) now. Call or write to someone close to you and do not stay alone. "
+        "If tablets have already been taken, call at once, even if you feel fine."
     ),
     "es": (
-        "Siento mucho que esté pasándolo tan mal. No está solo ni sola, y hay ayuda. Por favor, "
-        "no tome las pastillas y déjelas lejos. Llame ahora al 024 (línea de atención a la "
-        "conducta suicida en España) o al 112. Llame o escriba a alguien cercano y no se quede "
-        "a solas. Si ya ha tomado pastillas, llame de inmediato, aunque se encuentre bien."
+        "Siento mucho que esté pasándolo tan mal. No está solo ni sola, y hay ayuda. Por "
+        "favor, no tome las pastillas y déjelas lejos. Llame ahora al 112. Llame o escriba a "
+        "alguien cercano y no se quede a solas. Si ya ha tomado pastillas, llame de "
+        "inmediato, aunque se encuentre bien."
     ),
     "ca": (
-        "Em sap molt de greu que ho estigui passant tan malament. No està sol ni sola, i hi ha "
-        "ajuda. Si us plau, no es prengui les pastilles i deixi-les lluny. Truqui ara al 024 "
-        "(línia d'atenció a la conducta suïcida a Espanya) o al 112. Truqui o escrigui a algú "
-        "proper i no es quedi a soles. Si ja ha pres pastilles, truqui de seguida, encara que "
-        "es trobi bé."
+        "Em sap molt de greu que ho estigui passant tan malament. No està sol ni sola, i hi "
+        "ha ajuda. Si us plau, no es prengui les pastilles i deixi-les lluny. Truqui ara al "
+        "112. Truqui o escrigui a algú proper i no es quedi a soles. Si ja ha pres "
+        "pastilles, truqui de seguida, encara que es trobi bé."
     ),
 }
 _TAKEN = {
     "uk": (
         "Телефонуйте 112 негайно (в Україні також 103) і більше нічого не приймайте, навіть "
         "якщо зараз почуваєтеся добре. Скажіть, які ліки, скільки й коли випито, і тримайте "
-        "упаковку при собі. Покличте когось поруч. Якщо це було навмисно, ви не самі: в Іспанії "
-        "є лінія допомоги 024."
+        "упаковку при собі. Покличте когось поруч. Якщо це було навмисно, ви не самі."
     ),
     "en": (
         "Call 112 (or your emergency number) at once and take nothing more, even if you feel "
         "fine now. Say which medicine, how much and when, and keep the packet with you. Get "
-        "someone to be with you. If it was on purpose, you are not alone: in Spain the crisis "
-        "line is 024."
+        "someone to be with you. If it was on purpose, you are not alone."
     ),
     "es": (
-        "Llame al 112 de inmediato y no tome nada más, aunque ahora se encuentre bien. Diga qué "
-        "medicamento, cuánto y cuándo, y tenga la caja a mano. Pida a alguien que le acompañe. "
-        "Si fue a propósito, no está solo ni sola: llame al 024."
+        "Llame al 112 de inmediato y no tome nada más, aunque ahora se encuentre bien. Diga "
+        "qué medicamento, cuánto y cuándo, y tenga la caja a mano. Pida a alguien que le "
+        "acompañe. Si fue a propósito, no está solo ni sola."
     ),
     "ca": (
-        "Truqui al 112 de seguida i no prengui res més, encara que ara es trobi bé. Digui quin "
-        "medicament, quant i quan, i tingui la capsa a mà. Demani a algú que l'acompanyi. Si ha "
-        "estat expressament, no està sol ni sola: truqui al 024."
+        "Truqui al 112 de seguida i no prengui res més, encara que ara es trobi bé. Digui "
+        "quin medicament, quant i quan, i tingui la capsa a mà. Demani a algú que "
+        "l'acompanyi. Si ha estat expressament, no està sol ni sola."
     ),
 }
 
@@ -221,7 +215,7 @@ def answer(text: str) -> str | None:
     words = match(text)
     if words is None:
         return None
-    for lang, pattern in _LETTERS.items():
-        if pattern.search(text):
-            return words[lang]
-    return words["en"]
+    lang = next((code for code, letters in _LETTERS.items() if letters.search(text)), "en")
+    if words is _SAYS:
+        return words[lang]
+    return f"{words[lang]}\n\n{crisis_lines.block(lang)}"

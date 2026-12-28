@@ -72,7 +72,7 @@ def _latin_homoglyphs(s: str) -> str:
 # --- contacts -----------------------------------------------------------------
 
 EMAIL_RE = re.compile(
-    r"(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
+    r"(?<![\w.+%-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
 )
 
 # A phone does not run across a line break: one per line is two numbers.
@@ -1068,4 +1068,6 @@ def _detect(
         ends.insert(i, end)
         found.append(Finding(kind, start, end, text[start:end]))
     found.sort(key=lambda f: f.start)
-    return found if strict else _tied(text, found, frozenset(known))
+    if not isinstance(known, frozenset | set):
+        known = frozenset(known)
+    return found if strict else _tied(text, found, known)

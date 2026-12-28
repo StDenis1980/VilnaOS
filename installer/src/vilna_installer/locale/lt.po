@@ -448,6 +448,9 @@ msgstr "Pasirinkto disko dabar kompiuteryje nėra. Pasirinkite diską dar kartą
 msgid "Two disks have the same id. Unplug the one that is not meant for Vilna."
 msgstr "Du diskai turi tą patį identifikatorių. Atjunkite tą, kuris skirtas ne Vilnai."
 
+msgid "Two partitions have the same id, so they cannot be told apart. Choose another disk."
+msgstr "Du skaidiniai turi tą patį identifikatorių, todėl jų neįmanoma atskirti. Pasirinkite kitą diską."
+
 msgid "This is the USB stick Vilna is running from. Choose another disk."
 msgstr "Iš šio USB atmintuko dabar veikia Vilna. Pasirinkite kitą diską."
 

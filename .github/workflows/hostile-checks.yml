@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Runs the hostile-input tests of the repository checks every night, except
+# Saturday. Pull requests run them (ci.yml) only when they change the checks,
+# but the tests read real tracked files, so a change elsewhere can break them.
+name: Hostile input checks
+
+on:
+  schedule:
+    - cron: "47 2 * * 0-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hostile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The checks survive hostile input
+        run: python3 tools/test_hostile_checks.py

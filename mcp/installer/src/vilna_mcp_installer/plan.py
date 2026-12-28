@@ -867,6 +867,15 @@ def _check_manual(disk: dict[str, Any], target: dict[str, Any], r: _Report) -> N
     if not isinstance(items, list) or len(items) > MAX_PARTITIONS:
         r.error("bad_partitions", "disk.partitions", "'partitions' must be a short list")
         return
+    ids = [p["id"] for p in target.get("partitions", [])]
+    if len(set(ids)) != len(ids):
+        # One id for two partitions: one choice would use or erase both.
+        r.error(
+            "ambiguous_partition",
+            "disk.partitions",
+            "two partitions of the disk have the same id; they cannot be told apart",
+        )
+        return
     parts = {p["id"]: p for p in target.get("partitions", [])}
     used: dict[str, dict[str, Any]] = {}
     count = dict.fromkeys(USES, 0)

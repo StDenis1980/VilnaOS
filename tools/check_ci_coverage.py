@@ -156,6 +156,10 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/tester_selfcheck.py": (
         "an interactive checklist for alpha testers; its tests run in ci.yml"
     ),
+    "tools/questionnaire_score.py": (
+        "scores SUS and UEQ-S answers from an anonymised CSV a person supplies, "
+        "off unless VILNA_QUESTIONNAIRE_SCORE=1; tools/test_questionnaire_score.py tests it in ci.yml"
+    ),
     "tools/dualboot_report.py": (
         "a report over one computer's boot tools output; its tests run in ci.yml"
     ),
@@ -216,6 +220,10 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/agent_action_log.py": (
         "it reads one agent action log file a person gives it and prints a summary; tools/test_agent_action_log.py tests it in ci.yml"
     ),
+    "tools/cra_report_draft.py": (
+        "it drafts the CRA Article 14 reports from the facts of one event, off unless "
+        "VILNA_CRA_REPORT_DRAFT=1, and sends nothing; tools/test_cra_report_draft.py tests it in ci.yml"
+    ),
     "tools/cra_clock.py": (
         "it prints the CRA reporting deadlines for a date a person gives it; tools/test_cra_clock.py tests it in ci.yml"
     ),
@@ -255,8 +263,25 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/release_notes.py": (
         "it writes release notes from a list of pull request titles a person supplies; tools/test_release_notes.py tests it in ci.yml"
     ),
+    "tools/osv_export.py": (
+        "it turns a vulnerability list and VEX data a person gives it into OSV records, "
+        "off unless VILNA_OSV_EXPORT=1; tools/test_osv_export.py tests it in ci.yml"
+    ),
     "tools/sbom_diff.py": (
         "it compares two SBOM files a person supplies; tools/test_sbom_diff.py tests it in ci.yml"
+    ),
+    "tools/bookmarks_import.py": (
+        "it turns a copied Chrome or Edge Bookmarks file a person gives it into HTML for Firefox, "
+        "off unless VILNA_BOOKMARKS_IMPORT=1; tools/test_bookmarks_import.py tests it in ci.yml"
+    ),
+    "tools/check_gnome52.py": (
+        "looks for extension APIs removed or deprecated for GNOME 51/52 and is off unless "
+        "VILNA_CHECK_GNOME52=1; it exits 1 on the repository today (compatibility code for "
+        "older Shells); tools/test_check_gnome52.py tests it in ci.yml"
+    ),
+    "tools/support_bundle.py": (
+        "it builds a masked support bundle from a copied fixture directory a person gives it, "
+        "off unless VILNA_SUPPORT_BUNDLE=1; tools/test_support_bundle.py tests it in ci.yml"
     ),
     "tools/windows_disk_inventory.py": (
         "it reads a mounted Windows disk, which a CI runner does not have; tools/test_windows_disk_inventory.py tests it in ci.yml"

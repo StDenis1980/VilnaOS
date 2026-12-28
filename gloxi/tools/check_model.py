@@ -4,7 +4,8 @@ files Hugging Face serves.
 
     uv run python tools/check_model.py
 
-CI runs this (it needs the network). On a mismatch it prints the published
+It needs the network: CI runs it when a pull request changes a pin, and
+upstream-watch.yml every night. On a mismatch it prints the published
 size and SHA-256, so that a deliberate update is a copy, not a guess.
 """
 

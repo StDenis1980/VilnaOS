@@ -48,6 +48,9 @@ SLACK = 6.0  # a linear check needs about 4 times longer; a quadratic one 16 tim
 NOISE = 0.15  # seconds: differences below this are noise, not growth
 MEMORY_LIMIT = 6 * 1024 * MiB  # address space for the whole test run, if not lower already
 MAX_FILE = 32 * 1024  # real files bigger than this are not copied into the repositories
+# Except the site's strings: they grow with every page, and without them the site checks
+# read nothing at all.
+ALWAYS_COPIED = "site/src/i18n/"
 CANARY_TEXT = b"outside-the-repository canary\n"
 
 # Files that are not text; they are of no use as the model of a "text under a text name".
@@ -301,7 +304,9 @@ def real_files() -> list[Entry]:
         suffix = PurePosixPath(rel).suffix.lower()
         if rel.startswith(("tools/", ".git/")) or suffix in BINARY_SUFFIXES:
             continue
-        if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_FILE:
+        if path.is_symlink() or not path.is_file():
+            continue
+        if path.stat().st_size > MAX_FILE and not rel.startswith(ALWAYS_COPIED):
             continue
         entries.append(Entry(rel, path.read_bytes()))
     return entries

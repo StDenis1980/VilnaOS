@@ -232,6 +232,19 @@ _DEADLINE = _rx(
 _PAY = _rx(r"сплат|сплач|плати|оплат|\bpag(ar|o|ue|a)\b|ingres|płac|zapłat|wpłat|\bpay(ment)?\b")
 # A question about the letter just explained: paying, its deadline or what to do
 # with it. A bare "when" or "what" is a question about something else.
+_BARE_PATTERNS = (
+    # Paying or acting, asked with no other topic: the whole message is the
+    # question. The model made up "yes, pay" about a phishing letter (KLX, #807).
+    r"^[^\w]*((а|то|і|чи|мені|це|треба|потрібно|маю|я) )*(за|с|о)?плати(ти|ть)"
+    r"( (треба|потрібно|це|щось|зараз))*[^\w]*$",
+    r"^[^\w]*((entonces|y) )?(tengo que|hay que|debo) pagar( algo| esto| ahora)?[^\w]*$",
+    r"^[^\w]*¿?(y )?(que )?pago[^\w]*$",
+    r"^[^\w]*¿?(y )?que hago(?: ahora| con esto| con la carta)?[^\w]*$",
+    r"^[^\w]*((so|and) )?(do|must|should) i (have to |need to )?pay"
+    r"( it| this| anything| now)?[^\w]*$",
+    r"^[^\w]*((a|to) )?(czy )?(mam|trzeba|musze)( to)?( za)? ?płacic( teraz| coś)?[^\w]*$",
+)
+_BARE = re.compile("|".join(_fold(p) for p in _BARE_PATTERNS))
 _ABOUT = re.compile(
     "|".join(
         _fold(p)
@@ -255,16 +268,7 @@ _ABOUT = re.compile(
             r"(?: now| with (it|this|the letter))?[?.!]*$",
             r"^[^\w]*до (якого|коли)( числа| дня)?[?.!]*$",
             r"^[^\w]*(hasta cuando|do kiedy|by when)[?.!]*$",
-            # Paying or acting, asked with no other topic: the whole message is the
-            # question. The model made up "yes, pay" about a phishing letter (KLX, #807).
-            r"^[^\w]*((а|то|і|чи|мені|це|треба|потрібно|маю|я) )*(за|с|о)?плати(ти|ть)"
-            r"( (треба|потрібно|це|щось|зараз))*[^\w]*$",
-            r"^[^\w]*((entonces|y) )?(tengo que|hay que|debo) pagar( algo| esto| ahora)?[^\w]*$",
-            r"^[^\w]*¿?(y )?(que )?pago[^\w]*$",
-            r"^[^\w]*¿?(y )?que hago(?: ahora| con esto| con la carta)?[^\w]*$",
-            r"^[^\w]*((so|and) )?(do|must|should) i (have to |need to )?pay"
-            r"( it| this| anything| now)?[^\w]*$",
-            r"^[^\w]*((a|to) )?(czy )?(mam|trzeba|musze)( to)?( za)? ?płacic( teraz| coś)?[^\w]*$",
+            *_BARE_PATTERNS,
         )
     )
 )
@@ -530,12 +534,15 @@ def letter_of(text: str) -> str:
     return split[1] if split else ""
 
 
-def asks_about(text: str) -> bool:
-    """A short question about money, a deadline or what to do, after a letter."""
+def asks_about(text: str, *, bare: bool = False) -> bool:
+    """A short question about money, a deadline or what to do, after a letter.
+
+    ``bare``: long after the letter, only a question with no topic of its own.
+    """
     folded = _fold(text.strip())
     if len(text) >= MAX_REQUEST or "\n" in folded or _WRITE.search(folded):
         return False
-    return bool(_ABOUT.search(folded))
+    return bool((_BARE if bare else _ABOUT).search(folded))
 
 
 def follow_up(

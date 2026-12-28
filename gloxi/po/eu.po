@@ -1195,6 +1195,10 @@ msgstr "{model} {host}(e)n, datu pribatuak maskaratuta"
 msgid "{model}, on this computer"
 msgstr "{model}, ordenagailu honetan"
 
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
+msgid "Bring memory from another assistant"
+msgstr "Ekarri beste laguntzaile baten memoria"
+
 #: src/gloxi/gui/memory_dialog.py
 msgid "Erase everything"
 msgstr "Ezabatu dena"
@@ -1211,7 +1215,7 @@ msgstr "Ahaztu hau"
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxik oraindik ez du zuri buruz ezer gogoratzen."
 
-#: src/gloxi/gui/memory_dialog.py
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/search_dialog.py
 msgid "It takes effect the next time Gloxi starts."
 msgstr "Gloxi hurrengoan abiaraztean izango du eragina."
 
@@ -1230,6 +1234,90 @@ msgstr "Ekintza hau ezin da desegin."
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "What Gloxi remembers about you"
 msgstr "Gloxik zuri buruz gogoratzen duena"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A card number: never saved"
+msgstr "Txartel-zenbaki bat: ez da inoiz gordetzen"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A password or secret: never saved"
+msgstr "Pasahitz edo sekretu bat: ez da inoiz gordetzen"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Already remembered"
+msgstr "Dagoeneko gogoratua"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "An IBAN: never saved"
+msgstr "IBAN bat: ez da inoiz gordetzen"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Ask your old assistant to write out what it remembers about you and your instructions to it, then paste the answer here. Or choose its memory export file. Everything stays on this computer."
+msgstr "Eskatu zure laguntzaile zaharrari zuri buruz gogoratzen duena eta eman dizkiozun argibideak idazteko, eta itsatsi erantzuna hemen. Edo aukeratu haren memoria-esportazioaren fitxategia. Dena ordenagailu honetan geratzen da."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Choose a file…"
+msgstr "Aukeratu fitxategi bat…"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copied."
+msgstr "Kopiatuta."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copy the request"
+msgstr "Kopiatu eskaera"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi cannot read that file."
+msgstr "Gloxik ezin du fitxategi hori irakurri."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi found nothing to remember there."
+msgstr "Gloxik ez du hor gogoratzeko ezer aurkitu."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi keeps at most 50 facts. A small model is given only as many as fit."
+msgstr "Gloxik gehienez 50 datu gordetzen ditu. Eredu txiki batek sartzen direnak bakarrik jasotzen ditu."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Not everything in the file could be shown."
+msgstr "Ezin izan da fitxategiko guztia erakutsi."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Pasted text"
+msgstr "Itsatsitako testua"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Reads like an order to the assistant: check it"
+msgstr "Laguntzaileari emandako agindua dirudi: egiaztatu"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Save ticked"
+msgstr "Gorde markatutakoak"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Show entries"
+msgstr "Erakutsi sarrerak"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is a chat history. It cannot be imported yet."
+msgstr "Hori elkarrizketen historia da. Oraindik ezin da inportatu."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is too large for a memory export."
+msgstr "Handiegia da memoria-esportazio baterako."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Tick what Gloxi should remember"
+msgstr "Markatu Gloxik gogoratu behar duena"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Too long to remember"
+msgstr "Luzeegia gogoratzeko"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Write out everything you remember about me and the instructions I gave you. One short fact per line, as a list, in my words where you can. Leave out passwords, card numbers and other secrets."
+msgstr "Idatzi niri buruz gogoratzen duzun guztia eta eman dizkizudan argibideak. Datu labur bat lerroko, zerrenda gisa, ahal denean nire hitzekin. Ez sartu pasahitzik, txartel-zenbakirik edo bestelako sekreturik."
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
@@ -1262,6 +1350,75 @@ msgstr "Gloxi beste leiho batean irekita dago."
 #: src/gloxi/gui/remote.py
 msgid "The connection to the Gloxi service was lost. Try again."
 msgstr "Gloxiren zerbitzuarekiko konexioa galdu da. Saiatu berriro."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "A SearXNG server"
+msgstr "SearXNG zerbitzari bat"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "API key"
+msgstr "API gakoa"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Address"
+msgstr "Helbidea"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave Search, with your own key"
+msgstr "Brave Search, zure gakoarekin"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave gets your searches and keeps them for up to 90 days."
+msgstr "Brave-k zure bilaketak jasotzen ditu eta 90 egunera arte gordetzen ditu."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Let Gloxi search the web"
+msgstr "Utzi Gloxiri webean bilatzen"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Name"
+msgstr "Izena"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Password"
+msgstr "Pasahitza"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Remove"
+msgstr "Kendu"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Removed."
+msgstr "Kenduta."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Save"
+msgstr "Gorde"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Saved."
+msgstr "Gordeta."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Service"
+msgstr "Zerbitzua"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Testers: enter the name and password you were given. This server gets your searches."
+msgstr "Probatzaileak: sartu jaso dituzuen izena eta pasahitza. Zerbitzari honek zuen bilaketak jasotzen ditu."
+
+#: src/gloxi/gui/search_dialog.py
+#, python-brace-format
+msgid "The administrator of this computer set the address {url}; it is used instead."
+msgstr "Ordenagailu honen administratzaileak {url} helbidea ezarri du; hori erabiltzen da."
+
+#: src/gloxi/gui/search_dialog.py src/gloxi/gui/window.py
+msgid "Web search"
+msgstr "Web bilaketa"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Where to search"
+msgstr "Non bilatu"
 
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
@@ -1796,6 +1953,34 @@ msgstr "Programa hau Gloxiren ezarpenetan aktibatu duzu"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Kontuz: hodeiko ereduak maskaratutako balio batzuk aldatu ditu, beraz ezin izan dira berrezarri. Berrikusi erantzuna erabili aurretik."
 
+#: src/gloxi/search_access.py
+msgid "Could not remove it from the GNOME keyring."
+msgstr "Ezin izan da GNOMEren gako-sortatik kendu."
+
+#: src/gloxi/search_access.py
+msgid "Could not save it in the GNOME keyring."
+msgstr "Ezin izan da GNOMEren gako-sortan gorde."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password as you got them: at least 12 characters, no spaces."
+msgstr "Sartu izena eta pasahitza jaso bezala: gutxienez 12 karaktere, zuriunerik gabe."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Sartu helbide honetako izena eta pasahitza, edo sakatu lehenik «Kendu»."
+
+#: src/gloxi/search_access.py
+msgid "The GNOME keyring did not answer."
+msgstr "GNOMEren gako-sortak ez du erantzun."
+
+#: src/gloxi/search_access.py
+msgid "The address must start with https://."
+msgstr "Helbideak https:// aurrizkiarekin hasi behar du."
+
+#: src/gloxi/search_access.py
+msgid "This is not a valid API key."
+msgstr "Hau ez da API gako baliozkoa."
+
 #: src/gloxi/sources.py
 msgid "I am not allowed to use the internet for this, so I did not search."
 msgstr "Ez dut baimenik horretarako internet erabiltzeko, beraz ez dut bilatu."
@@ -2053,16 +2238,16 @@ msgid "NVIDIA via sherpa-onnx on Hugging Face"
 msgstr "NVIDIA, sherpa-onnx bidez Hugging Face-en"
 
 #: src/gloxi/voice/models.py
-msgid "Piper via sherpa-onnx on GitHub"
-msgstr "Piper, sherpa-onnx bidez GitHub-en"
+msgid "Piper via sherpa-onnx on Hugging Face"
+msgstr "Piper, sherpa-onnx bidez Hugging Face-en"
 
 #: src/gloxi/voice/models.py
-msgid "Silero via sherpa-onnx on GitHub"
-msgstr "Silero, sherpa-onnx bidez GitHub-en"
+msgid "Silero via sherpa-onnx on Hugging Face"
+msgstr "Silero, sherpa-onnx bidez Hugging Face-en"
 
 #: src/gloxi/voice/models.py
-msgid "hexgrad via sherpa-onnx on GitHub"
-msgstr "hexgrad, sherpa-onnx bidez GitHub-en"
+msgid "hexgrad via sherpa-onnx on Hugging Face"
+msgstr "hexgrad, sherpa-onnx bidez Hugging Face-en"
 
 #: src/gloxi/voice/models.py
 msgid "lang-uk via PyPI"

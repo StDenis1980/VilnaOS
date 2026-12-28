@@ -54,12 +54,13 @@ class ModelFile:
     licence: str
 
 
-# ADR 0008: Qwen3 4B, Q4_K_M, without "thinking". tools/check_model.py checks
-# these values against Hugging Face in CI.
+# ADR 0008: Qwen3 4B, Q4_K_M, without "thinking". Every address names a commit,
+# so that a new upload upstream changes nothing here. tools/check_model.py checks
+# these values against Hugging Face: in CI when a PR changes them, and nightly.
 DEFAULT_MODEL = ModelFile(
     name="Qwen3 4B (Q4_K_M)",
     filename="Qwen3-4B-Q4_K_M.gguf",
-    url="https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf",
+    url="https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
     sha256="7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
     size=2_497_280_256,
     source=N_("Qwen (Alibaba Cloud) on Hugging Face"),
@@ -74,7 +75,7 @@ LARGE_MODEL = ModelFile(
     name="Ministral 3 8B (Q4_K_M)",
     filename="Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
     url=(
-        "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/resolve/main/"
+        "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/resolve/0102285ad796bd99af90f58de616092e5630e970/"
         "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf"
     ),
     sha256="33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761",
@@ -90,7 +91,7 @@ GPU_MODEL = ModelFile(
     name="Ministral 3 14B (Q4_K_M)",
     filename="Ministral-3-14B-Instruct-2512-Q4_K_M.gguf",
     url=(
-        "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF/resolve/main/"
+        "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF/resolve/74fac473c43357d7fb2671713608183cc72496d0/"
         "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf"
     ),
     sha256="824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613",
@@ -109,7 +110,7 @@ BEST_MODEL = ModelFile(
     name="Gemma 4 26B-A4B (QAT Q4_0)",
     filename="gemma-4-26B_q4_0-it.gguf",
     url=(
-        "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/main/"
+        "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/d1c082be9cf3c8a514acf63b8761f4b41935842e/"
         "gemma-4-26B_q4_0-it.gguf"
     ),
     sha256="3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d",
@@ -128,7 +129,7 @@ BEST_MODEL = ModelFile(
 IMAGE_MODEL = ModelFile(
     name="Qwen3 4B (Q8_0, quantised to Q4_0 for the image)",
     filename="Qwen3-4B-Q8_0.gguf",
-    url="https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf",
+    url="https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q8_0.gguf",
     sha256="8c2f07f26af9747e41988551106f149b03eb9b5cb6df636027b6bf6278473300",
     size=4_280_404_704,
     source="Qwen (Alibaba Cloud) on Hugging Face",  # not shown to the person
@@ -143,7 +144,7 @@ CODE_MODEL = ModelFile(
     name="Qwen2.5-Coder 1.5B (Q8_0)",
     filename="qwen2.5-coder-1.5b-q8_0.gguf",
     url=(
-        "https://huggingface.co/ggml-org/Qwen2.5-Coder-1.5B-Q8_0-GGUF/resolve/main/"
+        "https://huggingface.co/ggml-org/Qwen2.5-Coder-1.5B-Q8_0-GGUF/resolve/8be1b8a895a84beea772817caaa71eba6b6e0d07/"
         "qwen2.5-coder-1.5b-q8_0.gguf"
     ),
     sha256="29871c94d15727a6e243f79a37113d4ae625a6215b5e800bf41a23af2da32832",

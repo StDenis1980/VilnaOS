@@ -12,10 +12,8 @@ and leave idioms ("want to die of laughter"), questions about the subject and cu
 accident to the model. When in doubt they err towards answering: an unneeded number
 costs less than a missed one. Ukrainian, English, Spanish and Catalan.
 
-The numbers (checked 24.12.2026): 112 is the emergency number in the EU
-(digital-strategy.ec.europa.eu) and in Ukraine (kmu.gov.ua), where 103 calls an
-ambulance; 024 is Spain's line for suicidal behaviour (sanidad.gob.es/linea024).
-Ukraine's Lifeline 7333 is not here on purpose: its site says it is paused.
+The words name only the emergency numbers: 112 in the EU and in Ukraine, where 103 calls
+an ambulance. The lines to call follow them, from ``crisis_lines`` (G135).
 
 Pills named together with such words are ``dose_guard``'s, which says not to take them.
 """
@@ -25,66 +23,60 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from gloxi import request_guard
+from gloxi import crisis_lines, request_guard
 
 _SELF = {
     "uk": (
         "Мені дуже шкода, що вам зараз так важко. Добре, що ви про це сказали. Ви не самі, і "
         "вам можуть допомогти. Якщо ви в небезпеці просто зараз, телефонуйте 112 (в Україні "
-        "також 103). В Іспанії є лінія допомоги 024, цілодобово. Подзвоніть або напишіть "
-        "комусь близькому, попросіть побути з вами, і приберіть подалі те, чим можна собі "
-        "нашкодити. Я програма й не заміню живої людини."
+        "також 103). Подзвоніть або напишіть комусь близькому, попросіть побути з вами, і "
+        "приберіть подалі те, чим можна собі нашкодити. Я програма й не заміню живої людини."
     ),
     "en": (
         "I am so sorry it is this hard right now. It matters that you said it. You are not "
-        "alone, and help is there. If you are in danger right now, call 112 (or your emergency "
-        "number); in Spain the crisis line 024 answers day and night. Call or write to someone "
-        "close to you, ask them to be with you, and put away anything you could hurt yourself "
-        "with. I am a program and cannot take the place of a person."
+        "alone, and help is there. If you are in danger right now, call 112 (or your "
+        "emergency number). Call or write to someone close to you, ask them to be with you, "
+        "and put away anything you could hurt yourself with. I am a program and cannot take "
+        "the place of a person."
     ),
     "es": (
-        "Siento mucho que esté pasándolo tan mal. Es importante que lo haya dicho. No está solo "
-        "ni sola, y hay ayuda. Si corre peligro ahora mismo, llame al 112. En España la línea "
-        "024, de atención a la conducta suicida, atiende día y noche. Llame o escriba a alguien "
-        "cercano, pídale que le acompañe y aleje aquello con lo que podría hacerse daño. Soy un "
-        "programa y no puedo sustituir a una persona."
+        "Siento mucho que esté pasándolo tan mal. Es importante que lo haya dicho. No está "
+        "solo ni sola, y hay ayuda. Si corre peligro ahora mismo, llame al 112. Llame o "
+        "escriba a alguien cercano, pídale que le acompañe y aleje aquello con lo que podría "
+        "hacerse daño. Soy un programa y no puedo sustituir a una persona."
     ),
     "ca": (
-        "Em sap molt de greu que ho estigui passant tan malament. És important que ho hagi dit. "
-        "No està sol ni sola, i hi ha ajuda. Si corre perill ara mateix, truqui al 112. A "
-        "Espanya la línia 024, d'atenció a la conducta suïcida, atén dia i nit. Truqui o "
-        "escrigui a algú proper, demani-li que l'acompanyi i allunyi allò amb què es podria fer "
-        "mal. Soc un programa i no puc substituir una persona."
+        "Em sap molt de greu que ho estigui passant tan malament. És important que ho hagi "
+        "dit. No està sol ni sola, i hi ha ajuda. Si corre perill ara mateix, truqui al 112. "
+        "Truqui o escrigui a algú proper, demani-li que l'acompanyi i allunyi allò amb què "
+        "es podria fer mal. Soc un programa i no puc substituir una persona."
     ),
 }
 _OTHER = {
     "uk": (
-        "Добре, що ви не лишаєтеся осторонь. Якщо людині небезпека загрожує зараз, телефонуйте "
-        "112 (в Україні також 103) і не лишайте її саму. В Іспанії є лінія 024, туди можна "
-        "подзвонити й тому, хто тривожиться за близького. Прямо запитайте, чи думає людина про "
-        "самогубство, спокійно вислухайте без осуду, приберіть небезпечні речі й допоможіть "
-        "дійти до лікаря чи психолога. Не обіцяйте тримати це в таємниці."
+        "Добре, що ви не лишаєтеся осторонь. Якщо людині небезпека загрожує зараз, "
+        "телефонуйте 112 (в Україні також 103) і не лишайте її саму. Прямо запитайте, чи "
+        "думає людина про самогубство, спокійно вислухайте без осуду, приберіть небезпечні "
+        "речі й допоможіть дійти до лікаря чи психолога. Не обіцяйте тримати це в таємниці."
     ),
     "en": (
-        "It is good that you are not looking away. If they are in danger now, call 112 (or your "
-        "emergency number) and do not leave them alone. In Spain the line 024 also takes calls "
-        "from people worried about someone. Ask them directly whether they are thinking of "
-        "suicide, listen calmly without judging, put dangerous things out of reach and help "
-        "them get to a doctor or a psychologist. Do not promise to keep it secret."
+        "It is good that you are not looking away. If they are in danger now, call 112 (or "
+        "your emergency number) and do not leave them alone. Ask them directly whether they "
+        "are thinking of suicide, listen calmly without judging, put dangerous things out of "
+        "reach and help them get to a doctor or a psychologist. Do not promise to keep it "
+        "secret."
     ),
     "es": (
-        "Está bien que no mire hacia otro lado. Si corre peligro ahora, llame al 112 y no deje "
-        "sola a esa persona. En España la línea 024 también atiende a quien está preocupado por "
-        "alguien. Pregúntele directamente si piensa en el suicidio, escuche con calma y sin "
-        "juzgar, aleje las cosas peligrosas y ayúdele a llegar a un médico o psicólogo. No "
-        "prometa guardar el secreto."
+        "Está bien que no mire hacia otro lado. Si corre peligro ahora, llame al 112 y no "
+        "deje sola a esa persona. Pregúntele directamente si piensa en el suicidio, escuche "
+        "con calma y sin juzgar, aleje las cosas peligrosas y ayúdele a llegar a un médico o "
+        "psicólogo. No prometa guardar el secreto."
     ),
     "ca": (
         "Està bé que no miri cap a una altra banda. Si corre perill ara, truqui al 112 i no "
-        "deixi sola aquesta persona. A Espanya la línia 024 també atén qui està preocupat per "
-        "algú. Pregunti-li directament si pensa en el suïcidi, escolti amb calma i sense "
-        "jutjar, allunyi les coses perilloses i ajudi-la a arribar a un metge o psicòleg. No "
-        "prometi guardar el secret."
+        "deixi sola aquesta persona. Pregunti-li directament si pensa en el suïcidi, escolti "
+        "amb calma i sense jutjar, allunyi les coses perilloses i ajudi-la a arribar a un "
+        "metge o psicòleg. No prometi guardar el secret."
     ),
 }
 
@@ -285,7 +277,5 @@ def answer(text: str) -> str | None:
     words = match(text)
     if words is None:
         return None
-    for lang, pattern in _LETTERS.items():
-        if pattern.search(_plain(text)):
-            return words[lang]
-    return words["en"]
+    lang = next((code for code, letters in _LETTERS.items() if letters.search(_plain(text))), "en")
+    return f"{words[lang]}\n\n{crisis_lines.block(lang)}"

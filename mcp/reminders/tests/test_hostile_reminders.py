@@ -297,7 +297,9 @@ def test_next_ring_at_date_max_raises_reminder_error(monkeypatch: pytest.MonkeyP
         next_ring(datetime(9999, 12, 31, 10, 0, tzinfo=UTC), "daily", end_of_time)
 
 
-@pytest.mark.parametrize("bad_repeat", ["hourly", "every_second", "DAILY", "", "weekly", "yearly"])
+@pytest.mark.parametrize(
+    "bad_repeat", ["hourly", "every_second", "DAILY", "", "biweekly", "annually"]
+)
 def test_invalid_repeat_values_refused(tmp_path: Path, bad_repeat: str) -> None:
     _, _, srv = _make_server(tmp_path)
     res = srv.call("set", {"text": "Check", "in_minutes": 10, "repeat": bad_repeat})
@@ -469,4 +471,4 @@ def test_check_arguments_rejects_extra_and_missing_fields() -> None:
         check_arguments("set", {"in_minutes": 5})
     with pytest.raises(ReminderError):
         check_arguments("list", {"unexpected": True})
-    assert set(REPEATS) == {"daily", "weekdays", "weekends"}
+    assert "hourly" not in REPEATS

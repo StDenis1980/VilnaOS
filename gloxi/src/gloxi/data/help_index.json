@@ -379,6 +379,12 @@
       "text": "En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. También puedes pedírselo a Gloxi, por ejemplo «Activa el tema oscuro», y cambia el estilo a petición tuya. El tema claro vuelve igual."
     },
     {
+      "heading": "¿Cómo activo la búsqueda web en Gloxi, dónde pongo la contraseña de probador o la clave de Brave?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Abra la ventana de Gloxi y pulse el botón «Búsqueda web» de arriba (el icono del globo). Active «Permitir que Gloxi busque en la web» (desactivado por defecto; se aplica la próxima vez que arranque Gloxi). Los probadores eligen «Un servidor SearXNG», dejan la dirección https://search.vilnaos.com y escriben el nombre y la contraseña que recibieron; un servidor SearXNG propio se escribe igual. La otra opción es Brave Search con su propia clave, que se obtiene en Brave según sus condiciones. Pulse «Guardar». La contraseña y la clave se guardan en el anillo de claves de GNOME. El servicio elegido recibe lo que usted busca. «Quitar» borra lo guardado."
+    },
+    {
       "heading": "¿Cómo entro y firmo en España: Cl@ve, certificado digital FNMT, AutoFirma, DNIe?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -595,6 +601,12 @@
       "text": "Open \"Appearance\" in the system settings and choose the dark style (dark mode). You can also ask Gloxi, for example \"Turn on the dark theme\", and it changes the style at your request. The light theme comes back the same way."
     },
     {
+      "heading": "How do I turn on web search in Gloxi, where do I enter the tester password or the Brave key?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Open the Gloxi window and press the \"Web search\" button at the top (the globe icon). Turn on \"Let Gloxi search the web\" (off by default; it takes effect the next time Gloxi starts). Testers choose \"A SearXNG server\", keep the address https://search.vilnaos.com and enter the name and password they were given; your own SearXNG server is entered the same way. The other choice is Brave Search with your own key, which you get from Brave under its terms. Press \"Save\". The password and the key are kept in the GNOME keyring. The service you choose gets what you search for. \"Remove\" erases what was saved."
+    },
+    {
       "heading": "How does Gloxi explain a bill?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -805,6 +817,12 @@
       "text": "Для входу найпростіше Cl@ve: Cl@ve Móvil (QR-код і застосунок Cl@ve на телефоні) або Cl@ve Permanente, якщо сайт їх приймає. Це працює в браузері без сертифіката на комп'ютері. Сертифікат FNMT можна мати у файлі .p12 або .pfx, наприклад копію з мобільного застосунку FNMT, і додати у Firefox: Налаштування, «Приватність і безпека», «Переглянути сертифікати», «Ваші сертифікати», «Імпортувати». Для входу цього достатньо, за інструкціями Agencia Tributaria для Firefox у Linux. Підпис через AutoFirma й картка DNIe зі зчитувачем у Vilna не перевірені: не обіцяємо, що вони працюють. В AutoFirma для Linux є відома помилка з сертифікатом зі сховища Firefox; іноді допомагає вибрати сам файл .p12. Якщо треба терміново підписати, майте запасний спосіб. Файл сертифіката й пароль нікому не надсилайте, Gloxi теж."
     },
     {
+      "heading": "Як увімкнути пошук в інтернеті в Gloxi, куди ввести пароль тестера чи ключ Brave?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Відкрийте вікно Gloxi й натисніть кнопку «Пошук в інтернеті» вгорі (значок глобуса). Увімкніть «Дозволити Gloxi шукати в інтернеті» (типово вимкнено, діє від наступного запуску Gloxi). Тестери вибирають «Сервер SearXNG», залишають адресу https://search.vilnaos.com і вводять видані ім'я та пароль; свій сервер SearXNG вводиться так само. Інший варіант: Brave Search із власним ключем, який ви отримуєте в Brave за його умовами. Натисніть «Зберегти». Пароль і ключ зберігаються у сховищі ключів GNOME. Ваші пошукові запити отримує вибраний сервіс. «Вилучити» стирає збережене."
+    },
+    {
       "heading": "Який комп'ютер потрібен для Gloxi, скільки пам'яті, чи потрібна відеокарта?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -916,7 +934,7 @@
       "heading": "Голос (кроки 1–2 ADR 0015)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "читає, код — лише «код показано на екрані».\n- **Згода.** Без «так» нічого не завантажується. Gloxi показує кожну модель, її розмір, ліцензію і звідки вона, і теку, куди покладе (`~/.local/share/gloxi/models/voice`, у Flatpak — `~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Кожен файл перевіряється за SHA-256 з `src/gloxi/voice/models.py`; архіви розпаковуються без посилань і шляхів назовні. Модель розпізнавання завантажується окремими файлами з Hugging Face (репозиторій автора sherpa-onnx, зафіксований коміт), решта — з релізів sherpa-onnx на GitHub і з PyPI."
+      "text": "читає, код — лише «код показано на екрані».\n- **Згода.** Без «так» нічого не завантажується. Gloxi показує кожну модель, її розмір, ліцензію і звідки вона, і теку, куди покладе (`~/.local/share/gloxi/models/voice`, у Flatpak — `~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Кожен файл перевіряється за SHA-256 з `src/gloxi/voice/models.py`; архіви розпаковуються без посилань і шляхів назовні. Модель розпізнавання завантажується окремими файлами з Hugging Face (репозиторій автора sherpa-onnx), голоси й детектор мовлення — з нашої незміненої копії релізів sherpa-onnx на Hugging Face (`StDenys1980/gloxi-voice-mirror`), усе з зафіксованих комітів; словник наголосів — з PyPI."
     },
     {
       "heading": "Заміри моделі",
@@ -1099,7 +1117,7 @@
       "text": "Asistent, který spouští jazykový model na vašem počítači a jedná jen s vaším svolením."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
       "text": "Předběžná verze pro testery\n\nAI asistent pro GNOME, který mluví s modelem na vašem vlastním počítači a jedná jen s vaším svolením.\n\n Okno Gloxi po otevření: hned říká, že je AI a může se mýlit. Snímek vývojové verze s obyčejným motivem plochy."
@@ -1126,7 +1144,7 @@
       "heading": "Instalace",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Testovací verze: zatím nesplňuje požadavky unijního aktu o kybernetické odolnosti (CRA) a je dostupná pouze k testování.\n\n Gloxi 0.1 vyjde na konci ledna 2027. Do té doby si ho můžete sestavit ze zdrojového kódu .\n\n Stáhněte gloxi.flatpak a gloxi.flatpak.sha256 z nejnovějšího vydání:\n\n Vydání na GitHubu\n\n Ověřte, že je soubor úplný a nebyl podvržen:\n sha256sum -c gloxi.flatpak.sha256\n\n Nainstalujte prostředí GNOME z Flathubu (pokud ho ještě nemáte) a samotný Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Spusťte Gloxi z nabídky aplikací nebo příkazem flatpak run io.github.stdenis1980.Gloxi . Při prvním spuštění se Gloxi zeptá, než stáhne model (Qwen3 4B, asi 2,5 GB), a ověří jeho kontrolní součet. Nic o vás se přitom neodesílá.\n\n Odinstalace: flatpak uninstall --user io.github.stdenis1980.Gloxi (přidejte --delete-data , chcete-li smazat i model a nastavení)."
+      "text": "Testovací verze: zatím nesplňuje požadavky unijního aktu o kybernetické odolnosti (CRA) a je dostupná pouze k testování.\n\n Gloxi 0.2.0 preview vyšlo 13. prosince 2026. Je to testovací verze.\n\n Stáhněte gloxi.flatpak a gloxi.flatpak.sha256 z nejnovějšího vydání:\n\n Vydání na GitHubu\n\n Ověřte, že je soubor úplný a nebyl podvržen:\n sha256sum -c gloxi.flatpak.sha256\n\n Nainstalujte prostředí GNOME z Flathubu (pokud ho ještě nemáte) a samotný Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Spusťte Gloxi z nabídky aplikací nebo příkazem flatpak run io.github.stdenis1980.Gloxi . Při prvním spuštění se Gloxi zeptá, než stáhne model (Qwen3 4B, asi 2,5 GB), a ověří jeho kontrolní součet. Nic o vás se přitom neodesílá.\n\n Odinstalace: flatpak uninstall --user io.github.stdenis1980.Gloxi (přidejte --delete-data , chcete-li smazat i model a nastavení)."
     },
     {
       "heading": "Jak vypadá",
@@ -1162,7 +1180,7 @@
       "heading": "Nahlaste ji soukromě",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Použijte soukromé hlášení zranitelností na GitHubu: hlášení vidíte jen vy a my. Neotevírejte prosím veřejné issue a nepište o tom ve veřejné zpětné vazbě.\n\n Nahlásit zranitelnost"
+      "text": "Použijte soukromé hlášení zranitelností na GitHubu: hlášení vidíte jen vy a my. Neotevírejte prosím veřejné issue a nepište o tom ve veřejné zpětné vazbě.\n\n Nahlásit zranitelnost\n\n Pokud nemáte účet na GitHubu, napište nám e-mail. Poštu zatím nešifrujeme, proto začněte krátkým popisem bez podrobností o zneužití: security@vilnaos.com"
     },
     {
       "heading": "Nejdřív se zeptá",
@@ -1216,7 +1234,7 @@
       "heading": "První kroky",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Prvním krokem je Gloxi 0.1 preview : asistent jako aplikace pro jakýkoli Linux s GNOME. Už teď ho můžete sestavit ze zdrojového kódu, hotový balíček vyjde v lednu 2027. Vilna OS přijde v roce 2027, nejdřív jako uzavřený test s malou skupinou.\n\n Gloxi 0.1 pro testery"
+      "text": "Prvním krokem je Gloxi 0.2 preview : asistent jako aplikace pro jakýkoli Linux s GNOME. Balíček pro testery je dostupný od 13. prosince 2026. Samotná Vilna OS přijde v roce 2027, nejprve jako uzavřená zkouška v malé skupině.\n\n Gloxi 0.2 pro testery"
     },
     {
       "heading": "Právní informace",
@@ -1270,7 +1288,7 @@
       "heading": "Upřímně o předběžné verzi",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Jde o ranou verzi k testování. V běžném Linuxu běží Sandro ve stejném sandboxu jako Gloxi, takže ochrana je slabší než ve Vilna OS, kde je Sandro samostatnou systémovou službou. Nedávejte Gloxi složky, o které si nemůžete dovolit přijít, a zálohujte."
+      "text": "Jde o ranou verzi k testování. V běžném Linuxu běží Sandro ve stejném sandboxu jako Gloxi, takže ochrana je slabší než ve Vilna OS, kde je Sandro samostatnou systémovou službou. Nedávejte Gloxi složky, o které si nemůžete dovolit přijít, a zálohujte.\n\n Podívejte se, co Vilna umí, na konkrétních situacích\n\n Měření: jak dobře a jak rychle Gloxi pracuje, i se slabými výsledky"
     },
     {
       "heading": "Vaše práva",
@@ -1300,7 +1318,7 @@
       "heading": "Zkoumat, měnit, předávat dál",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Vilna OS a Gloxi včetně bezpečnostní vrstvy jsou svobodný software (GPL-3.0-or-later): můžete se podívat, jak jsou udělané, změnit je a sdílet. Se systémem dostanete kancelářské programy Tinta Office."
+      "text": "Vilna OS a Gloxi včetně bezpečnostní vrstvy jsou svobodný software (GPL-3.0-or-later): můžete se podívat, jak jsou udělané, změnit je a sdílet. Se systémem dostanete kancelářské programy Tinta Office.\n\n Podívejte se, co Vilna umí, na konkrétních situacích"
     },
     {
       "heading": "Změny",
@@ -1396,7 +1414,7 @@
       "heading": "Ehrlich zur Vorschau",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Dies ist eine frühe Version zum Testen. Auf einem normalen Linux läuft Sandro in derselben Sandbox wie Gloxi, daher ist der Schutz schwächer als später in Vilna OS, wo Sandro ein eigener Systemdienst ist. Gib Gloxi keine Ordner, deren Verlust du dir nicht leisten kannst, und mach Sicherungen."
+      "text": "Dies ist eine frühe Version zum Testen. Auf einem normalen Linux läuft Sandro in derselben Sandbox wie Gloxi, daher ist der Schutz schwächer als später in Vilna OS, wo Sandro ein eigener Systemdienst ist. Gib Gloxi keine Ordner, deren Verlust du dir nicht leisten kannst, und mach Sicherungen.\n\n Was Vilna kann, an Situationen aus dem Alltag\n\n Messungen: wie gut und wie schnell Gloxi arbeitet, auch die schwachen Ergebnisse"
     },
     {
       "heading": "Ein offenes Wort zur Gloxi-Vorschau",
@@ -1408,7 +1426,7 @@
       "heading": "Erste Schritte",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Der erste Schritt ist Gloxi 0.1 preview : der Assistent als App für jedes Linux mit GNOME. Du kannst ihn schon jetzt aus dem Quellcode bauen, das fertige Paket erscheint im Januar 2027. Vilna OS folgt 2027, zuerst als geschlossener Test mit einer kleinen Gruppe.\n\n Gloxi 0.1 für Tester"
+      "text": "Der erste Schritt ist Gloxi 0.2 preview : der Assistent als App für jedes Linux mit GNOME. Das Paket zum Testen gibt es seit dem 13. Dezember 2026. Vilna OS selbst folgt 2027, zunächst als geschlossener Test mit einer kleinen Gruppe.\n\n Gloxi 0.2 für Tester"
     },
     {
       "heading": "Feedback",
@@ -1447,7 +1465,7 @@
       "text": "Der Assistent, der ein Sprachmodell auf Ihrem eigenen Computer ausführt und nur mit Ihrer Erlaubnis handelt."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "de",
       "path": "site/src/i18n/de.json",
       "text": "Vorschau für Tester\n\nEin KI-Assistent für GNOME, der mit einem Modell auf deinem eigenen Computer spricht und nur mit deiner Erlaubnis handelt.\n\n Das Gloxi-Fenster beim Öffnen: Es sagt gleich, dass es eine KI ist und sich irren kann. Bildschirmfoto der Entwicklungsversion mit einem schlichten Desktop-Thema."
@@ -1480,7 +1498,7 @@
       "heading": "Installation",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Testversion: Sie erfüllt die Anforderungen der EU-Cyberresilienz-Verordnung (CRA) noch nicht und steht nur zum Testen bereit.\n\n Gloxi 0.1 erscheint Ende Januar 2027. Bis dahin kannst du es aus dem Quellcode bauen .\n\n Lade gloxi.flatpak und gloxi.flatpak.sha256 aus der neuesten Version herunter:\n\n Versionen auf GitHub\n\n Prüfe, ob die Datei vollständig ist und nicht ausgetauscht wurde:\n sha256sum -c gloxi.flatpak.sha256\n\n Installiere die GNOME-Laufzeitumgebung von Flathub (falls du sie noch nicht hast) und Gloxi selbst:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Starte Gloxi aus dem Anwendungsmenü oder mit flatpak run io.github.stdenis1980.Gloxi . Beim ersten Start fragt Gloxi, bevor es das Modell herunterlädt (Qwen3 4B, etwa 2,5 GB), und prüft dessen Prüfsumme. Dabei wird nichts über dich gesendet.\n\n Zum Entfernen: flatpak uninstall --user io.github.stdenis1980.Gloxi (mit --delete-data werden auch Modell und Einstellungen gelöscht)."
+      "text": "Testversion: Sie erfüllt die Anforderungen der EU-Cyberresilienz-Verordnung (CRA) noch nicht und steht nur zum Testen bereit.\n\n Gloxi 0.2.0 preview ist am 13. Dezember 2026 erschienen. Es ist eine Testversion.\n\n Lade gloxi.flatpak und gloxi.flatpak.sha256 aus der neuesten Version herunter:\n\n Versionen auf GitHub\n\n Prüfe, ob die Datei vollständig ist und nicht ausgetauscht wurde:\n sha256sum -c gloxi.flatpak.sha256\n\n Installiere die GNOME-Laufzeitumgebung von Flathub (falls du sie noch nicht hast) und Gloxi selbst:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Starte Gloxi aus dem Anwendungsmenü oder mit flatpak run io.github.stdenis1980.Gloxi . Beim ersten Start fragt Gloxi, bevor es das Modell herunterlädt (Qwen3 4B, etwa 2,5 GB), und prüft dessen Prüfsumme. Dabei wird nichts über dich gesendet.\n\n Zum Entfernen: flatpak uninstall --user io.github.stdenis1980.Gloxi (mit --delete-data werden auch Modell und Einstellungen gelöscht)."
     },
     {
       "heading": "Keine Gewährleistung",
@@ -1552,13 +1570,13 @@
       "heading": "Verstehen, ändern, weitergeben",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Vilna OS und Gloxi samt Sicherheitsschicht sind freie Software (GPL-3.0-or-later): Du kannst sehen, wie sie gebaut sind, sie ändern und weitergeben. Zum System gehören die Büroprogramme von Tinta Office."
+      "text": "Vilna OS und Gloxi samt Sicherheitsschicht sind freie Software (GPL-3.0-or-later): Du kannst sehen, wie sie gebaut sind, sie ändern und weitergeben. Zum System gehören die Büroprogramme von Tinta Office.\n\n Was Vilna kann, an Situationen aus dem Alltag"
     },
     {
       "heading": "Vertraulich melden",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Nutzen Sie die private Meldung von Sicherheitslücken auf GitHub: Nur Sie und wir sehen die Meldung. Bitte öffnen Sie kein öffentliches Issue und schreiben Sie nicht in öffentlichem Feedback darüber.\n\n Sicherheitslücke melden"
+      "text": "Nutzen Sie die private Meldung von Sicherheitslücken auf GitHub: Nur Sie und wir sehen die Meldung. Bitte öffnen Sie kein öffentliches Issue und schreiben Sie nicht in öffentlichem Feedback darüber.\n\n Sicherheitslücke melden\n\n Wenn Sie kein GitHub-Konto haben, schreiben Sie uns eine E-Mail. Wir verschlüsseln E-Mails noch nicht, beginnen Sie daher mit einer kurzen Beschreibung ohne Exploit-Details: security@vilnaos.com"
     },
     {
       "heading": "Vilna Blavet",
@@ -1636,7 +1654,7 @@
       "heading": "An honest word about the preview",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "This is an early version for testing. On a regular Linux, Sandro runs in the same sandbox as Gloxi, so the protection is weaker than it will be in Vilna OS, where Sandro is a separate system service. Do not give Gloxi folders you cannot afford to lose, and keep backups."
+      "text": "This is an early version for testing. On a regular Linux, Sandro runs in the same sandbox as Gloxi, so the protection is weaker than it will be in Vilna OS, where Sandro is a separate system service. Do not give Gloxi folders you cannot afford to lose, and keep backups.\n\n See what Vilna can do, situation by situation\n\n Measurements: how well and how fast Gloxi works, weak results included"
     },
     {
       "heading": "Asks first",
@@ -1696,7 +1714,7 @@
       "heading": "First steps",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "The first step is Gloxi 0.1 preview : the assistant as an app for any Linux with GNOME. You can already build it from source, and the ready package comes out in January 2027. Vilna OS itself follows in 2027, first as a closed trial with a small group.\n\n Gloxi 0.1 for testers"
+      "text": "The first step is Gloxi 0.2 preview : the assistant as an app for any Linux with GNOME. The package for testers has been available since 13 December 2026. Vilna OS itself follows in 2027, first as a closed trial with a small group.\n\n Gloxi 0.2 for testers"
     },
     {
       "heading": "Gloxi",
@@ -1705,7 +1723,7 @@
       "text": "The assistant that runs a language model on your own computer and acts only with your permission."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "en",
       "path": "site/src/i18n/en.json",
       "text": "Preview for testers\n\nAn AI assistant for GNOME that talks to a model on your own computer and acts only with your permission.\n\n The Gloxi window as it opens: it says it is an AI and can be wrong. Screenshot of the development build, on a plain desktop theme."
@@ -1738,7 +1756,7 @@
       "heading": "Install",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Test version: it does not yet comply with the EU Cyber Resilience Act (CRA) and is available only for testing.\n\n Gloxi 0.1 comes out at the end of January 2027. Until then you can build it from source .\n\n Download gloxi.flatpak and gloxi.flatpak.sha256 from the latest release:\n\n Releases on GitHub\n\n Check that the file is complete and has not been replaced:\n sha256sum -c gloxi.flatpak.sha256\n\n Install the GNOME runtime from Flathub (if you do not have it yet) and Gloxi itself:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Start Gloxi from the app menu or with flatpak run io.github.stdenis1980.Gloxi . On the first start Gloxi asks before it downloads the model (Qwen3 4B, about 2.5 GB) and checks its checksum. Nothing about you is sent.\n\n To remove it: flatpak uninstall --user io.github.stdenis1980.Gloxi (add --delete-data to erase the model and settings too)."
+      "text": "Test version: it does not yet comply with the EU Cyber Resilience Act (CRA) and is available only for testing.\n\n Gloxi 0.2.0 preview was released on 13 December 2026. It is a test version.\n\n Download gloxi.flatpak and gloxi.flatpak.sha256 from the latest release:\n\n Releases on GitHub\n\n Check that the file is complete and has not been replaced:\n sha256sum -c gloxi.flatpak.sha256\n\n Install the GNOME runtime from Flathub (if you do not have it yet) and Gloxi itself:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Start Gloxi from the app menu or with flatpak run io.github.stdenis1980.Gloxi . On the first start Gloxi asks before it downloads the model (Qwen3 4B, about 2.5 GB) and checks its checksum. Nothing about you is sent.\n\n To remove it: flatpak uninstall --user io.github.stdenis1980.Gloxi (add --delete-data to erase the model and settings too)."
     },
     {
       "heading": "It thinks on your computer",
@@ -1804,7 +1822,7 @@
       "heading": "Report it privately",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Use GitHub's private vulnerability reporting: only you and we can see the report. Please do not open a public issue or write about it in public feedback.\n\n Report a vulnerability"
+      "text": "Use GitHub's private vulnerability reporting: only you and we can see the report. Please do not open a public issue or write about it in public feedback.\n\n Report a vulnerability\n\n If you have no GitHub account, write to us by email. We do not encrypt email yet, so start with a short description without exploit details: security@vilnaos.com"
     },
     {
       "heading": "Sandro",
@@ -1822,7 +1840,7 @@
       "heading": "Study it, change it, pass it on",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Vilna OS and Gloxi, security layer included, are free software (GPL-3.0-or-later): you can see how they are made, change them and share them. The system comes with the Tinta Office programs."
+      "text": "Vilna OS and Gloxi, security layer included, are free software (GPL-3.0-or-later): you can see how they are made, change them and share them. The system comes with the Tinta Office programs.\n\n See what Vilna can do, situation by situation"
     },
     {
       "heading": "The project",
@@ -1954,7 +1972,7 @@
       "heading": "Con sinceridad sobre esta versión",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Es una versión temprana para pruebas. En un Linux normal, Sandro funciona en el mismo entorno aislado que Gloxi, así que la protección es más débil que en Vilna OS, donde Sandro es un servicio del sistema aparte. No des a Gloxi carpetas que no puedas permitirte perder y haz copias de seguridad."
+      "text": "Es una versión temprana para pruebas. En un Linux normal, Sandro funciona en el mismo entorno aislado que Gloxi, así que la protección es más débil que en Vilna OS, donde Sandro es un servicio del sistema aparte. No des a Gloxi carpetas que no puedas permitirte perder y haz copias de seguridad.\n\n Vea qué sabe hacer Vilna, situación por situación\n\n Mediciones: lo bien y lo rápido que funciona Gloxi, con los resultados flojos"
     },
     {
       "heading": "Contacto",
@@ -2002,7 +2020,7 @@
       "heading": "Estúdialo, cámbialo, compártelo",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Vilna OS y Gloxi, con su capa de seguridad, son software libre (GPL-3.0-or-later): puedes ver cómo están hechos, modificarlos y compartirlos. El sistema incluye los programas de oficina Tinta Office."
+      "text": "Vilna OS y Gloxi, con su capa de seguridad, son software libre (GPL-3.0-or-later): puedes ver cómo están hechos, modificarlos y compartirlos. El sistema incluye los programas de oficina Tinta Office.\n\n Vea qué sabe hacer Vilna, situación por situación"
     },
     {
       "heading": "Gloxi",
@@ -2011,7 +2029,7 @@
       "text": "El asistente que ejecuta un modelo de lenguaje en tu propio ordenador y solo actúa con tu permiso."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "es",
       "path": "site/src/i18n/es.json",
       "text": "Versión preliminar para testers\n\nUn asistente de IA para GNOME que habla con un modelo en tu propio ordenador y solo actúa con tu permiso.\n\n La ventana de Gloxi al abrirse: avisa de que es una IA y puede equivocarse. Captura de la versión de desarrollo, con un tema de escritorio sencillo."
@@ -2032,13 +2050,13 @@
       "heading": "Infórmanos en privado",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Usa el aviso privado de vulnerabilidades de GitHub: solo tú y nosotros vemos el informe. No abras un issue público ni lo cuentes en opiniones públicas.\n\n Informar de una vulnerabilidad"
+      "text": "Usa el aviso privado de vulnerabilidades de GitHub: solo tú y nosotros vemos el informe. No abras un issue público ni lo cuentes en opiniones públicas.\n\n Informar de una vulnerabilidad\n\n Si no tienes cuenta de GitHub, escríbenos por correo. Todavía no ciframos el correo, así que empieza con una descripción breve, sin detalles del exploit: security@vilnaos.com"
     },
     {
       "heading": "Instalación",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Versión de prueba: todavía no cumple el Reglamento de Ciberresiliencia de la UE (CRA) y solo está disponible para pruebas.\n\n Gloxi 0.1 sale a finales de enero de 2027. Hasta entonces puedes compilarlo desde el código fuente .\n\n Descarga gloxi.flatpak y gloxi.flatpak.sha256 de la última versión:\n\n Versiones en GitHub\n\n Comprueba que el archivo está completo y no ha sido sustituido:\n sha256sum -c gloxi.flatpak.sha256\n\n Instala el entorno de GNOME desde Flathub (si aún no lo tienes) y el propio Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Abre Gloxi desde el menú de aplicaciones o con flatpak run io.github.stdenis1980.Gloxi . La primera vez, Gloxi pregunta antes de descargar el modelo (Qwen3 4B, unos 2,5 GB) y comprueba su suma de verificación. No se envía nada sobre ti.\n\n Para desinstalarlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (añade --delete-data para borrar también el modelo y los ajustes)."
+      "text": "Versión de prueba: todavía no cumple el Reglamento de Ciberresiliencia de la UE (CRA) y solo está disponible para pruebas.\n\n Gloxi 0.2.0 preview se publicó el 13 de diciembre de 2026. Es una versión de prueba.\n\n Descarga gloxi.flatpak y gloxi.flatpak.sha256 de la última versión:\n\n Versiones en GitHub\n\n Comprueba que el archivo está completo y no ha sido sustituido:\n sha256sum -c gloxi.flatpak.sha256\n\n Instala el entorno de GNOME desde Flathub (si aún no lo tienes) y el propio Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Abre Gloxi desde el menú de aplicaciones o con flatpak run io.github.stdenis1980.Gloxi . La primera vez, Gloxi pregunta antes de descargar el modelo (Qwen3 4B, unos 2,5 GB) y comprueba su suma de verificación. No se envía nada sobre ti.\n\n Para desinstalarlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (añade --delete-data para borrar también el modelo y los ajustes)."
     },
     {
       "heading": "Local por defecto",
@@ -2122,7 +2140,7 @@
       "heading": "Primeros pasos",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "El primer paso es Gloxi 0.1 preview : el asistente como aplicación para cualquier Linux con GNOME. Ya puedes compilarlo desde el código, y el paquete listo sale en enero de 2027. Vilna OS llegará en 2027, primero como prueba cerrada con un grupo pequeño.\n\n Gloxi 0.1 para probadores"
+      "text": "El primer paso es Gloxi 0.2 preview : el asistente como aplicación para cualquier Linux con GNOME. El paquete para probadores está disponible desde el 13 de diciembre de 2026. Vilna OS llegará en 2027, primero como prueba cerrada con un grupo pequeño.\n\n Gloxi 0.2 para probadores"
     },
     {
       "heading": "Privacidad",
@@ -2290,7 +2308,7 @@
       "heading": "En toute franchise sur cette préversion",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "C'est une version précoce destinée aux tests. Sur un Linux ordinaire, Sandro tourne dans le même bac à sable que Gloxi : la protection est donc plus faible que dans Vilna OS, où Sandro est un service système distinct. Ne confiez pas à Gloxi des dossiers que vous ne pouvez pas vous permettre de perdre, et faites des sauvegardes."
+      "text": "C'est une version précoce destinée aux tests. Sur un Linux ordinaire, Sandro tourne dans le même bac à sable que Gloxi : la protection est donc plus faible que dans Vilna OS, où Sandro est un service système distinct. Ne confiez pas à Gloxi des dossiers que vous ne pouvez pas vous permettre de perdre, et faites des sauvegardes.\n\n Voir ce que Vilna sait faire, situation par situation\n\n Mesures : qualité et vitesse de Gloxi, résultats faibles compris"
     },
     {
       "heading": "Et ensuite",
@@ -2305,7 +2323,7 @@
       "text": "L'assistant qui fait tourner un modèle de langue sur votre propre ordinateur et n'agit qu'avec votre accord."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
       "text": "Préversion pour les testeurs\n\nUn assistant IA pour GNOME qui dialogue avec un modèle sur votre propre ordinateur et n'agit qu'avec votre permission.\n\n La fenêtre de Gloxi à l’ouverture : elle indique d’emblée qu’elle est une IA et peut se tromper. Capture de la version de développement, avec un thème de bureau simple."
@@ -2332,13 +2350,13 @@
       "heading": "Installation",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Version de test : elle ne respecte pas encore le règlement européen sur la cyberrésilience (CRA) et n'est proposée qu'à des fins de test.\n\n Gloxi 0.1 sort fin janvier 2027. D'ici là, vous pouvez le compiler à partir des sources .\n\n Téléchargez gloxi.flatpak et gloxi.flatpak.sha256 depuis la dernière version :\n\n Versions sur GitHub\n\n Vérifiez que le fichier est complet et n'a pas été remplacé :\n sha256sum -c gloxi.flatpak.sha256\n\n Installez l'environnement GNOME depuis Flathub (si vous ne l'avez pas encore) et Gloxi lui-même :\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Lancez Gloxi depuis le menu des applications ou avec flatpak run io.github.stdenis1980.Gloxi . Au premier lancement, Gloxi demande avant de télécharger le modèle (Qwen3 4B, environ 2,5 Go) et vérifie sa somme de contrôle. Rien vous concernant n'est envoyé.\n\n Pour le supprimer : flatpak uninstall --user io.github.stdenis1980.Gloxi (ajoutez --delete-data pour effacer aussi le modèle et les réglages)."
+      "text": "Version de test : elle ne respecte pas encore le règlement européen sur la cyberrésilience (CRA) et n'est proposée qu'à des fins de test.\n\n Gloxi 0.2.0 preview est sorti le 13 décembre 2026. C’est une version de test.\n\n Téléchargez gloxi.flatpak et gloxi.flatpak.sha256 depuis la dernière version :\n\n Versions sur GitHub\n\n Vérifiez que le fichier est complet et n'a pas été remplacé :\n sha256sum -c gloxi.flatpak.sha256\n\n Installez l'environnement GNOME depuis Flathub (si vous ne l'avez pas encore) et Gloxi lui-même :\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Lancez Gloxi depuis le menu des applications ou avec flatpak run io.github.stdenis1980.Gloxi . Au premier lancement, Gloxi demande avant de télécharger le modèle (Qwen3 4B, environ 2,5 Go) et vérifie sa somme de contrôle. Rien vous concernant n'est envoyé.\n\n Pour le supprimer : flatpak uninstall --user io.github.stdenis1980.Gloxi (ajoutez --delete-data pour effacer aussi le modèle et les réglages)."
     },
     {
       "heading": "L'étudier, le modifier, le partager",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Vilna OS et Gloxi, couche de sécurité comprise, sont des logiciels libres (GPL-3.0-or-later) : vous pouvez voir comment ils sont faits, les modifier et les partager. Le système est livré avec les programmes de bureautique Tinta Office."
+      "text": "Vilna OS et Gloxi, couche de sécurité comprise, sont des logiciels libres (GPL-3.0-or-later) : vous pouvez voir comment ils sont faits, les modifier et les partager. Le système est livré avec les programmes de bureautique Tinta Office.\n\n Voir ce que Vilna sait faire, situation par situation"
     },
     {
       "heading": "Le cloud seulement avec votre clé",
@@ -2404,7 +2422,7 @@
       "heading": "Premiers pas",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "La première étape est Gloxi 0.1 preview : l'assistant sous forme d'application pour tout Linux avec GNOME. Vous pouvez déjà le compiler depuis le code source, et le paquet prêt à l'emploi sort en janvier 2027. Vilna OS suivra en 2027, d'abord en test fermé avec un petit groupe.\n\n Gloxi 0.1 pour les testeurs"
+      "text": "La première étape est Gloxi 0.2 preview : l’assistant sous forme d’application pour tout Linux avec GNOME. Le paquet pour les testeurs est disponible depuis le 13 décembre 2026. Vilna OS suivra en 2027, d’abord en essai fermé avec un petit groupe.\n\n Gloxi 0.2 pour les testeurs"
     },
     {
       "heading": "Quand",
@@ -2446,7 +2464,7 @@
       "heading": "Signalez-la en privé",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Utilisez le signalement privé de vulnérabilités de GitHub : seuls vous et nous voyons le rapport. N'ouvrez pas de ticket public et n'en parlez pas dans un avis public.\n\n Signaler une vulnérabilité"
+      "text": "Utilisez le signalement privé de vulnérabilités de GitHub : seuls vous et nous voyons le rapport. N'ouvrez pas de ticket public et n'en parlez pas dans un avis public.\n\n Signaler une vulnérabilité\n\n Si vous n'avez pas de compte GitHub, écrivez-nous par e-mail. Nous ne chiffrons pas encore le courrier : commencez par une courte description, sans les détails de l'exploitation : security@vilnaos.com"
     },
     {
       "heading": "Sécurité",
@@ -2617,7 +2635,7 @@
       "text": "L'assistente che esegue un modello linguistico sul tuo computer e agisce solo con il tuo permesso."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "it",
       "path": "site/src/i18n/it.json",
       "text": "Anteprima per i tester\n\nUn assistente IA per GNOME che parla con un modello sul tuo computer e agisce solo con il tuo permesso.\n\n La finestra di Gloxi all’apertura: dice subito di essere un’IA e di poter sbagliare. Schermata della versione di sviluppo, con un semplice tema del desktop."
@@ -2656,7 +2674,7 @@
       "heading": "Installazione",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Versione di prova: non rispetta ancora il regolamento UE sulla ciberresilienza (CRA) ed è disponibile solo per i test.\n\n Gloxi 0.1 esce alla fine di gennaio 2027. Fino ad allora puoi compilarlo dal codice sorgente .\n\n Scarica gloxi.flatpak e gloxi.flatpak.sha256 dall'ultima versione:\n\n Versioni su GitHub\n\n Verifica che il file sia completo e non sia stato sostituito:\n sha256sum -c gloxi.flatpak.sha256\n\n Installa l'ambiente GNOME da Flathub (se non ce l'hai ancora) e Gloxi stesso:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Avvia Gloxi dal menu delle applicazioni o con flatpak run io.github.stdenis1980.Gloxi . Al primo avvio Gloxi chiede prima di scaricare il modello (Qwen3 4B, circa 2,5 GB) e ne verifica il checksum. Nulla che ti riguardi viene inviato.\n\n Per rimuoverlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (aggiungi --delete-data per cancellare anche il modello e le impostazioni)."
+      "text": "Versione di prova: non rispetta ancora il regolamento UE sulla ciberresilienza (CRA) ed è disponibile solo per i test.\n\n Gloxi 0.2.0 preview è uscito il 13 dicembre 2026. È una versione di prova.\n\n Scarica gloxi.flatpak e gloxi.flatpak.sha256 dall'ultima versione:\n\n Versioni su GitHub\n\n Verifica che il file sia completo e non sia stato sostituito:\n sha256sum -c gloxi.flatpak.sha256\n\n Installa l'ambiente GNOME da Flathub (se non ce l'hai ancora) e Gloxi stesso:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Avvia Gloxi dal menu delle applicazioni o con flatpak run io.github.stdenis1980.Gloxi . Al primo avvio Gloxi chiede prima di scaricare il modello (Qwen3 4B, circa 2,5 GB) e ne verifica il checksum. Nulla che ti riguardi viene inviato.\n\n Per rimuoverlo: flatpak uninstall --user io.github.stdenis1980.Gloxi (aggiungi --delete-data per cancellare anche il modello e le impostazioni)."
     },
     {
       "heading": "Link",
@@ -2704,7 +2722,7 @@
       "heading": "Onestamente, sull'anteprima",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "È una versione iniziale per i test. Su un Linux normale, Sandro gira nella stessa sandbox di Gloxi, quindi la protezione è più debole che in Vilna OS, dove Sandro è un servizio di sistema separato. Non dare a Gloxi cartelle che non puoi permetterti di perdere e fai dei backup."
+      "text": "È una versione iniziale per i test. Su un Linux normale, Sandro gira nella stessa sandbox di Gloxi, quindi la protezione è più debole che in Vilna OS, dove Sandro è un servizio di sistema separato. Non dare a Gloxi cartelle che non puoi permetterti di perdere e fai dei backup.\n\n Guarda cosa sa fare Vilna, situazione per situazione\n\n Misurazioni: quanto bene e quanto in fretta lavora Gloxi, risultati deboli compresi"
     },
     {
       "heading": "Opinioni",
@@ -2746,7 +2764,7 @@
       "heading": "Primi passi",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Il primo passo è Gloxi 0.1 preview : l'assistente come app per qualsiasi Linux con GNOME. Puoi già compilarlo dal codice sorgente, e il pacchetto pronto esce a gennaio 2027. Vilna OS arriverà nel 2027, prima come test chiuso con un piccolo gruppo.\n\n Gloxi 0.1 per i tester"
+      "text": "Il primo passo è Gloxi 0.2 preview : l’assistente come applicazione per qualsiasi Linux con GNOME. Il pacchetto per i tester è disponibile dal 13 dicembre 2026. Vilna OS arriverà nel 2027, prima come prova chiusa con un piccolo gruppo.\n\n Gloxi 0.2 per i tester"
     },
     {
       "heading": "Privacy",
@@ -2782,7 +2800,7 @@
       "heading": "Segnalala in privato",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Usa la segnalazione privata delle vulnerabilità di GitHub: solo tu e noi vediamo la segnalazione. Non aprire una issue pubblica e non scriverne nelle opinioni pubbliche.\n\n Segnala una vulnerabilità"
+      "text": "Usa la segnalazione privata delle vulnerabilità di GitHub: solo tu e noi vediamo la segnalazione. Non aprire una issue pubblica e non scriverne nelle opinioni pubbliche.\n\n Segnala una vulnerabilità\n\n Se non hai un account GitHub, scrivici per e-mail. Non cifriamo ancora la posta, quindi inizia con una breve descrizione senza dettagli dell'exploit: security@vilnaos.com"
     },
     {
       "heading": "Segnalazioni di arresti anomali",
@@ -2800,7 +2818,7 @@
       "heading": "Studialo, cambialo, condividilo",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Vilna OS e Gloxi, livello di sicurezza compreso, sono software libero (GPL-3.0-or-later): puoi vedere come sono fatti, modificarli e condividerli. Il sistema include i programmi da ufficio Tinta Office."
+      "text": "Vilna OS e Gloxi, livello di sicurezza compreso, sono software libero (GPL-3.0-or-later): puoi vedere come sono fatti, modificarli e condividerli. Il sistema include i programmi da ufficio Tinta Office.\n\n Guarda cosa sa fare Vilna, situazione per situazione"
     },
     {
       "heading": "Titolare",
@@ -2866,7 +2884,7 @@
       "heading": "Atvirai apie peržiūros versiją",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Tai ankstyva versija testavimui. Įprastame Linux Sandro veikia toje pačioje smėlio dėžėje kaip Gloxi, todėl apsauga silpnesnė nei bus Vilna OS, kur Sandro yra atskira sistemos tarnyba. Neduokite Gloxi aplankų, kurių negalite sau leisti prarasti, ir darykite atsargines kopijas."
+      "text": "Tai ankstyva versija testavimui. Įprastame Linux Sandro veikia toje pačioje smėlio dėžėje kaip Gloxi, todėl apsauga silpnesnė nei bus Vilna OS, kur Sandro yra atskira sistemos tarnyba. Neduokite Gloxi aplankų, kurių negalite sau leisti prarasti, ir darykite atsargines kopijas.\n\n Pažiūrėkite, ką moka Vilna, pagal situacijas\n\n Matavimai: kaip gerai ir kaip greitai veikia Gloxi, įskaitant silpnus rezultatus"
     },
     {
       "heading": "Be garantijų",
@@ -2887,7 +2905,7 @@
       "text": "Asistentas, kuris kalbos modelį paleidžia jūsų kompiuteryje ir veikia tik jums leidus."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
       "text": "Peržiūros versija testuotojams\n\nGNOME DI asistentas, kuris kalbasi su modeliu jūsų kompiuteryje ir veikia tik jums leidus.\n\n Gloxi langas jį atidarius: iš karto sako, kad yra DI ir gali klysti. Kūrimo versijos ekrano nuotrauka su paprasta darbalaukio tema."
@@ -3028,13 +3046,13 @@
       "heading": "Pirmieji žingsniai",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Pirmasis žingsnis – Gloxi 0.1 preview : asistentas kaip programa bet kuriam Linux su GNOME. Jau dabar jį galima sukompiliuoti iš kodo, o paruoštas paketas pasirodys 2027 m. sausį. Vilna OS pasirodys 2027 m., pirmiausia kaip uždaras bandymas su nedidele grupe.\n\n Gloxi 0.1 testuotojams"
+      "text": "Pirmasis žingsnis – Gloxi 0.2 preview : asistentas kaip programa bet kuriam Linux su GNOME. Paketas testuotojams prieinamas nuo 2026 m. gruodžio 13 d. Pati Vilna OS pasirodys 2027 m., iš pradžių kaip uždaras bandymas nedideliame rate.\n\n Gloxi 0.2 testuotojams"
     },
     {
       "heading": "Praneškite privačiai",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Naudokite privatų pranešimą apie pažeidžiamumus GitHub: pranešimą matote tik jūs ir mes. Neatidarykite viešo issue ir nerašykite apie tai viešuose atsiliepimuose.\n\n Pranešti apie pažeidžiamumą"
+      "text": "Naudokite privatų pranešimą apie pažeidžiamumus GitHub: pranešimą matote tik jūs ir mes. Neatidarykite viešo issue ir nerašykite apie tai viešuose atsiliepimuose.\n\n Pranešti apie pažeidžiamumą\n\n Jei neturite „GitHub“ paskyros, parašykite mums el. paštu. El. pašto kol kas nešifruojame, todėl pradėkite trumpu aprašymu be išnaudojimo detalių: security@vilnaos.com"
     },
     {
       "heading": "Privatumas",
@@ -3088,7 +3106,7 @@
       "heading": "Tyrinėkite, keiskite, perduokite kitiems",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Vilna OS ir Gloxi kartu su saugos sluoksniu yra laisvoji programinė įranga (GPL-3.0-or-later): galite pažiūrėti, kaip jos sukurtos, jas keisti ir jomis dalytis. Kartu su sistema gaunate biuro programas Tinta Office."
+      "text": "Vilna OS ir Gloxi kartu su saugos sluoksniu yra laisvoji programinė įranga (GPL-3.0-or-later): galite pažiūrėti, kaip jos sukurtos, jas keisti ir jomis dalytis. Kartu su sistema gaunate biuro programas Tinta Office.\n\n Pažiūrėkite, ką moka Vilna, pagal situacijas"
     },
     {
       "heading": "Valdytojas",
@@ -3106,7 +3124,7 @@
       "heading": "Įdiegimas",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Bandomoji versija: ji dar neatitinka ES Kibernetinio atsparumo akto (CRA) reikalavimų ir teikiama tik bandymams.\n\n Gloxi 0.1 pasirodys 2027 m. sausio pabaigoje. Iki tol galite jį sukompiliuoti iš pradinio kodo .\n\n Atsisiųskite gloxi.flatpak ir gloxi.flatpak.sha256 iš naujausios laidos:\n\n Laidos GitHub\n\n Patikrinkite, ar failas pilnas ir nebuvo pakeistas:\n sha256sum -c gloxi.flatpak.sha256\n\n Įdiekite GNOME aplinką iš Flathub (jei jos dar neturite) ir patį Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Paleiskite Gloxi iš programų meniu arba komanda flatpak run io.github.stdenis1980.Gloxi . Pirmą kartą paleistas Gloxi paklaus prieš atsisiųsdamas modelį (Qwen3 4B, apie 2,5 GB) ir patikrins jo kontrolinę sumą. Jokie duomenys apie jus nesiunčiami.\n\n Kaip pašalinti: flatpak uninstall --user io.github.stdenis1980.Gloxi (pridėkite --delete-data , kad ištrintumėte ir modelį bei nustatymus)."
+      "text": "Bandomoji versija: ji dar neatitinka ES Kibernetinio atsparumo akto (CRA) reikalavimų ir teikiama tik bandymams.\n\n Gloxi 0.2.0 preview išleista 2026 m. gruodžio 13 d. Tai bandomoji versija.\n\n Atsisiųskite gloxi.flatpak ir gloxi.flatpak.sha256 iš naujausios laidos:\n\n Laidos GitHub\n\n Patikrinkite, ar failas pilnas ir nebuvo pakeistas:\n sha256sum -c gloxi.flatpak.sha256\n\n Įdiekite GNOME aplinką iš Flathub (jei jos dar neturite) ir patį Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Paleiskite Gloxi iš programų meniu arba komanda flatpak run io.github.stdenis1980.Gloxi . Pirmą kartą paleistas Gloxi paklaus prieš atsisiųsdamas modelį (Qwen3 4B, apie 2,5 GB) ir patikrins jo kontrolinę sumą. Jokie duomenys apie jus nesiunčiami.\n\n Kaip pašalinti: flatpak uninstall --user io.github.stdenis1980.Gloxi (pridėkite --delete-data , kad ištrintumėte ir modelį bei nustatymus)."
     },
     {
       "heading": "Ši svetainė",
@@ -3193,7 +3211,7 @@
       "text": "Asystent, który uruchamia model językowy na Twoim komputerze i działa tylko za Twoją zgodą."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
       "text": "Wersja wstępna dla testerów\n\nAsystent AI dla GNOME, który rozmawia z modelem na Twoim komputerze i działa tylko za Twoją zgodą.\n\n Okno Gloxi tuż po otwarciu: od razu mówi, że jest AI i może się mylić. Zrzut wersji deweloperskiej, ze zwykłym motywem pulpitu."
@@ -3220,7 +3238,7 @@
       "heading": "Instalacja",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Wersja testowa: nie spełnia jeszcze wymagań unijnego aktu o cyberodporności (CRA) i jest dostępna wyłącznie do testów.\n\n Gloxi 0.1 ukaże się pod koniec stycznia 2027 roku. Do tego czasu możesz zbudować go ze źródeł .\n\n Pobierz gloxi.flatpak i gloxi.flatpak.sha256 z najnowszego wydania:\n\n Wydania na GitHubie\n\n Sprawdź, czy plik jest kompletny i nie został podmieniony:\n sha256sum -c gloxi.flatpak.sha256\n\n Zainstaluj środowisko GNOME z Flathuba (jeśli jeszcze go nie masz) i samo Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Uruchom Gloxi z menu aplikacji albo poleceniem flatpak run io.github.stdenis1980.Gloxi . Przy pierwszym uruchomieniu Gloxi zapyta, zanim pobierze model (Qwen3 4B, około 2,5 GB), i sprawdzi jego sumę kontrolną. Nic o Tobie nie jest wysyłane.\n\n Aby usunąć: flatpak uninstall --user io.github.stdenis1980.Gloxi (dodaj --delete-data , żeby skasować też model i ustawienia)."
+      "text": "Wersja testowa: nie spełnia jeszcze wymagań unijnego aktu o cyberodporności (CRA) i jest dostępna wyłącznie do testów.\n\n Gloxi 0.2.0 preview wydano 13 grudnia 2026 roku. To wersja testowa.\n\n Pobierz gloxi.flatpak i gloxi.flatpak.sha256 z najnowszego wydania:\n\n Wydania na GitHubie\n\n Sprawdź, czy plik jest kompletny i nie został podmieniony:\n sha256sum -c gloxi.flatpak.sha256\n\n Zainstaluj środowisko GNOME z Flathuba (jeśli jeszcze go nie masz) i samo Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Uruchom Gloxi z menu aplikacji albo poleceniem flatpak run io.github.stdenis1980.Gloxi . Przy pierwszym uruchomieniu Gloxi zapyta, zanim pobierze model (Qwen3 4B, około 2,5 GB), i sprawdzi jego sumę kontrolną. Nic o Tobie nie jest wysyłane.\n\n Aby usunąć: flatpak uninstall --user io.github.stdenis1980.Gloxi (dodaj --delete-data , żeby skasować też model i ustawienia)."
     },
     {
       "heading": "Jak wygląda",
@@ -3316,7 +3334,7 @@
       "heading": "Pierwsze kroki",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Pierwszy krok to Gloxi 0.1 preview : asystent jako aplikacja dla każdego Linuksa z GNOME. Już teraz można go zbudować z kodu, a gotowy pakiet ukaże się w styczniu 2027. Vilna OS pojawi się w 2027 roku, najpierw jako zamknięty test w małej grupie.\n\n Gloxi 0.1 dla testerów"
+      "text": "Pierwszy krok to Gloxi 0.2 preview : asystent jako aplikacja dla każdego Linuksa z GNOME. Pakiet dla testerów jest dostępny od 13 grudnia 2026 roku. Sama Vilna OS w 2027 roku, najpierw jako zamknięty test w małym gronie.\n\n Gloxi 0.2 dla testerów"
     },
     {
       "heading": "Pobieranie z GitHuba",
@@ -3334,7 +3352,7 @@
       "heading": "Poznaj, zmieniaj, przekazuj dalej",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Vilna OS i Gloxi wraz z warstwą bezpieczeństwa to wolne oprogramowanie (GPL-3.0-or-later): możesz zobaczyć, jak są zrobione, zmienić je i udostępnić innym. Razem z systemem dostajesz programy biurowe Tinta Office."
+      "text": "Vilna OS i Gloxi wraz z warstwą bezpieczeństwa to wolne oprogramowanie (GPL-3.0-or-later): możesz zobaczyć, jak są zrobione, zmienić je i udostępnić innym. Razem z systemem dostajesz programy biurowe Tinta Office.\n\n Zobacz, co potrafi Vilna, na przykładach z życia"
     },
     {
       "heading": "Projekt",
@@ -3382,7 +3400,7 @@
       "heading": "Uczciwie o wersji wstępnej",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "To wczesna wersja do testów. W zwykłym Linuksie Sandro działa w tej samej piaskownicy co Gloxi, więc ochrona jest słabsza niż w Vilna OS, gdzie Sandro jest osobną usługą systemową. Nie dawaj Gloxi folderów, których utraty nie możesz sobie pozwolić, i rób kopie zapasowe."
+      "text": "To wczesna wersja do testów. W zwykłym Linuksie Sandro działa w tej samej piaskownicy co Gloxi, więc ochrona jest słabsza niż w Vilna OS, gdzie Sandro jest osobną usługą systemową. Nie dawaj Gloxi folderów, których utraty nie możesz sobie pozwolić, i rób kopie zapasowe.\n\n Zobacz, co potrafi Vilna, na przykładach z życia\n\n Pomiary: jak dobrze i jak szybko działa Gloxi, łącznie ze słabymi wynikami"
     },
     {
       "heading": "Uczciwie o wersji zapoznawczej Gloxi",
@@ -3406,7 +3424,7 @@
       "heading": "Zgłoś prywatnie",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Użyj prywatnego zgłaszania luk na GitHubie: zgłoszenie widzisz tylko ty i my. Nie otwieraj publicznego zgłoszenia (issue) i nie pisz o tym w publicznych opiniach.\n\n Zgłoś lukę"
+      "text": "Użyj prywatnego zgłaszania luk na GitHubie: zgłoszenie widzisz tylko ty i my. Nie otwieraj publicznego zgłoszenia (issue) i nie pisz o tym w publicznych opiniach.\n\n Zgłoś lukę\n\n Jeśli nie masz konta na GitHubie, napisz do nas e-mail. Nie szyfrujemy jeszcze poczty, więc zacznij od krótkiego opisu bez szczegółów exploita: security@vilnaos.com"
     },
     {
       "heading": "Zmiany",
@@ -3535,7 +3553,7 @@
       "text": "Asistentul care rulează un model de limbaj pe propriul calculator și acționează doar cu permisiunea ta."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
       "text": "Previzualizare pentru testeri\n\nUn asistent AI pentru GNOME care vorbește cu un model de pe propriul tău calculator și acționează doar cu permisiunea ta.\n\n Fereastra Gloxi la deschidere: spune de la început că este un AI și se poate înșela. Captură din versiunea de dezvoltare, cu o temă simplă de desktop."
@@ -3568,7 +3586,7 @@
       "heading": "Instalare",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Versiune de test: nu respectă încă Regulamentul UE privind reziliența cibernetică (CRA) și este disponibilă numai pentru testare.\n\n Gloxi 0.1 apare la sfârșitul lui ianuarie 2027. Până atunci îl poți compila din codul sursă .\n\n Descarcă gloxi.flatpak și gloxi.flatpak.sha256 din cea mai recentă versiune:\n\n Versiuni pe GitHub\n\n Verifică dacă fișierul este complet și nu a fost înlocuit:\n sha256sum -c gloxi.flatpak.sha256\n\n Instalează mediul GNOME din Flathub (dacă nu îl ai deja) și pe Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Pornește Gloxi din meniul de aplicații sau cu flatpak run io.github.stdenis1980.Gloxi . La prima pornire, Gloxi întreabă înainte să descarce modelul (Qwen3 4B, aproximativ 2,5 GB) și îi verifică suma de control. Nu se trimite nimic despre tine.\n\n Pentru dezinstalare: flatpak uninstall --user io.github.stdenis1980.Gloxi (adaugă --delete-data ca să ștergi și modelul și setările)."
+      "text": "Versiune de test: nu respectă încă Regulamentul UE privind reziliența cibernetică (CRA) și este disponibilă numai pentru testare.\n\n Gloxi 0.2.0 preview a apărut la 13 decembrie 2026. Este o versiune de test.\n\n Descarcă gloxi.flatpak și gloxi.flatpak.sha256 din cea mai recentă versiune:\n\n Versiuni pe GitHub\n\n Verifică dacă fișierul este complet și nu a fost înlocuit:\n sha256sum -c gloxi.flatpak.sha256\n\n Instalează mediul GNOME din Flathub (dacă nu îl ai deja) și pe Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Pornește Gloxi din meniul de aplicații sau cu flatpak run io.github.stdenis1980.Gloxi . La prima pornire, Gloxi întreabă înainte să descarce modelul (Qwen3 4B, aproximativ 2,5 GB) și îi verifică suma de control. Nu se trimite nimic despre tine.\n\n Pentru dezinstalare: flatpak uninstall --user io.github.stdenis1980.Gloxi (adaugă --delete-data ca să ștergi și modelul și setările)."
     },
     {
       "heading": "Linkuri",
@@ -3616,7 +3634,7 @@
       "heading": "Primii pași",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Primul pas este Gloxi 0.1 preview : asistentul ca aplicație pentru orice Linux cu GNOME. Îl poți compila deja din cod, iar pachetul gata făcut apare în ianuarie 2027. Vilna OS vine în 2027, mai întâi ca test închis cu un grup mic.\n\n Gloxi 0.1 pentru testeri"
+      "text": "Primul pas este Gloxi 0.2 preview : asistentul ca aplicație pentru orice Linux cu GNOME. Pachetul pentru testeri este disponibil din 13 decembrie 2026. Vilna OS urmează în 2027, mai întâi ca test închis cu un grup mic.\n\n Gloxi 0.2 pentru testeri"
     },
     {
       "heading": "Proiectul",
@@ -3664,7 +3682,7 @@
       "heading": "Raportați în privat",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Folosiți raportarea privată a vulnerabilităților de pe GitHub: raportul îl vedeți doar dumneavoastră și noi. Vă rugăm să nu deschideți un issue public și să nu scrieți despre asta în păreri publice.\n\n Raportați o vulnerabilitate"
+      "text": "Folosiți raportarea privată a vulnerabilităților de pe GitHub: raportul îl vedeți doar dumneavoastră și noi. Vă rugăm să nu deschideți un issue public și să nu scrieți despre asta în păreri publice.\n\n Raportați o vulnerabilitate\n\n Dacă nu aveți cont GitHub, scrieți-ne pe e-mail. Încă nu criptăm e-mailul, așa că începeți cu o descriere scurtă, fără detalii despre exploit: security@vilnaos.com"
     },
     {
       "heading": "Sandro",
@@ -3682,7 +3700,7 @@
       "heading": "Sincer despre previzualizare",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Aceasta este o versiune timpurie pentru testare. Pe un Linux obișnuit, Sandro rulează în același sandbox cu Gloxi, așa că protecția este mai slabă decât va fi în Vilna OS, unde Sandro este un serviciu de sistem separat. Nu-i da lui Gloxi dosare pe care nu ți-ai permite să le pierzi și fă copii de rezervă."
+      "text": "Aceasta este o versiune timpurie pentru testare. Pe un Linux obișnuit, Sandro rulează în același sandbox cu Gloxi, așa că protecția este mai slabă decât va fi în Vilna OS, unde Sandro este un serviciu de sistem separat. Nu-i da lui Gloxi dosare pe care nu ți-ai permite să le pierzi și fă copii de rezervă.\n\n Vedeți ce știe Vilna, situație cu situație\n\n Măsurători: cât de bine și cât de repede lucrează Gloxi, inclusiv rezultatele slabe"
     },
     {
       "heading": "Sincer despre versiunea de previzualizare Gloxi",
@@ -3694,7 +3712,7 @@
       "heading": "Studiază-l, schimbă-l, dă-l mai departe",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Vilna OS și Gloxi, cu tot cu stratul de securitate, sunt software liber (GPL-3.0-or-later): poți vedea cum sunt făcute, le poți modifica și împărtăși. Sistemul vine cu programele de birou Tinta Office."
+      "text": "Vilna OS și Gloxi, cu tot cu stratul de securitate, sunt software liber (GPL-3.0-or-later): poți vedea cum sunt făcute, le poți modifica și împărtăși. Sistemul vine cu programele de birou Tinta Office.\n\n Vedeți ce știe Vilna, situație cu situație"
     },
     {
       "heading": "Temeiul legal",
@@ -3721,7 +3739,7 @@
       "text": "Асистент, який працює з мовною моделлю на вашому комп'ютері й діє лише з вашого дозволу."
     },
     {
-      "heading": "Gloxi 0.1",
+      "heading": "Gloxi 0.2",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
       "text": "Preview для тестувальників\n\nAI-асистент для GNOME, який говорить із моделлю на вашому комп'ютері й діє лише з вашого дозволу.\n\n Вікно Gloxi, яким воно відкривається: воно одразу каже, що це ШІ і може помилятися. Знімок збірки для розробки, зі звичайною темою стільниці."
@@ -3784,7 +3802,7 @@
       "heading": "Встановлення",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Тестова версія: вона ще не відповідає вимогам Закону ЄС про кіберстійкість (CRA) і доступна лише для тестування.\n\n Gloxi 0.1 вийде наприкінці січня 2027 року. До того його можна зібрати з коду за інструкцією .\n\n Завантажте gloxi.flatpak і gloxi.flatpak.sha256 з останнього випуску:\n\n Випуски на GitHub\n\n Перевірте, що файл не пошкоджено і не підмінено:\n sha256sum -c gloxi.flatpak.sha256\n\n Встановіть середовище GNOME з Flathub (якщо його ще немає) і сам Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Запустіть Gloxi з меню застосунків або командою flatpak run io.github.stdenis1980.Gloxi . Під час першого запуску Gloxi спитає, чи завантажити модель (Qwen3 4B, близько 2,5 ГБ), і перевірить її контрольну суму. Про вас при цьому нічого не надсилається.\n\n Видалити: flatpak uninstall --user io.github.stdenis1980.Gloxi (додайте --delete-data , щоб стерти й модель та налаштування)."
+      "text": "Тестова версія: вона ще не відповідає вимогам Закону ЄС про кіберстійкість (CRA) і доступна лише для тестування.\n\n Gloxi 0.2.0 preview вийшов 13 грудня 2026 року. Це тестова версія.\n\n Завантажте gloxi.flatpak і gloxi.flatpak.sha256 з останнього випуску:\n\n Випуски на GitHub\n\n Перевірте, що файл не пошкоджено і не підмінено:\n sha256sum -c gloxi.flatpak.sha256\n\n Встановіть середовище GNOME з Flathub (якщо його ще немає) і сам Gloxi:\n flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n\n Запустіть Gloxi з меню застосунків або командою flatpak run io.github.stdenis1980.Gloxi . Під час першого запуску Gloxi спитає, чи завантажити модель (Qwen3 4B, близько 2,5 ГБ), і перевірить її контрольну суму. Про вас при цьому нічого не надсилається.\n\n Видалити: flatpak uninstall --user io.github.stdenis1980.Gloxi (додайте --delete-data , щоб стерти й модель та налаштування)."
     },
     {
       "heading": "Відгук",
@@ -3862,7 +3880,7 @@
       "heading": "Можна вивчати, змінювати й передавати далі",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Vilna OS і Gloxi разом із шаром безпеки — вільні програми (GPL-3.0-or-later): можна подивитися, як вони зроблені, змінити їх і поділитися з іншими. Разом із системою йдуть офісні програми Tinta Office."
+      "text": "Vilna OS і Gloxi разом із шаром безпеки — вільні програми (GPL-3.0-or-later): можна подивитися, як вони зроблені, змінити їх і поділитися з іншими. Разом із системою йдуть офісні програми Tinta Office.\n\n Подивитися, що вміє Vilna, на життєвих ситуаціях"
     },
     {
       "heading": "На якій підставі",
@@ -3898,13 +3916,13 @@
       "heading": "Перші кроки",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Перший крок — Gloxi 0.1 preview : помічник як застосунок для будь-якого Linux з GNOME. Його вже можна зібрати з коду, а готовий пакет вийде в січні 2027 року. Сама Vilna OS — у 2027 році, спершу як закрита перевірка з невеликим колом людей.\n\n Про Gloxi 0.1 для тестувальників"
+      "text": "Перший крок — Gloxi 0.2 preview : помічник як застосунок для будь-якого Linux з GNOME. Пакет для тестувальників доступний з 13 грудня 2026 року. Сама Vilna OS — у 2027 році, спершу як закрита перевірка з невеликим колом людей.\n\n Про Gloxi 0.2 для тестувальників"
     },
     {
       "heading": "Повідомте приватно",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Скористайтеся приватним повідомленням про вразливості на GitHub: звіт бачите лише ви і ми. Будь ласка, не відкривайте публічний issue і не пишіть про це в публічних відгуках.\n\n Повідомити про вразливість"
+      "text": "Скористайтеся приватним повідомленням про вразливості на GitHub: звіт бачите лише ви і ми. Будь ласка, не відкривайте публічний issue і не пишіть про це в публічних відгуках.\n\n Повідомити про вразливість\n\n Якщо облікового запису GitHub немає, напишіть на пошту. Пошту ми поки не шифруємо, тож спершу опишіть проблему коротко, без подробиць експлойту: security@vilnaos.com"
     },
     {
       "heading": "Посилання",
@@ -3970,7 +3988,7 @@
       "heading": "Чесно про preview",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Це рання версія для тестування. У звичайному Linux Sandro працює в тій самій пісочниці, що й Gloxi, тож захист слабший, ніж буде у Vilna OS, де Sandro — окрема системна служба. Не давайте Gloxi доступ до тек, втрата яких вам болітиме, і робіть резервні копії."
+      "text": "Це рання версія для тестування. У звичайному Linux Sandro працює в тій самій пісочниці, що й Gloxi, тож захист слабший, ніж буде у Vilna OS, де Sandro — окрема системна служба. Не давайте Gloxi доступ до тек, втрата яких вам болітиме, і робіть резервні копії.\n\n Подивитися, що вміє Vilna, на життєвих ситуаціях\n\n Заміри: наскільки добре й швидко працює Gloxi, зі слабкими результатами"
     },
     {
       "heading": "Чесно про попередню версію Gloxi",

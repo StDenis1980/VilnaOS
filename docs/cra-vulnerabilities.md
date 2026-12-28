@@ -18,6 +18,15 @@
 - **Ніде не реєструємося й нічого не подаємо.** Обліковий запис EU Login, роль Assigned Representative у єдиній платформі ENISA (SRP), запит CNA — лише після рішення Denys і відповіді юриста.
 - Усе, що нижче, готуємо «на виріст»: коли роль з'ясується, лишається зареєструватися.
 
+## Приватне приймання: що має працювати
+
+Два канали, обидва названі в `SECURITY.md`, `security.txt` і на сторінці `/security/`:
+
+1. **Форма GitHub** (Security › Report a vulnerability). Вона є для сторонніх людей лише тоді, коли в репозиторії ввімкнено Private vulnerability reporting (Settings › Code security). Без цього посилання з наших сторінок нікуди не ведуть. Перевірка: `gh api repos/StDenis1980/VilnaOS/private-vulnerability-reporting` має повернути `"enabled": true`.
+2. **security@vilnaos.com** для тих, хто не має GitHub.
+
+Перевіряти перед кожним випуском і після зміни налаштувань репозиторію, домену чи пошти: прапорець із п. 1; що тестовий лист на security@ доходить і не потрапляє в спам; що власник отримує сповіщення GitHub про нові звіти (Watch › Custom › Security alerts). Звіт поштою переносимо в чернетку GitHub Security Advisory, далі все йде однаково.
+
 ## Коли приходить звіт
 
 1. Звіт іде приватно: форма GitHub Security Advisory або security@vilnaos.com. Підтверджуємо протягом 7 днів, мовами uk, en, es.

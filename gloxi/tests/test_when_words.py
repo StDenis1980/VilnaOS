@@ -82,3 +82,88 @@ def test_a_weekday_said_on_that_day_is_today_only_while_its_time_is_ahead():
 )
 def test_hostile_text_never_raises(text):
     when_words.read(text, NOW, "en")
+
+
+@pytest.mark.parametrize(
+    ("lang", "text", "every", "day"),
+    [  # now is Thursday 24.12.2026, 10:00
+        ("uk", "щопонеділка о 9", "weekly", "2026-12-28"),
+        ("uk", "по понеділках о 9", "weekly", "2026-12-28"),
+        ("en", "on Mondays at 9", "weekly", "2026-12-28"),
+        ("en", "every week, on Monday at 9", "weekly", "2026-12-28"),
+        ("en", "every week at 18:00", "weekly", "2026-12-24"),
+        ("en", "every two weeks on Friday at 9", "fortnightly", "2026-12-25"),
+        ("uk", "кожні два тижні в п'ятницю о 9", "fortnightly", "2026-12-25"),
+        ("de", "montags um 9 Uhr", "weekly", "2026-12-28"),
+        ("es", "los lunes a las 9", "weekly", "2026-12-28"),
+        ("fr", "tous les lundis à 9 heures", "weekly", "2026-12-28"),
+        ("eu", "astelehenero 9etan", "weekly", "2026-12-28"),
+        ("en", "on the 5th of every month at 9", "monthly", "2027-01-05"),
+        ("uk", "щомісяця 31-го о 9", "monthly", "2026-12-31"),
+        ("es", "el día 1 de cada mes a las 9", "monthly", "2027-01-01"),
+        ("cs", "každý měsíc 5. v 9", "monthly", "2027-01-05"),
+        ("en", "every month on the 5th, pay the 2 bills", "monthly", "2027-01-05"),
+        ("en", "every year on 5 March", "yearly", "2027-03-05"),
+    ],
+)
+def test_a_repeat_with_a_certain_first_day_can_be_set(lang, text, every, day):
+    found = when_words.read(text, NOW, lang)
+    assert found and (found.every, str(found.day), found.ask) == (every, day, "")
+
+
+@pytest.mark.parametrize(
+    ("lang", "text", "need"),
+    [
+        ("en", "every Monday and Wednesday at 9", ""),
+        ("uk", "щопонеділка і щосереди о 9", ""),
+        ("en", "every 3 weeks at 9", ""),
+        ("en", "every 2 months at 9", ""),
+        ("en", "the last Friday of every month", ""),
+        ("en", "every month at 9", "month_day"),
+        ("en", "every year at 9", "year_date"),
+        ("en", "every Monday in 2 weeks", ""),
+        ("uk", "щопонеділка через 2 тижні", ""),
+        ("en", "every month in 2 weeks on the 5th", ""),
+        ("en", "every Monday at 9 until March", "no_end"),
+        ("en", "every day at 9 until 5 March", "no_end"),
+        ("en", "every month for 3 months on the 5th", "no_end"),
+        ("uk", "щопонеділка о 9 до березня", "no_end"),
+        ("uk", "щодня о 9 протягом 2 тижнів", "no_end"),
+        ("de", "jeden Montag um 9 Uhr bis März", "no_end"),
+        ("es", "cada lunes a las 9, 5 veces", "no_end"),
+        ("en", "every week for the next month", "no_end"),
+        ("en", "every Monday at 9 for a month", "no_end"),
+        ("uk", "щопонеділка протягом місяця", "no_end"),
+        ("de", "jeden Montag um 9 Uhr bis Ende Mai", "no_end"),
+        ("es", "cada lunes a las 9 hasta el 5 de marzo", "no_end"),
+        ("cs", "každý měsíc v 9.", "month_day"),
+    ],
+)
+def test_a_repeat_that_is_not_certain_is_not_set(lang, text, need):
+    found = when_words.read(text, NOW, lang)
+    assert found and found.rrule and not (found.repeat or found.every)
+    assert found.need == need
+
+
+def test_a_word_for_until_that_names_no_end_leaves_the_repeat():
+    found = when_words.read("щопонеділка о 9 подзвонити до банку", NOW, "uk")
+    assert found and found.every == "weekly"
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [  # a number in what to remind of is no end of the repeat
+        ("uk", "щодня о 9 нагадуй пити по 2 таблетки"),
+        ("uk", "щодня нагадуй пити по 1 таблетці о 8"),
+        ("uk", "щодня о 8 віджатися по 20 разів"),
+        ("uk", "щодня о 9 пити воду протягом дня"),
+        ("en", "every day at 9 remind me to drink up to 2 litres of water"),
+        ("en", "every day at 8 do 10 push-ups 3 times"),
+        ("pl", "codziennie o 9 przypomnij wypić do 2 litrów wody"),
+        ("es", "cada día a las 9 beber hasta 2 litros de agua"),
+        ("de", "jeden Tag um 9 Uhr bis zu 2 Liter trinken"),
+    ],
+)
+def test_a_number_in_the_task_leaves_the_daily_repeat(lang, text):
+    found = when_words.read(text, NOW, lang)
+    assert found and (found.repeat, found.need) == ("daily", "")

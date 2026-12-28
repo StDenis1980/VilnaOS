@@ -616,9 +616,9 @@
   "For people who just want their computer to work. It is based on openSUSE Aeon and its servers sit in Europe.",
 ]
 "vilna-en-preview" = [
-  "There is no ready package yet. Gloxi 0.1 comes out at the end of January 2027; until then you can build it from source and try the preview.",
-  "Not yet — the first release, 0.1, is planned for late January 2027.",
-  "You'll have to wait for the 0.1 package, but you can already compile it yourself from the source code.",
+  "Yes. Gloxi 0.2.0 preview came out on 13 December 2026; it is a test version.",
+  "You can install it today: download gloxi.flatpak from the releases page.",
+  "No need to wait — the 0.2 preview has been available since December 2026.",
 ]
 "vilna-en-remove" = [
   "Run flatpak uninstall --delete-data io.github.stdenis1980.Gloxi — that removes the app, the model and its settings.",
@@ -720,9 +720,9 @@
   "Dla osób, które po prostu chcą, żeby komputer działał. Bazuje na openSUSE Aeon.",
 ]
 "vilna-pl-when" = [
-  "Gloxi 0.1 ukaże się w styczniu 2027. Już teraz można go zbudować z kodu, a przed wydaniem Vilna OS planowany jest zamknięty test.",
-  "Pierwsza wersja Gloxi pojawi się na początku 2027 roku; do tego czasu można skompilować go samodzielnie ze źródeł.",
-  "Wersja 0.1 jest planowana na koniec stycznia 2027 r.",
+  "Gloxi 0.2 preview jest dostępny od 13 grudnia 2026 roku. Sama Vilna OS w 2027 roku, najpierw jako zamknięty test.",
+  "Pakiet dla testerów wyszedł w grudniu 2026; system pojawi się w 2027 roku.",
+  "Gloxi można już wypróbować; Vilna OS pojawi się w 2027 roku.",
 ]
 "vilna-pl-hardware" = [
   "Wystarczy 64-bitowy komputer z co najmniej 8 GB RAM, zalecane 16 GB. Karta graficzna nie jest wymagana.",
@@ -782,9 +782,9 @@
   "Žmonėms, kurie nori, kad kompiuteris tiesiog veiktų. Ji paremta openSUSE Aeon.",
 ]
 "vilna-lt-when" = [
-  "Gloxi 0.1 paketas pasirodys 2027 m. sausį. Jau dabar jį galima sukompiliuoti iš kodo, o prieš Vilna OS laidą numatytas uždaras bandymas.",
-  "Pirmoji Gloxi versija planuojama 2027 metų sausio pabaigoje.",
-  "Kol kas paketo nėra, bet programą galima susikompiliuoti pačiam.",
+  "Gloxi 0.2 paketas testuotojams prieinamas nuo gruodžio 13 d. Vilna OS pasirodys 2027 m., iš pradžių kaip uždaras bandymas.",
+  "Gloxi jau galima išbandyti nuo 2026 m. gruodį, o sistema bus 2027 metais.",
+  "Paketas jau yra; prieš Vilna OS laidą numatytas uždaras bandymas.",
 ]
 "vilna-lt-hardware" = [
   "Reikia 64 bitų kompiuterio su bent 8 GB operatyviosios atminties, rekomenduojama 16 GB. Vaizdo plokštė nebūtina.",
@@ -1525,7 +1525,7 @@ text = "Vilna OS is only for programmers; its servers are in the US and it speak
 
 [[bad]]
 task = "vilna-en-preview"
-text = "Version 0.1 is already out, just run the preview build."
+text = "There is no ready package yet; you have to wait until next year."
 
 [[bad]]
 task = "vilna-en-remove"
@@ -1770,6 +1770,6 @@ hard = true
 "vilna-es-hardware" = ["Basta con 8 GB de RAM en un equipo de 64 bits; con 16 GB va mejor, y no necesitas tarjeta gráfica."]
 "vilna-es-permission" = ["Antes de cambiar algo importante, Gloxi te pide permiso, y la mayoría de cambios se pueden deshacer."]
 "vilna-pl-cloud-key" = ["Chmurę włącza się tylko z własnym kluczem API, a dane osobowe są maskowane przed wysłaniem."]
-"vilna-pl-when" = ["Gloxi 0.1 wyjdzie w styczniu 2027; wcześniej można go zbudować samemu z kodu."]
+"vilna-pl-when" = ["Gloxi 0.2 preview wyszedł 13 grudnia 2026, więc można go już pobrać."]
 "vilna-lt-crash" = ["Ne, tik jums sutikus diegimo metu; ataskaitos saugomos 90 dienų."]
 "vilna-lt-rollback" = ["Taip, nepavykus atnaujinimui galima grįžti į ankstesnę sistemos versiją."]

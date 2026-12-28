@@ -146,7 +146,7 @@
     {"type": 56, "lang": "en", "text": "every other Tuesday", "expect": {"day": "2026-12-29", "rrule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"}},
     {"type": 59, "lang": "en", "text": "every weekday at 9", "expect": {"time": "09:00", "repeat": "weekdays", "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"}},
     {"type": 60, "lang": "uk", "text": "щовихідних о 9", "expect": {"time": "09:00", "repeat": "weekends", "rrule": "FREQ=WEEKLY;BYDAY=SA,SU"}},
-    {"type": 61, "lang": "uk", "text": "щомісяця 15-го", "expect": {"rrule": "FREQ=MONTHLY"}},
+    {"type": 61, "lang": "uk", "text": "щомісяця 15-го", "expect": {"day": "2027-01-15", "rrule": "FREQ=MONTHLY"}},
     {"type": 63, "lang": "en", "text": "the last Friday of every month", "expect": {"rrule": "FREQ=MONTHLY"}},
     {"type": 67, "lang": "en", "text": "every year on 24 December", "expect": {"day": "2026-12-24", "rrule": "FREQ=YEARLY"}},
     {"type": 79, "lang": "uk", "text": "за тиждень до 15 березня", "expect": {"day": "2027-03-08"}},

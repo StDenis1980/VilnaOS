@@ -197,6 +197,10 @@ install -Dm0644 systemd/vilna-home-setup.path %{buildroot}%{_unitdir}/vilna-home
 install -Dm0755 systemd/vilna-userdel-home %{buildroot}%{_libexecdir}/sandro/vilna-userdel-home
 install -d %{buildroot}%{_sysconfdir}/shadow-maint/userdel-pre.d
 ln -s %{_libexecdir}/sandro/vilna-userdel-home %{buildroot}%{_sysconfdir}/shadow-maint/userdel-pre.d/50-vilna-userdel-home
+# Settings remove a person inside accounts-daemon, where /var is read-only.
+install -Dm0644 systemd/accounts-daemon.service.d/50-vilna-userdel.conf \
+  %{buildroot}%{_unitdir}/accounts-daemon.service.d/50-vilna-userdel.conf
+install -Dm0644 systemd/vilna-userdel.tmpfiles %{buildroot}%{_tmpfilesdir}/vilna-userdel.conf
 install -Dm0644 systemd/50-sandro.rules %{buildroot}%{_datadir}/polkit-1/rules.d/50-sandro.rules
 # Sandro's own polkit actions for what changes the whole computer, who may
 # carry them out, and nothing from polkit for Gloxi (permissions.md 9.2).
@@ -309,6 +313,9 @@ fi
 %dir %{_sysconfdir}/shadow-maint
 %dir %{_sysconfdir}/shadow-maint/userdel-pre.d
 %{_sysconfdir}/shadow-maint/userdel-pre.d/50-vilna-userdel-home
+%dir %{_unitdir}/accounts-daemon.service.d
+%{_unitdir}/accounts-daemon.service.d/50-vilna-userdel.conf
+%{_tmpfilesdir}/vilna-userdel.conf
 %{_unitdir}/sandro-migrate.service
 %{_unitdir}/vilna-home-setup.service
 %{_unitdir}/vilna-home-setup.path

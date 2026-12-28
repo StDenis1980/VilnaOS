@@ -24,9 +24,11 @@ import lzma
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tarfile
 import threading
+import unicodedata
 import zlib
 from dataclasses import dataclass, field
 
@@ -96,7 +98,7 @@ class Package:
     @property
     def title(self) -> str:
         """What the person reads as the program's name."""
-        return self.fields.get("X-Display-Name") or self.name
+        return _plain(self.fields.get("X-Display-Name", "")) or self.name
 
 
 def _ar_members(fh: io.BufferedReader, total: int):
@@ -173,6 +175,18 @@ def _decompress(name: str, data: bytes) -> bytes:
     return out
 
 
+_BINARY_VERSION = re.compile(rb"2\.[0-9]+\n")
+
+
+def _plain(text: str) -> str:
+    """Text of a package without control, direction-changing or invisible characters."""
+    return "".join(
+        ch
+        for ch in text
+        if ch in "\n\t" or unicodedata.category(ch) not in ("Cc", "Cf", "Cs", "Co", "Cn")
+    )
+
+
 def parse_control(text: str) -> dict[str, str]:
     """RFC 822-style fields of a Debian control file; continuation lines join
     the field before them with a newline, as dpkg keeps them."""
@@ -192,7 +206,8 @@ def parse_control(text: str) -> dict[str, str]:
         if not sep or not name or " " in name:
             raise DebError(N_("The package description is damaged."))
         key = name.strip()
-        if key in out:
+        # Field names are case-insensitive, as for dpkg.
+        if any(seen.lower() == key.lower() for seen in out):
             raise DebError(N_("The package description is damaged."))
         out[key] = value.strip()
     return out
@@ -238,10 +253,31 @@ def _inside(name: str) -> str | None:
     """The member's path inside the package's root, None when it leaves it."""
     if name.startswith("/") or "\x00" in name:
         return None
-    parts = [p for p in name.split("/") if p not in ("", ".")]
-    if any(p == ".." for p in parts):
-        return None
+    parts: list[str] = []
+    for part in name.split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            # ".." is fine while it stays inside the root (../a from b/c is b/a).
+            if not parts:
+                return None
+            parts.pop()
+            continue
+        parts.append(part)
     return "/".join(parts)
+
+
+# /proc/<pid>/root is the root of the container: a link through it reaches the
+# same folders as an absolute link, including the home shared with Vilna.
+_PROC_ROOT = re.compile(r"^/proc/(?:self|thread-self|[0-9]+)/root(?=/|$)")
+
+
+def _unwrap_proc(target: str) -> str:
+    while True:
+        shorter = _PROC_ROOT.sub("", target, count=1)
+        if shorter == target:
+            return target or "/"
+        target = shorter or "/"
 
 
 def _shared(path: str) -> bool:
@@ -254,7 +290,9 @@ def _link_target(member: tarfile.TarInfo, path: str) -> str | None:
     if member.islnk():
         return _inside(target)
     if target.startswith("/"):
-        return _inside(target.lstrip("/"))
+        target = _unwrap_proc(target)
+        if target.startswith("/"):
+            return _inside(target.lstrip("/"))
     base = path.rsplit("/", 1)[0] if "/" in path else ""
     return _inside(f"{base}/{target}" if base else target)
 
@@ -321,7 +359,10 @@ def _check_data(fh: io.BufferedReader, name: str, start: int, size: int) -> tupl
                 elif not (member.isfile() or member.isdir()):
                     raise DebError(N_("The package puts files outside its own folders."))
                 if member.isfile() and member.mode & 0o6000:
-                    setuid.append("/" + path)
+                    setuid.append("/" + _plain(path))
+        # Read to the end, so a broken gzip/xz/bz2 checksum or footer is found.
+        while stream.read(1024 * 1024):
+            pass
     except (tarfile.TarError, OSError, EOFError, zlib.error, lzma.LZMAError, ValueError):
         raise DebError(N_("The package file is damaged.")) from None
     finally:
@@ -334,6 +375,9 @@ def _check_data(fh: io.BufferedReader, name: str, start: int, size: int) -> tupl
 def read(path: str | os.PathLike[str]) -> Package:
     """The control fields of the .deb at ``path``."""
     try:
+        if not stat.S_ISREG(os.stat(path).st_mode):
+            # A FIFO opened for reading would wait for a writer forever.
+            raise DebError(N_("The file cannot be read."))
         total = os.path.getsize(path)
         fh = open(path, "rb")  # noqa: SIM115 - closed below
     except OSError:
@@ -348,7 +392,7 @@ def read(path: str | os.PathLike[str]) -> Package:
             raise DebError(N_("This file is not a Debian package."))
         _, start, size = members[0]
         fh.seek(start)
-        if not fh.read(min(size, 16)).startswith(b"2."):
+        if not _BINARY_VERSION.match(fh.read(min(size, 16))):
             raise DebError(N_("This package has a format Vilna does not know."))
         control = [m for m in members if m[0].startswith("control.tar")]
         if len(control) != 1 or not any(m[0].startswith("data.tar") for m in members):
@@ -368,8 +412,8 @@ def read(path: str | os.PathLike[str]) -> Package:
     try:
         with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as tar:
             for member in tar:
-                base = member.name.removeprefix("./")
-                if not member.isfile() or "/" in base:
+                base = _inside(member.name)
+                if base is None or "/" in base or not (member.isfile() or member.islnk()):
                     continue
                 if base == "control":
                     if member.size > MAX_CONTROL_FILE:
@@ -397,15 +441,15 @@ def read(path: str | os.PathLike[str]) -> Package:
         or not ARCHITECTURE.match(arch)
     ):
         raise DebError(N_("The package description is damaged."))
-    summary, description = _description(fields.get("Description", ""))
+    summary, description = _description(_plain(fields.get("Description", "")))
     return Package(
         name=name,
         version=version,
         architecture=arch,
         summary=summary,
         description=description,
-        maintainer=fields.get("Maintainer", ""),
-        homepage=fields.get("Homepage", ""),
+        maintainer=_plain(fields.get("Maintainer", "")),
+        homepage=_plain(fields.get("Homepage", "")),
         section=fields.get("Section", ""),
         installed_size_kib=_int(fields.get("Installed-Size", "")),
         depends=fields.get("Depends", ""),

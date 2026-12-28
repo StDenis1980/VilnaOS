@@ -1001,3 +1001,9 @@ msgstr "Program prosi o połączenie i nic nie dostaje. Dostęp agentów można 
 
 msgid "asks you each time it connects"
 msgstr "pyta przy każdym połączeniu"
+
+msgid "Nothing was allowed"
+msgstr "Na nic nie zezwolono"
+
+msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
+msgstr "«{program}» poprosił o połączenie, a pytanie zamknęło się bez odpowiedzi. Połącz ponownie z tego programu, aby pytanie pojawiło się jeszcze raz."

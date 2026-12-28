@@ -32,6 +32,13 @@ SearXNG займає близько 80 МБ у спокої (замір лока
 Потрібен пакет `vilna-mcp-websearch` (є в `patterns-vilna` від 0.29; на встановленій
 системі: `sudo transactional-update pkg install vilna-mcp-websearch` і перезавантаження).
 
+У вікні Gloxi натисніть «Пошук в інтернеті» (значок глобуса): увімкніть пошук,
+залиште адресу `https://search.vilnaos.com`, введіть ім'я та пароль і натисніть
+«Зберегти». Пошук запрацює після перезапуску Gloxi.
+
+Без вікна, через термінал (і ввімкнути `websearch = true` у `[tools]` налаштувань
+Gloxi):
+
 ```sh
 sudo mkdir -p /etc/vilna
 echo 'VILNA_SEARXNG_URL=https://search.vilnaos.com' | sudo tee /etc/vilna/websearch.env

@@ -36,3 +36,22 @@ def test_an_instance_without_a_login_gets_no_header():
     transport = _Transport()
     Client(transport, env=ENV).web_search("stone circle")
     assert transport.calls[0][1] is None
+
+
+def test_an_address_saved_in_the_window_is_used_and_forgotten_at_once(monkeypatch):
+    saved = {"url": "https://search.example.invalid\n"}
+    monkeypatch.setattr(searxng_login, "read_url", lambda: saved["url"].strip())
+    monkeypatch.setattr(searxng_login, "read_keyring", lambda: LOGIN)
+    transport = _Transport()
+    client = Client(transport, env={})
+    client.web_search("stone circle")
+    url, headers = transport.calls[0]
+    assert url.startswith("https://search.example.invalid/") and "Authorization" in headers
+
+    saved["url"] = ""  # removed: back to Brave, which has no key here
+    assert client.web_search("stone circle")["available"] is False
+    assert len(transport.calls) == 1
+
+    saved["url"] = "http://search.example.invalid"  # never without https
+    client.web_search("stone circle")
+    assert len(transport.calls) == 1

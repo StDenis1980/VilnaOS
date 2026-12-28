@@ -12,9 +12,10 @@ shell) it makes sure that:
    only when it starts, so it is restarted when the list changes;
 3. the socket ``gloxi@<uid>.socket`` is enabled, so the window finds Gloxi.
 
-For a person who is gone it undoes all three. The person's own data in
-``/var/lib/gloxi/<uid>/`` and ``/var/lib/sandro/<uid>/`` is left for whoever
-removes the account.
+For a person who is gone it undoes all three. Removing the account removes or
+sets aside what is kept about them under /var/lib (the userdel hook
+vilna-userdel-home); whatever is left once no account has that uid is set
+aside here (root, 0700), so a new person given the same uid never gets it.
 
 Nothing here needs a running systemd: inside an image build (a chroot) it
 only enables units and starts nothing.
@@ -28,6 +29,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,6 +38,8 @@ FIRST_UID = 1000
 LAST_UID = 59999
 GROUP = "gloxi"
 NO_LOGIN = {"", "/usr/sbin/nologin", "/sbin/nologin", "/bin/false", "/usr/bin/false"}
+# /var/lib/<service>/<uid>: what Vilna keeps about one person outside their home.
+STATE = ("gloxi", "sandro", "vilna-mcp-calendar", "vilna-mcp-reminders")
 GLOXI_USER = re.compile(r"^gloxi-(\d{1,10})$")
 NAME = re.compile(r"^[a-z_][a-z0-9_.-]{0,31}\$?$", re.IGNORECASE)
 
@@ -129,11 +133,15 @@ class Sync:
         config: Path = Path("/etc/sandro/system.toml"),
         runner: Runner = run,
         systemd_running: Callable[[], bool] = lambda: Path("/run/systemd/system").is_dir(),
+        state_root: Path = Path("/var/lib"),
+        chown: Callable[[Path, int, int], None] = os.chown,
     ) -> None:
         self.passwd = passwd
         self.config = config
         self.run = runner
         self.systemd_running = systemd_running
+        self.state_root = state_root
+        self.chown = chown
         self.failed: list[str] = []
 
     def _do(self, *cmd: str) -> bool:
@@ -142,12 +150,34 @@ class Sync:
             self.failed.append(" ".join(cmd))
         return code == 0
 
+    def _set_aside(self, uid: int) -> bool:
+        """Close what is left of a removed person to everybody but root."""
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        done = True
+        for service in STATE:
+            folder = self.state_root / service / str(uid)
+            if folder.is_symlink() or not folder.is_dir():
+                continue
+            kept = folder.with_name(f"{uid}.removed-{stamp}")
+            try:
+                if kept.exists():
+                    raise FileExistsError(kept)
+                self.chown(folder, 0, 0)
+                folder.chmod(0o700)
+                folder.rename(kept)
+            except OSError:
+                self.failed.append(f"set aside {folder}")
+                done = False
+        return done
+
     def apply(self) -> int:
         text = self.passwd.read_text(encoding="utf-8", errors="replace")
         found = people(text)
         have = gloxi_users(text)
         live = self.systemd_running()
         wanted = {p.uid for p in found}
+        # A disabled account (nologin) keeps its data; a removed one does not.
+        accounts = {uid for _name, uid, _shell in parse_passwd(text)}
 
         for p in found:
             if p.uid not in have:
@@ -175,6 +205,9 @@ class Sync:
                 self._do("systemctl", "stop", f"gloxi@{uid}.socket", f"gloxi@{uid}.service")
             # The internet opened for the cloud (gloxi.network) goes with them.
             self._do("systemctl", "revert", f"gloxi@{uid}.service")
+            # The gloxi-<uid> user stays until this works, so it is tried again.
+            if uid not in accounts and not self._set_aside(uid):
+                continue
             self._do("userdel", f"gloxi-{uid}")
 
         new = system_toml(found)

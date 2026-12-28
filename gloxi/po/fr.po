@@ -1194,6 +1194,10 @@ msgstr "{model} sur {host}, données privées masquées"
 msgid "{model}, on this computer"
 msgstr "{model}, sur cet ordinateur"
 
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
+msgid "Bring memory from another assistant"
+msgstr "Reprendre la mémoire d'un autre assistant"
+
 #: src/gloxi/gui/memory_dialog.py
 msgid "Erase everything"
 msgstr "Tout effacer"
@@ -1210,7 +1214,7 @@ msgstr "Oublier ceci"
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxi ne se souvient encore de rien à votre sujet."
 
-#: src/gloxi/gui/memory_dialog.py
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/search_dialog.py
 msgid "It takes effect the next time Gloxi starts."
 msgstr "Prend effet au prochain démarrage de Gloxi."
 
@@ -1229,6 +1233,90 @@ msgstr "Cette action est irréversible."
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "What Gloxi remembers about you"
 msgstr "Ce dont Gloxi se souvient à votre sujet"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A card number: never saved"
+msgstr "Un numéro de carte : jamais enregistré"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A password or secret: never saved"
+msgstr "Un mot de passe ou un secret : jamais enregistré"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Already remembered"
+msgstr "Déjà retenu"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "An IBAN: never saved"
+msgstr "Un IBAN : jamais enregistré"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Ask your old assistant to write out what it remembers about you and your instructions to it, then paste the answer here. Or choose its memory export file. Everything stays on this computer."
+msgstr "Demandez à votre ancien assistant d'écrire ce qu'il retient sur vous et les consignes que vous lui avez données, puis collez la réponse ici. Ou choisissez son fichier d'export de mémoire. Tout reste sur cet ordinateur."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Choose a file…"
+msgstr "Choisir un fichier…"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copied."
+msgstr "Copié."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copy the request"
+msgstr "Copier la demande"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi cannot read that file."
+msgstr "Gloxi ne peut pas lire ce fichier."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi found nothing to remember there."
+msgstr "Gloxi n'y a rien trouvé à retenir."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi keeps at most 50 facts. A small model is given only as many as fit."
+msgstr "Gloxi garde au maximum 50 faits. Un petit modèle ne reçoit que ceux qui tiennent."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Not everything in the file could be shown."
+msgstr "Tout le contenu du fichier n'a pas pu être affiché."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Pasted text"
+msgstr "Texte collé"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Reads like an order to the assistant: check it"
+msgstr "Ressemble à un ordre donné à l'assistant : vérifiez"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Save ticked"
+msgstr "Enregistrer les éléments cochés"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Show entries"
+msgstr "Afficher les entrées"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is a chat history. It cannot be imported yet."
+msgstr "C'est un historique de conversations. Il ne peut pas encore être importé."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is too large for a memory export."
+msgstr "C'est trop volumineux pour un export de mémoire."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Tick what Gloxi should remember"
+msgstr "Cochez ce que Gloxi doit retenir"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Too long to remember"
+msgstr "Trop long pour être retenu"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Write out everything you remember about me and the instructions I gave you. One short fact per line, as a list, in my words where you can. Leave out passwords, card numbers and other secrets."
+msgstr "Écris tout ce que tu retiens sur moi et les consignes que je t'ai données. Un fait court par ligne, sous forme de liste, avec mes mots si possible. N'inclus ni mots de passe, ni numéros de carte, ni autres secrets."
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
@@ -1261,6 +1349,75 @@ msgstr "Gloxi est ouvert dans une autre fenêtre."
 #: src/gloxi/gui/remote.py
 msgid "The connection to the Gloxi service was lost. Try again."
 msgstr "La connexion au service Gloxi a été perdue. Réessayez."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "A SearXNG server"
+msgstr "Un serveur SearXNG"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "API key"
+msgstr "Clé d’API"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Address"
+msgstr "Adresse"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave Search, with your own key"
+msgstr "Brave Search, avec votre propre clé"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Brave gets your searches and keeps them for up to 90 days."
+msgstr "Brave reçoit vos recherches et les conserve jusqu’à 90 jours."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Let Gloxi search the web"
+msgstr "Laisser Gloxi chercher sur le web"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Name"
+msgstr "Nom"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Password"
+msgstr "Mot de passe"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Remove"
+msgstr "Retirer"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Removed."
+msgstr "Retiré."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Saved."
+msgstr "Enregistré."
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Service"
+msgstr "Service"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Testers: enter the name and password you were given. This server gets your searches."
+msgstr "Testeurs : saisissez le nom et le mot de passe reçus. Ce serveur reçoit vos recherches."
+
+#: src/gloxi/gui/search_dialog.py
+#, python-brace-format
+msgid "The administrator of this computer set the address {url}; it is used instead."
+msgstr "L’administrateur de cet ordinateur a fixé l’adresse {url} ; c’est elle qui est utilisée."
+
+#: src/gloxi/gui/search_dialog.py src/gloxi/gui/window.py
+msgid "Web search"
+msgstr "Recherche web"
+
+#: src/gloxi/gui/search_dialog.py
+msgid "Where to search"
+msgstr "Où chercher"
 
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
@@ -1795,6 +1952,34 @@ msgstr "Vous avez activé ce programme dans les paramètres de Gloxi"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Remarque : le modèle dans le cloud a modifié certaines valeurs masquées, elles n’ont donc pas pu être rétablies. Vérifiez la réponse avant de l’utiliser."
 
+#: src/gloxi/search_access.py
+msgid "Could not remove it from the GNOME keyring."
+msgstr "Impossible de retirer du trousseau de clés GNOME."
+
+#: src/gloxi/search_access.py
+msgid "Could not save it in the GNOME keyring."
+msgstr "Impossible d’enregistrer dans le trousseau de clés GNOME."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password as you got them: at least 12 characters, no spaces."
+msgstr "Saisissez le nom et le mot de passe tels que reçus : au moins 12 caractères, sans espaces."
+
+#: src/gloxi/search_access.py
+msgid "Enter the name and the password for this address, or press Remove first."
+msgstr "Saisissez le nom et le mot de passe pour cette adresse, ou appuyez d’abord sur « Retirer »."
+
+#: src/gloxi/search_access.py
+msgid "The GNOME keyring did not answer."
+msgstr "Le trousseau de clés GNOME n’a pas répondu."
+
+#: src/gloxi/search_access.py
+msgid "The address must start with https://."
+msgstr "L’adresse doit commencer par https://."
+
+#: src/gloxi/search_access.py
+msgid "This is not a valid API key."
+msgstr "Cette clé d’API n’est pas valide."
+
 #: src/gloxi/sources.py
 msgid "I am not allowed to use the internet for this, so I did not search."
 msgstr "Je ne suis pas autorisé à utiliser Internet pour cela, je n'ai donc pas cherché."
@@ -2052,16 +2237,16 @@ msgid "NVIDIA via sherpa-onnx on Hugging Face"
 msgstr "NVIDIA via sherpa-onnx sur Hugging Face"
 
 #: src/gloxi/voice/models.py
-msgid "Piper via sherpa-onnx on GitHub"
-msgstr "Piper via sherpa-onnx sur GitHub"
+msgid "Piper via sherpa-onnx on Hugging Face"
+msgstr "Piper via sherpa-onnx sur Hugging Face"
 
 #: src/gloxi/voice/models.py
-msgid "Silero via sherpa-onnx on GitHub"
-msgstr "Silero via sherpa-onnx sur GitHub"
+msgid "Silero via sherpa-onnx on Hugging Face"
+msgstr "Silero via sherpa-onnx sur Hugging Face"
 
 #: src/gloxi/voice/models.py
-msgid "hexgrad via sherpa-onnx on GitHub"
-msgstr "hexgrad via sherpa-onnx sur GitHub"
+msgid "hexgrad via sherpa-onnx on Hugging Face"
+msgstr "hexgrad via sherpa-onnx sur Hugging Face"
 
 #: src/gloxi/voice/models.py
 msgid "lang-uk via PyPI"

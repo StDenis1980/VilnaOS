@@ -330,7 +330,7 @@ class Server:
         except (OSError, ValueError) as e:  # not runnable; output not UTF-8
             raise ToolFailure(f"cannot run {PROGRAM}: {e}") from None
         try:
-            out = json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else None
+            out = json.loads(p.stdout.strip().split("\n")[-1]) if p.stdout.strip() else None
         except (ValueError, RecursionError):
             out = None
         if isinstance(out, dict) and "error" in out:

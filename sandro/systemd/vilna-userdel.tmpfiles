@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The parents of people's data under /var/lib, so that accounts-daemon can bind
+# them writable from the start (its drop-in 50-vilna-userdel.conf). Owners and
+# modes as their services set them. vilna-mcp-reminders makes its own.
+d /var/lib/gloxi 0755 root root -
+d /var/lib/sandro 0700 sandro sandro -
+d /var/lib/vilna-mcp-calendar 0755 root root -

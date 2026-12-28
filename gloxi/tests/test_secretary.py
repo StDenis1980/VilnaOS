@@ -836,9 +836,23 @@ def test_the_day_of_a_reminder_comes_from_the_rules_not_from_the_model():
 
 def test_a_repeat_that_cannot_be_set_is_said_and_nothing_is_saved():
     tools = Tools()
-    told, model = run(tools, "Remind me every Tuesday at 9 to call Ola")
+    told, model = run(tools, "Remind me every 3 weeks at 9 to call Ola")
     assert not tools.calls and not model.asked
     assert "nothing was saved" in told
+
+
+def test_every_monday_is_set_as_weekly_from_the_next_monday_and_said_so():
+    tools = Tools({"set": {"id": "r1", "text": "x", "due": "2026-12-21T09:00"}})
+    told, _ = run(tools, "Remind me every Monday at 9 to call Ola", _reminder(time="09:00"))
+    assert tools.calls[0][1] == {"text": "call Ola", "at": "2026-12-21T09:00", "repeat": "weekly"}
+    assert told.endswith("Repeats every week.")
+
+
+def test_a_monthly_reminder_without_a_day_is_asked_for_it():
+    tools = Tools()
+    told, _ = run(tools, "Remind me every month at 9 to pay rent")
+    assert not tools.calls
+    assert "day of the month" in told
 
 
 def test_a_date_that_reads_two_ways_is_asked_about():

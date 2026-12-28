@@ -1001,3 +1001,9 @@ msgstr "Un programma ha chiesto di connettersi e non ha ricevuto nulla. Può att
 
 msgid "asks you each time it connects"
 msgstr "chiede conferma a ogni connessione"
+
+msgid "Nothing was allowed"
+msgstr "Non è stato consentito nulla"
+
+msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
+msgstr "«{program}» ha chiesto di connettersi e la domanda si è chiusa senza risposta. Ricollegalo da quel programma per ricevere di nuovo la domanda."

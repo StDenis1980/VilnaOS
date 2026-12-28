@@ -602,6 +602,19 @@ _NOT_PLACES = _folded((
     "saturday", "sunday", "weekend", "week", "morning", "evening",
 ))  # fmt: skip
 
+# Polish and Czech weekdays and their case forms, folded (no accents), as whole words:
+# "piatek", "sobote", "srode", "patek". Exact words, not stems, so that a town whose
+# name merely starts like a weekday is still a place.
+_NOT_PLACES_PL_CS = _folded((
+    "poniedziałek$", "poniedziałku$", "poniedziałkiem$", "wtorek$", "wtorku$", "wtorkiem$",
+    "sroda$", "srody$", "srode$", "srodzie$", "czwartek$", "czwartku$", "czwartkiem$",
+    "piatek$", "piatku$", "piatkiem$", "sobota$", "soboty$", "sobote$", "sobocie$",
+    "niedziela$", "niedzieli$", "niedziele$", "niedziela$",
+    "pondeli$", "pondelim$", "utery$", "uterym$", "streda$", "stredy$", "stredu$", "strede$",
+    "ctvrtek$", "ctvrtku$", "ctvrtkem$", "patek$", "patku$", "patkem$", "sobotu$", "sobote$",
+    "nedele$", "nedeli$",
+))  # fmt: skip
+
 
 # Lithuanian "weather" in "koks oras": alone, "oras" is also the Romanian for a town.
 _ORAS = re.compile(r"\bkoks\s+(?:\w+\s+)?oras\b")
@@ -610,10 +623,187 @@ _BEFORE_PLACE = re.compile(r"\b(?:(?i:в|у|во|w|we|v|ve|in|en|orai|oras|egura
 _WEATHER_WORDS = frozenset(("orai", "oras", "eguraldia", "pogoda", "počasí", "weather", "погода"))
 
 
+def _not_a_place(word: str) -> bool:
+    folded = _folded_words(word)
+    return _said(folded, _NOT_PLACES) or _said(folded, _NOT_PLACES_PL_CS)
+
+
 def _place_named(text: str) -> bool:
-    return any(
-        not _said(_folded_words(word), _NOT_PLACES) for word in _IN_PLACE.findall(text.lower())
-    )
+    return any(not _not_a_place(word) for word in _IN_PLACE.findall(text.lower()))
+
+
+# Weekday names in the ten interface languages, nominative and the forms a message uses.
+_DAY_WORD_PLACE = frozenset(
+    _fold(w).replace("’", "'").replace("ʼ", "'")
+    for w in [
+        "понеділок",
+        "понеділка",
+        "понеділку",
+        "вівторок",
+        "вівторка",
+        "вівторку",
+        "середа",
+        "середи",
+        "середу",
+        "середі",
+        "четвер",
+        "четверга",
+        "четвергу",
+        "п'ятниця",
+        "п'ятниці",
+        "п'ятницю",
+        "субота",
+        "суботи",
+        "суботу",
+        "суботі",
+        "неділя",
+        "неділі",
+        "неділю",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+        "lunes",
+        "martes",
+        "miércoles",
+        "miercoles",
+        "jueves",
+        "viernes",
+        "sábado",
+        "sabado",
+        "domingo",
+        "poniedziałek",
+        "poniedziałku",
+        "poniedziałkiem",
+        "wtorek",
+        "wtorku",
+        "wtorkiem",
+        "środa",
+        "środy",
+        "środę",
+        "środzie",
+        "czwartek",
+        "czwartku",
+        "czwartkiem",
+        "piątek",
+        "piątku",
+        "piątkiem",
+        "sobota",
+        "soboty",
+        "sobotę",
+        "sobocie",
+        "niedziela",
+        "niedzieli",
+        "niedzielę",
+        "niedzielą",
+        "montag",
+        "dienstag",
+        "mittwoch",
+        "donnerstag",
+        "freitag",
+        "samstag",
+        "sonnabend",
+        "sonntag",
+        "lundi",
+        "mardi",
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi",
+        "dimanche",
+        "lunedì",
+        "lunedi",
+        "martedì",
+        "martedi",
+        "mercoledì",
+        "mercoledi",
+        "giovedì",
+        "giovedi",
+        "venerdì",
+        "venerdi",
+        "sabato",
+        "domenica",
+        "luni",
+        "marți",
+        "marti",
+        "miercuri",
+        "joi",
+        "vineri",
+        "sâmbătă",
+        "sambata",
+        "duminică",
+        "duminica",
+        "pondělí",
+        "pondeli",
+        "úterý",
+        "utery",
+        "středa",
+        "streda",
+        "středy",
+        "stredy",
+        "středu",
+        "stredu",
+        "středě",
+        "strede",
+        "čtvrtek",
+        "ctvrtek",
+        "čtvrtku",
+        "ctvrtku",
+        "pátek",
+        "patek",
+        "pátku",
+        "patku",
+        "sobotu",
+        "sobotě",
+        "sobote",
+        "neděle",
+        "nedele",
+        "neděli",
+        "nedeli",
+        "pirmadienis",
+        "pirmadienį",
+        "antradienis",
+        "antradienį",
+        "trečiadienis",
+        "trečiadienį",
+        "ketvirtadienis",
+        "ketvirtadienį",
+        "penktadienis",
+        "penktadienį",
+        "šeštadienis",
+        "šeštadienį",
+        "sekmadienis",
+        "sekmadienį",
+        "dilluns",
+        "dimarts",
+        "dimecres",
+        "dijous",
+        "divendres",
+        "dissabte",
+        "diumenge",
+    ]
+)
+
+
+def _day_word_place(place: str) -> bool:
+    """Whether ``place`` is only a weekday name, which is never the town asked about."""
+    return _apostrophes(_fold(place)).strip(" ?!.,;:") in _DAY_WORD_PLACE
+
+
+def _day_word_said(place: str, text: str) -> bool:
+    """Whether the weekday ``place`` is a word of the message ``text`` itself."""
+    wanted = _apostrophes(_fold(place)).strip(" ?!.,;:")
+    words = re.findall(r"[^\W\d_]+(?:['\u2019\u02bc][^\W\d_]+)*", _apostrophes(text))
+    return any(_apostrophes(_fold(word)) == wanted for word in words)
+
+
+def _only_day_words(text: str) -> bool:
+    """Every "in X" of the message names a day, not a place: "a w sobote?"."""
+    found = _IN_PLACE.findall(text.lower())
+    return bool(found) and all(_not_a_place(word) for word in found)
 
 
 def _weather_follow(text: str, state: State | None, today: date | None = None) -> bool:
@@ -633,7 +823,8 @@ def _weather_follow(text: str, state: State | None, today: date | None = None) -
         return True
     if words > 6 or not _AND.search(low):
         return False
-    return when or _place_named(text)
+    # "a w sobote?": a weekday the day rules do not read is still a weather follow-up.
+    return when or _place_named(text) or _only_day_words(text)
 
 
 def _offered_files(tools: FileTools) -> tuple[str, ...]:
@@ -1606,8 +1797,8 @@ class Secretary:
         if ruled and ruled.ask:
             yield when_words.question(ruled, self.lang)
             return
-        if ruled and ruled.rrule and not ruled.repeat:
-            yield when_words.no_repeat(self.lang)
+        if ruled and ruled.rrule and not (ruled.repeat or ruled.every):
+            yield when_words.no_repeat(self.lang, ruled.need)
             return
         answer = self._json(
             [
@@ -1624,14 +1815,15 @@ class Secretary:
         repeat = answer.get("repeat") if answer else ""
         if answer and ruled:
             answer = _ruled_reminder(answer, ruled, now)
-            repeat = ruled.repeat or repeat
+            repeat = ruled.repeat or ruled.every or repeat
         when = _reminder_time(answer or {}, now)
         if not what or when is None:
             yield say["need_reminder"]
             return
         arguments: dict[str, Any] = {"text": what}
         arguments.update({"in_minutes": when} if isinstance(when, int) else {"at": when})
-        if repeat in ("daily", "weekdays", "weekends"):
+        # Weekly and longer repeats come only from the rules: they need the right first day.
+        if repeat in ("daily", "weekdays", "weekends") or (ruled and repeat == ruled.every != ""):
             arguments["repeat"] = repeat
         outcome = self._call(REMINDERS_TOOL, "set", arguments)
         if outcome.status != "done":
@@ -1640,7 +1832,10 @@ class Secretary:
         result = outcome.result if isinstance(outcome.result, dict) else {}
         due = str(result.get("due") or "")
         shown = self._shown(due) if due else (self._shown(when) if isinstance(when, str) else "")
-        yield say["reminder_set"].format(when=shown, text=what).replace("  ", " ")
+        told = say["reminder_set"].format(when=shown, text=what).replace("  ", " ")
+        if "repeat" in arguments:
+            told += "\n" + when_words.repeats(arguments["repeat"], self.lang)
+        yield told
 
     # -- 5. an answer to an email (a draft, nothing is sent) -----------------------
 
@@ -1829,6 +2024,11 @@ class Secretary:
                 return
             place = _nominative(own, lang=self.lang) if own else modelled
             other = modelled if modelled.casefold() != place.casefold() else ""
+        if place and _day_word_place(place) and _day_word_said(place, text):
+            # The model echoed a weekday of the message as the place ("pogoda w piątek" ->
+            # "piątek"). A weekday kept from the previous question is left alone.
+            place = previous["place"] if previous else ""
+            other = ""
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = weather_card.days_until(text, self.today) or (_days_ahead(text) if days <= 2 else 0)
         if previous and not ahead and weather_card.week_named(text):

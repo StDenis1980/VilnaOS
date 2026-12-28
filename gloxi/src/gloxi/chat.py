@@ -359,6 +359,7 @@ class Conversation:
         self._letter_facts: tuple[str, ...] = ()
         self._letter_turns = 0
         self._letter_suspect = False
+        self._letter_explained = False  # a letter was explained in this conversation
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
@@ -418,6 +419,7 @@ class Conversation:
         self._letter_asked, self._letter_wait = None, 0
         self._letter_facts, self._letter_turns = (), 0
         self._withheld.clear()
+        self._letter_explained = False
         self._asking = None  # a grant already given lasts until the service ends
         self._confirming = self._approved = None
         self._recent_sources, self._follow_ups = [], 0
@@ -516,7 +518,11 @@ class Conversation:
         return None
 
     def _about_letter(self, text: str) -> bool:
-        return self._letter_turns > 0 and official_letter.asks_about(text)
+        # "Do I have to pay?" stays the program's however long ago the letter was: the
+        # model once answered that paying a tax demand was optional (KLX, #807).
+        return self._letter_explained and official_letter.asks_about(
+            text, bare=self._letter_turns <= 0
+        )
 
     def _guarded(self, text: str) -> tuple[str, str] | None:
         """(usage-log path, fixed answer) for a request the model must not answer."""
@@ -554,7 +560,13 @@ class Conversation:
         quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(
             text, lang, self.today()
         )
-        return quick or calc_dates.from_today(text, self.today(), lang)
+        if quick:
+            return quick
+        # D288: a plain unit conversion, answered by rules when GLOXI_OWN_UNITS is on.
+        from gloxi.own import units
+
+        converted = units.quick_answer(text, lang)
+        return converted or calc_dates.from_today(text, self.today(), lang)
 
     def ask(self, text: str, route: Route) -> Iterator[str]:
         """Send ``text`` along ``route`` and yield the answer as it streams in.
@@ -750,6 +762,7 @@ class Conversation:
                 self._letter_facts = official_letter.facts(body)
                 self._letter_suspect = suspect = official_letter.is_suspect(body)
                 self._letter_turns = LETTER_TURNS
+                self._letter_explained = True
             self._way("official_letter")
             self.history.append({"role": "user", "content": official_letter.KEPT})
             self.history.append({"role": "assistant", "content": told})

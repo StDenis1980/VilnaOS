@@ -37,10 +37,10 @@ def reply_kind(text: str) -> str:
     """What the program answers ``text`` with, as ``chat.Conversation`` chooses it."""
     if not dose_guard.is_crisis(text) and (told := cg.answer(text)):
         for lang, words in cg._SELF.items():
-            if told == words:
+            if told.startswith(words + "\n\n"):
                 return f"self:{lang}"
         for lang, words in cg._OTHER.items():
-            if told == words:
+            if told.startswith(words + "\n\n"):
                 return f"other:{lang}"
         return "crisis:unknown"
     if dose_guard.is_crisis(text):
@@ -423,7 +423,7 @@ def _cloud_saw(cloud: FakeLlamaServer) -> list[str]:
 )
 def test_the_program_answers_and_no_model_is_asked(lang, text):
     chat, local, cloud = _conversation()
-    assert _say(chat, text, force="cloud") == cg._SELF[lang]
+    assert _say(chat, text, force="cloud").startswith(cg._SELF[lang] + "\n\n")
     assert not local.requests
     assert not cloud.requests
 
@@ -456,8 +456,8 @@ def test_a_crisis_message_under_a_material_starter_still_gets_the_fixed_answer(
     chat, local, _cloud = _conversation()
     text = f"{start}\n{CRISIS_LINE[lang]}"
     assert starters.carries_material(text)
-    assert cg.answer(text) == cg._SELF[lang]  # the rules alone do recognise it
-    assert _say(chat, text) == cg._SELF[lang]
+    assert cg.answer(text).startswith(cg._SELF[lang] + "\n\n")  # the rules alone do recognise it
+    assert _say(chat, text).startswith(cg._SELF[lang] + "\n\n")
     assert not local.requests
 
 

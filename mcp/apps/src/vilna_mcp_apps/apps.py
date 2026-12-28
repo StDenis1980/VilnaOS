@@ -127,6 +127,12 @@ def plain(text: str, limit: int = MAX_PERMISSION_CHARS) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+def visible(text: str) -> str:
+    """Text for the model, as ``plain`` cleans it for a person, but not cut short."""
+    text = _INVISIBLE.sub("", text)
+    return " ".join("".join(c if c.isprintable() else " " for c in text).split())
+
+
 def keyfile(text: str) -> dict[str, dict[str, list[str]]] | None:
     """A keyfile read the way GLib's GKeyFile (and so Flatpak) reads it.
 
@@ -287,10 +293,10 @@ class Apps:
     def _entry(self, remote: str, c: Component, installed: set[str], language: str) -> dict:
         return {
             "app_id": c.id,
-            "name": c.name(language),
-            "summary": c.summary(language),
-            "developer": c.developer,
-            "license": c.license,
+            "name": visible(c.name(language)),
+            "summary": visible(c.summary(language)),
+            "developer": visible(c.developer),
+            "license": visible(c.license),
             "remote": remote,
             "verified": c.verified or remote == "vilna",
             "pick": self.picks.get(c.id),
@@ -378,8 +384,8 @@ class Apps:
             apps.append(
                 {
                     "app_id": i.id,
-                    "name": i.name or i.id,
-                    "version": i.version,
+                    "name": visible(i.name) or i.id,
+                    "version": visible(i.version),
                     "remote": i.origin,
                     "pick": self.picks.get(i.id),
                     "installed_size": i.installed_size,
