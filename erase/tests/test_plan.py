@@ -106,3 +106,8 @@ def test_memory_cards_and_bare_swap_are_named():
         disk(dev("/dev/sda1", fstype="vfat"), path="/dev/sda"),
     )
     assert [v.path for v in got.keep] == ["/dev/nvme0n1p3", "/dev/sda1"]
+
+
+def test_lsblk_is_asked_for_a_tree():
+    # A VM test found it: without this every encrypted system looked unencrypted.
+    assert "--tree" in p.LSBLK

@@ -20,6 +20,8 @@ from vilna_erase.i18n import N_
 LSBLK = (
     "lsblk",
     "--json",
+    # Without it (or the NAME column) lsblk gives a flat list, with no "children".
+    "--tree",
     "--bytes",
     "--output",
     "PATH,TYPE,FSTYPE,UUID,SIZE,MOUNTPOINTS",
