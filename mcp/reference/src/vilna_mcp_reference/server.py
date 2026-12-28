@@ -49,15 +49,17 @@ def _tool(name, description, props, required, **annotations):
 TOOLS = [
     _tool(
         "reference_search",
-        "Look up facts and word meanings in the Wikipedia and Wiktionary downloaded to this "
-        "computer. Works without the internet. Returns article titles, their text, the licence "
+        "Look up facts, people, places and word meanings in the Wikipedia and Wiktionary "
+        "downloaded to this computer. Call it for such a question instead of answering from "
+        "memory. Works without the internet. Returns article titles, their text, the licence "
         "and the month of the snapshot; the articles may be out of date. If nothing is "
         "downloaded, the result says so; articles are never invented.",
         {
             "query": {
                 "type": "string",
                 "maxLength": MAX_QUERY,
-                "description": "A title or a few words, for example Київ or photosynthesis",
+                "description": "The name of the thing as a title, in the dictionary form and "
+                "language of the question, e.g. Леся Українка, photosynthesis",
             },
             "lang": {
                 "type": "string",
@@ -68,7 +70,7 @@ TOOLS = [
                 "type": "integer",
                 "minimum": MIN_LIMIT,
                 "maximum": MAX_LIMIT,
-                "description": "How many articles, 1 to 4 (3 if left out)",
+                "description": "How many articles, 1 to 4 (2 if left out)",
             },
         },
         ["query"],

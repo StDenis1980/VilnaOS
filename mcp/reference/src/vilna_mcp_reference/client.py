@@ -13,9 +13,11 @@ from vilna_mcp_reference.library import Book
 
 MAX_QUERY = 200
 MAX_LANG = 20
-MIN_LIMIT, MAX_LIMIT, DEFAULT_LIMIT = 1, 4, 3
-FIRST_CHARS = 2000  # the best hit
-NEXT_CHARS = 700
+# The model on a small computer has 4096 tokens for everything (measured on the
+# KLX laptop, 28.12.2026): two short passages, not three long ones.
+MIN_LIMIT, MAX_LIMIT, DEFAULT_LIMIT = 1, 4, 2
+FIRST_CHARS = 1200  # the best hit
+NEXT_CHARS = 400
 
 
 class ReferenceError_(Exception):
@@ -98,12 +100,17 @@ class Client:
         except kiwix.ReaderError as e:
             self.close()
             return _nothing("reader_failed", str(e))
-        return {
+        out = {
             "available": True,
             "offline": True,
             "searched": [f"{b.title} ({b.lang}, {b.snapshot})" for b in wanted],
             "articles": found,
         }
+        if lang and all(b.lang.split("_")[0] != _lang(lang) for b in books):
+            out["note"] = (
+                f"Nothing is downloaded in '{_lang(lang)}'; other languages were searched."
+            )
+        return out
 
     def _find(
         self, reader: kiwix.Kiwix, books: Sequence[Book], query: str, limit: int

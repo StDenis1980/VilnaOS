@@ -757,8 +757,8 @@ clear_cache = [
 
 ["org.vilna.mcp.reference"]
 words = [
-  "вікіпеді", "вікіслов",
-  "wikipedia", "wiktionary",
+  "вікіпеді", "вікіслов", "довідник", "енциклопед",
+  "wikipedia", "wiktionary", "encyclop",
   "wikipedia", "wikcionari",
   "wikipedi", "wikislown",
   "wikipedia", "wiktionary",

@@ -35,8 +35,9 @@ _ATOM = "{http://www.w3.org/2005/Atom}"
 _META = "{urn:ietf:params:xml:ns:metalink}"
 ACQUISITION = "http://opds-spec.org/acquisition/open-access"
 USER_AGENT = "vilna-reference"
+TRIES = 4
 
-Opener = Callable[[str], IO[bytes]]
+Opener = Callable[..., IO[bytes]]
 
 
 class DownloadError(Exception):
@@ -61,8 +62,11 @@ class _HttpsOnly(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _open(url: str) -> IO[bytes]:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def _open(url: str, start: int = 0) -> IO[bytes]:
+    headers = {"User-Agent": USER_AGENT}
+    if start:
+        headers["Range"] = f"bytes={start}-"
+    request = urllib.request.Request(url, headers=headers)
     return urllib.request.build_opener(_HttpsOnly).open(request, timeout=60)
 
 
@@ -127,27 +131,52 @@ def human(size: int) -> str:
     return f"{size} B"
 
 
+def _receive(remote: Remote, part: Path, opener: Opener) -> None:
+    """Add to ``part`` what is still missing of the file."""
+    have = part.stat().st_size if part.exists() else 0
+    if have >= remote.size:
+        return
+    with opener(remote.url, have) if have else opener(remote.url) as answer:
+        # A mirror that ignores the range sends the whole file again.
+        append = have > 0 and getattr(answer, "status", None) == 206
+        got = have if append else 0
+        with part.open("ab" if append else "wb") as out:
+            while chunk := answer.read(1024 * 1024):
+                got += len(chunk)
+                out.write(chunk)
+                if got > remote.size:
+                    break
+
+
 def fetch(remote: Remote, folder: Path, opener: Opener = _open) -> Path:
-    """Download one file; keep it only when it is whole and unchanged."""
+    """Download one file; keep it only when it is whole and unchanged.
+
+    A broken connection leaves the ``.part`` file, and the next try goes on
+    from where it stopped.
+    """
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / remote.name
     part = folder / (remote.name + ".part")
-    if shutil.disk_usage(folder).free < remote.size + 500 * 10**6:
+    have = part.stat().st_size if part.exists() else 0
+    if shutil.disk_usage(folder).free < remote.size - have + 500 * 10**6:
         raise DownloadError("not enough free disk space")
-    digest, got = hashlib.sha256(), 0
-    try:
-        with opener(remote.url) as answer, part.open("wb") as out:
-            while chunk := answer.read(1024 * 1024):
-                got += len(chunk)
-                if got > remote.size:
-                    break
-                digest.update(chunk)
-                out.write(chunk)
-        if got != remote.size or digest.hexdigest() != remote.sha256:
-            raise DownloadError(f"{remote.name} arrived damaged; it was not kept")
-        os.replace(part, target)
-    finally:
-        part.unlink(missing_ok=True)
+    for attempt in range(TRIES):
+        try:
+            _receive(remote, part, opener)
+        except OSError:
+            if attempt == TRIES - 1:
+                raise
+        if part.exists() and part.stat().st_size >= remote.size:
+            break
+    size = part.stat().st_size if part.exists() else 0
+    if size < remote.size:
+        raise DownloadError(f"{remote.name} is not whole yet; run the command again to go on")
+    with part.open("rb") as whole:
+        digest = hashlib.file_digest(whole, "sha256").hexdigest()
+    if size != remote.size or digest != remote.sha256:
+        part.unlink()
+        raise DownloadError(f"{remote.name} arrived damaged; it was not kept")
+    os.replace(part, target)
     # Only now may an older snapshot of this same file go; a file of another
     # selection or flavour the person put here stays.
     for old in folder.glob("*.zim"):
@@ -211,6 +240,9 @@ def main(argv: list[str] | None = None) -> int:
             if library.parse(f).lang.split("_")[0] == lang:
                 f.unlink()
                 print(f"Removed {f.name}")
+        for f in folder.glob("*.part"):
+            if (b := library.parse(f.with_suffix(""))) and b.lang.split("_")[0] == lang:
+                f.unlink()
         return 0
     if not sys.stdin.isatty():
         print("vilna-reference: downloading needs a person at the terminal", file=sys.stderr)
@@ -221,7 +253,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"vilna-reference: {e}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
-        print("\nStopped. Nothing unfinished was kept.", file=sys.stderr)
+        print("\nStopped. Run the command again to go on.", file=sys.stderr)
         return 130
 
 

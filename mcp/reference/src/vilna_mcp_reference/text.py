@@ -8,10 +8,30 @@ lead or the meanings of a word must not be what falls off.
 
 from __future__ import annotations
 
+import re
 from html.parser import HTMLParser
 
 _SKIP = {"script", "style", "noscript", "sup", "nav", "header", "footer", "figure", "title"}
 _BLOCK = {"p", "div", "li", "tr", "br", "h1", "h2", "h3", "h4", "h5", "h6", "dt", "dd", "caption"}
+
+
+# Where the article ends and the page's own furniture begins.
+_FOOTER = re.compile(
+    r"^(?:(?:приховані )?категорі|(?:hidden )?categor|catégor|categorí|kategori"
+    r"|this (?:article|page) is issued)",
+    re.IGNORECASE,
+)
+
+
+def _body(parts: list[str]) -> list[str]:
+    lines = []
+    for line in "".join(parts).split("\n"):
+        line = " ".join(line.split())
+        if _FOOTER.match(line):
+            break
+        if line:
+            lines.append(line)
+    return lines
 
 
 class _Text(HTMLParser):
@@ -56,11 +76,7 @@ def plain(html: str, limit: int) -> str:
         parser.close()
     except (AssertionError, ValueError):  # a broken page: keep what was read
         pass
-    lines = (
-        " ".join(line.split())
-        for line in "".join([*parser.parts, "\n", *parser.tables]).split("\n")
-    )
-    text = "\n".join(line for line in lines if line)
+    text = "\n".join(_body(parser.parts) + _body(parser.tables))
     if len(text) <= limit:
         return text
     cut = text[:limit]

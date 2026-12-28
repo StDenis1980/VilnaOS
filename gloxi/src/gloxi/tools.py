@@ -669,6 +669,34 @@ class FileTools:
         """
         self.offered()
         ops = self._programs
+        chosen = self._ranked_programs(ops, query)
+        return self._with_reference(ops, chosen, query)
+
+    def _with_reference(
+        self,
+        ops: dict[str, ProgramOperation],
+        chosen: list[ProgramOperation],
+        query: str | None,
+    ) -> list[ProgramOperation]:
+        """A question about a thing in the world brings the offline reference along.
+
+        It takes the last place, and keeps it, so that the set the local model
+        has cached does not change back on the next message.
+        """
+        from gloxi import reference_question
+
+        if not query or not reference_question.asks(query):
+            return chosen
+        found = [f for f, p in ops.items() if p.tool == REFERENCE_TOOL]
+        if not found or any(p.tool == REFERENCE_TOOL for p in chosen):
+            return chosen
+        if len(ops) > MAX_PROGRAM_FUNCTIONS:
+            self._chosen = [*self._chosen[: MAX_PROGRAM_FUNCTIONS - 1], found[0]]
+        return [*chosen[: MAX_PROGRAM_FUNCTIONS - 1], ops[found[0]]]
+
+    def _ranked_programs(
+        self, ops: dict[str, ProgramOperation], query: str | None
+    ) -> list[ProgramOperation]:
         if len(ops) <= MAX_PROGRAM_FUNCTIONS:
             return list(ops.values())
         if self.picker == "bm25":

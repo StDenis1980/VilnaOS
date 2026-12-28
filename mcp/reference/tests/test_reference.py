@@ -40,6 +40,8 @@ def test_text_leaves_out_scripts_and_footnotes():
     assert text.plain(html, 100) == "Київ — столиця."
     boxed = "<table><tr><td>Країна</td></tr></table><p>Київ — столиця.</p>"
     assert text.plain(boxed, 100) == "Київ — столиця.\nКраїна"
+    footer = "<p>Дім.</p><div>Приховані категорії:</div><p>службове</p>"
+    assert text.plain(footer, 100) == "Дім."
     assert text.plain("<p>" + "слово " * 100 + "</p>", 20).endswith("…")
 
 
@@ -153,3 +155,22 @@ def test_english_asks_for_the_simple_wiktionary():
     assert download.wanted("en")[1] == ("wiktionary_en-simple_all", "nopic")
     book = library.parse(library.Path("wiktionary_en-simple_all_nopic_2026-10.zim"))
     assert book is not None and book.host == "simple.wiktionary.org"
+
+
+class _Answer(io.BytesIO):
+    def __init__(self, data, status):
+        super().__init__(data)
+        self.status = status
+
+
+def test_a_broken_download_goes_on_where_it_stopped(tmp_path):
+    opener, _ = _kiwix()
+    remote = download.find("wikipedia_uk_top", "mini", opener)
+    starts = []
+
+    def broken(url, start=0):
+        starts.append(start)
+        return _Answer(DATA[start : start + 4], 206 if start else 200)
+
+    assert download.fetch(remote, tmp_path, broken).read_bytes() == DATA
+    assert starts == [0, 4, 8]
