@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import quote
 
-from gloxi import compact, net_consent
+from gloxi import compact, net_consent, saved_place
 from gloxi.actionlog import ActionLog
 from gloxi.net_permission import NetPermission
 
@@ -367,6 +367,24 @@ def _same_word(word: str, said: str) -> bool:
     "києві", "Valencia" and "валенсії"."""
     start = min(max(2, len(word) - 2), 4)
     return said[:start] == word[:start] and len(said) <= len(word) + 3
+
+
+def _with_saved_place(raw: str) -> str:
+    """The weather asked with no place gets the one picked for the Vilna widget: the weather
+    server cannot read the person's settings (saved_place)."""
+    try:
+        args = json.loads(raw or "{}")
+    except (ValueError, RecursionError):
+        return raw
+    if not isinstance(args, dict) or any(
+        args.get(k) not in (None, "") for k in ("place", "latitude", "longitude")
+    ):
+        return raw
+    stored = saved_place.read()
+    if stored is None:
+        return raw
+    args.pop("place", None)
+    return json.dumps({**args, "latitude": stored[1], "longitude": stored[2]})
 
 
 class FileTools:
@@ -914,6 +932,8 @@ class FileTools:
             if program.tool == WEATHER_TOOL and self._made_up_place(raw_arguments):
                 why = "write the place exactly as the person wrote it"
                 return replace(self.not_run(name, why), label=program.label)
+            if program.tool == WEATHER_TOOL:
+                raw_arguments = _with_saved_place(raw_arguments)
             if name in self._called:
                 self._called.remove(name)
             self._called.append(name)
