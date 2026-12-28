@@ -50,6 +50,10 @@ _WORDS = (
     ("es", r"grivnas?", "UAH"),
     ("es", r"libras?(?: esterlinas?)?", "GBP"),
     ("es", r"francos? suizos?", "CHF"),
+    ("pl", r"dolar(?:a|y|ów|ach|ami)?", "USD"),
+    ("pl", r"złot(?:y|e|ych|ego|ymi)|złotówk(?:a|i|ę|ach)|złotówek", "PLN"),
+    ("pl", r"funt(?:a|y|ów|ach)?(?: szterling(?:a|i|ów)?)?", "GBP"),
+    ("pl", r"hrywn(?:a|y|ę|ach|ami)|hrywien", "UAH"),
 )
 _WORD_PATTERNS = tuple((lang, re.compile(p), code) for lang, p, code in _WORDS)
 # "euro" and "euros" are Spanish too.
@@ -65,28 +69,77 @@ _PREFIXES = (
     ("es", r"cu[aá]nto (?:es|son) |cu[aá]ntos son |convierte |convertir "),
 )
 _PREFIX = "|".join(p for _, p in _PREFIXES)
-_TO = r"(?: (?:to|in|into|в|у|на|en|a) | ?(?:=|->|→) ?)"
+_TO = r"(?: (?:to|in|into|в|у|на|en|a|w) | ?(?:=|->|→) ?)"
 _FORWARD = re.compile(rf"(?:{_PREFIX})?{_SUM}{_TO}(?P<to>{_CUR})")
 _REVERSE = re.compile(
     rf"(?:скільки|how many|how much|cu[aá]nt[oa]s) (?P<to>{_CUR}) "
     rf"(?:в|у|in|is|are|son|en|hay en) {_SUM}"
 )
 
+# "What is the rate of X in Y today": no sum, so the answer is for 1 of X.
+_TODAY = r"(?: сьогодні| зараз| today| now| hoy| ahora| dzisiaj| dziś| teraz)?"
+_PAIRS = (
+    r"(?:який )?{t}курс {f} (?:до|в|у|щодо) {to}",
+    r"(?:what(?: is|'s) )?(?:the )?(?:today's )?(?:exchange )?rate (?:of|from) (?:the )?{f} "
+    r"(?:to|in|into|against) (?:the )?{to}",
+    r"(?:¿)?(?:cu[aá]l es )?(?:el )?(?:tipo de )?cambio{t} (?:del |de la |de ){f} "
+    r"(?:a|al|en|a la|frente al) {to}",
+    r"(?:jaki jest )?{t}kurs {f} (?:w|do|na|wobec) {to}",
+)
+_RATE_OF = tuple(
+    re.compile(
+        p.format(
+            f=rf"(?P<c1>{_CUR})",
+            to=rf"(?P<to>{_CUR})",
+            t=r"(?:сьогодні |зараз |de hoy |dzisiaj |dziś |obecnie )?",
+        )
+        + _TODAY
+    )
+    for p in _PAIRS
+)
+
+
+def _low(text: str) -> str:
+    return " ".join(text.strip().strip("?!.¿¡ ").lower().split(" "))
+
+
+def _match(low: str) -> re.Match[str] | None:
+    found = _FORWARD.fullmatch(low) or _REVERSE.fullmatch(low)
+    return found or next(filter(None, (p.fullmatch(low) for p in _RATE_OF)), None)
+
+
+def language(text: str) -> str | None:
+    """The language of a message ``parse`` reads, when its words say it.
+
+    Only codes and signs ("€75 in usd") say none: the caller uses the interface's.
+    """
+    low = _low(text)
+    found = _match(low)
+    if not found:
+        return None
+    for word in (found.groupdict().get("c1"), found.groupdict().get("c2"), found["to"]):
+        currency = _currency(word) if word else None
+        if currency and currency[1]:
+            return currency[1]
+    return _prefix_language(low)
+
 
 def parse(text: str) -> tuple[str, str, str] | None:
     """(amount, from, to) when ``text`` is only a currency question, else None."""
     if not isinstance(text, str) or len(text) > MAX_CHARS:
         return None
-    low = " ".join(text.strip().strip("?!.¿¡ ").lower().split(" "))
-    found = _FORWARD.fullmatch(low) or _REVERSE.fullmatch(low)
+    low = _low(text)
+    found = _match(low)
     if not found:
         return None
-    source = _currency(found["c1"] or found["c2"])
+    groups = found.groupdict()
+    source = _currency(groups.get("c1") or groups.get("c2"))
     target = _currency(found["to"])
     if source is None or target is None or source[0] == target[0]:
         return None
-    language = source[1] or target[1] or _prefix_language(low)
-    amount = _number(found["a1"] or found["a2"], language)
+    said = source[1] or target[1] or _prefix_language(low)
+    sum_ = groups.get("a1") or groups.get("a2")
+    amount = _number(sum_, said) if sum_ else "1"
     return (amount, source[0], target[0]) if amount else None
 
 

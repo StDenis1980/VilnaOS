@@ -25,6 +25,12 @@ from gloxi.tools import RATES_TOOL, FileTools, rates_enabled
         ("convert 1,500 dollars to euros", ("1500", "USD", "EUR")),
         ("1,5 долара в гривні", ("1.5", "USD", "UAH")),
         ("1.234,56 eur -> usd", ("1234.56", "EUR", "USD")),
+        ("300 euro w złotych", ("300", "EUR", "PLN")),
+        # No sum: the rate of one unit (the model made a number up for these).
+        ("¿Cuál es el tipo de cambio del dólar al euro hoy?", ("1", "USD", "EUR")),
+        ("Jaki jest dzisiaj kurs dolara w złotych?", ("1", "USD", "PLN")),
+        ("Який сьогодні курс долара до гривні?", ("1", "USD", "UAH")),
+        ("What is the exchange rate of the dollar to the euro today?", ("1", "USD", "EUR")),
     ],
 )
 def test_a_message_that_is_only_a_currency_question_is_read(text, call):
@@ -43,6 +49,8 @@ def test_a_message_that_is_only_a_currency_question_is_read(text, call):
         "100 usd to usd",
         "I sent 100 usd to eur account",
         "скільки це в євро",
+        "the exchange rate of the euro to history",
+        "який курс обрати в університеті",
         "1" * 200 + " usd to eur",
     ],
 )
@@ -153,6 +161,16 @@ def test_a_plain_question_is_answered_without_the_model(sandro):
         "to_currency": "PLN",
     }
     assert not server.requests
+
+
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [("€1500 in pln", "uk"), ("1500 usd to pln", "uk"), ("1500 dollars to euros", "en")],
+)
+def test_codes_and_signs_alone_are_answered_in_the_interface_language(sandro, text, said):
+    conv, _server = _conversation(sandro)
+    conv.ui_lang = "uk"
+    assert ask(conv, text) == rates.say("done", RESULT, said)
 
 
 def test_when_the_model_calls_the_function_the_program_writes_the_answer(sandro):

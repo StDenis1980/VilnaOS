@@ -791,7 +791,11 @@ class Conversation:
             return
         # A message that is only a currency question: the official rate, no model.
         if question := self._rate_question(text):
-            said = mail_flow.language(text)
+            # The message is mostly codes and numbers, so a guess from its words
+            # goes wrong ("€75 in usd" read as German): the currency words or the
+            # interface say the language.
+            said = rates.language(text) or lang_hint.choose(None, self.ui_lang)
+            said = said or mail_flow.language(text)
             if net_live.hides_live_tools(self.network_live_data):
                 told = net_live.disabled_says(said)
             else:
