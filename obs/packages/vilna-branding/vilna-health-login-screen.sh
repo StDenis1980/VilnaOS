@@ -26,7 +26,6 @@
 # A command that fails by surprise must not by itself undo an update.
 set -euo pipefail
 
-BLESS_BOOT=${VILNA_BLESS_BOOT:-/usr/lib/systemd/systemd-bless-boot}
 # Seconds: how long the login screen may take to start, and how long it has
 # to stay up after that. Generous, for slow disks.
 WAIT=${VILNA_HEALTH_WAIT:-180}
@@ -35,11 +34,13 @@ STEP=${VILNA_HEALTH_STEP:-2}
 
 warn() { logger -p user.warning -t vilna-health "$*" || true; }
 
+# systemd starts systemd-bless-boot.service only for an entry that still has a
+# boot counter, and it waits for this check. Running systemd-bless-boot to ask
+# is denied in the plugins' SELinux domain, so ask for that job.
 trying_new_entry() {
-    case $("$BLESS_BOOT" status 2>/dev/null) in
-    indeterminate | dirty) return 0 ;;
-    *) return 1 ;;
-    esac
+    local job
+    job=$(systemctl show -p Job --value systemd-bless-boot.service 2>/dev/null) || job=""
+    [ -n "$job" ]
 }
 
 # Someone who boots to text mode, by setting or for one boot, has no login
