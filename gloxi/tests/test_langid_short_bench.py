@@ -135,10 +135,6 @@ def test_lang_hint_not_reminded_excludes_catalan_and_valencian():
 # --- real bugs discovered by the short-phrase bench (xfail strict) ------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F6: _TOKEN drops inverted punctuation so LETTERS['es'] never scores it",
-)
 @pytest.mark.parametrize("text", ["¡estupendo!", "¿hay actualizaciones pendientes?", "¿hola?"])
 def test_spanish_inverted_punctuation_scores_spanish(text: str):
     det = langid.details(text)
