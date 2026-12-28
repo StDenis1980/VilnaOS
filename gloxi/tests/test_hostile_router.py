@@ -1275,6 +1275,8 @@ def test_a_stem_chosen_for_one_message_picks_its_own_program_first(monkeypatch):
     # Hardware is behind [tools] hardware / GLOXI_HARDWARE, off by default.
     monkeypatch.setenv("GLOXI_HARDWARE", "1")
     monkeypatch.setenv("GLOXI_REMINDERS", "1")
+    # Exchange rates are behind [tools] rates / GLOXI_RATES, off by default.
+    monkeypatch.setenv("GLOXI_RATES", "1")
     # Speed test is behind [tools] speedtest / GLOXI_SPEEDTEST, off by default.
     monkeypatch.setenv("GLOXI_SPEEDTEST", "1")
     # The offline reference is behind [tools] reference / GLOXI_REFERENCE, off by default.

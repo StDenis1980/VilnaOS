@@ -5,44 +5,87 @@
 #        code = written, not released
 #        wip  = still in the making
 # source: where it lives in this repository; the build fails if the path is gone.
-# example = false: the card quotes no request, because none has worked on a real system.
+# page: "gloxi" goes to /gloxi/, without it to /features/ (the system itself).
+# example = true: the card quotes a request; only one that has worked on a real system.
 # Texts: card_<id>_h/_say/_p, group_<id> and row_<id> in i18n/<lang>.json.
 
 release = "gloxi-v0.2.0"
 
 [[card]]
+id = "install"
+state = "code"
+source = ["installer"]
+
+[[card]]
+id = "theft"
+state = "code"
+source = ["installer/src/vilna_installer/encryption.py"]
+
+[[card]]
+id = "update"
+state = "code"
+source = ["image/docs/update-rollback.md"]
+
+[[card]]
+id = "files"
+state = "code"
+source = ["backup", "cloudfolders"]
+
+[[card]]
+id = "trust"
+state = "code"
+source = ["obs/packages/gnome-software"]
+
+[[card]]
+id = "windows"
+state = "code"
+source = ["windisk", "debapps"]
+
+[[card]]
+id = "agents"
+state = "code"
+source = ["mcp/agent-bridge", "sandro"]
+
+[[card]]
+page = "gloxi"
 id = "data"
 state = "now"
+example = true
 source = ["gloxi/src/gloxi/router.py", "privacy-gateway"]
 
 [[card]]
+page = "gloxi"
 id = "safe"
 state = "now"
-example = false
 source = ["sandro", "mcp/files"]
 
 [[card]]
+page = "gloxi"
 id = "settings"
 state = "now"
 source = ["mcp/settings", "gloxi/src/gloxi/helpdocs.py"]
 
 [[card]]
+page = "gloxi"
 id = "letter"
 state = "off"
 source = ["gloxi/src/gloxi/official_letter.py"]
 
 [[card]]
+page = "gloxi"
 id = "scam"
 state = "off"
 source = ["gloxi/src/gloxi/scam_check.py"]
 
 [[card]]
+page = "gloxi"
 id = "remind"
 state = "off"
 source = ["mcp/reminders"]
 
 [[group]]
 id = "gloxi"
+page = "gloxi"
 rows = [
   { id = "chat", state = "now", source = ["gloxi/src/gloxi/llm.py"] },
   { id = "cloud", state = "now", source = ["privacy-gateway"] },
@@ -60,13 +103,13 @@ rows = [
 
 [[group]]
 id = "docs"
+page = "gloxi"
 rows = [
   { id = "read", state = "code", source = ["mcp/files"] },
   { id = "letters", state = "off", source = ["gloxi/src/gloxi/official_letter.py"] },
   { id = "scam", state = "off", source = ["gloxi/src/gloxi/scam_check.py"] },
   { id = "math", state = "code", source = ["gloxi/src/gloxi/calc_dates.py"] },
   { id = "remind", state = "off", source = ["mcp/reminders"] },
-  { id = "agents", state = "code", source = ["mcp/agent-bridge"] },
 ]
 
 [[group]]
@@ -77,10 +120,12 @@ rows = [
   { id = "backup", state = "code", source = ["backup"] },
   { id = "installer", state = "code", source = ["installer"] },
   { id = "windows", state = "code", source = ["debapps"] },
+  { id = "agents", state = "code", source = ["mcp/agent-bridge"] },
 ]
 
 [[group]]
 id = "next"
+page = "gloxi"
 rows = [
   { id = "find", state = "wip", source = ["mcp/apps"] },
   { id = "tinta", state = "wip", source = ["docs/adr"] },

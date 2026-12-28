@@ -1008,6 +1008,9 @@ msgstr "Nu s-a permis nimic"
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» a cerut să se conecteze, iar întrebarea s-a închis fără răspuns. Conectați din nou din acel program ca să fiți întrebat încă o dată."
 
+msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
+msgstr "Un program a cerut să se conecteze și nu a primit nimic: Sandro nu a putut stabili ce program este. Agentului său i s-a explicat cum să se conecteze."
+
 msgid "See the hardware of this computer and its drivers"
 msgstr "Vezi componentele acestui calculator și driverele"
 

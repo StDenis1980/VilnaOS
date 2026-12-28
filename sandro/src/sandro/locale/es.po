@@ -1008,6 +1008,9 @@ msgstr "No se ha permitido nada"
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» pidió conectarse y la pregunta se cerró sin respuesta. Vuelva a conectar desde ese programa para que se le pregunte otra vez."
 
+msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
+msgstr "Un programa pidió conectarse y no obtuvo nada: Sandro no pudo saber qué programa era. Se ha explicado a su agente cómo conectarse."
+
 msgid "See the hardware of this computer and its drivers"
 msgstr "Ver el hardware de este equipo y sus controladores"
 
