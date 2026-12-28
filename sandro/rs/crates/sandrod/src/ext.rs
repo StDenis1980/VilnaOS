@@ -125,7 +125,7 @@ StopWhenUnneeded=no
 Type=simple
 User=%i
 Environment=XDG_RUNTIME_DIR=/run/user/%i
-ExecStart=/usr/bin/sandrod ext-exec {program} /run/sandro-tools/%i/{short}.args
+ExecStart=/usr/libexec/sandro/sandrod ext-exec {program} /run/sandro-tools/%i/{short}.args
 StandardInput=file:/run/sandro-tools/%i/{short}.sock
 StandardOutput=file:/run/sandro-tools/%i/{short}.sock
 StandardError=journal
@@ -292,7 +292,7 @@ mod tests {
         let text = unit(&pdf()).expect("unit");
         assert!(text.contains("User=%i\n"));
         assert!(text.contains(
-            "ExecStart=/usr/bin/sandrod ext-exec vilna-mcp-ext-pdf /run/sandro-tools/%i/ext-pdf.args\n"
+            "ExecStart=/usr/libexec/sandro/sandrod ext-exec vilna-mcp-ext-pdf /run/sandro-tools/%i/ext-pdf.args\n"
         ));
         assert!(text.contains("StandardInput=file:/run/sandro-tools/%i/ext-pdf.sock\n"));
         assert!(text.contains("PrivateNetwork=yes\n"));
