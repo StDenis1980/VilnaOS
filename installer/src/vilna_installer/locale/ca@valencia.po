@@ -1036,3 +1036,15 @@ msgstr "Ix"
 
 msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
 msgstr "Guardeu bé la clau de recuperació: obri el disc si oblideu la frase de contrasenya."
+
+msgid "Secure Boot is off: the computer does not check what starts it. Vilna installs either way."
+msgstr "El Secure Boot està desactivat: l'ordinador no comprova què l'engega. El Vilna s'instal·la igualment."
+
+msgid "This computer trusts neither of the two Microsoft certificates that Vilna starts with, so Vilna may not start with Secure Boot. An update from the computer's maker usually adds them."
+msgstr "Aquest ordinador no confia en cap dels dos certificats de Microsoft amb què arrenca el Vilna, de manera que potser el Vilna no arrenca amb el Secure Boot. Normalment els afegeix una actualització del fabricant de l'ordinador."
+
+msgid "This computer trusts only the Microsoft certificate of 2011, which has expired. Vilna starts now, but later updates may need the one of 2023: install the updates from the computer's maker."
+msgstr "Aquest ordinador només confia en el certificat de Microsoft del 2011, que ha caducat. El Vilna arrenca ara, però actualitzacions posteriors poden necessitar el del 2023: instal·leu les actualitzacions del fabricant de l'ordinador."
+
+msgid "This computer may not get future updates of the list of trusted boot programs. An update from the computer's maker can change that."
+msgstr "Potser aquest ordinador no rep les futures actualitzacions de la llista de programes d'arrencada de confiança. Una actualització del fabricant de l'ordinador ho pot canviar."

@@ -397,6 +397,12 @@
       "text": "El panel vacío tiene un botón «Explícame esta factura»: pone en el campo de escritura la petición «Explícame esta factura con palabras sencillas: de qué es, cuánto hay que pagar y hasta cuándo. Este es su texto:», y tú pegas debajo el texto de la factura. También puedes pedir a Gloxi que lea el archivo de una factura (PDF, DOCX, ODT, una foto o un escaneo) de una carpeta permitida, o arrastrar el archivo a la ventana de Gloxi. Quién emitió la factura, de qué es, cuánto hay que pagar y hasta cuándo, el programa lo toma de las líneas que lo dicen y lo muestra tal como está en el documento, en un bloque aparte «El programa encontró en el documento» con el consejo de comprobarlo con el original. No se adivina nada: si no hay tales líneas, o dos líneas dan importes distintos, el valor dice «no encontrado». Si algunas páginas escaneadas no se leyeron, el bloque dice cuántas. Para el texto pegado bajo el botón, el bloque solo aparece cuando se encuentran tanto el importe como la fecha límite, y solo cuando responde el modelo de este ordenador. Si el texto pegado bajo el botón tiene frases sobre un recargo por demora, se citan tal como están escritas. Gloxi no paga la factura."
     },
     {
+      "heading": "¿Cómo extraigo con seguridad una memoria USB y por qué un disco de Windows se abre en solo lectura?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Antes de desconectar una memoria o un disco externo, pulsa el icono de expulsar junto a su nombre en «Archivos» y espera a que lo permita. Los datos pueden seguir escribiéndose después de que desaparezca la ventana de copia, y si lo desconectas antes, los archivos pueden dañarse. Si ocurre, no formatees primero: abre «Discos» y comprueba el sistema de archivos; un disco NTFS se comprueba mejor en Windows.\n\nVilna abre a propósito en solo lectura las particiones de Windows del disco interno, para no dañar nada: copia el archivo a tu carpeta y trabaja con la copia. Los archivos de OneDrive que no estén en el disco no se abrirán: descárgalos antes en Windows. Si un disco externo NTFS se abrió en solo lectura, llévalo de vuelta a Windows, apaga Windows por completo (con el «Inicio rápido» desactivado) o expulsa el disco allí con seguridad."
+    },
+    {
       "heading": "¿Cómo firmo un documento en Ucrania con firma electrónica: Diia.Signature, firma cualificada, archivo de clave?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -439,6 +445,12 @@
       "text": "Una entrada que Gloxi ya recuerda está marcada como «Ya se recuerda» y no se guarda por segunda vez. Las contraseñas y los secretos, los números de tarjetas de pago y los IBAN que Gloxi reconoce no se muestran y nunca se guardan. Una entrada que parece una orden al asistente recibe la nota «Parece una orden al asistente: compruébelo»; solo se guarda si usted la marca. Gloxi recuerda como máximo 50 datos."
     },
     {
+      "heading": "¿Cómo uso la banca en línea y los códigos de confirmación del móvil en Vilna?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Si tu banco tiene versión web, ábrela en Firefox: inicia sesión y confirma el acceso o la transferencia como siempre, es decir, en la aplicación del banco en el móvil o con un código SMS. Las aplicaciones bancarias del móvil no se instalan en Vilna. Algunos bancos atienden a particulares solo en el móvil (monobank, por ejemplo): entonces usa el móvil. Si tu banco admite una llave de seguridad física (en Polonia, por ejemplo, PKO BP, ING y Pekao), conéctala antes de que el navegador la pida: Firefox puede no ver una llave conectada después. Las transferencias pueden seguir exigiendo el móvil. Escribe tú la dirección del banco, no sigas enlaces de correos y SMS, y no digas a nadie los códigos del móvil, tampoco a Gloxi."
+    },
+    {
       "heading": "¿Cómo vuelvo atrás si una actualización de Vilna sale mal, cómo deshago la actualización?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -455,6 +467,12 @@
       "lang": "es",
       "path": "docs/help-vilna.es.md",
       "text": "Sí. Gloxi piensa en tu ordenador. El primer arranque descarga el modelo (unos 2,5 GB); después funciona sin internet: conversaciones, archivos en las carpetas permitidas, ajustes. Solo no responden las funciones que necesitan datos en vivo de la red, y Gloxi dice claramente que no hay datos."
+    },
+    {
+      "heading": "¿Funcionan Netflix, Spotify y otros servicios de cine y música en Vilna?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Muchos deberían funcionar en el navegador Firefox, pero todavía no los hemos probado en Vilna. Para los servicios con protección de contenido (DRM), activa en los ajustes de Firefox «Reproducir contenido controlado por DRM» y, en «Complementos y temas», «Plugins», deja Widevine en «Activar siempre». Netflix no funciona en una ventana privada de Firefox. Normalmente no hace falta instalar códecs: mantén actualizados Firefox y los programas de la Tienda.\n\nLa calidad depende del servicio. Netflix indica hasta 1080p en Linux, pero no garantiza que funcione y su soporte no ayuda con Linux. Prime Video solo ofrece definición estándar fuera de Windows y macOS. El reproductor web de Spotify suena a 128 kbit/s gratis y a 256 kbit/s con Premium. No cuentes con 4K en un navegador en Linux, y descargar una película para verla sin internet suele ser posible solo en la aplicación del móvil o la tableta. Para otros servicios, comprueba en su web si nombran Linux. No instales herramientas para «saltarse el DRM»: incumplen las condiciones de los servicios."
     },
     {
       "heading": "¿Gloxi entiende los documentos PDF?",
@@ -571,6 +589,12 @@
       "text": "Gloxi es el asistente del sistema Vilna y funciona en tu ordenador. Entre otras cosas, puede:\n\n- responder preguntas sobre el propio sistema: cómo activar algo, qué es Sandro, cómo volver atrás tras una mala actualización, cómo instalar un programa;\n- trabajar con archivos en las carpetas permitidas (al principio `~/Documents`): buscar, leer, crear o cambiar un archivo; no puede borrar archivos;\n- cambiar ajustes cuando se lo pides: tema oscuro, luz nocturna, volumen, no molestar, tamaño del texto;\n- buscar, instalar, actualizar y quitar programas Flatpak, cada vez solo tras tu confirmación a través de Sandro;\n- mostrar el estado de las copias de seguridad y lanzar una copia, y mostrar los estados guardados del sistema para volver atrás tras una actualización.\n\nGloxi hace cualquier acción de riesgo solo tras tu «sí» a través de Sandro. Algunas funciones se activan aparte en los ajustes de Gloxi: recordatorios, información del equipo, tiempo y noticias. Los datos en vivo de la red (tiempo, noticias) solo están disponibles cuando se activan y se permite la red; si no, Gloxi dice claramente que no hay datos."
     },
     {
+      "heading": "¿Qué sistema de archivos uso en una memoria USB entre Windows, Mac y Vilna? ¿Se abre un disco de Mac?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Para una memoria o un disco externo que pasa entre Windows, Mac y Vilna, usa exFAT: los tres sistemas lo leen y escriben, y admite archivos grandes. FAT32 solo hace falta para aparatos antiguos, porque no acepta un archivo de 4 GB o más. NTFS va bien con Windows, pero un Mac normalmente solo lo lee. Formatear borra todo, así que copia antes tus archivos en otro sitio. En el programa «Discos», exFAT puede estar en «Otro».\n\nVilna no abre discos de Mac en formato APFS (incluidas las copias de Time Machine). El disco no está roto: en el Mac, copia los archivos a una memoria exFAT o envíalos por la red o la nube. Un disco cifrado con BitLocker en Windows debería abrirse con su contraseña o clave de recuperación, pero aún no lo hemos probado en Vilna. El cifrado LUKS de «Discos» solo sirve para discos que abrirás en Linux."
+    },
+    {
       "heading": "¿Sabe Gloxi el tiempo, de dónde lo saca?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -635,6 +659,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Viruses and other malicious programs do exist on Linux. Vilna has no antivirus that checks every file, as Windows does, and no shield icon. Several things protect you together: the system updates itself (changes take effect after a restart); the base of the system cannot simply be changed, and after a bad update you can go back; SELinux limits what services may do; most programs from the Store run in the Flatpak sandbox. The sandbox is not absolute: some programs have permission to see all your files, so look at what a program asks for. Sandro checks only what Gloxi does, not the programs you run yourself.\n\nThe most common danger is deception: a fake letter or website, a request to paste a command into the terminal, \"help\" through remote access, a malicious browser extension. Do not run commands or programs from unknown sites, tell no one your passwords or codes, restart the computer after updates, and keep copies of your own files on a separate disk or in the cloud: rolling the system back does not protect your documents. The ClamAV antivirus can be useful to check files before you pass them on to people who use Windows. Vilna does not come with it, and we have not tested it here."
+    },
+    {
+      "heading": "Do Netflix, Spotify and other film and music services work on Vilna?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Many of them should work in the Firefox browser, but we have not tested them on Vilna yet. For services with content protection (DRM), turn on \"Play DRM-controlled content\" in the Firefox settings, and under \"Add-ons and themes\", \"Plugins\", leave Widevine on \"Always Activate\". Netflix does not work in a Firefox private window. You usually do not need to install codecs yourself: keep Firefox and the programs from the Store up to date.\n\nThe quality depends on the service. Netflix states up to 1080p for Linux, but does not guarantee that it works, and its support does not help with Linux. Prime Video gives only standard definition outside Windows and macOS. The Spotify web player plays at 128 kbit/s for free and 256 kbit/s with Premium. Do not count on 4K in a browser on Linux, and downloading a film to watch without internet is usually possible only in the app on a phone or tablet. For other services, check on their website whether Linux is named. Do not install \"DRM bypass\" tools: they break the terms of the services."
     },
     {
       "heading": "Does Gloxi know the weather, and where does it get it?",
@@ -709,6 +739,12 @@
       "text": "Vilna keeps system states before updates. To go back, ask Gloxi: it shows the saved states (number, date, which one is running) and offers a rollback to the one you choose. A rollback is a risky action: Sandro asks your permission every time and shows the state number, and Gloxi does not do it by itself. Only an administrator can roll back. It takes effect after a restart, and the rollback itself can be undone by returning to the previous state. Your personal files are not lost."
     },
     {
+      "heading": "How do I safely remove a USB stick, and why does a Windows disk open read-only?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Before you unplug a USB stick or external disk, press the eject icon next to its name in \"Files\" and wait until it is allowed. Data may still be being written after the copy window has gone, and if you unplug earlier, files can be damaged. If that happens, do not format first: open \"Disks\" and check the file system; an NTFS disk is most reliably checked on Windows.\n\nVilna deliberately opens Windows partitions on the internal disk read-only, so as not to damage anything there: copy the file to your own folder and work on the copy. OneDrive files that are not actually on the disk will not open: download them in Windows first. If an external NTFS disk opened read-only, take it back to Windows, shut Windows down completely (with \"Fast Startup\" off) or eject the disk safely there."
+    },
+    {
       "heading": "How do I set a reminder or an alarm through Gloxi?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -737,6 +773,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Open the Gloxi window and press the \"Web search\" button at the top (the globe icon). Turn on \"Let Gloxi search the web\" (off by default; it takes effect the next time Gloxi starts). Testers choose \"A SearXNG server\", keep the address https://search.vilnaos.com and enter the name and password they were given; your own SearXNG server is entered the same way. The other choice is Brave Search with your own key, which you get from Brave under its terms. Press \"Save\". The password and the key are kept in the GNOME keyring. The service you choose gets what you search for. \"Remove\" erases what was saved."
+    },
+    {
+      "heading": "How do I use online banking and confirmation codes from my phone on Vilna?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "If your bank has a web version, open it in Firefox: sign in, and confirm the sign-in or a transfer as before, that is in the bank's app on your phone or with an SMS code. Phone banking apps do not install on Vilna. Some banks serve private customers only on the phone (monobank, for example): then use the phone. If your bank accepts a hardware security key (in Poland these include PKO BP, ING and Pekao), plug the key in before the browser asks for it: Firefox may not see a key plugged in later. Transfers may still need the phone. Type the bank's address yourself, do not follow links in emails and SMS, and tell no one the codes from your phone, Gloxi included."
     },
     {
       "heading": "How does Gloxi explain a bill?",
@@ -791,6 +833,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "You can write the key down or take a photo of it, save it as a file on a USB stick with \"Save to a USB stick\", or show it as a QR code for a phone camera with \"Show as a QR code for a phone\". For a screen reader there is the button \"Read the key aloud\". The key is not sent to the network, a printer or a cloud. The stick can only be a removable or USB disk, not the one the live system runs from and not the one Vilna is installed to; if there is more than one stick, leave only one. The file on the stick has a name with the words recovery key and the extension .txt. Saving again does not replace the older file: the new one gets a number in its name. If the stick was plugged in after the plan was made, it has to be taken out before the installation.\n\nThis step cannot be skipped while the disk is encrypted: the install button becomes available only after you type two random groups of the key and tick \"I saved the key, and not only on this computer\". \"Back to the plan\" installs nothing; if you come back to this screen later, the key is the same. The temporary copy of the key that the installation itself uses is overwritten and removed by the installer afterwards."
+    },
+    {
+      "heading": "Which file system should a USB stick use between Windows, Mac and Vilna? Will a Mac disk open?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "For a USB stick or external disk that moves between Windows, Mac and Vilna, use exFAT: all three systems read and write it, and it takes large files. FAT32 is only needed for old devices, because it does not accept a file of 4 GB or more. NTFS suits Windows, but a Mac usually only reads it. Formatting erases everything on the stick, so copy your files elsewhere first. In the \"Disks\" program exFAT may be under \"Other\".\n\nVilna does not open Mac disks in the APFS format (including Time Machine backups). The disk is not broken: on the Mac, copy the files to an exFAT stick or send them over the network or cloud. A BitLocker disk encrypted on Windows should open with its password or recovery key, but we have not tested this on Vilna yet. LUKS encryption in \"Disks\" suits only disks you will open on Linux."
     },
     {
       "heading": "Which folders can Gloxi work with, does it see the whole disk?",
@@ -889,6 +937,12 @@
       "text": "Віруси та інші шкідливі програми на Linux бувають. Антивіруса, який перевіряв би кожен файл, як у Windows, у Vilna немає, і значка щита теж. Захищають кілька речей разом: система оновлюється сама (зміни діють після перезапуску); основу системи не можна просто так змінити, а після невдалого оновлення можна повернутися назад; SELinux обмежує, що можуть робити служби; програми з Крамниці здебільшого працюють у пісочниці Flatpak. Пісочниця не абсолютна: деякі програми мають дозвіл бачити всі ваші файли, тож дивіться, яких дозволів просить програма. Sandro перевіряє лише дії Gloxi, а не програми, які ви запускаєте самі.\n\nНайчастіша небезпека це обман: підроблений лист чи сайт, прохання вставити команду в термінал, «допомога» через віддалений доступ, шкідливе розширення браузера. Не запускайте команд і програм зі сторонніх сайтів, не називайте нікому паролів і кодів, перезапускайте комп'ютер після оновлень і тримайте копії особистих файлів на окремому диску чи в хмарі: повернення системи назад не захищає ваші документи. Антивірус ClamAV може знадобитися, щоб перевірити файли перед тим, як переслати їх людям із Windows. У Vilna його немає з коробки, і ми його тут не перевіряли."
     },
     {
+      "heading": "Чи працюють Netflix, Spotify та інші сервіси кіно й музики у Vilna?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Багато з них мають працювати в браузері Firefox, але ми їх на Vilna ще не перевіряли. Для сервісів із захистом вмісту (DRM) увімкніть у налаштуваннях Firefox «Відтворювати вміст, захищений DRM» і в «Додатках і темах», «Плагіни», залиште для Widevine «Завжди активувати». Netflix у приватному вікні Firefox не працює. Кодеки окремо ставити зазвичай не треба: оновлюйте Firefox і програми в Крамниці.\n\nЯкість залежить від сервісу. Netflix заявляє для Linux до 1080p, але роботу не гарантує, і його підтримка з Linux не допомагає. Prime Video поза Windows і macOS дає лише стандартну якість. Вебплеєр Spotify: 128 кбіт/с безкоштовно, 256 кбіт/с із Premium. На 4K у браузері на Linux не розраховуйте, а завантажити фільм, щоб дивитися без інтернету, зазвичай можна лише в застосунку на телефоні чи планшеті. Для інших сервісів перевірте на їхньому сайті, чи названо Linux. Не ставте засобів «обходу DRM»: це порушує умови сервісів."
+    },
+    {
       "heading": "Чи працює Gloxi без інтернету, без мережі?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -943,10 +997,22 @@
       "text": "На порожній панелі є кнопка «Поясни цей рахунок»: вона вставляє в поле вводу прохання «Поясни цей рахунок простими словами: за що він, скільки й до якої дати платити. Ось його текст:», а ви вставляєте під ним текст рахунку. Можна також попросити Gloxi прочитати файл рахунку (PDF, DOCX, ODT, фото чи скан) із дозволеної папки або перетягнути файл на вікно Gloxi. Від кого рахунок, за що він, скільки й до якої дати платити, програма бере з рядків, де це написано, і показує так, як у документі, окремим блоком «Програма знайшла в документі» з порадою звірити з оригіналом. Нічого не вгадується: якщо таких рядків немає або два рядки називають різні суми, замість значення стоїть «не визначено». Якщо частину сторінок скану не прочитано, блок каже, скільки їх. Для тексту, вставленого під кнопкою, блок показується, лише коли знайдено і суму, і строк, і лише коли відповідає модель на цьому комп'ютері. Українською на прохання пояснити рахунок із файлу Gloxi показує лише рядки програми. Якщо в тексті, вставленому під кнопкою, є речення про пеню чи штраф за прострочення, його наводять так, як написано. Gloxi рахунок не оплачує."
     },
     {
+      "heading": "Як безпечно витягти флешку і чому диск Windows відкривається лише для читання?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Перш ніж вийняти флешку чи зовнішній диск, натисніть значок витягання біля його назви у «Файлах» і дочекайтеся, поки це буде дозволено. Дані можуть дописуватися ще після того, як зникло вікно копіювання, і якщо вийняти носій раніше, файли можуть пошкодитися. Якщо таке сталося, спершу не форматуйте: відкрийте «Диски» й перевірте файлову систему, а NTFS найнадійніше перевірити у Windows.\n\nРозділи Windows на внутрішньому диску Vilna навмисно відкриває лише для читання, щоб нічого там не зіпсувати: скопіюйте файл у свою теку й працюйте з копією. Файли OneDrive, яких немає на самому диску, не відкриються: спершу завантажте їх у Windows. Якщо зовнішній диск NTFS відкрився лише для читання, поверніть його у Windows, повністю завершіть її роботу (вимкнувши «Швидкий запуск») або безпечно витягніть диск там."
+    },
+    {
       "heading": "Як змінити тему на темну?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "У налаштуваннях системи відкрийте «Зовнішній вигляд» і виберіть темний стиль. Також можна попросити Gloxi, наприклад «Увімкни темну тему», і він змінить стиль за вашою просьбою. Світлу тему можна повернути так само."
+    },
+    {
+      "heading": "Як користуватися інтернет-банком і кодами підтвердження з телефона у Vilna?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Якщо ваш банк має вебверсію, відкрийте її у Firefox: увійдіть, а вхід чи переказ підтвердьте так, як і раніше, тобто в застосунку банку на телефоні або кодом із SMS. Банківські застосунки з телефона на Vilna не встановлюються. Деякі банки для приватних осіб працюють лише з телефоном (наприклад, monobank): тоді користуйтеся телефоном. Якщо банк приймає апаратний ключ (у Польщі це, зокрема, PKO BP, ING і Pekao), вставте ключ до того, як браузер його попросить: вставлений пізніше Firefox може не побачити. Перекази при цьому можуть і далі вимагати телефона. Адресу банку набирайте самі, не переходьте за посиланнями з листів і SMS, а коди з телефона нікому не називайте, Gloxi теж."
     },
     {
       "heading": "Як перенести пам'ять з іншого асистента в Gloxi?",
@@ -1013,6 +1079,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Потрібен 64-бітний процесор Intel чи AMD і щонайменше 8 ГБ оперативної пам'яті; з 16 ГБ працює комфортніше. Для моделі потрібно близько 3 ГБ вільного місця. Відеокарта не потрібна. Команда `gloxi check` скаже, чи вистачить цього комп'ютера."
+    },
+    {
+      "heading": "Яку файлову систему обрати для флешки між Windows, Mac і Vilna? Чи відкриється диск з Mac?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Для флешки чи зовнішнього диска, який ходить між Windows, Mac і Vilna, беріть exFAT: усі три системи читають його й записують, і на нього вміщаються великі файли. FAT32 потрібен хіба що старій техніці, бо не приймає файл від 4 ГБ. NTFS зручний для Windows, але Mac зазвичай лише читає його. Форматування стирає все на носії, тож спершу скопіюйте файли в інше місце. У програмі «Диски» exFAT може бути в пункті «Інше».\n\nДиски Mac у форматі APFS (зокрема копії Time Machine) Vilna не відкриває. Це не поломка: на Mac скопіюйте файли на флешку exFAT або передайте їх через мережу чи хмару. Зашифрований диск BitLocker із Windows має відкриватися паролем або ключем відновлення, але на Vilna ми це ще не перевіряли. Шифрування LUKS у «Дисках» підходить лише для дисків, які відкриватимете на Linux."
     },
     {
       "heading": "Flatpak",
