@@ -369,22 +369,24 @@ def _same_word(word: str, said: str) -> bool:
     return said[:start] == word[:start] and len(said) <= len(word) + 3
 
 
-def _with_saved_place(raw: str) -> str:
+def _with_saved_place(raw: str) -> tuple[str, str]:
     """The weather asked with no place gets the one picked for the Vilna widget: the weather
-    server cannot read the person's settings (saved_place)."""
+    server cannot read the person's settings (saved_place). Also gives its name, or "", since
+    a call by coordinates is answered without one."""
     try:
         args = json.loads(raw or "{}")
     except (ValueError, RecursionError):
-        return raw
+        return raw, ""
     if not isinstance(args, dict) or any(
         args.get(k) not in (None, "") for k in ("place", "latitude", "longitude")
     ):
-        return raw
+        return raw, ""
     stored = saved_place.read()
     if stored is None:
-        return raw
+        return raw, ""
     args.pop("place", None)
-    return json.dumps({**args, "latitude": stored[1], "longitude": stored[2]})
+    filled = {**args, "latitude": stored[1], "longitude": stored[2]}
+    return json.dumps(filled), stored[0]
 
 
 class FileTools:
@@ -932,13 +934,21 @@ class FileTools:
             if program.tool == WEATHER_TOOL and self._made_up_place(raw_arguments):
                 why = "write the place exactly as the person wrote it"
                 return replace(self.not_run(name, why), label=program.label)
+            town = ""
             if program.tool == WEATHER_TOOL:
-                raw_arguments = _with_saved_place(raw_arguments)
+                raw_arguments, town = _with_saved_place(raw_arguments)
             if name in self._called:
                 self._called.remove(name)
             self._called.append(name)
             outcome = self._call_program(program, raw_arguments, user_turn)
             result = outcome.result
+            if town and isinstance(result, Mapping) and result.get("available"):
+                # The model reads for_model, not result: name the town there too.
+                outcome = replace(
+                    outcome,
+                    result={**result, "place_name": town},
+                    for_model=f"{outcome.for_model}\nThe weather above is for {town}.",
+                )
             if outcome.status == "done" and not (
                 isinstance(result, Mapping) and result.get("available") is False
             ):
