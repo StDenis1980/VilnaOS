@@ -8,6 +8,11 @@
 # already cover the file systems, /etc, /tmp, logind and the RPM database.
 # This one adds the message bus and the login screen.
 #
+# It asks systemd only, as the openSUSE plugins do, and fails only on an
+# answer. SELinux runs plugins in health_checker_plugin_t, permissive for
+# now; talking to the bus itself is denied there (VM test of PR #933), and a
+# question that cannot be asked must not roll an update back.
+#
 # Only local things are required here. The network, Gloxi, the cloud,
 # Flatpak, sound and Bluetooth never fail this check: a person offline, or a
 # server that is down, must not undo a good update. Failed units are written
@@ -57,6 +62,10 @@ login_screen_up() {
     local waited=0 state restarts
     while :; do
         state=$(dm ActiveState)
+        if [ -z "$state" ]; then
+            warn "cannot ask systemd about the login screen; not checked"
+            return 0
+        fi
         [ "$state" = active ] && break
         [ "$state" = failed ] && return 1
         [ "$waited" -ge "$WAIT" ] && return 1
@@ -66,7 +75,8 @@ login_screen_up() {
     # A display manager that starts and crashes is "active" for a moment.
     restarts=$(dm NRestarts)
     sleep "$SETTLE"
-    [ "$(dm ActiveState)" = active ] && [ "$(dm NRestarts)" = "$restarts" ]
+    state=$(dm ActiveState)
+    [ -z "$state" ] || { [ "$state" = active ] && [ "$(dm NRestarts)" = "$restarts" ]; }
 }
 
 check() {
@@ -75,8 +85,8 @@ check() {
         awk '{print $1}' | tr '\n' ' ') || failed=""
     [ -z "${failed// /}" ] || warn "failed units (not a reason to roll back by themselves): $failed"
 
-    if ! timeout 30 busctl --system list >/dev/null 2>&1; then
-        problem="the system message bus does not answer"
+    if [ "$(systemctl show -p ActiveState --value dbus.service 2>/dev/null)" = failed ]; then
+        problem="the system message bus has failed"
     elif graphical_boot && ! login_screen_up; then
         problem="the login screen did not start or did not stay up"
     fi

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The health-checker plugin that may roll an update back.
 
-It runs with fake systemctl, busctl and systemd-bless-boot, so nothing here
+It runs with fake systemctl and systemd-bless-boot, so nothing here
 needs a system to break.
 """
 
@@ -20,9 +20,10 @@ case "$1" in
 get-default) echo "$FAKE_DEFAULT" ;;
 list-units) for u in $FAKE_FAILED; do echo "$u loaded failed failed x"; done ;;
 show)
-    case "$3" in
-    ActiveState) echo "$FAKE_DM" ;;
-    NRestarts)
+    case "$3 $5" in
+    "ActiveState dbus.service") echo "$FAKE_BUS" ;;
+    "ActiveState display-manager.service") echo "$FAKE_DM" ;;
+    "NRestarts display-manager.service")
         # A crash loop: one more restart each time it is asked.
         if [ -n "$FAKE_LOOP" ]; then echo >>"$FAKE_LOOP"; wc -l <"$FAKE_LOOP"; else echo 0; fi ;;
     esac ;;
@@ -37,7 +38,6 @@ class Plugin(unittest.TestCase):
         self.dir = pathlib.Path(self.tmp.name)
         for name, body in {
             "systemctl": SYSTEMCTL,
-            "busctl": "#!/bin/sh\nexit ${FAKE_BUS:-0}\n",
             "bless": "#!/bin/sh\necho $FAKE_STATUS\n",
             "logger": '#!/bin/sh\necho "$@" >>"$FAKE_LOG"\n',
         }.items():
@@ -45,7 +45,7 @@ class Plugin(unittest.TestCase):
             (self.dir / name).chmod(0o755)
 
     def check(self, dm="active", status="indeterminate", cmdline="quiet",
-              default="graphical.target", failed="", bus=0, loop=False):
+              default="graphical.target", failed="", bus="active", loop=False):
         (self.dir / "cmdline").write_text(cmdline + "\n")
         env = dict(
             os.environ,
@@ -54,7 +54,7 @@ class Plugin(unittest.TestCase):
             VILNA_CMDLINE=str(self.dir / "cmdline"),
             VILNA_HEALTH_WAIT="1", VILNA_HEALTH_SETTLE="0", VILNA_HEALTH_STEP="1",
             FAKE_DM=dm, FAKE_STATUS=status, FAKE_DEFAULT=default,
-            FAKE_FAILED=failed, FAKE_BUS=str(bus),
+            FAKE_FAILED=failed, FAKE_BUS=bus,
             FAKE_LOOP=str(self.dir / "restarts") if loop else "",
             FAKE_LOG=str(self.dir / "log"),
         )
@@ -71,10 +71,13 @@ class Plugin(unittest.TestCase):
 
     def test_a_login_screen_that_is_broken_fails_a_new_snapshot(self):
         for case in (dict(dm="failed"), dict(dm="activating"), dict(dm="inactive"),
-                     dict(loop=True), dict(bus=1)):
+                     dict(loop=True), dict(bus="failed")):
             for status in ("indeterminate", "dirty"):
                 with self.subTest(status=status, **case):
                     self.assertEqual(self.check(status=status, **case), 1)
+
+    def test_a_question_systemd_does_not_answer_is_not_a_failure(self):
+        self.assertEqual(self.check(dm="", bus=""), 0)
 
     def test_a_state_that_booted_before_is_never_failed(self):
         for status in ("clean", "good", ""):
