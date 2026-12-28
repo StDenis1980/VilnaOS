@@ -204,6 +204,8 @@ def test_with_the_flag_off_the_question_goes_on_as_before(sandro, monkeypatch):
             "300 EUR → PLN",
         ),
         ("скільки злотих дадуть за 300 баксів", ("USD", "UAH"), "300 USD → PLN"),
+        # Measured: crowns not read, the model called PLN to PLN and then said 420 = 420.
+        ("Obiad w Pradze kosztował 420 koron, ile to złotych?", ("PLN", "PLN"), "420 CZK → PLN"),
         ("wie viel Franken sind das?", ("USD", "EUR"), "100 EUR → PLN"),
         ("I have 50 GBP, what is that in dollars", ("GBP", "EUR"), "50 GBP → USD"),
     ],
@@ -224,6 +226,7 @@ def test_a_call_in_another_currency_than_the_message_is_asked_about(text, call, 
         ("скільки це буде за 300 євро?", ("EUR", "UAH")),
         ("а якщо їх 200?", ("EUR", "PLN")),
         ("100 євро в долари і злоті", ("EUR", "USD")),
+        ("300 norweskich koron, ile to euro?", ("NOK", "EUR")),
     ],
 )
 def test_a_call_that_fits_the_message_runs(text, call):

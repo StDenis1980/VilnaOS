@@ -208,6 +208,11 @@ _MENTIONS = tuple(
         (r"франк\w*|francs?|francos?|franchi|franken|frank(?:a|i|ów)", "CHF"),
         (r"йен\w*|ієн\w*|yens?|yenes", "JPY"),
         (r"юан\w*|yuans?|renminbi", "CNY"),
+        (
+            r"крон(?:а|и|у|ою|ами|ах)?|crowns?|korun\w*|koron(?:a|y|ę|ach|ami)?|kronen?|kroner|"
+            r"kronor|couronnes?|coron[ae]s?",
+            "CZK DKK ISK NOK SEK",
+        ),
     )
 )
 # Codes in small letters only where they are no ordinary word ("try", "all").
@@ -249,13 +254,20 @@ def doubt(text: str, arguments: object) -> str | None:
     named = _mentioned(text)
     union = frozenset().union(*named)
     fits = {source, target} <= union if len(named) > 1 else bool({source, target} & union)
-    if not named or fits:
+    # The same currency twice: the model lost one of the two ("420 koron" → PLN to PLN).
+    same = source == target
+    if not same and (not named or fits):
         return None
     if len(named) == 1 or not _PLAIN.fullmatch(amount) or len(amount) > 24:
         return "100 EUR → PLN"
     codes = ["USD" if "USD" in c else min(c) for c in named]
-    first = source if source in union else codes[0]
-    second = next((c for c in codes if c != first), codes[1])
+    if same:
+        first, second = next((c for c in codes if c != target), codes[0]), target
+        if first == second:
+            return "100 EUR → PLN"
+    else:
+        first = source if source in union else codes[0]
+        second = next((c for c in codes if c != first), codes[1])
     return f"{amount} {first} → {second}"
 
 
