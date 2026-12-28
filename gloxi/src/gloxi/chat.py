@@ -1195,6 +1195,10 @@ class Conversation:
                     owed = owed or earlier
                 elif read is not None and not tools.reads_outside(call.name):
                     outcome = tools.not_yet(call.name, read)
+                elif call.name == rate_function and (example := rates.doubt(text, call.arguments)):
+                    # Another currency than the message names: ask, do not convert.
+                    outcome = tools.not_run(call.name, "the currencies differ from the message")
+                    converted.append(rates.ask_again(example, mail_flow.language(text)))
                 else:
                     ran = ran_any = True
                     tools.first_source = len(listed_sources) + 1

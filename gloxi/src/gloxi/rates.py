@@ -13,6 +13,7 @@ call the same function.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Mapping
 from datetime import date
@@ -190,6 +191,78 @@ def _number(text: str, language: str | None) -> str | None:
     return digits if re.fullmatch(r"\d{1,15}(\.\d{1,8})?", digits) else None
 
 
+# -- a call that does not fit the message ----------------------------------------
+
+# A word such as "dollar" names several currencies; any of them fits it.
+_DOLLARS = frozenset(["USD", "CAD", "AUD", "NZD", "HKD", "SGD"])
+# Looked for anywhere in a free question, in more languages than ``parse`` reads.
+_MENTIONS = tuple(
+    (re.compile(rf"(?<!\w)(?:{pattern})(?!\w)", re.IGNORECASE), frozenset(codes.split()))
+    for pattern, codes in (
+        (r"долар\w*|бакс\w*|dollars?|dollar[io]|d[oóò]l+ar\w*|doler\w*", " ".join(_DOLLARS)),
+        (r"\$", " ".join(_DOLLARS)),
+        (r"євро\w*|евро|euro(?:s|w)?|eurų|eurai|€", "EUR"),
+        (r"грив\w*|грн|(?:hryvn|hrywn|hrivn|grivn|hřivn)\w*|₴", "UAH"),
+        (r"злот\w*|z[lł]ot\w*|zł", "PLN"),
+        (r"фунт\w*|pounds?|pfund|funt(?:a|y|ów|ach)?|libras?|sterlin\w*|£", "GBP"),
+        (r"франк\w*|francs?|francos?|franchi|franken|frank(?:a|i|ów)", "CHF"),
+        (r"йен\w*|ієн\w*|yens?|yenes", "JPY"),
+        (r"юан\w*|yuans?|renminbi", "CNY"),
+    )
+)
+# Codes in small letters only where they are no ordinary word ("try", "all").
+_SMALL_CODES = frozenset(["usd", "eur", "uah", "pln", "gbp", "chf", "czk", "jpy", "cny"])
+
+
+def _mentioned(text: str) -> list[frozenset[str]]:
+    """The currencies the message names, each once, in the order they appear."""
+    found = [(m.start(), codes) for p, codes in _MENTIONS for m in p.finditer(text)]
+    for m in re.finditer(r"(?<![^\W\d_])[A-Za-z]{3}(?![^\W\d_])", text):
+        word = m.group()
+        if (word.isupper() and word in CODES) or word.lower() in _SMALL_CODES:
+            found.append((m.start(), frozenset({word.upper()})))
+    ordered: list[frozenset[str]] = []
+    for _, codes in sorted(found, key=lambda item: item[0]):
+        for i, seen in enumerate(ordered):
+            if seen & codes:
+                ordered[i] = seen & codes  # "$ … CAD" is one currency
+                break
+        else:
+            ordered.append(codes)
+    return ordered
+
+
+def doubt(text: str, arguments: object) -> str | None:
+    """A way to ask again, when a model's call does not fit the currencies named.
+
+    Money in a currency nobody asked for is worse than no answer. With two or
+    more currencies in the message, both of the call's must be among them; with
+    one, at least one must be. A message that names none is left as it is.
+    """
+    try:
+        given = json.loads(arguments) if isinstance(arguments, str) else arguments
+        source = str(given["from_currency"]).strip().upper()
+        target = str(given["to_currency"]).strip().upper()
+        amount = str(given["amount"]).strip()
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return None  # the tool refuses such a call itself
+    named = _mentioned(text)
+    union = frozenset().union(*named)
+    fits = {source, target} <= union if len(named) > 1 else bool({source, target} & union)
+    if not named or fits:
+        return None
+    if len(named) == 1 or not _PLAIN.fullmatch(amount) or len(amount) > 24:
+        return "100 EUR → PLN"
+    codes = ["USD" if "USD" in c else min(c) for c in named]
+    first = source if source in union else codes[0]
+    second = next((c for c in codes if c != first), codes[1])
+    return f"{amount} {first} → {second}"
+
+
+def ask_again(example: str, lang: str | None) -> str:
+    return translate(_UNSURE, lang).format(example=example)
+
+
 # -- the answer -------------------------------------------------------------
 
 _ECB = N_("Reference rate of the European Central Bank for {date}: {rates}.")
@@ -204,6 +277,9 @@ _NO_DATA = N_(
 _NO_CURRENCY = N_("{source} publishes no rate for {currency}, so I give no number.")
 _DENIED = N_("Without your permission I do not fetch the rate, so I give no number.")
 _FAILED = N_("The exchange rate tool did not answer, so I give no number.")
+_UNSURE = N_(
+    "I am not sure which currencies you mean, so I give no number. Write it like this: {example}"
+)
 _SOURCES = {"ecb": N_("The European Central Bank"), "nbu": N_("The National Bank of Ukraine")}
 
 _CODE = re.compile(r"[A-Z]{3}")

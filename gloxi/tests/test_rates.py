@@ -192,3 +192,49 @@ def test_with_the_flag_off_the_question_goes_on_as_before(sandro, monkeypatch):
     conv, server = _conversation(sandro, "the model")
     ask(conv, "1500 usd to pln")
     assert not sandro.calls
+
+
+@pytest.mark.parametrize(
+    ("text", "call", "example"),
+    [
+        # Measured on the laptop: zlotys asked, hryvnias converted, 3 of 3.
+        (
+            "Я їду до Польщі, скільки злотих дадуть за 300 євро?",
+            ("EUR", "UAH"),
+            "300 EUR → PLN",
+        ),
+        ("скільки злотих дадуть за 300 баксів", ("USD", "UAH"), "300 USD → PLN"),
+        ("wie viel Franken sind das?", ("USD", "EUR"), "100 EUR → PLN"),
+        ("I have 50 GBP, what is that in dollars", ("GBP", "EUR"), "50 GBP → USD"),
+    ],
+)
+def test_a_call_in_another_currency_than_the_message_is_asked_about(text, call, example):
+    arguments = args(amount=example.split()[0], from_currency=call[0], to_currency=call[1])
+    if example == "100 EUR → PLN":
+        arguments = args(amount="5", from_currency=call[0], to_currency=call[1])
+    assert rates.doubt(text, arguments) == example
+
+
+@pytest.mark.parametrize(
+    ("text", "call"),
+    [
+        ("Я їду до Польщі, скільки злотих дадуть за 300 євро?", ("EUR", "PLN")),
+        ("how much is that $1,500 in Ukrainian money, uah", ("USD", "UAH")),
+        ("I want to try to change 100 Canadian dollars into euros", ("CAD", "EUR")),
+        ("скільки це буде за 300 євро?", ("EUR", "UAH")),
+        ("а якщо їх 200?", ("EUR", "PLN")),
+        ("100 євро в долари і злоті", ("EUR", "USD")),
+    ],
+)
+def test_a_call_that_fits_the_message_runs(text, call):
+    arguments = args(amount="100", from_currency=call[0], to_currency=call[1])
+    assert rates.doubt(text, arguments) is None
+
+
+def test_a_doubtful_call_of_the_model_runs_nothing_and_asks_again(sandro):
+    arguments = args(amount="300", from_currency="EUR", to_currency="UAH")
+    conv, _server = _conversation(sandro, [("rates_exchange_rate", arguments)], "about 14000")
+    said = ask(conv, "Я їду до Польщі, скільки злотих дадуть за 300 євро?")
+    assert said == rates.ask_again("300 EUR → PLN", "uk")
+    assert not sandro.calls
+    assert rates.parse("300 EUR → PLN") == ("300", "EUR", "PLN")

@@ -1953,6 +1953,11 @@ msgid "You turned this program on in Gloxi's settings"
 msgstr "Sie haben dieses Programm in den Einstellungen von Gloxi eingeschaltet"
 
 #: src/gloxi/rates.py
+#, python-brace-format
+msgid "I am not sure which currencies you mean, so I give no number. Write it like this: {example}"
+msgstr "Ich bin nicht sicher, welche Währungen gemeint sind, deshalb nenne ich keine Zahl. Schreiben Sie es so: {example}"
+
+#: src/gloxi/rates.py
 msgid "I could not get a newer rate, so this is the one saved earlier."
 msgstr "Ein neuerer Kurs war nicht abrufbar; dies ist der früher gespeicherte."
 
