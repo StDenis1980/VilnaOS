@@ -1,8 +1,13 @@
 -------------------------------------------------------------------
 Sun Dec 27 11:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.31: vilna-mcp-rates, official exchange rates for Gloxi (VilnaOS #936);
-  0.30 is left to the pull requests opened before
+- 0.31: vilna-mcp-rates, official exchange rates for Gloxi (VilnaOS #936)
+
+-------------------------------------------------------------------
+Sun Dec 27 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.30: require flatpak 1.18.6 or newer, which closes the sandbox escape
+  CVE-2026-133845 and the setuid root flaw CVE-2026-133842
 
 -------------------------------------------------------------------
 Thu Dec 24 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

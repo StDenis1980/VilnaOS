@@ -241,7 +241,8 @@ Requires:       cups
 Requires:       podman
 Requires:       selinux-policy-targeted
 Requires:       pam
-Requires:       flatpak
+# Older ones let any app leave its sandbox (CVE-2026-133845).
+Requires:       flatpak >= 1.18.6
 Requires:       adwaita-icon-theme
 Requires:       upower
 Requires:       dosfstools
