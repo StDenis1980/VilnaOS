@@ -448,7 +448,7 @@ def main(argv: list[str]) -> int:
     check = "--check" in argv[1:]
     try:
         files = build()
-    except BuildError as err:
+    except (BuildError, OSError, UnicodeDecodeError) as err:  # a missing or broken page too
         print(f"build_site: {err}", file=sys.stderr)
         return 1
     stale = []
