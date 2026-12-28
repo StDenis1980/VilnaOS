@@ -31,6 +31,7 @@ environment variables. The config file lives at
     websearch = false            # offer mcp/websearch (D138); off until measured
     reference = false            # offer mcp/reference (offline Wikipedia); off until measured
     news = false                 # offer mcp/news (D132); off until measured
+    rates = false                # offer mcp/rates (ECB and NBU exchange rates); off until checked
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
     own = true                   # calculate, date_math and recipe hints (measured 18-20.12.2026)
@@ -218,6 +219,8 @@ class Settings:
     tools_websearch: bool = False
     # Offer org.vilna.mcp.news (D132). Off until measured; GLOXI_NEWS overrides.
     tools_news: bool = False
+    # Offer org.vilna.mcp.rates. Off until checked on a machine; GLOXI_RATES overrides.
+    tools_rates: bool = False
     # Offer org.vilna.mcp.reference (offline Wikipedia and Wiktionary). Off until
     # measured; GLOXI_REFERENCE overrides.
     tools_reference: bool = False
@@ -385,6 +388,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     return Settings(
         tools_websearch=_flag(_get(env, "GLOXI_WEBSEARCH", tools, "websearch", False)),
         tools_news=_flag(_get(env, "GLOXI_NEWS", tools, "news", False)),
+        tools_rates=_flag(_get(env, "GLOXI_RATES", tools, "rates", False)),
         tools_reference=_flag(_get(env, "GLOXI_REFERENCE", tools, "reference", False)),
         open_meteo_credit=_flag(
             _get(env, "GLOXI_OPEN_METEO_CREDIT", tools, "open_meteo_credit", False)

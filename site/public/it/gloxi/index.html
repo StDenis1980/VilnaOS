@@ -116,6 +116,7 @@
       <span class="badge">Anteprima per i tester</span>
       <h1>Gloxi 0.2</h1>
       <p class="lead">Un assistente IA per GNOME che parla con un modello sul tuo computer e agisce solo con il tuo permesso.</p>
+      <p><a class="button" href="#install">Prova Gloxi</a></p>
     </div>
     <img src="/assets/gloxi.svg" alt="Icona di Gloxi" width="140" height="140">
   </section>
@@ -145,8 +146,81 @@
     <p>È una versione iniziale per i test. Su un Linux normale, Sandro gira nella stessa sandbox di Gloxi, quindi la protezione è più debole che in Vilna OS, dove Sandro è un servizio di sistema separato. Non dare a Gloxi cartelle che non puoi permetterti di perdere e fai dei backup.</p>
   </div>
 
-  <p><a href="/it/features/">Guarda cosa sa fare Vilna, situazione per situazione</a></p>
   <p><a href="/it/measurements/">Misurazioni: quanto bene e quanto in fretta lavora Gloxi, risultati deboli compresi</a></p>
+
+  <h2 id="features">Situazioni</h2>
+  <details class="card situation">
+    <summary><span>Non voglio i miei dati nel cloud di altri</span> <span class="state state-now">Si può provare</span></summary>
+    <p class="say">Scrivi: <strong>«Aiutami a scrivere una lettera al padrone di casa.»</strong></p>
+    <p>Gloxi risponde con un modello sul tuo computer. Usa un cloud solo se lo attivi con la tua chiave, e prima maschera i dati personali.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>E se l’assistente rompe qualcosa?</span> <span class="state state-now">Si può provare</span></summary>
+    <p>Gloxi lavora solo nelle cartelle che scegli. Prima di una modifica Sandro mostra cosa succederà e aspetta il tuo «sì». Nell’anteprima la protezione è più debole di quella che ci sarà in Vilna OS.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Ma dove si imposta?</span> <span class="state state-now">Si può provare</span></summary>
+    <p>Gloxi cambia il tema, la luce notturna, la dimensione del testo, il «non disturbare» e l’audio, e ogni modifica si può annullare. Risponde anche alle domande su Vilna con la guida integrata.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Una lettera ufficiale incomprensibile</span> <span class="state state-off">Scritta, disattivata</span></summary>
+    <p>Incolli il testo. Gloxi indica l’ufficio se lo conosce, mostra importi e scadenza come sono scritti nella lettera e cerca segni di truffa. Per ora in ucraino, inglese, spagnolo e polacco. Non è una consulenza legale.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Non sarà una truffa?</span> <span class="state state-off">Scritta, disattivata</span></summary>
+    <p>Incolla il messaggio. Gloxi cerca i segni tipici: richiesta di un codice o di soldi, fretta, indirizzo web camuffato. Non dice mai che un messaggio è sicuro. Per ora in ucraino, inglese, spagnolo e polacco.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Dimentico sempre i pagamenti mensili</span> <span class="state state-off">Scritta, disattivata</span></summary>
+    <p>Gloxi tiene promemoria che si ripetono ogni settimana, mese o anno, e le date le calcola il programma con regole, non le indovina il modello.</p>
+  </details>
+
+  <h2>Tutte le funzioni</h2>
+  <table class="bench features">
+    <caption>Ogni giorno con Gloxi</caption>
+    <thead><tr><th scope="col">Funzione</th><th scope="col">Stato</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Parlare con un modello sul tuo computer, anche senza internet</th><td><span class="state state-now">Si può provare</span></td></tr>
+      <tr><th scope="row">Un modello nel cloud con la tua chiave, dati personali prima mascherati</th><td><span class="state state-now">Si può provare</span></td></tr>
+      <tr><th scope="row">Cercare, leggere e modificare file nelle cartelle consentite, con il tuo permesso</th><td><span class="state state-now">Si può provare</span></td></tr>
+      <tr><th scope="row">Tema scuro, luce notturna, dimensione del testo, audio, con annullamento</th><td><span class="state state-now">Si può provare</span></td></tr>
+      <tr><th scope="row">Risposte su Vilna dalla guida integrata</th><td><span class="state state-now">Si può provare</span></td></tr>
+      <tr><th scope="row">Dice che non ha dati invece di inventare il meteo o un cambio</th><td><span class="state state-now">Si può provare</span></td></tr>
+      <tr><th scope="row">Interfaccia: oggi 10 lingue, presto 15</th><td><span class="state state-now">Si può provare</span></td></tr>
+      <tr><th scope="row">Calendario e posta: da un messaggio a un evento e una bozza di risposta</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
+      <tr><th scope="row">Meteo con le allerte ufficiali</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
+      <tr><th scope="row">Ricerca sul web, se la configuri</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
+      <tr><th scope="row">Ricorda ciò che chiedi e importa la memoria di un altro assistente</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
+      <tr><th scope="row">Parlare invece di scrivere e lettura delle risposte ad alta voce</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Documenti e sicurezza</caption>
+    <thead><tr><th scope="col">Funzione</th><th scope="col">Stato</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Leggere PDF, documenti Word, foto e scansioni</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
+      <tr><th scope="row">Spiegare una lettera ufficiale</th><td><span class="state state-off">Scritta, disattivata</span></td></tr>
+      <tr><th scope="row">Controllare un messaggio per segni di truffa</th><td><span class="state state-off">Scritta, disattivata</span></td></tr>
+      <tr><th scope="row">Date e conti calcolati con regole, non dal modello</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
+      <tr><th scope="row">Promemoria ricorrenti</th><td><span class="state state-off">Scritta, disattivata</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>In arrivo</caption>
+    <thead><tr><th scope="col">Funzione</th><th scope="col">Stato</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Chiedere a Gloxi un’app per un compito</th><td><span class="state state-wip">In lavorazione</span></td></tr>
+      <tr><th scope="row">Gloxi nei programmi di Tinta Office</th><td><span class="state state-wip">In lavorazione</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Cosa significano le etichette</h3>
+  <dl class="facts legend">
+    <dt><span class="state state-now">Si può provare</span></dt><dd>È nell’anteprima Gloxi 0.2.0, che si può scaricare.</dd>
+    <dt><span class="state state-off">Scritta, disattivata</span></dt><dd>Non c’è ancora nell’anteprima 0.2.0. Il codice è scritto e in una versione successiva resterà disattivato in partenza finché non lo avremo controllato meglio.</dd>
+    <dt><span class="state state-code">Scritta, non pubblicata</span></dt><dd>Il codice è scritto; arriverà con una versione successiva di Gloxi o con l’immagine di Vilna OS.</dd>
+    <dt><span class="state state-wip">In lavorazione</span></dt><dd>Ci stiamo ancora lavorando.</dd>
+  </dl>
 
   <h2>Cosa serve</h2>
   <ul>
@@ -182,7 +256,7 @@ flatpak install --user gloxi.flatpak</code></pre></li>
 
 <footer class="site"><div class="wrap">
   <span>Gloxi fa parte di Vilna OS · GPL-3.0-or-later</span>
-  <span><a href="/it/privacy/">Privacy</a> · <a href="/it/feedback/">Opinioni</a> · <a href="/it/security/">Sicurezza</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/it/alpha/">Diventare tester</a> · <a href="/it/privacy/">Privacy</a> · <a href="/it/feedback/">Opinioni</a> · <a href="/it/security/">Sicurezza</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

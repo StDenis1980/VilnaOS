@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.38
+Version:        0.39
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -45,6 +45,8 @@ Source30:       50-vilna-update-notice.conf
 Source31:       vilna-not-metered
 Source32:       50-vilna-metered.conf
 Source33:       vilna-update-now.service
+Source34:       vilna-health-login-screen.sh
+Source35:       50-vilna-health-after-login.conf
 BuildRequires:  systemd-rpm-macros
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
@@ -80,6 +82,8 @@ Requires:       transactional-update
 # chattr, for the snapper plugin that fixes rollbacks on systemd-boot
 Requires:       /usr/bin/chattr
 Requires:       jq
+# Runs the plugin that checks the login screen after an update.
+Requires:       health-checker
 # The login-screen fingerprint overlay (vilna-gdm-fingerprint-overlay).
 Requires:       glib2-tools
 Requires:       /usr/bin/python3
@@ -164,6 +168,8 @@ install -D -m 0644 %{SOURCE28} %{buildroot}%{_sysconfdir}/firewalld/zones/public
 install -D -m 0755 %{SOURCE17} %{buildroot}%{_prefix}/lib/snapper/plugins/20-vilna-loader-preferred.snapper
 install -D -m 0755 %{SOURCE18} %{buildroot}%{_libexecdir}/vilna/health-last-working
 install -D -m 0644 %{SOURCE19} %{buildroot}%{_unitdir}/health-checker.service.d/50-vilna-last-working.conf
+install -D -m 0755 %{SOURCE34} %{buildroot}%{_libexecdir}/health-checker/vilna-login-screen.sh
+install -D -m 0644 %{SOURCE35} %{buildroot}%{_unitdir}/health-checker.service.d/50-vilna-after-login.conf
 install -D -m 0644 %{SOURCE20} %{buildroot}%{_unitdir}/sdbootutil-update-predictions.service.d/50-vilna-after-bless-boot.conf
 install -D -m 0644 %{SOURCE21} %{buildroot}%{_datadir}/vilna/ptyxis/vilna.palette
 install -D -m 0644 %{SOURCE22} %{buildroot}%{_datadir}/user-tmpfiles.d/vilna-ptyxis.conf
@@ -215,6 +221,9 @@ install -D -m 0644 %{SOURCE33} %{buildroot}%{_unitdir}/vilna-update-now.service
 %{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 %dir %{_unitdir}/health-checker.service.d
 %{_unitdir}/health-checker.service.d/50-vilna-last-working.conf
+%{_unitdir}/health-checker.service.d/50-vilna-after-login.conf
+%dir %{_libexecdir}/health-checker
+%{_libexecdir}/health-checker/vilna-login-screen.sh
 %dir %{_unitdir}/sdbootutil-update-predictions.service.d
 %{_unitdir}/sdbootutil-update-predictions.service.d/50-vilna-after-bless-boot.conf
 %dir %{_prefix}/lib/systemd/logind.conf.d
