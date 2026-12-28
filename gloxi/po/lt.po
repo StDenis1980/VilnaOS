@@ -1239,6 +1239,10 @@ msgid "A card number: never saved"
 msgstr "Kortelės numeris: niekada neįrašomas"
 
 #: src/gloxi/gui/memory_import_dialog.py
+msgid "A passport or ID number: never saved"
+msgstr "Paso ar asmens dokumento numeris: niekada neįrašomas"
+
+#: src/gloxi/gui/memory_import_dialog.py
 msgid "A password or secret: never saved"
 msgstr "Slaptažodis ar paslaptis: niekada neįrašoma"
 
