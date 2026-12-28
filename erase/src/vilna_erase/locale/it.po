@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr "Language: it\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Erase everything"
+msgstr "Cancella tutto"
+
+msgid "The disk of this computer is not encrypted, so it cannot be erased securely from here."
+msgstr "Il disco di questo computer non è cifrato, quindi non può essere cancellato in modo sicuro da qui."
+
+msgid "The system disk could not be found, so nothing can be erased."
+msgstr "Il disco di sistema non è stato trovato, quindi non si può cancellare nulla."
+
+msgid "Every account, file, program, setting and password on this computer will be erased."
+msgstr "Tutti gli account, i file, i programmi, le impostazioni e le password di questo computer saranno cancellati."
+
+msgid "This cannot be undone. The computer switches off and Vilna has to be installed again."
+msgstr "L’operazione non può essere annullata. Il computer si spegne e Vilna dovrà essere installato di nuovo."
+
+msgid "Copies in backups and clouds stay. Remove this computer from your online accounts yourself."
+msgstr "Le copie di backup e i file nel cloud restano. Rimuovi tu questo computer dai tuoi account online."
+
+msgid "These stay as they are and may hold your files:"
+msgstr "Questi restano come sono e possono contenere i tuoi file:"
+
+msgid "Accounts that will be erased: {names}"
+msgstr "Account che saranno cancellati: {names}"
+
+msgid "To confirm, type the name of this computer: {name}"
+msgstr "Per confermare, digita il nome di questo computer: {name}"
+
+msgid "The name does not match. Nothing was erased."
+msgstr "Il nome non corrisponde. Non è stato cancellato nulla."
+
+msgid "Cancelled. Nothing was erased."
+msgstr "Annullato. Non è stato cancellato nulla."
+
+msgid "Erasing did not finish. Do not give the computer away yet."
+msgstr "La cancellazione non è terminata. Non cedere ancora il computer."
+
+msgid "The disks could not be read, so nothing can be erased."
+msgstr "Non è stato possibile leggere i dischi, quindi non si può cancellare nulla."
+
+msgid "Run this in a terminal yourself. Nothing was erased."
+msgstr "Eseguilo tu in un terminale. Non è stato cancellato nulla."

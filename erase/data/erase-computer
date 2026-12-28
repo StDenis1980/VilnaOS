@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+import sys
+
+from vilna_erase.wipe import main
+
+sys.exit(main())

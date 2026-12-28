@@ -1,0 +1,126 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Add everyday words to the search keywords of the GNOME Settings panels.
+
+GNOME finds a panel by its name and the Keywords of its .desktop file, so
+"вайфай" or "мишка" found nothing. This adds Vilna's words
+(vilna-settings-words.toml) to Keywords and Keywords[LOCALE] of
+gnome-<panel>-panel.desktop. An rpm file trigger of gnome-branding-Vilna
+runs it after every transaction that installs application files, so an
+update of GNOME Settings gets the words back. A second run changes nothing.
+The phrases are added word by word (see split).
+
+Run: vilna-settings-words [--words FILE] [--applications DIR]
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+WORDS = Path("/usr/share/vilna/settings-words.toml")
+APPLICATIONS = Path("/usr/share/applications")
+ELIDED = re.compile(r"^[dls]'(.{2,})$", re.IGNORECASE)
+LINE = re.compile(r"^Keywords(?:\[([^\]]+)\])?[ \t]*=[ \t]*(.*)$")
+
+
+def language(locale: str) -> str:
+    """ca@valencia and en_GB take the words of ca and en."""
+    return re.split(r"[_.@]", locale)[0]
+
+
+def split(phrases: list[str]) -> list[str]:
+    """Each word of the phrases: Settings compares what is typed with the
+    start of a whole keyword, so a phrase kept as one keyword is found by
+    its first word only. "l'hora" also gives "hora"."""
+    found = []
+    for word in (word for phrase in phrases for word in phrase.split()):
+        found.append(word)
+        if match := ELIDED.match(word):
+            found.append(match[1])
+    return found
+
+
+def extend(value: str, words: list[str]) -> str:
+    """The keyword list with the words it does not have yet at its end."""
+    have = [word for word in value.split(";") if word.strip()]
+    seen = {word.strip().casefold() for word in have}
+    for word in split(words):
+        if word.casefold() not in seen:
+            seen.add(word.casefold())
+            have.append(word)
+    return "".join(f"{word};" for word in have)
+
+
+def add_words(text: str, words: dict[str, list[str]]) -> str:
+    """The .desktop file with the words in its [Desktop Entry] group."""
+    lines = text.split("\n")
+    start = lines.index("[Desktop Entry]") + 1
+    end = next((i for i in range(start, len(lines)) if lines[i].startswith("[")), len(lines))
+    while end > start and not lines[end - 1].strip():
+        end -= 1
+    found: dict[str | None, int] = {}
+    for i in range(start, end):
+        if match := LINE.match(lines[i]):
+            found[match[1]] = i
+    # A language without keywords of its own gets the English ones first:
+    # its new line would otherwise hide them.
+    base = LINE.match(lines[found[None]])[2] if None in found else ""
+    for locale, i in found.items():
+        add = words.get("en" if locale is None else language(locale), [])
+        if add:
+            key = "Keywords" if locale is None else f"Keywords[{locale}]"
+            lines[i] = f"{key}={extend(LINE.match(lines[i])[2], add)}"
+    have = {language(locale) for locale in found if locale is not None}
+    new = [
+        f"Keywords[{lang}]={extend(base, add)}"
+        for lang, add in words.items()
+        if lang != "en" and lang not in have and add
+    ]
+    if None not in found and words.get("en"):
+        new.append(f"Keywords={extend('', words['en'])}")
+    lines[end:end] = new
+    return "\n".join(lines)
+
+
+def replace(path: Path, text: str) -> None:
+    handle, name = tempfile.mkstemp(dir=path.parent, prefix=".vilna-")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8", newline="") as file:
+            file.write(text)
+        os.chmod(name, path.stat().st_mode & 0o7777)
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--words", type=Path, default=WORDS)
+    parser.add_argument("--applications", type=Path, default=APPLICATIONS)
+    args = parser.parse_args(argv)
+    panels = tomllib.loads(args.words.read_text(encoding="utf-8"))
+    status = 0
+    for panel, words in panels.items():
+        path = args.applications / f"gnome-{panel}-panel.desktop"
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_bytes().decode("utf-8")
+            changed = add_words(text, words)
+            if changed != text:
+                replace(path, changed)
+        except (OSError, ValueError) as error:
+            # One broken file does not keep the other panels without words.
+            print(f"vilna-settings-words: {path}: {error}", file=sys.stderr)
+            status = 1
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr "Language: de\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Erase everything"
+msgstr "Alles löschen"
+
+msgid "The disk of this computer is not encrypted, so it cannot be erased securely from here."
+msgstr "Die Festplatte dieses Computers ist nicht verschlüsselt und kann deshalb von hier aus nicht sicher gelöscht werden."
+
+msgid "The system disk could not be found, so nothing can be erased."
+msgstr "Die Systemfestplatte wurde nicht gefunden, daher kann nichts gelöscht werden."
+
+msgid "Every account, file, program, setting and password on this computer will be erased."
+msgstr "Alle Konten, Dateien, Programme, Einstellungen und Passwörter auf diesem Computer werden gelöscht."
+
+msgid "This cannot be undone. The computer switches off and Vilna has to be installed again."
+msgstr "Das kann nicht rückgängig gemacht werden. Der Computer schaltet sich aus und Vilna muss neu installiert werden."
+
+msgid "Copies in backups and clouds stay. Remove this computer from your online accounts yourself."
+msgstr "Sicherungen und Dateien in Clouds bleiben erhalten. Entfernen Sie diesen Computer selbst aus Ihren Online-Konten."
+
+msgid "These stay as they are and may hold your files:"
+msgstr "Diese bleiben unverändert und können Ihre Dateien enthalten:"
+
+msgid "Accounts that will be erased: {names}"
+msgstr "Konten, die gelöscht werden: {names}"
+
+msgid "To confirm, type the name of this computer: {name}"
+msgstr "Geben Sie zur Bestätigung den Namen dieses Computers ein: {name}"
+
+msgid "The name does not match. Nothing was erased."
+msgstr "Der Name stimmt nicht überein. Es wurde nichts gelöscht."
+
+msgid "Cancelled. Nothing was erased."
+msgstr "Abgebrochen. Es wurde nichts gelöscht."
+
+msgid "Erasing did not finish. Do not give the computer away yet."
+msgstr "Das Löschen wurde nicht abgeschlossen. Geben Sie den Computer noch nicht weiter."
+
+msgid "The disks could not be read, so nothing can be erased."
+msgstr "Die Festplatten konnten nicht gelesen werden, daher kann nichts gelöscht werden."
+
+msgid "Run this in a terminal yourself. Nothing was erased."
+msgstr "Führen Sie dies selbst in einem Terminal aus. Es wurde nichts gelöscht."

@@ -347,7 +347,12 @@ def steps(
                 stdin="recovery_key",
             )
         )
-    out.append(Step("install the boot loader", (*sdb, "--no-variables", "install")))
+    # --secure-boot: sdbootutil puts the shim on the ESP only when asked, and
+    # without it the installed system does not start with Secure Boot on. It
+    # keeps the shim on later updates, and works with Secure Boot off too.
+    out.append(
+        Step("install the boot loader", (*sdb, "--no-variables", "--secure-boot", "install"))
+    )
     if encrypted:
         out.append(Step("add the recovery key", (*sdb, "--method=recovery-key", "enroll")))
     if method in WITH_TPM:

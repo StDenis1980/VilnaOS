@@ -177,7 +177,7 @@ def test_the_whole_install_with_tpm2(setup):
         system.first("sha256sum"),
         system.first("useradd"),
         system.first("chpasswd"),
-        system.first("sdbootutil", "install"),
+        system.first("sdbootutil", "--secure-boot", "install"),  # the shim too
         system.first("--method=recovery-key", "enroll"),
         # TPM2 is sealed on the first boot: here a slot for this chip only,
         # slot 0 marked for the first boot to remove, its key for this TPM.

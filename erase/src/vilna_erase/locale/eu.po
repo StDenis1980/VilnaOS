@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr "Language: eu\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Erase everything"
+msgstr "Ezabatu dena"
+
+msgid "The disk of this computer is not encrypted, so it cannot be erased securely from here."
+msgstr "Ordenagailu honen diskoa ez dago zifratuta, beraz ezin da hemendik modu seguruan ezabatu."
+
+msgid "The system disk could not be found, so nothing can be erased."
+msgstr "Ez da sistemako diskoa aurkitu, beraz ezin da ezer ezabatu."
+
+msgid "Every account, file, program, setting and password on this computer will be erased."
+msgstr "Ordenagailu honetako kontu, fitxategi, programa, ezarpen eta pasahitz guztiak ezabatuko dira."
+
+msgid "This cannot be undone. The computer switches off and Vilna has to be installed again."
+msgstr "Hau ezin da desegin. Ordenagailua itzaliko da eta Vilna berriro instalatu beharko da."
+
+msgid "Copies in backups and clouds stay. Remove this computer from your online accounts yourself."
+msgstr "Babeskopiak eta hodeiko fitxategiak gorde egiten dira. Kendu zuk zeuk ordenagailu hau zure lineako kontuetatik."
+
+msgid "These stay as they are and may hold your files:"
+msgstr "Hauek dauden bezala geratzen dira eta zure fitxategiak izan ditzakete:"
+
+msgid "Accounts that will be erased: {names}"
+msgstr "Ezabatuko diren kontuak: {names}"
+
+msgid "To confirm, type the name of this computer: {name}"
+msgstr "Berresteko, idatzi ordenagailu honen izena: {name}"
+
+msgid "The name does not match. Nothing was erased."
+msgstr "Izena ez dator bat. Ez da ezer ezabatu."
+
+msgid "Cancelled. Nothing was erased."
+msgstr "Bertan behera utzi da. Ez da ezer ezabatu."
+
+msgid "Erasing did not finish. Do not give the computer away yet."
+msgstr "Ezabatzea ez da amaitu. Ez eman ordenagailua oraindik."
+
+msgid "The disks could not be read, so nothing can be erased."
+msgstr "Ezin izan dira diskoak irakurri, beraz ezin da ezer ezabatu."
+
+msgid "Run this in a terminal yourself. Nothing was erased."
+msgstr "Exekutatu zuk zeuk terminal batean. Ez da ezer ezabatu."
