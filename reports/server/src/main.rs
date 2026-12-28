@@ -71,6 +71,11 @@ fn run() -> Result<(), String> {
                     ),
                     Err(e) => eprintln!("purge: {e}"),
                 }
+                match purger.store.purge_testers(now()) {
+                    Ok(0) => {}
+                    Ok(n) => eprintln!("deleted {n} tester applications older than 18 months"),
+                    Err(e) => eprintln!("purge: {e}"),
+                }
             }
         });
         let listener = tokio::net::TcpListener::bind(listen)

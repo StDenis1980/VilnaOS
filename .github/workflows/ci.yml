@@ -151,6 +151,8 @@ jobs:
         run: python3 image/tools/test_memcheck.py
       - name: The update gate's verdict and the channel promotion check (image/docs/update-gate.md)
         run: python3 image/tools/test_update_gate.py
+      - name: Only a broken local system can roll an update back (image/docs/update-rollback.md)
+        run: python3 tools/test_health_login_screen.py
       - name: The nightly QEMU boot check, its verdict logic (image/docs/nightly-qemu.md)
         run: |
           python3 image/tools/test_qemu_smoke.py
@@ -873,6 +875,26 @@ jobs:
     defaults:
       run:
         working-directory: mcp/news
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-rates:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/rates
     steps:
       - uses: actions/checkout@v4
         with:

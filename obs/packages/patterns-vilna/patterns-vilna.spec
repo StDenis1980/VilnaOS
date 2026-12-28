@@ -57,6 +57,7 @@ Requires:       vilna-mcp-hardware
 Requires:       vilna-mcp-speedtest
 Requires:       vilna-mcp-reminders
 Requires:       vilna-mcp-news
+Requires:       vilna-mcp-rates
 Requires:       vilna-mcp-weather
 Requires:       vilna-mcp-websearch
 Requires:       vilna-mcp-calendar

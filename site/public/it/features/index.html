@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vilna sa farlo? · Vilna OS</title>
-<meta name="description" content="Cosa sanno fare Vilna OS e l’assistente Gloxi: situazioni di tutti i giorni e una tabella delle funzioni, ognuna con il suo stato: da provare, scritta ma non pubblicata, o ancora in lavorazione.">
+<meta name="description" content="Che cosa sa fare il sistema Vilna OS: situazioni di tutti i giorni e una tabella delle funzioni, ognuna con la fase in cui si trova.">
 <link rel="canonical" href="https://vilnaos.com/it/features/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/features/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/features/">
@@ -22,7 +22,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vilna OS">
 <meta property="og:title" content="Vilna sa farlo? · Vilna OS">
-<meta property="og:description" content="Cosa sanno fare Vilna OS e l’assistente Gloxi: situazioni di tutti i giorni e una tabella delle funzioni, ognuna con il suo stato: da provare, scritta ma non pubblicata, o ancora in lavorazione.">
+<meta property="og:description" content="Che cosa sa fare il sistema Vilna OS: situazioni di tutti i giorni e una tabella delle funzioni, ognuna con la fase in cui si trova.">
 <meta property="og:url" content="https://vilnaos.com/it/features/">
 <meta property="og:image" content="https://vilnaos.com/assets/og/home.jpg">
 <meta property="og:image:width" content="1200">
@@ -60,81 +60,47 @@
   <section class="hero">
     <div>
       <h1>Vilna sa farlo?</h1>
-      <p class="lead">Trova la tua situazione. Per ognuna è scritto chiaramente se si può provare già oggi.</p>
+      <p class="lead">Vilna è un sistema libero e open source basato su openSUSE con il desktop GNOME, pensato perché le cose di ogni giorno siano comprensibili. Ecco che cosa fa. Un’immagine per tutti è prevista per il 2027; i contrassegni mostrano a che punto è ogni parte.</p>
     </div>
-    <img src="/assets/gloxi.svg" alt="Icona di Gloxi" width="140" height="140">
+    <img src="/assets/vilna-icon.svg" alt="" width="140" height="140">
   </section>
 
   <h2>Cosa significano le etichette</h2>
   <dl class="facts legend">
-    <dt><span class="state state-now">Si può provare</span></dt><dd>È nell’anteprima Gloxi 0.2.0, che si può scaricare.</dd>
-    <dt><span class="state state-off">Scritta, disattivata</span></dt><dd>Non c’è ancora nell’anteprima 0.2.0. Il codice è scritto e in una versione successiva resterà disattivato in partenza finché non lo avremo controllato meglio.</dd>
     <dt><span class="state state-code">Scritta, non pubblicata</span></dt><dd>Il codice è scritto; arriverà con una versione successiva di Gloxi o con l’immagine di Vilna OS.</dd>
-    <dt><span class="state state-wip">In lavorazione</span></dt><dd>Ci stiamo ancora lavorando.</dd>
   </dl>
 
   <h2>Situazioni</h2>
   <details class="card situation">
-    <summary><span>Non voglio i miei dati nel cloud di altri</span> <span class="state state-now">Si può provare</span></summary>
-    <p class="say">Scrivi: <strong>«Aiutami a scrivere una lettera al padrone di casa.»</strong></p>
-    <p>Gloxi risponde con un modello sul tuo computer. Usa un cloud solo se lo attivi con la tua chiave, e prima maschera i dati personali.</p>
+    <summary><span>Temo di non riuscire a installarlo</span> <span class="state state-code">Scritta, non pubblicata</span></summary>
+    <p>Il programma di installazione di Vilna può essere una conversazione con Gloxi o una normale procedura guidata senza assistente. Prima di cancellare un disco mostra ogni modifica con parole semplici e aspetta la tua conferma.</p>
   </details>
   <details class="card situation">
-    <summary><span>E se l’assistente rompe qualcosa?</span> <span class="state state-now">Si può provare</span></summary>
-    <p>Gloxi lavora solo nelle cartelle che scegli. Prima di una modifica Sandro mostra cosa succederà e aspetta il tuo «sì». Nell’anteprima la protezione è più debole di quella che ci sarà in Vilna OS.</p>
+    <summary><span>E se mi rubano il portatile?</span> <span class="state state-code">Scritta, non pubblicata</span></summary>
+    <p>Il disco si può cifrare durante l’installazione. Lo apre il chip TPM2, con un PIN se vuoi, oppure la tua passphrase; un PIN o una passphrase proteggono meglio. Il programma di installazione mostra una chiave di ripristino e ti chiede di conservarla.</p>
   </details>
   <details class="card situation">
-    <summary><span>Ma dove si imposta?</span> <span class="state state-now">Si può provare</span></summary>
-    <p class="say">Scrivi: <strong>«Attiva il tema scuro.»</strong></p>
-    <p>Gloxi cambia il tema, la luce notturna, la dimensione del testo, il «non disturbare» e l’audio, e ogni modifica si può annullare. Risponde anche alle domande su Vilna con la guida integrata.</p>
+    <summary><span>Un aggiornamento ha rotto tutto</span> <span class="state state-code">Scritta, non pubblicata</span></summary>
+    <p>Ogni aggiornamento va in un’istantanea separata del sistema e ha effetto dopo il riavvio. Se il sistema non si avvia correttamente, Vilna torna da sola all’istantanea precedente; puoi anche sceglierla nel menu di avvio.</p>
   </details>
   <details class="card situation">
-    <summary><span>Una lettera ufficiale incomprensibile</span> <span class="state state-off">Scritta, disattivata</span></summary>
-    <p class="say">Scrivi: <strong>“Explain this letter.”</strong></p>
-    <p>Incolli il testo. Gloxi indica l’ufficio se lo conosce, mostra importi e scadenza come sono scritti nella lettera e cerca segni di truffa. Per ora in ucraino, inglese, spagnolo e polacco. Non è una consulenza legale.</p>
+    <summary><span>Ho paura di perdere i miei file</span> <span class="state state-code">Scritta, non pubblicata</span></summary>
+    <p>Copie di sicurezza cifrate su un disco, una chiavetta USB o un server, e cartelle OneDrive per le quali scegli ogni volta: tenere sul dispositivo, aprire su richiesta o non sincronizzare. Per ora sono entrambi prototipi.</p>
   </details>
   <details class="card situation">
-    <summary><span>Non sarà una truffa?</span> <span class="state state-off">Scritta, disattivata</span></summary>
-    <p class="say">Scrivi: <strong>“Is this a scam?”</strong></p>
-    <p>Incolla il messaggio. Gloxi cerca i segni tipici: richiesta di un codice o di soldi, fretta, indirizzo web camuffato. Non dice mai che un messaggio è sicuro. Per ora in ucraino, inglese, spagnolo e polacco.</p>
+    <summary><span>Posso fidarmi di questa app?</span> <span class="state state-code">Scritta, non pubblicata</span></summary>
+    <p>Il negozio dice con parole semplici a che cosa ha accesso un’app Flatpak.</p>
   </details>
   <details class="card situation">
-    <summary><span>Dimentico sempre i pagamenti mensili</span> <span class="state state-off">Scritta, disattivata</span></summary>
-    <p class="say">Scrivi: <strong>«Ricordami ogni mese, il 5, di pagare internet.»</strong></p>
-    <p>Gloxi tiene promemoria che si ripetono ogni settimana, mese o anno, e le date le calcola il programma con regole, non le indovina il modello.</p>
+    <summary><span>Vengo da Windows</span> <span class="state state-code">Scritta, non pubblicata</span></summary>
+    <p>Il disco di Windows si può leggere, e Vilna dice chiaramente quali file sono solo nel cloud. I giochi passano da Steam e i pacchetti .deb si installano in un contenitore Debian separato.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Un altro agente IA vuole controllare il mio computer</span> <span class="state state-code">Scritta, non pubblicata</span></summary>
+    <p>Puoi dare a Claude Desktop, Cursor o Goose accesso al sistema tramite Sandro: allora vedi che cosa succederà e decidi tu.</p>
   </details>
 
   <h2>Tutte le funzioni</h2>
-  <table class="bench features">
-    <caption>Ogni giorno con Gloxi</caption>
-    <thead><tr><th scope="col">Funzione</th><th scope="col">Stato</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Parlare con un modello sul tuo computer, anche senza internet</th><td><span class="state state-now">Si può provare</span></td></tr>
-      <tr><th scope="row">Un modello nel cloud con la tua chiave, dati personali prima mascherati</th><td><span class="state state-now">Si può provare</span></td></tr>
-      <tr><th scope="row">Cercare, leggere e modificare file nelle cartelle consentite, con il tuo permesso</th><td><span class="state state-now">Si può provare</span></td></tr>
-      <tr><th scope="row">Tema scuro, luce notturna, dimensione del testo, audio, con annullamento</th><td><span class="state state-now">Si può provare</span></td></tr>
-      <tr><th scope="row">Risposte su Vilna dalla guida integrata</th><td><span class="state state-now">Si può provare</span></td></tr>
-      <tr><th scope="row">Dice che non ha dati invece di inventare il meteo o un cambio</th><td><span class="state state-now">Si può provare</span></td></tr>
-      <tr><th scope="row">Interfaccia: oggi 10 lingue, presto 15</th><td><span class="state state-now">Si può provare</span></td></tr>
-      <tr><th scope="row">Calendario e posta: da un messaggio a un evento e una bozza di risposta</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
-      <tr><th scope="row">Meteo con le allerte ufficiali</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
-      <tr><th scope="row">Ricerca sul web, se la configuri</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
-      <tr><th scope="row">Ricorda ciò che chiedi e importa la memoria di un altro assistente</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
-      <tr><th scope="row">Parlare invece di scrivere e lettura delle risposte ad alta voce</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
-    </tbody>
-  </table>
-  <table class="bench features">
-    <caption>Documenti e sicurezza</caption>
-    <thead><tr><th scope="col">Funzione</th><th scope="col">Stato</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Leggere PDF, documenti Word, foto e scansioni</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
-      <tr><th scope="row">Spiegare una lettera ufficiale</th><td><span class="state state-off">Scritta, disattivata</span></td></tr>
-      <tr><th scope="row">Controllare un messaggio per segni di truffa</th><td><span class="state state-off">Scritta, disattivata</span></td></tr>
-      <tr><th scope="row">Date e conti calcolati con regole, non dal modello</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
-      <tr><th scope="row">Promemoria ricorrenti</th><td><span class="state state-off">Scritta, disattivata</span></td></tr>
-      <tr><th scope="row">Gli altri agenti IA (Claude Desktop, Cursor, Goose) arrivano al sistema solo tramite Sandro</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
-    </tbody>
-  </table>
   <table class="bench features">
     <caption>Il sistema Vilna OS</caption>
     <thead><tr><th scope="col">Funzione</th><th scope="col">Stato</th></tr></thead>
@@ -144,24 +110,18 @@
       <tr><th scope="row">Copie di sicurezza e cartelle cloud</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
       <tr><th scope="row">Un installatore con cui si può parlare, con salvataggio della chiave di ripristino</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
       <tr><th scope="row">Passare da Windows: giochi con Steam, pacchetti .deb</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
-    </tbody>
-  </table>
-  <table class="bench features">
-    <caption>In arrivo</caption>
-    <thead><tr><th scope="col">Funzione</th><th scope="col">Stato</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Chiedere a Gloxi un’app per un compito</th><td><span class="state state-wip">In lavorazione</span></td></tr>
-      <tr><th scope="row">Gloxi nei programmi di Tinta Office</th><td><span class="state state-wip">In lavorazione</span></td></tr>
+      <tr><th scope="row">Agli altri agenti IA (Claude Desktop, Cursor, Goose) si può dare accesso al sistema tramite Sandro</th><td><span class="state state-code">Scritta, non pubblicata</span></td></tr>
     </tbody>
   </table>
 
-  <p><a class="button" href="/it/gloxi/#install">Installazione</a></p>
-  <p><a href="/it/measurements/">Misurazioni: quanto bene e quanto in fretta lavora Gloxi, risultati deboli compresi</a></p>
+  <h2>E l’assistente?</h2>
+  <p>L’assistente è Gloxi. La sua anteprima 0.2.0 si può provare già oggi su qualsiasi Linux con GNOME. Nella sua pagina c’è scritto che cosa sa fare e che cosa non ancora.</p>
+  <p><a class="button" href="/it/gloxi/#install">Prova Gloxi</a> <a class="button secondary" href="/it/gloxi/#features">Che cosa sa fare Gloxi</a></p>
 </div></main>
 
 <footer class="site"><div class="wrap">
   <span>Vilna OS · Basato su openSUSE</span>
-  <span><a href="/it/privacy/">Privacy</a> · <a href="/it/feedback/">Opinioni</a> · <a href="/it/security/">Sicurezza</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/it/alpha/">Diventare tester</a> · <a href="/it/privacy/">Privacy</a> · <a href="/it/feedback/">Opinioni</a> · <a href="/it/security/">Sicurezza</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>
