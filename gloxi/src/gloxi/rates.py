@@ -258,7 +258,12 @@ def doubt(text: str, arguments: object) -> str | None:
     same = source == target
     if not same and (not named or fits):
         return None
-    if len(named) == 1 or not _PLAIN.fullmatch(amount) or len(amount) > 24:
+    if (
+        not named
+        or (len(named) == 1 and not same)
+        or not _PLAIN.fullmatch(amount)
+        or len(amount) > 24
+    ):
         return "100 EUR → PLN"
     codes = ["USD" if "USD" in c else min(c) for c in named]
     if same:
@@ -268,6 +273,8 @@ def doubt(text: str, arguments: object) -> str | None:
     else:
         first = source if source in union else codes[0]
         second = next((c for c in codes if c != first), codes[1])
+    if first not in CODES or second not in CODES:
+        return "100 EUR → PLN"  # the model's own code: the example must be readable
     return f"{amount} {first} → {second}"
 
 

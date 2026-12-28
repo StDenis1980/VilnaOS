@@ -206,6 +206,9 @@ def test_with_the_flag_off_the_question_goes_on_as_before(sandro, monkeypatch):
         ("скільки злотих дадуть за 300 баксів", ("USD", "UAH"), "300 USD → PLN"),
         # Measured: crowns not read, the model called PLN to PLN and then said 420 = 420.
         ("Obiad w Pradze kosztował 420 koron, ile to złotych?", ("PLN", "PLN"), "420 CZK → PLN"),
+        # Review of #941: the same currency twice and none named raised IndexError.
+        ("а 50?", ("PLN", "PLN"), "100 EUR → PLN"),
+        ("420 koron", ("XXX", "XXX"), "100 EUR → PLN"),
         ("wie viel Franken sind das?", ("USD", "EUR"), "100 EUR → PLN"),
         ("I have 50 GBP, what is that in dollars", ("GBP", "EUR"), "50 GBP → USD"),
     ],
