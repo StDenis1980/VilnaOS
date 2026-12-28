@@ -27,7 +27,9 @@ BuildRequires:  python-rpm-macros
 Requires:       python3 >= 3.11
 # The service it talks to over /run/vilna-reportd/control.
 Requires:       vilna-reportd
-# pkexec, to change the answer about crash reports (polkit asks an administrator).
+# pkexec changes the answer about crash reports; polkit asks an administrator.
+# On openSUSE pkexec is a package of its own (#955).
+Requires:       pkexec
 Requires:       polkit
 Requires:       python3-gobject
 Requires:       typelib(Adw) = 1
