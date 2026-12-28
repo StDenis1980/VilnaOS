@@ -219,3 +219,12 @@ def test_an_agent_is_shown_by_its_program_name_not_its_app_id(monkeypatch):
     # No desktop file: the app-id still says who it is. Other sources stay as they are.
     assert confirm.source_label("agent:unknown.App") == "unknown.App"
     assert confirm.source_label("web:example.org") == "web:example.org"
+
+
+def test_a_tools_source_is_named_by_what_it_does():
+    """#983: not ``org.vilna.mcp.files.read``; an unknown source stays as it is."""
+    from sandro import confirm
+
+    shown = confirm.source_label("org.vilna.mcp.files.read")
+    assert shown and "org.vilna" not in shown
+    assert confirm.source_label("org.example.unknown.read") == "org.example.unknown.read"

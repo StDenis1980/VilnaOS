@@ -41,6 +41,7 @@ from gloxi import (
     rates,
     recipes,
     refusals,
+    reminder_claim,
     scam_check,
     search_confirm,
     secretary,
@@ -397,6 +398,8 @@ class Conversation:
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
         self.refusals = refusals.RefusalMemory()
+        # A reminder or an event was really saved in this conversation (#968).
+        self._reminder_saved = False
         self.system_prompt = system_prompt
         self.today = today
         self.max_turns = max_turns
@@ -441,6 +444,7 @@ class Conversation:
         self._confirming = self._approved = None
         self._recent_sources, self._follow_ups = [], 0
         self.refusals.reset()
+        self._reminder_saved = False
         self.router.new_conversation()
         if self.tools:
             self.tools.reset()
@@ -725,6 +729,12 @@ class Conversation:
     def _tool_done(self, outcome: ToolOutcome) -> None:
         if self._turn is not None:
             self._turn.called(outcome.label, outcome.operation, outcome.status, outcome.code)
+        if (
+            outcome.status == "done"
+            and outcome.label in ("reminders", "calendar")
+            and not outcome.operation.startswith(("list", "get", "search", "read"))
+        ):
+            self._reminder_saved = True
         if self.on_tool:
             self.on_tool(outcome)
 
@@ -1386,6 +1396,10 @@ class Conversation:
             yield told
         if general and not ran_any and "".join(parts).strip():
             told = f"\n\n{general_question.says(mail_flow.language(text))}"
+            parts.append(told)
+            yield told
+        if not self._reminder_saved and reminder_claim.claimed(text, "".join(parts)):
+            told = f"\n\n{reminder_claim.note(mail_flow.language(text))}"
             parts.append(told)
             yield told
         # Tool messages are not kept: file contents stay out of the history,
