@@ -5,10 +5,12 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from sandro import i18n as sandro_i18n
 
 from gloxi import tools
 from gloxi.gui import cards
+
+# The titles are Sandro's translations; the gloxi RPM build runs without the package.
+sandro_i18n = pytest.importorskip("sandro.i18n")
 
 MANIFEST = Path(sandro_i18n.__file__).parent / "manifests" / "org.vilna.mcp.files.toml"
 
