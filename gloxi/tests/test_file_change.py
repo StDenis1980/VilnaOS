@@ -41,12 +41,12 @@ def test_other_requests_get_no_note(text):
     assert not file_change.wants(text)
 
 
-def test_the_note_says_whether_a_function_could_change_it():
+def test_the_note_goes_out_only_when_nothing_can_write():
     text = "Change the date in notes.txt to 7 January"
     without = chat.extras(text, language_hint="inline")
     with_write = chat.extras(text, language_hint="inline", can_write=True)
     assert "cannot change files" in without
-    assert "Only a function call" in with_write
+    assert "nothing has been changed" not in with_write
 
 
 def test_a_how_to_question_gets_no_note():

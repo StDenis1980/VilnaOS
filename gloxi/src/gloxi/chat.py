@@ -257,7 +257,8 @@ def extras(
     later message of a conversation; by default it follows ``language_hint``.
     Without ``can_read`` (no function reads files now) a named file path gets
     a note that it has not been read (``unread_file``). A request to change a
-    file gets a note that nothing has been changed (``file_change``).
+    file gets a note that nothing has been changed (``file_change``), unless a
+    function can write (``can_write``).
     """
     if quote_hint is None:
         quote_hint = language_hint == "inline"

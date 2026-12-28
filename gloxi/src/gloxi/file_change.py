@@ -5,6 +5,9 @@ Asked to change a date in a notes file, a small local model sometimes answered
 "I will change it, please wait" and called no function. The request now says
 next to the person's words that nothing has been changed.
 
+The note goes out only when no function can write. With one, a note made the
+model replace a whole notes file with one line, without reading it (measured).
+
 The rules need both a verb that changes text and a word or name for a file, so
 "change the theme" or "what is in this file" get no note.
 """
@@ -48,10 +51,6 @@ _CANNOT = (
     "(You cannot change files now, and nothing has been changed. Say that you cannot "
     "change it; do not promise to.)"
 )
-_NOT_YET = (
-    "(Nothing has been changed yet. Only a function call changes a file: call one, or "
-    "say that you have not changed it. Do not promise to change it later.)"
-)
 # A reminder, a calendar event or an app's settings that only mention files are
 # not a change to a file: the note would make the model refuse them.
 _ELSEWHERE = re.compile(
@@ -75,4 +74,4 @@ def note(text: str, *, can_write: bool) -> str | None:
     """The note for a request to change a file, or None for any other message."""
     if not wants(text):
         return None
-    return _NOT_YET if can_write else _CANNOT
+    return None if can_write else _CANNOT
