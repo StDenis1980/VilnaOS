@@ -26,3 +26,18 @@ msgstr "{folder}: všechny soubory ({count}) jsou na disku"
 
 msgid "Show in Files"
 msgstr "Zobrazit v Souborech"
+
+msgid "These folders were moved into OneDrive, so copy your files from there: {folders}."
+msgstr "Tyto složky byly přesunuty do OneDrivu, takže soubory kopírujte odtud: {folders}."
+
+msgid "Google documents on this disk are only links, not the documents themselves: {count}. Download them from drive.google.com."
+msgstr "Dokumenty Google na tomto disku jsou jen odkazy, ne samotné dokumenty: {count}. Stáhněte je z drive.google.com."
+
+msgid "Google Drive was used on this computer. Files that it only streams are not on this disk. Download them from drive.google.com."
+msgstr "Na tomto počítači se používal Disk Google. Soubory, které jen streamuje, na tomto disku nejsou. Stáhněte je z drive.google.com."
+
+msgid "Before you copy files from the Windows disk"
+msgstr "Než zkopírujete soubory z disku Windows"
+
+msgid "{folder}: not fully checked. Files found on the disk: {count}; others may be only in the cloud."
+msgstr "{folder}: nezkontrolováno vše. Soubory nalezené na disku: {count}; jiné mohou být jen v cloudu."

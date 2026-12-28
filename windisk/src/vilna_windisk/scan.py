@@ -38,11 +38,40 @@ UNSUPPORTED_LINK = "unsupported reparse"
 # cannot be read. "OneDrive - Company" is OneDrive for work.
 CLOUD_NAMES = ("onedrive", "dropbox", "icloud", "nextcloud", "google drive")
 
+# Where iCloud for Windows keeps iCloud Photos: one level below the others.
+CLOUD_SUBFOLDERS = (("Pictures", "iCloud Photos"),)
+
+# The names OneDrive gives «Desktop», «Documents» and «Pictures» when it moves them
+# into itself (folder backup), in English and in the Windows display languages Vilna
+# is translated into, plus Russian. The profile folder keeps its English name.
+KNOWN_FOLDERS = {
+    "Desktop": (
+        "Desktop", "Робочий стіл", "Рабочий стол", "Escritorio", "Pulpit", "Bureau",
+        "Área de Trabalho", "Ambiente de Trabalho", "Escriptori", "Plocha",
+        "Darbalaukis", "Mahaigaina",
+    ),
+    "Documents": (
+        "Documents", "Документи", "Документы", "Documentos", "Dokumenty", "Dokumente",
+        "Documenti", "Documente", "Dokumentai", "Dokumentuak",
+    ),
+    "Pictures": (
+        "Pictures", "Зображення", "Изображения", "Imágenes", "Obrazy", "Bilder", "Images",
+        "Immagini", "Imagens", "Imatges", "Imagini", "Obrázky", "Paveikslėliai", "Irudiak",
+    ),
+}  # fmt: skip
+
+# Google Docs, Sheets, Slides… on a computer: a small file that only points to the
+# document on Google's servers.
+GOOGLE_LINKS = (".gdoc", ".gsheet", ".gslides", ".gdraw", ".gform", ".gsite", ".gmap", ".gjam")
+
 # A scan stops after this many entries or seconds; the result then says
 # "at least". A OneDrive folder can hold hundreds of thousands of files.
 MAX_ENTRIES = 50_000
 MAX_SECONDS = 10.0
 EXAMPLES = 5
+# «check --all», run by hand before copying: list every file that would be missed.
+ALL_ENTRIES = 2_000_000
+ALL_SECONDS = 600.0
 
 
 def ntfs_attributes(path: str | os.PathLike[str]) -> int | None:
@@ -105,6 +134,7 @@ def scan(
     attributes: Callable[[str], int | None] = ntfs_attributes,
     max_entries: int = MAX_ENTRIES,
     max_seconds: float = MAX_SECONDS,
+    max_examples: int = EXAMPLES,
     clock: Callable[[], float] = time.monotonic,
 ) -> Report:
     """Counts the files in ``folder`` that are only in the cloud, and those on the disk."""
@@ -136,7 +166,7 @@ def scan(
                         if entry.is_symlink():
                             if unsupported_link(entry.path):
                                 report.unreadable_inside += 1
-                                _example(report, folder, entry.path)
+                                _example(report, folder, entry.path, max_examples)
                             continue
                         if entry.is_dir(follow_symlinks=False):
                             stack.append(entry.path)
@@ -144,20 +174,22 @@ def scan(
                         if not entry.is_file(follow_symlinks=False):
                             continue
                     except OSError:
+                        report.complete = False
                         continue
                     attrs = attributes(entry.path)
                     if attrs is not None and attrs & CLOUD_ONLY:
                         report.cloud_only += 1
-                        _example(report, folder, entry.path)
+                        _example(report, folder, entry.path, max_examples)
                     else:
                         report.local += 1
         except OSError:
+            report.complete = False  # a folder that cannot be listed was not checked
             continue
     return report
 
 
-def _example(report: Report, folder: Path, path: str) -> None:
-    if len(report.examples) < EXAMPLES:
+def _example(report: Report, folder: Path, path: str, limit: int) -> None:
+    if len(report.examples) < limit:
         report.examples.append(os.path.relpath(path, folder))
 
 
@@ -203,7 +235,124 @@ def cloud_folders(
                 attrs is None and named
             ):
                 found.append(Path(child.path))
+        for parts in CLOUD_SUBFOLDERS:
+            sub = _real_dir(Path(home.path), *parts)
+            if sub is not None:
+                found.append(sub)
     return found
+
+
+def _real_dir(base: Path, *parts: str) -> Path | None:
+    """``base/part/…`` when every step is a folder and not a link."""
+    for part in parts:
+        base = base / part
+        if base.is_symlink() or not base.is_dir():
+            return None
+    return base
+
+
+def _homes(volume: Path) -> list[Path]:
+    users = volume / "Users"
+    if users.is_symlink():
+        return []
+    try:
+        with os.scandir(users) as entries:
+            return sorted(Path(e.path) for e in entries if not e.is_symlink() and e.is_dir())
+    except OSError:
+        return []
+
+
+def _has_files(folder: Path) -> bool:
+    """True when the folder holds anything besides Windows' own desktop.ini."""
+    try:
+        with os.scandir(folder) as entries:
+            return any(e.name.casefold() != "desktop.ini" for e in entries)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True  # unknown: do not claim it is empty
+
+
+@dataclass
+class Notes:
+    """What else on a Windows disk would be lost by copying the usual folders."""
+
+    # "OneDrive/Documents": Documents moved into OneDrive, the old folder is empty.
+    moved: list[str] = field(default_factory=list)
+    google_links: int = 0
+    google_drive: bool = False  # Google Drive for desktop was used here
+    complete: bool = True
+
+    def __bool__(self) -> bool:
+        return bool(self.moved or self.google_links or self.google_drive)
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "kind": "disk",
+            "moved_into_onedrive": [_printable(m) for m in self.moved],
+            "google_links": self.google_links,
+            "google_drive": self.google_drive,
+            "complete": self.complete,
+        }
+
+
+def disk_notes(
+    volume: Path,
+    *,
+    max_entries: int = MAX_ENTRIES,
+    max_seconds: float = MAX_SECONDS,
+    clock: Callable[[], float] = time.monotonic,
+) -> Notes:
+    """Known folders moved into OneDrive and Google's pointer files, in every home.
+
+    Only names are read. Application data (``AppData``) is not walked.
+    """
+    notes = Notes()
+    homes = _homes(volume)
+    for home in homes:
+        if _real_dir(home, "AppData", "Local", "Google", "DriveFS") is not None:
+            notes.google_drive = True
+        try:
+            with os.scandir(home) as entries:
+                drives = sorted(
+                    e.name
+                    for e in entries
+                    if e.name.casefold().startswith("onedrive")
+                    and not e.is_symlink()
+                    and e.is_dir()
+                )
+        except OSError:
+            continue
+        for drive in drives:
+            for profile, names in KNOWN_FOLDERS.items():
+                if _has_files(home / profile):
+                    continue
+                for name in names:
+                    moved = _real_dir(home, drive, name)
+                    if moved is not None and _has_files(moved):
+                        notes.moved.append(f"{drive}/{name}")
+    deadline = clock() + max_seconds
+    seen = 0
+    stack = [str(h) for h in homes]
+    skip = {str(h / "AppData") for h in homes}
+    while stack:
+        try:
+            with os.scandir(stack.pop()) as entries:
+                for entry in entries:
+                    seen += 1
+                    if seen > max_entries or clock() > deadline:
+                        notes.complete = False
+                        return notes
+                    if entry.is_symlink():
+                        continue
+                    if entry.is_dir(follow_symlinks=False):
+                        if entry.path not in skip:
+                            stack.append(entry.path)
+                    elif entry.name.casefold().endswith(GOOGLE_LINKS):
+                        notes.google_links += 1
+        except OSError:
+            notes.complete = False
+    return notes
 
 
 def check_volume(
@@ -212,10 +361,17 @@ def check_volume(
     attributes: Callable[[str], int | None] = ntfs_attributes,
     max_entries: int = MAX_ENTRIES,
     max_seconds: float = MAX_SECONDS,
+    max_examples: int = EXAMPLES,
 ) -> list[Report]:
     """A report for every cloud folder on a Windows disk."""
     return [
-        scan(folder, attributes=attributes, max_entries=max_entries, max_seconds=max_seconds)
+        scan(
+            folder,
+            attributes=attributes,
+            max_entries=max_entries,
+            max_seconds=max_seconds,
+            max_examples=max_examples,
+        )
         for folder in cloud_folders(volume, attributes=attributes)
     ]
 
