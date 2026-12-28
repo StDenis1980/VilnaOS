@@ -835,6 +835,12 @@ class Main(unittest.TestCase):
             problems = cs.check_files(Path(tmp), ["a.sh", "b.sh"])
         self.assertEqual([(p.path, p.rule) for p in problems], [("a.sh", "eval")])
 
+    def test_a_file_over_the_size_limit_is_refused_without_parsing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "big.sh").write_bytes(b"eval $x\n" * (cs.MAX_BYTES // 8 + 1))
+            problems = cs.check_files(Path(tmp), ["big.sh"])
+        self.assertEqual([(p.rule, p.warning) for p in problems], [("size", False)])
+
 
 class RealRepo(unittest.TestCase):
     def test_tracked_scripts_have_no_errors(self) -> None:
