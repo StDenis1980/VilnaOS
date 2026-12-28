@@ -474,19 +474,11 @@ def test_city_cases_restores_known_forms_when_forced(written: str, town: str) ->
     assert _fold(city_cases.to_nominative(written, force=True)) == _fold(town)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug D267-4: city_cases cuts the ending of an ordinary time word",
-)
 @pytest.mark.parametrize("word", ["сьогодні", "влітку", "тижні", "вранці", "сьогодні ввечері"])
 def test_city_cases_leaves_ordinary_time_words_alone(word: str) -> None:
     assert city_cases.to_nominative(word, lang="uk", force=True) == word
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug D267-5: a typographic apostrophe makes city_cases read -ському as -ський",
-)
 def test_city_cases_treats_apostrophe_variants_alike() -> None:
     straight = city_cases.to_nominative("Кам'янському", force=True)
     curly = city_cases.to_nominative("Кам’янському", force=True)
@@ -621,10 +613,6 @@ PL_CS_DAY_FOLLOW_UPS = [
 ]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug D267-6: Polish and Czech weekday names are not in _NOT_PLACES",
-)
 @pytest.mark.parametrize(("text", "previous"), PL_CS_DAY_FOLLOW_UPS)
 def test_polish_and_czech_follow_up_about_a_weekday_keeps_the_previous_place(
     text: str, previous: str
@@ -639,8 +627,6 @@ def test_polish_follow_up_with_a_model_that_echoes_the_weekday() -> None:
     # Documents the consequence: "piątek" is a listed town, so the echoed day becomes a place.
     _, calls, _ = _follow_up("a w piątek?", {"place": "piątek", "days": 0}, "Краків")
     assert calls
-    if _places(calls) == ["piątek"]:
-        pytest.xfail("Bug D267-6: the echoed weekday 'piątek' is sent as the place")
     assert _places(calls) == ["Краків"]
 
 

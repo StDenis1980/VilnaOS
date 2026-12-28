@@ -9,6 +9,7 @@ real values never leave the device: they live only in this object's memory.
 
 from __future__ import annotations
 
+import bisect
 import re
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from typing import Any
@@ -65,6 +66,7 @@ class Masker:
         self._count: dict[Kind, int] = {}
         self._by_number: dict[int, list[tuple[str, str]]] = {}
         self._reserved: set[str] = set()
+        self._known_values: set[str] = set()
 
     def __repr__(self) -> str:
         # Never print the values: this object ends up in logs and tracebacks.
@@ -75,14 +77,15 @@ class Masker:
 
     def mask(self, text: str) -> str:
         """Replace every finding in ``text`` with its placeholder."""
-        known = (value for _, value in self._placeholder_of)
+        known = self._known_values
         # A placeholder already in the text (put there by another masker, such as
         # Gloxi's password hider) is not a value: masking it again gave [[SECRET_1]].
         placed = [m.span() for m in PLACEHOLDER_RE.finditer(text)]
+        placed_starts = [start for start, _ in placed]
         found = [
             f
             for f in detect(text, self.kinds, strict=self.strict, known=known)
-            if not any(f.start < end and start < f.end for start, end in placed)
+            if not _overlaps(placed, placed_starts, f.start, f.end)
         ]
         self._reserve(text, found)
         parts: list[str] = []
@@ -224,6 +227,7 @@ class Masker:
             self._count[kind] = n
             placeholder = f"[{kind.value}_{n}]"
             self._placeholder_of[key] = placeholder
+            self._known_values.add(key[1])
             self._value_of[placeholder] = value
             self._by_number.setdefault(n, []).append((kind.value, placeholder))
         return placeholder
@@ -233,15 +237,25 @@ class Masker:
         in any of the forms read back (a value that is hidden is not seen)."""
         if not any(c.isdigit() for c in text):
             return
-        hidden = [(f.start, f.end) for f in found]
+        hidden = sorted((f.start, f.end) for f in found)
+        hidden_starts = [start for start, _ in hidden]
         for pattern in (LOOSE_RE, BARE_RE):
             for m in pattern.finditer(text):
-                if any(m.start() < end and start < m.end() for start, end in hidden):
+                if _overlaps(hidden, hidden_starts, m.start(), m.end()):
                     continue
                 kind = re.sub(r"[ -]", "_", m.group("kind")).upper()
                 exact = f"[{kind}_{int(m.group('n'))}]"
                 if exact not in self._value_of:
                     self._reserved.add(exact)
+
+
+def _overlaps(spans: list[tuple[int, int]], starts: list[int], start: int, end: int) -> bool:
+    """Does ``[start, end)`` overlap one of ``spans`` (sorted, not overlapping each other)?
+
+    Only the last span that starts before ``end`` can reach into the range, so the
+    check is logarithmic instead of a scan of every span."""
+    i = bisect.bisect_left(starts, end) - 1
+    return i >= 0 and spans[i][1] > start
 
 
 def _substitute(text: str, fn: Callable[[re.Match], str]) -> str:

@@ -26,3 +26,18 @@ msgstr "{folder}: els {count} fitxers estan en el disc"
 
 msgid "Show in Files"
 msgstr "Mostra en Fitxers"
+
+msgid "These folders were moved into OneDrive, so copy your files from there: {folders}."
+msgstr "Estes carpetes s'han mogut a OneDrive, així que copieu els fitxers des d'allí: {folders}."
+
+msgid "Google documents on this disk are only links, not the documents themselves: {count}. Download them from drive.google.com."
+msgstr "Els documents de Google d'este disc només són enllaços, no els documents: {count}. Baixeu-los de drive.google.com."
+
+msgid "Google Drive was used on this computer. Files that it only streams are not on this disk. Download them from drive.google.com."
+msgstr "En este ordinador s'ha fet servir Google Drive. Els fitxers que només transmet no són en este disc. Baixeu-los de drive.google.com."
+
+msgid "Before you copy files from the Windows disk"
+msgstr "Abans de copiar fitxers del disc del Windows"
+
+msgid "{folder}: not fully checked. Files found on the disk: {count}; others may be only in the cloud."
+msgstr "{folder}: no s'ha comprovat tot. Fitxers trobats al disc: {count}; uns altres poden ser només al núvol."

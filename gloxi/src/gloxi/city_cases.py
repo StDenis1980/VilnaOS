@@ -1127,6 +1127,100 @@ def _apply_case(template: str, target: str) -> str:
     return target
 
 
+# Apostrophes people type inside Ukrainian names: the modifier letter ʼ and the
+# typographic ’. The tables and rules are written with the straight apostrophe.
+_EDGE_PUNCT = "?!.,;:\"'’ʼ"
+_APOSTROPHES = str.maketrans({"’": "'", "ʼ": "'"})
+
+
+def _straight_apostrophes(text: str) -> str:
+    """``text`` with ʼ and ’ written as the straight apostrophe (same length)."""
+    return text.translate(_APOSTROPHES)
+
+
+# Ordinary Ukrainian words of time that are not places, but whose endings the case
+# rules would cut or rewrite: "сьогодні" -> "сьогодн", "вранці" -> "вранка".
+# A phrase that contains one of them is left as written.
+_ORDINARY_UK_WORDS: frozenset[str] = frozenset(
+    {
+        # days
+        "сьогодні",
+        "вчора",
+        "завтра",
+        "післязавтра",
+        "позавчора",
+        # parts of the day
+        "вранці",
+        "уранці",
+        "зранку",
+        "спозаранку",
+        "щоранку",
+        "ввечері",
+        "увечері",
+        "вночі",
+        "уночі",
+        "щоночі",
+        "вдень",
+        "удень",
+        "пополудні",
+        "опівдні",
+        "опівночі",
+        "напередодні",
+        "ранку",
+        "ночі",
+        "півночі",
+        "світанку",
+        # weeks, months, seasons
+        "тижні",
+        "вихідні",
+        "місяці",
+        "році",
+        "годині",
+        "хвилині",
+        "секунді",
+        "влітку",
+        "взимку",
+        "навесні",
+        "весні",
+        "осені",
+        "зимі",
+        "літі",
+        "січні",
+        "лютім",
+        "березні",
+        "квітні",
+        "травні",
+        "червні",
+        "липні",
+        "серпні",
+        "вересні",
+        "жовтні",
+        "листопаді",
+        "грудні",
+        # weekdays in the cases a message uses
+        "понеділку",
+        "вівторку",
+        "середині",
+        "п'ятниці",
+        "неділі",
+        # other common adverbs
+        "тоді",
+        "відтоді",
+        "досі",
+        "надалі",
+        "надворі",
+        "заході",
+        "сході",
+    }
+)
+
+
+def _ordinary_uk_phrase(text: str) -> bool:
+    """Whether ``text`` contains an ordinary Ukrainian time word (not a place)."""
+    words = _straight_apostrophes(text).casefold().split()
+    return any(word.strip(_EDGE_PUNCT) in _ORDINARY_UK_WORDS for word in words)
+
+
 def _strip_preposition(text: str, lang: str | None) -> str:
     """Strip a leading weather preposition when followed by a city name."""
     parts = text.split(None, 1)
@@ -1179,6 +1273,20 @@ def _detect_lang(text: str) -> str | None:
 
 
 def _normalize_uk(text: str) -> str:
+    straight = _straight_apostrophes(text)
+    if straight != text:
+        # Look the name up as written with the straight apostrophe, then give the
+        # answer back with the apostrophe the person typed.
+        result = _normalize_uk(straight)
+        if result == straight:
+            return text
+        typed = next(ch for ch in text if ch in "’ʼ")
+        if len(result) == len(text):
+            return "".join(
+                original if changed == "'" and original in "’ʼ" else changed
+                for original, changed in zip(text, result, strict=True)
+            )
+        return result.replace("'", typed)
     low = text.casefold()
     if low in _INVARIANT_UK:
         return text
@@ -1390,6 +1498,8 @@ def to_nominative(
         return cleaned
 
     candidate = _strip_preposition(cleaned, canon)
+    if _CYRILLIC_RE.search(candidate) and _ordinary_uk_phrase(candidate):
+        return candidate
     low_cand = candidate.casefold()
     if low_cand in _INVARIANT_UK or low_cand in _INVARIANT_LATIN:
         return candidate

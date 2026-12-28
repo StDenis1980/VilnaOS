@@ -129,6 +129,7 @@ jobs:
         run: |
           python3 tools/test_privacy_labels.py
           python3 tools/test_cra_clock.py
+          python3 tools/test_cra_report_draft.py
           python3 tools/test_secretary_cases.py
       - name: Organisation policy files, their schema, validator and merge (D174)
         run: |
@@ -242,6 +243,8 @@ jobs:
         run: |
           python3 tools/check_security_docs.py
           python3 tools/test_check_security_docs.py
+          VILNA_CHECK_SECURITY_TXT=1 python3 tools/check_security_txt.py
+          python3 tools/test_check_security_txt.py
       - name: Builds are reproducible
         run: |
           python3 tools/check_reproducible.py
@@ -274,6 +277,7 @@ jobs:
         run: |
           python3 tools/check_shell_extension.py
           python3 tools/test_check_shell_extension.py
+          python3 tools/test_check_gnome52.py
       - name: What Vilna needs from GNOME Shell is written down
         run: |
           python3 tools/check_gnome_shell.py
@@ -286,6 +290,7 @@ jobs:
         run: |
           python3 tools/check_presets.py
           python3 tools/test_check_presets.py
+          python3 tools/test_support_bundle.py
       - name: SELinux policy sources are consistent
         run: |
           python3 tools/check_selinux.py
@@ -307,6 +312,8 @@ jobs:
           python3 tools/test_sbom_diff.py
           python3 tools/test_grants_calendar.py
           python3 tools/test_windows_disk_inventory.py
+          python3 tools/test_windows_disk_inventory_d284.py
+          python3 tools/test_bookmarks_import.py
           python3 tools/test_snapshot_policy.py
           python3 tools/test_accessibility_statement.py
           python3 tools/test_hostile_text_corpus.py
@@ -384,6 +391,9 @@ jobs:
           echo '[]' > "$RUNNER_TEMP/vuln-matches.json"
           python3 tools/vex.py --matches "$RUNNER_TEMP/vuln-matches.json" --check
           python3 tools/test_vex.py
+      - name: OSV export
+        run: |
+          python3 tools/test_osv_export.py
       - name: CycloneDX SBOM
         run: |
           python3 tools/sbom_cyclonedx.py --check > /dev/null
@@ -409,6 +419,7 @@ jobs:
           python3 tools/test_known_limitations.py
           python3 tools/known_limitations.py --enable check --out-dir docs
           python3 tools/test_tester_selfcheck.py
+          python3 tools/test_questionnaire_score.py
           python3 tools/test_dualboot_report.py
       - name: The checks survive hostile input
         # About 45 minutes. A pull request runs it only when it changes tools/

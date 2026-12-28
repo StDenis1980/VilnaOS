@@ -30,7 +30,9 @@ from vilna_mcp_news.catalog import (
     load_catalog,
     public_row,
 )
-from vilna_mcp_news.feeds import Entry, parse_datetime, parse_feed
+from vilna_mcp_news.feedparse import ParsedFeed
+from vilna_mcp_news.feedparse import parse as parse_document
+from vilna_mcp_news.feeds import Entry, parse_datetime
 
 SCHEME = "https"
 MAX_BYTES = 512 * 1024
@@ -354,10 +356,13 @@ class Client:
             return None, reason
         if len(raw) > self.max_bytes:
             return None, "oversize"
-        entries = parse_feed(raw)
-        if entries is None:
+        try:
+            parsed = parse_document(raw)
+        except RecursionError:
             return None, "bad_response"
-        return entries, None
+        if not isinstance(parsed, ParsedFeed):
+            return None, "bad_response"
+        return list(parsed.entries), None
 
 
 def _host(url: str) -> str:

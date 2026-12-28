@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Sun Dec 27 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.30: require flatpak 1.18.6 or newer, which closes the sandbox escape
+  CVE-2026-133845 and the setuid root flaw CVE-2026-133842
+
+-------------------------------------------------------------------
 Thu Dec 24 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.29: vilna-mcp-websearch, the web search of Gloxi (VilnaOS #415)

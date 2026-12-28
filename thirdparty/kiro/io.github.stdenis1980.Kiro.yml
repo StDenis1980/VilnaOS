@@ -62,15 +62,15 @@ modules:
       - type: extra-data
         filename: app.deb
         only-arches: [x86_64]
-        url: https://prod.download.desktop.kiro.dev/releases/stable/linux-x64/signed/1.6.42/deb/kiro-ide-1.6.42-stable-linux-x64.deb
-        sha256: "e1a0864901e87ba497c8a5441553a9d1d7cd3778ecacac80e967e7316f7dea61"
-        size: 346540852
+        url: https://prod.download.desktop.kiro.dev/releases/stable/linux-x64/signed/1.7.76/deb/kiro-ide-1.7.76-stable-linux-x64.deb
+        sha256: "c7277a46ad253a30dc38127b813f95b74054f53fcdc6b9f92ccea17c7fe2597d"
+        size: 215109496
       - type: extra-data
         filename: app.deb
         only-arches: [aarch64]
-        url: https://prod.download.desktop.kiro.dev/releases/stable/linux-arm64/signed/1.6.42/deb/kiro-ide-1.6.42-stable-linux-arm64.deb
-        sha256: "4119e1fdc9980cff212b96752dc5a64c84f4a578253036f0113eee2dc1030839"
-        size: 339286932
+        url: https://prod.download.desktop.kiro.dev/releases/stable/linux-arm64/signed/1.7.76/deb/kiro-ide-1.7.76-stable-linux-arm64.deb
+        sha256: "f8049960dd6e7012967013728d9a4c214ad6aa2af8866e70475745b550e8d19a"
+        size: 206283644
       - type: file
         path: ../electron-deb/apply_extra.sh
       - type: file

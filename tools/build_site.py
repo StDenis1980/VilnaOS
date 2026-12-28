@@ -24,6 +24,7 @@ import html
 import json
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,6 +61,7 @@ PAGES = {
     "gloxi": ("gloxi.html", "gloxi/index.html", ""),
     "sandro": ("sandro.html", "sandro/index.html", ""),
     "ai": ("ai.html", "local-ai/index.html", ""),
+    "features": ("features.html", "features/index.html", ""),
     "measurements": ("measurements.html", "measurements/index.html", ""),
     "privacy": ("privacy.html", "privacy/index.html", NOINDEX),
     "blavet": ("blavet.html", "blavet/index.html", NOINDEX),
@@ -258,6 +260,64 @@ def sitemap() -> str:
     return "\n".join(lines) + "\n"
 
 
+# The states a feature on /features/ can be in (site/src/features.toml).
+STATES = ("now", "off", "code", "wip")
+
+
+def load_features() -> dict:
+    """The feature list, checked: known states, and every source still exists."""
+    path = SRC / "features.toml"
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        entries = data["card"] + [row for group in data["group"] for row in group["rows"]]
+        for entry in entries:
+            if entry["state"] not in STATES:
+                raise BuildError(f"features.toml: {entry['id']}: unknown state {entry['state']!r}")
+            for source in entry["source"]:
+                if not (ROOT / source).exists():
+                    raise BuildError(f"features.toml: {entry['id']}: {source} does not exist")
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        raise BuildError(f"site/src/features.toml: {err!r}") from err
+    return data
+
+
+def features_html(data: dict) -> dict[str, str]:
+    """The legend, cards and tables of /features/; texts stay {{fields}}."""
+
+    def mark(state: str) -> str:
+        return f'<span class="state state-{state}">{{{{st_{state}}}}}</span>'
+
+    legend = [f"    <dt>{mark(s)}</dt><dd>{{{{st_{s}_d}}}}</dd>" for s in STATES]
+    cards = []
+    for card in data["card"]:
+        key = f"card_{card['id']}"
+        cards.append(
+            f'  <details class="card situation">\n'
+            f"    <summary><span>{{{{{key}_h}}}}</span> {mark(card['state'])}</summary>\n"
+            f'    <p class="say">{{{{features_say}}}} <strong>{{{{{key}_say}}}}</strong></p>\n'
+            f"    <p>{{{{{key}_p}}}}</p>\n"
+            f"  </details>"
+        )
+    tables = []
+    for group in data["group"]:
+        rows = "\n".join(
+            f'      <tr><th scope="row">{{{{row_{row["id"]}}}}}</th><td>{mark(row["state"])}</td></tr>'
+            for row in group["rows"]
+        )
+        tables.append(
+            f'  <table class="bench features">\n'
+            f"    <caption>{{{{group_{group['id']}}}}}</caption>\n"
+            f'    <thead><tr><th scope="col">{{{{features_col_what}}}}</th>'
+            f'<th scope="col">{{{{features_col_state}}}}</th></tr></thead>\n'
+            f"    <tbody>\n{rows}\n    </tbody>\n  </table>"
+        )
+    return {
+        "features_legend": "\n".join(legend),
+        "features_cards": "\n".join(cards),
+        "features_tables": "\n".join(tables),
+    }
+
+
 def fill(text: str, values: dict[str, str], where: str) -> str:
     for _ in range(MAX_PASSES):
         if not FIELD.search(text):
@@ -275,9 +335,11 @@ def fill(text: str, values: dict[str, str], where: str) -> str:
 def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
     out_files: dict[str, str] = {}
+    features = features_html(load_features())
     for page, (source, out, head) in PAGES.items():
         body = (SRC / "pages" / source).read_text(encoding="utf-8")
         values = dict(strings)
+        values.update(features)
         values.update(
             lang=lang,
             home_url=lang_root(lang),
@@ -285,6 +347,7 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
             sandro_url=page_url(lang, PAGES["sandro"][1]),
             ai_url=page_url(lang, PAGES["ai"][1]),
             privacy_url=page_url(lang, PAGES["privacy"][1]),
+            features_url=page_url(lang, PAGES["features"][1]),
             measurements_url=page_url(lang, PAGES["measurements"][1]),
             feedback_url=page_url(lang, PAGES["feedback"][1]),
             security_url=page_url(lang, PAGES["security"][1]),
@@ -299,6 +362,7 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
             gloxi_current=' aria-current="page"' if page == "gloxi" else "",
             sandro_current=' aria-current="page"' if page == "sandro" else "",
             ai_current=' aria-current="page"' if page == "ai" else "",
+            features_current=' aria-current="page"' if page == "features" else "",
             security_current=' aria-current="page"' if page == "security" else "",
             feedback_current=' aria-current="page"' if page == "feedback" else "",
         )

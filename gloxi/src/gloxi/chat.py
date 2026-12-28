@@ -560,7 +560,13 @@ class Conversation:
         quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(
             text, lang, self.today()
         )
-        return quick or calc_dates.from_today(text, self.today(), lang)
+        if quick:
+            return quick
+        # D288: a plain unit conversion, answered by rules when GLOXI_OWN_UNITS is on.
+        from gloxi.own import units
+
+        converted = units.quick_answer(text, lang)
+        return converted or calc_dates.from_today(text, self.today(), lang)
 
     def ask(self, text: str, route: Route) -> Iterator[str]:
         """Send ``text`` along ``route`` and yield the answer as it streams in.
@@ -1025,6 +1031,7 @@ class Conversation:
                 today=self.today(),
                 user_turn=self.user_turn,
                 on_tool=self._tool_done,
+                offered=self.secretary_state.recent("found_apps") or (),
             ).run(text):
                 parts.append(piece)
                 yield piece

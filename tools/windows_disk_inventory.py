@@ -3,7 +3,7 @@
 """Read-only inventory of a mounted Windows disk, without file or user names (D192).
 
     python3 tools/windows_disk_inventory.py scan PATH [--json]
-        [--max-entries N] [--max-depth N] [--max-seconds S]
+        [--max-entries N] [--max-depth N] [--max-seconds S] [--cloud-only]
 
 PATH is the root of a mounted Windows disk (for example a folder with
 Windows/, Users/ and Program Files/). The tool walks the tree and prints a
@@ -37,6 +37,24 @@ Exit codes: 0 the walk finished; 1 the walk stopped at a limit, or hiberfil.sys
 was found (a warning); 2 usage, the tool is switched off, or PATH is not a
 readable folder.
 
+With --cloud-only, or VILNA_WINDOWS_DISK_CLOUD_ONLY=1 (off by default), the
+walk also looks for OneDrive "Files On-Demand" files whose content is only in
+the cloud, and warns that their content will not be copied:
+
+* certain: the Windows attributes from the extended attribute
+  system.ntfs_attrib_be have OFFLINE, RECALL_ON_OPEN or
+  RECALL_ON_DATA_ACCESS. UNPINNED alone, a reparse point alone or a sparse
+  file are not enough;
+* heuristic, only when the attributes cannot be read: the file has a size but
+  no allocated blocks, and it has a Cloud Files reparse tag (0x9000001A to
+  0x9000F01A, from system.ntfs_reparse_data) or lies in a OneDrive folder;
+* ntfs-3g without a plugin shows a cloud folder as a symbolic link to
+  "unsupported reparse tag 0x9000?01a"; such folders are counted as cloud
+  folders that cannot be read, and never followed.
+
+Only extended attributes and link targets are read, never file content.
+Exit code 1 also when any cloud-only warning was printed.
+
 Stdlib only, no network, no root. Switched off unless
 VILNA_WINDOWS_DISK_INVENTORY=1.
 """
@@ -47,6 +65,7 @@ import argparse
 import gettext
 import json
 import os
+import re
 import stat
 import sys
 import time
@@ -152,6 +171,140 @@ CATEGORIES: dict[str, frozenset[str]] = {
 CATEGORY_ORDER = (*CATEGORIES, "other")
 EXT_CATEGORY = {ext: cat for cat, exts in CATEGORIES.items() for ext in exts}
 
+# --- OneDrive "cloud-only" files (D284), behind CLOUD_ENV_FLAG or --cloud-only ---
+
+CLOUD_ENV_FLAG = "VILNA_WINDOWS_DISK_CLOUD_ONLY"
+
+FILE_ATTRIBUTE_REPARSE_POINT = 0x00000400
+FILE_ATTRIBUTE_OFFLINE = 0x00001000
+FILE_ATTRIBUTE_UNPINNED = 0x00100000
+FILE_ATTRIBUTE_RECALL_ON_OPEN = 0x00040000
+FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS = 0x00400000
+# Windows sets these on a file whose content is not on the disk (Files On-Demand).
+# UNPINNED alone only says the file may be freed later; its content can still be here.
+CLOUD_ONLY_ATTRIBUTES = (
+    FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_OPEN | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS
+)
+
+# Both ntfs3 and ntfs-3g give the Windows attributes as this big-endian xattr.
+XATTR_ATTRIBUTES = "system.ntfs_attrib_be"
+# ntfs-3g gives the raw reparse point (little-endian items) as this xattr.
+XATTR_REPARSE = "system.ntfs_reparse_data"
+MAX_REPARSE_BYTES = 16 * 1024
+
+# IO_REPARSE_TAG_CLOUD 0x9000001A .. IO_REPARSE_TAG_CLOUD_F 0x9000F01A: the
+# 0x?000 bits name the cloud provider, the rest of the tag stays the same.
+CLOUD_TAG_BASE = 0x9000001A
+CLOUD_TAG_MASK = 0xFFFF0FFF
+
+# ntfs-3g without a plugin shows a reparse point it cannot read as a symbolic
+# link to "unsupported reparse tag 0x…" (older releases: "unsupported reparse point").
+UNSUPPORTED_LINK = "unsupported reparse"
+_LINK_TAG = re.compile(r"0x([0-9a-fA-F]{1,8})")
+
+# Folder names of OneDrive in a Windows home, used only when the attributes
+# cannot be read. "OneDrive - Company" is OneDrive for work or school.
+ONEDRIVE_NAMES = ("onedrive",)
+
+
+def cloud_enabled(env: Mapping[str, str] | None = None) -> bool:
+    env = os.environ if env is None else env
+    return env.get(CLOUD_ENV_FLAG, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def is_cloud_tag(tag: int) -> bool:
+    return (tag & CLOUD_TAG_MASK) == CLOUD_TAG_BASE
+
+
+def is_onedrive_name(name: str) -> bool:
+    n = name.casefold()
+    return any(n == base or n.startswith(base + " -") for base in ONEDRIVE_NAMES)
+
+
+def _getxattr(path: str, name: str) -> bytes | None:
+    """The xattr value, or None when it is missing, unsupported or unreadable."""
+    try:
+        return os.getxattr(path, name, follow_symlinks=False)
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def ntfs_attributes(path: str) -> int | None:
+    """The Windows attributes of an entry on NTFS, or None if they cannot be read."""
+    raw = _getxattr(path, XATTR_ATTRIBUTES)
+    if raw is None or len(raw) != 4:
+        return None
+    return int.from_bytes(raw, "big")
+
+
+def reparse_tag(path: str) -> int | None:
+    """The reparse tag of an entry, or None if there is no readable reparse data."""
+    raw = _getxattr(path, XATTR_REPARSE)
+    if raw is None or not 8 <= len(raw) <= MAX_REPARSE_BYTES:
+        return None
+    return int.from_bytes(raw[:4], "little")
+
+
+def unsupported_link_tag(path: str) -> tuple[bool, int | None]:
+    """(is ntfs-3g's stand-in link, reparse tag named in its target or None)."""
+    try:
+        target = os.readlink(path)
+    except (OSError, ValueError):
+        return False, None
+    if not target.lower().startswith(UNSUPPORTED_LINK):
+        return False, None
+    m = _LINK_TAG.search(target)
+    return True, int(m.group(1), 16) if m else None
+
+
+@dataclass
+class CloudReport:
+    certain_files: int = 0
+    certain_bytes: int = 0
+    heuristic_files: int = 0
+    heuristic_bytes: int = 0
+    unreadable_cloud_folders: int = 0
+    unreadable_reparse_links: int = 0
+    files_without_attributes: int = 0
+
+
+def classify_cloud_file(
+    path: str, st: os.stat_result, in_onedrive: bool, report: CloudReport
+) -> str | None:
+    """ "certain", "heuristic" or None for one regular file.
+
+    Certain: the Windows attributes say OFFLINE, RECALL_ON_OPEN or
+    RECALL_ON_DATA_ACCESS. When the attributes can be read and say none of
+    these, the file is on the disk, even if it is sparse or has a cloud tag.
+    Heuristic: the attributes cannot be read, and the file has a size but no
+    allocated blocks (it reads as zeros) and is a cloud placeholder (cloud
+    reparse tag) or lies inside a OneDrive folder. A sparse file elsewhere is
+    never counted.
+    """
+    attrs = ntfs_attributes(path)
+    if attrs is not None:
+        return "certain" if attrs & CLOUD_ONLY_ATTRIBUTES else None
+    report.files_without_attributes += 1
+    if st.st_size <= 0 or st.st_blocks != 0:
+        return None
+    tag = reparse_tag(path)
+    if tag is not None and is_cloud_tag(tag):
+        return "heuristic"
+    if in_onedrive:
+        return "heuristic"
+    return None
+
+
+def folder_in_onedrive(path: str, name: str, parent_in_onedrive: bool) -> bool:
+    """Whether a folder is inside OneDrive, by an ancestor, its reparse tag or its name."""
+    if parent_in_onedrive:
+        return True
+    tag = reparse_tag(path)
+    if tag is not None and is_cloud_tag(tag):
+        return True
+    return is_onedrive_name(name)
+
+
 NOT_PROFILES = frozenset({"public", "default", "default user", "all users", "default user.windows"})
 MAIL_EXT = frozenset({"pst", "ost"})
 
@@ -202,6 +355,7 @@ class Inventory:
     stopped: list[str] = field(default_factory=list)
     hiberfil: bool = False
     too_deep: int = 0
+    cloud: CloudReport | None = None
 
 
 def extension(name: str) -> str:
@@ -258,13 +412,17 @@ def walk(
     max_depth: int = DEFAULT_MAX_DEPTH,
     max_seconds: float = DEFAULT_MAX_SECONDS,
     clock=time.monotonic,
+    cloud: bool = False,
 ) -> Inventory:
     inv = Inventory()
+    if cloud:
+        inv.cloud = CloudReport()
     root_dev = os.lstat(root).st_dev
     start = clock()
-    # stack items: (path, depth, parts lower-case relative to root, inside browser, inside steam)
-    stack: list[tuple[str, int, tuple[str, ...], str | None, bool]] = [
-        (str(root), 0, (), None, False)
+    # stack items: (path, depth, parts lower-case relative to root, inside browser,
+    # inside steam, inside OneDrive)
+    stack: list[tuple[str, int, tuple[str, ...], str | None, bool, bool]] = [
+        (str(root), 0, (), None, False, False)
     ]
     profiles_seen: set[str] = set()
     while stack:
@@ -274,7 +432,7 @@ def walk(
         if clock() - start > max_seconds:
             inv.stopped.append("time")
             break
-        path, depth, parts, browser, steam = stack.pop()
+        path, depth, parts, browser, steam, onedrive = stack.pop()
         try:
             it = os.scandir(path)
         except OSError:
@@ -308,6 +466,12 @@ def walk(
                 mode = st.st_mode
                 if stat.S_ISLNK(mode):
                     inv.links += 1
+                    if inv.cloud is not None:
+                        stand_in, tag = unsupported_link_tag(entry.path)
+                        if stand_in and tag is not None and is_cloud_tag(tag):
+                            inv.cloud.unreadable_cloud_folders += 1
+                        elif stand_in:
+                            inv.cloud.unreadable_reparse_links += 1
                     continue
                 if stat.S_ISDIR(mode):
                     inv.folders += 1
@@ -337,13 +501,24 @@ def walk(
                         if "depth" not in inv.stopped:
                             inv.stopped.append("depth")
                         continue
-                    stack.append((entry.path, depth + 1, child, b, s))
+                    o = onedrive
+                    if inv.cloud is not None:
+                        o = folder_in_onedrive(entry.path, lname, onedrive)
+                    stack.append((entry.path, depth + 1, child, b, s, o))
                     continue
                 if not stat.S_ISREG(mode):
                     inv.special += 1
                     continue
                 size = st.st_size
                 inv.categories[category_of(name)].add(size)
+                if inv.cloud is not None:
+                    kind = classify_cloud_file(entry.path, st, onedrive, inv.cloud)
+                    if kind == "certain":
+                        inv.cloud.certain_files += 1
+                        inv.cloud.certain_bytes += size
+                    elif kind == "heuristic":
+                        inv.cloud.heuristic_files += 1
+                        inv.cloud.heuristic_bytes += size
                 if not parts and lname == "hiberfil.sys":
                     inv.hiberfil = True
                 if extension(name) in MAIL_EXT:
@@ -372,10 +547,55 @@ def bitlocker_state(fstype: str, source: str) -> str:
     return "not visible from the mounted file system"
 
 
+def cloud_dict(c: CloudReport) -> dict:
+    warnings = []
+    if c.certain_files:
+        warnings.append(
+            _(
+                "{n} files ({size}) are only in the cloud (OneDrive Files On-Demand); "
+                "their content is not on this disk and will not be copied"
+            ).format(n=c.certain_files, size=human(c.certain_bytes))
+        )
+    if c.unreadable_cloud_folders:
+        warnings.append(
+            _(
+                "{n} cloud folders cannot be read by the NTFS driver in use "
+                "(unsupported reparse point); the files inside are not visible and "
+                "their content will not be copied"
+            ).format(n=c.unreadable_cloud_folders)
+        )
+    if c.unreadable_reparse_links:
+        warnings.append(
+            _(
+                "{n} folders are reparse points that the NTFS driver in use cannot read "
+                "(unsupported reparse point, tag unknown); if they are cloud folders, the "
+                "files inside are not visible and their content will not be copied"
+            ).format(n=c.unreadable_reparse_links)
+        )
+    if c.heuristic_files:
+        warnings.append(
+            _(
+                "{n} files ({size}) may be only in the cloud (heuristic: no data on the "
+                "disk, Windows attributes not readable); their content will probably "
+                "not be copied"
+            ).format(n=c.heuristic_files, size=human(c.heuristic_bytes))
+        )
+    return {
+        "certain_files": c.certain_files,
+        "certain_bytes": c.certain_bytes,
+        "heuristic_files": c.heuristic_files,
+        "heuristic_bytes": c.heuristic_bytes,
+        "unreadable_cloud_folders": c.unreadable_cloud_folders,
+        "unreadable_reparse_links": c.unreadable_reparse_links,
+        "files_without_attributes": c.files_without_attributes,
+        "warnings": warnings,
+    }
+
+
 def as_dict(inv: Inventory, root: Path, mountinfo: str = "/proc/self/mountinfo") -> dict:
     fstype, source = mount_info(root, mountinfo)
     size = fs_size(root)
-    return {
+    d = {
         "filesystem": {
             "type": fstype if fstype.replace("-", "").replace("_", "").isalnum() else "unknown",
             "total_bytes": size[0] if size else None,
@@ -431,6 +651,9 @@ def as_dict(inv: Inventory, root: Path, mountinfo: str = "/proc/self/mountinfo")
             "complete": not inv.stopped,
         },
     }
+    if inv.cloud is not None:
+        d["cloud_only"] = cloud_dict(inv.cloud)
+    return d
 
 
 def render(d: dict) -> str:
@@ -490,6 +713,19 @@ def render(d: dict) -> str:
     )
     if not w["complete"]:
         lines.append(_("Stopped by limit: {s}").format(s=", ".join(w["stopped_by"])))
+    c = d.get("cloud_only")
+    if c is not None:
+        lines.append(
+            _(
+                "Cloud-only files: {c} certain, {h} heuristic, {u} cloud folders not readable"
+            ).format(
+                c=c["certain_files"],
+                h=c["heuristic_files"],
+                u=c["unreadable_cloud_folders"],
+            )
+        )
+        for warning in c["warnings"]:
+            lines.append(_("Warning: {w}").format(w=warning))
     return "\n".join(lines)
 
 
@@ -526,6 +762,7 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
         type=lambda v: _limit(v, float, HARD_MAX_SECONDS),
         default=DEFAULT_MAX_SECONDS,
     )
+    parser.add_argument("--cloud-only", action="store_true")
     if not enabled(env) and not any(a in ("-h", "--help") for a in given):
         print(
             _("{d}: switched off. Set {flag}=1 to use it.").format(d=DOMAIN, flag=ENV_FLAG),
@@ -548,10 +785,13 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
     if not os.access(root, os.R_OK | os.X_OK):
         print(f"{DOMAIN}: " + _("PATH is not readable"), file=sys.stderr)
         return 2
-    inv = walk(root, args.max_entries, args.max_depth, args.max_seconds)
+    cloud = args.cloud_only or cloud_enabled(env)
+    inv = walk(root, args.max_entries, args.max_depth, args.max_seconds, cloud=cloud)
     d = as_dict(inv, root)
     print(json.dumps(d, indent=2, ensure_ascii=True) if args.json else render(d))
     if inv.stopped or inv.hiberfil:
+        return 1
+    if inv.cloud is not None and cloud_dict(inv.cloud)["warnings"]:
         return 1
     return 0
 

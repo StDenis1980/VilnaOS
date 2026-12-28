@@ -26,3 +26,18 @@ msgstr "{folder}: tutti i {count} file sono sul disco"
 
 msgid "Show in Files"
 msgstr "Mostra in File"
+
+msgid "These folders were moved into OneDrive, so copy your files from there: {folders}."
+msgstr "Queste cartelle sono state spostate in OneDrive, quindi copia i tuoi file da lì: {folders}."
+
+msgid "Google documents on this disk are only links, not the documents themselves: {count}. Download them from drive.google.com."
+msgstr "I documenti Google su questo disco sono solo collegamenti, non i documenti veri e propri: {count}. Scaricali da drive.google.com."
+
+msgid "Google Drive was used on this computer. Files that it only streams are not on this disk. Download them from drive.google.com."
+msgstr "Su questo computer è stato usato Google Drive. I file che trasmette soltanto non sono su questo disco. Scaricali da drive.google.com."
+
+msgid "Before you copy files from the Windows disk"
+msgstr "Prima di copiare i file dal disco di Windows"
+
+msgid "{folder}: not fully checked. Files found on the disk: {count}; others may be only in the cloud."
+msgstr "{folder}: controllo incompleto. File trovati sul disco: {count}; altri potrebbero essere solo nel cloud."

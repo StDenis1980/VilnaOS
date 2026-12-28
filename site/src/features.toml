@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# What the page /features/ says, and in which state each thing is (tools/build_site.py).
+# state: now  = in the released preview that `release` names
+#        off  = written after that preview (not in it), and off by default
+#        code = written, not released
+#        wip  = still in the making
+# source: where it lives in this repository; the build fails if the path is gone.
+# Texts: card_<id>_h/_say/_p, group_<id> and row_<id> in i18n/<lang>.json.
+
+release = "gloxi-v0.2.0"
+
+[[card]]
+id = "data"
+state = "now"
+source = ["gloxi/src/gloxi/router.py", "privacy-gateway"]
+
+[[card]]
+id = "safe"
+state = "now"
+source = ["sandro", "mcp/files"]
+
+[[card]]
+id = "settings"
+state = "now"
+source = ["mcp/settings", "gloxi/src/gloxi/helpdocs.py"]
+
+[[card]]
+id = "letter"
+state = "off"
+source = ["gloxi/src/gloxi/official_letter.py"]
+
+[[card]]
+id = "scam"
+state = "off"
+source = ["gloxi/src/gloxi/scam_check.py"]
+
+[[card]]
+id = "remind"
+state = "off"
+source = ["mcp/reminders"]
+
+[[group]]
+id = "gloxi"
+rows = [
+  { id = "chat", state = "now", source = ["gloxi/src/gloxi/llm.py"] },
+  { id = "cloud", state = "now", source = ["privacy-gateway"] },
+  { id = "files", state = "now", source = ["mcp/files"] },
+  { id = "settings", state = "now", source = ["mcp/settings"] },
+  { id = "help", state = "now", source = ["gloxi/src/gloxi/helpdocs.py"] },
+  { id = "honest", state = "now", source = ["gloxi/src/gloxi/live_data.py"] },
+  { id = "langs", state = "now", source = ["gloxi/src/gloxi/locale"] },
+  { id = "calendar", state = "code", source = ["mcp/calendar"] },
+  { id = "weather", state = "code", source = ["mcp/weather"] },
+  { id = "search", state = "code", source = ["mcp/websearch"] },
+  { id = "memory", state = "code", source = ["gloxi/src/gloxi/memory_import.py"] },
+  { id = "voice", state = "code", source = ["gloxi/src/gloxi/voice"] },
+]
+
+[[group]]
+id = "docs"
+rows = [
+  { id = "read", state = "code", source = ["mcp/files"] },
+  { id = "letters", state = "off", source = ["gloxi/src/gloxi/official_letter.py"] },
+  { id = "scam", state = "off", source = ["gloxi/src/gloxi/scam_check.py"] },
+  { id = "math", state = "code", source = ["gloxi/src/gloxi/calc_dates.py"] },
+  { id = "remind", state = "off", source = ["mcp/reminders"] },
+  { id = "agents", state = "code", source = ["mcp/agent-bridge"] },
+]
+
+[[group]]
+id = "os"
+rows = [
+  { id = "rollback", state = "code", source = ["image/docs/update-rollback.md"] },
+  { id = "store", state = "code", source = ["obs/packages/gnome-software"] },
+  { id = "backup", state = "code", source = ["backup"] },
+  { id = "installer", state = "code", source = ["installer"] },
+  { id = "windows", state = "code", source = ["debapps"] },
+]
+
+[[group]]
+id = "next"
+rows = [
+  { id = "find", state = "wip", source = ["mcp/apps"] },
+  { id = "tinta", state = "wip", source = ["docs/adr"] },
+]

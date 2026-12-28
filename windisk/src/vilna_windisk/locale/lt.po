@@ -26,3 +26,18 @@ msgstr "{folder}: visi failai ({count}) yra diske"
 
 msgid "Show in Files"
 msgstr "Rodyti Failuose"
+
+msgid "These folders were moved into OneDrive, so copy your files from there: {folders}."
+msgstr "Šie aplankai perkelti į „OneDrive“, todėl failus kopijuokite iš ten: {folders}."
+
+msgid "Google documents on this disk are only links, not the documents themselves: {count}. Download them from drive.google.com."
+msgstr "„Google“ dokumentai šiame diske yra tik nuorodos, o ne patys dokumentai: {count}. Atsisiųskite juos iš drive.google.com."
+
+msgid "Google Drive was used on this computer. Files that it only streams are not on this disk. Download them from drive.google.com."
+msgstr "Šiame kompiuteryje buvo naudojamas „Google“ diskas. Failų, kuriuos jis tik transliuoja, šiame diske nėra. Atsisiųskite juos iš drive.google.com."
+
+msgid "Before you copy files from the Windows disk"
+msgstr "Prieš kopijuodami failus iš „Windows“ disko"
+
+msgid "{folder}: not fully checked. Files found on the disk: {count}; others may be only in the cloud."
+msgstr "{folder}: patikrinta ne viskas. Diske rasta failų: {count}; kiti gali būti tik debesyje."

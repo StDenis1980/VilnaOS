@@ -42,6 +42,7 @@ from gloxi import (
     morning_digest,
     recipes,
     saved_place,
+    secretary_find,
     secretary_quick,
     secretary_settings,
     secretary_toggles,
@@ -52,7 +53,7 @@ from gloxi import sources as source_list
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
-from gloxi.request_guard import request_part
+from gloxi.request_guard import negated, own_words, request_part
 from gloxi.tools import (
     CALENDAR_TOOL,
     FILES_TOOL,
@@ -162,6 +163,7 @@ QUICK = frozenset(
 MAX_REPLY = 2000
 MAX_EMAIL_CHARS = 4000
 MAX_LISTED = 8
+MAX_FOUND = 5  # apps offered for one purpose
 MAX_LINE = 120
 MAX_EXCERPT = 240
 MAX_PLACE = 80
@@ -451,6 +453,23 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
     return None if recipe in _CHANGES else recipe
 
 
+def _app_wanted(tools: FileTools, text: str) -> str | None:
+    """What a request for an app says it is for (``secretary_find.query``), or None."""
+    # A search changes nothing, so a question is a request too ("which app can I use…?"):
+    # only quoted or reported words and a "no" keep the recipe away.
+    asked = own_words(text)
+    if not asked or negated(asked):
+        return None
+    folded = _folded_words(asked)
+    if (
+        not _available(tools, APPS_TOOL, "search")
+        or _said(folded, secretary_find.ALREADY)
+        or _said(folded, secretary_quick.OPEN_WORD)
+    ):
+        return None
+    return secretary_find.query(asked)
+
+
 # "What do I have today?", the first button of the empty window (gloxi.gui.cards.STARTERS)
 # and its translations in po/: none of them names the calendar. Only these whole sentences.
 _TODAY_STARTERS = frozenset(
@@ -485,6 +504,8 @@ def _detect(tools: FileTools, text: str, state: State | None) -> str | None:
         and _available(tools, MAIL_TOOL, "read_message", "save_draft")
     ):
         return "mail_reply"  # "reply to her that I agree", right after a search
+    if _app_wanted(tools, text) is not None:
+        return "apps_find"  # before mail and weather: "an app for the weather" is an app
     if tuple(re.findall(r"\w+", _fold(text))) in _TODAY_STARTERS and _available(
         tools, CALENDAR_TOOL, "list_events"
     ):
@@ -581,6 +602,19 @@ _NOT_PLACES = _folded((
     "saturday", "sunday", "weekend", "week", "morning", "evening",
 ))  # fmt: skip
 
+# Polish and Czech weekdays and their case forms, folded (no accents), as whole words:
+# "piatek", "sobote", "srode", "patek". Exact words, not stems, so that a town whose
+# name merely starts like a weekday is still a place.
+_NOT_PLACES_PL_CS = _folded((
+    "poniedziałek$", "poniedziałku$", "poniedziałkiem$", "wtorek$", "wtorku$", "wtorkiem$",
+    "sroda$", "srody$", "srode$", "srodzie$", "czwartek$", "czwartku$", "czwartkiem$",
+    "piatek$", "piatku$", "piatkiem$", "sobota$", "soboty$", "sobote$", "sobocie$",
+    "niedziela$", "niedzieli$", "niedziele$", "niedziela$",
+    "pondeli$", "pondelim$", "utery$", "uterym$", "streda$", "stredy$", "stredu$", "strede$",
+    "ctvrtek$", "ctvrtku$", "ctvrtkem$", "patek$", "patku$", "patkem$", "sobotu$", "sobote$",
+    "nedele$", "nedeli$",
+))  # fmt: skip
+
 
 # Lithuanian "weather" in "koks oras": alone, "oras" is also the Romanian for a town.
 _ORAS = re.compile(r"\bkoks\s+(?:\w+\s+)?oras\b")
@@ -589,10 +623,187 @@ _BEFORE_PLACE = re.compile(r"\b(?:(?i:в|у|во|w|we|v|ve|in|en|orai|oras|egura
 _WEATHER_WORDS = frozenset(("orai", "oras", "eguraldia", "pogoda", "počasí", "weather", "погода"))
 
 
+def _not_a_place(word: str) -> bool:
+    folded = _folded_words(word)
+    return _said(folded, _NOT_PLACES) or _said(folded, _NOT_PLACES_PL_CS)
+
+
 def _place_named(text: str) -> bool:
-    return any(
-        not _said(_folded_words(word), _NOT_PLACES) for word in _IN_PLACE.findall(text.lower())
-    )
+    return any(not _not_a_place(word) for word in _IN_PLACE.findall(text.lower()))
+
+
+# Weekday names in the ten interface languages, nominative and the forms a message uses.
+_DAY_WORD_PLACE = frozenset(
+    _fold(w).replace("’", "'").replace("ʼ", "'")
+    for w in [
+        "понеділок",
+        "понеділка",
+        "понеділку",
+        "вівторок",
+        "вівторка",
+        "вівторку",
+        "середа",
+        "середи",
+        "середу",
+        "середі",
+        "четвер",
+        "четверга",
+        "четвергу",
+        "п'ятниця",
+        "п'ятниці",
+        "п'ятницю",
+        "субота",
+        "суботи",
+        "суботу",
+        "суботі",
+        "неділя",
+        "неділі",
+        "неділю",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+        "lunes",
+        "martes",
+        "miércoles",
+        "miercoles",
+        "jueves",
+        "viernes",
+        "sábado",
+        "sabado",
+        "domingo",
+        "poniedziałek",
+        "poniedziałku",
+        "poniedziałkiem",
+        "wtorek",
+        "wtorku",
+        "wtorkiem",
+        "środa",
+        "środy",
+        "środę",
+        "środzie",
+        "czwartek",
+        "czwartku",
+        "czwartkiem",
+        "piątek",
+        "piątku",
+        "piątkiem",
+        "sobota",
+        "soboty",
+        "sobotę",
+        "sobocie",
+        "niedziela",
+        "niedzieli",
+        "niedzielę",
+        "niedzielą",
+        "montag",
+        "dienstag",
+        "mittwoch",
+        "donnerstag",
+        "freitag",
+        "samstag",
+        "sonnabend",
+        "sonntag",
+        "lundi",
+        "mardi",
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi",
+        "dimanche",
+        "lunedì",
+        "lunedi",
+        "martedì",
+        "martedi",
+        "mercoledì",
+        "mercoledi",
+        "giovedì",
+        "giovedi",
+        "venerdì",
+        "venerdi",
+        "sabato",
+        "domenica",
+        "luni",
+        "marți",
+        "marti",
+        "miercuri",
+        "joi",
+        "vineri",
+        "sâmbătă",
+        "sambata",
+        "duminică",
+        "duminica",
+        "pondělí",
+        "pondeli",
+        "úterý",
+        "utery",
+        "středa",
+        "streda",
+        "středy",
+        "stredy",
+        "středu",
+        "stredu",
+        "středě",
+        "strede",
+        "čtvrtek",
+        "ctvrtek",
+        "čtvrtku",
+        "ctvrtku",
+        "pátek",
+        "patek",
+        "pátku",
+        "patku",
+        "sobotu",
+        "sobotě",
+        "sobote",
+        "neděle",
+        "nedele",
+        "neděli",
+        "nedeli",
+        "pirmadienis",
+        "pirmadienį",
+        "antradienis",
+        "antradienį",
+        "trečiadienis",
+        "trečiadienį",
+        "ketvirtadienis",
+        "ketvirtadienį",
+        "penktadienis",
+        "penktadienį",
+        "šeštadienis",
+        "šeštadienį",
+        "sekmadienis",
+        "sekmadienį",
+        "dilluns",
+        "dimarts",
+        "dimecres",
+        "dijous",
+        "divendres",
+        "dissabte",
+        "diumenge",
+    ]
+)
+
+
+def _day_word_place(place: str) -> bool:
+    """Whether ``place`` is only a weekday name, which is never the town asked about."""
+    return _apostrophes(_fold(place)).strip(" ?!.,;:") in _DAY_WORD_PLACE
+
+
+def _day_word_said(place: str, text: str) -> bool:
+    """Whether the weekday ``place`` is a word of the message ``text`` itself."""
+    wanted = _apostrophes(_fold(place)).strip(" ?!.,;:")
+    words = re.findall(r"[^\W\d_]+(?:['\u2019\u02bc][^\W\d_]+)*", _apostrophes(text))
+    return any(_apostrophes(_fold(word)) == wanted for word in words)
+
+
+def _only_day_words(text: str) -> bool:
+    """Every "in X" of the message names a day, not a place: "a w sobote?"."""
+    found = _IN_PLACE.findall(text.lower())
+    return bool(found) and all(_not_a_place(word) for word in found)
 
 
 def _weather_follow(text: str, state: State | None, today: date | None = None) -> bool:
@@ -612,7 +823,8 @@ def _weather_follow(text: str, state: State | None, today: date | None = None) -
         return True
     if words > 6 or not _AND.search(low):
         return False
-    return when or _place_named(text)
+    # "a w sobote?": a weekday the day rules do not read is still a weather follow-up.
+    return when or _place_named(text) or _only_day_words(text)
 
 
 def _offered_files(tools: FileTools) -> tuple[str, ...]:
@@ -1253,6 +1465,9 @@ WHY: dict[str, dict[str, str]] = {
 }
 
 
+_ONLY_SPANISH = frozenset({"una", "unas", "aplicación", "aplicaciones", "necesito", "recomiéndame"})
+
+
 def language(text: str, ui_lang: str | None = None, previous: str | None = None) -> str:
     """The language of the message for the fixed sentences (as ``mail_flow.language``).
 
@@ -1266,6 +1481,9 @@ def language(text: str, ui_lang: str | None = None, previous: str | None = None)
     if previous in SAY and not (guess_language(text) or mail_flow._by_request_words(text)):
         return previous
     found = mail_flow.language(text)
+    # "Busca una aplicación…" is guessed as Portuguese, which says "uma", never "una".
+    if found == "pt" and _ONLY_SPANISH.intersection(re.findall(r"\w+", text.lower())):
+        found = "gl" if ui_lang == "gl" else "es"
     if found in SAY:
         return found
     return ui_lang if ui_lang in SAY else "en"
@@ -1334,6 +1552,7 @@ WHY["apps_list"] = {
     "en": "Show the installed programs",
     "es": "Mostrar los programas instalados",
 }
+WHY["apps_find"] = secretary_find.WHY
 WHY["apps_open"] = {
     "uk": "Відкрити програму, про яку ти просиш",
     "en": "Open the program you asked for",
@@ -1397,6 +1616,7 @@ class Secretary:
             **secretary_quick.SAY[self.lang],
             **secretary_settings.SAY[self.lang],
             **secretary_toggles.SAY[self.lang],
+            **secretary_find.SAY[self.lang],
         }
         yield from getattr(self, f"_{recipe}")(text, say)
 
@@ -1810,6 +2030,11 @@ class Secretary:
                 return
             place = _nominative(own, lang=self.lang) if own else modelled
             other = modelled if modelled.casefold() != place.casefold() else ""
+        if place and _day_word_place(place) and _day_word_said(place, text):
+            # The model echoed a weekday of the message as the place ("pogoda w piątek" ->
+            # "piątek"). A weekday kept from the previous question is left alone.
+            place = previous["place"] if previous else ""
+            other = ""
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = weather_card.days_until(text, self.today) or (_days_ahead(text) if days <= 2 else 0)
         if previous and not ahead and weather_card.week_named(text):
@@ -2175,6 +2400,47 @@ class Secretary:
             yield say["apps_none"]
             return
         yield say["apps_head"] + "\n" + "\n".join(f"• {a['name']}" for a in apps)
+
+    def _apps_find(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        wanted = _app_wanted(self.tools, text)
+        if not wanted:
+            yield say["find_need"]
+            return
+        arguments = {"query": wanted, "limit": MAX_FOUND, "language": self.lang.split("@")[0]}
+        outcome = self._call(APPS_TOOL, "search", arguments)
+        listed = outcome.result.get("apps") if isinstance(outcome.result, dict) else None
+        if outcome.status != "done" or not isinstance(listed, list):
+            yield self._not_done(say, outcome, "find_failed")
+            return
+        rows, offer, names, offered = [], None, [], []
+        for app in [a for a in listed if isinstance(a, dict)][:MAX_FOUND]:
+            name = plain_line(str(app.get("name") or app.get("app_id") or ""))[:MAX_TITLE]
+            if not name:
+                continue
+            names.append(name.casefold())
+            summary = plain_line(str(app.get("summary") or ""))[:MAX_LINE]
+            marks = [say["find_pick"]] if app.get("pick") else []
+            if app.get("installed") is True:
+                marks.append(say["find_installed"])
+            else:
+                offer = offer or (name, plain_line(str(app.get("app_id") or name))[:MAX_LINE])
+                if isinstance(app.get("app_id"), str):
+                    offered.append({"name": name, "app_id": app["app_id"]})
+            row = f"• {name} — {summary}" if summary else f"• {name}"
+            rows.append(f"{row} ({', '.join(marks)})" if marks else row)
+        # "Install HandBrake" after this answer means the HandBrake that was shown.
+        self.state.remember("found_apps", offered)
+        if not rows:
+            yield say["find_none"].format(query=plain_line(wanted))
+            return
+        answer = say["find_head"] + "\n" + "\n".join(rows)
+        if offer:
+            name, app_id = offer
+            # "Firefox" also finds "Firefox ESR", and the install would ask which: the id then.
+            if sum(name.casefold() in other for other in names) > 1:
+                name = app_id
+            answer += "\n\n" + say["find_how"].format(name=name)
+        yield answer
 
     def _apps_open(self, text: str, say: dict[str, str]) -> Iterator[str]:
         folded = _folded_words(text)

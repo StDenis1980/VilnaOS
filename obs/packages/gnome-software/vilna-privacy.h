@@ -64,4 +64,35 @@ const gchar		*vilna_privacy_rule_text	(const VilnaPrivacyRule *rule,
 const gchar		*vilna_privacy_heading		(VilnaPrivacyLang lang);
 const gchar		*vilna_privacy_warning		(VilnaPrivacyLang lang);
 
+/* The level shown over the marks. */
+typedef enum {
+	VILNA_PRIVACY_TIER_ISOLATED,
+	VILNA_PRIVACY_TIER_EXTENDED,
+	VILNA_PRIVACY_TIER_BROAD,
+	VILNA_PRIVACY_N_TIERS
+} VilnaPrivacyTier;
+
+/* A title GNOME Software gives a folder of an app (gs-flatpak-utils.c),
+ * translated, and where that folder is: "~", "~/.config", "~/.local/share"
+ * or "" for a system folder. A "%s" in @title stands for the subfolder. */
+typedef struct {
+	const gchar	*title;
+	const gchar	*base;
+} VilnaPrivacyFolder;
+
+/* Whether writing to the folder titled @title lets an app change what runs
+ * outside its sandbox: it is, holds or lies in a place of settings, start-up
+ * or programs. The flags do not tell this. */
+gboolean		 vilna_privacy_folder_is_sensitive	(const gchar *title,
+								 const VilnaPrivacyFolder *folders,
+								 guint n_folders);
+
+/* @writes_settings: the app may write to such a folder. */
+VilnaPrivacyTier	 vilna_privacy_tier		(GsAppPermissionsFlags flags,
+							 gboolean writes_settings);
+const gchar		*vilna_privacy_tier_name	(VilnaPrivacyTier tier,
+							 VilnaPrivacyLang lang);
+const gchar		*vilna_privacy_tier_sentence	(VilnaPrivacyTier tier,
+							 VilnaPrivacyLang lang);
+
 G_END_DECLS
