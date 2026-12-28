@@ -445,6 +445,18 @@
       "text": "Sí. Gloxi puede leer un PDF de una carpeta permitida (al principio `~/Documents`) o un fichero que arrastraste a su ventana: entonces solo puede leer ese fichero y solo hasta que termine la conversación, y en el campo de escritura aparece una petición que tú envías o cambias. Se pueden arrastrar hasta tres ficheros a la vez. La lectura ocurre en este ordenador. Si el PDF tiene texto, el programa lo toma; las páginas que son solo una imagen (un escaneo) se reconocen, y entonces Gloxi recibe una nota de que el texto reconocido puede tener errores y de que conviene comprobar los importes, las fechas y los números de cuenta con el original. Los límites son: un tamaño de hasta 25 MB, las primeras 20 páginas, de las cuales se reconocen hasta 5 páginas escaneadas; si el PDF es más largo, solo se leen las primeras 20 páginas. Gloxi ve el principio del texto, hasta 5500 caracteres. Un PDF con contraseña o dañado no se puede leer. La búsqueda por contenido de documentos no busca en los PDF."
     },
     {
+      "heading": "¿Necesito un antivirus en Vilna, hay virus en Linux, está protegido mi ordenador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "El peligro más común es el engaño: un correo o una web falsos, la petición de pegar un comando en el terminal, una «ayuda» por acceso remoto, una extensión maliciosa del navegador. No ejecutes comandos ni programas de webs desconocidas, no des a nadie contraseñas ni códigos, reinicia el ordenador después de las actualizaciones y guarda copias de tus archivos en otro disco o en la nube: volver el sistema atrás no protege tus documentos. El antivirus ClamAV puede servir para revisar archivos antes de enviarlos a personas que usan Windows. Vilna no lo trae y aquí no lo hemos probado."
+    },
+    {
+      "heading": "¿Necesito un antivirus en Vilna, hay virus en Linux, está protegido mi ordenador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "En Linux sí existen virus y otros programas maliciosos. Vilna no tiene un antivirus que revise cada archivo, como en Windows, ni un icono de escudo. Protegen varias cosas a la vez: el sistema se actualiza solo (los cambios se aplican al reiniciar); la base del sistema no se puede modificar sin más, y tras una actualización fallida puedes volver atrás; SELinux limita lo que pueden hacer los servicios; la mayoría de los programas de la Tienda se ejecutan en el entorno aislado de Flatpak. El aislamiento no es absoluto: algunos programas tienen permiso para ver todos tus archivos, así que mira qué permisos pide un programa. Sandro solo revisa las acciones de Gloxi, no los programas que ejecutas tú."
+    },
+    {
       "heading": "¿Puede Gloxi explicarme una carta oficial?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -511,6 +523,12 @@
       "text": "Gloxi es el asistente del sistema Vilna y funciona en tu ordenador. Entre otras cosas, puede:\n\n- responder preguntas sobre el propio sistema: cómo activar algo, qué es Sandro, cómo volver atrás tras una mala actualización, cómo instalar un programa;\n- trabajar con archivos en las carpetas permitidas (al principio `~/Documents`): buscar, leer, crear o cambiar un archivo; no puede borrar archivos;\n- cambiar ajustes cuando se lo pides: tema oscuro, luz nocturna, volumen, no molestar, tamaño del texto;\n- buscar, instalar, actualizar y quitar programas Flatpak, cada vez solo tras tu confirmación a través de Sandro;\n- mostrar el estado de las copias de seguridad y lanzar una copia, y mostrar los estados guardados del sistema para volver atrás tras una actualización.\n\nGloxi hace cualquier acción de riesgo solo tras tu «sí» a través de Sandro. Algunas funciones se activan aparte en los ajustes de Gloxi: recordatorios, información del equipo, tiempo y noticias. Los datos en vivo de la red (tiempo, noticias) solo están disponibles cuando se activan y se permite la red; si no, Gloxi dice claramente que no hay datos."
     },
     {
+      "heading": "¿Tiene Vilna cortafuegos, firewall, están cerrados los puertos?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí, el cortafuegos firewalld está activado. No deja entrar conexiones desde fuera, con algunas excepciones: encontrar impresoras y escáneres en tu red (mDNS), recibir una dirección del router (DHCPv6) y SSH. El servicio SSH está desactivado por defecto, así que nada responde por esa excepción; si lo activas, se podrá conectar con el ordenador desde la red. El cortafuegos no pide permiso para cada programa ni limita las conexiones que los programas abren hacia fuera. Si otro dispositivo tiene que conectarse a tu ordenador (escritorio remoto, transferencia de archivos, un juego en red), el cortafuegos puede impedirlo. Vilna no tiene una ventana para configurarlo, solo el comando firewall-cmd con permisos de administrador. No desactives el cortafuegos porque lo aconseje una web cualquiera."
+    },
+    {
       "heading": "",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -547,6 +565,12 @@
       "text": "Yes, with limits. Steam is in the Store (section \"Games\") as a Flatpak, marked as non-free software because it is a closed program from Valve; most Windows games run in it through Proton. Epic Games has no client for Linux, so Vilna offers Heroic Games Launcher, a free program that opens your Epic, GOG and Amazon libraries. Lutris is also in the Store. Games with kernel-level anti-cheat (for example Fortnite and Valorant) do not run on Linux at all, and a few others refuse to start. Gloxi can find and install these programs, and Sandro asks for your confirmation first."
     },
     {
+      "heading": "Do I need an antivirus on Vilna, are there viruses on Linux, is my computer protected?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Viruses and other malicious programs do exist on Linux. Vilna has no antivirus that checks every file, as Windows does, and no shield icon. Several things protect you together: the system updates itself (changes take effect after a restart); the base of the system cannot simply be changed, and after a bad update you can go back; SELinux limits what services may do; most programs from the Store run in the Flatpak sandbox. The sandbox is not absolute: some programs have permission to see all your files, so look at what a program asks for. Sandro checks only what Gloxi does, not the programs you run yourself.\n\nThe most common danger is deception: a fake letter or website, a request to paste a command into the terminal, \"help\" through remote access, a malicious browser extension. Do not run commands or programs from unknown sites, tell no one your passwords or codes, restart the computer after updates, and keep copies of your own files on a separate disk or in the cloud: rolling the system back does not protect your documents. The ClamAV antivirus can be useful to check files before you pass them on to people who use Windows. Vilna does not come with it, and we have not tested it here."
+    },
+    {
       "heading": "Does Gloxi send my words to the cloud by itself, do my conversations leave the computer?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -569,6 +593,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Yes. Gloxi thinks on your computer. The first start downloads the model (about 2.5 GB); after that it works without the internet: conversations, files in the allowed folders, settings. Only features that need live data from the network do not answer offline, and Gloxi says plainly that there is no data."
+    },
+    {
+      "heading": "Does Vilna have a firewall, are the ports closed?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes, the firewalld firewall is on. It does not let connections in from outside, with a few exceptions: finding printers and scanners on your network (mDNS), getting an address from the router (DHCPv6) and SSH. The SSH service is off by default, so nothing answers through that exception; if you turn it on, the computer can be reached from the network. The firewall does not ask for permission for each program and does not limit the connections programs open outwards themselves. If another device has to connect to your computer (remote desktop, file transfer, a network game), the firewall may block it. Vilna has no window to configure it, only the firewall-cmd command with administrator rights. Do not turn the firewall off on the advice of a random website."
     },
     {
       "heading": "How do I erase everything before I sell or give away the computer?",
@@ -751,10 +781,22 @@
       "text": "Так, але з обмеженнями. Steam є в Крамниці (розділ «Ігри») як Flatpak і позначений «Невільна програма», бо це закрита програма Valve; більшість ігор для Windows запускаються в ньому через Proton. Для Epic Games клієнта під Linux не існує, тому Vilna пропонує Heroic Games Launcher: це вільна програма, яка відкриває вашу бібліотеку Epic, GOG і Amazon. Lutris теж є в Крамниці. Ігри з античитом рівня ядра (наприклад, Fortnite і Valorant) на Linux не працюють узагалі, а кілька інших відмовляються запускатися. Gloxi може знайти й поставити ці програми, а Sandro спершу попросить вашого підтвердження."
     },
     {
+      "heading": "Чи потрібен антивірус у Vilna, чи бувають віруси на Linux, чи захищений мій комп'ютер?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Віруси та інші шкідливі програми на Linux бувають. Антивіруса, який перевіряв би кожен файл, як у Windows, у Vilna немає, і значка щита теж. Захищають кілька речей разом: система оновлюється сама (зміни діють після перезапуску); основу системи не можна просто так змінити, а після невдалого оновлення можна повернутися назад; SELinux обмежує, що можуть робити служби; програми з Крамниці здебільшого працюють у пісочниці Flatpak. Пісочниця не абсолютна: деякі програми мають дозвіл бачити всі ваші файли, тож дивіться, яких дозволів просить програма. Sandro перевіряє лише дії Gloxi, а не програми, які ви запускаєте самі.\n\nНайчастіша небезпека це обман: підроблений лист чи сайт, прохання вставити команду в термінал, «допомога» через віддалений доступ, шкідливе розширення браузера. Не запускайте команд і програм зі сторонніх сайтів, не називайте нікому паролів і кодів, перезапускайте комп'ютер після оновлень і тримайте копії особистих файлів на окремому диску чи в хмарі: повернення системи назад не захищає ваші документи. Антивірус ClamAV може знадобитися, щоб перевірити файли перед тим, як переслати їх людям із Windows. У Vilna його немає з коробки, і ми його тут не перевіряли."
+    },
+    {
       "heading": "Чи працює Gloxi без інтернету, без мережі?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Так. Gloxi думає на вашому комп'ютері. Перший запуск завантажує модель (близько 2,5 ГБ), після цього він працює без інтернету і без мережі: розмови, файли в дозволених папках, налаштування. Без інтернету не відповідають лише ті можливості, яким потрібні живі дані з мережі, і Gloxi чесно скаже, що даних немає."
+    },
+    {
+      "heading": "Чи є у Vilna брандмауер, фаєрвол, чи закриті порти?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так, брандмауер firewalld увімкнений. Він не пускає з'єднання ззовні, крім кількох винятків: пошук принтерів і сканерів у вашій мережі (mDNS), отримання адреси від роутера (DHCPv6) і SSH. Служба SSH за замовчуванням вимкнена, тож відповідати за цим винятком нікому; якщо ви її ввімкнете, до комп'ютера можна буде під'єднатися з мережі. Брандмауер не питає дозволу для кожної програми й не обмежує з'єднань, які програми самі відкривають назовні. Якщо іншому пристрою треба під'єднатися до вашого комп'ютера (віддалений робочий стіл, передавання файлів, гра по мережі), брандмауер може це блокувати. Вікна для його налаштування у Vilna немає, лише команда firewall-cmd з правами адміністратора. Не вимикайте брандмауер за порадою з випадкового сайту."
     },
     {
       "heading": "Що вміє Gloxi? Що ти вмієш, з чим можеш допомогти?",

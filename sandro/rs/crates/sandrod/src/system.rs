@@ -265,6 +265,30 @@ impl Agents {
         send(&writer, &msg);
     }
 
+    /// A notification that a program asked and Sandro could not tell which one,
+    /// so there was no pairing window either. Once until sandrod restarts.
+    pub fn notice_unidentified(&self, uid: u32) {
+        let Some(writer) = self
+            .links
+            .lock()
+            .ok()
+            .and_then(|l| l.get(&uid).map(|l| Arc::clone(&l.writer)))
+        else {
+            return;
+        };
+        let Ok(mut told) = self.told_off.lock() else {
+            return;
+        };
+        // No program has a NUL in its name, so this cannot collide with one.
+        if !told.insert((uid, "\0unidentified".to_owned())) {
+            return;
+        }
+        drop(told);
+        let msg = json!({"jsonrpc": "2.0", "method": "sandro.agent.notice",
+                         "params": {"kind": "agent_unidentified"}});
+        send(&writer, &msg);
+    }
+
     /// The process of the person's session agent, while it is connected.
     pub fn pid(&self, uid: u32) -> Option<i32> {
         self.links.lock().ok()?.get(&uid)?.pid
@@ -1145,6 +1169,49 @@ mod tests {
         // Only one: the next thing on the line is another program's.
         system.agents.notice_access_off(1000, Some("other"));
         assert_eq!(fake.read()["params"]["program"], "other");
+    }
+
+    #[test]
+    fn an_unrecognised_program_leaves_one_notification_and_advice() {
+        use crate::agents::{AgentStore, admit};
+        let (system, person, bridge) = agent_system("nameless");
+        drop(bridge);
+        // The bridge's parent is a shell started by a bare name, as
+        // `python3 script.py` would be.
+        let mut shell = std::process::Command::new("/bin/sh");
+        std::os::unix::process::CommandExt::arg0(&mut shell, "sh");
+        let mut shell = shell
+            .args(["-c", "sleep 60 & echo $!; wait"])
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .expect("sh");
+        let mut line = String::new();
+        std::io::BufRead::read_line(
+            &mut std::io::BufReader::new(shell.stdout.take().expect("stdout")),
+            &mut line,
+        )
+        .expect("pid");
+        let child: i32 = line.trim().parse().expect("pid");
+        let store = AgentStore::new(&system.state_root.join("1000"));
+        let mut state = store.load();
+        state.enabled = true;
+        store.save(&state).expect("save");
+        let mut fake = FakeAgent::start(&system.agents);
+        for _ in 0..2 {
+            let refused = admit(&system, &person, &store, child)
+                .err()
+                .expect("nameless");
+            assert!(refused.1.contains("full path"), "{}", refused.1);
+        }
+        let note = fake.read();
+        assert_eq!(note["params"]["kind"], "agent_unidentified", "{note}");
+        // Only one: the next thing on the line is another notice.
+        system.agents.notice_access_off(1000, Some("other"));
+        assert_eq!(fake.read()["params"]["program"], "other");
+        let _ = std::process::Command::new("kill")
+            .arg(child.to_string())
+            .status();
+        let _ = shell.wait();
     }
 
     #[test]

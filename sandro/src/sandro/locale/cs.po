@@ -1007,3 +1007,6 @@ msgstr "Nic nebylo povoleno"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» požádal o připojení a otázka se zavřela bez odpovědi. Připojte se z tohoto programu znovu a dotaz se zobrazí ještě jednou."
+
+msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
+msgstr "Nějaký program požádal o připojení a nic nedostal: Sandro nedokázal zjistit, o jaký program jde. Jeho agentovi bylo vysvětleno, jak se připojit."
