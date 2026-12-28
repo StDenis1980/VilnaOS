@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Mon Dec 28 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- vilna-mcp-websearch@.service: the session bus is bound into a folder
+  of the unit; SELinux made the unit fail on the first boot of the image.
+- The D-Bus filters of the atspi, desktop and portals tools and the atspi
+  tool get their one socket the same way; they could not reach it before.
+
+-------------------------------------------------------------------
 Fri Dec 25 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - userdel hook: removing a person also removes (with their files) or sets

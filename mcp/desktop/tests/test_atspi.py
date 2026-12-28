@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
+import socket
+
 import pytest
 from fakes import FakeNode
 
-from vilna_mcp_desktop.atspi import Apps
+from vilna_mcp_desktop.atspi import Apps, use_bus_socket
 from vilna_mcp_desktop.mcp import ToolError
 from vilna_mcp_desktop.protect import Process
 
@@ -165,3 +167,15 @@ def test_read_window_is_bounded():
     out = Apps(lambda: desktop, who, why).read_window(f"{EDITOR}:0.0")
     assert len(out["elements"]) <= atspi.MAX_NODES and out["complete"] is False
     assert max(e["depth"] for e in out["elements"]) <= atspi.MAX_DEPTH
+
+
+def test_bus_socket_is_found_whatever_its_name(tmp_path):
+    env = {"VILNA_ATSPI_DIR": str(tmp_path)}
+    (tmp_path / "bus_lock").write_text("")
+    use_bus_socket(env)
+    assert "AT_SPI_BUS_ADDRESS" not in env
+
+    with socket.socket(socket.AF_UNIX) as server:
+        server.bind(str(tmp_path / "bus_0"))
+        use_bus_socket(env)
+    assert env["AT_SPI_BUS_ADDRESS"].endswith("/bus_0")
