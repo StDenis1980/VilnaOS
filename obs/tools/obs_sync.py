@@ -432,20 +432,23 @@ class Osc:
         return result.stdout
 
 
-def set_project(osc: Osc, work: Path, project: str, user: str) -> None:
+def set_project(osc: Osc, work: Path, project: str, user: str, publish: bool = True) -> None:
     """Create or update the project itself: its meta and configuration."""
-    (work / "_meta").write_text(render_meta(project, user), encoding="utf-8")
+    meta = render_meta(project, user)
+    if not publish:
+        meta = re.sub(r"<publish>\s*<enable/>", "<publish>\n    <disable/>", meta)
+    (work / "_meta").write_text(meta, encoding="utf-8")
     osc("meta", "prj", project, "-F", str(work / "_meta"))
     osc("meta", "prjconf", project, "-F", str(PROJECT / "_prjconf"))
 
 
-def upload(project: str, user: str, message: str, dry_run: bool) -> None:
+def upload(project: str, user: str, message: str, dry_run: bool, hold_publish: bool = False) -> None:
     if shutil.which("osc") is None:
         raise SystemExit("osc is not installed (zypper in osc, or pip install osc)")
     osc = Osc(dry_run)
     with tempfile.TemporaryDirectory(prefix="vilna-obs-") as tmp:
         work = Path(tmp)
-        set_project(osc, work, project, user)
+        set_project(osc, work, project, user, publish=not hold_publish)
 
         built = work / "assembled"
         names = assemble(built)
@@ -468,6 +471,9 @@ def upload(project: str, user: str, message: str, dry_run: bool) -> None:
                 osc("commit", "-m", message, cwd=co)
             else:
                 print(f"{name}: unchanged")
+        if hold_publish:
+            # All packages are in: only now may OBS publish them.
+            set_project(osc, work, project, user)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -480,6 +486,8 @@ def main(argv: list[str] | None = None) -> int:
     u.add_argument("--user", required=True, help="OBS user who maintains the project")
     u.add_argument("--message", default=None, help="commit message for changed packages")
     u.add_argument("--dry-run", action="store_true", help="show osc calls, change nothing")
+    u.add_argument("--hold-publish", action="store_true",
+                   help="keep publishing off until every package is committed; a failed upload leaves it off")
     s = sub.add_parser("project", help="create/update only the OBS project's meta and configuration")
     s.add_argument("--project", required=True)
     s.add_argument("--user", required=True)
@@ -493,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
             set_project(Osc(args.dry_run), Path(tmp), args.project, args.user)
     else:
         message = args.message or "Update from git " + git("rev-parse", "--short", "HEAD").strip()
-        upload(args.project, args.user, message, args.dry_run)
+        upload(args.project, args.user, message, args.dry_run, args.hold_publish)
     return 0
 
 

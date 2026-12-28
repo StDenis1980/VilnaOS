@@ -244,5 +244,5 @@ jobs:
           OBS_USER: ${{ vars.OBS_USER }}
         run: >
           python3 obs/tools/obs_sync.py upload
-          --project "$OBS_PROJECT" --user "$OBS_USER"
+          --project "$OBS_PROJECT" --user "$OBS_USER" --hold-publish
           --message "Update from git ${GITHUB_SHA::12} (without the gate)"

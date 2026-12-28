@@ -16,7 +16,8 @@ is fresh, and describes exactly the sources that the test project has now.
 Both commands read OBS through its public API, without credentials, and both
 refuse while the test project is still building or has a failed package: then
 its repository does not hold what its sources say. Only ``promote --yes``
-writes, with ``osc copypac``, and needs ``osc`` with credentials. Publishing is
+writes, with ``osc copypac``, and needs ``osc`` with credentials. It holds the
+stable project's publishing until every package is copied. Publishing is
 a step that is hard to take back, so ``--yes`` is for the person who owns the
 channel, or for a job that person has switched on (``nightly-qemu.yml``).
 """
@@ -135,6 +136,27 @@ def osc(*args: str) -> None:
     subprocess.run(["osc", *args], check=True)
 
 
+def set_publish(project: str, on: bool) -> None:
+    """Switch publishing of a project. Off, OBS keeps what it already published."""
+    status = "enable" if on else "disable"
+    osc("api", "-X", "POST", f"/source/{project}?cmd=set_flag&flag=publish&status={status}")
+
+
+def copy_held(test_project: str, stable_project: str, test: dict[str, dict[str, str]], packages: list[str]) -> None:
+    """Copy all ``packages`` with publishing off, so people never get half a set.
+
+    A failed copy leaves publishing off; the next good run copies the rest and
+    switches it on. So does a run that finds nothing left to copy.
+    """
+    if packages:
+        set_publish(stable_project, False)
+    for name in packages:
+        # -r: exactly the revision that was compared, not what lands meanwhile.
+        osc("copypac", "--expand", "-r", test[name]["rev"], test_project, name, stable_project, name)
+        print(f"copied {name}")
+    set_publish(stable_project, True)
+
+
 def promote(args: argparse.Namespace) -> None:
     result = json.loads(args.result.read_text())
     test = ready_sources(args.test)
@@ -142,16 +164,12 @@ def promote(args: argparse.Namespace) -> None:
     packages = outdated(test, project_sources(args.stable))
     if not packages:
         print("nothing to promote: the stable project has the same files")
+    if args.yes:
+        copy_held(args.test, args.stable, test, packages)
         return
     for name in packages:
-        if not args.yes:
-            print(f"would copy {args.test}/{name} -> {args.stable}/{name}")
-            continue
-        # -r: exactly the revision that was compared, not what lands meanwhile.
-        osc("copypac", "--expand", "-r", test[name]["rev"], args.test, name, args.stable, name)
-        print(f"copied {name}")
-    if not args.yes:
-        print("dry run: nothing was copied (add --yes)")
+        print(f"would copy {args.test}/{name} -> {args.stable}/{name}")
+    print("dry run: nothing was copied (add --yes)")
 
 
 def main(argv: list[str] | None = None) -> int:
