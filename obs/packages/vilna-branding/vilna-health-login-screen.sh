@@ -27,7 +27,6 @@
 set -euo pipefail
 
 BLESS_BOOT=${VILNA_BLESS_BOOT:-/usr/lib/systemd/systemd-bless-boot}
-CMDLINE=${VILNA_CMDLINE:-/proc/cmdline}
 # Seconds: how long the login screen may take to start, and how long it has
 # to stay up after that. Generous, for slow disks.
 WAIT=${VILNA_HEALTH_WAIT:-180}
@@ -44,16 +43,14 @@ trying_new_entry() {
 }
 
 # Someone who boots to text mode, by setting or for one boot, has no login
-# screen to check.
+# screen to check. Ask systemd whether this boot is on its way to (or already
+# in) graphical.target: the kernel command line cannot be read in the
+# plugins' SELinux domain.
 graphical_boot() {
-    local word target=""
-    for word in $(cat "$CMDLINE" 2>/dev/null); do
-        case $word in
-        systemd.unit=graphical.target | 5) target=graphical.target ;;
-        systemd.unit=* | single | rescue | emergency | [13]) target=text ;;
-        esac
-    done
-    [ "${target:-$(systemctl get-default 2>/dev/null)}" = graphical.target ]
+    local job state
+    job=$(systemctl show -p Job --value graphical.target 2>/dev/null) || job=""
+    state=$(systemctl show -p ActiveState --value graphical.target 2>/dev/null) || state=""
+    [ -n "$job" ] || [ "$state" = active ]
 }
 
 dm() { systemctl show -p "$1" --value display-manager.service 2>/dev/null; }

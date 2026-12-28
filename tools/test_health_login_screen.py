@@ -17,10 +17,11 @@ PLUGIN = (pathlib.Path(__file__).resolve().parent.parent
 
 SYSTEMCTL = r"""#!/bin/bash
 case "$1" in
-get-default) echo "$FAKE_DEFAULT" ;;
 list-units) for u in $FAKE_FAILED; do echo "$u loaded failed failed x"; done ;;
 show)
     case "$3 $5" in
+    "Job graphical.target") echo "$FAKE_JOB" ;;
+    "ActiveState graphical.target") echo inactive ;;
     "ActiveState dbus.service") echo "$FAKE_BUS" ;;
     "ActiveState display-manager.service") echo "$FAKE_DM" ;;
     "NRestarts display-manager.service")
@@ -44,16 +45,13 @@ class Plugin(unittest.TestCase):
             (self.dir / name).write_text(body)
             (self.dir / name).chmod(0o755)
 
-    def check(self, dm="active", status="indeterminate", cmdline="quiet",
-              default="graphical.target", failed="", bus="active", loop=False):
-        (self.dir / "cmdline").write_text(cmdline + "\n")
+    def check(self, dm="active", status="indeterminate", job="42", failed="", bus="active", loop=False):
         env = dict(
             os.environ,
             PATH=f"{self.dir}:{os.environ['PATH']}",
             VILNA_BLESS_BOOT=str(self.dir / "bless"),
-            VILNA_CMDLINE=str(self.dir / "cmdline"),
             VILNA_HEALTH_WAIT="1", VILNA_HEALTH_SETTLE="0", VILNA_HEALTH_STEP="1",
-            FAKE_DM=dm, FAKE_STATUS=status, FAKE_DEFAULT=default,
+            FAKE_DM=dm, FAKE_STATUS=status, FAKE_JOB=job,
             FAKE_FAILED=failed, FAKE_BUS=bus,
             FAKE_LOOP=str(self.dir / "restarts") if loop else "",
             FAKE_LOG=str(self.dir / "log"),
@@ -85,12 +83,7 @@ class Plugin(unittest.TestCase):
                 self.assertEqual(self.check(dm="failed", status=status), 0)
 
     def test_text_mode_has_no_login_screen_to_check(self):
-        for case in (dict(default="multi-user.target"),
-                     dict(cmdline="quiet systemd.unit=multi-user.target"),
-                     dict(cmdline="quiet 3")):
-            with self.subTest(**case):
-                self.assertEqual(self.check(dm="inactive", **case), 0)
-        self.assertEqual(self.check(dm="failed", cmdline="console=ttyS0,115200 quiet"), 1)
+        self.assertEqual(self.check(dm="inactive", job=""), 0)
 
 
 if __name__ == "__main__":
