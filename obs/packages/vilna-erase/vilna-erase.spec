@@ -31,6 +31,8 @@ Requires:       typelib(Gtk) = 4.0
 # lsblk, cryptsetup erase, pkexec, systemctl poweroff.
 Requires:       cryptsetup
 Requires:       polkit
+# A package of its own on openSUSE, and not in the image without this (VM test).
+Requires:       pkexec
 Requires:       systemd
 Requires:       util-linux
 BuildArch:      noarch
