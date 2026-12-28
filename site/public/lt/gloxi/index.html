@@ -116,6 +116,7 @@
       <span class="badge">Peržiūros versija testuotojams</span>
       <h1>Gloxi 0.2</h1>
       <p class="lead">GNOME DI asistentas, kuris kalbasi su modeliu jūsų kompiuteryje ir veikia tik jums leidus.</p>
+      <p><a class="button" href="#install">Išbandyti Gloxi</a></p>
     </div>
     <img src="/assets/gloxi.svg" alt="Gloxi piktograma" width="140" height="140">
   </section>
@@ -145,8 +146,81 @@
     <p>Tai ankstyva versija testavimui. Įprastame Linux Sandro veikia toje pačioje smėlio dėžėje kaip Gloxi, todėl apsauga silpnesnė nei bus Vilna OS, kur Sandro yra atskira sistemos tarnyba. Neduokite Gloxi aplankų, kurių negalite sau leisti prarasti, ir darykite atsargines kopijas.</p>
   </div>
 
-  <p><a href="/lt/features/">Pažiūrėkite, ką moka Vilna, pagal situacijas</a></p>
   <p><a href="/lt/measurements/">Matavimai: kaip gerai ir kaip greitai veikia Gloxi, įskaitant silpnus rezultatus</a></p>
+
+  <h2 id="features">Situacijos</h2>
+  <details class="card situation">
+    <summary><span>Nenoriu atiduoti duomenų į svetimą debesį</span> <span class="state state-now">Galima išbandyti</span></summary>
+    <p class="say">Rašote: <strong>„Padėk parašyti laišką buto savininkui.“</strong></p>
+    <p>Gloxi atsako modeliu jūsų kompiuteryje. Į debesį kreipiasi tik tada, kai patys jį įjungiate su savo raktu, o asmens duomenis pirmiau paslepia.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>O jei asistentas ką nors sugadins?</span> <span class="state state-now">Galima išbandyti</span></summary>
+    <p>Gloxi dirba tik jūsų pasirinktuose aplankuose. Prieš pakeitimą Sandro parodo, kas įvyks, ir laukia jūsų „taip“. Bandomojoje versijoje apsauga silpnesnė, nei bus Vilna OS.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Kur gi tai nustatoma?</span> <span class="state state-now">Galima išbandyti</span></summary>
+    <p>Gloxi keičia temą, naktinę šviesą, teksto dydį, režimą „netrukdyti“ ir garsą, o kiekvieną pakeitimą galima atšaukti. Taip pat atsako į klausimus apie Vilna iš įtaisytojo žinyno.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Oficialus laiškas, kurio nesuprasti</span> <span class="state state-off">Parašyta, išjungta</span></summary>
+    <p>Įklijuojate tekstą. Gloxi nurodo įstaigą, jei ją žino, parodo sumas ir terminą taip, kaip parašyta laiške, ir ieško sukčiavimo požymių. Kol kas ukrainiečių, anglų, ispanų ir lenkų kalbomis. Tai nėra teisinė konsultacija.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Ar tik ne sukčiai?</span> <span class="state state-off">Parašyta, išjungta</span></summary>
+    <p>Įklijuokite žinutę. Gloxi ieško įprastų požymių: prašo kodo ar pinigų, skubina, užmaskuotas svetainės adresas. Jis niekada nesako, kad žinutė saugi. Kol kas ukrainiečių, anglų, ispanų ir lenkų kalbomis.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Vis pamirštu mėnesinius mokėjimus</span> <span class="state state-off">Parašyta, išjungta</span></summary>
+    <p>Gloxi tvarko kas savaitę, mėnesį ar metus pasikartojančius priminimus, o datas skaičiuoja programa pagal taisykles, modelis jų nespėlioja.</p>
+  </details>
+
+  <h2>Visos funkcijos</h2>
+  <table class="bench features">
+    <caption>Kasdien su Gloxi</caption>
+    <thead><tr><th scope="col">Funkcija</th><th scope="col">Būsena</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Pokalbis su modeliu jūsų kompiuteryje, ir be interneto</th><td><span class="state state-now">Galima išbandyti</span></td></tr>
+      <tr><th scope="row">Debesies modelis su jūsų raktu, asmens duomenys pirmiau paslepiami</th><td><span class="state state-now">Galima išbandyti</span></td></tr>
+      <tr><th scope="row">Failų paieška, skaitymas ir keitimas leistuose aplankuose, jums leidus</th><td><span class="state state-now">Galima išbandyti</span></td></tr>
+      <tr><th scope="row">Tamsi tema, naktinė šviesa, teksto dydis, garsas, su atšaukimu</th><td><span class="state state-now">Galima išbandyti</span></td></tr>
+      <tr><th scope="row">Atsakymai apie Vilna iš įtaisytojo žinyno</th><td><span class="state state-now">Galima išbandyti</span></td></tr>
+      <tr><th scope="row">Sako, kad duomenų neturi, o ne išgalvoja orą ar kursą</th><td><span class="state state-now">Galima išbandyti</span></td></tr>
+      <tr><th scope="row">Sąsaja: šiandien 10 kalbų, netrukus 15</th><td><span class="state state-now">Galima išbandyti</span></td></tr>
+      <tr><th scope="row">Kalendorius ir paštas: iš laiško įvykis ir atsakymo juodraštis</th><td><span class="state state-code">Parašyta, neišleista</span></td></tr>
+      <tr><th scope="row">Orai su oficialiais įspėjimais</th><td><span class="state state-code">Parašyta, neišleista</span></td></tr>
+      <tr><th scope="row">Paieška internete, jei ją nustatote</th><td><span class="state state-code">Parašyta, neišleista</span></td></tr>
+      <tr><th scope="row">Įsimena, ko paprašote, ir perkelia atmintį iš kito asistento</th><td><span class="state state-code">Parašyta, neišleista</span></td></tr>
+      <tr><th scope="row">Kalbėjimas vietoj rašymo ir atsakymų skaitymas balsu</th><td><span class="state state-code">Parašyta, neišleista</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Dokumentai ir saugumas</caption>
+    <thead><tr><th scope="col">Funkcija</th><th scope="col">Būsena</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">PDF, Word dokumentų, nuotraukų ir skenų skaitymas</th><td><span class="state state-code">Parašyta, neišleista</span></td></tr>
+      <tr><th scope="row">Oficialaus laiško paaiškinimas</th><td><span class="state state-off">Parašyta, išjungta</span></td></tr>
+      <tr><th scope="row">Žinutės tikrinimas dėl sukčiavimo požymių</th><td><span class="state state-off">Parašyta, išjungta</span></td></tr>
+      <tr><th scope="row">Datas ir sumas skaičiuoja taisyklės, ne modelis</th><td><span class="state state-code">Parašyta, neišleista</span></td></tr>
+      <tr><th scope="row">Pasikartojantys priminimai</th><td><span class="state state-off">Parašyta, išjungta</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Toliau</caption>
+    <thead><tr><th scope="col">Funkcija</th><th scope="col">Būsena</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Paprašyti Gloxi rasti programą užduočiai</th><td><span class="state state-wip">Kuriama</span></td></tr>
+      <tr><th scope="row">Gloxi Tinta Office programose</th><td><span class="state state-wip">Kuriama</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ką reiškia žymos</h3>
+  <dl class="facts legend">
+    <dt><span class="state state-now">Galima išbandyti</span></dt><dd>Yra bandomojoje Gloxi 0.2.0 versijoje, kurią galima atsisiųsti.</dd>
+    <dt><span class="state state-off">Parašyta, išjungta</span></dt><dd>Bandomojoje 0.2.0 versijoje to dar nėra. Kodas parašytas, o vėlesnėje versijoje pagal numatymą liks išjungtas, kol geriau nepatikrinsime.</dd>
+    <dt><span class="state state-code">Parašyta, neišleista</span></dt><dd>Kodas parašytas; atsiras vėlesnėje Gloxi versijoje arba Vilna OS atvaizde.</dd>
+    <dt><span class="state state-wip">Kuriama</span></dt><dd>Prie to dar dirbame.</dd>
+  </dl>
 
   <h2>Ko reikia</h2>
   <ul>

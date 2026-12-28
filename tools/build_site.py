@@ -282,43 +282,51 @@ def load_features() -> dict:
 
 
 def features_html(data: dict) -> dict[str, str]:
-    """The legend, cards and tables of /features/; texts stay {{fields}}."""
+    """The legends, cards and tables of /features/ and /gloxi/; texts stay {{fields}}."""
 
     def mark(state: str) -> str:
         return f'<span class="state state-{state}">{{{{st_{state}}}}}</span>'
 
-    legend = [f"    <dt>{mark(s)}</dt><dd>{{{{st_{s}_d}}}}</dd>" for s in STATES]
-    cards = []
-    for card in data["card"]:
-        key = f"card_{card['id']}"
-        say = ""
-        if card.get("example", True):
-            say = f'    <p class="say">{{{{features_say}}}} <strong>{{{{{key}_say}}}}</strong></p>\n'
-        cards.append(
-            f'  <details class="card situation">\n'
-            f"    <summary><span>{{{{{key}_h}}}}</span> {mark(card['state'])}</summary>\n"
-            f"{say}"
-            f"    <p>{{{{{key}_p}}}}</p>\n"
-            f"  </details>"
-        )
-    tables = []
-    for group in data["group"]:
-        rows = "\n".join(
-            f'      <tr><th scope="row">{{{{row_{row["id"]}}}}}</th><td>{mark(row["state"])}</td></tr>'
-            for row in group["rows"]
-        )
-        tables.append(
-            f'  <table class="bench features">\n'
-            f"    <caption>{{{{group_{group['id']}}}}}</caption>\n"
-            f'    <thead><tr><th scope="col">{{{{features_col_what}}}}</th>'
-            f'<th scope="col">{{{{features_col_state}}}}</th></tr></thead>\n'
-            f"    <tbody>\n{rows}\n    </tbody>\n  </table>"
-        )
-    return {
-        "features_legend": "\n".join(legend),
-        "features_cards": "\n".join(cards),
-        "features_tables": "\n".join(tables),
-    }
+    out = {}
+    for page, prefix in (("os", "features"), ("gloxi", "gloxi_features")):
+        own = [c for c in data["card"] if c.get("page", "os") == page]
+        groups = [g for g in data["group"] if g.get("page", "os") == page]
+        used = {c["state"] for c in own} | {r["state"] for g in groups for r in g["rows"]}
+        legend = [
+            f"    <dt>{mark(s)}</dt><dd>{{{{st_{s}_d}}}}</dd>"
+            for s in STATES
+            if s in used
+        ]
+        cards = []
+        for card in own:
+            key = f"card_{card['id']}"
+            say = ""
+            if card.get("example", False):
+                say = f'    <p class="say">{{{{features_say}}}} <strong>{{{{{key}_say}}}}</strong></p>\n'
+            cards.append(
+                f'  <details class="card situation">\n'
+                f"    <summary><span>{{{{{key}_h}}}}</span> {mark(card['state'])}</summary>\n"
+                f"{say}"
+                f"    <p>{{{{{key}_p}}}}</p>\n"
+                f"  </details>"
+            )
+        tables = []
+        for group in groups:
+            rows = "\n".join(
+                f'      <tr><th scope="row">{{{{row_{row["id"]}}}}}</th><td>{mark(row["state"])}</td></tr>'
+                for row in group["rows"]
+            )
+            tables.append(
+                f'  <table class="bench features">\n'
+                f"    <caption>{{{{group_{group['id']}}}}}</caption>\n"
+                f'    <thead><tr><th scope="col">{{{{features_col_what}}}}</th>'
+                f'<th scope="col">{{{{features_col_state}}}}</th></tr></thead>\n'
+                f"    <tbody>\n{rows}\n    </tbody>\n  </table>"
+            )
+        out[f"{prefix}_legend"] = "\n".join(legend)
+        out[f"{prefix}_cards"] = "\n".join(cards)
+        out[f"{prefix}_tables"] = "\n".join(tables)
+    return out
 
 
 def fill(text: str, values: dict[str, str], where: str) -> str:

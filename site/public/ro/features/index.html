@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vilna poate face asta? · Vilna OS</title>
-<meta name="description" content="Ce știu să facă Vilna OS și asistentul Gloxi: situații de zi cu zi și un tabel cu funcții, fiecare cu starea ei: de încercat, scrisă, dar nepublicată, sau încă în lucru.">
+<meta name="description" content="Ce știe să facă sistemul Vilna OS: situații de zi cu zi și un tabel cu funcții, fiecare cu stadiul în care se află.">
 <link rel="canonical" href="https://vilnaos.com/ro/features/">
 <link rel="alternate" hreflang="en" href="https://vilnaos.com/features/">
 <link rel="alternate" hreflang="uk" href="https://vilnaos.com/uk/features/">
@@ -22,7 +22,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vilna OS">
 <meta property="og:title" content="Vilna poate face asta? · Vilna OS">
-<meta property="og:description" content="Ce știu să facă Vilna OS și asistentul Gloxi: situații de zi cu zi și un tabel cu funcții, fiecare cu starea ei: de încercat, scrisă, dar nepublicată, sau încă în lucru.">
+<meta property="og:description" content="Ce știe să facă sistemul Vilna OS: situații de zi cu zi și un tabel cu funcții, fiecare cu stadiul în care se află.">
 <meta property="og:url" content="https://vilnaos.com/ro/features/">
 <meta property="og:image" content="https://vilnaos.com/assets/og/home.jpg">
 <meta property="og:image:width" content="1200">
@@ -60,81 +60,47 @@
   <section class="hero">
     <div>
       <h1>Vilna poate face asta?</h1>
-      <p class="lead">Găsiți situația voastră. La fiecare scrie deschis dacă o puteți încerca de azi.</p>
+      <p class="lead">Vilna este un sistem liber, cu cod sursă deschis, bazat pe openSUSE, cu mediul GNOME, făcut ca lucrurile obișnuite să fie ușor de înțeles. Iată ce face. O imagine pentru toată lumea este planificată pentru 2027; marcajele arată în ce stadiu este fiecare parte.</p>
     </div>
-    <img src="/assets/gloxi.svg" alt="Pictograma Gloxi" width="140" height="140">
+    <img src="/assets/vilna-icon.svg" alt="" width="140" height="140">
   </section>
 
   <h2>Ce înseamnă marcajele</h2>
   <dl class="facts legend">
-    <dt><span class="state state-now">De încercat</span></dt><dd>Este în versiunea preliminară Gloxi 0.2.0, care se poate descărca.</dd>
-    <dt><span class="state state-off">Scrisă, dezactivată</span></dt><dd>Nu este încă în versiunea preliminară 0.2.0. Codul este scris, iar într-o versiune următoare va rămâne oprit implicit până îl verificăm mai bine.</dd>
     <dt><span class="state state-code">Scrisă, nepublicată</span></dt><dd>Codul este scris; va veni cu o versiune următoare de Gloxi sau cu imaginea Vilna OS.</dd>
-    <dt><span class="state state-wip">În lucru</span></dt><dd>Încă lucrăm la asta.</dd>
   </dl>
 
   <h2>Situații</h2>
   <details class="card situation">
-    <summary><span>Nu vreau datele mele în cloudul altcuiva</span> <span class="state state-now">De încercat</span></summary>
-    <p class="say">Scrieți: <strong>„Ajută-mă să scriu o scrisoare proprietarului.”</strong></p>
-    <p>Gloxi răspunde cu un model de pe calculatorul vostru. Apelează la un cloud doar dacă îl porniți cu cheia voastră, iar datele personale sunt întâi mascate.</p>
+    <summary><span>Mă tem că nu reușesc să-l instalez</span> <span class="state state-code">Scrisă, nepublicată</span></summary>
+    <p>Programul de instalare Vilna poate fi o conversație cu Gloxi sau un asistent clasic, fără inteligență artificială. Înainte să șteargă un disc, arată fiecare schimbare în cuvinte simple și așteaptă confirmarea ta.</p>
   </details>
   <details class="card situation">
-    <summary><span>Și dacă asistentul strică ceva?</span> <span class="state state-now">De încercat</span></summary>
-    <p>Gloxi lucrează doar în dosarele alese de voi. Înaintea unei modificări, Sandro arată ce se va întâmpla și așteaptă „da”-ul vostru. În versiunea preliminară protecția este mai slabă decât va fi în Vilna OS.</p>
+    <summary><span>Și dacă mi se fură laptopul?</span> <span class="state state-code">Scrisă, nepublicată</span></summary>
+    <p>Discul poate fi criptat la instalare. Îl deschide cipul TPM2, cu PIN dacă vrei, sau fraza ta de acces; un PIN sau o frază protejează cel mai bine. Programul de instalare arată o cheie de recuperare și îți cere să o păstrezi.</p>
   </details>
   <details class="card situation">
-    <summary><span>Unde se setează asta?</span> <span class="state state-now">De încercat</span></summary>
-    <p class="say">Scrieți: <strong>„Activează tema întunecată.”</strong></p>
-    <p>Gloxi schimbă tema, lumina de noapte, mărimea textului, „nu deranja” și sunetul, iar fiecare schimbare poate fi anulată. Răspunde și la întrebări despre Vilna din ajutorul integrat.</p>
+    <summary><span>O actualizare a stricat totul</span> <span class="state state-code">Scrisă, nepublicată</span></summary>
+    <p>Actualizarea se instalează într-un instantaneu separat al sistemului și are efect după repornire. Dacă sistemul nu pornește cum trebuie, Vilna revine singură la instantaneul anterior; îl poți alege și din meniul de pornire.</p>
   </details>
   <details class="card situation">
-    <summary><span>O scrisoare oficială de neînțeles</span> <span class="state state-off">Scrisă, dezactivată</span></summary>
-    <p class="say">Scrieți: <strong>“Explain this letter.”</strong></p>
-    <p>Lipiți textul. Gloxi numește instituția dacă o cunoaște, arată sumele și termenul așa cum apar în scrisoare și caută semne de înșelătorie. Deocamdată în ucraineană, engleză, spaniolă și poloneză. Nu este consultanță juridică.</p>
+    <summary><span>Mi-e teamă să nu-mi pierd fișierele</span> <span class="state state-code">Scrisă, nepublicată</span></summary>
+    <p>Copii de siguranță criptate pe un disc, un stick USB sau un server și dosare OneDrive pentru care alegi la fiecare: păstrat pe dispozitiv, deschis la cerere sau nesincronizat. Deocamdată ambele sunt prototipuri.</p>
   </details>
   <details class="card situation">
-    <summary><span>Nu cumva sunt escroci?</span> <span class="state state-off">Scrisă, dezactivată</span></summary>
-    <p class="say">Scrieți: <strong>“Is this a scam?”</strong></p>
-    <p>Lipiți mesajul. Gloxi caută semnele obișnuite: cerere de cod sau de bani, grabă, o adresă web deghizată. Nu spune niciodată că un mesaj este sigur. Deocamdată în ucraineană, engleză, spaniolă și poloneză.</p>
+    <summary><span>Pot avea încredere în această aplicație?</span> <span class="state state-code">Scrisă, nepublicată</span></summary>
+    <p>Magazinul spune în cuvinte simple la ce are acces o aplicație Flatpak.</p>
   </details>
   <details class="card situation">
-    <summary><span>Uit mereu plățile lunare</span> <span class="state state-off">Scrisă, dezactivată</span></summary>
-    <p class="say">Scrieți: <strong>„Amintește-mi în fiecare lună, pe 5, să plătesc internetul.”</strong></p>
-    <p>Gloxi ține mementouri care se repetă săptămânal, lunar sau anual, iar datele le calculează programul după reguli, nu le ghicește modelul.</p>
+    <summary><span>Sunt obișnuit cu Windows</span> <span class="state state-code">Scrisă, nepublicată</span></summary>
+    <p>Discul Windows poate fi citit, iar Vilna spune deschis ce fișiere sunt doar în cloud. Jocurile merg prin Steam, iar pachetele .deb se instalează într-un container Debian separat.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Alt agent IA vrea să-mi controleze calculatorul</span> <span class="state state-code">Scrisă, nepublicată</span></summary>
+    <p>Claude Desktop, Cursor sau Goose ajung la sistem doar prin Sandro: vezi ce urmează să se întâmple și tu hotărăști.</p>
   </details>
 
   <h2>Toate funcțiile</h2>
-  <table class="bench features">
-    <caption>Zi de zi cu Gloxi</caption>
-    <thead><tr><th scope="col">Funcția</th><th scope="col">Stare</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Conversație cu un model de pe calculatorul vostru, și fără internet</th><td><span class="state state-now">De încercat</span></td></tr>
-      <tr><th scope="row">Un model în cloud cu cheia voastră, datele personale fiind întâi mascate</th><td><span class="state state-now">De încercat</span></td></tr>
-      <tr><th scope="row">Căutarea, citirea și modificarea fișierelor din dosarele permise, cu acordul vostru</th><td><span class="state state-now">De încercat</span></td></tr>
-      <tr><th scope="row">Temă întunecată, lumină de noapte, mărimea textului, sunet, cu anulare</th><td><span class="state state-now">De încercat</span></td></tr>
-      <tr><th scope="row">Răspunsuri despre Vilna din ajutorul integrat</th><td><span class="state state-now">De încercat</span></td></tr>
-      <tr><th scope="row">Spune că nu are date în loc să inventeze vremea sau un curs</th><td><span class="state state-now">De încercat</span></td></tr>
-      <tr><th scope="row">Interfață: azi 10 limbi, în curând 15</th><td><span class="state state-now">De încercat</span></td></tr>
-      <tr><th scope="row">Calendar și e-mail: dintr-un mesaj, un eveniment și o ciornă de răspuns</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
-      <tr><th scope="row">Vremea cu avertizări oficiale</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
-      <tr><th scope="row">Căutare pe internet, dacă o configurați</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
-      <tr><th scope="row">Reține ce îi cereți și preia memoria de la alt asistent</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
-      <tr><th scope="row">Vorbit în loc de tastat și citirea răspunsurilor cu voce tare</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
-    </tbody>
-  </table>
-  <table class="bench features">
-    <caption>Documente și siguranță</caption>
-    <thead><tr><th scope="col">Funcția</th><th scope="col">Stare</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Citirea fișierelor PDF, a documentelor Word, a fotografiilor și scanărilor</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
-      <tr><th scope="row">Explicarea unei scrisori oficiale</th><td><span class="state state-off">Scrisă, dezactivată</span></td></tr>
-      <tr><th scope="row">Verificarea unui mesaj pentru semne de înșelătorie</th><td><span class="state state-off">Scrisă, dezactivată</span></td></tr>
-      <tr><th scope="row">Date și calcule făcute după reguli, nu de model</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
-      <tr><th scope="row">Mementouri repetate</th><td><span class="state state-off">Scrisă, dezactivată</span></td></tr>
-      <tr><th scope="row">Alți agenți AI (Claude Desktop, Cursor, Goose) ajung la sistem doar prin Sandro</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
-    </tbody>
-  </table>
   <table class="bench features">
     <caption>Sistemul Vilna OS</caption>
     <thead><tr><th scope="col">Funcția</th><th scope="col">Stare</th></tr></thead>
@@ -144,19 +110,13 @@
       <tr><th scope="row">Copii de rezervă și dosare în cloud</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
       <tr><th scope="row">Un program de instalare cu care puteți vorbi, cu salvarea cheii de recuperare</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
       <tr><th scope="row">Trecerea de la Windows: jocuri prin Steam, pachete .deb</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
-    </tbody>
-  </table>
-  <table class="bench features">
-    <caption>Urmează</caption>
-    <thead><tr><th scope="col">Funcția</th><th scope="col">Stare</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Să cereți lui Gloxi o aplicație pentru o sarcină</th><td><span class="state state-wip">În lucru</span></td></tr>
-      <tr><th scope="row">Gloxi în programele Tinta Office</th><td><span class="state state-wip">În lucru</span></td></tr>
+      <tr><th scope="row">Alți agenți AI (Claude Desktop, Cursor, Goose) ajung la sistem doar prin Sandro</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
     </tbody>
   </table>
 
-  <p><a class="button" href="/ro/gloxi/#install">Instalare</a></p>
-  <p><a href="/ro/measurements/">Măsurători: cât de bine și cât de repede lucrează Gloxi, inclusiv rezultatele slabe</a></p>
+  <h2>Dar asistentul?</h2>
+  <p>Asistentul este Gloxi. Versiunea preview 0.2.0 poate fi încercată chiar azi pe orice Linux cu GNOME. Pe pagina lui scrie ce știe deja și ce încă nu.</p>
+  <p><a class="button" href="/ro/gloxi/#install">Încearcă Gloxi</a> <a class="button secondary" href="/ro/gloxi/#features">Ce știe să facă Gloxi</a></p>
 </div></main>
 
 <footer class="site"><div class="wrap">
