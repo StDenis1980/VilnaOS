@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Everyday words for the search of GNOME Settings and of the overview, in
+# Vilna's own wording. vilna-settings-words adds them to the Keywords of the
+# panel gnome-<table>-panel.desktop; nothing shows them on the screen.
+# Languages: uk, es, ca, pl, en (en is also the fallback of a language that
+# has no translated keywords). A word holds no ";" and no "\".
+# Not yet read by native speakers of es, ca and pl.
+
+[wifi]
+uk = ["вайфай", "вай-фай", "інтернет", "немає інтернету", "підключитися до вайфаю"]
+es = ["wifi", "internet", "no hay internet", "conectarse al wifi"]
+ca = ["wifi", "internet", "no hi ha internet", "connectar-se a la wifi"]
+pl = ["wifi", "internet", "nie ma internetu", "połączyć się z wifi"]
+en = ["wifi", "internet", "no internet", "connect to wifi"]
+
+[network]
+uk = ["інтернет", "впн", "кабель", "захищене з'єднання", "віртуальна приватна мережа"]
+es = ["internet", "vpn", "cable", "red privada virtual", "configurar una vpn"]
+ca = ["internet", "vpn", "cable", "xarxa privada virtual", "activar la vpn"]
+pl = ["internet", "vpn", "kabel", "wirtualna sieć prywatna", "skonfigurować vpn"]
+en = ["internet", "vpn", "cable", "virtual private network", "set up a vpn"]
+
+[bluetooth]
+uk = ["блютуз", "блютус", "бездротові навушники", "бездротова колонка", "спарувати пристрій"]
+es = ["auriculares inalámbricos", "conectar auriculares bluetooth", "emparejar un dispositivo"]
+ca = ["auriculars sense fil", "connectar auriculars bluetooth", "aparellar un dispositiu"]
+pl = ["słuchawki bezprzewodowe", "podłączyć słuchawki bluetooth", "sparować urządzenie"]
+en = ["wireless headphones", "connect bluetooth headphones", "pair a device"]
+
+[display]
+uk = ["монітор", "другий монітор", "телевізор", "підключити телевізор", "все на екрані завелике", "змінити роздільність", "нічне світло", "тепліші кольори ввечері", "прибрати синє світло"]
+es = ["segundo monitor", "conectar la televisión", "todo se ve muy grande", "cambiar la resolución", "luz nocturna", "menos luz azul"]
+ca = ["segon monitor", "connectar el televisor", "tot es veu massa gran", "canviar la resolució", "llum nocturna", "menys llum blava"]
+pl = ["drugi monitor", "podłączyć telewizor", "wszystko za duże na ekranie", "zmienić rozdzielczość", "wyświetlanie nocne", "mniej niebieskiego światła"]
+en = ["second monitor", "connect a TV", "everything looks too big", "change screen resolution", "night light", "reduce blue light"]
+
+[power]
+uk = ["яскравість", "екран темний", "зробити яскравіше", "батарея швидко сідає", "заряд", "економія енергії", "режим сну", "сон", "екран гасне надто швидко", "закрити кришку"]
+es = ["brillo", "pantalla muy oscura", "subir el brillo", "la batería se agota rápido", "modo ahorro de energía", "la pantalla se apaga muy pronto", "modo suspensión", "reposo", "cerrar la tapa"]
+ca = ["brillantor", "pantalla massa fosca", "apujar la brillantor", "la bateria s'acaba ràpid", "mode d'estalvi d'energia", "la pantalla s'apaga massa aviat", "mode de suspensió", "repòs", "tancar la tapa"]
+pl = ["jasność", "ciemny ekran", "rozjaśnić ekran", "bateria szybko się rozładowuje", "tryb oszczędzania energii", "ekran gaśnie za szybko", "tryb uśpienia", "zamknąć pokrywę"]
+en = ["brightness", "screen too dark", "make screen brighter", "battery drains fast", "battery saver", "screen turns off too soon", "sleep mode", "close the lid"]
+
+[background]
+uk = ["шпалери", "поміняти шпалери", "картинка на робочому столі", "темна тема", "увімкнути нічний вигляд"]
+es = ["fondo de pantalla", "cambiar la imagen del escritorio", "modo oscuro", "tema oscuro del sistema"]
+ca = ["fons de pantalla", "canviar la imatge de l'escriptori", "mode fosc", "tema fosc del sistema"]
+pl = ["tapeta", "zmienić obrazek na pulpicie", "tryb ciemny", "ciemny motyw"]
+en = ["wallpaper", "desktop background picture", "dark mode", "dark theme"]
+
+[universal-access]
+uk = ["дрібний шрифт", "збільшити літери", "читати екран уголос", "спеціальні можливості"]
+es = ["letra pequeña", "agrandar el texto", "leer la pantalla en voz alta", "opciones de accesibilidad"]
+ca = ["lletra petita", "fer la lletra més gran", "llegir la pantalla en veu alta", "opcions d'accessibilitat"]
+pl = ["mała czcionka", "powiększyć litery", "czytanie ekranu na głos", "ułatwienia dostępu"]
+en = ["text too small", "make letters bigger", "read screen aloud", "accessibility options"]
+
+[mouse]
+uk = ["мишка", "мишка занадто швидка", "тачпад", "сенсорна панель", "прокрутка навпаки", "тачпад не реагує на дотик", "курсор стрибає під час набору"]
+es = ["ratón", "touchpad", "panel táctil", "el ratón va demasiado rápido", "desplazamiento invertido", "el panel táctil no responde al toque", "el cursor salta al escribir"]
+ca = ["ratolí", "touchpad", "ratolí tàctil", "el ratolí va massa ràpid", "desplaçament invertit", "el ratolí tàctil no respon al toc", "el cursor salta mentre escric"]
+pl = ["myszka", "gładzik", "touchpad", "myszka za szybka", "odwrotne przewijanie", "touchpad nie reaguje na dotyk", "kursor skacze podczas pisania"]
+en = ["mouse", "touchpad", "mouse too fast", "reverse scrolling direction", "tap to click not working", "cursor jumps while typing"]
+
+[keyboard]
+uk = ["клавіатура", "розкладка", "поміняти розкладку", "не перемикається мова"]
+es = ["distribución del teclado", "cambiar distribución del teclado", "no cambia el idioma del teclado"]
+ca = ["disposició del teclat", "canviar la disposició del teclat", "no canvia la llengua del teclat"]
+pl = ["układ klawiatury", "zmienić układ klawiatury", "nie przełącza się język klawiatury"]
+en = ["keyboard layout", "change keyboard layout", "keyboard language won't switch"]
+
+[sound]
+uk = ["звук", "гучність", "немає звуку", "зробити гучніше", "навушники", "колонки", "мікрофон", "мене не чути", "увімкнути мікрофон"]
+es = ["sonido", "no se oye nada", "subir el volumen", "auriculares", "altavoces", "no me escuchan", "activar el micrófono"]
+ca = ["so", "no se sent res", "apujar el volum", "auriculars", "altaveus", "no em senten", "activar el micròfon"]
+pl = ["dźwięk", "nic nie słychać", "podgłośnić", "słuchawki", "głośniki", "mnie nie słychać", "włączyć mikrofon"]
+en = ["sound", "no sound", "turn volume up", "headphones", "speakers", "nobody can hear me", "unmute microphone"]
+
+[datetime]
+uk = ["годинник", "неправильний час", "годинник показує не той час", "часовий пояс"]
+es = ["reloj", "hora incorrecta", "cambiar la zona horaria"]
+ca = ["rellotge", "l'hora no és correcta", "canviar el fus horari"]
+pl = ["zegar", "zła godzina", "zmienić strefę czasową"]
+en = ["clock", "wrong time", "change time zone"]
+
+[region]
+uk = ["поміняти мову інтерфейсу", "система іншою мовою"]
+es = ["cambiar idioma del sistema", "poner el ordenador en español"]
+ca = ["canviar la llengua del sistema", "posar l'ordinador en català"]
+pl = ["zmienić język systemu", "ustawić język polski"]
+en = ["change system language", "switch display language"]
+
+[printers]
+uk = ["принтер", "не друкує", "додати принтер", "сканер"]
+es = ["impresora", "no imprime", "añadir una impresora"]
+ca = ["impressora", "no imprimeix", "afegir una impressora"]
+pl = ["drukarka", "nie drukuje", "dodać drukarkę"]
+en = ["printer", "printer not printing", "add a printer"]
+
+[notifications]
+uk = ["забагато сповіщень", "вимкнути сповіщення", "не турбувати"]
+es = ["demasiadas notificaciones", "silenciar avisos", "no molestar"]
+ca = ["massa notificacions", "silenciar avisos del sistema", "no molesteu"]
+pl = ["za dużo powiadomień", "wyciszyć powiadomienia", "nie przeszkadzać"]
+en = ["too many notifications", "do not disturb"]
+
+[privacy]
+uk = ["екран не блокується", "блокувати комп'ютер коли відходжу", "камера не працює у програмі", "хто може користуватися мікрофоном"]
+es = ["la pantalla no se bloquea", "bloqueo automático al ausentarme", "la cámara no funciona en la aplicación", "quién puede usar el micrófono"]
+ca = ["la pantalla no es bloqueja", "bloqueig automàtic quan marxo", "la càmera no funciona a l'aplicació", "qui pot fer servir el micròfon"]
+pl = ["ekran się nie blokuje", "automatyczna blokada po odejściu", "kamera nie działa w aplikacji", "kto może używać mikrofonu"]
+en = ["screen doesn't lock", "lock automatically when away", "camera not working in an app", "who can use the microphone"]
+
+[users]
+uk = ["пароль", "змінити пароль", "змінити код входу", "додати користувача", "відбиток пальця"]
+es = ["contraseña", "cambiar la contraseña", "cambiar el código de inicio de sesión", "añadir un usuario", "huella dactilar"]
+ca = ["contrasenya", "canviar la contrasenya", "canviar el codi d'inici de sessió", "afegir un usuari", "empremta digital"]
+pl = ["hasło", "zmienić hasło", "zmienić kod logowania", "dodać użytkownika", "odcisk palca"]
+en = ["password", "change password", "change login code", "add a user", "fingerprint"]
+
+[applications]
+uk = ["pdf відкривається не тією програмою", "вибрати типовий браузер", "програми запускаються самі", "автозапуск при вході"]
+es = ["el pdf se abre con otro programa", "elegir navegador predeterminado", "los programas se abren solos", "inicio automático al arrancar"]
+ca = ["el pdf s'obre amb un altre programa", "triar el navegador per defecte", "els programes s'obren sols", "inici automàtic en arrencar"]
+pl = ["pdf otwiera się w innym programie", "wybrać domyślną przeglądarkę", "programy uruchamiają się same", "autostart po zalogowaniu"]
+en = ["pdf opens in the wrong app", "choose default browser", "apps open by themselves", "startup apps"]

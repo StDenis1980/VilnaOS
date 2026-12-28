@@ -1,8 +1,15 @@
 -------------------------------------------------------------------
-Mon Dec 28 16:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Mon Dec 28 22:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.53: one notification when an update that was never checked gets another
+- 0.55: one notification when an update that was never checked gets another
   try at starting.
+
+-------------------------------------------------------------------
+Mon Dec 28 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.54: no weather and no warnings until a town is chosen; before, the
+  widget asked for the capital's by itself (#986).
+
 -------------------------------------------------------------------
 Sun Dec 27 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 

@@ -116,6 +116,7 @@
       <span class="badge">Préversion pour les testeurs</span>
       <h1>Gloxi 0.2</h1>
       <p class="lead">Un assistant IA pour GNOME qui dialogue avec un modèle sur votre propre ordinateur et n'agit qu'avec votre permission.</p>
+      <p><a class="button" href="#install">Essayer Gloxi</a></p>
     </div>
     <img src="/assets/gloxi.svg" alt="Icône de Gloxi" width="140" height="140">
   </section>
@@ -136,7 +137,7 @@
     </div>
     <div class="card">
       <h3>Demande d'abord</h3>
-      <p>Gloxi ne travaille que dans les dossiers que vous choisissez, et uniquement via Sandro, qui montre ce qui va changer, vous demande votre accord et tient un journal.</p>
+      <p>Gloxi ne travaille que dans les dossiers que vous choisissez, et uniquement via Sandro, qui montre quelle action il veut effectuer et sur quoi, vous demande votre accord et tient un journal.</p>
     </div>
   </div>
 
@@ -145,8 +146,82 @@
     <p>C'est une version précoce destinée aux tests. Sur un Linux ordinaire, Sandro tourne dans le même bac à sable que Gloxi : la protection est donc plus faible que dans Vilna OS, où Sandro est un service système distinct. Ne confiez pas à Gloxi des dossiers que vous ne pouvez pas vous permettre de perdre, et faites des sauvegardes.</p>
   </div>
 
-  <p><a href="/fr/features/">Voir ce que Vilna sait faire, situation par situation</a></p>
   <p><a href="/fr/measurements/">Mesures : qualité et vitesse de Gloxi, résultats faibles compris</a></p>
+
+  <h2 id="features">Situations</h2>
+  <details class="card situation">
+    <summary><span>Je ne veux pas de mes données dans le cloud d’un autre</span> <span class="state state-now">À essayer</span></summary>
+    <p class="say">Vous écrivez : <strong>« Aide-moi à écrire une lettre à mon propriétaire. »</strong></p>
+    <p>Gloxi répond avec un modèle installé sur votre ordinateur. Il ne passe par un cloud que si vous l’activez avec votre propre clé, et les données personnelles sont d’abord masquées.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Et si l’assistant abîmait quelque chose ?</span> <span class="state state-now">À essayer</span></summary>
+    <p>Gloxi ne travaille que dans les dossiers que vous choisissez. Avant une modification, Sandro montre ce que Gloxi veut faire et avec quel fichier et attend votre « oui ». Dans la préversion, la protection est plus faible que celle de Vilna OS.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Mais où règle-t-on ça ?</span> <span class="state state-now">À essayer</span></summary>
+    <p class="say">Vous écrivez : <strong>« Active le thème sombre. »</strong></p>
+    <p>Gloxi change le thème, l’éclairage nocturne, la taille du texte, le mode « ne pas déranger » et le son, et chaque changement peut être annulé. Il répond aussi aux questions sur Vilna grâce à l’aide intégrée.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Un courrier officiel incompréhensible</span> <span class="state state-off">Écrite, désactivée</span></summary>
+    <p>Vous collez le texte. Gloxi nomme l’administration s’il la connaît, montre les montants et le délai tels que la lettre les donne et cherche les signes d’arnaque. Pour l’instant en ukrainien, anglais, espagnol et polonais. Ce n’est pas un conseil juridique.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Ne serait-ce pas une arnaque ?</span> <span class="state state-off">Écrite, désactivée</span></summary>
+    <p>Collez le message. Gloxi cherche les signes habituels : demande d’un code ou d’argent, urgence, adresse web déguisée. Il ne dit jamais qu’un message est sûr. Pour l’instant en ukrainien, anglais, espagnol et polonais.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>J’oublie toujours les paiements du mois</span> <span class="state state-off">Écrite, désactivée</span></summary>
+    <p>Gloxi gère des rappels qui reviennent chaque semaine, chaque mois ou chaque année, et les dates sont calculées par le programme selon des règles, pas devinées par le modèle.</p>
+  </details>
+
+  <h2>Toutes les fonctions</h2>
+  <table class="bench features">
+    <caption>Au quotidien avec Gloxi</caption>
+    <thead><tr><th scope="col">Fonction</th><th scope="col">État</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Discuter avec un modèle sur votre ordinateur, même sans internet</th><td><span class="state state-now">À essayer</span></td></tr>
+      <tr><th scope="row">Un modèle dans le cloud avec votre clé, données personnelles masquées d’abord</th><td><span class="state state-now">À essayer</span></td></tr>
+      <tr><th scope="row">Chercher, lire et modifier des fichiers dans les dossiers autorisés, avec votre accord</th><td><span class="state state-now">À essayer</span></td></tr>
+      <tr><th scope="row">Thème sombre, éclairage nocturne, taille du texte, son, avec annulation</th><td><span class="state state-now">À essayer</span></td></tr>
+      <tr><th scope="row">Des réponses sur Vilna tirées de l’aide intégrée</th><td><span class="state state-now">À essayer</span></td></tr>
+      <tr><th scope="row">Dit qu’il n’a pas l’information au lieu d’inventer la météo ou un cours</th><td><span class="state state-now">À essayer</span></td></tr>
+      <tr><th scope="row">Interface : 10 langues aujourd’hui, 15 bientôt</th><td><span class="state state-now">À essayer</span></td></tr>
+      <tr><th scope="row">Agenda et courriel : d’un message à un événement et un brouillon de réponse</th><td><span class="state state-code">Écrite, pas publiée</span></td></tr>
+      <tr><th scope="row">La météo avec les alertes officielles</th><td><span class="state state-code">Écrite, pas publiée</span></td></tr>
+      <tr><th scope="row">Recherche sur le web, si vous la configurez</th><td><span class="state state-code">Écrite, pas publiée</span></td></tr>
+      <tr><th scope="row">Retient ce que vous demandez et reprend la mémoire d’un autre assistant</th><td><span class="state state-code">Écrite, pas publiée</span></td></tr>
+      <tr><th scope="row">Parler au lieu de taper, et lecture des réponses à voix haute</th><td><span class="state state-code">Écrite, pas publiée</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Documents et sécurité</caption>
+    <thead><tr><th scope="col">Fonction</th><th scope="col">État</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Lire des PDF, des documents Word, des photos et des scans</th><td><span class="state state-code">Écrite, pas publiée</span></td></tr>
+      <tr><th scope="row">Expliquer un courrier officiel</th><td><span class="state state-off">Écrite, désactivée</span></td></tr>
+      <tr><th scope="row">Repérer les signes d’arnaque dans un message</th><td><span class="state state-off">Écrite, désactivée</span></td></tr>
+      <tr><th scope="row">Dates et calculs faits par des règles, pas par le modèle</th><td><span class="state state-code">Écrite, pas publiée</span></td></tr>
+      <tr><th scope="row">Rappels répétés</th><td><span class="state state-off">Écrite, désactivée</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>La suite</caption>
+    <thead><tr><th scope="col">Fonction</th><th scope="col">État</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Demander à Gloxi une application pour une tâche</th><td><span class="state state-wip">En chantier</span></td></tr>
+      <tr><th scope="row">Gloxi dans les logiciels Tinta Office</th><td><span class="state state-wip">En chantier</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ce que veulent dire les repères</h3>
+  <dl class="facts legend">
+    <dt><span class="state state-now">À essayer</span></dt><dd>C’est dans la préversion Gloxi 0.2.0, que l’on peut télécharger.</dd>
+    <dt><span class="state state-off">Écrite, désactivée</span></dt><dd>Pas encore dans la préversion 0.2.0. Le code est écrit et restera désactivé par défaut dans une prochaine version tant que nous ne l’avons pas mieux vérifié.</dd>
+    <dt><span class="state state-code">Écrite, pas publiée</span></dt><dd>Le code est écrit ; il arrivera avec une prochaine version de Gloxi ou avec l’image de Vilna OS.</dd>
+    <dt><span class="state state-wip">En chantier</span></dt><dd>Nous y travaillons encore.</dd>
+  </dl>
 
   <h2>Ce qu'il vous faut</h2>
   <ul>
@@ -173,6 +248,8 @@ flatpak install --user gloxi.flatpak</code></pre></li>
   </ol>
   <p>Pour le supprimer : <code>flatpak uninstall --user io.github.stdenis1980.Gloxi</code> (ajoutez <code>--delete-data</code> pour effacer aussi le modèle et les réglages).</p>
 
+  <p><a href="/fr/alpha/">Testez Vilna avec nous</a></p>
+
   <h2 id="feedback">Vos retours</h2>
   <p>Nous voulons surtout savoir ce qui a marché, ce qui n'a pas marché et où Gloxi vous a surpris. Indiquez votre distribution, la quantité de mémoire et ce que vous avez demandé.</p>
   <p><a class="button" href="https://github.com/StDenis1980/VilnaOS/issues/new?template=gloxi-feedback.yml">Donner mon avis</a>
@@ -182,7 +259,7 @@ flatpak install --user gloxi.flatpak</code></pre></li>
 
 <footer class="site"><div class="wrap">
   <span>Gloxi fait partie de Vilna OS · GPL-3.0-or-later</span>
-  <span><a href="/fr/privacy/">Confidentialité</a> · <a href="/fr/feedback/">Avis</a> · <a href="/fr/security/">Sécurité</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/fr/alpha/">Devenir testeur</a> · <a href="/fr/privacy/">Confidentialité</a> · <a href="/fr/feedback/">Avis</a> · <a href="/fr/security/">Sécurité</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

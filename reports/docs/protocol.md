@@ -98,6 +98,12 @@
 
 Та сама точка приймає `application/x-www-form-urlencoded` без JavaScript: поля `kind`, `text`, `contact`, `may_publish` (`on`), `lang` (одна з 10 мов ADR 0009), `program`, `version`, `system` і приховане поле `website`, яке людина не бачить (бот, що його заповнив, отримує «дякуємо», а сервер нічого не зберігає). Номер робить сервер. Відповідь — `303` на `https://vilnaos.com[/<мова>]/feedback/thanks/`, а при помилці на `…/feedback/?error=<поле>#error-<поле>` (`text`, `contact`, `kind`, `server`): сайт без JavaScript, тож повідомлення про помилку показує CSS `:target` за якорем. Обидві сторінки — `site/src/pages/feedback.html` і `feedback-thanks.html`.
 
+## `POST /v1/tester` — запис у тестери
+
+Лише форма сайту `/alpha/` (`application/x-www-form-urlencoded`, без JavaScript). Поля: `email`, `computer` (до 200 символів, очищується, як текст відгуку), `interest` (`gloxi`, `system`, `both`), `language` (одна з 10 мов), `adult` і `consent` (обидва `on`), `lang` (мова сторінки) і приховане `website`. Відповідь — `303` на `https://vilnaos.com[/<мова>]/alpha/thanks/`, а при помилці на `…/alpha/?error=<поле>#error-<поле>` (`email`, `computer`, `interest`, `consent`, `server`). Ліміт такий самий, як у відгуків (10 на годину з адреси, 500 на всіх), але рахується окремо.
+
+Заявка зберігається разом із датою та версією тексту згоди, **не довше 18 місяців**; нова заявка з тієї самої пошти замінює стару. На відміну від відгуків, пошта тут зберігається разом із заявкою. Листів сервер не надсилає і адресу не перевіряє.
+
 ## `POST /v1/forget` — видалити свої звіти (GDPR)
 
 ```json

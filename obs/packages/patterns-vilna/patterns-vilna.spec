@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.30
+Version:        0.32
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -57,6 +57,7 @@ Requires:       vilna-mcp-hardware
 Requires:       vilna-mcp-speedtest
 Requires:       vilna-mcp-reminders
 Requires:       vilna-mcp-news
+Requires:       vilna-mcp-rates
 Requires:       vilna-mcp-weather
 Requires:       vilna-mcp-websearch
 Requires:       vilna-mcp-calendar
@@ -205,6 +206,8 @@ Requires:       fprintd
 Requires:       vilna-keyring-tpm
 # Testers tell us their hardware with it (docs/hardware.md).
 Requires:       vilna-hw-report
+# The image build checks the signatures of the shim with it (config.sh).
+Requires:       vilna-shim-check
 Requires:       gnome-software
 Requires:       wget
 Requires:       gnome-initial-setup

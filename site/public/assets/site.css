@@ -130,13 +130,13 @@ form.feedback fieldset { border: 0; margin: 0 0 20px; padding: 0; }
 form.feedback legend, form.feedback label[for] { display: block; font-weight: 700; margin: 0 0 6px; }
 form.feedback label.choice { display: block; margin: 6px 0; cursor: pointer; }
 form.feedback .hint { color: var(--muted); font-size: 15px; margin: 0 0 8px; }
-form.feedback textarea, form.feedback input[type="email"] {
+form.feedback textarea, form.feedback input[type="email"], form.feedback input[type="text"]:not([name="website"]), form.feedback select {
   display: block; width: 100%; margin: 0 0 20px; padding: 10px 12px;
   background: var(--ink); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
   font: inherit;
 }
 form.feedback textarea { resize: vertical; min-height: 180px; }
-form.feedback textarea:focus-visible, form.feedback input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+form.feedback textarea:focus-visible, form.feedback input:focus-visible, form.feedback select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 form.feedback input[type="radio"], form.feedback input[type="checkbox"] { accent-color: var(--blue); width: 18px; height: 18px; vertical-align: -3px; }
 form.feedback button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 /* A field for bots only: people never see it, and the server drops what fills it. */
@@ -159,6 +159,9 @@ form.feedback button { border: 0; font: inherit; font-weight: 700; cursor: point
 .situation summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 .situation summary .state { margin-left: 8px; }
 .situation .say { font-size: 19px; }
+.card-shot { margin: 16px 0 0; max-width: 560px; }
+.card-shot img { width: 100%; height: auto; display: block; }
+.card-shot figcaption { margin-top: 8px; font-size: 0.9em; opacity: 0.8; }
 table.bench.features { min-width: 0; margin: 0 0 24px; }
 table.bench.features caption { text-align: left; font-weight: 700; padding: 0 0 8px; }
 table.bench.features tbody th { font-weight: 400; }

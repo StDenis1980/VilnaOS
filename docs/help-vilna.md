@@ -35,6 +35,16 @@ The Sandro safety layer sits between Gloxi and the computer. It lets ordinary ac
 
 No, not the whole disk. By default Gloxi works only with allowed folders (at first `~/Documents`). You can allow other folders in the Sandro settings. Gloxi cannot delete files. Sandro keeps every file change for 30 days, so it can be undone.
 
+## Do I need an antivirus on Vilna, are there viruses on Linux, is my computer protected?
+
+Viruses and other malicious programs do exist on Linux. Vilna has no antivirus that checks every file, as Windows does, and no shield icon. Several things protect you together: the system updates itself (changes take effect after a restart); the base of the system cannot simply be changed, and after a bad update you can go back; SELinux limits what services may do; most programs from the Store run in the Flatpak sandbox. The sandbox is not absolute: some programs have permission to see all your files, so look at what a program asks for. Sandro checks only what Gloxi does, not the programs you run yourself.
+
+The most common danger is deception: a fake letter or website, a request to paste a command into the terminal, "help" through remote access, a malicious browser extension. Do not run commands or programs from unknown sites, tell no one your passwords or codes, restart the computer after updates, and keep copies of your own files on a separate disk or in the cloud: rolling the system back does not protect your documents. The ClamAV antivirus can be useful to check files before you pass them on to people who use Windows. Vilna does not come with it, and we have not tested it here.
+
+## Does Vilna have a firewall, are the ports closed?
+
+Yes, the firewalld firewall is on. It does not let connections in from outside, with a few exceptions: finding printers and scanners on your network (mDNS), getting an address from the router (DHCPv6) and SSH. The SSH service is off by default, so nothing answers through that exception; if you turn it on, the computer can be reached from the network. The firewall does not ask for permission for each program and does not limit the connections programs open outwards themselves. If another device has to connect to your computer (remote desktop, file transfer, a network game), the firewall may block it. Vilna has no window to configure it, only the firewall-cmd command with administrator rights. Do not turn the firewall off on the advice of a random website.
+
 ## What is Sandro? What does Sandro do?
 
 Sandro is the Vilna safety layer between Gloxi and the computer. Sandro is not an assistant and not a program you talk to. Gloxi changes nothing on the computer by itself: it asks Sandro, and Sandro checks how risky the action is. Sandro runs a safe action at once, runs a risky one only after your "yes", and writes every action to a log. File changes made through Sandro can be undone for 30 days.
@@ -70,6 +80,28 @@ Yes. Gloxi can read a PDF from an allowed folder (at first `~/Documents`) or a f
 ## Can I play games on Vilna, are Steam and Epic Games supported?
 
 Yes, with limits. Steam is in the Store (section "Games") as a Flatpak, marked as non-free software because it is a closed program from Valve; most Windows games run in it through Proton. Epic Games has no client for Linux, so Vilna offers Heroic Games Launcher, a free program that opens your Epic, GOG and Amazon libraries. Lutris is also in the Store. Games with kernel-level anti-cheat (for example Fortnite and Valorant) do not run on Linux at all, and a few others refuse to start. Gloxi can find and install these programs, and Sandro asks for your confirmation first.
+
+## Do Netflix, Spotify and other film and music services work on Vilna?
+
+Many of them should work in the Firefox browser, but we have not tested them on Vilna yet. For services with content protection (DRM), turn on "Play DRM-controlled content" in the Firefox settings, and under "Add-ons and themes", "Plugins", leave Widevine on "Always Activate". Netflix does not work in a Firefox private window. You usually do not need to install codecs yourself: keep Firefox and the programs from the Store up to date.
+
+The quality depends on the service. Netflix states up to 1080p for Linux, but does not guarantee that it works, and its support does not help with Linux. Prime Video gives only standard definition outside Windows and macOS. The Spotify web player plays at 128 kbit/s for free and 256 kbit/s with Premium. Do not count on 4K in a browser on Linux, and downloading a film to watch without internet is usually possible only in the app on a phone or tablet. For other services, check on their website whether Linux is named. Do not install "DRM bypass" tools: they break the terms of the services.
+
+## How do I use online banking and confirmation codes from my phone on Vilna?
+
+If your bank has a web version, open it in Firefox: sign in, and confirm the sign-in or a transfer as before, that is in the bank's app on your phone or with an SMS code. Phone banking apps do not install on Vilna. Some banks serve private customers only on the phone (monobank, for example): then use the phone. If your bank accepts a hardware security key (in Poland these include PKO BP, ING and Pekao), plug the key in before the browser asks for it: Firefox may not see a key plugged in later. Transfers may still need the phone. Type the bank's address yourself, do not follow links in emails and SMS, and tell no one the codes from your phone, Gloxi included.
+
+## Which file system should a USB stick use between Windows, Mac and Vilna? Will a Mac disk open?
+
+For a USB stick or external disk that moves between Windows, Mac and Vilna, use exFAT: all three systems read and write it, and it takes large files. FAT32 is only needed for old devices, because it does not accept a file of 4 GB or more. NTFS suits Windows, but a Mac usually only reads it. Formatting erases everything on the stick, so copy your files elsewhere first. In the "Disks" program exFAT may be under "Other".
+
+Vilna does not open Mac disks in the APFS format (including Time Machine backups). The disk is not broken: on the Mac, copy the files to an exFAT stick or send them over the network or cloud. A BitLocker disk encrypted on Windows should open with its password or recovery key, but we have not tested this on Vilna yet. LUKS encryption in "Disks" suits only disks you will open on Linux.
+
+## How do I safely remove a USB stick, and why does a Windows disk open read-only?
+
+Before you unplug a USB stick or external disk, press the eject icon next to its name in "Files" and wait until it is allowed. Data may still be being written after the copy window has gone, and if you unplug earlier, files can be damaged. If that happens, do not format first: open "Disks" and check the file system; an NTFS disk is most reliably checked on Windows.
+
+Vilna deliberately opens Windows partitions on the internal disk read-only, so as not to damage anything there: copy the file to your own folder and work on the copy. OneDrive files that are not actually on the disk will not open: download them in Windows first. If an external NTFS disk opened read-only, take it back to Windows, shut Windows down completely (with "Fast Startup" off) or eject the disk safely there.
 
 ## What can Gloxi do? What can you help me with?
 

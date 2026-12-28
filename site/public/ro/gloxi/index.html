@@ -116,6 +116,7 @@
       <span class="badge">Previzualizare pentru testeri</span>
       <h1>Gloxi 0.2</h1>
       <p class="lead">Un asistent AI pentru GNOME care vorbește cu un model de pe propriul tău calculator și acționează doar cu permisiunea ta.</p>
+      <p><a class="button" href="#install">Încearcă Gloxi</a></p>
     </div>
     <img src="/assets/gloxi.svg" alt="Pictograma Gloxi" width="140" height="140">
   </section>
@@ -136,7 +137,7 @@
     </div>
     <div class="card">
       <h3>Întâi întreabă</h3>
-      <p>Gloxi lucrează doar în dosarele pe care le alegi și doar prin Sandro, care arată ce se va schimba, îți cere acordul și ține un jurnal.</p>
+      <p>Gloxi lucrează doar în dosarele pe care le alegi și doar prin Sandro, care arată ce acțiune vrea să facă și asupra a ce, îți cere acordul și ține un jurnal.</p>
     </div>
   </div>
 
@@ -145,8 +146,82 @@
     <p>Aceasta este o versiune timpurie pentru testare. Pe un Linux obișnuit, Sandro rulează în același sandbox cu Gloxi, așa că protecția este mai slabă decât va fi în Vilna OS, unde Sandro este un serviciu de sistem separat. Nu-i da lui Gloxi dosare pe care nu ți-ai permite să le pierzi și fă copii de rezervă.</p>
   </div>
 
-  <p><a href="/ro/features/">Vedeți ce știe Vilna, situație cu situație</a></p>
   <p><a href="/ro/measurements/">Măsurători: cât de bine și cât de repede lucrează Gloxi, inclusiv rezultatele slabe</a></p>
+
+  <h2 id="features">Situații</h2>
+  <details class="card situation">
+    <summary><span>Nu vreau datele mele în cloudul altcuiva</span> <span class="state state-now">De încercat</span></summary>
+    <p class="say">Scrieți: <strong>„Ajută-mă să scriu o scrisoare proprietarului.”</strong></p>
+    <p>Gloxi răspunde cu un model de pe calculatorul vostru. Apelează la un cloud doar dacă îl porniți cu cheia voastră, iar datele personale sunt întâi mascate.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Și dacă asistentul strică ceva?</span> <span class="state state-now">De încercat</span></summary>
+    <p>Gloxi lucrează doar în dosarele alese de voi. Înaintea unei modificări, Sandro arată ce vrea să facă Gloxi și cu ce fișier și așteaptă „da”-ul vostru. În versiunea preliminară protecția este mai slabă decât va fi în Vilna OS.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Unde se setează asta?</span> <span class="state state-now">De încercat</span></summary>
+    <p class="say">Scrieți: <strong>„Activează tema întunecată.”</strong></p>
+    <p>Gloxi schimbă tema, lumina de noapte, mărimea textului, „nu deranja” și sunetul, iar fiecare schimbare poate fi anulată. Răspunde și la întrebări despre Vilna din ajutorul integrat.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>O scrisoare oficială de neînțeles</span> <span class="state state-off">Scrisă, dezactivată</span></summary>
+    <p>Lipiți textul. Gloxi numește instituția dacă o cunoaște, arată sumele și termenul așa cum apar în scrisoare și caută semne de înșelătorie. Deocamdată în ucraineană, engleză, spaniolă și poloneză. Nu este consultanță juridică.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Nu cumva sunt escroci?</span> <span class="state state-off">Scrisă, dezactivată</span></summary>
+    <p>Lipiți mesajul. Gloxi caută semnele obișnuite: cerere de cod sau de bani, grabă, o adresă web deghizată. Nu spune niciodată că un mesaj este sigur. Deocamdată în ucraineană, engleză, spaniolă și poloneză.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Uit mereu plățile lunare</span> <span class="state state-off">Scrisă, dezactivată</span></summary>
+    <p>Gloxi ține mementouri care se repetă săptămânal, lunar sau anual, iar datele le calculează programul după reguli, nu le ghicește modelul.</p>
+  </details>
+
+  <h2>Toate funcțiile</h2>
+  <table class="bench features">
+    <caption>Zi de zi cu Gloxi</caption>
+    <thead><tr><th scope="col">Funcția</th><th scope="col">Stare</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Conversație cu un model de pe calculatorul vostru, și fără internet</th><td><span class="state state-now">De încercat</span></td></tr>
+      <tr><th scope="row">Un model în cloud cu cheia voastră, datele personale fiind întâi mascate</th><td><span class="state state-now">De încercat</span></td></tr>
+      <tr><th scope="row">Căutarea, citirea și modificarea fișierelor din dosarele permise, cu acordul vostru</th><td><span class="state state-now">De încercat</span></td></tr>
+      <tr><th scope="row">Temă întunecată, lumină de noapte, mărimea textului, sunet, cu anulare</th><td><span class="state state-now">De încercat</span></td></tr>
+      <tr><th scope="row">Răspunsuri despre Vilna din ajutorul integrat</th><td><span class="state state-now">De încercat</span></td></tr>
+      <tr><th scope="row">Spune că nu are date în loc să inventeze vremea sau un curs</th><td><span class="state state-now">De încercat</span></td></tr>
+      <tr><th scope="row">Interfață: azi 10 limbi, în curând 15</th><td><span class="state state-now">De încercat</span></td></tr>
+      <tr><th scope="row">Calendar și e-mail: dintr-un mesaj, un eveniment și o ciornă de răspuns</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
+      <tr><th scope="row">Vremea cu avertizări oficiale</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
+      <tr><th scope="row">Căutare pe internet, dacă o configurați</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
+      <tr><th scope="row">Reține ce îi cereți și preia memoria de la alt asistent</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
+      <tr><th scope="row">Vorbit în loc de tastat și citirea răspunsurilor cu voce tare</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Documente și siguranță</caption>
+    <thead><tr><th scope="col">Funcția</th><th scope="col">Stare</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Citirea fișierelor PDF, a documentelor Word, a fotografiilor și scanărilor</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
+      <tr><th scope="row">Explicarea unei scrisori oficiale</th><td><span class="state state-off">Scrisă, dezactivată</span></td></tr>
+      <tr><th scope="row">Verificarea unui mesaj pentru semne de înșelătorie</th><td><span class="state state-off">Scrisă, dezactivată</span></td></tr>
+      <tr><th scope="row">Date și calcule făcute după reguli, nu de model</th><td><span class="state state-code">Scrisă, nepublicată</span></td></tr>
+      <tr><th scope="row">Mementouri repetate</th><td><span class="state state-off">Scrisă, dezactivată</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Urmează</caption>
+    <thead><tr><th scope="col">Funcția</th><th scope="col">Stare</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Să cereți lui Gloxi o aplicație pentru o sarcină</th><td><span class="state state-wip">În lucru</span></td></tr>
+      <tr><th scope="row">Gloxi în programele Tinta Office</th><td><span class="state state-wip">În lucru</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ce înseamnă marcajele</h3>
+  <dl class="facts legend">
+    <dt><span class="state state-now">De încercat</span></dt><dd>Este în versiunea preliminară Gloxi 0.2.0, care se poate descărca.</dd>
+    <dt><span class="state state-off">Scrisă, dezactivată</span></dt><dd>Nu este încă în versiunea preliminară 0.2.0. Codul este scris, iar într-o versiune următoare va rămâne oprit implicit până îl verificăm mai bine.</dd>
+    <dt><span class="state state-code">Scrisă, nepublicată</span></dt><dd>Codul este scris; va veni cu o versiune următoare de Gloxi sau cu imaginea Vilna OS.</dd>
+    <dt><span class="state state-wip">În lucru</span></dt><dd>Încă lucrăm la asta.</dd>
+  </dl>
 
   <h2>De ce ai nevoie</h2>
   <ul>
@@ -173,6 +248,8 @@ flatpak install --user gloxi.flatpak</code></pre></li>
   </ol>
   <p>Pentru dezinstalare: <code>flatpak uninstall --user io.github.stdenis1980.Gloxi</code> (adaugă <code>--delete-data</code> ca să ștergi și modelul și setările).</p>
 
+  <p><a href="/ro/alpha/">Testează Vilna împreună cu noi</a></p>
+
   <h2 id="feedback">Păreri</h2>
   <p>Cel mai mult vrem să aflăm ce a funcționat, ce nu și unde te-a surprins Gloxi. Te rugăm să menționezi distribuția, câtă memorie ai și ce i-ai cerut.</p>
   <p><a class="button" href="https://github.com/StDenis1980/VilnaOS/issues/new?template=gloxi-feedback.yml">Lasă o părere</a>
@@ -182,7 +259,7 @@ flatpak install --user gloxi.flatpak</code></pre></li>
 
 <footer class="site"><div class="wrap">
   <span>Gloxi face parte din Vilna OS · GPL-3.0-or-later</span>
-  <span><a href="/ro/privacy/">Confidențialitate</a> · <a href="/ro/feedback/">Păreri</a> · <a href="/ro/security/">Securitate</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/ro/alpha/">Deveniți tester</a> · <a href="/ro/privacy/">Confidențialitate</a> · <a href="/ro/feedback/">Păreri</a> · <a href="/ro/security/">Securitate</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

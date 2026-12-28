@@ -599,9 +599,15 @@ pub(crate) fn admit(
         ));
     }
     let Some(identity) = identify(pid) else {
+        // No name to put in a pairing window: say so to the person, and tell
+        // the agent how to be recognised.
+        system.agents.notice_unidentified(uid);
         return Err((
             NOT_PAIRED,
-            "could not tell which program started the bridge".to_owned(),
+            "could not tell which program started the bridge, so nothing was allowed; \
+             start the program by its full path (/usr/bin/..., not a bare name), and from \
+             a Flatpak app run the bridge inside its sandbox, not with flatpak-spawn --host"
+                .to_owned(),
         ));
     };
     let known = state.agents.iter().find(|a| a.id == identity.id());

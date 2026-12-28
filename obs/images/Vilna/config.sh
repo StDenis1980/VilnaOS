@@ -247,4 +247,8 @@ if [ "$(printf '%s\n' 1.18.6 "$flatpak_version" | sort -V | head -n 1)" != 1.18.
     exit 1
 fi
 
+# Release gate: the Secure Boot shim is signed under both Microsoft UEFI
+# certificates, of 2011 and of 2023, or some computers cannot start Vilna.
+vilna-shim-check /usr/share/efi/*/shim*.efi
+
 exit 0

@@ -354,7 +354,7 @@
     <key name="weather-location" type="(sdd)">
       <default>('', 0.0, 0.0)</default>
       <summary>Place for the weather</summary>
-      <description>Name, latitude and longitude of a place the person chose. Empty: the capital of the system's country, so that no location of the person is sent.</description>
+      <description>Name, latitude and longitude of a place the person chose. Empty: no weather and no warnings, nothing is asked for.</description>
     </key>
     <key name="weather-alerts" type="b">
       <default>true</default>

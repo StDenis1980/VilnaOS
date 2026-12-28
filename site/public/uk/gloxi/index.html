@@ -116,6 +116,7 @@
       <span class="badge">Preview для тестувальників</span>
       <h1>Gloxi 0.2</h1>
       <p class="lead">AI-асистент для GNOME, який говорить із моделлю на вашому комп'ютері й діє лише з вашого дозволу.</p>
+      <p><a class="button" href="#install">Спробувати Gloxi</a></p>
     </div>
     <img src="/assets/gloxi.svg" alt="Значок Gloxi" width="140" height="140">
   </section>
@@ -136,7 +137,7 @@
     </div>
     <div class="card">
       <h3>Спершу питає</h3>
-      <p>Gloxi працює лише в теках, які ви обрали, і лише через Sandro: він показує, що саме зміниться, питає дозволу й веде журнал.</p>
+      <p>Gloxi працює лише в теках, які ви обрали, і лише через Sandro: він показує, яку дію й з чим він хоче виконати, питає дозволу й веде журнал.</p>
     </div>
   </div>
 
@@ -145,8 +146,86 @@
     <p>Це рання версія для тестування. У звичайному Linux Sandro працює в тій самій пісочниці, що й Gloxi, тож захист слабший, ніж буде у Vilna OS, де Sandro — окрема системна служба. Не давайте Gloxi доступ до тек, втрата яких вам болітиме, і робіть резервні копії.</p>
   </div>
 
-  <p><a href="/uk/features/">Подивитися, що вміє Vilna, на життєвих ситуаціях</a></p>
   <p><a href="/uk/measurements/">Заміри: наскільки добре й швидко працює Gloxi, зі слабкими результатами</a></p>
+
+  <h2 id="features">Ситуації</h2>
+  <details class="card situation">
+    <summary><span>Не хочу віддавати свої дані в чужу хмару</span> <span class="state state-now">Можна спробувати</span></summary>
+    <p class="say">Ви пишете: <strong>«Допоможи написати листа власникові квартири».</strong></p>
+    <p>Gloxi відповідає моделлю на вашому комп’ютері. До хмари звертається, лише якщо ви самі її ввімкнете зі своїм ключем, а особисті дані спершу маскує.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>А раптом асистент щось зіпсує?</span> <span class="state state-now">Можна спробувати</span></summary>
+    <p>Gloxi працює лише в теках, які ви обрали. Перед зміною Sandro показує, що Gloxi хоче зробити і з яким файлом, і чекає вашого «так». У preview захист слабший, ніж буде у Vilna OS.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Де ж це налаштовується?</span> <span class="state state-now">Можна спробувати</span></summary>
+    <p class="say">Ви пишете: <strong>«Увімкни темну тему».</strong></p>
+    <p>Gloxi змінює тему, нічне світло, розмір тексту, «Не турбувати» та звук, і кожну зміну можна скасувати. А ще відповідає на запитання про Vilna з вбудованої довідки.</p>
+    <figure class="card-shot">
+      <img src="/assets/features/theme-uk.png" alt="Вікно Sandro: Gloxi просить дозволу перемкнути світлу чи темну тему. Кнопки: відхилити, дозволити один раз, на цей сеанс або завжди." width="749" height="243" loading="lazy">
+      <figcaption>Gloxi 0.2.0 на тестовому ноутбуці просить дозволу перед зміною теми.</figcaption>
+    </figure>
+  </details>
+  <details class="card situation">
+    <summary><span>Прийшов офіційний лист, нічого не зрозуміло</span> <span class="state state-off">Написано, вимкнено</span></summary>
+    <p>Ви вставляєте текст. Gloxi називає установу, якщо знає її, показує суми й строк так, як написано в листі, і перевіряє ознаки шахрайства. Поки українською, англійською, іспанською та польською. Це не юридична порада.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Це часом не шахраї?</span> <span class="state state-off">Написано, вимкнено</span></summary>
+    <p>Вставте повідомлення. Gloxi шукає звичні ознаки: просять код чи гроші, квапить, замаскована адреса сайту. Він ніколи не каже, що повідомлення безпечне. Поки українською, англійською, іспанською та польською.</p>
+  </details>
+  <details class="card situation">
+    <summary><span>Постійно забуваю про щомісячні платежі</span> <span class="state state-off">Написано, вимкнено</span></summary>
+    <p>Gloxi веде нагадування, що повторюються щотижня, щомісяця чи щороку, а дати рахує програма за правилами, а не вгадує модель.</p>
+  </details>
+
+  <h2>Усі функції</h2>
+  <table class="bench features">
+    <caption>Щодня з Gloxi</caption>
+    <thead><tr><th scope="col">Функція</th><th scope="col">Стан</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Розмова з моделлю на вашому комп’ютері, також без інтернету</th><td><span class="state state-now">Можна спробувати</span></td></tr>
+      <tr><th scope="row">Хмарна модель за вашим ключем, особисті дані спершу маскуються</th><td><span class="state state-now">Можна спробувати</span></td></tr>
+      <tr><th scope="row">Пошук, читання й зміна файлів у дозволених теках, з вашого дозволу</th><td><span class="state state-now">Можна спробувати</span></td></tr>
+      <tr><th scope="row">Темна тема, нічне світло, розмір тексту, звук, зі скасуванням</th><td><span class="state state-now">Можна спробувати</span></td></tr>
+      <tr><th scope="row">Відповіді про Vilna з вбудованої довідки</th><td><span class="state state-now">Можна спробувати</span></td></tr>
+      <tr><th scope="row">Каже, що даних немає, а не вигадує погоду чи курс</th><td><span class="state state-now">Можна спробувати</span></td></tr>
+      <tr><th scope="row">Інтерфейс: зараз 10 мов, скоро 15</th><td><span class="state state-now">Можна спробувати</span></td></tr>
+      <tr><th scope="row">Календар і пошта: з листа — подія й чернетка відповіді</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
+      <tr><th scope="row">Погода з офіційними попередженнями</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
+      <tr><th scope="row">Пошук в інтернеті, якщо ви його налаштуєте</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
+      <tr><th scope="row">Пам’ятає те, що ви просите, і переносить пам’ять з іншого асистента</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
+      <tr><th scope="row">Говорити замість набору й читання відповідей уголос</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Документи й безпека</caption>
+    <thead><tr><th scope="col">Функція</th><th scope="col">Стан</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Читання PDF, документів Word, фото й сканів</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
+      <tr><th scope="row">Пояснення офіційного листа</th><td><span class="state state-off">Написано, вимкнено</span></td></tr>
+      <tr><th scope="row">Перевірка повідомлення на ознаки шахрайства</th><td><span class="state state-off">Написано, вимкнено</span></td></tr>
+      <tr><th scope="row">Дати й підрахунки за правилами, а не моделлю</th><td><span class="state state-code">Написано, не випущено</span></td></tr>
+      <tr><th scope="row">Повторювані нагадування</th><td><span class="state state-off">Написано, вимкнено</span></td></tr>
+    </tbody>
+  </table>
+  <table class="bench features">
+    <caption>Далі</caption>
+    <thead><tr><th scope="col">Функція</th><th scope="col">Стан</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Попросити Gloxi знайти програму під задачу</th><td><span class="state state-wip">Робимо</span></td></tr>
+      <tr><th scope="row">Gloxi всередині програм Tinta Office</th><td><span class="state state-wip">Робимо</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Що означають позначки</h3>
+  <dl class="facts legend">
+    <dt><span class="state state-now">Можна спробувати</span></dt><dd>Є в Gloxi 0.2.0 preview, який можна завантажити.</dd>
+    <dt><span class="state state-off">Написано, вимкнено</span></dt><dd>У 0.2.0 preview цього ще немає. Код написано, і в наступній версії він буде за замовчуванням вимкнений, доки не перевіримо краще.</dd>
+    <dt><span class="state state-code">Написано, не випущено</span></dt><dd>Код написано; з’явиться в наступній версії Gloxi або в образі Vilna OS.</dd>
+    <dt><span class="state state-wip">Робимо</span></dt><dd>Ще працюємо над цим.</dd>
+  </dl>
 
   <h2>Що потрібно</h2>
   <ul>
@@ -173,6 +252,8 @@ flatpak install --user gloxi.flatpak</code></pre></li>
   </ol>
   <p>Видалити: <code>flatpak uninstall --user io.github.stdenis1980.Gloxi</code> (додайте <code>--delete-data</code>, щоб стерти й модель та налаштування).</p>
 
+  <p><a href="/uk/alpha/">Перевірте Vilna OS разом із нами</a></p>
+
   <h2 id="feedback">Відгук</h2>
   <p>Нам найважливіше знати, що спрацювало, що ні і де Gloxi вас здивував. Напишіть, будь ласка, дистрибутив, обсяг пам'яті й що ви просили.</p>
   <p><a class="button" href="https://github.com/StDenis1980/VilnaOS/issues/new?template=gloxi-feedback.yml">Залишити відгук</a>
@@ -182,7 +263,7 @@ flatpak install --user gloxi.flatpak</code></pre></li>
 
 <footer class="site"><div class="wrap">
   <span>Gloxi — частина Vilna OS · GPL-3.0-or-later</span>
-  <span><a href="/uk/privacy/">Приватність</a> · <a href="/uk/feedback/">Відгук</a> · <a href="/uk/security/">Безпека</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
+  <span><a href="/uk/alpha/">Стати тестером</a> · <a href="/uk/privacy/">Приватність</a> · <a href="/uk/feedback/">Відгук</a> · <a href="/uk/security/">Безпека</a> · <a href="https://github.com/StDenis1980/VilnaOS">GitHub</a></span>
 </div></footer>
 </body>
 </html>

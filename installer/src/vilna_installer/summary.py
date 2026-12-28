@@ -82,7 +82,44 @@ PROBLEMS = {
     # Warnings: they do not block.
     "no_encryption": "Without encryption anyone who has the disk can read your files.",
     "removable": "The chosen disk is removable, such as a USB disk.",
+    "secure_boot_off": (
+        "Secure Boot is off: the computer does not check what starts it. Vilna installs either way."
+    ),
+    "secure_boot_untrusted": (
+        "This computer trusts neither of the two Microsoft certificates that Vilna starts "
+        "with, so Vilna may not start with Secure Boot. An update from the computer's maker "
+        "usually adds them."
+    ),
+    "secure_boot_2011_only": (
+        "This computer trusts only the Microsoft certificate of 2011, which has expired. "
+        "Vilna starts now, but later updates may need the one of 2023: install the updates "
+        "from the computer's maker."
+    ),
+    "secure_boot_old_kek": (
+        "This computer may not get future updates of the list of trusted boot programs. An "
+        "update from the computer's maker can change that."
+    ),
 }
+
+
+def secure_boot_warnings(hardware: dict[str, Any]) -> list[dict[str, str]]:
+    """Warnings about the computer's Secure Boot; nothing is changed and nothing blocks."""
+    if not hardware.get("uefi"):
+        return []
+    codes = []
+    if hardware.get("secure_boot") is False:
+        codes.append("secure_boot_off")
+    certs = hardware.get("secure_boot_certs")
+    if isinstance(certs, dict):
+        if not certs.get("db_2023"):
+            codes.append(
+                "secure_boot_2011_only" if certs.get("db_2011") else "secure_boot_untrusted"
+            )
+        elif not certs.get("kek_2023"):
+            codes.append("secure_boot_old_kek")
+    return [{"code": code} for code in codes]
+
+
 GENERIC = "The plan cannot be installed yet: {message}"
 NOT_DECIDED_YET = "Not decided yet: {parts}"
 # Steps the validator reports as missing, by the plan section they fill.

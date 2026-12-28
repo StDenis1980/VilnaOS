@@ -12,6 +12,9 @@ use vilna_reports_protocol::{Crash, Feedback};
 /// Repeat counts at which a tracked crash's issue gets a comment, so a
 /// frequent crash stands out without noise (as on report.tintaoffice.com).
 pub const MILESTONES: &[i64] = &[2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+/// An application to test stays 18 months: long enough for the alpha that
+/// runs to January 2028.
+pub const TESTER_RETENTION_SECS: i64 = 548 * 86_400;
 /// Versions remembered per signature.
 const MAX_VERSIONS: usize = 10;
 
@@ -39,6 +42,19 @@ impl From<serde_json::Error> for StoreError {
 }
 
 pub type Result<T> = std::result::Result<T, StoreError>;
+
+/// One application to test, with the version of the consent text the person
+/// ticked (GDPR art. 7(1): we must be able to show it).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Tester {
+    pub id: i64,
+    pub received: i64,
+    pub email: String,
+    pub language: String,
+    pub computer: String,
+    pub interest: String,
+    pub consent: String,
+}
 
 /// One distinct crash: what we know about all reports with one signature.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -88,6 +104,15 @@ CREATE TABLE IF NOT EXISTS crashes (
 );
 CREATE INDEX IF NOT EXISTS crashes_signature ON crashes (signature, received);
 CREATE INDEX IF NOT EXISTS crashes_received ON crashes (received);
+CREATE TABLE IF NOT EXISTS testers (
+    id INTEGER PRIMARY KEY,
+    received INTEGER NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    language TEXT NOT NULL,
+    computer TEXT NOT NULL,
+    interest TEXT NOT NULL,
+    consent TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS groups (
     signature TEXT PRIMARY KEY,
     program TEXT NOT NULL,
@@ -383,6 +408,55 @@ impl Store {
             .db()
             .execute("DELETE FROM feedback WHERE id = ?1", [id])?
             > 0)
+    }
+
+    /// Stores an application; a new one from the same address replaces the old.
+    pub fn insert_tester(&self, t: &Tester) -> Result<()> {
+        self.db().execute(
+            "INSERT INTO testers (received, email, language, computer, interest, consent)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT (email) DO UPDATE SET
+                 received = ?1, language = ?3, computer = ?4, interest = ?5, consent = ?6",
+            params![
+                t.received, t.email, t.language, t.computer, t.interest, t.consent
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn testers(&self, limit: u32) -> Result<Vec<Tester>> {
+        let db = self.db();
+        let mut stmt = db.prepare(
+            "SELECT id, received, email, language, computer, interest, consent
+             FROM testers ORDER BY received DESC LIMIT ?1",
+        )?;
+        let rows = stmt.query_map([limit], |r| {
+            Ok(Tester {
+                id: r.get(0)?,
+                received: r.get(1)?,
+                email: r.get(2)?,
+                language: r.get(3)?,
+                computer: r.get(4)?,
+                interest: r.get(5)?,
+                consent: r.get(6)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn delete_tester(&self, id: i64) -> Result<bool> {
+        Ok(self
+            .db()
+            .execute("DELETE FROM testers WHERE id = ?1", [id])?
+            > 0)
+    }
+
+    /// Deletes applications older than [`TESTER_RETENTION_SECS`] at `now`.
+    pub fn purge_testers(&self, now: i64) -> Result<usize> {
+        Ok(self.db().execute(
+            "DELETE FROM testers WHERE received < ?1",
+            [now.saturating_sub(TESTER_RETENTION_SECS)],
+        )?)
     }
 
     /// Deletes the reports and feedback with these ids (`/v1/forget`). Group

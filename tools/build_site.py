@@ -54,6 +54,9 @@ REPO = "https://github.com/StDenis1980/VilnaOS"
 # site/public/_headers allows it in form-action.
 FEEDBACK_ACTION = "https://reports.vilnaos.com/v1/feedback"
 
+# The tester form on /alpha/ posts here.
+TESTER_ACTION = "https://reports.vilnaos.com/v1/tester"
+
 # page id -> (source body, path under the language root, extra <head> lines)
 NOINDEX = '<meta name="robots" content="noindex">\n'
 PAGES = {
@@ -65,7 +68,9 @@ PAGES = {
     "measurements": ("measurements.html", "measurements/index.html", ""),
     "privacy": ("privacy.html", "privacy/index.html", NOINDEX),
     "blavet": ("blavet.html", "blavet/index.html", NOINDEX),
-    "alpha": ("alpha.html", "alpha/index.html", NOINDEX),
+    "alpha": ("alpha.html", "alpha/index.html", ""),
+    # The reports server sends the tester form here.
+    "alpha-thanks": ("alpha-thanks.html", "alpha/thanks/index.html", NOINDEX),
     "security": ("security.html", "security/index.html", NOINDEX),
     "feedback": ("feedback.html", "feedback/index.html", NOINDEX),
     # The reports server sends the site form here (reports/server/src/app.rs).
@@ -273,7 +278,9 @@ def load_features() -> dict:
         for entry in entries:
             if entry["state"] not in STATES:
                 raise BuildError(f"features.toml: {entry['id']}: unknown state {entry['state']!r}")
-            for source in entry["source"]:
+            # The spare host checks out only site/ and tools/ (site/deploy/update.sh),
+            # so the sources can be looked for only where the program is there.
+            for source in entry["source"] if (ROOT / "gloxi").is_dir() else []:
                 if not (ROOT / source).exists():
                     raise BuildError(f"features.toml: {entry['id']}: {source} does not exist")
     except (OSError, ValueError, KeyError, TypeError) as err:
@@ -282,43 +289,73 @@ def load_features() -> dict:
 
 
 def features_html(data: dict) -> dict[str, str]:
-    """The legend, cards and tables of /features/; texts stay {{fields}}."""
+    """The legends, cards and tables of /features/ and /gloxi/; texts stay {{fields}}."""
 
     def mark(state: str) -> str:
         return f'<span class="state state-{state}">{{{{st_{state}}}}}</span>'
 
-    legend = [f"    <dt>{mark(s)}</dt><dd>{{{{st_{s}_d}}}}</dd>" for s in STATES]
-    cards = []
+    out = {}
+    for page, prefix in (("os", "features"), ("gloxi", "gloxi_features")):
+        own = [c for c in data["card"] if c.get("page", "os") == page]
+        groups = [g for g in data["group"] if g.get("page", "os") == page]
+        used = {c["state"] for c in own} | {r["state"] for g in groups for r in g["rows"]}
+        legend = [
+            f"    <dt>{mark(s)}</dt><dd>{{{{st_{s}_d}}}}</dd>"
+            for s in STATES
+            if s in used
+        ]
+        cards = []
+        for card in own:
+            key = f"card_{card['id']}"
+            say = ""
+            if card.get("example", False):
+                say = f'    <p class="say">{{{{features_say}}}} <strong>{{{{{key}_say}}}}</strong></p>\n'
+            cards.append(
+                f'  <details class="card situation">\n'
+                f"    <summary><span>{{{{{key}_h}}}}</span> {mark(card['state'])}</summary>\n"
+                f"{say}"
+                f"    <p>{{{{{key}_p}}}}</p>\n"
+                + (f"{{{{shot_{card['id']}}}}}" if "shot" in card else "")
+                + "  </details>"
+            )
+        tables = []
+        for group in groups:
+            rows = "\n".join(
+                f'      <tr><th scope="row">{{{{row_{row["id"]}}}}}</th><td>{mark(row["state"])}</td></tr>'
+                for row in group["rows"]
+            )
+            tables.append(
+                f'  <table class="bench features">\n'
+                f"    <caption>{{{{group_{group['id']}}}}}</caption>\n"
+                f'    <thead><tr><th scope="col">{{{{features_col_what}}}}</th>'
+                f'<th scope="col">{{{{features_col_state}}}}</th></tr></thead>\n'
+                f"    <tbody>\n{rows}\n    </tbody>\n  </table>"
+            )
+        out[f"{prefix}_legend"] = "\n".join(legend)
+        out[f"{prefix}_cards"] = "\n".join(cards)
+        out[f"{prefix}_tables"] = "\n".join(tables)
+    return out
+
+
+def shot_figures(data: dict, lang: str) -> dict[str, str]:
+    """The screenshot of a card, only in the languages it was taken in."""
+    out = {}
     for card in data["card"]:
+        if "shot" not in card:
+            continue
+        shot = card["shot"]
+        src = f"assets/features/{shot['name']}-{lang}.png"
         key = f"card_{card['id']}"
-        say = ""
-        if card.get("example", True):
-            say = f'    <p class="say">{{{{features_say}}}} <strong>{{{{{key}_say}}}}</strong></p>\n'
-        cards.append(
-            f'  <details class="card situation">\n'
-            f"    <summary><span>{{{{{key}_h}}}}</span> {mark(card['state'])}</summary>\n"
-            f"{say}"
-            f"    <p>{{{{{key}_p}}}}</p>\n"
-            f"  </details>"
+        out[f"shot_{card['id']}"] = (
+            f'    <figure class="card-shot">\n'
+            f'      <img src="/{src}" alt="{{{{{key}_shot_alt}}}}" width="{shot["width"]}" '
+            f'height="{shot["height"]}" loading="lazy">\n'
+            f"      <figcaption>{{{{{key}_shot_cap}}}}</figcaption>\n"
+            f"    </figure>\n"
+            if (PUBLIC / src).is_file()
+            else ""
         )
-    tables = []
-    for group in data["group"]:
-        rows = "\n".join(
-            f'      <tr><th scope="row">{{{{row_{row["id"]}}}}}</th><td>{mark(row["state"])}</td></tr>'
-            for row in group["rows"]
-        )
-        tables.append(
-            f'  <table class="bench features">\n'
-            f"    <caption>{{{{group_{group['id']}}}}}</caption>\n"
-            f'    <thead><tr><th scope="col">{{{{features_col_what}}}}</th>'
-            f'<th scope="col">{{{{features_col_state}}}}</th></tr></thead>\n'
-            f"    <tbody>\n{rows}\n    </tbody>\n  </table>"
-        )
-    return {
-        "features_legend": "\n".join(legend),
-        "features_cards": "\n".join(cards),
-        "features_tables": "\n".join(tables),
-    }
+    return out
 
 
 def fill(text: str, values: dict[str, str], where: str) -> str:
@@ -338,7 +375,8 @@ def fill(text: str, values: dict[str, str], where: str) -> str:
 def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
     out_files: dict[str, str] = {}
-    features = features_html(load_features())
+    data = load_features()
+    features = features_html(data) | shot_figures(data, lang)
     for page, (source, out, head) in PAGES.items():
         body = (SRC / "pages" / source).read_text(encoding="utf-8")
         values = dict(strings)
@@ -355,6 +393,14 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
             feedback_url=page_url(lang, PAGES["feedback"][1]),
             security_url=page_url(lang, PAGES["security"][1]),
             feedback_action=FEEDBACK_ACTION,
+            tester_action=TESTER_ACTION,
+            tester_languages="\n".join(
+                f'      <option value="{code}" lang="{code}"'
+                f'{" selected" if code == lang else ""}>{name}</option>'
+                for code, name in LANGUAGES.items()
+            ),
+            alpha_url=page_url(lang, PAGES["alpha"][1]),
+            alpha_current=' aria-current="page"' if page == "alpha" else "",
             guide_url=f"{REPO}/blob/main/docs/getting-started"
             + (f".{lang}.md" if lang in GUIDE_LANGS else ".md"),
             repo_url=REPO,
@@ -433,7 +479,7 @@ def main(argv: list[str]) -> int:
     check = "--check" in argv[1:]
     try:
         files = build()
-    except BuildError as err:
+    except (BuildError, OSError, UnicodeDecodeError) as err:  # a missing or broken page too
         print(f"build_site: {err}", file=sys.stderr)
         return 1
     stale = []

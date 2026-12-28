@@ -275,6 +275,75 @@ async fn the_site_form_returns_to_the_thanks_page_in_its_language() {
     assert_eq!(list[0]["may_publish"], true);
 }
 
+fn apply(body: &str) -> Request<Body> {
+    Request::post("/v1/tester")
+        .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+        .body(Body::from(body.to_owned()))
+        .unwrap()
+}
+
+#[tokio::test]
+async fn a_tester_application_needs_both_boxes_and_can_be_deleted() {
+    let s = server();
+    let full = "lang=uk&email=Olha%40Example.org&language=pl&computer=ThinkPad+T480%2C+16+GB&interest=both&adult=on&consent=on";
+    for (missing, field) in [
+        ("&adult=on", "consent"),
+        ("&consent=on", "consent"),
+        ("&interest=both", "interest"),
+        ("&computer=ThinkPad+T480%2C+16+GB", "computer"),
+        ("&email=Olha%40Example.org", "email"),
+    ] {
+        let (status, headers, _) = s.send(apply(&full.replace(missing, ""))).await;
+        assert_eq!(status, StatusCode::SEE_OTHER);
+        assert_eq!(
+            headers[header::LOCATION],
+            format!("https://vilnaos.com/uk/alpha/?error={field}#error-{field}")
+        );
+    }
+    let (_, list) = s.admin("GET", "/admin/v1/testers", None).await;
+    assert!(list.as_array().unwrap().is_empty());
+
+    // The same address again replaces the application instead of adding one.
+    for body in [
+        full.to_owned(),
+        full.replace("interest=both", "interest=gloxi"),
+    ] {
+        let (_, headers, _) = s.send(apply(&body)).await;
+        assert_eq!(
+            headers[header::LOCATION],
+            "https://vilnaos.com/uk/alpha/thanks/"
+        );
+    }
+    let (_, list) = s.admin("GET", "/admin/v1/testers", None).await;
+    let list = list.as_array().unwrap();
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0]["email"], "olha@example.org");
+    assert_eq!(list[0]["interest"], "gloxi");
+
+    let path = format!("/admin/v1/testers/{}", list[0]["id"]);
+    let (status, _, _) = s
+        .send(Request::delete(&path).body(Body::empty()).unwrap())
+        .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, _) = s.admin("DELETE", &path, None).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, list) = s.admin("GET", "/admin/v1/testers", None).await;
+    assert!(list.as_array().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn tester_applications_outlive_feedback_but_not_18_months() {
+    let s = server();
+    s.send(apply(
+        "email=a%40b.example&computer=PC&interest=system&adult=on&consent=on",
+    ))
+    .await;
+    let now = s.clock.load(Ordering::SeqCst);
+    assert_eq!(s.state.store.purge(now + 1).unwrap(), (0, 0));
+    assert_eq!(s.state.store.purge_testers(now + 500 * 86_400).unwrap(), 0);
+    assert_eq!(s.state.store.purge_testers(now + 549 * 86_400).unwrap(), 1);
+}
+
 #[tokio::test]
 async fn forget_deletes_reports_and_feedback_by_id() {
     let s = server();

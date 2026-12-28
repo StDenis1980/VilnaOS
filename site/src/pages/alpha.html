@@ -6,6 +6,7 @@
       <span class="badge">{{alpha_badge}}</span>
       <h1>{{alpha_title}}</h1>
       <p class="lead">{{alpha_lead}}</p>
+      <p><a class="button" href="#apply">{{alpha_how_h}}</a></p>
     </div>
   </section>
 
@@ -18,8 +19,44 @@
   <h2>{{alpha_priv_h}}</h2>
   <p>{{alpha_priv_p}}</p>
 
-  <div class="card warn">
-    <h3>{{alpha_how_h}}</h3>
-    <p>{{alpha_how_p}}</p>
-    <p>{{alpha_note}}</p>
-  </div>
+  <h2 id="apply">{{alpha_how_h}}</h2>
+  <p>{{alpha_how_p}}</p>
+
+  <div class="card warn error" id="error-email" role="alert"><p>{{alpha_err_email}}</p></div>
+  <div class="card warn error" id="error-computer" role="alert"><p>{{alpha_err_computer}}</p></div>
+  <div class="card warn error" id="error-interest" role="alert"><p>{{alpha_err_interest}}</p></div>
+  <div class="card warn error" id="error-consent" role="alert"><p>{{alpha_err_consent}}</p></div>
+  <div class="card warn error" id="error-server" role="alert"><p>{{alpha_err_server}}</p></div>
+
+  <form class="feedback" method="post" action="{{tester_action}}" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="{{lang}}">
+
+    <label for="email">{{alpha_email_label}}</label>
+    <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
+
+    <label for="language">{{alpha_lang_label}}</label>
+    <select id="language" name="language">
+{{tester_languages}}
+    </select>
+
+    <label for="computer">{{alpha_pc_label}}</label>
+    <p class="hint" id="computer-hint">{{alpha_pc_hint}}</p>
+    <input type="text" id="computer" name="computer" maxlength="200" required aria-describedby="computer-hint">
+
+    <fieldset>
+      <legend>{{alpha_want_legend}}</legend>
+      <label class="choice"><input type="radio" name="interest" value="gloxi" required> {{alpha_want_gloxi}}</label>
+      <label class="choice"><input type="radio" name="interest" value="system"> {{alpha_want_system}}</label>
+      <label class="choice"><input type="radio" name="interest" value="both"> {{alpha_want_both}}</label>
+    </fieldset>
+
+    <label class="choice"><input type="checkbox" name="adult" required> {{alpha_adult}}</label>
+    <label class="choice"><input type="checkbox" name="consent" required> {{alpha_consent}}</label>
+
+    <div class="hp" aria-hidden="true">
+      <label>{{fb_honeypot}} <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <p class="hint">{{alpha_note}}</p>
+    <button type="submit" class="button">{{alpha_send}}</button>
+  </form>

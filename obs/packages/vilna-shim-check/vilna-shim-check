@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Check that a shim is signed for both Microsoft Secure Boot certificates.
+
+    vilna-shim-check [FILE ...]      default: /usr/share/efi/*/shim*.efi
+
+The firmware starts a shim only when it trusts one of the certificates that
+signed it. Computers have the Microsoft certificate of 2011 (expired in 2026,
+old machines keep it), the one of 2023 (the only one on some new machines) or
+both, so Vilna's shim needs both signatures. The image build runs this
+(obs/images/*/config.sh) and fails without them.
+
+It reads which certificate authority each signature names; it does not verify
+the signatures, which is the firmware's work. Exit 0: every file has both.
+"""
+
+from __future__ import annotations
+
+import glob
+import struct
+import sys
+from pathlib import Path
+
+REQUIRED = ("Microsoft Corporation UEFI CA 2011", "Microsoft UEFI CA 2023")
+DEFAULT = "/usr/share/efi/*/shim*.efi"
+OID_COMMON_NAME = b"\x55\x04\x03"  # the X.520 commonName attribute
+PKCS_SIGNED_DATA = 2  # WIN_CERTIFICATE.wCertificateType
+MAX_SIZE = 32 << 20  # a shim is about 1 MiB
+
+
+class NotAShim(ValueError):
+    pass
+
+
+def items(data: bytes) -> list[tuple[int, bytes]]:
+    """The DER values that follow one another in ``data``: (tag, content)."""
+    out, pos = [], 0
+    while pos < len(data):
+        if pos + 2 > len(data):
+            raise NotAShim("a cut-off signature")
+        tag, length = data[pos], data[pos + 1]
+        pos += 2
+        if length & 0x80:
+            count = length & 0x7F
+            if not 0 < count <= 4:
+                raise NotAShim("a signature with a length this tool cannot read")
+            length = int.from_bytes(data[pos : pos + count], "big")
+            pos += count
+        if pos + length > len(data):
+            raise NotAShim("a cut-off signature")
+        out.append((tag, data[pos : pos + length]))
+        pos += length
+    return out
+
+
+def signer_issuer(pkcs7: bytes) -> str:
+    """The common name of the authority that issued the signer's certificate."""
+    try:
+        # ContentInfo { type, [0] SignedData }; anything after it is padding.
+        content_info = items(first_value(pkcs7))
+        signed = items(items(content_info[1][1])[0][1])
+        signer = items(items(signed[-1][1])[0][1])  # signerInfos, the first one
+        issuer = items(signer[1][1])[0][1]  # issuerAndSerialNumber.issuer
+        for _, rdn in items(issuer):
+            for _, attribute in items(rdn):
+                (_, oid), (_, value) = items(attribute)[:2]
+                if oid == OID_COMMON_NAME:
+                    return value.decode("utf-8", errors="replace")
+    except (IndexError, ValueError) as e:
+        raise NotAShim(f"a signature this tool cannot read ({e})") from e
+    raise NotAShim("a signer without a name")
+
+
+def first_value(data: bytes) -> bytes:
+    """The content of the first DER value, ignoring what follows it."""
+    if len(data) < 2:
+        raise NotAShim("an empty signature")
+    count = data[1] & 0x7F if data[1] & 0x80 else 0
+    length = int.from_bytes(data[2 : 2 + count], "big") if count else data[1]
+    start = 2 + count
+    if count > 4 or start + length > len(data):
+        raise NotAShim("a cut-off signature")
+    return data[start : start + length]
+
+
+def signers(pe: bytes) -> list[str]:
+    """The issuers of every Authenticode signature in a PE file."""
+    try:
+        if pe[:2] != b"MZ":
+            raise NotAShim("not an EFI program")
+        header = struct.unpack_from("<I", pe, 0x3C)[0]
+        if pe[header : header + 4] != b"PE\0\0":
+            raise NotAShim("not an EFI program")
+        optional = header + 24
+        magic = struct.unpack_from("<H", pe, optional)[0]
+        # The fifth data directory is the certificate table (PE32+ or PE32).
+        directory = optional + (112 if magic == 0x20B else 96) + 4 * 8
+        offset, size = struct.unpack_from("<II", pe, directory)
+        if offset + size > len(pe):
+            raise NotAShim("the signatures are cut off")
+        out, pos = [], offset
+        while pos + 8 <= offset + size:
+            length, _, kind = struct.unpack_from("<IHH", pe, pos)
+            if length < 8 or pos + length > offset + size:
+                raise NotAShim("a broken signature table")
+            if kind == PKCS_SIGNED_DATA:
+                out.append(signer_issuer(pe[pos + 8 : pos + length]))
+            pos += (length + 7) & ~7
+    except struct.error as e:
+        raise NotAShim("a cut-off file") from e
+    return out
+
+
+def check(path: Path) -> str | None:
+    """Why ``path`` will not do, or None."""
+    try:
+        with path.open("rb") as f:
+            found = signers(f.read(MAX_SIZE))
+    except (OSError, NotAShim) as e:
+        return str(e)
+    missing = [ca for ca in REQUIRED if ca not in found]
+    if missing:
+        return (
+            f"not signed by «{'» and «'.join(missing)}»; "
+            f"signed by: {', '.join(found) or 'nobody'}"
+        )
+    return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    files = [Path(a) for a in args or sorted(glob.glob(DEFAULT))]
+    if not files:
+        print(f"no shim found ({DEFAULT})", file=sys.stderr)
+        return 1
+    failed = 0
+    for path in files:
+        error = check(path)
+        if error:
+            failed += 1
+            print(f"{path}: {error}", file=sys.stderr)
+        else:
+            print(f"{path}: signed for {' and '.join(REQUIRED)}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

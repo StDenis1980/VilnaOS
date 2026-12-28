@@ -35,6 +35,16 @@ Entre Gloxi y el ordenador está la capa de seguridad Sandro. Deja pasar las acc
 
 No, no todo el disco. Por defecto Gloxi trabaja solo con carpetas permitidas (al principio `~/Documents`). Puedes permitir otras en los ajustes de Sandro. Gloxi no puede borrar archivos. Sandro guarda cada cambio de archivo 30 días, así que se puede deshacer.
 
+## ¿Necesito un antivirus en Vilna, hay virus en Linux, está protegido mi ordenador?
+
+En Linux sí existen virus y otros programas maliciosos. Vilna no tiene un antivirus que revise cada archivo, como en Windows, ni un icono de escudo. Protegen varias cosas a la vez: el sistema se actualiza solo (los cambios se aplican al reiniciar); la base del sistema no se puede modificar sin más, y tras una actualización fallida puedes volver atrás; SELinux limita lo que pueden hacer los servicios; la mayoría de los programas de la Tienda se ejecutan en el entorno aislado de Flatpak. El aislamiento no es absoluto: algunos programas tienen permiso para ver todos tus archivos, así que mira qué permisos pide un programa. Sandro solo revisa las acciones de Gloxi, no los programas que ejecutas tú.
+
+El peligro más común es el engaño: un correo o una web falsos, la petición de pegar un comando en el terminal, una «ayuda» por acceso remoto, una extensión maliciosa del navegador. No ejecutes comandos ni programas de webs desconocidas, no des a nadie contraseñas ni códigos, reinicia el ordenador después de las actualizaciones y guarda copias de tus archivos en otro disco o en la nube: volver el sistema atrás no protege tus documentos. El antivirus ClamAV puede servir para revisar archivos antes de enviarlos a personas que usan Windows. Vilna no lo trae y aquí no lo hemos probado.
+
+## ¿Tiene Vilna cortafuegos, firewall, están cerrados los puertos?
+
+Sí, el cortafuegos firewalld está activado. No deja entrar conexiones desde fuera, con algunas excepciones: encontrar impresoras y escáneres en tu red (mDNS), recibir una dirección del router (DHCPv6) y SSH. El servicio SSH está desactivado por defecto, así que nada responde por esa excepción; si lo activas, se podrá conectar con el ordenador desde la red. El cortafuegos no pide permiso para cada programa ni limita las conexiones que los programas abren hacia fuera. Si otro dispositivo tiene que conectarse a tu ordenador (escritorio remoto, transferencia de archivos, un juego en red), el cortafuegos puede impedirlo. Vilna no tiene una ventana para configurarlo, solo el comando firewall-cmd con permisos de administrador. No desactives el cortafuegos porque lo aconseje una web cualquiera.
+
 ## ¿Qué es Sandro? ¿Qué hace Sandro?
 
 Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Sandro no es un asistente ni un programa con el que hables. Gloxi no cambia nada por sí solo: se lo pide a Sandro, y Sandro comprueba cuánto riesgo tiene la acción. Sandro ejecuta de inmediato la acción segura, la de riesgo solo tras tu «sí», y anota cada acción en un registro. Los cambios de archivos hechos con Sandro se pueden deshacer durante 30 días.
@@ -70,6 +80,28 @@ Sí. Gloxi puede leer un PDF de una carpeta permitida (al principio `~/Documents
 ## ¿Puedo jugar en Vilna, se admiten Steam y Epic Games?
 
 Sí, con límites. Steam está en la Tienda (sección «Juegos») como Flatpak y aparece marcado como software no libre, porque es un programa cerrado de Valve; la mayoría de los juegos de Windows funcionan en él con Proton. Epic Games no tiene cliente para Linux, así que Vilna ofrece Heroic Games Launcher, un programa libre que abre tus bibliotecas de Epic, GOG y Amazon. Lutris también está en la Tienda. Los juegos con antitrampas a nivel de núcleo (por ejemplo Fortnite y Valorant) no funcionan en Linux, y algunos más se niegan a arrancar. Gloxi puede encontrar e instalar estos programas, y Sandro pide tu confirmación antes.
+
+## ¿Funcionan Netflix, Spotify y otros servicios de cine y música en Vilna?
+
+Muchos deberían funcionar en el navegador Firefox, pero todavía no los hemos probado en Vilna. Para los servicios con protección de contenido (DRM), activa en los ajustes de Firefox «Reproducir contenido controlado por DRM» y, en «Complementos y temas», «Plugins», deja Widevine en «Activar siempre». Netflix no funciona en una ventana privada de Firefox. Normalmente no hace falta instalar códecs: mantén actualizados Firefox y los programas de la Tienda.
+
+La calidad depende del servicio. Netflix indica hasta 1080p en Linux, pero no garantiza que funcione y su soporte no ayuda con Linux. Prime Video solo ofrece definición estándar fuera de Windows y macOS. El reproductor web de Spotify suena a 128 kbit/s gratis y a 256 kbit/s con Premium. No cuentes con 4K en un navegador en Linux, y descargar una película para verla sin internet suele ser posible solo en la aplicación del móvil o la tableta. Para otros servicios, comprueba en su web si nombran Linux. No instales herramientas para «saltarse el DRM»: incumplen las condiciones de los servicios.
+
+## ¿Cómo uso la banca en línea y los códigos de confirmación del móvil en Vilna?
+
+Si tu banco tiene versión web, ábrela en Firefox: inicia sesión y confirma el acceso o la transferencia como siempre, es decir, en la aplicación del banco en el móvil o con un código SMS. Las aplicaciones bancarias del móvil no se instalan en Vilna. Algunos bancos atienden a particulares solo en el móvil (monobank, por ejemplo): entonces usa el móvil. Si tu banco admite una llave de seguridad física (en Polonia, por ejemplo, PKO BP, ING y Pekao), conéctala antes de que el navegador la pida: Firefox puede no ver una llave conectada después. Las transferencias pueden seguir exigiendo el móvil. Escribe tú la dirección del banco, no sigas enlaces de correos y SMS, y no digas a nadie los códigos del móvil, tampoco a Gloxi.
+
+## ¿Qué sistema de archivos uso en una memoria USB entre Windows, Mac y Vilna? ¿Se abre un disco de Mac?
+
+Para una memoria o un disco externo que pasa entre Windows, Mac y Vilna, usa exFAT: los tres sistemas lo leen y escriben, y admite archivos grandes. FAT32 solo hace falta para aparatos antiguos, porque no acepta un archivo de 4 GB o más. NTFS va bien con Windows, pero un Mac normalmente solo lo lee. Formatear borra todo, así que copia antes tus archivos en otro sitio. En el programa «Discos», exFAT puede estar en «Otro».
+
+Vilna no abre discos de Mac en formato APFS (incluidas las copias de Time Machine). El disco no está roto: en el Mac, copia los archivos a una memoria exFAT o envíalos por la red o la nube. Un disco cifrado con BitLocker en Windows debería abrirse con su contraseña o clave de recuperación, pero aún no lo hemos probado en Vilna. El cifrado LUKS de «Discos» solo sirve para discos que abrirás en Linux.
+
+## ¿Cómo extraigo con seguridad una memoria USB y por qué un disco de Windows se abre en solo lectura?
+
+Antes de desconectar una memoria o un disco externo, pulsa el icono de expulsar junto a su nombre en «Archivos» y espera a que lo permita. Los datos pueden seguir escribiéndose después de que desaparezca la ventana de copia, y si lo desconectas antes, los archivos pueden dañarse. Si ocurre, no formatees primero: abre «Discos» y comprueba el sistema de archivos; un disco NTFS se comprueba mejor en Windows.
+
+Vilna abre a propósito en solo lectura las particiones de Windows del disco interno, para no dañar nada: copia el archivo a tu carpeta y trabaja con la copia. Los archivos de OneDrive que no estén en el disco no se abrirán: descárgalos antes en Windows. Si un disco externo NTFS se abrió en solo lectura, llévalo de vuelta a Windows, apaga Windows por completo (con el «Inicio rápido» desactivado) o expulsa el disco allí con seguridad.
 
 ## ¿Qué sabe hacer Gloxi? ¿En qué puedes ayudarme?
 
