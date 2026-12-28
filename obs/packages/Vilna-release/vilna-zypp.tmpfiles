@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# zypper sends the contents of this file as X-ZYpp-AnonymousId to
+# download.opensuse.org and cdn.opensuse.org: a number that tells the
+# computer apart from others, with every look for updates. libzypp makes
+# one only when the file is missing, and sends no header when it is empty
+# (VilnaOS #986). f+: a number already there is wiped on the next boot.
+f+ /var/lib/zypp/AnonymousUniqueId 0644 root root -
