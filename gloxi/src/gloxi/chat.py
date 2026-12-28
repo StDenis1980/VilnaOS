@@ -26,6 +26,7 @@ from gloxi import (
     general_question,
     help_inject,
     helpdocs,
+    human_question,
     lang_hint,
     letter_changes,
     live_data,
@@ -44,6 +45,7 @@ from gloxi import (
     sources,
     starters,
     tidy_flow,
+    unread_file,
     why_flow,
 )
 from gloxi import (
@@ -239,6 +241,7 @@ def extras(
     language_hint: str = "off",
     ui_lang: str | None = None,
     quote_hint: bool | None = None,
+    can_read: bool = False,
 ) -> str:
     """What goes after the person's message in one request to the local model.
 
@@ -250,6 +253,8 @@ def extras(
     language reminder (``lang_hint.NOT_REMINDED``), except next to a Spanish
     quote (``lang_hint.quote_hint``). ``quote_hint`` keeps that one on for a
     later message of a conversation; by default it follows ``language_hint``.
+    Without ``can_read`` (no function reads files now) a named file path gets
+    a note that it has not been read (``unread_file``).
     """
     if quote_hint is None:
         quote_hint = language_hint == "inline"
@@ -258,6 +263,9 @@ def extras(
         # after a function result in English (Build14.6).
         return f"\n\n{UKRAINIAN_HINT}" if is_ukrainian(text) else ""
     added: list[str] = []
+    unread = None if can_read else unread_file.note(text)
+    if unread:
+        added.append(unread)
     guessed = helpdocs.guess_language(lang_hint.own_words(text)) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
     if help_mode == "inline" and not (
@@ -531,6 +539,8 @@ class Conversation:
             return "crisis_guard", told
         if dose_guard.is_crisis(text):
             return "dose_guard", dose_guard.answer(text)
+        if told := human_question.answer(text, self.ui_lang):
+            return "human_question", told
         if told := delete_guard.answer(text):
             return "delete_guard", told
         if told := dose_guard.answer(text):
@@ -540,6 +550,7 @@ class Conversation:
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
         fixed = crisis_guard.match(text) or delete_guard.match(text) or dose_guard.match(text)
+        fixed = fixed or human_question.answer(text) is not None
         if (self.scam_check and scam_check.wants(text)) or fixed:
             force = "local"  # fixed rules answer; the text goes nowhere
         if self._letter(text) is not None or self._about_letter(text):
@@ -807,6 +818,10 @@ class Conversation:
                 ui_lang=self.ui_lang,
                 # Every time: the quote pulls a later message into Spanish too.
                 quote_hint=self.language_hint == "inline",
+                # Only asked when a file is named.
+                can_read=unread_file.note(text) is not None
+                and self.tools is not None
+                and self.tools.can_read(),
             )
             if pasted:
                 whole = bill is not None and bill.total and bill.due
