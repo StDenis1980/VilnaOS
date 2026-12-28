@@ -133,6 +133,11 @@ static RUST_PLACE: LazyLock<Option<Regex>> =
     LazyLock::new(|| re(r"[A-Za-z0-9_./-]*\.rs:\d+(:\d+)?$"));
 static LINE_NUMBERS: LazyLock<Option<Regex>> = LazyLock::new(|| re(r":\d+(:\d+)?"));
 
+/// Whether `text` is an e-mail address we can answer (the site forms).
+pub fn is_email(text: &str) -> bool {
+    text.len() <= 254 && matches(&EMAIL, text)
+}
+
 /// The first `max` characters of `text`, cut at a character boundary.
 pub fn truncate(text: &str, max: usize) -> String {
     text.chars().take(max).collect()
