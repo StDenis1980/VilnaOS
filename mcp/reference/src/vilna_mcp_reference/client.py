@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 import urllib.parse
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -23,6 +24,22 @@ class ReferenceError_(Exception):
 
 def _nothing(reason: str, message: str) -> dict:
     return {"available": False, "reason": reason, "message": message, "articles": []}
+
+
+# The index wants every word of a query to be in the article, so the words of
+# the question itself are taken off: "хто такий Іван Франко" asks for "Іван Франко".
+_QUESTION = re.compile(
+    r"^(?:(?:що (?:таке|означає)|(?:хто|що) так(?:ий|а|е|і)|хто|значення)(?: слова| слово)?"
+    r"|(?:what|who) (?:is|are|was|were)(?: an?| the)?|what does|define|meaning of"
+    r"|(?:qu[eé]|qui[eé]n) (?:es|son|fue|significa)(?: una?| el| la)?)\s+",
+    re.IGNORECASE,
+)
+
+
+def _subject(query: str) -> str:
+    bare = _QUESTION.sub("", query.strip(" ?!.¿¡"))
+    bare = re.sub(r"\s+mean$", "", bare).strip(" «»\"'“”„")
+    return bare or query
 
 
 def _title_paths(query: str) -> list[str]:
@@ -66,7 +83,7 @@ class Client:
     def reference_search(
         self, query: str, lang: str | None = None, limit: int = DEFAULT_LIMIT
     ) -> dict:
-        query = " ".join(query.split())
+        query = _subject(" ".join(query.split()))
         if not query:
             raise ReferenceError_("'query' must not be empty")
         books = library.books(self.folder)
@@ -100,14 +117,17 @@ class Client:
                 if page is not None:
                     hits.append((book, path.replace("_", " "), path, page))
                     break
-        ranked = [(book, reader.search(book, query, limit)) for book in books]
+        # A dictionary is for the word itself: its full-text hits are words whose
+        # examples happen to quote the query.
+        texts = [b for b in books if b.project != "wiktionary"] or books
+        ranked = [(book, reader.search(book, query, limit)) for book in texts]
         for rank in range(limit):
             for book, found in ranked:
                 if rank < len(found):
                     title, path = found[rank]
                     hits.append((book, title, path, ""))
         out: list[dict] = []
-        seen: set[tuple[tuple[str, str], str]] = set()
+        seen: set[tuple[tuple[str, str], str]] = set()  # titles and beginnings
         for book, title, path, page in hits:
             if len(out) >= limit:
                 break
@@ -117,8 +137,10 @@ class Client:
             seen.add(mark)
             page = page or reader.article(book, path) or ""
             body = text.plain(page, FIRST_CHARS if not out else NEXT_CHARS)
-            if not body:
+            # A redirect (another name of the same article) is not a second source.
+            if not body or (book.key, body[:200]) in seen:
                 continue
+            seen.add((book.key, body[:200]))
             page_name = urllib.parse.quote(title.replace(" ", "_"))
             out.append(
                 {

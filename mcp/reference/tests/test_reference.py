@@ -38,6 +38,8 @@ def test_only_named_snapshots_are_books_and_the_newest_wins(tmp_path):
 def test_text_leaves_out_scripts_and_footnotes():
     html = "<p>Київ<sup>[1]</sup> — столиця.</p><script>evil()</script><style>p{}</style>"
     assert text.plain(html, 100) == "Київ — столиця."
+    boxed = "<table><tr><td>Країна</td></tr></table><p>Київ — столиця.</p>"
+    assert text.plain(boxed, 100) == "Київ — столиця.\nКраїна"
     assert text.plain("<p>" + "слово " * 100 + "</p>", 20).endswith("…")
 
 
@@ -79,7 +81,7 @@ def test_search_a_real_file(tmp_path):
     client = Client(folder)
     try:
         out = client.reference_search("київ", lang="uk_UA.UTF-8")
-        found = client.reference_search("річка", limit=1)
+        found = client.reference_search("що таке річка?", limit=1)
     finally:
         client.close()
     first = out["articles"][0]
