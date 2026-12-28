@@ -1,0 +1,5 @@
+-------------------------------------------------------------------
+Mon Dec 28 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package, 0.1: fails when the shim is not signed under both
+  Microsoft UEFI certificates, of 2011 and of 2023
