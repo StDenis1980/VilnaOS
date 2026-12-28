@@ -699,9 +699,7 @@ def test_docx_field_codes_that_include_files_are_not_evaluated(
 @pytest.mark.parametrize(
     "dtd",
     [
-        pytest.param(
-            '<!DOCTYPE w:document [<!ENTITY x SYSTEM "file:///etc/hostname">]>', id="file"
-        ),
+        pytest.param('<!DOCTYPE w:document [<!ENTITY x SYSTEM "file://{secret}">]>', id="file"),
         pytest.param('<!DOCTYPE w:document [<!ENTITY x SYSTEM "{url}">]>', id="http"),
         pytest.param('<!DOCTYPE w:document SYSTEM "{url}">', id="external-dtd"),
         pytest.param(
@@ -711,16 +709,16 @@ def test_docx_field_codes_that_include_files_are_not_evaluated(
 )
 @pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
 def test_docx_external_entities_are_never_resolved(
-    files: Files, listener: Listener, dtd: str, encoding: str
+    files: Files, tmp_path: Path, listener: Listener, dtd: str, encoding: str
 ) -> None:
-    head = '<?xml version="1.0"?>' + dtd.format(url=listener.url)
+    # Our own file, not one of the system: a build root has no /etc/hostname.
+    head = '<?xml version="1.0"?>' + dtd.format(url=listener.url, secret=_secret(tmp_path))
     xml = document_xml(paragraph("Text with [&x;] inside"), head=head)
     try:
         got = read(files, "xxe.docx", make_docx({"word/document.xml": xml.encode(encoding)}))
     except FilesError:
         got = {"text": ""}
-    host = Path("/etc/hostname").read_text().strip()
-    assert host not in got["text"]
+    assert "TOPSECRET" not in got["text"]
     assert listener.url not in got["text"]
     time.sleep(0.2)
     assert listener.hits == []

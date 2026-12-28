@@ -2,7 +2,9 @@
 # Every night: does the newest image from OBS still boot, update and roll back?
 # "boot-iso" boots Vilna-Live to the installer (image/docs/nightly-qemu.md);
 # "update-gate" takes the installed disk image through dup and rollback
-# (image/docs/update-gate.md). Nothing is promoted or published from here.
+# (image/docs/update-gate.md). "promote" then copies the tested packages from
+# the test channel to the stable one; it runs only on main and only after a
+# green gate, and it is the only regular way into the stable channel.
 name: Nightly image check
 
 on:
@@ -27,6 +29,8 @@ defaults:
 
 env:
   IMAGES_URL: https://download.opensuse.org/repositories/home:/StDenis1980:/vilna/images
+  STABLE_PROJECT: home:StDenis1980:vilna
+  TEST_PROJECT: home:StDenis1980:vilna:test
 
 jobs:
   boot-iso:
@@ -82,10 +86,19 @@ jobs:
           sum=$(curl -fsSL --retry 5 "$IMAGES_URL/Vilna.x86_64.qcow2.sha256" | awk '{print $1}')
           echo "$sum  vilna.qcow2" | sha256sum -c -
       - name: Update from the test channel and roll back
-        run: >
-          python3 image/tools/update_gate.py --image vilna.qcow2 --out gate-out
-          --repo https://download.opensuse.org/repositories/home:/StDenis1980:/vilna:/test/openSUSE_Tumbleweed/
-          --auto-rollback --allow-empty --timeout 5400
+        # The sources are noted before the VM updates. While the test channel
+        # is still building or has a failed package, the gate runs all the
+        # same, but its result carries no sources and nothing is promoted.
+        run: |
+          sources=()
+          if python3 image/tools/promote_channel.py sources --project "$TEST_PROJECT" >sources.json; then
+            sources=(--sources sources.json)
+          else
+            echo "::warning::the test channel is not ready: this run cannot promote"
+          fi
+          python3 image/tools/update_gate.py --image vilna.qcow2 --out gate-out \
+            --repo https://download.opensuse.org/repositories/home:/StDenis1980:/vilna:/test/openSUSE_Tumbleweed/ \
+            --auto-rollback --allow-empty --timeout 5400 "${sources[@]}"
       - name: Show what the guest said
         if: always()
         run: |
@@ -102,3 +115,60 @@ jobs:
             gate-out/qemu.err
             gate-out/qemu-command.txt
           retention-days: 14
+
+  promote:
+    needs: update-gate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.OBS_USER != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: opensuse/tumbleweed
+    steps:
+      - name: Retry helper for the package mirrors
+        run: |
+          cat > /usr/local/bin/again <<'EOF'
+          #!/bin/sh
+          for attempt in 1 2 3 4 5; do
+            "$@" && exit 0
+            code=$?
+            [ "$attempt" = 5 ] && exit "$code"
+            echo "::warning::$1 failed with code $code (attempt $attempt of 5)"
+            sleep $((attempt * 60))
+            zypper -n clean --metadata || true
+          done
+          EOF
+          chmod +x /usr/local/bin/again
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Choose a usable Tumbleweed
+        run: again .github/scripts/tumbleweed-repos.sh
+      - name: Install osc
+        run: again zypper -n --gpg-auto-import-keys install --no-recommends python3 osc
+      - name: Configure osc
+        env:
+          OBS_USER: ${{ vars.OBS_USER }}
+          OBS_PASSWORD: ${{ secrets.OBS_PASSWORD }}
+        run: |
+          mkdir -p ~/.config/osc
+          umask 077
+          cat > ~/.config/osc/oscrc <<EOF
+          [general]
+          apiurl = https://api.opensuse.org
+
+          [https://api.opensuse.org]
+          user = $OBS_USER
+          pass = $OBS_PASSWORD
+          credentials_mgr_class = osc.credentials.PlaintextConfigFileCredentialsManager
+          EOF
+      - uses: actions/download-artifact@v4
+        with:
+          name: update-gate
+          path: gate-out
+      - name: Copy the tested packages to the stable channel
+        run: >
+          python3 image/tools/promote_channel.py promote --result gate-out/gate-result.json
+          --test "$TEST_PROJECT" --stable "$STABLE_PROJECT" --yes
+      - name: Apply the project settings to the stable channel
+        env:
+          OBS_USER: ${{ vars.OBS_USER }}
+        run: python3 obs/tools/obs_sync.py project --project "$STABLE_PROJECT" --user "$OBS_USER"

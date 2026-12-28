@@ -32,6 +32,7 @@ HELP_WORD = {
     "installer": "установ",
     "mail": "пошт",
     "news": "новин",
+    "reference": "вікіпеді",
     "reminders": "нагад",
     "settings": "налаштув",
     "speedtest": "швидкіст",
@@ -39,8 +40,9 @@ HELP_WORD = {
     "websearch": "вебпошук",
 }
 # Programs whose help is not written yet (10.12.2026). Take a name off when it is.
+# reference: off until measured, so the help does not offer it (27.12.2026).
 # websearch: off and without a search server yet, so the help does not offer it (23.12.2026).
-NOT_YET: set[str] = {"websearch"}
+NOT_YET: set[str] = {"reference", "websearch"}
 
 
 def _help_text() -> str:

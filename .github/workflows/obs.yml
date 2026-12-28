@@ -14,6 +14,10 @@ on:
       snapshot:
         description: "Build against this Tumbleweed snapshot (YYYYMMDD) instead of the live repositories"
         required: false
+      direct_to_stable:
+        description: "EMERGENCY: also upload to the stable channel, without the update gate"
+        type: boolean
+        default: false
 
 # A new push to a pull request cancels that pull request's older run; runs on
 # main (and tags, and manual runs) are never cancelled, each has its own group.
@@ -218,24 +222,27 @@ jobs:
           pass = $OBS_PASSWORD
           credentials_mgr_class = osc.credentials.PlaintextConfigFileCredentialsManager
           EOF
-      - name: Upload to OBS
-        # Through env, not into the script: a variable is data, never shell.
+      - name: Upload to the test channel
+        # main goes only here. What people update from gets these packages
+        # from nightly-qemu.yml, after a green update gate
+        # (image/docs/update-gate.md). Through env, not into the script: a
+        # variable is data, never shell.
+        env:
+          OBS_TEST_PROJECT: ${{ vars.OBS_TEST_PROJECT }}
+          OBS_USER: ${{ vars.OBS_USER }}
+        run: |
+          [ -n "$OBS_TEST_PROJECT" ] || { echo "::error::set the variable OBS_TEST_PROJECT"; exit 1; }
+          python3 obs/tools/obs_sync.py upload \
+            --project "$OBS_TEST_PROJECT" --user "$OBS_USER" \
+            --message "Update from git ${GITHUB_SHA::12}"
+      - name: Upload straight to the stable channel (emergency)
+        # Only by hand, when the gate itself cannot pass: for example the
+        # published image is broken and the fix must reach it first.
+        if: inputs.direct_to_stable
         env:
           OBS_PROJECT: ${{ vars.OBS_PROJECT }}
           OBS_USER: ${{ vars.OBS_USER }}
         run: >
           python3 obs/tools/obs_sync.py upload
-          --project "$OBS_PROJECT" --user "$OBS_USER"
-          --message "Update from git ${GITHUB_SHA::12}"
-      - name: Upload to the test channel
-        # The test channel of the update gate (image/docs/update-gate.md). Same
-        # sources as above; for now the stable project above is still fed
-        # directly. Runs only when OBS_TEST_PROJECT (a variable) is set.
-        if: vars.OBS_TEST_PROJECT != ''
-        env:
-          OBS_TEST_PROJECT: ${{ vars.OBS_TEST_PROJECT }}
-          OBS_USER: ${{ vars.OBS_USER }}
-        run: >
-          python3 obs/tools/obs_sync.py upload
-          --project "$OBS_TEST_PROJECT" --user "$OBS_USER"
-          --message "Update from git ${GITHUB_SHA::12}"
+          --project "$OBS_PROJECT" --user "$OBS_USER" --hold-publish
+          --message "Update from git ${GITHUB_SHA::12} (without the gate)"

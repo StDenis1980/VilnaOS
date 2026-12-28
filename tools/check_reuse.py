@@ -370,6 +370,7 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("obs/packages/vilna-mcp-websearch/vilna-mcp-websearch.changes", "no-licence-info"),
         ("obs/packages/vilna-mcp-reminders/vilna-mcp-reminders.changes", "no-licence-info"),
         ("obs/packages/vilna-mcp-speedtest/vilna-mcp-speedtest.changes", "no-licence-info"),
+        ("obs/packages/vilna-mcp-reference/vilna-mcp-reference.changes", "no-licence-info"),
         ("obs/packages/vilna-mcp-hardware/vilna-mcp-hardware.changes", "no-licence-info"),
         ("obs/packages/vilna-mcp-installer/vilna-mcp-installer.changes", "no-licence-info"),
         ("obs/packages/vilna-mcp-mail/vilna-mcp-mail.changes", "no-licence-info"),
