@@ -1031,10 +1031,10 @@ msgid "See one report of what is wrong with this computer"
 msgstr "Veure un informe de què no va bé en aquest ordinador"
 
 msgid "List news sources"
-msgstr "Llistar les fonts de notícies"
+msgstr "Llistar fonts de notícies"
 
 msgid "Read news headlines"
-msgstr "Llegir els titulars de notícies"
+msgstr "Llegir els titulars"
 
 msgid "Look up the offline reference"
 msgstr "Consultar la referència sense connexió"

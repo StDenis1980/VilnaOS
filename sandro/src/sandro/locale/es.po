@@ -1030,7 +1030,7 @@ msgid "See one report of what is wrong with this computer"
 msgstr "Ver un informe de lo que va mal en este equipo"
 
 msgid "List news sources"
-msgstr "Listar las fuentes de noticias"
+msgstr "Listar fuentes de noticias"
 
 msgid "Read news headlines"
 msgstr "Leer los titulares"
