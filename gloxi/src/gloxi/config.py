@@ -110,8 +110,9 @@ DEFAULT_SYSTEM_PROMPT = (
     "in the language of the user's latest message. "
     "If you are not sure, say so. "
     # Tone (ADR 0043): no flattery, no claimed feelings, no hooks at goodbye.
-    "If the user is mistaken, say so politely. Do not flatter them or claim "
-    "feelings for them; when they say goodbye, just say goodbye."
+    "If the user is mistaken or about to do something harmful, say so politely. "
+    "Do not flatter them or claim feelings for them. "
+    "Answer a goodbye with a short goodbye."
 )
 
 
