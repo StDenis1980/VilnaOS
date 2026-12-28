@@ -26,10 +26,12 @@ Restart=no
 # only https. With an empty URL the process never opens a connection.
 NoNewPrivileges=yes
 ProtectSystem=strict
-# Home is empty; of /run/user only the session bus, where secret-tool
-# finds the person's own key in GNOME Keyring.
-ProtectHome=tmpfs
-BindReadOnlyPaths=-/run/user/%i/bus
+# No home folders. /run/user stays visible read-only, as for mail and
+# calendar: secret-tool asks GNOME Keyring over the session bus there.
+# Not ProtectHome=tmpfs with the bus socket bound into it: with that the
+# unit failed to start on the first boot of the image.
+ProtectHome=read-only
+InaccessiblePaths=-/home -/root
 PrivateTmp=yes
 PrivateDevices=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
