@@ -812,10 +812,9 @@ export class Widgets {
         this._backupLine.visible = true;
     }
 
-    // The place: the person's choice, else the capital of the system's country.
+    // The place the person chose, or null: then nothing is asked for.
     currentPlace() {
-        const [name, lat, lon] = this._settings.get_value('weather-location').deepUnpack();
-        return weatherPlace([name, lat, lon], this._country());
+        return weatherPlace(this._settings.get_value('weather-location').deepUnpack());
     }
 
     _country() {

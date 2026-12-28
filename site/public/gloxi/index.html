@@ -137,7 +137,7 @@
     </div>
     <div class="card">
       <h3>Asks first</h3>
-      <p>Gloxi works only in the folders you choose, and only through Sandro, which shows what will change, asks you and keeps a log.</p>
+      <p>Gloxi works only in the folders you choose, and only through Sandro, which shows which action it wants and on what, asks you and keeps a log.</p>
     </div>
   </div>
 
@@ -156,10 +156,11 @@
   </details>
   <details class="card situation">
     <summary><span>What if the assistant breaks something?</span> <span class="state state-now">Ready to try</span></summary>
-    <p>Gloxi works only in the folders you choose. Before a change Sandro shows what will happen and waits for your “yes”. In the preview the protection is weaker than it will be in Vilna OS.</p>
+    <p>Gloxi works only in the folders you choose. Before a change Sandro shows what Gloxi wants to do and with which file and waits for your “yes”. In the preview the protection is weaker than it will be in Vilna OS.</p>
   </details>
   <details class="card situation">
     <summary><span>Where on earth is that setting?</span> <span class="state state-now">Ready to try</span></summary>
+    <p class="say">You write: <strong>“Turn on the dark theme.”</strong></p>
     <p>Gloxi changes the style, night light, text size, do not disturb and sound, and each change can be undone. It also answers questions about Vilna from built-in help.</p>
   </details>
   <details class="card situation">
@@ -246,6 +247,8 @@ flatpak install --user gloxi.flatpak</code></pre></li>
     <li>Start Gloxi from the app menu or with <code>flatpak run io.github.stdenis1980.Gloxi</code>. On the first start Gloxi asks before it downloads the model (Qwen3 4B, about 2.5 GB) and checks its checksum. Nothing about you is sent.</li>
   </ol>
   <p>To remove it: <code>flatpak uninstall --user io.github.stdenis1980.Gloxi</code> (add <code>--delete-data</code> to erase the model and settings too).</p>
+
+  <p><a href="/alpha/">Test Vilna with us</a></p>
 
   <h2 id="feedback">Feedback</h2>
   <p>We most want to know what worked, what did not, and where Gloxi surprised you. Please mention your distribution, how much memory you have and what you asked.</p>
