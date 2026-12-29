@@ -44,6 +44,7 @@
       btrfs_root_is_snapshot="true"
       btrfs_root_is_readonly_snapshot="true"
       btrfs_quota_groups="true"
+      editbootinstall="edit_boot_install.sh"
       kernelcmdline="quiet splash loglevel=3 rd.udev.log_level=3 security=selinux selinux=1 enforcing=1"
     >
       <!-- timeout 0 hides the menu (loader.conf "timeout 0", the same as
