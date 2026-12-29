@@ -810,7 +810,7 @@ mod tests {
         script_file(
             &p.resolvectl,
             &format!(
-                "echo \"$@\" >> {}/resolvectl.log; if [ \"$1\" = domain ] && [ $# = 2 ]; then echo \"Link 3 ($2): hotel.test\"; fi; if [ \"$1\" = dns ] && [ $# = 1 ]; then echo \"Global: 9.9.9.9#dns.quad9.net\"; fi; if [ \"$1\" = dns ] && [ $# = 2 ]; then cat {}/link.dns 2>/dev/null || echo \"Link 3 ($2): 10.0.2.3 9.9.9.9#dns.quad9.net\"; fi; if [ \"$1\" = dns ] && [ $# -gt 2 ]; then link=$2; shift 2; echo \"Link 3 ($link): $*\" > {}/link.dns; fi",
+                "echo \"$@\" >> {}/resolvectl.log; if [ \"$1\" = domain ] && [ $# = 2 ]; then echo \"Link 3 ($2): hotel.test\"; fi; if [ \"$1\" = dns ] && [ $# = 1 ]; then echo \"Global: 203.0.113.9#dns.example\"; fi; if [ \"$1\" = dns ] && [ $# = 2 ]; then cat {}/link.dns 2>/dev/null || echo \"Link 3 ($2): 10.0.2.3 203.0.113.9#dns.example\"; fi; if [ \"$1\" = dns ] && [ $# -gt 2 ]; then link=$2; shift 2; echo \"Link 3 ($link): $*\" > {}/link.dns; fi",
                 dir.display(),
                 dir.display(),
                 dir.display()
@@ -829,7 +829,7 @@ mod tests {
     const OPENED: &str = "domain wlp2s0\ndnsovertls wlp2s0 no\ndomain wlp2s0 ~. hotel.test\n\
                           dns\ndns wlp2s0\ndns wlp2s0 10.0.2.3\n";
     const CLOSED: &str = "dnsovertls wlp2s0 yes\ndomain wlp2s0 hotel.test\n\
-                          dns\ndns wlp2s0\ndns wlp2s0 10.0.2.3 9.9.9.9#dns.quad9.net\n";
+                          dns\ndns wlp2s0\ndns wlp2s0 10.0.2.3 203.0.113.9#dns.example\n";
 
     /// A Wi-Fi link and a Mullvad tunnel have default routes; resolvectl logs.
     fn network(name: &str) -> (Paths, PathBuf) {

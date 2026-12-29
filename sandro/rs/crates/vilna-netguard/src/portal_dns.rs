@@ -415,8 +415,9 @@ mod tests {
     #[test]
     fn only_the_networks_servers_stay_on_an_open_link() {
         let global =
-            parse_global_servers("Global: 9.9.9.9#dns.quad9.net 2620:fe::fe#dns.quad9.net\n");
-        let link = parse_link_servers("Link 3 (wlan0): 192.168.1.1 9.9.9.9#dns.quad9.net --help\n");
+            parse_global_servers("Global: 203.0.113.9#dns.example 2001:db8::fe#dns.example\n");
+        let link =
+            parse_link_servers("Link 3 (wlan0): 192.168.1.1 203.0.113.9#dns.example --help\n");
         assert_eq!(link.len(), 2);
         let own = network_servers(&link, &global).expect("something to take off");
         assert_eq!(own, vec!["192.168.1.1".to_owned()]);
