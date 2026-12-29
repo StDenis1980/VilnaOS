@@ -1330,7 +1330,7 @@
       "heading": "Aktualizace",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Založeno na openSUSE Aeon: systém se aktualizuje sám na pozadí a každou aktualizaci lze vrátit."
+      "text": "Založeno na Aeon Desktop: systém se aktualizuje sám na pozadí a každou aktualizaci lze vrátit."
     },
     {
       "heading": "Aktualizace se nepovedla? Dá se vrátit",
@@ -1372,7 +1372,7 @@
       "heading": "Co potřebujete",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Linux s GNOME a Flatpakem (openSUSE Aeon, Fedora Workstation, Ubuntu s Flatpakem a další).\n\n 64bitový procesor Intel nebo AMD; grafická karta není nutná.\n\n Alespoň 8 GB paměti RAM, lépe 16 GB; asi 3 GB volného místa pro model."
+      "text": "Linux s GNOME a Flatpakem (Aeon Desktop, Fedora Workstation, Ubuntu s Flatpakem a další).\n\n 64bitový procesor Intel nebo AMD; grafická karta není nutná.\n\n Alespoň 8 GB paměti RAM, lépe 16 GB; asi 3 GB volného místa pro model."
     },
     {
       "heading": "Co se počítá",
@@ -1486,7 +1486,7 @@
       "heading": "Pro koho",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Pro ty, kdo chtějí mít na počítači asistenta a nevzdat se kontroly. Vilna OS stojí na Linuxu (openSUSE Aeon): je to systém pro počítač ve stejné roli jako Windows nebo macOS, jen ho můžete zkoumat a měnit. Používat ho může kdokoli, z jakékoli země. Servery projektu jsou v Evropě. Dnes 10 jazyků, brzy 15."
+      "text": "Pro ty, kdo chtějí mít na počítači asistenta a nevzdat se kontroly. Vilna OS stojí na Linuxu (Aeon Desktop): je to systém pro počítač ve stejné roli jako Windows nebo macOS, jen ho můžete zkoumat a měnit. Používat ho může kdokoli, z jakékoli země. Servery projektu jsou v Evropě. Dnes 10 jazyků, brzy 15."
     },
     {
       "heading": "Projekt",
@@ -1636,7 +1636,7 @@
       "heading": "Aktualisierungen",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Basiert auf openSUSE Aeon: Das System aktualisiert sich selbst im Hintergrund, und jede Aktualisierung lässt sich zurücknehmen."
+      "text": "Basiert auf Aeon Desktop: Das System aktualisiert sich selbst im Hintergrund, und jede Aktualisierung lässt sich zurücknehmen."
     },
     {
       "heading": "Anbieter",
@@ -1744,7 +1744,7 @@
       "heading": "Für wen",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Für alle, die einen Assistenten auf dem Computer wollen, ohne die Kontrolle abzugeben. Vilna OS basiert auf Linux (openSUSE Aeon): ein System für den Computer in derselben Rolle wie Windows oder macOS, nur dass du es verstehen und ändern kannst. Alle können es nutzen, aus jedem Land. Die Server des Projekts stehen in Europa. Heute 10 Sprachen, bald 15."
+      "text": "Für alle, die einen Assistenten auf dem Computer wollen, ohne die Kontrolle abzugeben. Vilna OS basiert auf Linux (Aeon Desktop): ein System für den Computer in derselben Rolle wie Windows oder macOS, nur dass du es verstehen und ändern kannst. Alle können es nutzen, aus jedem Land. Die Server des Projekts stehen in Europa. Heute 10 Sprachen, bald 15."
     },
     {
       "heading": "Gloxi",
@@ -1888,7 +1888,7 @@
       "heading": "Was du brauchst",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Linux mit GNOME und Flatpak (openSUSE Aeon, Fedora Workstation, Ubuntu mit Flatpak und andere).\n\n Einen 64-Bit-Prozessor von Intel oder AMD; eine Grafikkarte ist nicht nötig.\n\n Mindestens 8 GB Arbeitsspeicher, besser 16 GB; etwa 3 GB freier Speicherplatz für das Modell."
+      "text": "Linux mit GNOME und Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu mit Flatpak und andere).\n\n Einen 64-Bit-Prozessor von Intel oder AMD; eine Grafikkarte ist nicht nötig.\n\n Mindestens 8 GB Arbeitsspeicher, besser 16 GB; etwa 3 GB freier Speicherplatz für das Modell."
     },
     {
       "heading": "Was uns hilft",
@@ -2152,7 +2152,7 @@
       "heading": "Updates",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Based on openSUSE Aeon: the system updates itself in the background, and every update can be rolled back."
+      "text": "Based on Aeon Desktop: the system updates itself in the background, and every update can be rolled back."
     },
     {
       "heading": "Vilna Blavet",
@@ -2182,7 +2182,7 @@
       "heading": "What you need",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Linux with GNOME and Flatpak (openSUSE Aeon, Fedora Workstation, Ubuntu with Flatpak and so on).\n\n A 64-bit Intel or AMD processor; a graphics card is optional.\n\n At least 8 GB of RAM, 16 GB is better; about 3 GB of free space for the model."
+      "text": "Linux with GNOME and Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu with Flatpak and so on).\n\n A 64-bit Intel or AMD processor; a graphics card is optional.\n\n At least 8 GB of RAM, 16 GB is better; about 3 GB of free space for the model."
     },
     {
       "heading": "When",
@@ -2206,7 +2206,7 @@
       "heading": "Who it is for",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "For people who want an assistant on their computer without giving up control. Vilna OS is built on Linux (openSUSE Aeon): a computer system in the same role as Windows or macOS, except that you can study it and change it. Anyone can use it, from any country. The project's servers are in Europe. It speaks 10 languages today, and 15 soon."
+      "text": "For people who want an assistant on their computer without giving up control. Vilna OS is built on Linux (Aeon Desktop): a computer system in the same role as Windows or macOS, except that you can study it and change it. Anyone can use it, from any country. The project's servers are in Europe. It speaks 10 languages today, and 15 soon."
     },
     {
       "heading": "Why Blavet",
@@ -2236,7 +2236,7 @@
       "heading": "Actualizaciones",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Basado en openSUSE Aeon: el sistema se actualiza solo en segundo plano y cada actualización se puede deshacer."
+      "text": "Basado en Aeon Desktop: el sistema se actualiza solo en segundo plano y cada actualización se puede deshacer."
     },
     {
       "heading": "Alojamiento",
@@ -2416,7 +2416,7 @@
       "heading": "Para quién",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Para quien quiere un asistente en su ordenador sin ceder el control. Vilna OS está basado en Linux (openSUSE Aeon): un sistema para el ordenador con el mismo papel que Windows o macOS, pero que puedes estudiar y cambiar. Cualquiera puede usarlo, desde cualquier país. Los servidores del proyecto están en Europa. Hoy en 10 idiomas, pronto en 15."
+      "text": "Para quien quiere un asistente en su ordenador sin ceder el control. Vilna OS está basado en Linux (Aeon Desktop): un sistema para el ordenador con el mismo papel que Windows o macOS, pero que puedes estudiar y cambiar. Cualquiera puede usarlo, desde cualquier país. Los servidores del proyecto están en Europa. Hoy en 10 idiomas, pronto en 15."
     },
     {
       "heading": "Piensa en tu ordenador",
@@ -2470,7 +2470,7 @@
       "heading": "Qué necesitas",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Linux con GNOME y Flatpak (openSUSE Aeon, Fedora Workstation, Ubuntu con Flatpak, etc.).\n\n Un procesador Intel o AMD de 64 bits; la tarjeta gráfica es opcional.\n\n Al menos 8 GB de RAM, mejor 16 GB; unos 3 GB de espacio libre para el modelo."
+      "text": "Linux con GNOME y Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu con Flatpak, etc.).\n\n Un procesador Intel o AMD de 64 bits; la tarjeta gráfica es opcional.\n\n Al menos 8 GB de RAM, mejor 16 GB; unos 3 GB de espacio libre para el modelo."
     },
     {
       "heading": "Qué nos ayuda",
@@ -2566,7 +2566,7 @@
       "heading": "Ce qu'il vous faut",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Linux avec GNOME et Flatpak (openSUSE Aeon, Fedora Workstation, Ubuntu avec Flatpak, etc.).\n\n Un processeur Intel ou AMD 64 bits ; une carte graphique est facultative.\n\n Au moins 8 Go de mémoire vive, 16 Go c'est mieux ; environ 3 Go d'espace libre pour le modèle."
+      "text": "Linux avec GNOME et Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu avec Flatpak, etc.).\n\n Un processeur Intel ou AMD 64 bits ; une carte graphique est facultative.\n\n Au moins 8 Go de mémoire vive, 16 Go c'est mieux ; environ 3 Go d'espace libre pour le modèle."
     },
     {
       "heading": "Ce qui compte",
@@ -2698,7 +2698,7 @@
       "heading": "Mises à jour",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Basé sur openSUSE Aeon : le système se met à jour seul en arrière-plan, et chaque mise à jour peut être annulée."
+      "text": "Basé sur Aeon Desktop : le système se met à jour seul en arrière-plan, et chaque mise à jour peut être annulée."
     },
     {
       "heading": "Modifications",
@@ -2716,7 +2716,7 @@
       "heading": "Pour qui",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Pour celles et ceux qui veulent un assistant sur leur ordinateur sans céder le contrôle. Vilna OS est basé sur Linux (openSUSE Aeon) : un système pour l'ordinateur qui joue le même rôle que Windows ou macOS, sauf que vous pouvez l'étudier et le modifier. Tout le monde peut l'utiliser, depuis n'importe quel pays. Les serveurs du projet sont en Europe. Aujourd'hui en 10 langues, bientôt en 15."
+      "text": "Pour celles et ceux qui veulent un assistant sur leur ordinateur sans céder le contrôle. Vilna OS est basé sur Linux (Aeon Desktop) : un système pour l'ordinateur qui joue le même rôle que Windows ou macOS, sauf que vous pouvez l'étudier et le modifier. Tout le monde peut l'utiliser, depuis n'importe quel pays. Les serveurs du projet sont en Europe. Aujourd'hui en 10 langues, bientôt en 15."
     },
     {
       "heading": "Pourquoi Blavet",
@@ -2848,7 +2848,7 @@
       "heading": "Aggiornamenti",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Basato su openSUSE Aeon: il sistema si aggiorna da solo in background e ogni aggiornamento si può annullare."
+      "text": "Basato su Aeon Desktop: il sistema si aggiorna da solo in background e ogni aggiornamento si può annullare."
     },
     {
       "heading": "Aggiornamento andato male? Si torna indietro",
@@ -2920,7 +2920,7 @@
       "heading": "Cosa serve",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Linux con GNOME e Flatpak (openSUSE Aeon, Fedora Workstation, Ubuntu con Flatpak e così via).\n\n Un processore Intel o AMD a 64 bit; la scheda grafica è facoltativa.\n\n Almeno 8 GB di RAM, meglio 16 GB; circa 3 GB di spazio libero per il modello."
+      "text": "Linux con GNOME e Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu con Flatpak e così via).\n\n Un processore Intel o AMD a 64 bit; la scheda grafica è facoltativa.\n\n Almeno 8 GB di RAM, meglio 16 GB; circa 3 GB di spazio libero per il modello."
     },
     {
       "heading": "Cosa succede dopo",
@@ -3058,7 +3058,7 @@
       "heading": "Per chi",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Per chi vuole un assistente sul computer senza cedere il controllo. Vilna OS si basa su Linux (openSUSE Aeon): un sistema per il computer con lo stesso ruolo di Windows o macOS, ma che puoi studiare e modificare. Chiunque può usarlo, da qualsiasi paese. I server del progetto sono in Europa. Oggi 10 lingue, presto 15."
+      "text": "Per chi vuole un assistente sul computer senza cedere il controllo. Vilna OS si basa su Linux (Aeon Desktop): un sistema per il computer con lo stesso ruolo di Windows o macOS, ma che puoi studiare e modificare. Chiunque può usarlo, da qualsiasi paese. I server del progetto sono in Europa. Oggi 10 lingue, presto 15."
     },
     {
       "heading": "Perché Blavet",
@@ -3154,7 +3154,7 @@
       "heading": "Atnaujinimai",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Pagrįsta openSUSE Aeon: sistema atsinaujina pati fone, o kiekvieną atnaujinimą galima atšaukti."
+      "text": "Pagrįsta Aeon Desktop: sistema atsinaujina pati fone, o kiekvieną atnaujinimą galima atšaukti."
     },
     {
       "heading": "Atnaujinimas nepavyko? Galima grįžti",
@@ -3256,7 +3256,7 @@
       "heading": "Kam skirta",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Tiems, kas nori asistento savo kompiuteryje ir nenori atiduoti kontrolės. Vilna OS sukurta Linux (openSUSE Aeon) pagrindu: tai kompiuterio sistema, atliekanti tą patį vaidmenį kaip Windows ar macOS, tik ją galima tyrinėti ir keisti. Naudotis gali bet kas, iš bet kurios šalies. Projekto serveriai yra Europoje. Šiandien 10 kalbų, netrukus – 15."
+      "text": "Tiems, kas nori asistento savo kompiuteryje ir nenori atiduoti kontrolės. Vilna OS sukurta Linux (Aeon Desktop) pagrindu: tai kompiuterio sistema, atliekanti tą patį vaidmenį kaip Windows ar macOS, tik ją galima tyrinėti ir keisti. Naudotis gali bet kas, iš bet kurios šalies. Projekto serveriai yra Europoje. Šiandien 10 kalbų, netrukus – 15."
     },
     {
       "heading": "Kas atsako",
@@ -3298,7 +3298,7 @@
       "heading": "Ko reikia",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Linux su GNOME ir Flatpak (openSUSE Aeon, Fedora Workstation, Ubuntu su Flatpak ir pan.).\n\n 64 bitų Intel arba AMD procesorius; vaizdo plokštė nebūtina.\n\n Bent 8 GB operatyviosios atminties, geriau 16 GB; apie 3 GB laisvos vietos modeliui."
+      "text": "Linux su GNOME ir Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu su Flatpak ir pan.).\n\n 64 bitų Intel arba AMD procesorius; vaizdo plokštė nebūtina.\n\n Bent 8 GB operatyviosios atminties, geriau 16 GB; apie 3 GB laisvos vietos modeliui."
     },
     {
       "heading": "Kodėl Blavet",
@@ -3460,7 +3460,7 @@
       "heading": "Aktualizacje",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Oparty na openSUSE Aeon: system aktualizuje się sam w tle, a każdą aktualizację można cofnąć."
+      "text": "Oparty na Aeon Desktop: system aktualizuje się sam w tle, a każdą aktualizację można cofnąć."
     },
     {
       "heading": "Bezpieczeństwo",
@@ -3502,13 +3502,13 @@
       "heading": "Czego potrzebujesz",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Linux z GNOME i Flatpakiem (openSUSE Aeon, Fedora Workstation, Ubuntu z Flatpakiem itp.).\n\n 64-bitowy procesor Intel lub AMD; karta graficzna nie jest wymagana.\n\n Co najmniej 8 GB RAM, lepiej 16 GB; około 3 GB wolnego miejsca na model."
+      "text": "Linux z GNOME i Flatpakiem (Aeon Desktop, Fedora Workstation, Ubuntu z Flatpakiem itp.).\n\n 64-bitowy procesor Intel lub AMD; karta graficzna nie jest wymagana.\n\n Co najmniej 8 GB RAM, lepiej 16 GB; około 3 GB wolnego miejsca na model."
     },
     {
       "heading": "Dla kogo",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Dla tych, którzy chcą mieć asystenta na komputerze i nie oddawać kontroli. Vilna OS jest oparty na Linuksie (openSUSE Aeon): to system komputerowy w tej samej roli co Windows czy macOS, tylko możesz go poznać i zmienić. Może z niego korzystać każdy, z dowolnego kraju. Serwery projektu są w Europie. Dziś 10 języków, wkrótce 15."
+      "text": "Dla tych, którzy chcą mieć asystenta na komputerze i nie oddawać kontroli. Vilna OS jest oparty na Linuksie (Aeon Desktop): to system komputerowy w tej samej roli co Windows czy macOS, tylko możesz go poznać i zmienić. Może z niego korzystać każdy, z dowolnego kraju. Serwery projektu są w Europie. Dziś 10 języków, wkrótce 15."
     },
     {
       "heading": "Dlaczego Blavet",
@@ -3766,7 +3766,7 @@
       "heading": "Actualizări",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Bazat pe openSUSE Aeon: sistemul se actualizează singur în fundal, iar fiecare actualizare poate fi anulată."
+      "text": "Bazat pe Aeon Desktop: sistemul se actualizează singur în fundal, iar fiecare actualizare poate fi anulată."
     },
     {
       "heading": "Alte căi",
@@ -3850,7 +3850,7 @@
       "heading": "De ce ai nevoie",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Linux cu GNOME și Flatpak (openSUSE Aeon, Fedora Workstation, Ubuntu cu Flatpak și altele).\n\n Un procesor Intel sau AMD pe 64 de biți; placa video este opțională.\n\n Cel puțin 8 GB de RAM, mai bine 16 GB; aproximativ 3 GB de spațiu liber pentru model."
+      "text": "Linux cu GNOME și Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu cu Flatpak și altele).\n\n Un procesor Intel sau AMD pe 64 de biți; placa video este opțională.\n\n Cel puțin 8 GB de RAM, mai bine 16 GB; aproximativ 3 GB de spațiu liber pentru model."
     },
     {
       "heading": "Descărcări de pe GitHub",
@@ -3952,7 +3952,7 @@
       "heading": "Pentru cine",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Pentru cei care vor un asistent pe calculator fără să renunțe la control. Vilna OS se bazează pe Linux (openSUSE Aeon): un sistem pentru calculator cu același rol ca Windows sau macOS, doar că îl poți studia și schimba. Oricine îl poate folosi, din orice țară. Serverele proiectului sunt în Europa. Azi 10 limbi, în curând 15."
+      "text": "Pentru cei care vor un asistent pe calculator fără să renunțe la control. Vilna OS se bazează pe Linux (Aeon Desktop): un sistem pentru calculator cu același rol ca Windows sau macOS, doar că îl poți studia și schimba. Oricine îl poate folosi, din orice țară. Serverele proiectului sunt în Europa. Azi 10 limbi, în curând 15."
     },
     {
       "heading": "Primii pași",
@@ -4162,7 +4162,7 @@
       "heading": "Для кого",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Для тих, хто хоче мати помічника на комп'ютері й не віддавати контроль. Vilna OS побудована на Linux (openSUSE Aeon): це система для комп'ютера, за роллю як Windows чи macOS, тільки її можна вивчати й змінювати. Користуватися може кожен, з будь-якої країни. Сервери проєкту — в Європі. Зараз 10 мов, скоро буде 15."
+      "text": "Для тих, хто хоче мати помічника на комп'ютері й не віддавати контроль. Vilna OS побудована на Linux (Aeon Desktop): це система для комп'ютера, за роллю як Windows чи macOS, тільки її можна вивчати й змінювати. Користуватися може кожен, з будь-якої країни. Сервери проєкту — в Європі. Зараз 10 мов, скоро буде 15."
     },
     {
       "heading": "Думає у вас на комп'ютері",
@@ -4240,7 +4240,7 @@
       "heading": "Оновлення",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Основа — openSUSE Aeon: система оновлюється сама у фоні, і кожне оновлення можна відкотити."
+      "text": "Основа — Aeon Desktop: система оновлюється сама у фоні, і кожне оновлення можна відкотити."
     },
     {
       "heading": "Оновлення пішло не так — можна повернути",
@@ -4360,7 +4360,7 @@
       "heading": "Що потрібно",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Linux з GNOME і Flatpak (openSUSE Aeon, Fedora Workstation, Ubuntu з Flatpak тощо).\n\n 64-бітний процесор Intel або AMD; відеокарта не обов'язкова.\n\n Від 8 ГБ оперативної пам'яті, краще 16 ГБ; близько 3 ГБ вільного місця для моделі."
+      "text": "Linux з GNOME і Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu з Flatpak тощо).\n\n 64-бітний процесор Intel або AMD; відеокарта не обов'язкова.\n\n Від 8 ГБ оперативної пам'яті, краще 16 ГБ; близько 3 ГБ вільного місця для моделі."
     },
     {
       "heading": "Як виглядає",
