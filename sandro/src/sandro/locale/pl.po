@@ -1072,7 +1072,7 @@ msgid "Gloxi keeps this access after a restart."
 msgstr "Gloxi zachowa ten dostęp po ponownym uruchomieniu."
 
 msgid "Folders Gloxi may use"
-msgstr "Foldery dostępne dla Gloxi"
+msgstr "Foldery, których Gloxi może używać"
 
 msgid "Remove"
 msgstr "Usuń"

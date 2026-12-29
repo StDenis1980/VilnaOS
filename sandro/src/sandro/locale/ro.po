@@ -1075,7 +1075,7 @@ msgid "Folders Gloxi may use"
 msgstr "Dosare pe care Gloxi le poate folosi"
 
 msgid "Remove"
-msgstr "Eliminați"
+msgstr "Elimină"
 
 msgid "Remove access to this folder?"
 msgstr "Eliminați accesul la acest dosar?"

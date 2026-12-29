@@ -1072,7 +1072,7 @@ msgid "Gloxi keeps this access after a restart."
 msgstr "Gloxi si tento přístup ponechá i po restartu."
 
 msgid "Folders Gloxi may use"
-msgstr "Složky, které smí Gloxi používat"
+msgstr "Složky, které Gloxi smí používat"
 
 msgid "Remove"
 msgstr "Odebrat"
