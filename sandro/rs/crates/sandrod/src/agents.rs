@@ -1160,6 +1160,19 @@ mod tests {
     }
 
     #[test]
+    fn a_folder_taken_back_is_gone_for_a_connected_agent_too() {
+        let (system, person) = system_for("agent-folders");
+        let folder = person.account.home.join("Photos");
+        let own = system.gate(&person).expect("gate");
+        own.folders.add(&folder).expect("kept");
+        let agent = system.agent_gate(&person, &record()).expect("agent");
+        assert!(agent.config.all_roots().contains(&folder));
+        own.release_folder(&folder.display().to_string())
+            .expect("released");
+        assert!(!agent.config.all_roots().contains(&folder));
+    }
+
+    #[test]
     fn an_agents_journal_is_read_only_for_a_paired_agent() {
         let (system, person) = system_for("agent-journal");
         let store = AgentStore::new(&system.state_root.join("1000"));

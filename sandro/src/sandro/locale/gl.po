@@ -1081,8 +1081,8 @@ msgstr "Retirar"
 msgid "Remove access to this folder?"
 msgstr "Retirar o acceso a este cartafol?"
 
-msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
-msgstr "Gloxi xa non traballará en {folder}. Non se elimina nada del."
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi xa non traballará en {folder} sen preguntar. Non se elimina nada del."
 
 msgid "Access removed."
 msgstr "Acceso retirado."

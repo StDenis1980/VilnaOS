@@ -1081,8 +1081,8 @@ msgstr "Lleva"
 msgid "Remove access to this folder?"
 msgstr "Voleu llevar l’accés a esta carpeta?"
 
-msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
-msgstr "Gloxi ja no treballarà en {folder}. No s’hi suprimix res."
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi ja no treballarà en {folder} sense preguntar. No s’hi suprimix res."
 
 msgid "Access removed."
 msgstr "S’ha llevat l’accés."

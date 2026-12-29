@@ -1080,8 +1080,8 @@ msgstr "Quitar"
 msgid "Remove access to this folder?"
 msgstr "¿Quitar el acceso a esta carpeta?"
 
-msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
-msgstr "Gloxi ya no trabajará en {folder}. No se elimina nada de ella."
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi ya no trabajará en {folder} sin preguntar. No se elimina nada de ella."
 
 msgid "Access removed."
 msgstr "Acceso retirado."

@@ -1080,8 +1080,8 @@ msgstr "Pašalinti"
 msgid "Remove access to this folder?"
 msgstr "Panaikinti prieigą prie šio aplanko?"
 
-msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
-msgstr "Gloxi nebedirbs aplanke {folder}. Niekas jame neištrinama."
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi nebedirbs aplanke {folder} nepaklaususi. Niekas jame neištrinama."
 
 msgid "Access removed."
 msgstr "Prieiga panaikinta."

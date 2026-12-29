@@ -524,8 +524,10 @@ impl System {
             .cloned()
             .ok_or("no tools for this person")?;
         let mut config = person_gate.config.clone();
-        // Only the folders the person allowed when the agent connected.
+        // Only the folders the person allowed when the agent connected, and
+        // of those only the ones not taken back since.
         config.allowed_roots = config.all_roots();
+        config.within = Some(Box::new(person_gate.config.clone()));
         config.max_level = crate::agents::OBSERVER_MAX_LEVEL;
         config.state_dir =
             crate::agents::agent_state(&self.state_root.join(uid.to_string()), &agent.id);

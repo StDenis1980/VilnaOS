@@ -1081,8 +1081,8 @@ msgstr "Kendu"
 msgid "Remove access to this folder?"
 msgstr "Karpeta honetarako sarbidea kendu?"
 
-msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
-msgstr "Gloxi ez da gehiago {folder} karpetan arituko. Ez da ezer ezabatzen."
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi ez da gehiago {folder} karpetan arituko galdetu gabe. Ez da ezer ezabatzen."
 
 msgid "Access removed."
 msgstr "Sarbidea kenduta."

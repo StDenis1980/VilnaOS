@@ -1080,8 +1080,8 @@ msgstr "Eliminați"
 msgid "Remove access to this folder?"
 msgstr "Eliminați accesul la acest dosar?"
 
-msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
-msgstr "Gloxi nu va mai lucra în {folder}. Nimic din el nu se șterge."
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi nu va mai lucra în {folder} fără să întrebe. Nimic din el nu se șterge."
 
 msgid "Access removed."
 msgstr "Acces eliminat."

@@ -467,9 +467,9 @@ class PermissionsWindow(Adw.ApplicationWindow):
     def release_folder(self, folder: str) -> None:
         dialog = Adw.AlertDialog(
             heading=_("Remove access to this folder?"),
-            body=_("Gloxi will no longer work in {folder}. Nothing in it is deleted.").format(
-                folder=view.short_path(folder)
-            ),
+            body=_(
+                "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+            ).format(folder=view.short_path(folder)),
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("remove", _("Remove"))
