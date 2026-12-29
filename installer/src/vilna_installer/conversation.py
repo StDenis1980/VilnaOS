@@ -1582,15 +1582,19 @@ class Conversation:
         what the computer is like still comes first, once, as fixed text."""
         from vilna_installer import precheck
 
-        if self.current().key not in ("survey", "disk") or not self._disks():
-            return []
         lead = self.texts(precheck.LEAD)
         if self._computer_shown or any(
             m["role"] == "assistant" and lead in m["content"] for m in self.history
         ):
             return []
+        try:
+            if self.current().key not in ("survey", "disk") or not self._disks():
+                return []
+            said = self._computer()
+        except ToolsError:
+            return []  # the tools are gone: the person still gets the answer
         self._computer_shown = True
-        return [self._computer()]
+        return [said]
 
     def _which_disk(self) -> str:
         """With one disk to choose, say what it holds, so «ok» is an answer to that."""
