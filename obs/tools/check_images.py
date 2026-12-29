@@ -6,7 +6,7 @@
 
 For each image: KIWI loads and validates the description (schema and
 rules, needs the ``kiwi`` Python package: ``zypper in python3-kiwi`` or
-``pip install kiwi``), and ``config.sh`` and ``disk.sh`` pass ``bash -n``. A pattern
+``pip install kiwi``), and the KIWI scripts pass ``bash -n``. A pattern
 the image names (``<namedCollection>``) that a spec in obs/packages
 provides counts with everything it requires. With ``--rpms``, every
 Vilna package the image asks for must be among the RPMs built in DIR,
@@ -146,7 +146,7 @@ def check(image: Path, built: set[str] | None, solve: bool = False) -> list[str]
     if not kiwi.is_file():
         return [f"{image.name}: no {kiwi.name}"]
     state = XMLState(XMLDescription(str(kiwi)).load())
-    for script in ("config.sh", "disk.sh"):
+    for script in ("config.sh", "disk.sh", "edit_boot_install.sh"):
         path = image / script
         if path.is_file():
             result = subprocess.run(

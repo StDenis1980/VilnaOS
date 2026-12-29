@@ -12,11 +12,14 @@ set -euxo pipefail
 # grub.efi is the name shim starts; in EFI/BOOT fallback.efi reads
 # boot.csv and makes the firmware entry. disk.sh is too early for this:
 # the loader is not there yet and bootctl would overwrite BOOTX64.EFI.
+# The disk is still on KIWI's loop device, which refuses a second loop over
+# the same file: mount the EFI partition of that device.
 disk=$1
-read -r start sectors < <(partx -rgo START,SECTORS,TYPE "$disk" |
-	awk 'tolower($3) == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" { print $1, $2; exit }')
+nr=$(partx -rgo NR,TYPE "$disk" |
+	awk 'tolower($2) == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" { print $1; exit }')
+test -n "$nr"
 esp=boot/efi
-mount -t vfat -o "loop,offset=$((start * 512)),sizelimit=$((sectors * 512))" "$disk" "$esp"
+mount -t vfat "${2%p*}p$nr" "$esp"
 trap 'umount "$esp"' EXIT
 
 shimdir=usr/share/efi/x86_64

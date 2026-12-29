@@ -14,7 +14,7 @@ For every script the checker verifies:
 * strict mode in the first 20 code lines (comments, empty lines and here-document bodies
   do not count): ``set -eu`` for ``#!/bin/sh``, ``set -euo pipefail`` for bash (the
   letters may be in any order or split: ``set -e -u``, ``set -o errexit -o nounset``).
-  For ``config.sh`` and ``disk.sh`` of the KIWI images (``obs/images/``), which have
+  For ``config.sh``, ``disk.sh`` and ``edit_boot_install.sh`` of the KIWI images (``obs/images/``), which have
   their own habits, a missing strict mode is only a warning;
 * errors: ``curl`` or ``wget`` piped into a shell (``| sh``, ``| sudo bash``) or fed to one
   through ``<(...)`` or ``sh -c "$(curl ...)"``; ``eval`` with a variable or a command
@@ -58,7 +58,7 @@ SHEBANGS = ("#!/bin/sh", "#!/bin/bash", "#!/usr/bin/env bash")
 SPDX_LINES = 5  # the same window as tools/check_spdx.py
 STRICT_LINES = 20
 MAX_BYTES = 1024 * 1024  # a bigger script is refused, not parsed
-KIWI_NAMES = frozenset({"config.sh", "disk.sh"})
+KIWI_NAMES = frozenset({"config.sh", "disk.sh", "edit_boot_install.sh"})
 KIWI_DIR = "obs/images/"
 
 # Problems the repo already has today: (path from the repo root, rule). They are
