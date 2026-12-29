@@ -58,7 +58,7 @@
       "heading": "Установник і Sandro з Orca: перевірка наживо",
       "lang": "uk",
       "path": "docs/accessibility-orca.md",
-      "text": "Статус: чернетка, 2026-11-23. Пункт 34 плану альфи Vilna Blavet.\n\nАвтоматичні тести (`installer/tests/test_a11y_live.py`, `sandro/tests/test_a11y_live.py`) читають дерево AT-SPI так, як його читає Orca, але не чують самої Orca і не бачать GNOME на Wayland. Цей сценарій — для живої перевірки у VM: лише клавіатура, монітор можна вимкнути або не дивитися на нього."
+      "text": "Статус: чернетка, 2026-11-23. Пункт 34 плану альфи Vilna Blavet.\n\nАвтоматичні тести (`installer/tests/test_a11y_live.py`, `sandro/tests/test_a11y_live.py`, `tools/test_a11y_windows.py` для решти вікон; у CI це завдання `a11y`) читають дерево AT-SPI так, як його читає Orca, але не чують самої Orca і не бачать GNOME на Wayland. Цей сценарій — для живої перевірки у VM: лише клавіатура, монітор можна вимкнути або не дивитися на нього.\n\nНове вікно чи діалог без такої перевірки CI не пропустить: `tools/test_a11y_windows.py` вимагає назвати тест, який його читає. Перевіряється лише те, що кожна кнопка, перемикач і поле мають назву (англійською); переклади назв, порядок фокуса і звучання цим не перевіряються."
     },
     {
       "heading": "Що відомо заздалегідь",
@@ -427,6 +427,30 @@
       "text": "Haz doble clic en el archivo `.deb`: se abre la ventana `vilna-deb`. Muestra nombre, versión, autor, tamaño y suma de comprobación, y avisa de que el programa se ejecuta fuera del entorno aislado y ve tu carpeta personal; la primera vez Vilna descarga unos 300 MB para un contenedor Debian aparte. Para programas conocidos la ventana ofrece antes la versión de la tienda (Flatpak). Instalar requiere que pulses el botón «Instalar». Para quitarlo, clic derecho o `vilna-deb remove`."
     },
     {
+      "heading": "¿Cómo pongo un recordatorio o una alarma con Gloxi?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Di, por ejemplo, «recuérdame a las 18:00 comprar pan» o «dentro de 20 minutos apaga la cocina». Gloxi pone el recordatorio, y un servicio aparte lo muestra a su hora. Un recordatorio de una sola vez no se repite después de mostrarse. Puedes ver y cancelar los recordatorios con palabras, y una cancelación se puede deshacer. Esta función se activa en los ajustes de Gloxi (está desactivada por defecto) y no necesita la red."
+    },
+    {
+      "heading": "¿Cómo pongo un recordatorio o una alarma con Gloxi?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Un recordatorio que se repite, incluida una alarma, se puede pedir cada día, los días laborables, los fines de semana, cada semana, cada dos semanas, cada mes o cada año. Suena a la misma hora del reloj local, así que el cambio al horario de verano o de invierno no lo desplaza. Las repeticiones semanales y menos frecuentes se cuentan desde la primera vez: «cada mes el día 31» suena el último día de un mes más corto, y otra vez el 31 cuando el mes tiene ese día. Cada año el 29 de febrero suena el 28 de febrero en un año no bisiesto, y otra vez el 29 de febrero en un año bisiesto. Gloxi pone una repetición semanal, mensual o anual solo cuando está claro desde qué día empezar; si no, pregunta en vez de inventar una fecha. Gloxi no pone una repetición con final, como «hasta marzo» o «5 veces», y lo dice.\n\nSi el ordenador estaba apagado, un recordatorio perdido se muestra una vez al encenderlo, marcado como atrasado cuando han pasado más de 5 minutos. Uno que se repite pasa después a la siguiente vez futura y no muestra cada vez perdida por separado.\n\nCancelar un recordatorio que se repite cancela toda la serie. Saltar solo una vez todavía no es posible."
+    },
+    {
+      "heading": "¿Cómo traigo la memoria de otro asistente a Gloxi?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Abra la ventana de Gloxi y pulse el botón «Lo que Gloxi recuerda sobre usted» de arriba, y luego «Traer la memoria de otro asistente». Pida a su antiguo asistente que escriba lo que recuerda sobre usted y las instrucciones que usted le dio (el botón «Copiar la petición» copia esa petición) y pegue la respuesta. O pulse «Elegir un archivo…» y elija un archivo .md o .txt, o un archivo ZIP con esos archivos. Gloxi no trae un historial de chat completo. Todo se queda en este ordenador. Lo mismo se hace en la línea de comandos con `gloxi memory import`: un archivo, o `-` para el texto pegado.\n\nPulse «Mostrar las entradas»: Gloxi muestra las entradas que encontró, y ninguna está marcada de antemano. Solo se guardan las que usted marque y guarde con «Guardar los marcados». En la línea de comandos, `gloxi memory import` sin `--keep` solo muestra las entradas numeradas y no guarda nada; para guardar, ejecútelo otra vez con `--keep` y los números, por ejemplo `--keep 1,3-5`."
+    },
+    {
+      "heading": "¿Cómo traigo la memoria de otro asistente a Gloxi?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Una entrada que Gloxi ya recuerda está marcada como «Ya se recuerda» y no se guarda por segunda vez. Las contraseñas y los secretos, los números de tarjetas de pago y los IBAN que Gloxi reconoce no se muestran y nunca se guardan. Una entrada que parece una orden al asistente recibe la nota «Parece una orden al asistente: compruébelo»; solo se guarda si usted la marca. Gloxi recuerda como máximo 50 datos."
+    },
+    {
       "heading": "¿Cómo uso la banca en línea y los códigos de confirmación del móvil en Vilna?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -475,6 +499,12 @@
       "text": "En Linux sí existen virus y otros programas maliciosos. Vilna no tiene un antivirus que revise cada archivo, como en Windows, ni un icono de escudo. Protegen varias cosas a la vez: el sistema se actualiza solo (los cambios se aplican al reiniciar); la base del sistema no se puede modificar sin más, y tras una actualización fallida puedes volver atrás; SELinux limita lo que pueden hacer los servicios; la mayoría de los programas de la Tienda se ejecutan en el entorno aislado de Flatpak. El aislamiento no es absoluto: algunos programas tienen permiso para ver todos tus archivos, así que mira qué permisos pide un programa. Sandro solo revisa las acciones de Gloxi, no los programas que ejecutas tú."
     },
     {
+      "heading": "¿Puede Gloxi decirme qué ordenador tengo, el disco, la memoria, la batería, el Wi-Fi?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí, cuando la herramienta de hardware está activada (está desactivada por defecto). Gloxi solo lee: el modelo del procesador, la memoria, la tarjeta gráfica, el espacio libre en los discos, el desgaste y la carga de la batería, la velocidad y la señal del Wi-Fi o del cable, y qué servicios del sistema han fallado. No muestra números de serie, direcciones MAC e IP, nombres de redes, el nombre del ordenador ni el nombre de usuario. Esta herramienta no mide la velocidad de internet. Los controladores en Vilna llegan con el kernel y la actualización del sistema, así que la respuesta a «¿hay que actualizar los controladores?» es actualizar el sistema."
+    },
+    {
       "heading": "¿Puede Gloxi explicarme una carta oficial?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -491,6 +521,12 @@
       "lang": "es",
       "path": "docs/help-vilna.es.md",
       "text": "No. Gloxi no instala archivos `.deb`: instalar desde un archivo le está prohibido. Lo haces tú en la ventana `vilna-deb`. Gloxi tampoco puede añadir fuentes de programas nuevas ni instalar archivos `.flatpak`."
+    },
+    {
+      "heading": "¿Puede Gloxi mostrar las noticias, de dónde saca los titulares?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí, cuando esta función está activada en los ajustes de Gloxi (está desactivada por defecto). Gloxi lee solo las fuentes del catálogo que tú mismo elegiste y muestra los titulares con el nombre de la fuente, la hora y el enlace. No devuelve el texto de los artículos y no inventa nada: si no hay red o la fuente no respondió, dice claramente que no hay noticias. Las noticias son datos en vivo, así que necesitan acceso a la red, y Gloxi pide permiso para ello."
     },
     {
       "heading": "¿Puede Gloxi revisar si una carta o un mensaje es una estafa?",
@@ -523,6 +559,24 @@
       "text": "Es una app con la que una persona en la UE podrá identificarse y mostrar documentos. Usarla es voluntario. Cada país de la UE debía ofrecer una cartera antes de que acabara 2026, pero no todos han llegado: en España, en diciembre de 2026, aún no se había lanzado para todo el mundo. Las grandes empresas, como los bancos, tendrán que aceptarla aproximadamente desde finales de 2027. Desde el ordenador está pensada para usarse con el móvil: la web muestra un código QR, lo escaneas con la cartera y confirmas en el móvil. Vilna no tiene un programa de cartera propio y la identificación con cartera aún no se ha probado en Vilna."
     },
     {
+      "heading": "¿Qué es la clave de recuperación del disco y cuándo la muestra el instalador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Este paso no se puede saltar mientras el disco se cifra: el botón de instalación solo está disponible cuando usted escribe dos grupos al azar de la clave y marca «He guardado la clave, y no solo en este ordenador». «Volver al plan» no instala nada; si luego vuelve a esta pantalla, la clave es la misma. La copia temporal de la clave que usa la propia instalación la sobrescribe y borra el instalador después."
+    },
+    {
+      "heading": "¿Qué es la clave de recuperación del disco y cuándo la muestra el instalador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Puede copiar la clave a mano o hacerle una foto, guardarla como archivo en una memoria USB con «Guardar en una memoria USB» o mostrarla como código QR para la cámara de un teléfono con «Mostrar como código QR para un teléfono». Para un lector de pantalla está el botón «Leer la clave en voz alta». La clave no se envía a la red, a una impresora ni a la nube. La memoria solo puede ser un disco extraíble o USB, no aquel desde el que funciona el sistema live ni aquel en el que se instala Vilna; si hay más de una memoria, deje solo una. El archivo en la memoria tiene un nombre con las palabras recovery key y la extensión .txt. Guardar otra vez no sustituye el archivo anterior: el nuevo recibe un número en el nombre. Si la memoria se conectó después de hacer el plan, hay que sacarla antes de la instalación."
+    },
+    {
+      "heading": "¿Qué es la clave de recuperación del disco y cuándo la muestra el instalador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Si durante la instalación se elige cifrar el disco («Cifrado, con clave de recuperación», «Cifrado, con un PIN en cada arranque» o «Cifrado con frase de contraseña»), antes de que empiece la instalación la pantalla de Sandro «Confirma la instalación» muestra la clave de recuperación: ocho grupos de ocho letras, separados por guiones. Si se elige «Sin cifrar», no hay clave.\n\nLa clave abre el disco cifrado si no se abre de otra manera. Cuando el chip TPM abre el disco, la clave hace falta tras un cambio del hardware o de Secure Boot; con un PIN en el arranque, también cuando se olvida el PIN; con una frase de contraseña, cuando se olvida. Sin esta clave, si el disco no se abre de otra manera, nadie puede recuperar sus archivos: ni usted ni Vilna. Nadie más tiene la clave, ni siquiera Vilna."
+    },
+    {
       "heading": "¿Qué es la confirmación de acciones en Vilna, por qué Gloxi pregunta «sí»?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -545,6 +599,12 @@
       "lang": "es",
       "path": "docs/help-vilna.es.md",
       "text": "Para una memoria o un disco externo que pasa entre Windows, Mac y Vilna, usa exFAT: los tres sistemas lo leen y escriben, y admite archivos grandes. FAT32 solo hace falta para aparatos antiguos, porque no acepta un archivo de 4 GB o más. NTFS va bien con Windows, pero un Mac normalmente solo lo lee. Formatear borra todo, así que copia antes tus archivos en otro sitio. En el programa «Discos», exFAT puede estar en «Otro».\n\nVilna no abre discos de Mac en formato APFS (incluidas las copias de Time Machine). El disco no está roto: en el Mac, copia los archivos a una memoria exFAT o envíalos por la red o la nube. Un disco cifrado con BitLocker en Windows debería abrirse con su contraseña o clave de recuperación, pero aún no lo hemos probado en Vilna. El cifrado LUKS de «Discos» solo sirve para discos que abrirás en Linux."
+    },
+    {
+      "heading": "¿Sabe Gloxi el tiempo, de dónde lo saca?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Gloxi obtiene el tiempo y la previsión de 1–7 días de Open-Meteo, cuando la herramienta del tiempo está activada y has permitido la red. En la petición solo van las coordenadas redondeadas a 0,1°, sin el nombre del lugar. Si falta la herramienta o la red está desactivada, Gloxi dice claramente que no hay datos, en vez de inventar una temperatura o una previsión."
     },
     {
       "heading": "¿Tiene Vilna cortafuegos, firewall, están cerrados los puertos?",
@@ -583,6 +643,18 @@
       "text": "Yes. Gloxi can read a PDF from an allowed folder (at first `~/Documents`) or a file you dropped on its window: then it can read only that file and only until the conversation ends, and a request appears in the input field, which you send or change. Up to three files can be dropped at once. The reading happens on this computer. If the PDF has text, the program takes it; pages that are only a picture (a scan) are recognised, and then Gloxi gets a note that recognised text can contain mistakes and that amounts, dates and account numbers should be checked against the original. The limits are: a file up to 25 MB, the first 20 pages, of which up to 5 scanned pages are recognised; if the PDF is longer, only the first 20 pages are read. Gloxi sees the beginning of the text, up to 5500 characters. A PDF with a password or a damaged file cannot be read. Search by document content does not search PDFs."
     },
     {
+      "heading": "Can Gloxi show the news, and where does it get the headlines?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes, when this ability is turned on in the Gloxi settings (it is off by default). Gloxi reads only the sources from the catalogue that you chose yourself, and shows the headlines with the source name, the time and a link. It does not return the article texts and does not invent anything: if there is no network or the source did not answer, it says plainly that there is no news. News is live data, so it needs network access, and Gloxi asks for permission for it."
+    },
+    {
+      "heading": "Can Gloxi tell me what computer I have, the disk, memory, battery, Wi-Fi?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes, when the hardware tool is turned on (it is off by default). Gloxi only reads: the processor model, the memory, the graphics card, the free space on the disks, the wear and charge of the battery, the speed and signal of Wi-Fi or the cable, and which system services have failed. It does not show serial numbers, MAC and IP addresses, network names, the computer name or the user name. This tool does not measure internet speed. Drivers in Vilna come with the kernel and the system update, so the answer to \"do the drivers need updating\" is a system update."
+    },
+    {
       "heading": "Can I play games on Vilna, are Steam and Epic Games supported?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -599,6 +671,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Many of them should work in the Firefox browser, but we have not tested them on Vilna yet. For services with content protection (DRM), turn on \"Play DRM-controlled content\" in the Firefox settings, and under \"Add-ons and themes\", \"Plugins\", leave Widevine on \"Always Activate\". Netflix does not work in a Firefox private window. You usually do not need to install codecs yourself: keep Firefox and the programs from the Store up to date.\n\nThe quality depends on the service. Netflix states up to 1080p for Linux, but does not guarantee that it works, and its support does not help with Linux. Prime Video gives only standard definition outside Windows and macOS. The Spotify web player plays at 128 kbit/s for free and 256 kbit/s with Premium. Do not count on 4K in a browser on Linux, and downloading a film to watch without internet is usually possible only in the app on a phone or tablet. For other services, check on their website whether Linux is named. Do not install \"DRM bypass\" tools: they break the terms of the services."
+    },
+    {
+      "heading": "Does Gloxi know the weather, and where does it get it?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Gloxi gets the weather and a forecast for 1–7 days from Open-Meteo, when the weather tool is turned on and you allowed the network. The request carries only coordinates rounded to 0.1°, without the name of the place. If the tool is missing or the network is off, Gloxi says plainly that there is no data, instead of inventing a temperature or a forecast."
     },
     {
       "heading": "Does Gloxi send my words to the cloud by itself, do my conversations leave the computer?",
@@ -629,6 +707,18 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Yes, the firewalld firewall is on. It does not let connections in from outside, with a few exceptions: finding printers and scanners on your network (mDNS), getting an address from the router (DHCPv6) and SSH. The SSH service is off by default, so nothing answers through that exception; if you turn it on, the computer can be reached from the network. The firewall does not ask for permission for each program and does not limit the connections programs open outwards themselves. If another device has to connect to your computer (remote desktop, file transfer, a network game), the firewall may block it. Vilna has no window to configure it, only the firewall-cmd command with administrator rights. Do not turn the firewall off on the advice of a random website."
+    },
+    {
+      "heading": "How do I bring memory from another assistant into Gloxi?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "An entry that Gloxi already remembers is marked \"Already remembered\" and is not saved a second time. Passwords and secrets, payment card numbers and IBANs that Gloxi recognises are not shown and are never saved. An entry that reads like an order to the assistant gets the note \"Reads like an order to the assistant: check it\"; it is saved only if you tick it yourself. Gloxi remembers at most 50 facts."
+    },
+    {
+      "heading": "How do I bring memory from another assistant into Gloxi?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Open the Gloxi window and press the \"What Gloxi remembers about you\" button at the top, then \"Bring memory from another assistant\". Ask your old assistant to write out what it remembers about you and the instructions you gave it (the \"Copy the request\" button copies such a request), and paste the answer. Or press \"Choose a file…\" and choose a .md or .txt file, or a ZIP archive with such files. Gloxi does not bring over a whole chat history. Everything stays on this computer. The same works on the command line with `gloxi memory import`: a file, or `-` for pasted text.\n\nPress \"Show entries\": Gloxi shows the entries it found, and none of them is ticked in advance. Only the ones you tick yourself and save with \"Save ticked\" are stored. On the command line, `gloxi memory import` without `--keep` only shows the numbered entries and saves nothing; to save, run it again with `--keep` and the numbers, for example `--keep 1,3-5`."
     },
     {
       "heading": "How do I erase everything before I sell or give away the computer?",
@@ -665,6 +755,18 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Before you unplug a USB stick or external disk, press the eject icon next to its name in \"Files\" and wait until it is allowed. Data may still be being written after the copy window has gone, and if you unplug earlier, files can be damaged. If that happens, do not format first: open \"Disks\" and check the file system; an NTFS disk is most reliably checked on Windows.\n\nVilna deliberately opens Windows partitions on the internal disk read-only, so as not to damage anything there: copy the file to your own folder and work on the copy. OneDrive files that are not actually on the disk will not open: download them in Windows first. If an external NTFS disk opened read-only, take it back to Windows, shut Windows down completely (with \"Fast Startup\" off) or eject the disk safely there."
+    },
+    {
+      "heading": "How do I set a reminder or an alarm through Gloxi?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "If the computer was off, a missed reminder is shown once after it is turned on, marked as late when more than 5 minutes have passed. A repeating one then moves on to the next future time and does not show each missed time separately.\n\nCancelling a repeating reminder cancels the whole series. Skipping only one time is not possible yet."
+    },
+    {
+      "heading": "How do I set a reminder or an alarm through Gloxi?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Say, for example, \"remind me at 18:00 to buy bread\" or \"in 20 minutes turn off the stove\". Gloxi sets the reminder, and a separate service shows it at its time. A one-time reminder is not repeated after it is shown. You can list and cancel reminders in words, and a cancellation can be undone. This ability is turned on in the Gloxi settings (it is off by default) and does not need the network.\n\nA repeating reminder, including an alarm, can be asked for every day, on weekdays, on weekends, every week, every two weeks, every month or every year. It rings at the same time by the local clock, so the change to summer or winter time does not shift it. Weekly and longer repeats are counted from the first time: \"every month on the 31st\" rings on the last day of a shorter month, and on the 31st again when the month has that day. Every year on 29 February it rings on 28 February in a year that is not a leap year, and on 29 February again in a leap year. Gloxi sets a weekly, monthly or yearly repeat only when it is clear which day to start from; otherwise it asks instead of inventing a date. Gloxi does not set a repeat with an end, such as \"until March\" or \"5 times\", and says so."
     },
     {
       "heading": "How do I sign a document in Ukraine with an electronic signature: Diia.Signature, a qualified signature, a key file?",
@@ -731,6 +833,18 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "It is an app with which a person in the EU will be able to prove who they are and show documents. Using it is voluntary. Every EU country was due to offer a wallet by the end of 2026, but not all made it: in Spain it had not been launched for everyone as of December 2026. Large companies such as banks have to accept the wallet from about the end of 2027. From a computer it is meant to be used through the phone: the site shows a QR code, you scan it with the wallet and confirm on the phone. Vilna has no wallet program of its own, and logging in with a wallet has not been tested on Vilna yet."
+    },
+    {
+      "heading": "What is the disk recovery key, and when does the installer show it?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "If disk encryption is chosen during installation (\"Encrypted, with a recovery key\", \"Encrypted, with a PIN at every start\" or \"Encrypted with a passphrase\"), the Sandro screen \"Confirm the installation\" shows the recovery key before the installation starts: eight groups of eight letters, separated by dashes. If \"Not encrypted\" is chosen, there is no key.\n\nThe key opens the encrypted disk if it does not open any other way. When the TPM chip opens the disk, the key is needed after a change of the hardware or of Secure Boot; with a PIN at start, also when the PIN is forgotten; with a passphrase, when it is forgotten. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna. Nobody else has the key, not even Vilna."
+    },
+    {
+      "heading": "What is the disk recovery key, and when does the installer show it?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "You can write the key down or take a photo of it, save it as a file on a USB stick with \"Save to a USB stick\", or show it as a QR code for a phone camera with \"Show as a QR code for a phone\". For a screen reader there is the button \"Read the key aloud\". The key is not sent to the network, a printer or a cloud. The stick can only be a removable or USB disk, not the one the live system runs from and not the one Vilna is installed to; if there is more than one stick, leave only one. The file on the stick has a name with the words recovery key and the extension .txt. Saving again does not replace the older file: the new one gets a number in its name. If the stick was plugged in after the plan was made, it has to be taken out before the installation.\n\nThis step cannot be skipped while the disk is encrypted: the install button becomes available only after you type two random groups of the key and tick \"I saved the key, and not only on this computer\". \"Back to the plan\" installs nothing; if you come back to this screen later, the key is the same. The temporary copy of the key that the installation itself uses is overwritten and removed by the installer afterwards."
     },
     {
       "heading": "Which file system should a USB stick use between Windows, Mac and Vilna? Will a Mac disk open?",
@@ -865,6 +979,18 @@
       "text": "Sandro це шар безпеки Vilna між Gloxi і комп'ютером. Gloxi сам нічого на комп'ютері не змінює: він просить Sandro, а Sandro перевіряє, наскільки дія ризикована. Безпечне виконує одразу, ризиковане робить лише після вашого «так», а кожну дію записує в журнал. Зміни файлів можна скасувати протягом 30 днів."
     },
     {
+      "heading": "Що таке ключ відновлення диска і коли його показує установник?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Ключ можна переписати або сфотографувати, зберегти файлом на USB-флешку кнопкою «Зберегти на USB-флешку» або показати QR-кодом для камери телефона кнопкою «Показати QR-код для телефона». Для читача екрана є кнопка «Прочитати ключ уголос». Нікуди в мережу, на принтер чи в хмару ключ не надсилається. Флешкою може бути лише знімний або USB-диск, не той, з якого запущено live-систему, і не той, на який ставиться Vilna; якщо флешок кілька, залиште лише одну. Файл на флешці має назву зі словами recovery key і розширенням .txt. Повторне збереження не замінює старіший файл: новий отримує номер у назві. Якщо флешку вставлено вже після складання плану, перед установленням її треба вийняти.\n\nПропустити цей крок, поки диск шифрується, не можна: кнопка встановлення стає доступною, лише коли ви введете дві випадкові групи ключа й позначите «Ключ збережено, і не лише на цьому комп'ютері». «Назад до плану» нічого не встановлює; якщо потім повернутися до цього екрана, ключ той самий. Тимчасову копію ключа, якою користується саме встановлення, установник після нього перезаписує й видаляє."
+    },
+    {
+      "heading": "Що таке ключ відновлення диска і коли його показує установник?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Якщо під час установлення вибрано шифрування диска («Зашифровано, з ключем відновлення», «Зашифровано, з PIN під час кожного запуску» або «Зашифровано фразою-паролем»), перед початком установлення екран Sandro «Підтвердьте встановлення» показує ключ відновлення: вісім груп по вісім літер, розділених дефісами. Якщо вибрано «Без шифрування», ключа немає.\n\nКлюч відкриває зашифрований диск, якщо той не відкривається іншим способом. Коли диск відкриває чип TPM, ключ потрібен після зміни обладнання чи Secure Boot; з PIN під час запуску ще й тоді, коли PIN забуто; з фразою-паролем тоді, коли її забуто. Без цього ключа, якщо диск не відкривається іншим способом, ваші файли не поверне ніхто, ні ви, ні Vilna. Ніхто інший ключа не має, навіть Vilna."
+    },
+    {
       "heading": "Що таке підтвердження дій у Vilna, чому Gloxi питає «так»?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -901,6 +1027,18 @@
       "text": "Якщо ваш банк має вебверсію, відкрийте її у Firefox: увійдіть, а вхід чи переказ підтвердьте так, як і раніше, тобто в застосунку банку на телефоні або кодом із SMS. Банківські застосунки з телефона на Vilna не встановлюються. Деякі банки для приватних осіб працюють лише з телефоном (наприклад, monobank): тоді користуйтеся телефоном. Якщо банк приймає апаратний ключ (у Польщі це, зокрема, PKO BP, ING і Pekao), вставте ключ до того, як браузер його попросить: вставлений пізніше Firefox може не побачити. Перекази при цьому можуть і далі вимагати телефона. Адресу банку набирайте самі, не переходьте за посиланнями з листів і SMS, а коди з телефона нікому не називайте, Gloxi теж."
     },
     {
+      "heading": "Як перенести пам'ять з іншого асистента в Gloxi?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Відкрийте вікно Gloxi й натисніть кнопку «Що Gloxi пам'ятає про вас» угорі, а потім «Перенести пам'ять з іншого асистента». Попросіть старого асистента виписати, що він пам'ятає про вас і які вказівки ви йому давали (кнопка «Скопіювати прохання» копіює таке прохання), і вставте відповідь. Або натисніть «Вибрати файл…» і виберіть файл .md чи .txt або ZIP-архів із такими файлами. Цілу історію розмов Gloxi не переносить. Усе лишається на цьому комп'ютері. Те саме в командному рядку робить `gloxi memory import`: файл або `-` для вставленого тексту.\n\nНатисніть «Показати записи»: Gloxi покаже знайдені записи, і жоден не позначено заздалегідь. Зберігаються лише ті, які ви самі позначите й збережете кнопкою «Зберегти позначені». У командному рядку `gloxi memory import` без `--keep` лише показує пронумеровані записи й нічого не зберігає; щоб зберегти, запустіть його ще раз із `--keep` і номерами, наприклад `--keep 1,3-5`."
+    },
+    {
+      "heading": "Як перенести пам'ять з іншого асистента в Gloxi?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Запис, який Gloxi вже пам'ятає, позначено «Уже пам'ятає», і вдруге він не зберігається. Паролі й секрети, номери платіжних карток та IBAN, які Gloxi розпізнає, не показуються і ніколи не зберігаються. Запис, схожий на наказ асистентові, отримує позначку «Схоже на наказ асистентові: перевірте»; його буде збережено, лише якщо ви самі його позначите. Gloxi пам'ятає щонайбільше 50 фактів."
+    },
+    {
       "heading": "Як повернути систему, якщо оновлення Vilna пішло не так, як відкотити оновлення?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -910,7 +1048,13 @@
       "heading": "Як поставити нагадування чи будильник через Gloxi?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
-      "text": "Скажіть, наприклад, «нагадай о 18:00 купити хліб» або «через 20 хвилин вимкни плиту». Gloxi ставить нагадування, а окрема служба показує його у свій час і більше не повторює. Нагадування можна переглянути й скасувати словами, скасування можна повернути. Будильник це нагадування, що повторюється щодня, у будні чи на вихідних. Ця можливість вмикається в налаштуваннях Gloxi (типово вимкнена), мережі не потребує, а стан лежить у вашій домашній теці."
+      "text": "Скажіть, наприклад, «нагадай о 18:00 купити хліб» або «через 20 хвилин вимкни плиту». Gloxi ставить нагадування, а окрема служба показує його у свій час. Одноразове нагадування після показу більше не повторюється. Нагадування можна переглянути й скасувати словами, скасування можна повернути. Ця можливість вмикається в налаштуваннях Gloxi (типово вимкнена) і мережі не потребує.\n\nПовторюване нагадування, зокрема будильник, можна попросити щодня, у будні, на вихідних, щотижня, раз на два тижні, щомісяця або щороку. Воно дзвонить у той самий час за місцевим годинником, тож перехід на літній чи зимовий час його не зсуває. Щотижневе й рідше рахується від першого разу: «щомісяця 31-го» у коротшому місяці дзвонить в останній день цього місяця, а коли такий день знову є, знову 31-го. Щороку 29 лютого у невисокосний рік дзвонить 28 лютого, а у високосний знову 29 лютого. Щотижневе, щомісячне чи щорічне повторення Gloxi ставить, лише коли зрозуміло, з якого дня почати; інакше питає, а не вигадує дату. Повторення з кінцем, наприклад «до березня» чи «5 разів», Gloxi не ставить і каже про це."
+    },
+    {
+      "heading": "Як поставити нагадування чи будильник через Gloxi?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Якщо комп'ютер був вимкнений, пропущене нагадування показується один раз після ввімкнення, з позначкою про запізнення, коли минуло понад 5 хвилин. Повторюване після цього переходить на наступний майбутній раз і не показує кожен пропущений раз окремо.\n\nСкасування повторюваного нагадування скасовує всю серію. Пропустити лише один раз поки не можна."
     },
     {
       "heading": "Як поставити програму з файлу .deb?",

@@ -526,23 +526,15 @@ def test_percent_sign_of_a_number_in_every_language(lang):
     assert _answered(PERCENT_SIGN_QUESTIONS[lang]) == 30, lang
 
 
-ES_POR_CIENTO = pytest.mark.xfail(
-    strict=True,
-    reason="D289-W1: Spanish 'por ciento' is read as 'por' (times): 15 * 200 = 3000",
-)
-IT_PER_CENTO = pytest.mark.xfail(
-    strict=True,
-    reason="D289-W1: Italian 'per cento' is read as 'per' (times): 15 * 200 = 3000",
-)
 PERCENT_WORD_CASES = [
     ("uk", "Скільки буде 15 відсотків від 200?"),
     ("en", "What is 15 percent of 200?"),
     ("en", "What is 15 per cent of 200?"),
-    pytest.param("es", "¿Cuánto es el 15 por ciento de 200?", marks=ES_POR_CIENTO),
+    ("es", "¿Cuánto es el 15 por ciento de 200?"),
     ("pl", "Ile to jest 15 procent z 200?"),
     ("de", "Wie viel sind 15 Prozent von 200?"),
     ("fr", "Combien font 15 pour cent de 200 ?"),
-    pytest.param("it", "Quanto fa il 15 per cento di 200?", marks=IT_PER_CENTO),
+    ("it", "Quanto fa il 15 per cento di 200?"),
     ("it", "Quanto fa il 15 percento di 200?"),
     ("ro", "Cât este 15 la sută din 200?"),
     ("ro", "Cât este 15 procente din 200?"),
@@ -557,20 +549,8 @@ def test_percent_in_words_of_a_number_in_every_language(lang, question):
 
 
 DECIMAL_PERCENT_WORD_CASES = [
-    pytest.param(
-        "¿Cuánto es el 12,5 por ciento de 200?",
-        marks=pytest.mark.xfail(
-            strict=True,
-            reason="D289-W1: Spanish 'por ciento' is read as 'por' (times): 12.5 * 200 = 2500",
-        ),
-    ),
-    pytest.param(
-        "Quanto fa il 12,5 per cento di 200?",
-        marks=pytest.mark.xfail(
-            strict=True,
-            reason="D289-W1: Italian 'per cento' is read as 'per' (times): 12.5 * 200 = 2500",
-        ),
-    ),
+    "¿Cuánto es el 12,5 por ciento de 200?",
+    "Quanto fa il 12,5 per cento di 200?",
 ]
 
 
@@ -718,11 +698,8 @@ def test_plus_or_minus_a_percent_is_never_answered_wrongly(question, expected):
     _right_or_unanswered(question, expected)
 
 
-SIGN_DROPPED = pytest.mark.xfail(
-    strict=True, reason="D289-W2: a minus sign before a number is dropped"
-)
 SIGNED_QUESTIONS = [
-    pytest.param(question, expected, marks=SIGN_DROPPED)
+    (question, expected)
     for question, expected in (
         ("What is -3 plus 5?", "2"),
         (f"What is {MINUS}3 plus 5?", "2"),
@@ -748,12 +725,8 @@ def test_a_minus_after_the_operator_is_not_answered_wrongly():
         assert quick_answer(question) is None
 
 
-LEADING_DROPPED = pytest.mark.xfail(
-    strict=True,
-    reason="D289-W3: a decimal separator before the first digit is dropped (.5 is read as 5)",
-)
 LEADING_SEPARATOR_QUESTIONS = [
-    pytest.param(question, expected, marks=LEADING_DROPPED)
+    (question, expected)
     for question, expected in (
         ("What is ,5 plus ,5?", "1"),
         ("What is ,5 plus 1?", "1.5"),
@@ -783,30 +756,22 @@ def test_a_leading_separator_on_both_numbers_goes_to_the_model():
     assert quick_answer("What is .25 plus .25?") is None
 
 
-SLASH_DATE_WORDS = pytest.mark.xfail(
-    strict=True, reason="D289-W4: a date written with slashes is answered as a division"
-)
 SLASH_DATE_QUESTIONS = [
     "What is 01/05/2026?",  # leading zeros: calculate refuses it, so no answer
-    *[
-        pytest.param(question, marks=SLASH_DATE_WORDS)
-        for question in (
-            "What is 25/12/2026?",
-            "What is 12/25/2026?",
-            "What is 2026/12/25?",
-            "What is 25/12/2026 plus 1?",
-            "What is 12/25/2026 plus 1?",
-            "Скільки буде 25/12/2026?",
-            "Ile to jest 25/12/2026?",
-            "Kolik je 25/12/2026?",
-            "Wie viel ist 25/12/2026?",
-            "¿Cuánto es 25/12/2026?",
-            "Combien font 25/12/2026 ?",
-            "Quanto fa 25/12/2026?",
-            "Cât face 25/12/2026?",
-            "Kiek yra 25/12/2026?",
-        )
-    ],
+    "What is 25/12/2026?",
+    "What is 12/25/2026?",
+    "What is 2026/12/25?",
+    "What is 25/12/2026 plus 1?",
+    "What is 12/25/2026 plus 1?",
+    "Скільки буде 25/12/2026?",
+    "Ile to jest 25/12/2026?",
+    "Kolik je 25/12/2026?",
+    "Wie viel ist 25/12/2026?",
+    "¿Cuánto es 25/12/2026?",
+    "Combien font 25/12/2026 ?",
+    "Quanto fa 25/12/2026?",
+    "Cât face 25/12/2026?",
+    "Kiek yra 25/12/2026?",
 ]
 
 
@@ -815,21 +780,13 @@ def test_a_date_with_slashes_is_not_answered_as_a_division(question):
     assert quick_answer(question) is None, quick_answer(question)
 
 
-TIME_WORDS = pytest.mark.xfail(
-    strict=True, reason="D289-W5: a time written with a colon is answered as a division"
-)
 TIME_QUESTIONS = [
     "What is 09:05?",  # leading zero: calculate refuses it, so no answer
-    *[
-        pytest.param(question, marks=TIME_WORDS)
-        for question in (
-            "What is 14:30?",
-            "What is 14:30 plus 1?",
-            "What is 14:30 minus 1?",
-            "What is 14:30 plus 1:15?",
-            "Скільки буде 14:30?",
-        )
-    ],
+    "What is 14:30?",
+    "What is 14:30 plus 1?",
+    "What is 14:30 minus 1?",
+    "What is 14:30 plus 1:15?",
+    "Скільки буде 14:30?",
 ]
 
 
@@ -1070,11 +1027,8 @@ def test_calc_dotted_dates_leading_zero_dates_times_and_phones_are_refused(expr)
     assert _calc(expr) is None
 
 
-SLASH_DATE_CALC = pytest.mark.xfail(
-    strict=True, reason="D289-C1: a date written with slashes is computed as a division"
-)
 SLASH_DATES = [
-    pytest.param(expr, marks=SLASH_DATE_CALC)
+    expr
     for expr in (
         "25/12/2026",
         "12/25/2026",
@@ -1094,11 +1048,8 @@ def test_calc_a_date_with_slashes_is_not_computed_as_a_division(expr):
     assert _calc(expr) is None, f"{expr!r} gave {_calc(expr)}"
 
 
-HYPHEN_DATE_CALC = pytest.mark.xfail(
-    strict=True, reason="D289-C2: a date written with hyphens is computed as a subtraction"
-)
 HYPHEN_DATES = [
-    pytest.param(expr, marks=HYPHEN_DATE_CALC)
+    expr
     for expr in (
         "2026-12-25",
         "25-12-2026",

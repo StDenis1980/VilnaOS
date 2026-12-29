@@ -320,6 +320,66 @@ def _share_cue_before_first(text: str) -> bool:
     return bool(first) and any(k in text[: first.start()] for k in SHARE)
 
 
+# D298: a sign, a leading decimal separator, a date or a time that the number pattern
+# would skip over or misread. Each of these sends the question to the model.
+_MINUS_SIGNS = "-\u2212\u2013\u2014"
+# A minus sign right before a number, not after a number or ")": "-3", "\u22123", "-.5".
+_SIGNED_NUMBER = re.compile(rf"(?<![\d)])[{_MINUS_SIGNS}]\s*(?:\d|[.,]\d)")
+# ".", "," right before a digit and not after a digit: ".5", ",5", "-.5".
+_LEADING_SEPARATOR = re.compile(r"(?<!\d)[.,]\d")
+# "minus 3", "negative 3": a minus or "negative" word before a number that no
+# number stands before, so the word is a sign and not a subtraction.
+NEGATIVE = _stems(
+    "negative", "від'ємн", "negativo", "negativa", "ujemn", "negativ", "négatif",
+    "negativa", "záporn", "neigiam",
+)  # fmt: skip
+# Three numbers joined by "/" with a year (four digits, or two at the end): a date.
+_SLASH_DATE = re.compile(
+    r"(?<![\d/.,])(?:"
+    r"\d{4}\s*/\s*\d{1,2}\s*/\s*\d{1,2}"
+    r"|\d{1,2}\s*/\s*\d{1,2}\s*/\s*(?:\d{4}|\d{2})"
+    r")(?![\d/]|[.,]\d)"
+)
+# "14:30", "9:05": hours and two-digit minutes. "3:4" stays a ratio.
+_CLOCK_TIME = re.compile(r"(?<![\d:.,])\d{1,2}\s*:\s*\d{2}(?![\d:]|[.,]\d)")
+# "por ciento" (es), "per cento" (it): the word for percent, not "por"/"per" (times).
+_PERCENT_PHRASE = re.compile(r"(?<!\w)(?:por ciento|per cento)(?!\w)")
+_PERCENT_PHRASE_OF = re.compile(r"^\s*(?:por ciento|per cento)\s+(?:de|di)\s*$")
+
+
+def _has_sign_word_before_number(text: str) -> bool:
+    """True for "minus 3 plus 5": a minus or "negative" word right before a number, with
+    no number right before that word."""
+    found = list(_NUMBER.finditer(text))
+    for index, number in enumerate(found):
+        before = text[: number.start()].rstrip()
+        words = before.split()
+        if not words:
+            continue
+        last = words[-1]
+        if not (last in MINUS or last in NEGATIVE):
+            continue
+        if index > 0 and last in MINUS:
+            # "7 minus 3": the number before makes it a subtraction.
+            head = before[: len(before) - len(last)].rstrip()
+            if head[-1:].isdigit() or head[-1:] == "%":
+                continue
+        return True
+    return False
+
+
+def _misread_number(text: str) -> bool:
+    """True when a number of ``text`` would be read without its sign or leading separator,
+    or when the text holds a date with slashes or a time with a colon."""
+    return bool(
+        _SIGNED_NUMBER.search(text)
+        or _LEADING_SEPARATOR.search(text)
+        or _SLASH_DATE.search(text)
+        or _CLOCK_TIME.search(text)
+        or _has_sign_word_before_number(text)
+    )
+
+
 MAX_CHAIN = 5
 PLUS = _stems("плюс", "plus", "más", "plius", "più")
 MINUS = _stems("мінус", "minus", "menos", "moins", "meno")
@@ -628,6 +688,8 @@ def expression(message: str) -> str | None:
     text = _digits_for_words(text)
     if text is None or re.search(r"\d{4}-\d{2}-\d{2}", text):
         return None  # a date is not a sum
+    if _misread_number(text):
+        return None  # a lost sign or separator, a date or a time: the model answers
     for special in (_story_percent, _loan_expression, _compound_expression, _average_expression):
         found_special = special(text)
         if found_special is not None:
@@ -681,6 +743,13 @@ def expression(message: str) -> str | None:
     if a_pct and not b_pct and _between(text, tuple(f" {w} " for w in PERCENT_OF)):
         return f"{a}% of {b}"
     if a_pct or b_pct:
+        return None
+    if _PERCENT_PHRASE.search(text):
+        # "el 15 por ciento de 200": a percentage, never "por"/"per" as times.
+        first = _NUMBER.search(text)
+        second = _NUMBER.search(text, first.end()) if first else None
+        if second is not None and _PERCENT_PHRASE_OF.match(text[first.end() : second.start()]):
+            return f"{a}% of {b}"
         return None
     if _between(text, DIVIDED):
         return f"{a} / {b}"

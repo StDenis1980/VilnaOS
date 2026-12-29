@@ -10,6 +10,20 @@
 """
 
 from privacy_gateway.detectors import Finding, Kind, detect
+from privacy_gateway.limits import (
+    InputLimitConfigError,
+    InputTooLargeError,
+    UnmaskableContentError,
+)
 from privacy_gateway.masking import PLACEHOLDER_HINT, Masker
 
-__all__ = ["PLACEHOLDER_HINT", "Finding", "Kind", "Masker", "detect"]
+__all__ = [
+    "PLACEHOLDER_HINT",
+    "Finding",
+    "InputLimitConfigError",
+    "InputTooLargeError",
+    "Kind",
+    "Masker",
+    "UnmaskableContentError",
+    "detect",
+]

@@ -83,7 +83,15 @@ def main() -> int:
     from test_confirm import full_plan
     from vilna_mcp_installer import machine as machines
 
-    from vilna_installer import chat, confirm_window, encryption, start, welcome, wizard_window
+    from vilna_installer import (
+        chat,
+        confirm_window,
+        encryption,
+        install_window,
+        start,
+        welcome,
+        wizard_window,
+    )
     from vilna_installer import wizard as wiz
 
     tmp = Path(sys.argv[2])
@@ -103,7 +111,18 @@ def main() -> int:
     first.present()
     spin(1.0)
     record("welcome", first)
-    first.close()
+    for screen, open_it in (
+        ("other languages", lambda: first._on_other(None)),
+        ("quit", first._on_close_request),
+    ):
+        open_it()
+        spin(1.0)
+        dialog = first.get_visible_dialog()
+        assert dialog is not None, screen
+        record(screen, first)
+        dialog.force_close()
+        spin(0.3)
+    first.destroy()
 
     plan = tmp / "wizard.json"
     start.write_plan(start.start_plan("en", False, False), plan)
@@ -124,7 +143,7 @@ def main() -> int:
     spin(0.5)
     record("editor", win)
     editor.close()
-    win.close()
+    win.destroy()
 
     talk = tmp / "chat.json"
     start.write_plan(start.start_plan("en", False, True), talk)
@@ -132,7 +151,7 @@ def main() -> int:
     chat_window.present()
     spin(1.0)
     record("chat", chat_window)
-    chat_window.close()
+    chat_window.destroy()
 
     confirmed = tmp / "confirm.json"
     full_plan(confirmed)
@@ -148,6 +167,20 @@ def main() -> int:
     sandro.present()
     spin(1.0)
     record("confirm", sandro)
+    sandro.destroy()
+
+    for screen, state in (
+        ("installing", None),
+        ("installed", {"state": "done"}),
+        ("install failed", {"state": "failed", "error": "a line", "disk_changed": True}),
+    ):
+        progress = install_window.InstallWindow(app, confirmed, texts=start.Texts("en"))
+        progress.present()
+        if state is not None:
+            progress.show_state(state)
+        spin(1.0)
+        record(screen, progress)
+        progress.destroy()
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return 0
 
