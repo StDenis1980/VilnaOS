@@ -75,7 +75,9 @@ class Deciding(unittest.TestCase):
         self.assertTrue(rescue.worth_setting(NOW, NOW - 2000 * rescue.DAY, floor))
         self.assertFalse(rescue.worth_setting(NOW, NOW - 3600, floor))
         self.assertFalse(rescue.worth_setting(floor - 1, NOW, floor))
-        self.assertFalse(rescue.worth_setting(floor + 60 * 365 * rescue.DAY, NOW, floor))
+        self.assertFalse(
+            rescue.worth_setting(floor + 60 * 365 * rescue.DAY, NOW, floor)
+        )
 
     def test_nothing_is_asked_while_the_system_resolver_works(self):
         with (
