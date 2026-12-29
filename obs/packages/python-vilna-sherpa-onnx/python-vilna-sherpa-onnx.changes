@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Tue Dec 29 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- New: sherpa-onnx 2.0.1 from the upstream wheels, for Gloxi's voice and
+  dictation (#1012).
+

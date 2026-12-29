@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- gloxi-session requires the speech engine (python3-vilna-sherpa-onnx),
+  numpy, eSpeak NG and GStreamer: voice and dictation on Vilna (#1012).
+
+-------------------------------------------------------------------
 Fri Dec 25 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - vilna-people-sync sets aside what is left in /var/lib of a removed
