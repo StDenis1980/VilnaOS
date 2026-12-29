@@ -61,9 +61,39 @@ En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. Tambié
 
 No. Por defecto Gloxi usa el modelo de tu ordenador y tus conversaciones no salen de él. La nube la activas tú, con tu propia clave de un servicio que elijas, y los datos personales se enmascaran en tu dispositivo antes de enviar. Lo que el servicio haga con el texto enmascarado lo fija su propia política. Gloxi no envía estadísticas de uso; los comentarios y los informes de fallos salen del ordenador solo con tu consentimiento.
 
+## ¿Puede Gloxi mostrar las noticias, de dónde saca los titulares?
+
+Sí, cuando esta función está activada en los ajustes de Gloxi (está desactivada por defecto). Gloxi lee solo las fuentes del catálogo que tú mismo elegiste y muestra los titulares con el nombre de la fuente, la hora y el enlace. No devuelve el texto de los artículos y no inventa nada: si no hay red o la fuente no respondió, dice claramente que no hay noticias. Las noticias son datos en vivo, así que necesitan acceso a la red, y Gloxi pide permiso para ello.
+
+## ¿Puede Gloxi decirme qué ordenador tengo, el disco, la memoria, la batería, el Wi-Fi?
+
+Sí, cuando la herramienta de hardware está activada (está desactivada por defecto). Gloxi solo lee: el modelo del procesador, la memoria, la tarjeta gráfica, el espacio libre en los discos, el desgaste y la carga de la batería, la velocidad y la señal del Wi-Fi o del cable, y qué servicios del sistema han fallado. No muestra números de serie, direcciones MAC e IP, nombres de redes, el nombre del ordenador ni el nombre de usuario. Esta herramienta no mide la velocidad de internet. Los controladores en Vilna llegan con el kernel y la actualización del sistema, así que la respuesta a «¿hay que actualizar los controladores?» es actualizar el sistema.
+
+## ¿Cómo pongo un recordatorio o una alarma con Gloxi?
+
+Di, por ejemplo, «recuérdame a las 18:00 comprar pan» o «dentro de 20 minutos apaga la cocina». Gloxi pone el recordatorio, y un servicio aparte lo muestra a su hora. Un recordatorio de una sola vez no se repite después de mostrarse. Puedes ver y cancelar los recordatorios con palabras, y una cancelación se puede deshacer. Esta función se activa en los ajustes de Gloxi (está desactivada por defecto) y no necesita la red.
+
+Un recordatorio que se repite, incluida una alarma, se puede pedir cada día, los días laborables, los fines de semana, cada semana, cada dos semanas, cada mes o cada año. Suena a la misma hora del reloj local, así que el cambio al horario de verano o de invierno no lo desplaza. Las repeticiones semanales y menos frecuentes se cuentan desde la primera vez: «cada mes el día 31» suena el último día de un mes más corto, y otra vez el 31 cuando el mes tiene ese día. Cada año el 29 de febrero suena el 28 de febrero en un año no bisiesto, y otra vez el 29 de febrero en un año bisiesto. Gloxi pone una repetición semanal, mensual o anual solo cuando está claro desde qué día empezar; si no, pregunta en vez de inventar una fecha. Gloxi no pone una repetición con final, como «hasta marzo» o «5 veces», y lo dice.
+
+Si el ordenador estaba apagado, un recordatorio perdido se muestra una vez al encenderlo, marcado como atrasado cuando han pasado más de 5 minutos. Uno que se repite pasa después a la siguiente vez futura y no muestra cada vez perdida por separado.
+
+Cancelar un recordatorio que se repite cancela toda la serie. Saltar solo una vez todavía no es posible.
+
+## ¿Cómo traigo la memoria de otro asistente a Gloxi?
+
+Abra la ventana de Gloxi y pulse el botón «Lo que Gloxi recuerda sobre usted» de arriba, y luego «Traer la memoria de otro asistente». Pida a su antiguo asistente que escriba lo que recuerda sobre usted y las instrucciones que usted le dio (el botón «Copiar la petición» copia esa petición) y pegue la respuesta. O pulse «Elegir un archivo…» y elija un archivo .md o .txt, o un archivo ZIP con esos archivos. Gloxi no trae un historial de chat completo. Todo se queda en este ordenador. Lo mismo se hace en la línea de comandos con `gloxi memory import`: un archivo, o `-` para el texto pegado.
+
+Pulse «Mostrar las entradas»: Gloxi muestra las entradas que encontró, y ninguna está marcada de antemano. Solo se guardan las que usted marque y guarde con «Guardar los marcados». En la línea de comandos, `gloxi memory import` sin `--keep` solo muestra las entradas numeradas y no guarda nada; para guardar, ejecútelo otra vez con `--keep` y los números, por ejemplo `--keep 1,3-5`.
+
+Una entrada que Gloxi ya recuerda está marcada como «Ya se recuerda» y no se guarda por segunda vez. Las contraseñas y los secretos, los números de tarjetas de pago y los IBAN que Gloxi reconoce no se muestran y nunca se guardan. Una entrada que parece una orden al asistente recibe la nota «Parece una orden al asistente: compruébelo»; solo se guarda si usted la marca. Gloxi recuerda como máximo 50 datos.
+
 ## ¿Cómo activo la búsqueda web en Gloxi, dónde pongo la contraseña de probador o la clave de Brave?
 
 Abra la ventana de Gloxi y pulse el botón «Búsqueda web» de arriba (el icono del globo). Active «Permitir que Gloxi busque en la web» (desactivado por defecto; se aplica la próxima vez que arranque Gloxi). Los probadores eligen «Un servidor SearXNG», dejan la dirección https://search.vilnaos.com y escriben el nombre y la contraseña que recibieron; un servidor SearXNG propio se escribe igual. La otra opción es Brave Search con su propia clave, que se obtiene en Brave según sus condiciones. Pulse «Guardar». La contraseña y la clave se guardan en el anillo de claves de GNOME. El servicio elegido recibe lo que usted busca. «Quitar» borra lo guardado.
+
+## ¿Sabe Gloxi el tiempo, de dónde lo saca?
+
+Gloxi obtiene el tiempo y la previsión de 1–7 días de Open-Meteo, cuando la herramienta del tiempo está activada y has permitido la red. En la petición solo van las coordenadas redondeadas a 0,1°, sin el nombre del lugar. Si falta la herramienta o la red está desactivada, Gloxi dice claramente que no hay datos, en vez de inventar una temperatura o una previsión.
 
 ## ¿Puede Gloxi revisar si una carta o un mensaje es una estafa?
 
@@ -118,6 +148,16 @@ Gloxi es el asistente del sistema Vilna y funciona en tu ordenador. Entre otras 
 - mostrar el estado de las copias de seguridad y lanzar una copia, y mostrar los estados guardados del sistema para volver atrás tras una actualización.
 
 Gloxi hace cualquier acción de riesgo solo tras tu «sí» a través de Sandro. Algunas funciones se activan aparte en los ajustes de Gloxi: recordatorios, información del equipo, tiempo y noticias. Los datos en vivo de la red (tiempo, noticias) solo están disponibles cuando se activan y se permite la red; si no, Gloxi dice claramente que no hay datos.
+
+## ¿Qué es la clave de recuperación del disco y cuándo la muestra el instalador?
+
+Si durante la instalación se elige cifrar el disco («Cifrado, con clave de recuperación», «Cifrado, con un PIN en cada arranque» o «Cifrado con frase de contraseña»), antes de que empiece la instalación la pantalla de Sandro «Confirma la instalación» muestra la clave de recuperación: ocho grupos de ocho letras, separados por guiones. Si se elige «Sin cifrar», no hay clave.
+
+La clave abre el disco cifrado si no se abre de otra manera. Cuando el chip TPM abre el disco, la clave hace falta tras un cambio del hardware o de Secure Boot; con un PIN en el arranque, también cuando se olvida el PIN; con una frase de contraseña, cuando se olvida. Sin esta clave, si el disco no se abre de otra manera, nadie puede recuperar sus archivos: ni usted ni Vilna. Nadie más tiene la clave, ni siquiera Vilna.
+
+Puede copiar la clave a mano o hacerle una foto, guardarla como archivo en una memoria USB con «Guardar en una memoria USB» o mostrarla como código QR para la cámara de un teléfono con «Mostrar como código QR para un teléfono». Para un lector de pantalla está el botón «Leer la clave en voz alta». La clave no se envía a la red, a una impresora ni a la nube. La memoria solo puede ser un disco extraíble o USB, no aquel desde el que funciona el sistema live ni aquel en el que se instala Vilna; si hay más de una memoria, deje solo una. El archivo en la memoria tiene un nombre con las palabras recovery key y la extensión .txt. Guardar otra vez no sustituye el archivo anterior: el nuevo recibe un número en el nombre. Si la memoria se conectó después de hacer el plan, hay que sacarla antes de la instalación.
+
+Este paso no se puede saltar mientras el disco se cifra: el botón de instalación solo está disponible cuando usted escribe dos grupos al azar de la clave y marca «He guardado la clave, y no solo en este ordenador». «Volver al plan» no instala nada; si luego vuelve a esta pantalla, la clave es la misma. La copia temporal de la clave que usa la propia instalación la sobrescribe y borra el instalador después.
 
 ## ¿Cómo firmo un documento en Ucrania con firma electrónica: Diia.Signature, firma cualificada, archivo de clave?
 
