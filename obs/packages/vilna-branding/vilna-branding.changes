@@ -1,7 +1,7 @@
 -------------------------------------------------------------------
 Tue Dec 29 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- Version 0.44
+- Version 0.45
 - The link DNS fallback leaves a link alone while a login-page window
   is open on it
 

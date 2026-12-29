@@ -109,6 +109,10 @@ rule = "vpn"
 operation = "org.vilna.mcp.vpn.start_provider"
 rule = "vpn"
 
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.dns_plain"
+rule = "vpn"
+
 # How answers are masked for agents (ADR 0038, section 4): "privacy-gateway" (placeholders of
 # the privacy gateway, stage 3) or "pending" (not decided yet: a warning, not an error).
 # Every Observer operation that returns external content or personal data needs an entry.

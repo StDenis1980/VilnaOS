@@ -498,6 +498,12 @@ fn portal_tick(paths: &Paths, state: &State, now: u64, portal: &mut Portal) -> R
     // person's back.
     if current_resolver(paths) == Resolver::Network {
         if paths.portal_dns.exists() {
+            // Turned off during a window: the links get their domains back.
+            for (link, old) in relaxed_links(paths) {
+                if let Some(old) = old {
+                    restore_domains(paths, &link, &old)?;
+                }
+            }
             fs::remove_file(&paths.portal_dns)
                 .map_err(|e| format!("{}: {e}", paths.portal_dns.display()))?;
         }
@@ -633,17 +639,12 @@ fn sync_portal_dns(paths: &Paths, want: &BTreeSet<String>) -> Result<(), String>
             }
             now_relaxed.insert(link.clone(), saved);
         } else {
-            let closed = resolvectl(paths, &args).and_then(|_| match relaxed.get(link) {
-                Some(Some(old)) => {
-                    let mut back = vec!["domain".to_owned(), link.clone()];
-                    if old.is_empty() {
-                        back.push(String::new());
-                    }
-                    back.extend(old.iter().cloned());
-                    resolvectl(paths, &back)
-                }
-                _ => Ok(String::new()),
-            });
+            let closed = resolvectl(paths, &args)
+                .map(drop)
+                .and_then(|_| match relaxed.get(link) {
+                    Some(Some(old)) => restore_domains(paths, link, old),
+                    _ => Ok(()),
+                });
             // Best effort: the dispatcher adds them again when the check
             // fails, so a link never stays open because of this.
             let closed = closed.inspect(|_| {
@@ -671,6 +672,16 @@ fn sync_portal_dns(paths: &Paths, want: &BTreeSet<String>) -> Result<(), String>
         )?;
     }
     failed.map_or(Ok(()), Err)
+}
+
+/// Give a link the domains it had before a window.
+fn restore_domains(paths: &Paths, link: &str, old: &[String]) -> Result<(), String> {
+    let mut back = vec!["domain".to_owned(), link.to_owned()];
+    if old.is_empty() {
+        back.push(String::new());
+    }
+    back.extend(old.iter().cloned());
+    resolvectl(paths, &back).map(drop)
 }
 
 /// Replace a link's DNS servers with what `edit` makes of them and of the
