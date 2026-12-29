@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Set a clock that is too far off for encrypted DNS
+After=chronyd.service NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vilna/clock-rescue
+# chronyc makes its socket in /run/chrony: no read-only /run and no
+# dropped capabilities here.
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
