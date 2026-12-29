@@ -15,7 +15,7 @@ ExclusiveArch:  x86_64
 
 %description
 The patterns of Vilna OS. vilna_base is the whole Vilna system: the
-openSUSE Aeon base with Vilna branding and the Vilna components.
+Aeon Desktop base with Vilna branding and the Vilna components.
 
 %package base
 Summary:        Vilna OS base system
@@ -147,11 +147,10 @@ Requires:       fuse
 # *-branding-upstream ones elsewhere. The Aeon and openSUSE ones are
 # swapped in the list below; these pin the providers the solver would
 # otherwise pick from openSUSE.
-# gio-branding stays openSUSE's for now: openSUSE:Factory's prjconf
-# (image_package_conflicts) bans gio-branding-upstream from every KIWI
-# image, so the image does not resolve with it. 30_Vilna.gschema.override
-# in gnome-branding-Vilna overrides its 20_openSUSE-branding settings.
-Requires:       gio-branding-openSUSE
+# Every *-branding-openSUSE package is replaced (openSUSE trademark
+# guidelines); obs/tools/check_images.py fails the build if one comes back.
+Requires:       gio-branding-Vilna
+Requires:       distrobox-branding-Vilna
 Requires:       NetworkManager-branding-Vilna
 # Boot splash "vilna" (image/plymouth); KIWI makes it the default theme.
 Requires:       plymouth-branding-Vilna
@@ -437,7 +436,7 @@ controllers. Install it with transactional-update pkg install patterns-vilna-gam
 if you play with a controller. See docs/games.md.
 
 %description base
-The Vilna OS base system: openSUSE Aeon (GNOME, transactional-update,
+The Vilna OS base system: Aeon Desktop (GNOME, transactional-update,
 snapper, SELinux, Flatpak) with Vilna branding, the Gloxi assistant,
 the Sandro permission gate, the Vilna MCP tools and the default
 Flatpak apps.

@@ -283,6 +283,13 @@ consent = "explicit_user_action"
 where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
 
 [[endpoint]]
+host = "registry.opensuse.org"
+purpose = "openSUSE's container registry: the default image of Distrobox, pulled when the person makes a container without naming an image"
+flag = "container_image_default in distrobox.conf"
+consent = "explicit_user_action"
+where = ["obs/packages/vilna-branding/vilna-distrobox.conf"]
+
+[[endpoint]]
 host = "releases.warp.dev"
 purpose = "Vendor package of Warp, downloaded by Flatpak when the person installs the extra-data wrapper"
 flag = "none"
