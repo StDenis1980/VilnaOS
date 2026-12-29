@@ -1070,3 +1070,24 @@ msgstr "Caută pe web"
 
 msgid "R3 · take care, can be undone"
 msgstr "R3 · cu grijă, se poate anula"
+
+msgid "Allow this folder"
+msgstr "Permiteți acest dosar"
+
+msgid "Gloxi keeps this access after a restart."
+msgstr "Gloxi păstrează acest acces după repornire."
+
+msgid "Folders Gloxi may use"
+msgstr "Dosare pe care Gloxi le poate folosi"
+
+msgid "Remove"
+msgstr "Elimină"
+
+msgid "Remove access to this folder?"
+msgstr "Eliminați accesul la acest dosar?"
+
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi nu va mai lucra în {folder} fără să întrebe. Nimic din el nu se șterge."
+
+msgid "Access removed."
+msgstr "Acces eliminat."

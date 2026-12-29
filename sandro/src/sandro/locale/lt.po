@@ -1070,3 +1070,24 @@ msgstr "Ieškoti internete"
 
 msgid "R3 · take care, can be undone"
 msgstr "R3 · atsargiai, galima atšaukti"
+
+msgid "Allow this folder"
+msgstr "Leisti šį aplanką"
+
+msgid "Gloxi keeps this access after a restart."
+msgstr "Gloxi išlaikys šią prieigą ir paleidus iš naujo."
+
+msgid "Folders Gloxi may use"
+msgstr "Aplankai, kuriuos Gloxi gali naudoti"
+
+msgid "Remove"
+msgstr "Pašalinti"
+
+msgid "Remove access to this folder?"
+msgstr "Panaikinti prieigą prie šio aplanko?"
+
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi nebedirbs aplanke {folder} nepaklaususi. Niekas jame neištrinama."
+
+msgid "Access removed."
+msgstr "Prieiga panaikinta."

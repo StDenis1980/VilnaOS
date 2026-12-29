@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Tue Dec 29 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Allowing Gloxi a folder says so on the button instead of "Allow once":
+  the access stays after a restart, and the Permissions window lists such
+  folders with a "Remove" button (VilnaOS #1030).
+- The titles of the questions about a folder and about a program are in
+  the person's language with the system service (VilnaOS #1032).
+
+-------------------------------------------------------------------
 Tue Dec 29 13:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - A login-page window of vilna-netguard asks only the network's own DNS:

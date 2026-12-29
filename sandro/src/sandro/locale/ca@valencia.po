@@ -1071,3 +1071,24 @@ msgstr "Buscar en la web"
 
 msgid "R3 · take care, can be undone"
 msgstr "R3 · amb compte, es pot desfer"
+
+msgid "Allow this folder"
+msgstr "Permet esta carpeta"
+
+msgid "Gloxi keeps this access after a restart."
+msgstr "Gloxi conserva este accés després de reiniciar."
+
+msgid "Folders Gloxi may use"
+msgstr "Carpetes que Gloxi pot utilitzar"
+
+msgid "Remove"
+msgstr "Lleva"
+
+msgid "Remove access to this folder?"
+msgstr "Voleu llevar l’accés a esta carpeta?"
+
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi ja no treballarà en {folder} sense preguntar. No s’hi suprimix res."
+
+msgid "Access removed."
+msgstr "S’ha llevat l’accés."

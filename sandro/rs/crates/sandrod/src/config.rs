@@ -25,6 +25,9 @@ pub struct Config {
     pub keros_model: Option<String>,
     pub keros_budget: f64,
     pub state_dir: PathBuf,
+    /// An outside agent's gate: its roots stay only while the person's own
+    /// configuration still has them (a folder taken back is gone at once).
+    pub within: Option<Box<Config>>,
 }
 
 impl Config {
@@ -48,6 +51,10 @@ impl Config {
             if !roots.contains(&folder) {
                 roots.push(folder);
             }
+        }
+        if let Some(person) = &self.within {
+            let still = person.all_roots();
+            roots.retain(|r| still.contains(r));
         }
         roots
     }
@@ -121,6 +128,7 @@ fn defaults(owner: &Owner) -> Config {
         keros_model: Some(default_keros_model(std::env::var(KEROS_MODEL_ENV).ok())),
         keros_budget: 60.0,
         state_dir: owner.state_dir.clone(),
+        within: None,
     }
 }
 

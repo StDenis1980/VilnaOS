@@ -524,8 +524,10 @@ impl System {
             .cloned()
             .ok_or("no tools for this person")?;
         let mut config = person_gate.config.clone();
-        // Only the folders the person allowed when the agent connected.
+        // Only the folders the person allowed when the agent connected, and
+        // of those only the ones not taken back since.
         config.allowed_roots = config.all_roots();
+        config.within = Some(Box::new(person_gate.config.clone()));
         config.max_level = crate::agents::OBSERVER_MAX_LEVEL;
         config.state_dir =
             crate::agents::agent_state(&self.state_root.join(uid.to_string()), &agent.id);
@@ -898,6 +900,8 @@ fn agent_loop(
             }
             "sandro.permissions"
             | "sandro.revoke"
+            | "sandro.folders"
+            | "sandro.release_folder"
             | "sandro.journal"
             | "sandro.undo"
             | "sandro.agents"
@@ -948,6 +952,14 @@ fn person_method(gate: &Gate, id: &Value, method: &str, params: &Value) -> Value
                 rpc::INVALID_PARAMS,
                 "'grant_id' must be a permission id",
             ),
+        },
+        "sandro.folders" => rpc::result(id, gate.allowed_folders()),
+        "sandro.release_folder" => match params.get("path").and_then(Value::as_str) {
+            Some(path) => match gate.release_folder(path) {
+                Ok(answer) => rpc::result(id, answer),
+                Err(e) => rpc::error(id, rpc::INVALID_PARAMS, &e),
+            },
+            None => rpc::error(id, rpc::INVALID_PARAMS, "'path' (absolute folder)"),
         },
         "sandro.journal" => {
             let limit = match params.get("limit") {
@@ -1381,6 +1393,18 @@ mod tests {
         );
         let undone = call("sandro.undo", json!({"action_id": o.action_id}));
         assert_eq!(undone["result"]["code"], "allowed", "{undone}");
+
+        g.folders.add(&docs).expect("kept");
+        let path = docs.display().to_string();
+        assert_eq!(
+            call("sandro.folders", Value::Null)["result"]["folders"],
+            json!([path])
+        );
+        assert_eq!(
+            call("sandro.release_folder", json!({"path": path}))["result"]["forgotten"],
+            true
+        );
+        assert!(g.folders.folders().is_empty());
     }
 
     #[test]

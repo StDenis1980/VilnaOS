@@ -1071,3 +1071,24 @@ msgstr "Buscar na web"
 
 msgid "R3 · take care, can be undone"
 msgstr "R3 · con coidado, pódese desfacer"
+
+msgid "Allow this folder"
+msgstr "Permitir este cartafol"
+
+msgid "Gloxi keeps this access after a restart."
+msgstr "Gloxi conserva este acceso despois de reiniciar."
+
+msgid "Folders Gloxi may use"
+msgstr "Cartafoles que Gloxi pode usar"
+
+msgid "Remove"
+msgstr "Retirar"
+
+msgid "Remove access to this folder?"
+msgstr "Retirar o acceso a este cartafol?"
+
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi xa non traballará en {folder} sen preguntar. Non se elimina nada del."
+
+msgid "Access removed."
+msgstr "Acceso retirado."

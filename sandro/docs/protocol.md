@@ -387,6 +387,8 @@ Keros не вважається достатнім захистом: прави�
   - З'єднання від uid людини — її агент сеансу (`sandro-agent`). Він може лише `sandro.hello` і `sandro.agent.register`, а дій просити не може.
   - Те саме з'єднання людини має ще методи її вікна «Дозволи» (`sandro-permissions`, permissions.md 5.3 і 7.1). Gloxi, інший користувач, їх не має:
     - `sandro.permissions` → `{"permissions": [{"grant_id", "tool", "operation", "roots", "level", "duration", "created"}]}`: дозволи цієї людини, сеансові й постійні;
+    - `sandro.folders` → `{"folders": ["…"]}`: теки, дозволені на прохання (`sandro.allow_folder`);
+    - `sandro.release_folder` `{"path": "…"}`: забрати таку теку (кнопка «Забрати»);
     - `sandro.revoke` `{"grant_id": "…"}` → `{"revoked": true|false}`; відкликання пишеться в журнал (`kind: "grant"`, `{"revoked": …}`);
     - `sandro.journal` `{"limit": 1–1000}` (типово 200) → `{"records": […]}`: останні записи журналу як є (розд. 4), від старших до новіших;
     - `sandro.undo` `{"action_id": "…"}` — як у розд. 2, але в чистому сеансі: скасувати просить людина, а не модель, що щось прочитала. Sandro однаково питає у своєму вікні.

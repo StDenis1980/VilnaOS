@@ -1070,3 +1070,24 @@ msgstr "Шукати в інтернеті"
 
 msgid "R3 · take care, can be undone"
 msgstr "R3 · обережно, можна скасувати"
+
+msgid "Allow this folder"
+msgstr "Дозволити цю теку"
+
+msgid "Gloxi keeps this access after a restart."
+msgstr "Gloxi матиме цей доступ і після перезапуску."
+
+msgid "Folders Gloxi may use"
+msgstr "Теки, доступні для Gloxi"
+
+msgid "Remove"
+msgstr "Забрати"
+
+msgid "Remove access to this folder?"
+msgstr "Забрати доступ до цієї теки?"
+
+msgid "Gloxi will no longer work in {folder} without asking. Nothing in it is deleted."
+msgstr "Gloxi більше не працюватиме в теці {folder} без запитання. Нічого в ній не видаляється."
+
+msgid "Access removed."
+msgstr "Доступ забрано."
