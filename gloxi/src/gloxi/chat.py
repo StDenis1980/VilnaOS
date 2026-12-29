@@ -30,6 +30,7 @@ from gloxi import (
     human_question,
     lang_hint,
     letter_changes,
+    letter_request,
     live_data,
     mail_digest,
     mail_flow,
@@ -754,6 +755,13 @@ class Conversation:
             told = scam_check.answer(text, self.ui_lang)
             self._way("scam_check")
             self.history.append({"role": "user", "content": scam_check.KEPT})
+            self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
+        # Only at the start: later the talk may already say what the letter is about.
+        if not self.history and (told := letter_request.question_for(text)):
+            self._way("letter_request")
+            self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
