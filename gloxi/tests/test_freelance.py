@@ -37,6 +37,9 @@ class Tools:
     def flow_ready(self, *names):
         return True
 
+    def download_dir(self):
+        return self.home / "Downloads"
+
     def _answer(self, operation, args):
         self.calls.append((operation, args))
         if operation in self.denied:
