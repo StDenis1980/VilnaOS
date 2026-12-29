@@ -268,13 +268,25 @@ async function windows() {
     await waitFor(() => current() === 'ua', 2000);
     check('GTK plain field: layout given back', current(), 'ua');
 
-    check('Gloxi above', findWindow(GLOXI).is_above(), true);
+    // While Sandro asks, Gloxi is not kept above, or a click on it would
+    // cover the question (#1021).
+    check('Sandro asking: Gloxi not above', findWindow(GLOXI).is_above(), false);
     check('Sandro dialog above', findWindow(SANDRO).is_above(), true);
     check('other window not above', findWindow(OTHER).is_above(), false);
+    findWindow(GLOXI).activate(global.get_current_time());
+    await sleep(300);
+    check('click on Gloxi: still not above', findWindow(GLOXI).is_above(), false);
+    settings.set_boolean('gloxi-keep-above', false);
+    await sleep(300);
+    check('setting off: Sandro dialog still above', findWindow(SANDRO).is_above(), true);
+    settings.set_boolean('gloxi-keep-above', true);
+    await sleep(300);
+    findWindow(SANDRO).delete(global.get_current_time());
+    check('Sandro answered: Gloxi above again',
+        await waitFor(() => findWindow(GLOXI).is_above(), 3000), true);
     settings.set_boolean('gloxi-keep-above', false);
     await sleep(300);
     check('setting off: Gloxi not above', findWindow(GLOXI).is_above(), false);
-    check('setting off: Sandro dialog still above', findWindow(SANDRO).is_above(), true);
     settings.set_boolean('gloxi-keep-above', true);
     await sleep(300);
     check('setting on again: Gloxi above', findWindow(GLOXI).is_above(), true);
@@ -748,9 +760,7 @@ async function skyMotion() {
         St.Settings.get().uninhibit_animations();
     const sky = theSky();
     const other = findWindow(OTHER);
-    const dialog = findWindow(SANDRO);
     check('sky: still under a window', await waitFor(() => sky?.moving === false, 2500), true);
-    dialog?.minimize();
     other.minimize();
     check('sky: moves once the window is gone', await waitFor(() => sky?.moving === true, 2500), true);
     check('sky: sized like the card', [sky._sky?.w, sky._sky?.h] , [Math.round(sky.actor.width), Math.round(sky.actor.height)]);
@@ -764,7 +774,6 @@ async function skyMotion() {
     if (!softwareOnly)
         St.Settings.get().uninhibit_animations();
     other.unminimize();
-    dialog?.unminimize();
     check('sky: still under the window again', await waitFor(() => sky?.moving === false, 2500), true);
 }
 
