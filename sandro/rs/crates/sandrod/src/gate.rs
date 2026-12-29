@@ -783,9 +783,13 @@ impl Gate {
         ) else {
             return Ok(json!({"path": self.config.documents()}));
         };
-        // Kept where the path leads, as `allow_folder` does.
+        // Kept where the path leads, as `allow_folder` does. Documents that lead
+        // out of the home are not opened by themselves: the person allows such a
+        // folder, and until then `~/Documents` is what it was.
         let real = resolve_path(&folder);
-        if self.config.documents() != Some(real.clone()) && self.config.set_documents(&real)? {
+        let home = look(&self.config.home).map_or_else(|| self.config.home.clone(), |(h, _)| h);
+        let wanted = (real != home && real.starts_with(&home)).then_some(real);
+        if self.config.documents() != wanted && self.config.set_documents(wanted.as_deref())? {
             self.tools.roots_changed();
         }
         Ok(json!({"path": self.config.documents()}))

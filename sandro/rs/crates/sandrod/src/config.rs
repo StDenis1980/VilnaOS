@@ -50,20 +50,30 @@ impl Config {
     }
 
     pub fn documents(&self) -> Option<PathBuf> {
+        // Only `set_documents` writes it, and only a path that leads inside the
+        // home: which may itself be a link, so no comparison with `home` here.
         let text = std::fs::read_to_string(self.documents_path()).ok()?;
         let path = PathBuf::from(text);
-        (path.is_absolute() && path.starts_with(&self.home) && path != self.home).then_some(path)
+        path.is_absolute().then_some(path)
     }
 
-    /// Keep it; `true` when it was written.
-    pub fn set_documents(&self, path: &Path) -> Result<bool, String> {
+    /// Keep it, or forget it with `None`; `true` when something changed.
+    pub fn set_documents(&self, path: Option<&Path>) -> Result<bool, String> {
+        let file = self.documents_path();
+        let failed = |e: std::io::Error| format!("{}: {e}", file.display());
+        let Some(path) = path else {
+            return match std::fs::remove_file(&file) {
+                Ok(()) => Ok(true),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+                Err(e) => Err(failed(e)),
+            };
+        };
         let Some(text) = path.to_str() else {
             return Ok(false);
         };
-        let file = self.documents_path();
         std::fs::create_dir_all(&self.state_dir)
             .and_then(|()| std::fs::write(&file, text))
-            .map_err(|e| format!("{}: {e}", file.display()))?;
+            .map_err(failed)?;
         Ok(true)
     }
 
