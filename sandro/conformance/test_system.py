@@ -95,8 +95,9 @@ s.connect(sys.argv[1])
 f = s.makefile("rwb")
 out = []
 for line in sys.stdin:
-    f.write(line.encode()); f.flush()
+    # sandrod closes a stranger's connection at once, sometimes before the write.
     try:
+        f.write(line.encode()); f.flush()
         reply = f.readline()
     except OSError:
         reply = b""
@@ -547,6 +548,52 @@ def test_gloxi_learns_what_the_downloads_folder_is_called(system):
         subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)
         agent.wait(timeout=10)
         root("rm", "-f", f"{home}/.config/user-dirs.dirs")
+
+
+def test_documents_are_found_under_their_own_name(system):
+    """#1052: «Документи» takes the place of ~/Documents for the files tool too."""
+    home = pwd.getpwnam("hkt-anna").pw_dir
+    docs = f"{home}/Документи"
+    note = f"{docs}/note.txt"
+    root(
+        "sh",
+        "-c",
+        f"mkdir -p {home}/.config {docs} && echo sheet > {note} && "
+        f"echo 'XDG_DOCUMENTS_DIR=\"$HOME/Документи\"' > {home}/.config/user-dirs.dirs && "
+        f"chown -R hkt-anna:hkt-anna {home}/.config {docs}",
+    )
+    agent = as_user(
+        "hkt-anna",
+        [
+            PYTHON,
+            "-m",
+            "sandro.agent",
+            "--socket",
+            str(system.socket),
+            "--window-command",
+            str(system.base / "window"),
+        ],
+        pythonpath=str(system.base / "py"),
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert "registered" in agent.stderr.readline()
+        root("sh", "-c", f"echo once > {system.base / 'agent' / 'answer'}")
+        _, found, read = system.rpc(
+            "hkt-gloxi-a",
+            HELLO,
+            msg(2, "sandro.documents_dir"),
+            msg(3, "sandro.request_action", read_request(note)),
+        )
+        log = (system.base / "sandrod.log").read_text()
+        assert found["result"] == {"path": docs}, (found, log)
+        assert read["result"]["code"] == "allowed", (read, log)
+        assert "sheet" in json.dumps(read["result"]["result"])
+    finally:
+        subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)
+        agent.wait(timeout=10)
+        root("rm", "-rf", f"{home}/.config/user-dirs.dirs", docs)
 
 
 def test_a_folder_the_person_allows_works_at_once(system):

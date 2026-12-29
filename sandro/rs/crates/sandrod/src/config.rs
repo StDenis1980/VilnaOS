@@ -44,9 +44,41 @@ impl Config {
         self.state_dir.join("folders.json")
     }
 
-    /// `allowed_roots` and the folders added later, each once.
+    /// Where the person's Documents are, as their session last told it.
+    fn documents_path(&self) -> PathBuf {
+        self.state_dir.join("documents.path")
+    }
+
+    pub fn documents(&self) -> Option<PathBuf> {
+        let text = std::fs::read_to_string(self.documents_path()).ok()?;
+        let path = PathBuf::from(text);
+        (path.is_absolute() && path.starts_with(&self.home) && path != self.home).then_some(path)
+    }
+
+    /// Keep it; `true` when it was written.
+    pub fn set_documents(&self, path: &Path) -> Result<bool, String> {
+        let Some(text) = path.to_str() else {
+            return Ok(false);
+        };
+        let file = self.documents_path();
+        std::fs::create_dir_all(&self.state_dir)
+            .and_then(|()| std::fs::write(&file, text))
+            .map_err(|e| format!("{}: {e}", file.display()))?;
+        Ok(true)
+    }
+
+    /// `allowed_roots` and the folders added later, each once. `~/Documents`
+    /// there means the person's Documents, whatever their language calls it.
     pub fn all_roots(&self) -> Vec<PathBuf> {
         let mut roots = self.allowed_roots.clone();
+        if let Some(documents) = self.documents() {
+            let usual = self.home.join("Documents");
+            for root in &mut roots {
+                if *root == usual {
+                    root.clone_from(&documents);
+                }
+            }
+        }
         for folder in crate::folders::FolderStore::new(&self.folders_path()).folders() {
             if !roots.contains(&folder) {
                 roots.push(folder);

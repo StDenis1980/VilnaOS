@@ -351,9 +351,10 @@ impl Agents {
         Some((PathBuf::from(real), dir))
     }
 
-    /// The person's Downloads folder, under the name their language gives it.
-    pub fn download_dir(&self, uid: u32) -> Option<PathBuf> {
-        let reply = self.request(uid, "sandro.agent.download_dir", json!({}))?;
+    /// A folder of the person's user-dirs (`sandro.agent.download_dir` or
+    /// `…documents_dir`), under the name their language gives it.
+    pub fn user_dir(&self, uid: u32, method: &str) -> Option<PathBuf> {
+        let reply = self.request(uid, method, json!({}))?;
         let path = PathBuf::from(reply.pointer("/result/path")?.as_str()?);
         path.is_absolute().then_some(path)
     }
@@ -462,7 +463,11 @@ impl Confirmer for AgentConfirmer {
     }
 
     fn download_dir(&self) -> Option<PathBuf> {
-        self.agents.download_dir(self.uid)
+        self.agents.user_dir(self.uid, "sandro.agent.download_dir")
+    }
+
+    fn documents_dir(&self) -> Option<PathBuf> {
+        self.agents.user_dir(self.uid, "sandro.agent.documents_dir")
     }
 }
 

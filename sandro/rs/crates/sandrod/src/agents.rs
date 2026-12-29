@@ -1052,6 +1052,7 @@ mod tests {
             "sandro.set_program",
             "sandro.allow_folder",
             "sandro.download_dir",
+            "sandro.documents_dir",
             "sandro.undo",
             "sandro.agent.register",
         ] {

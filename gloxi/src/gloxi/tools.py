@@ -558,6 +558,7 @@ class FileTools:
         try:
             if self._client is None:
                 self._client = self._connect()
+                self._follow_documents(self._client)
             listed: list[dict[str, Any]] | None = self._client.tools()
         except SandroUnavailable:
             if self._client is not None:
@@ -619,6 +620,21 @@ class FileTools:
                 if client is not None:
                     client.close()
         return download_dir(self.home)
+
+    def _follow_documents(self, client: Any) -> None:
+        """gloxid's ``~/Documents`` is the person's Documents, whatever it is called.
+
+        Only Sandro knows the name («Документи»): it can ask the person's session.
+        """
+        if self.home is None or self.home / "Documents" not in self.roots:
+            return
+        try:
+            found = client.documents_dir()
+        except Exception:  # noqa: BLE001 - an older Sandro, or none
+            return
+        if found and Path(found).is_absolute():
+            usual = self.home / "Documents"
+            self.roots = tuple(Path(found) if r == usual else r for r in self.roots)
 
     def ask_folder(self, folder: Path, reason: str, *, name: str | None = None) -> FolderAnswer:
         """Ask the person to let Gloxi work in ``folder`` (``sandro.allow_folder``).

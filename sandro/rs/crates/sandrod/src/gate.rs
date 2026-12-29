@@ -161,6 +161,11 @@ pub trait Confirmer: Send + Sync {
     fn download_dir(&self) -> Option<PathBuf> {
         None
     }
+
+    /// The person's Documents folder, for `sandro.documents_dir`.
+    fn documents_dir(&self) -> Option<PathBuf> {
+        None
+    }
 }
 
 /// No way to ask the person: every question is answered "no".
@@ -759,6 +764,31 @@ impl Gate {
     pub fn download_dir(&self) -> Value {
         let path = self.confirmer.download_dir();
         json!({ "path": path.map(|p| p.display().to_string()) })
+    }
+
+    /// `sandro.documents_dir`: where the person's Documents really are
+    /// («Документи»), or null. It takes the place of `~/Documents` in
+    /// `allowed_roots`, so it must be a folder Sandro would offer at all.
+    pub fn documents_dir(&self) -> Result<Value, String> {
+        let Some(said) = self.confirmer.documents_dir() else {
+            return Ok(json!({"path": self.config.documents()}));
+        };
+        let protected = [self.config.state_dir.clone()];
+        let look = |p: &Path| self.confirmer.look(p);
+        let Ok((_, folder)) = vet_folder_seen(
+            &said.display().to_string(),
+            &self.config.home,
+            &protected,
+            &look,
+        ) else {
+            return Ok(json!({"path": self.config.documents()}));
+        };
+        // Kept where the path leads, as `allow_folder` does.
+        let real = resolve_path(&folder);
+        if self.config.documents() != Some(real.clone()) && self.config.set_documents(&real)? {
+            self.tools.roots_changed();
+        }
+        Ok(json!({"path": self.config.documents()}))
     }
 
     /// `sandro.folders`: what the person allowed on request, for their window.
