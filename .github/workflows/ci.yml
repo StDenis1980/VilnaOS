@@ -510,6 +510,34 @@ jobs:
             dbus-daemon xvfb at-spi2-core python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-httpx python3-pytest
           PYTHONPATH=src:../privacy-gateway/src /usr/bin/python3 -m pytest -v -rs tests/test_a11y_window.py
 
+  # Every control of every window has a name for the screen reader (#987). The
+  # other jobs run uv's Python, which has no PyGObject: these tests skipped there.
+  a11y:
+    runs-on: ubuntu-latest
+    env:
+      VILNA_A11Y_REQUIRED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: GTK, libadwaita and the accessibility bus
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends \
+            dbus-daemon xvfb at-spi2-core python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-atspi-2.0 \
+            python3-httpx python3-pytest python3-qrcode
+      - name: A window added without a check, and the windows of the programs
+        run: python3 tools/test_a11y_windows.py
+      - name: The installer's screens
+        working-directory: installer
+        env:
+          PYTHONPATH: src:../sandro/src:../privacy-gateway/src:../mcp/installer/src
+        run: /usr/bin/python3 -m pytest -v -rs tests/test_a11y_live.py
+      - name: Sandro's windows
+        working-directory: sandro
+        env:
+          PYTHONPATH: src
+        run: /usr/bin/python3 -m pytest -v -rs tests/test_a11y_live.py
+
   sandro:
     runs-on: ubuntu-latest
     strategy:
