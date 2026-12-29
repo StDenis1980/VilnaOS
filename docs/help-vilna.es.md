@@ -149,6 +149,18 @@ Gloxi es el asistente del sistema Vilna y funciona en tu ordenador. Entre otras 
 
 Gloxi hace cualquier acción de riesgo solo tras tu «sí» a través de Sandro. Algunas funciones se activan aparte en los ajustes de Gloxi: recordatorios, información del equipo, tiempo y noticias. Los datos en vivo de la red (tiempo, noticias) solo están disponibles cuando se activan y se permite la red; si no, Gloxi dice claramente que no hay datos.
 
+## ¿Por qué el reloj muestra una hora incorrecta, sobre todo después de usar Windows?
+
+Vilna toma la hora de internet por sí sola: de los servidores de hora de Netnod (Suecia), PTB (Alemania) y TimeNL (Países Bajos). Primero compruebe la zona horaria: Configuración, «Sistema», «Fecha y hora».
+
+Si el equipo también tiene Windows, al pasar de un sistema al otro la hora puede quedar desplazada una o varias horas. Vilna guarda el reloj del equipo en hora universal (UTC) y Windows normalmente en hora local. Lo mejor es indicar a Windows que el reloj está en UTC: en Windows abra un símbolo del sistema como administrador y ejecute
+
+```bat
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f
+```
+
+y reinicie el equipo. Microsoft ha calificado este ajuste de no documentado y sin soporte, y todavía no lo hemos probado con Vilna. Para deshacerlo, ejecute la misma orden con 0 en lugar de 1. No recomendamos pasar Vilna a la hora local: puede fallar con el cambio al horario de verano.
+
 ## ¿Qué es la clave de recuperación del disco y cuándo la muestra el instalador?
 
 Si durante la instalación se elige cifrar el disco («Cifrado, con clave de recuperación», «Cifrado, con un PIN en cada arranque» o «Cifrado con frase de contraseña»), antes de que empiece la instalación la pantalla de Sandro «Confirma la instalación» muestra la clave de recuperación: ocho grupos de ocho letras, separados por guiones. Si se elige «Sin cifrar», no hay clave.

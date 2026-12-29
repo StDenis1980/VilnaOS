@@ -270,6 +270,8 @@ Requires:       less
 Requires:       ethtool
 Requires:       pipewire-pulseaudio
 Requires:       chrony
+# Time sources; without it zypper could pick openSUSE's zone.
+Requires:       chrony-pool-Vilna
 Requires:       gjs
 Requires:       glibc-locale-base
 Requires:       selinux-tools

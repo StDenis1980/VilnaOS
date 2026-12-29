@@ -1,7 +1,13 @@
 -------------------------------------------------------------------
-Tue Dec 29 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Tue Dec 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.36: require vilna-welcome: the cards of the first login (VilnaOS #1008)
+
+-------------------------------------------------------------------
+Tue Dec 29 07:35:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.35: chrony-pool-Vilna, Vilna's own time sources instead of
+  openSUSE's
 
 -------------------------------------------------------------------
 Tue Dec 29 07:15:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

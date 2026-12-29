@@ -505,6 +505,12 @@
       "text": "En Linux sí existen virus y otros programas maliciosos. Vilna no tiene un antivirus que revise cada archivo, como en Windows, ni un icono de escudo. Protegen varias cosas a la vez: el sistema se actualiza solo (los cambios se aplican al reiniciar); la base del sistema no se puede modificar sin más, y tras una actualización fallida puedes volver atrás; SELinux limita lo que pueden hacer los servicios; la mayoría de los programas de la Tienda se ejecutan en el entorno aislado de Flatpak. El aislamiento no es absoluto: algunos programas tienen permiso para ver todos tus archivos, así que mira qué permisos pide un programa. Sandro solo revisa las acciones de Gloxi, no los programas que ejecutas tú."
     },
     {
+      "heading": "¿Por qué el reloj muestra una hora incorrecta, sobre todo después de usar Windows?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Vilna toma la hora de internet por sí sola: de los servidores de hora de Netnod (Suecia), PTB (Alemania) y TimeNL (Países Bajos). Primero compruebe la zona horaria: Configuración, «Sistema», «Fecha y hora».\n\nSi el equipo también tiene Windows, al pasar de un sistema al otro la hora puede quedar desplazada una o varias horas. Vilna guarda el reloj del equipo en hora universal (UTC) y Windows normalmente en hora local. Lo mejor es indicar a Windows que el reloj está en UTC: en Windows abra un símbolo del sistema como administrador y ejecute\n\n```bat\nreg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation\" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f\n```\n\ny reinicie el equipo. Microsoft ha calificado este ajuste de no documentado y sin soporte, y todavía no lo hemos probado con Vilna. Para deshacerlo, ejecute la misma orden con 0 en lugar de 1. No recomendamos pasar Vilna a la hora local: puede fallar con el cambio al horario de verano."
+    },
+    {
       "heading": "¿Puede Gloxi decirme qué ordenador tengo, el disco, la memoria, la batería, el Wi-Fi?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -871,6 +877,12 @@
       "text": "No, not the whole disk. By default Gloxi works only with allowed folders (at first `~/Documents`). You can allow other folders in the Sandro settings. Gloxi cannot delete files. Sandro keeps every file change for 30 days, so it can be undone."
     },
     {
+      "heading": "Why does the clock show the wrong time, especially after Windows?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Vilna takes the time from the internet by itself: from the time servers of Netnod (Sweden), PTB (Germany) and TimeNL (the Netherlands). First check the time zone: Settings, \"System\", \"Date & Time\".\n\nIf the computer also has Windows, the time may be off by one or more hours after you switch from one system to the other. Vilna keeps the computer's clock in universal time (UTC), while Windows usually keeps it in local time. It is better to tell Windows that the clock is in UTC: in Windows open a command prompt as administrator and run\n\n```bat\nreg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation\" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f\n```\n\nthen restart the computer. Microsoft has called this setting undocumented and unsupported, and we have not tested it with Vilna yet. To undo it, run the same command with 0 instead of 1. We do not advise switching Vilna to local time instead: that can go wrong when the clocks change for summer time."
+    },
+    {
       "heading": "",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -977,6 +989,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Так, брандмауер firewalld увімкнений. Він не пускає з'єднання ззовні, крім кількох винятків: пошук принтерів і сканерів у вашій мережі (mDNS), отримання адреси від роутера (DHCPv6) і SSH. Служба SSH за замовчуванням вимкнена, тож відповідати за цим винятком нікому; якщо ви її ввімкнете, до комп'ютера можна буде під'єднатися з мережі. Брандмауер не питає дозволу для кожної програми й не обмежує з'єднань, які програми самі відкривають назовні. Якщо іншому пристрою треба під'єднатися до вашого комп'ютера (віддалений робочий стіл, передавання файлів, гра по мережі), брандмауер може це блокувати. Вікна для його налаштування у Vilna немає, лише команда firewall-cmd з правами адміністратора. Не вимикайте брандмауер за порадою з випадкового сайту."
+    },
+    {
+      "heading": "Чому годинник показує неправильний час, особливо після Windows?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Vilna бере час з інтернету сама: із серверів часу Netnod (Швеція), PTB (Німеччина) і TimeNL (Нідерланди). Спершу перевірте часовий пояс: Параметри, «Система», «Дата й час».\n\nЯкщо на комп'ютері є ще й Windows, час після переходу з однієї системи в іншу може бути зсунутий на одну чи кілька годин. Vilna тримає годинник комп'ютера у всесвітньому часі (UTC), а Windows зазвичай у місцевому. Краще навчити Windows вважати його UTC: у Windows відкрийте командний рядок від імені адміністратора й виконайте\n\n```bat\nreg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation\" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f\n```\n\nі перезапустіть комп'ютер. Microsoft називала цей параметр недокументованим і непідтримуваним, а ми його з Vilna ще не перевіряли. Скасувати: та сама команда, але з 0 замість 1. Не радимо натомість переводити Vilna на місцевий час: тоді можливі помилки під час переходу на літній час."
     },
     {
       "heading": "Що вміє Gloxi? Що ти вмієш, з чим можеш допомогти?",

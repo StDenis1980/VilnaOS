@@ -149,6 +149,18 @@ Gloxi is the assistant of the Vilna system and runs on your computer. Among othe
 
 Gloxi does anything risky only after your "yes" through Sandro. Some abilities are turned on separately in the Gloxi settings: reminders, hardware information, weather and news. Live data from the network (weather, news) is available only when it is turned on and the network is allowed; otherwise Gloxi says plainly that there is no data.
 
+## Why does the clock show the wrong time, especially after Windows?
+
+Vilna takes the time from the internet by itself: from the time servers of Netnod (Sweden), PTB (Germany) and TimeNL (the Netherlands). First check the time zone: Settings, "System", "Date & Time".
+
+If the computer also has Windows, the time may be off by one or more hours after you switch from one system to the other. Vilna keeps the computer's clock in universal time (UTC), while Windows usually keeps it in local time. It is better to tell Windows that the clock is in UTC: in Windows open a command prompt as administrator and run
+
+```bat
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f
+```
+
+then restart the computer. Microsoft has called this setting undocumented and unsupported, and we have not tested it with Vilna yet. To undo it, run the same command with 0 instead of 1. We do not advise switching Vilna to local time instead: that can go wrong when the clocks change for summer time.
+
 ## What is the disk recovery key, and when does the installer show it?
 
 If disk encryption is chosen during installation ("Encrypted, with a recovery key", "Encrypted, with a PIN at every start" or "Encrypted with a passphrase"), the Sandro screen "Confirm the installation" shows the recovery key before the installation starts: eight groups of eight letters, separated by dashes. If "Not encrypted" is chosen, there is no key.

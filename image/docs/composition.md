@@ -136,7 +136,7 @@
 
 `gio-branding-openSUSE` і `distrobox-branding-openSUSE` замінено власними `gio-branding-Vilna` і `distrobox-branding-Vilna` (пакет `vilna-branding`). `obs/tools/check_images.py --resolve` у CI і `config.sh` під час збірки образу зупиняються з помилкою, якщо в образі з'являється пакет брендування openSUSE чи Aeon.
 
-Ще лишаються пакети openSUSE без `branding` в назві брендування, але з налаштуваннями openSUSE: `chrony-pool-openSUSE`, `libcontainers-openSUSE-policy`, `openSUSE-build-key`, `aeon-check`. Їх замінимо, коли будуть свої налаштування або сервери.
+Ще лишаються пакети openSUSE без `branding` в назві брендування, але з налаштуваннями openSUSE: `libcontainers-openSUSE-policy`, `openSUSE-build-key`, `aeon-check`. Їх замінимо, коли будуть свої налаштування або сервери. Замість `chrony-pool-openSUSE` стоїть `chrony-pool-Vilna`: час з NTS від Netnod (Швеція), PTB (Німеччина) й TimeNL (Нідерланди), а якщо NTS заблоковано, звичайний NTP від PTB.
 
 #### Правила торгових марок openSUSE
 
