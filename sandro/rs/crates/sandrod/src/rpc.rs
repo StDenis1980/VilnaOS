@@ -162,6 +162,7 @@ impl Connection {
                     ),
                 }
             }
+            "sandro.download_dir" => result(id, self.gate.download_dir()),
             "sandro.release_folder" => match params.get("path").and_then(Value::as_str) {
                 Some(path) => match self.gate.release_folder(path) {
                     Ok(answer) => result(id, answer),

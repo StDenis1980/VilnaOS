@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Tidying Downloads finds the folder under its name in the person's
+  language (VilnaOS #1049).
+
+-------------------------------------------------------------------
 Tue Dec 29 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Tidying a folder no longer fails in Vilna, where Gloxi cannot look into

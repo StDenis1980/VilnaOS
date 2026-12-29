@@ -1051,6 +1051,7 @@ mod tests {
         for m in [
             "sandro.set_program",
             "sandro.allow_folder",
+            "sandro.download_dir",
             "sandro.undo",
             "sandro.agent.register",
         ] {

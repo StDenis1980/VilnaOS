@@ -522,6 +522,33 @@ def test_a_tool_that_stopped_is_started_again(system):
         agent.wait(timeout=10)
 
 
+def test_gloxi_learns_what_the_downloads_folder_is_called(system):
+    """#1049: only the person's session can read their user-dirs."""
+    home = pwd.getpwnam("hkt-anna").pw_dir
+    root(
+        "sh",
+        "-c",
+        f"mkdir -p {home}/.config && "
+        f"echo 'XDG_DOWNLOAD_DIR=\"$HOME/Завантаження\"' > {home}/.config/user-dirs.dirs && "
+        f"chown -R hkt-anna:hkt-anna {home}/.config",
+    )
+    agent = as_user(
+        "hkt-anna",
+        [PYTHON, "-m", "sandro.agent", "--socket", str(system.socket)],
+        pythonpath=str(system.base / "py"),
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert "registered" in agent.stderr.readline()
+        _, r = system.rpc("hkt-gloxi-a", HELLO, msg(2, "sandro.download_dir"))
+        assert r["result"] == {"path": f"{home}/Завантаження"}, r
+    finally:
+        subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)
+        agent.wait(timeout=10)
+        root("rm", "-f", f"{home}/.config/user-dirs.dirs")
+
+
 def test_a_folder_the_person_allows_works_at_once(system):
     """#1041: the files tool is started again with the folder; nobody restarts anything."""
     home = pwd.getpwnam("hkt-anna").pw_dir
