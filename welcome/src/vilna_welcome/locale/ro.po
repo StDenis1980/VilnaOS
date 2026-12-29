@@ -11,7 +11,7 @@ msgid "Get to know Vilna"
 msgstr "Descoperiți Vilna"
 
 msgid "Skip"
-msgstr "Omite"
+msgstr "Omiteți"
 
 msgid "Back"
 msgstr "Înapoi"

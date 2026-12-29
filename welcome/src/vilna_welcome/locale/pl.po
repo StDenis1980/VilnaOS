@@ -26,7 +26,7 @@ msgid "Card {number} of {total}"
 msgstr "Karta {number} z {total}"
 
 msgid "Welcome to Vilna"
-msgstr "Witamy w systemie Vilna"
+msgstr "Witamy w Vilna"
 
 msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
 msgstr "Aby zobaczyć otwarte okna i swoje programy, naciśnij klawisz Super (na wielu klawiaturach ma logo Windows) albo przesuń wskaźnik w lewy górny róg."
