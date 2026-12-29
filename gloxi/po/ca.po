@@ -1084,12 +1084,20 @@ msgid "The content {what}."
 msgstr "El contingut {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The question could not be shown"
+msgstr "No s’ha pogut mostrar la pregunta"
+
+#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Què tinc avui?"
 
 #: src/gloxi/gui/cards.py
 msgid "What's new in my mail?"
 msgstr "Què hi ha de nou al meu correu?"
+
+#: src/gloxi/gui/cards.py
+msgid "You did not answer in time"
+msgstr "No heu respost a temps"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"

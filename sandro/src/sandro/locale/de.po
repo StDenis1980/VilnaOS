@@ -1010,3 +1010,57 @@ msgstr "«{program}» wollte sich verbinden, und die Frage wurde ohne Antwort ge
 
 msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
 msgstr "Ein Programm wollte sich verbinden und hat nichts erhalten: Sandro konnte nicht feststellen, welches Programm es war. Seinem Agenten wurde erklärt, wie er sich verbinden kann."
+
+msgid "See the hardware of this computer and its drivers"
+msgstr "Hardware dieses Computers und Treiber ansehen"
+
+msgid "See the network adapters of this computer"
+msgstr "Netzwerkadapter dieses Computers ansehen"
+
+msgid "See how the computer is doing: disk space, memory, battery"
+msgstr "Zustand des Computers ansehen: Speicherplatz, Arbeitsspeicher, Akku"
+
+msgid "See what loads this computer right now: processor, memory and the programs that use them"
+msgstr "Ansehen, was den Computer gerade belastet: Prozessor, Arbeitsspeicher und die Programme, die sie nutzen"
+
+msgid "See which services of this computer have failed"
+msgstr "Ansehen, welche Dienste dieses Computers ausgefallen sind"
+
+msgid "See one report of what is wrong with this computer"
+msgstr "Einen Bericht darüber ansehen, was mit diesem Computer nicht stimmt"
+
+msgid "List news sources"
+msgstr "Nachrichtenquellen auflisten"
+
+msgid "Read news headlines"
+msgstr "Schlagzeilen lesen"
+
+msgid "Look up the offline reference"
+msgstr "Im Offline-Nachschlagewerk suchen"
+
+msgid "Set a reminder for a time"
+msgstr "Eine Erinnerung für eine Uhrzeit stellen"
+
+msgid "See the reminders that are waiting"
+msgstr "Wartende Erinnerungen ansehen"
+
+msgid "Cancel a reminder"
+msgstr "Eine Erinnerung löschen"
+
+msgid "Undo an earlier change to the reminders"
+msgstr "Eine frühere Änderung an den Erinnerungen zurücknehmen"
+
+msgid "Measure the speed of the internet"
+msgstr "Internetgeschwindigkeit messen"
+
+msgid "Current weather"
+msgstr "Aktuelles Wetter"
+
+msgid "Weather forecast"
+msgstr "Wettervorhersage"
+
+msgid "Search the web"
+msgstr "Im Web suchen"
+
+msgid "R3 · take care, can be undone"
+msgstr "R3 · Vorsicht, kann rückgängig gemacht werden"

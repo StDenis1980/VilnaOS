@@ -209,3 +209,7 @@ def test_the_levels_differ_by_how_many_rhombi_are_solid():
         # An outline rhombus is drawn with a second, inner subpath.
         solid.append(4 - (d.count("M") - 4))
     assert solid == sorted(solid) and len(set(solid)) == 5, solid
+
+
+def test_an_r3_change_that_can_be_undone_is_not_called_hard_to_undo():
+    assert risk_label({**question("R3"), "undoable": True}) != risk_label(question("R3"))
