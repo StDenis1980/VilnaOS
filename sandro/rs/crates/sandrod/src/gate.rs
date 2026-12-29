@@ -679,7 +679,10 @@ impl Gate {
             protected.push(runtime.join("vilna"));
         }
         let look = |p: &Path| self.confirmer.look(p);
-        let (folder, real) = vet_folder_seen(path, &self.config.home, &protected, &look)?;
+        // Ask about and keep where the path leads: a link given here could be
+        // turned to a hidden folder after the person's "yes".
+        let (_, folder) = vet_folder_seen(path, &self.config.home, &protected, &look)?;
+        let real = resolve_path(&folder);
         if self
             .config
             .all_roots()
