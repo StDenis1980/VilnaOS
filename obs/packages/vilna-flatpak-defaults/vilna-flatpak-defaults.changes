@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.12: web pages saved on the computer (HTML, XHTML) open in
+  Firefox, not in Tinta Texto
+
+-------------------------------------------------------------------
 Thu Dec 24 08:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.11: Firefox policies (issue #834): no sponsored content,

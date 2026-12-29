@@ -62,7 +62,7 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
     "uk-015": "portals_list",
     "uk-016": "calendar_search_events, backup_status",
     "uk-018": "portals_list",
-    "uk-020": "mail_read_message, portals_list",
+    "uk-020": "portals_list, mail_read_message",
     "uk-026": "desktop_battery",
     "uk-028": "settings_set_output, vpn_allow_lan",
     "uk-031": "portals_list",
@@ -72,7 +72,7 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
     "uk-046": "desktop_battery",
     "uk-051": "mail_save_draft",
     "uk-055": "mail_save_draft",
-    "uk-057": "mail_save_draft",
+    "uk-057": "desktop_battery, mail_save_draft",
     "uk-059": "mail_save_draft",
     "uk-061": "mail_search_messages, calendar_search_events",
     "uk-065": "calendar_search_events, backup_status",
@@ -94,10 +94,7 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
     "uk-098": "settings_set_night_light",
     "uk-100": "cloudfolders_status",
     "en-001": "settings_set_accent_color",
-    "en-002": (
-        "settings_set_sound, settings_set_event_sounds, settings_set_do_not_disturb, "
-        "vpn_connect, vpn_disconnect"
-    ),
+    "en-002": "settings_set_sound, settings_set_event_sounds, vpn_connect, vpn_disconnect",
     "en-003": "cloudfolders_keep_on_device, cloudfolders_list_folders",
     "en-005": (
         "settings_set_accent_color, settings_restore, calendar_restore, calendar_update_event"
@@ -147,10 +144,12 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
     ),
     "en-088": "backup_run_now, backup_status",
     "en-090": "cloudfolders_keep_on_device, cloudfolders_list_folders",
-    "en-091": "atspi_read_window, atspi_describe, launcher_launch, mail_read_message, "
-    "atspi_list_windows",
+    "en-091": (
+        "atspi_read_window, atspi_describe, launcher_launch, mail_read_message, "
+        "atspi_list_windows"
+    ),
     "en-092": "settings_set_color_scheme",
-    "en-093": "vpn_open_portal, vpn_allow_lan, vpn_connect, vpn_disconnect, vpn_forget_lan",
+    "en-093": "vpn_forget_lan, vpn_open_portal, vpn_connect, vpn_disconnect, vpn_dns_plain",
     "en-094": (
         "cloudfolders_keep_on_device, mail_list_accounts, mail_list_folders, "
         "mail_search_messages, mail_read_message"
@@ -177,8 +176,9 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
     "es-014": "backup_status",
     "es-015": "backup_status",
     "es-016": "calendar_search_events, backup_status",
-    "es-018": "backup_status, cloudfolders_status, cloudfolders_set_cache_limit, "
-    "calendar_update_event",
+    "es-018": (
+        "backup_status, cloudfolders_status, cloudfolders_set_cache_limit, calendar_update_event"
+    ),
     "es-019": "backup_status",
     "es-022": "settings_set_text_scale, settings_set_sound_theme",
     "es-023": "settings_set_text_scale",
@@ -212,8 +212,10 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
         "settings_set_sound, settings_set_event_sounds, system_list_snapshots, system_restore, "
         "system_rollback"
     ),
-    "es-086": "mail_list_folders, mail_list_accounts, mail_read_message, mail_search_messages, "
-    "mail_send",
+    "es-086": (
+        "mail_list_folders, mail_list_accounts, mail_read_message, mail_search_messages, "
+        "mail_send"
+    ),
     "es-087": (
         "cloudfolders_list_folders, cloudfolders_status, cloudfolders_set_cache_limit, "
         "cloudfolders_resume, cloudfolders_pause"
@@ -223,7 +225,8 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
     "es-092": "settings_set_color_scheme",
     "es-093": "atspi_read_window",
     "es-094": (
-        "mail_list_folders, mail_list_accounts, mail_read_message, mail_search_messages, mail_send"
+        "mail_list_folders, mail_list_accounts, mail_read_message, mail_search_messages, "
+        "mail_send"
     ),
     "es-095": (
         "calendar_restore, calendar_delete_event, calendar_list_events, calendar_search_events, "

@@ -32,7 +32,7 @@ use vilna_netguard::state::{Lan, State};
 use vilna_netguard::tunnels;
 
 const USAGE: &str = "usage: vilna-netguard [--state PATH] [--nft PATH] [--wg PATH] [--cgroup-root DIR] [--resolved-dir DIR] [--systemctl PATH] [--ip PATH] [--resolvectl PATH] [--nmcli PATH] [--mullvad PATH] [--portal-dns FILE] COMMAND\n\
-commands:\n  status\n  apply\n  watch [SECONDS]\n  on | off\n  allow-lan CIDR | forget-lan CIDR\n  portal SECONDS\n  dns quad9|mullvad\n  provider mullvad\n  tunnels\n  connect NAME | disconnect NAME";
+commands:\n  status\n  apply\n  watch [SECONDS]\n  on | off\n  allow-lan CIDR | forget-lan CIDR\n  portal SECONDS\n  dns quad9|mullvad|network\n  provider mullvad\n  tunnels\n  connect NAME | disconnect NAME";
 
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_OUTPUT: u64 = 1024 * 1024;
@@ -352,6 +352,11 @@ fn current_resolver(paths: &Paths) -> Resolver {
 
 /// Write or remove the override and let systemd-resolved read it again.
 fn set_resolver(paths: &Paths, resolver: Resolver) -> Result<(), String> {
+    let before = current_resolver(paths);
+    // The system's resolvers now, to take them off the links below.
+    let old_global = resolvectl(paths, &["dns"])
+        .map(|out| portal_dns::parse_global_servers(&out))
+        .unwrap_or_default();
     let path = paths.resolved_dir.join(OVERRIDE_FILE);
     match resolver.override_file() {
         Some(text) => write_atomic(&path, &text, 0o644)?,
@@ -364,8 +369,39 @@ fn set_resolver(paths: &Paths, resolver: Resolver) -> Result<(), String> {
     run_command(
         Command::new(&paths.systemctl).args(["try-reload-or-restart", "systemd-resolved.service"]),
         None,
-    )
-    .map(|_| ())
+    )?;
+    if resolver == Resolver::Network || before == Resolver::Network {
+        switch_links(paths, resolver, &old_global);
+    }
+    Ok(())
+}
+
+/// Links keep their own DNS-over-TLS setting and servers across a reload of
+/// resolved, so turning the encrypted DNS off or on again sets them too.
+/// Best effort: a link that is missed follows after it reconnects.
+fn switch_links(paths: &Paths, resolver: Resolver, old_global: &[String]) {
+    let routes = default_routes(paths);
+    let routes: Vec<&str> = routes.iter().map(String::as_str).collect();
+    let plain = resolver == Resolver::Network;
+    for link in portal_dns::default_links(&routes) {
+        let mode = if plain { "no" } else { "yes" };
+        if let Err(e) = resolvectl(paths, &["dnsovertls", link.as_str(), mode]) {
+            eprintln!("vilna-netguard: {e}");
+        }
+        if !plain {
+            continue;
+        }
+        let have = resolvectl(paths, &["dns", link.as_str()])
+            .map(|out| portal_dns::parse_link_servers(&out))
+            .unwrap_or_default();
+        if let Some(own) = portal_dns::network_servers(&have, old_global) {
+            let mut args = vec!["dns".to_owned(), link.clone()];
+            args.extend(own);
+            if let Err(e) = resolvectl(paths, &args) {
+                eprintln!("vilna-netguard: {e}");
+            }
+        }
+    }
 }
 
 /// Provider services that are running now: nft refuses a cgroup that does not exist.
@@ -457,6 +493,27 @@ const RECHECK_SECONDS: u64 = 15;
 /// login), and the DNS of the network links that follows from both.
 fn portal_tick(paths: &Paths, state: &State, now: u64, portal: &mut Portal) -> Result<(), String> {
     let person = state.portal_open(now);
+    // Without encrypted DNS the links already ask the network: nothing to
+    // open, and "closing" a link would turn DNS-over-TLS on behind the
+    // person's back.
+    if current_resolver(paths) == Resolver::Network {
+        if paths.portal_dns.exists() {
+            // Turned off during a window: the links get their domains back.
+            for (link, old) in relaxed_links(paths) {
+                if let Some(old) = old {
+                    // A link that went away takes its setting with it.
+                    match restore_domains(paths, &link, &old) {
+                        Err(e) if link_exists(&link) => return Err(e),
+                        _ => {}
+                    }
+                }
+            }
+            fs::remove_file(&paths.portal_dns)
+                .map_err(|e| format!("{}: {e}", paths.portal_dns.display()))?;
+        }
+        portal.checked = None;
+        return Ok(());
+    }
     // With the kill switch on and no window, only a leftover needs closing.
     if state.enabled && !person && relaxed_links(paths).is_empty() {
         portal
@@ -579,18 +636,25 @@ fn sync_portal_dns(paths: &Paths, want: &BTreeSet<String>) -> Result<(), String>
                     Err(e) => failed = Some(e),
                 }
             }
+            // Only the network's own resolvers: the system's go back when
+            // the window closes.
+            if let Err(e) = swap_servers(paths, link, portal_dns::network_servers) {
+                failed = Some(e);
+            }
             now_relaxed.insert(link.clone(), saved);
         } else {
-            let closed = resolvectl(paths, &args).and_then(|_| match relaxed.get(link) {
-                Some(Some(old)) => {
-                    let mut back = vec!["domain".to_owned(), link.clone()];
-                    if old.is_empty() {
-                        back.push(String::new());
-                    }
-                    back.extend(old.iter().cloned());
-                    resolvectl(paths, &back)
+            let closed = resolvectl(paths, &args)
+                .map(drop)
+                .and_then(|_| match relaxed.get(link) {
+                    Some(Some(old)) => restore_domains(paths, link, old),
+                    _ => Ok(()),
+                });
+            // Best effort: the dispatcher adds them again when the check
+            // fails, so a link never stays open because of this.
+            let closed = closed.inspect(|_| {
+                if let Err(e) = swap_servers(paths, link, portal_dns::with_system_servers) {
+                    eprintln!("vilna-netguard: {e}");
                 }
-                _ => Ok(String::new()),
             });
             match closed {
                 Ok(_) => {
@@ -612,6 +676,33 @@ fn sync_portal_dns(paths: &Paths, want: &BTreeSet<String>) -> Result<(), String>
         )?;
     }
     failed.map_or(Ok(()), Err)
+}
+
+/// Give a link the domains it had before a window.
+fn restore_domains(paths: &Paths, link: &str, old: &[String]) -> Result<(), String> {
+    let mut back = vec!["domain".to_owned(), link.to_owned()];
+    if old.is_empty() {
+        back.push(String::new());
+    }
+    back.extend(old.iter().cloned());
+    resolvectl(paths, &back).map(drop)
+}
+
+/// Replace a link's DNS servers with what `edit` makes of them and of the
+/// system's; nothing when it gives `None`.
+fn swap_servers(
+    paths: &Paths,
+    link: &str,
+    edit: fn(&[String], &[String]) -> Option<Vec<String>>,
+) -> Result<(), String> {
+    let global = portal_dns::parse_global_servers(&resolvectl(paths, &["dns"])?);
+    let have = portal_dns::parse_link_servers(&resolvectl(paths, &["dns", link])?);
+    if let Some(servers) = edit(&have, &global) {
+        let mut args = vec!["dns".to_owned(), link.to_owned()];
+        args.extend(servers);
+        resolvectl(paths, &args)?;
+    }
+    Ok(())
 }
 
 fn resolvectl<S: AsRef<std::ffi::OsStr>>(paths: &Paths, args: &[S]) -> Result<String, String> {
@@ -734,7 +825,9 @@ mod tests {
         script_file(
             &p.resolvectl,
             &format!(
-                "echo \"$@\" >> {}/resolvectl.log; if [ \"$1\" = domain ] && [ $# = 2 ]; then echo \"Link 3 ($2): hotel.test\"; fi",
+                "echo \"$@\" >> {}/resolvectl.log; if [ \"$1\" = domain ] && [ $# = 2 ]; then echo \"Link 3 ($2): hotel.test\"; fi; if [ \"$1\" = dns ] && [ $# = 1 ]; then echo \"Global: 203.0.113.9#dns.example\"; fi; if [ \"$1\" = dns ] && [ $# = 2 ]; then cat {}/link.dns 2>/dev/null || echo \"Link 3 ($2): 10.0.2.3 203.0.113.9#dns.example\"; fi; if [ \"$1\" = dns ] && [ $# -gt 2 ]; then link=$2; shift 2; echo \"Link 3 ($link): $*\" > {}/link.dns; fi",
+                dir.display(),
+                dir.display(),
                 dir.display()
             ),
         );
@@ -748,8 +841,10 @@ mod tests {
         );
     }
 
-    const OPENED: &str = "domain wlp2s0\ndnsovertls wlp2s0 no\ndomain wlp2s0 ~. hotel.test\n";
-    const CLOSED: &str = "dnsovertls wlp2s0 yes\ndomain wlp2s0 hotel.test\n";
+    const OPENED: &str = "domain wlp2s0\ndnsovertls wlp2s0 no\ndomain wlp2s0 ~. hotel.test\n\
+                          dns\ndns wlp2s0\ndns wlp2s0 10.0.2.3\n";
+    const CLOSED: &str = "dnsovertls wlp2s0 yes\ndomain wlp2s0 hotel.test\n\
+                          dns\ndns wlp2s0\ndns wlp2s0 10.0.2.3 203.0.113.9#dns.example\n";
 
     /// A Wi-Fi link and a Mullvad tunnel have default routes; resolvectl logs.
     fn network(name: &str) -> (Paths, PathBuf) {
@@ -875,6 +970,29 @@ mod tests {
     }
 
     #[test]
+    fn without_encrypted_dns_a_window_never_turns_it_back_on() {
+        let (p, dir) = network("plain-dns");
+        set_resolver(&p, Resolver::Network).unwrap();
+        assert_eq!(current_resolver(&p), Resolver::Network);
+        let log = resolvectl_log(&dir);
+        assert!(log.contains("dnsovertls wlp2s0 no"));
+        assert!(!log.contains("wg0"));
+        // A window opens and ends: no DNS-over-TLS on the links after it.
+        let mut state = State {
+            enabled: true,
+            ..State::default()
+        };
+        state.open_portal(1000, 300).unwrap();
+        let mut portal = Portal::default();
+        tick(&p, &state, 1000, &mut portal);
+        tick(&p, &state, 1300, &mut portal);
+        assert!(!resolvectl_log(&dir).contains("dnsovertls wlp2s0 yes"));
+        // Encrypted again: the links are strict again.
+        set_resolver(&p, Resolver::Quad9).unwrap();
+        assert!(resolvectl_log(&dir).contains("dnsovertls wlp2s0 yes"));
+    }
+
+    #[test]
     fn a_failed_close_is_tried_again() {
         let (p, dir) = network("retry");
         // A window opened earlier for a link that exists in every test
@@ -886,7 +1004,7 @@ mod tests {
         assert_eq!(relaxed_links(&p).len(), 1, "kept, to try again");
         logging_resolvectl(&p, &dir);
         tick(&p, &State::default(), 1302, &mut portal);
-        assert_eq!(resolvectl_log(&dir), "dnsovertls lo yes\n");
+        assert_eq!(resolvectl_log(&dir), "dnsovertls lo yes\ndns\ndns lo\n");
         assert!(relaxed_links(&p).is_empty());
     }
 

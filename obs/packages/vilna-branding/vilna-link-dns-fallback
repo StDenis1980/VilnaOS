@@ -49,6 +49,11 @@ is_network_link() {
 fix_link() {
     link=$1
     is_network_link "$link" || return 0
+    # DNS-over-TLS off on the link: a login-page window of vilna-netguard is
+    # open and only the network's own DNS must be asked there.
+    case $(resolvectl dnsovertls "$link" 2>/dev/null) in
+        *": no") return 0 ;;
+    esac
     global=$(global_servers)
     [ -n "$global" ] || return 0
     have=$(link_servers "$link")
