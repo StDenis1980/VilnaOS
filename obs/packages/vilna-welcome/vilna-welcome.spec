@@ -47,6 +47,8 @@ card; once closed they do not open by themselves again.
 %python_expand %fdupes %{buildroot}%{$python_sitelib}
 install -Dm0644 data/io.github.stdenis1980.VilnaWelcome.desktop %{buildroot}%{_datadir}/applications/io.github.stdenis1980.VilnaWelcome.desktop
 install -Dm0644 data/io.github.stdenis1980.VilnaWelcome.autostart.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/io.github.stdenis1980.VilnaWelcome.desktop
+# New accounts copy it: the cards open by themselves for them alone.
+install -Dm0644 data/vilna-welcome-new %{buildroot}%{_sysconfdir}/skel/.config/vilna-welcome-new
 install -Dm0644 data/io.github.stdenis1980.VilnaWelcome.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.stdenis1980.VilnaWelcome.svg
 
 %check
@@ -56,6 +58,8 @@ install -Dm0644 data/io.github.stdenis1980.VilnaWelcome.svg %{buildroot}%{_datad
 %license LICENSE
 %doc README.md
 %{_bindir}/vilna-welcome
+%dir %{_sysconfdir}/skel/.config
+%config %{_sysconfdir}/skel/.config/vilna-welcome-new
 %config %{_sysconfdir}/xdg/autostart/io.github.stdenis1980.VilnaWelcome.desktop
 %{_datadir}/applications/io.github.stdenis1980.VilnaWelcome.desktop
 %{_datadir}/icons/hicolor/scalable/apps/io.github.stdenis1980.VilnaWelcome.svg

@@ -146,7 +146,7 @@ home=/home/live
 install -d -o live -g live "$home/.config" "$home/.config/autostart"
 echo yes >"$home/.config/gnome-initial-setup-done"
 # The cards of the first login are for the installed system (vilna-welcome).
-touch "$home/.config/vilna-welcome-done"
+rm -f "$home/.config/vilna-welcome-new"
 desktop=/usr/share/applications/io.github.stdenis1980.VilnaInstaller.desktop
 test -e "$desktop"
 cp "$desktop" "$home/.config/autostart/"
