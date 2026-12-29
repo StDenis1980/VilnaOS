@@ -733,7 +733,8 @@ class Conversation:
         if (
             outcome.status == "done"
             and outcome.label in ("reminders", "calendar")
-            and not outcome.operation.startswith(("list", "get", "search", "read"))
+            # Only what puts something there: after a cancel nothing is left.
+            and outcome.operation in ("set", "create_event", "update_event")
         ):
             self._reminder_saved = True
         if self.on_tool:

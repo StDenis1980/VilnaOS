@@ -50,3 +50,9 @@ def test_the_answer_gets_the_note_until_a_reminder_is_really_saved():
     assert reminder_claim.note("uk") in said
     chat._tool_done(ToolOutcome("set", None, "done", "", "", "", label="reminders"))
     assert reminder_claim.note("uk") not in ask(chat, ASK)
+
+
+def test_a_cancelled_reminder_is_not_a_saved_one():
+    chat = make_conversation(FakeLlamaServer("Додав нагадування на завтра."))
+    chat._tool_done(ToolOutcome("cancel", None, "done", "", "", "", label="reminders"))
+    assert reminder_claim.note("uk") in ask(chat, ASK)
