@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.33
+Version:        0.34
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
