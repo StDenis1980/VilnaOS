@@ -254,4 +254,8 @@ if [ -e /etc/zypp/zypp.conf ]; then
     sed -i 's/^#\? *solver.onlyRequires.*/solver.onlyRequires = true/' /etc/zypp/zypp.conf
 fi
 
+# Release gate: the Secure Boot shim is signed under both Microsoft UEFI
+# certificates, of 2011 and of 2023, or some computers cannot start Vilna.
+vilna-shim-check /usr/share/efi/*/shim*.efi
+
 exit 0

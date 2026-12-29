@@ -10,7 +10,11 @@ never article text.
 
 from __future__ import annotations
 
+import contextlib
+import http.client
+import ipaddress
 import math
+import socket
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Sequence
@@ -24,13 +28,17 @@ from vilna_mcp_news.catalog import (
     MAX_COUNTRY,
     MAX_ID,
     MAX_LANG,
+    MAX_NAME,
     CatalogError,
     Source,
     filter_sources,
+    host_is_local_or_private,
+    is_blocked_address,
     load_catalog,
     public_row,
 )
 from vilna_mcp_news.feedparse import ParsedFeed
+from vilna_mcp_news.feedparse import clean_text as clean_response_text
 from vilna_mcp_news.feedparse import parse as parse_document
 from vilna_mcp_news.feeds import Entry, parse_datetime
 
@@ -95,9 +103,14 @@ def check_url(url: str, *, allowed_hosts: set[str] | None = None) -> str:
         raise TransportError("forbidden_host", "only https is allowed")
     if parts.username is not None or parts.password is not None:
         raise TransportError("forbidden_host", "userinfo is not allowed")
-    host = (parts.hostname or "").casefold()
+    try:
+        host = (parts.hostname or "").casefold()
+    except ValueError as exc:
+        raise TransportError("forbidden_host", "not a URL") from exc
     if not host:
         raise TransportError("forbidden_host", "not a URL")
+    if host_is_local_or_private(host):
+        raise TransportError("forbidden_host", "local and private addresses are not allowed")
     if allowed_hosts is not None and host not in {h.casefold() for h in allowed_hosts}:
         raise TransportError("forbidden_host", f"host {host!r} is not allowed")
     if parts.port not in (None, 443):
@@ -112,14 +125,110 @@ class _RefuseRedirects(urllib.request.HTTPRedirectHandler):
         raise TransportError("forbidden_host", "redirects are not followed")
 
 
+class _BlockedAddress(OSError):
+    """The host resolved to a local or private address; nothing was connected."""
+
+
+def resolved_addresses(host: str, port: int) -> list[tuple[Any, ...]]:
+    """All stream addresses of ``host``; refuse if any one is local or private.
+
+    Raises ``_BlockedAddress`` for a blocked answer and ``socket.gaierror``
+    when the name cannot be resolved.
+    """
+    infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    if not infos:
+        raise socket.gaierror("no address")
+    for info in infos:
+        raw = str(info[4][0]).split("%", 1)[0]
+        try:
+            address = ipaddress.ip_address(raw)
+        except ValueError as exc:
+            raise _BlockedAddress("unreadable address") from exc
+        if is_blocked_address(address):
+            raise _BlockedAddress("local or private address")
+    return list(infos)
+
+
+class _CheckedHTTPSConnection(http.client.HTTPSConnection):
+    """HTTPS that connects only to a checked public address.
+
+    The name is resolved once, every answer is checked, and the socket is
+    connected to one of those checked addresses, so a second lookup cannot
+    swap in a private address (DNS rebinding). TLS still verifies the
+    certificate against the host name.
+    """
+
+    def connect(self) -> None:
+        infos = resolved_addresses(self.host, self.port)
+        last_error: OSError | None = None
+        for family, socktype, proto, _canon, sockaddr in infos:
+            sock = None
+            try:
+                sock = socket.socket(family, socktype, proto)
+                if self.timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+                    sock.settimeout(self.timeout)
+                if self.source_address:
+                    sock.bind(self.source_address)
+                sock.connect(sockaddr)
+            except OSError as exc:
+                last_error = exc
+                if sock is not None:
+                    sock.close()
+                continue
+            self.sock = sock
+            break
+        else:
+            raise last_error or OSError("no address")
+        with contextlib.suppress(OSError):
+            self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        self.sock = self._context.wrap_socket(self.sock, server_hostname=self.host)
+
+
+class _CheckedHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):  # noqa: ANN001, ANN201
+        return self.do_open(_CheckedHTTPSConnection, req, context=self._context)
+
+
+def public_resolver(host: str, port: int) -> None:
+    """Resolve ``host`` and raise ``TransportError`` for local or private answers."""
+    try:
+        resolved_addresses(host, port)
+    except _BlockedAddress as exc:
+        raise TransportError(
+            "forbidden_host", "the host resolves to a local or private address"
+        ) from exc
+    except (socket.gaierror, UnicodeError) as exc:
+        raise TransportError("no_network", "the host could not be resolved") from exc
+
+
 class UrllibTransport:
     """The real HTTPS client. Tests inject a fake transport instead of this."""
 
-    def __init__(self, opener: urllib.request.OpenerDirector | None = None) -> None:
-        self._opener = opener or urllib.request.build_opener(_RefuseRedirects())
+    def __init__(
+        self,
+        opener: urllib.request.OpenerDirector | None = None,
+        *,
+        resolver: Callable[[str, int], None] | None = None,
+    ) -> None:
+        # Without an injected opener the connection itself checks DNS answers
+        # and pins the checked address. An injected opener (tests) answers in
+        # memory; a ``resolver`` can be injected to check DNS answers first.
+        self._opener = opener or urllib.request.build_opener(
+            urllib.request.ProxyHandler({}), _RefuseRedirects(), _CheckedHTTPSHandler()
+        )
+        if resolver is not None:
+            self._resolver: Callable[[str, int], None] | None = resolver
+        else:
+            # An injected opener (tests) answers in memory and does not resolve
+            # names; the default opener checks and pins DNS answers itself.
+
+            self._resolver = None
 
     def get(self, url: str, *, timeout: float, max_bytes: int) -> bytes:
         check_url(url)
+        if self._resolver is not None:
+            parts = urlsplit(url)
+            self._resolver((parts.hostname or "").casefold().rstrip("."), parts.port or 443)
         request = urllib.request.Request(
             url,
             method="GET",
@@ -135,11 +244,21 @@ class UrllibTransport:
                 return read_limited(response.read, max_bytes)
         except TransportError:
             raise
-        except TimeoutError as exc:
-            raise TransportError("timeout", "the request timed out") from exc
         except urllib.error.HTTPError as exc:
             raise TransportError("http_error", f"HTTP {exc.code}") from exc
+        except _BlockedAddress as exc:
+            raise TransportError(
+                "forbidden_host", "the host resolves to a local or private address"
+            ) from exc
+        except TimeoutError as exc:
+            raise TransportError("timeout", "the request timed out") from exc
         except (urllib.error.URLError, OSError, ValueError) as exc:
+            if isinstance(exc, urllib.error.URLError) and isinstance(exc.reason, _BlockedAddress):
+                raise TransportError(
+                    "forbidden_host", "the host resolves to a local or private address"
+                ) from exc
+            if isinstance(exc, urllib.error.URLError) and isinstance(exc.reason, TimeoutError):
+                raise TransportError("timeout", "the request timed out") from exc
             raise TransportError("no_network", str(exc) or "the request failed") from exc
 
 
@@ -208,6 +327,26 @@ def format_time(value: datetime, zone: ZoneInfo) -> str:
     return local.isoformat(timespec="seconds")
 
 
+MAX_TITLE = 500
+MAX_LINK = 2048
+
+
+def _safe_link(link: str) -> bool:
+    """After cleaning, a link must still be plain http(s) without userinfo."""
+    if not link:
+        return False
+    try:
+        parts = urlsplit(link)
+        host = parts.hostname
+    except ValueError:
+        return False
+    if parts.scheme.casefold() not in {"http", "https"}:
+        return False
+    if parts.username is not None or parts.password is not None:
+        return False
+    return bool(host)
+
+
 def _canonical_link(link: str) -> str:
     parts = urlsplit(link)
     host = (parts.hostname or "").casefold()
@@ -239,11 +378,12 @@ def _sort_key(pair: tuple[Source, Entry]) -> tuple[int, float]:
 
 
 def _headline(source: Source, entry: Entry, zone: ZoneInfo) -> dict[str, Any]:
+    link = clean_response_text(entry.link, max_len=MAX_LINK)
     row: dict[str, Any] = {
-        "title": entry.title,
-        "source": source.name,
-        "source_id": source.id,
-        "link": entry.link,
+        "title": clean_response_text(entry.title, max_len=MAX_TITLE),
+        "source": clean_response_text(source.name, max_len=MAX_NAME),
+        "source_id": clean_response_text(source.id, max_len=MAX_ID),
+        "link": link if _safe_link(link) else "",
     }
     if entry.published is not None:
         row["time"] = format_time(entry.published, zone)
@@ -324,7 +464,11 @@ class Client:
                     continue
                 collected.append((source, entry))
         ranked = _dedupe(sorted(collected, key=_sort_key))[:wanted]
-        headlines = [_headline(source, entry, zone) for source, entry in ranked]
+        headlines = [
+            row
+            for row in (_headline(source, entry, zone) for source, entry in ranked)
+            if row["title"] and row["link"]
+        ]
         if headlines:
             result: dict[str, Any] = {
                 "available": True,

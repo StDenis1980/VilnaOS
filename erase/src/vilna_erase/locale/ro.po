@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr "Language: ro\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Erase everything"
+msgstr "Șterge tot"
+
+msgid "The disk of this computer is not encrypted, so it cannot be erased securely from here."
+msgstr "Discul acestui calculator nu este criptat, deci nu poate fi șters în siguranță de aici."
+
+msgid "The system disk could not be found, so nothing can be erased."
+msgstr "Discul de sistem nu a fost găsit, deci nu se poate șterge nimic."
+
+msgid "Every account, file, program, setting and password on this computer will be erased."
+msgstr "Toate conturile, fișierele, programele, setările și parolele de pe acest calculator vor fi șterse."
+
+msgid "This cannot be undone. The computer switches off and Vilna has to be installed again."
+msgstr "Acest lucru nu poate fi anulat. Calculatorul se oprește, iar Vilna va trebui instalat din nou."
+
+msgid "Copies in backups and clouds stay. Remove this computer from your online accounts yourself."
+msgstr "Copiile de siguranță și fișierele din cloud rămân. Eliminați singur acest calculator din conturile online."
+
+msgid "These stay as they are and may hold your files:"
+msgstr "Acestea rămân neschimbate și pot conține fișierele dumneavoastră:"
+
+msgid "Accounts that will be erased: {names}"
+msgstr "Conturile care vor fi șterse: {names}"
+
+msgid "To confirm, type the name of this computer: {name}"
+msgstr "Pentru confirmare, introduceți numele acestui calculator: {name}"
+
+msgid "The name does not match. Nothing was erased."
+msgstr "Numele nu se potrivește. Nu s-a șters nimic."
+
+msgid "Cancelled. Nothing was erased."
+msgstr "Anulat. Nu s-a șters nimic."
+
+msgid "Erasing did not finish. Do not give the computer away yet."
+msgstr "Ștergerea nu s-a încheiat. Nu dați încă mai departe calculatorul."
+
+msgid "The disks could not be read, so nothing can be erased."
+msgstr "Discurile nu au putut fi citite, deci nu se poate șterge nimic."
+
+msgid "Run this in a terminal yourself. Nothing was erased."
+msgstr "Rulați singur comanda într-un terminal. Nu s-a șters nimic."

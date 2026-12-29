@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.40
+Version:        0.43
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -47,8 +47,12 @@ Source32:       50-vilna-metered.conf
 Source33:       vilna-update-now.service
 Source34:       vilna-health-login-screen.sh
 Source35:       50-vilna-health-after-login.conf
-Source36:       vilna-gnome-defaults.conf
-Source37:       vilna-distrobox.conf
+Source36:       vilna-boot-retry
+Source37:       50-vilna-boot-retry.conf
+Source40:       vilna-settings-words
+Source41:       vilna-settings-words.toml
+Source42:       vilna-gnome-defaults.conf
+Source43:       vilna-distrobox.conf
 BuildRequires:  systemd-rpm-macros
 # gio-branding-Vilna: libgio requires "gio-branding = its own version", so
 # OBS rebuilds this package when GLib changes (as for openSUSE's branding).
@@ -95,6 +99,8 @@ Requires:       glib2-tools
 Requires:       /usr/bin/python3
 # The update notice (vilna-update-notice).
 Requires:       python3-gobject
+# tomllib, for vilna-settings-words.
+Requires:       python3-base >= 3.11
 # nm-online, for the check before automatic updates (vilna-not-metered).
 Requires:       NetworkManager
 
@@ -108,6 +114,7 @@ settings, GNOME Initial Setup pages (and a quick stop of its session
 on poweroff) and a daily distrobox upgrade. Automatic updates of the
 system and of distroboxes wait while the connection is metered; after
 two weeks of waiting the person is told and can update at once.
+The search of GNOME Settings also knows everyday words ("вайфай").
 The first-boot Flatpak install is vilna-flatpak-defaults.
 
 %package -n systemd-presets-branding-Vilna
@@ -197,6 +204,8 @@ install -D -m 0755 %{SOURCE18} %{buildroot}%{_libexecdir}/vilna/health-last-work
 install -D -m 0644 %{SOURCE19} %{buildroot}%{_unitdir}/health-checker.service.d/50-vilna-last-working.conf
 install -D -m 0755 %{SOURCE34} %{buildroot}%{_libexecdir}/health-checker/vilna-login-screen.sh
 install -D -m 0644 %{SOURCE35} %{buildroot}%{_unitdir}/health-checker.service.d/50-vilna-after-login.conf
+install -D -m 0755 %{SOURCE36} %{buildroot}%{_libexecdir}/vilna/boot-retry
+install -D -m 0644 %{SOURCE37} %{buildroot}%{_unitdir}/health-checker.service.d/50-vilna-boot-retry.conf
 install -D -m 0644 %{SOURCE20} %{buildroot}%{_unitdir}/sdbootutil-update-predictions.service.d/50-vilna-after-bless-boot.conf
 install -D -m 0644 %{SOURCE21} %{buildroot}%{_datadir}/vilna/ptyxis/vilna.palette
 install -D -m 0644 %{SOURCE22} %{buildroot}%{_datadir}/user-tmpfiles.d/vilna-ptyxis.conf
@@ -217,8 +226,15 @@ for unit in transactional-update x86_64_v3-transactional-update; do
 done
 install -D -m 0644 %{SOURCE33} %{buildroot}%{_unitdir}/vilna-update-now.service
 
-install -D -m 0644 %{SOURCE36} %{buildroot}%{_sysconfdir}/gnome_defaults.conf
-install -D -m 0644 %{SOURCE37} %{buildroot}%{_prefix}/etc/distrobox/distrobox.conf
+install -D -m 0755 %{SOURCE40} %{buildroot}%{_libexecdir}/vilna/settings-words
+install -D -m 0644 %{SOURCE41} %{buildroot}%{_datadir}/vilna/settings-words.toml
+install -D -m 0644 %{SOURCE42} %{buildroot}%{_sysconfdir}/gnome_defaults.conf
+install -D -m 0644 %{SOURCE43} %{buildroot}%{_prefix}/etc/distrobox/distrobox.conf
+
+# Everyday words for the search of GNOME Settings, put back after an update
+# of a panel. It also runs when this package is installed after the panels.
+%transfiletriggerin -n gnome-branding-Vilna -- %{_datadir}/applications
+%{_libexecdir}/vilna/settings-words || :
 
 %files -n gio-branding-Vilna
 %config(noreplace) %{_sysconfdir}/gnome_defaults.conf
@@ -228,6 +244,8 @@ install -D -m 0644 %{SOURCE37} %{buildroot}%{_prefix}/etc/distrobox/distrobox.co
 %{_prefix}/etc/distrobox/distrobox.conf
 
 %files -n gnome-branding-Vilna
+%{_libexecdir}/vilna/settings-words
+%{_datadir}/vilna/settings-words.toml
 %dir %{_prefix}/lib/systemd/system.conf.d
 %{_prefix}/lib/systemd/system.conf.d/50-vilna-stop-timeout.conf
 %dir %{_prefix}/lib/systemd/user.conf.d
@@ -244,6 +262,7 @@ install -D -m 0644 %{SOURCE37} %{buildroot}%{_prefix}/etc/distrobox/distrobox.co
 %{_prefix}/lib/snapper/plugins/20-vilna-loader-preferred.snapper
 %dir %{_libexecdir}/vilna
 %{_libexecdir}/vilna/health-last-working
+%{_libexecdir}/vilna/boot-retry
 %{_libexecdir}/vilna/gdm-fingerprint-overlay
 %{_libexecdir}/vilna/update-notice
 %{_libexecdir}/vilna/not-metered
@@ -259,6 +278,7 @@ install -D -m 0644 %{SOURCE37} %{buildroot}%{_prefix}/etc/distrobox/distrobox.co
 %dir %{_unitdir}/health-checker.service.d
 %{_unitdir}/health-checker.service.d/50-vilna-last-working.conf
 %{_unitdir}/health-checker.service.d/50-vilna-after-login.conf
+%{_unitdir}/health-checker.service.d/50-vilna-boot-retry.conf
 %dir %{_libexecdir}/health-checker
 %{_libexecdir}/health-checker/vilna-login-screen.sh
 %dir %{_unitdir}/sdbootutil-update-predictions.service.d

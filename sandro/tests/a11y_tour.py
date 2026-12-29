@@ -78,7 +78,7 @@ def main() -> int:
     auditor = subprocess.Popen(
         [sys.executable, str(AUDIT), NAME], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
     )
-    for page in ("journal", "permissions"):
+    for page in ("journal", "permissions", "agents"):
         win.stack.set_visible_child_name(page)
         spin(0.5)
         result = ask(auditor, "audit")

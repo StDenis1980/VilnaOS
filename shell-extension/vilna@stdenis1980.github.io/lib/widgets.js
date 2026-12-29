@@ -5,11 +5,10 @@
 // the line about Копії (vilna-backup), the command that hands a question
 // to Gloxi, and the words in the 15 languages of Vilna (ADR 0009).
 //
-// Privacy: by default the weather is for the capital of the country the
-// system is set to (its time zone, then its region), so no location of
-// the person leaves the computer. Only when the person changes the place
-// does something else go out: the text they type into the search, or,
-// after they agree, their approximate position rounded to about 10 km.
+// Privacy: nothing goes to the network until the person chooses a place.
+// Then the text they type into the search goes out, or, after they agree,
+// their approximate position rounded to about 10 km, and later the
+// coordinates of the chosen place with every forecast.
 
 import {BACK_DAYS, parseDays} from './weatherCard.js';
 
@@ -21,32 +20,6 @@ export const REFRESH_MINUTES = 30;
 export const RETRY_MINUTES = 10;
 export const MAX_EVENTS = 3;
 export const MAX_RESULTS = 8;
-
-// Capitals: the country code of zone.tab, the capital's own name, and its
-// coordinates (two decimals, public geographic facts).
-export const CAPITALS = {
-    AD: ['Andorra la Vella', 42.51, 1.52], AL: ['Tiranë', 41.33, 19.82], AM: ['Երևան', 40.18, 44.51],
-    AT: ['Wien', 48.21, 16.37], AZ: ['Bakı', 40.41, 49.87], BA: ['Sarajevo', 43.86, 18.41],
-    BE: ['Bruxelles', 50.85, 4.35], BG: ['София', 42.70, 23.32], BY: ['Мінск', 53.90, 27.57],
-    CA: ['Ottawa', 45.42, -75.70], CH: ['Bern', 46.95, 7.45], CY: ['Λευκωσία', 35.17, 33.36],
-    CZ: ['Praha', 50.08, 14.44], DE: ['Berlin', 52.52, 13.40], DK: ['København', 55.68, 12.57],
-    EE: ['Tallinn', 59.44, 24.75], ES: ['Madrid', 40.42, -3.70], FI: ['Helsinki', 60.17, 24.94],
-    FR: ['Paris', 48.86, 2.35], GB: ['London', 51.51, -0.13], GE: ['თბილისი', 41.72, 44.79],
-    GR: ['Αθήνα', 37.98, 23.73], HR: ['Zagreb', 45.81, 15.98], HU: ['Budapest', 47.50, 19.04],
-    IE: ['Dublin', 53.35, -6.26], IL: ['ירושלים', 31.77, 35.21], IS: ['Reykjavík', 64.15, -21.94],
-    IT: ['Roma', 41.90, 12.50], KZ: ['Астана', 51.17, 71.45], LI: ['Vaduz', 47.14, 9.52],
-    LT: ['Vilnius', 54.69, 25.28], LU: ['Luxembourg', 49.61, 6.13], LV: ['Rīga', 56.95, 24.11],
-    MC: ['Monaco', 43.73, 7.42], MD: ['Chișinău', 47.01, 28.86], ME: ['Podgorica', 42.44, 19.26],
-    MK: ['Скопје', 42.00, 21.43], MT: ['Valletta', 35.90, 14.51], NL: ['Amsterdam', 52.37, 4.90],
-    NO: ['Oslo', 59.91, 10.75], PL: ['Warszawa', 52.23, 21.01], PT: ['Lisboa', 38.72, -9.14],
-    RO: ['București', 44.43, 26.10], RS: ['Београд', 44.79, 20.45], SE: ['Stockholm', 59.33, 18.07],
-    SI: ['Ljubljana', 46.06, 14.51], SK: ['Bratislava', 48.15, 17.11], SM: ['San Marino', 43.94, 12.45],
-    TR: ['Ankara', 39.93, 32.86], UA: ['Київ', 50.45, 30.52], US: ['Washington', 38.91, -77.04],
-    VA: ['Città del Vaticano', 41.90, 12.45], AU: ['Canberra', -35.28, 149.13], BR: ['Brasília', -15.79, -47.88],
-    AR: ['Buenos Aires', -34.60, -58.38], MX: ['Ciudad de México', 19.43, -99.13], JP: ['東京', 35.68, 139.69],
-    MA: ['الرباط', 34.02, -6.84], NZ: ['Wellington', -41.29, 174.78], CL: ['Santiago', -33.45, -70.67],
-    CO: ['Bogotá', 4.71, -74.07], PE: ['Lima', -12.05, -77.04], ZA: ['Pretoria', -25.75, 28.19],
-};
 
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 
@@ -71,27 +44,20 @@ export function countryOfLocale(locale) {
     return m ? m[1] : null;
 }
 
-// The country the default weather place comes from: where the clock is
-// set (someone from Ukraine living in Spain gets Madrid), then the
-// region format, then the language.
+// The country whose warnings to read when the place's zones are not found
+// yet: where the clock is set (someone from Ukraine living in Spain gets
+// Spain), then the region format, then the language.
 export function homeCountry({zone, zoneTab, region, lang} = {}) {
-    for (const code of [countryOfZone(zone, zoneTab), countryOfLocale(region), countryOfLocale(lang)]) {
-        if (code && CAPITALS[code])
-            return code;
-    }
-    return null;
+    return countryOfZone(zone, zoneTab) ?? countryOfLocale(region) ?? countryOfLocale(lang);
 }
 
-// The place the weather is for: the person's choice, else the capital.
+// The place the weather is for: only one the person chose.
 // chosen: [name, latitude, longitude] from the setting weather-location.
-export function weatherPlace(chosen, country) {
+export function weatherPlace(chosen) {
     const [name, lat, lon] = Array.isArray(chosen) ? chosen : [];
     if (typeof name === 'string' && name && finite(lat) && finite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
-        return {name, lat, lon, capital: false};
-    const capital = CAPITALS[country];
-    if (!capital)
-        return null;
-    return {name: capital[0], lat: capital[1], lon: capital[2], capital: true};
+        return {name, lat, lon};
+    return null;
 }
 
 export function roundForPrivacy(value) {
@@ -282,8 +248,8 @@ export function askArgv(argv, question) {
 // catalogue of its own.
 const KEYS = ['gloxi', 'help', 'askPlaceholder', 'today', 'nothing', 'allDay', 'weather', 'noWeather',
     'chooseCity', 'kinds', 'backupOk', 'backupFailed', 'backupNone', 'last', 'prefsTitle', 'showWidgets',
-    'showWeather', 'place', 'capital', 'search', 'searchHint', 'useMine', 'consentTitle', 'consentBody', 'send',
-    'cancel', 'backToCapital', 'notFound', 'locFailed', 'myPlace', 'dataBy', 'servicesOff', 'searchFailed', 'tomorrow'];
+    'showWeather', 'place', 'search', 'searchHint', 'useMine', 'consentTitle', 'consentBody', 'send',
+    'cancel', 'clearPlace', 'notFound', 'locFailed', 'myPlace', 'dataBy', 'servicesOff', 'searchFailed', 'tomorrow'];
 
 // The table's key for a GLib language name: "uk_UA.UTF-8" → "uk", and
 // Valencian, "ca_ES.UTF-8@valencia" → "ca@valencia" (ADR 0009).
@@ -299,10 +265,10 @@ const TEXT = {
         ['Clear', 'Partly cloudy', 'Overcast', 'Fog', 'Drizzle', 'Rain', 'Snow', 'Thunderstorm', 'Windy', 'Hot', 'Hail', 'Freezing rain'],
         'Backups: all saved', 'Backups: the last one failed', 'Backups are not set up',
         {today: 'Last: today at %s', yesterday: 'Last: yesterday at %s', on: 'Last: %s'},
-        'Desktop widgets', 'Show the widgets', 'Show the weather', 'Place for the weather', '%s (the capital, by default)',
+        'Desktop widgets', 'Show the widgets', 'Show the weather', 'Place for the weather', 
         'Search for a town', 'Only the text you type is sent to Open-Meteo.', 'Use my location', 'Send your location?',
         'Vilna will ask the system for your approximate location, rounded to about 10 km, and send it to Open-Meteo for the forecast. Nothing else is sent.',
-        'Send', 'Cancel', 'Back to the capital', 'Nothing found', 'Could not find your location. Type a town instead.',
+        'Send', 'Cancel', 'Forget the town', 'Nothing found', 'Could not find your location. Type a town instead.',
         'My location', 'Weather data: Open-Meteo.com (CC BY 4.0)',
         'Location services are off in the system settings. Send turns them on; other apps will still have to ask you first.',
         'Could not reach Open-Meteo. Check the connection and try again.', 'Tomorrow'],
@@ -311,10 +277,10 @@ const TEXT = {
         ['Ясно', 'Мінлива хмарність', 'Хмарно', 'Туман', 'Мряка', 'Дощ', 'Сніг', 'Гроза', 'Вітряно', 'Спека', 'Град', 'Ожеледь'],
         'Копії: усе збережено', 'Копії: остання не вдалася', 'Копії ще не налаштовано',
         {today: 'Остання сьогодні о %s', yesterday: 'Остання вчора о %s', on: 'Остання %s'},
-        'Віджети стільниці', 'Показувати віджети', 'Показувати погоду', 'Місце для погоди', '%s (столиця, за замовчуванням)',
+        'Віджети стільниці', 'Показувати віджети', 'Показувати погоду', 'Місце для погоди', 
         'Пошук міста', 'В Open-Meteo йде лише текст, який ви вводите.', 'Моє розташування', 'Передати розташування?',
         'Вільна попросить у системи ваше приблизне розташування, округлене до близько 10 км, і передасть його Open-Meteo для прогнозу. Більше нічого не передається.',
-        'Передати', 'Скасувати', 'Повернути столицю', 'Нічого не знайдено', 'Не вдалося визначити розташування. Введіть місто.',
+        'Передати', 'Скасувати', 'Забути місто', 'Нічого не знайдено', 'Не вдалося визначити розташування. Введіть місто.',
         'Моє розташування', 'Дані погоди: Open-Meteo.com (CC BY 4.0)',
         'Служби розташування в налаштуваннях системи вимкнено. «Передати» їх увімкне; інші програми однаково мусять спершу спитати вас.',
         'Не вдалося зв’язатися з Open-Meteo. Перевірте з’єднання і спробуйте ще раз.', 'Завтра'],
@@ -323,10 +289,10 @@ const TEXT = {
         ['Despejado', 'Parcialmente nublado', 'Nublado', 'Niebla', 'Llovizna', 'Lluvia', 'Nieve', 'Tormenta', 'Viento', 'Calor', 'Granizo', 'Lluvia helada'],
         'Copias: todo guardado', 'Copias: la última falló', 'Las copias no están configuradas',
         {today: 'Última: hoy a las %s', yesterday: 'Última: ayer a las %s', on: 'Última: %s'},
-        'Widgets del escritorio', 'Mostrar los widgets', 'Mostrar el tiempo', 'Lugar para el tiempo', '%s (la capital, por defecto)',
+        'Widgets del escritorio', 'Mostrar los widgets', 'Mostrar el tiempo', 'Lugar para el tiempo', 
         'Buscar una ciudad', 'Solo se envía a Open-Meteo el texto que escribes.', 'Usar mi ubicación', '¿Enviar tu ubicación?',
         'Vilna pedirá al sistema tu ubicación aproximada, redondeada a unos 10 km, y la enviará a Open-Meteo para la previsión. No se envía nada más.',
-        'Enviar', 'Cancelar', 'Volver a la capital', 'No se encontró nada', 'No se pudo encontrar tu ubicación. Escribe una ciudad.',
+        'Enviar', 'Cancelar', 'Quitar la ciudad', 'No se encontró nada', 'No se pudo encontrar tu ubicación. Escribe una ciudad.',
         'Mi ubicación', 'Datos del tiempo: Open-Meteo.com (CC BY 4.0)',
         'Los servicios de ubicación están desactivados en la configuración del sistema. «Enviar» los activa; las demás aplicaciones tendrán que preguntarte antes.',
         'No se pudo conectar con Open-Meteo. Revisa la conexión e inténtalo de nuevo.', 'Mañana'],
@@ -335,10 +301,10 @@ const TEXT = {
         ['Bezchmurnie', 'Częściowe zachmurzenie', 'Pochmurno', 'Mgła', 'Mżawka', 'Deszcz', 'Śnieg', 'Burza', 'Wietrznie', 'Upał', 'Grad', 'Marznący deszcz'],
         'Kopie: wszystko zapisane', 'Kopie: ostatnia się nie udała', 'Kopie nie są skonfigurowane',
         {today: 'Ostatnia: dziś o %s', yesterday: 'Ostatnia: wczoraj o %s', on: 'Ostatnia: %s'},
-        'Widżety pulpitu', 'Pokazuj widżety', 'Pokazuj pogodę', 'Miejsce dla pogody', '%s (stolica, domyślnie)',
+        'Widżety pulpitu', 'Pokazuj widżety', 'Pokazuj pogodę', 'Miejsce dla pogody', 
         'Szukaj miasta', 'Do Open-Meteo trafia tylko wpisany tekst.', 'Użyj mojej lokalizacji', 'Wysłać lokalizację?',
         'Vilna poprosi system o przybliżoną lokalizację, zaokrągloną do około 10 km, i wyśle ją do Open-Meteo po prognozę. Nic więcej nie jest wysyłane.',
-        'Wyślij', 'Anuluj', 'Wróć do stolicy', 'Nic nie znaleziono', 'Nie udało się ustalić lokalizacji. Wpisz miasto.',
+        'Wyślij', 'Anuluj', 'Usuń miasto', 'Nic nie znaleziono', 'Nie udało się ustalić lokalizacji. Wpisz miasto.',
         'Moja lokalizacja', 'Dane pogodowe: Open-Meteo.com (CC BY 4.0)',
         'Usługi lokalizacji są wyłączone w ustawieniach systemu. „Wyślij” je włączy; inne programy nadal muszą najpierw zapytać.',
         'Nie udało się połączyć z Open-Meteo. Sprawdź połączenie i spróbuj ponownie.', 'Jutro'],
@@ -347,10 +313,10 @@ const TEXT = {
         ['Klar', 'Teils bewölkt', 'Bedeckt', 'Nebel', 'Nieselregen', 'Regen', 'Schnee', 'Gewitter', 'Windig', 'Hitze', 'Hagel', 'Eisregen'],
         'Sicherungen: alles gesichert', 'Sicherungen: die letzte ist fehlgeschlagen', 'Sicherungen sind nicht eingerichtet',
         {today: 'Zuletzt: heute um %s', yesterday: 'Zuletzt: gestern um %s', on: 'Zuletzt: %s'},
-        'Schreibtisch-Widgets', 'Widgets anzeigen', 'Wetter anzeigen', 'Ort für das Wetter', '%s (Hauptstadt, Standard)',
+        'Schreibtisch-Widgets', 'Widgets anzeigen', 'Wetter anzeigen', 'Ort für das Wetter', 
         'Ort suchen', 'An Open-Meteo geht nur der eingegebene Text.', 'Meinen Standort verwenden', 'Standort senden?',
         'Vilna fragt das System nach Ihrem ungefähren Standort, auf etwa 10 km gerundet, und sendet ihn für die Vorhersage an Open-Meteo. Sonst wird nichts gesendet.',
-        'Senden', 'Abbrechen', 'Zurück zur Hauptstadt', 'Nichts gefunden', 'Standort nicht gefunden. Bitte einen Ort eingeben.',
+        'Senden', 'Abbrechen', 'Ort entfernen', 'Nichts gefunden', 'Standort nicht gefunden. Bitte einen Ort eingeben.',
         'Mein Standort', 'Wetterdaten: Open-Meteo.com (CC BY 4.0)',
         'Die Ortungsdienste sind in den Systemeinstellungen aus. „Senden“ schaltet sie ein; andere Programme müssen Sie trotzdem zuerst fragen.',
         'Open-Meteo ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.', 'Morgen'],
@@ -359,10 +325,10 @@ const TEXT = {
         ['Dégagé', 'Partiellement nuageux', 'Couvert', 'Brouillard', 'Bruine', 'Pluie', 'Neige', 'Orage', 'Venteux', 'Chaleur', 'Grêle', 'Pluie verglaçante'],
         'Sauvegardes : tout est enregistré', 'Sauvegardes : la dernière a échoué', 'Les sauvegardes ne sont pas configurées',
         {today: 'Dernière : aujourd’hui à %s', yesterday: 'Dernière : hier à %s', on: 'Dernière : %s'},
-        'Widgets du bureau', 'Afficher les widgets', 'Afficher la météo', 'Lieu pour la météo', '%s (la capitale, par défaut)',
+        'Widgets du bureau', 'Afficher les widgets', 'Afficher la météo', 'Lieu pour la météo', 
         'Chercher une ville', 'Seul le texte saisi est envoyé à Open-Meteo.', 'Utiliser ma position', 'Envoyer votre position ?',
         'Vilna demandera au système votre position approximative, arrondie à environ 10 km, et l’enverra à Open-Meteo pour les prévisions. Rien d’autre n’est envoyé.',
-        'Envoyer', 'Annuler', 'Revenir à la capitale', 'Aucun résultat', 'Position introuvable. Saisissez une ville.',
+        'Envoyer', 'Annuler', 'Retirer la ville', 'Aucun résultat', 'Position introuvable. Saisissez une ville.',
         'Ma position', 'Données météo : Open-Meteo.com (CC BY 4.0)',
         'Les services de localisation sont désactivés dans les paramètres du système. « Envoyer » les active ; les autres applications devront toujours vous demander d’abord.',
         'Impossible de joindre Open-Meteo. Vérifiez la connexion et réessayez.', 'Demain'],
@@ -371,10 +337,10 @@ const TEXT = {
         ['Sereno', 'Parzialmente nuvoloso', 'Coperto', 'Nebbia', 'Pioviggine', 'Pioggia', 'Neve', 'Temporale', 'Ventoso', 'Caldo', 'Grandine', 'Pioggia gelata'],
         'Copie: tutto salvato', 'Copie: l’ultima non è riuscita', 'Le copie non sono configurate',
         {today: 'Ultima: oggi alle %s', yesterday: 'Ultima: ieri alle %s', on: 'Ultima: %s'},
-        'Widget del desktop', 'Mostra i widget', 'Mostra il meteo', 'Luogo per il meteo', '%s (la capitale, predefinita)',
+        'Widget del desktop', 'Mostra i widget', 'Mostra il meteo', 'Luogo per il meteo', 
         'Cerca una città', 'A Open-Meteo va solo il testo che scrivi.', 'Usa la mia posizione', 'Inviare la posizione?',
         'Vilna chiederà al sistema la tua posizione approssimativa, arrotondata a circa 10 km, e la invierà a Open-Meteo per le previsioni. Non viene inviato altro.',
-        'Invia', 'Annulla', 'Torna alla capitale', 'Nessun risultato', 'Posizione non trovata. Scrivi una città.',
+        'Invia', 'Annulla', 'Rimuovi la città', 'Nessun risultato', 'Posizione non trovata. Scrivi una città.',
         'La mia posizione', 'Dati meteo: Open-Meteo.com (CC BY 4.0)',
         'I servizi di localizzazione sono disattivati nelle impostazioni di sistema. «Invia» li attiva; le altre app dovranno comunque chiederti prima.',
         'Impossibile raggiungere Open-Meteo. Controlla la connessione e riprova.', 'Domani'],
@@ -383,10 +349,10 @@ const TEXT = {
         ['Senin', 'Parțial noros', 'Înnorat', 'Ceață', 'Burniță', 'Ploaie', 'Ninsoare', 'Furtună', 'Vânt', 'Caniculă', 'Grindină', 'Ploaie înghețată'],
         'Copii: totul salvat', 'Copii: ultima nu a reușit', 'Copiile nu sunt configurate',
         {today: 'Ultima: azi la %s', yesterday: 'Ultima: ieri la %s', on: 'Ultima: %s'},
-        'Widgeturi pe desktop', 'Arată widgeturile', 'Arată vremea', 'Locul pentru vreme', '%s (capitala, implicit)',
+        'Widgeturi pe desktop', 'Arată widgeturile', 'Arată vremea', 'Locul pentru vreme', 
         'Caută un oraș', 'La Open-Meteo ajunge doar textul pe care îl scrii.', 'Folosește locația mea', 'Trimiți locația?',
         'Vilna va cere sistemului locația ta aproximativă, rotunjită la circa 10 km, și o va trimite la Open-Meteo pentru prognoză. Nu se trimite nimic altceva.',
-        'Trimite', 'Anulează', 'Înapoi la capitală', 'Nu s-a găsit nimic', 'Locația nu a putut fi găsită. Scrie un oraș.',
+        'Trimite', 'Anulează', 'Elimină orașul', 'Nu s-a găsit nimic', 'Locația nu a putut fi găsită. Scrie un oraș.',
         'Locația mea', 'Date meteo: Open-Meteo.com (CC BY 4.0)',
         'Serviciile de localizare sunt oprite în setările sistemului. „Trimite” le pornește; celelalte aplicații vor trebui totuși să te întrebe mai întâi.',
         'Open-Meteo nu a putut fi contactat. Verifică conexiunea și încearcă din nou.', 'Mâine'],
@@ -395,10 +361,10 @@ const TEXT = {
         ['Jasno', 'Polojasno', 'Zataženo', 'Mlha', 'Mrholení', 'Déšť', 'Sníh', 'Bouřka', 'Větrno', 'Vedro', 'Kroupy', 'Mrznoucí déšť'],
         'Zálohy: vše uloženo', 'Zálohy: poslední se nezdařila', 'Zálohy nejsou nastavené',
         {today: 'Poslední: dnes v %s', yesterday: 'Poslední: včera v %s', on: 'Poslední: %s'},
-        'Widgety plochy', 'Zobrazit widgety', 'Zobrazit počasí', 'Místo pro počasí', '%s (hlavní město, výchozí)',
+        'Widgety plochy', 'Zobrazit widgety', 'Zobrazit počasí', 'Místo pro počasí', 
         'Hledat město', 'Do Open-Meteo jde jen text, který napíšete.', 'Použít mou polohu', 'Odeslat polohu?',
         'Vilna požádá systém o vaši přibližnou polohu zaokrouhlenou asi na 10 km a pošle ji Open-Meteo kvůli předpovědi. Nic jiného se neposílá.',
-        'Odeslat', 'Zrušit', 'Zpět na hlavní město', 'Nic nenalezeno', 'Polohu se nepodařilo zjistit. Napište město.',
+        'Odeslat', 'Zrušit', 'Odebrat město', 'Nic nenalezeno', 'Polohu se nepodařilo zjistit. Napište město.',
         'Moje poloha', 'Data o počasí: Open-Meteo.com (CC BY 4.0)',
         'Služby určování polohy jsou v nastavení systému vypnuté. „Odeslat“ je zapne; ostatní aplikace se vás i tak musí nejdřív zeptat.',
         'Open-Meteo se nepodařilo kontaktovat. Zkontrolujte připojení a zkuste to znovu.', 'Zítra'],
@@ -407,10 +373,10 @@ const TEXT = {
         ['Giedra', 'Nepastovus debesuotumas', 'Debesuota', 'Rūkas', 'Dulksna', 'Lietus', 'Sniegas', 'Perkūnija', 'Vėjuota', 'Karšta', 'Kruša', 'Lijundra'],
         'Kopijos: viskas išsaugota', 'Kopijos: paskutinė nepavyko', 'Kopijos nenustatytos',
         {today: 'Paskutinė: šiandien %s', yesterday: 'Paskutinė: vakar %s', on: 'Paskutinė: %s'},
-        'Darbalaukio valdikliai', 'Rodyti valdiklius', 'Rodyti orus', 'Vieta orams', '%s (sostinė, numatytoji)',
+        'Darbalaukio valdikliai', 'Rodyti valdiklius', 'Rodyti orus', 'Vieta orams', 
         'Ieškoti miesto', 'Į Open-Meteo siunčiamas tik jūsų įvestas tekstas.', 'Naudoti mano vietą', 'Siųsti vietą?',
         'Vilna paprašys sistemos apytikslės jūsų vietos, suapvalintos iki maždaug 10 km, ir nusiųs ją Open-Meteo prognozei. Daugiau nieko nesiunčiama.',
-        'Siųsti', 'Atšaukti', 'Grįžti į sostinę', 'Nieko nerasta', 'Nepavyko nustatyti vietos. Įveskite miestą.',
+        'Siųsti', 'Atšaukti', 'Pašalinti miestą', 'Nieko nerasta', 'Nepavyko nustatyti vietos. Įveskite miestą.',
         'Mano vieta', 'Orų duomenys: Open-Meteo.com (CC BY 4.0)',
         'Vietos nustatymo paslaugos sistemos nustatymuose išjungtos. „Siųsti“ jas įjungs; kitos programos vis tiek turės pirmiausia jūsų paklausti.',
         'Nepavyko susisiekti su Open-Meteo. Patikrinkite ryšį ir bandykite dar kartą.', 'Rytoj'],
@@ -421,10 +387,10 @@ const TEXT = {
         'Còpies: tot desat', 'Còpies: l’última ha fallat', 'Les còpies no estan configurades',
         {today: 'Última: avui a les %s', yesterday: 'Última: ahir a les %s', on: 'Última: %s'},
         'Ginys de l’escriptori', 'Mostra els ginys', 'Mostra el temps', 'Lloc per al temps',
-        '%s (la capital, per defecte)', 'Cerca una ciutat', 'Només s’envia a Open-Meteo el text que escrius.',
+        'Cerca una ciutat', 'Només s’envia a Open-Meteo el text que escrius.',
         'Utilitza la meva ubicació', 'Vols enviar la teva ubicació?',
         'Vilna demanarà al sistema la teva ubicació aproximada, arrodonida a uns 10 km, i l’enviarà a Open-Meteo per a la previsió. No s’envia res més.',
-        'Envia', 'Cancel·la', 'Torna a la capital', 'No s’ha trobat res',
+        'Envia', 'Cancel·la', 'Treu la ciutat', 'No s’ha trobat res',
         'No s’ha pogut trobar la teva ubicació. Escriu una ciutat.', 'La meva ubicació',
         'Dades del temps: Open-Meteo.com (CC BY 4.0)',
         'Els serveis d’ubicació estan desactivats a la configuració del sistema. «Envia» els activarà; les altres aplicacions t’hauran de preguntar igualment primer.',
@@ -436,10 +402,10 @@ const TEXT = {
         'Còpies: tot guardat', 'Còpies: l’última ha fallat', 'Les còpies no estan configurades',
         {today: 'Última: hui a les %s', yesterday: 'Última: ahir a les %s', on: 'Última: %s'},
         'Ginys de l’escriptori', 'Mostra els ginys', 'Mostra el temps', 'Lloc per al temps',
-        '%s (la capital, per defecte)', 'Cerca una ciutat', 'Només s’envia a Open-Meteo el text que escrius.',
+        'Cerca una ciutat', 'Només s’envia a Open-Meteo el text que escrius.',
         'Utilitza la meua ubicació', 'Vols enviar la teua ubicació?',
         'Vilna demanarà al sistema la teua ubicació aproximada, arrodonida a uns 10 km, i l’enviarà a Open-Meteo per a la previsió. No s’envia res més.',
-        'Envia', 'Cancel·la', 'Torna a la capital', 'No s’ha trobat res',
+        'Envia', 'Cancel·la', 'Lleva la ciutat', 'No s’ha trobat res',
         'No s’ha pogut trobar la teua ubicació. Escriu una ciutat.', 'La meua ubicació',
         'Dades del temps: Open-Meteo.com (CC BY 4.0)',
         'Els servicis d’ubicació estan desactivats en la configuració del sistema. «Envia» els activarà; les altres aplicacions t’hauran de preguntar igualment primer.',
@@ -450,11 +416,11 @@ const TEXT = {
         ['Despexado', 'Parcialmente anubrado', 'Cuberto', 'Néboa', 'Orballo', 'Choiva', 'Neve', 'Treboada', 'Vento', 'Calor', 'Sarabia', 'Choiva conxelada'],
         'Copias: todo gardado', 'Copias: a última fallou', 'As copias non están configuradas',
         {today: 'Última: hoxe ás %s', yesterday: 'Última: onte ás %s', on: 'Última: %s'}, 'Widgets do escritorio',
-        'Mostrar os widgets', 'Mostrar o tempo', 'Lugar para o tempo', '%s (a capital, de forma predeterminada)',
+        'Mostrar os widgets', 'Mostrar o tempo', 'Lugar para o tempo', 
         'Buscar unha cidade', 'Só se envía a Open-Meteo o texto que escribes.', 'Usar a miña localización',
         'Enviar a túa localización?',
         'Vilna pedirá ao sistema a túa localización aproximada, arredondada a uns 10 km, e enviaraa a Open-Meteo para a previsión. Non se envía nada máis.',
-        'Enviar', 'Cancelar', 'Volver á capital', 'Non se atopou nada',
+        'Enviar', 'Cancelar', 'Quitar a localidade', 'Non se atopou nada',
         'Non se puido atopar a túa localización. Escribe unha cidade.', 'A miña localización',
         'Datos do tempo: Open-Meteo.com (CC BY 4.0)',
         'Os servizos de localización están desactivados na configuración do sistema. «Enviar» activaraos; as outras aplicacións aínda terán que preguntarche primeiro.',
@@ -465,11 +431,11 @@ const TEXT = {
         ['Oskarbi', 'Partzialki hodeitsu', 'Estalita', 'Lainoa', 'Zirimiria', 'Euria', 'Elurra', 'Ekaitza', 'Haizea', 'Beroa', 'Txingorra', 'Euri izoztua'],
         'Babeskopiak: dena gordeta', 'Babeskopiak: azkenak huts egin du', 'Babeskopiak ez daude konfiguratuta',
         {today: 'Azkena: gaur, %s', yesterday: 'Azkena: atzo, %s', on: 'Azkena: %s'}, 'Mahaigaineko widgetak',
-        'Erakutsi widgetak', 'Erakutsi eguraldia', 'Eguraldiaren lekua', '%s (hiriburua, lehenespenez)',
+        'Erakutsi widgetak', 'Erakutsi eguraldia', 'Eguraldiaren lekua', 
         'Bilatu herri bat', 'Idazten duzun testua bakarrik bidaltzen da Open-Meteora.', 'Erabili nire kokapena',
         'Zure kokapena bidali?',
         'Vilnak zure gutxi gorabeherako kokapena eskatuko dio sistemari, 10 km ingurura biribilduta, eta Open-Meteora bidaliko du iragarpenerako. Ez da beste ezer bidaltzen.',
-        'Bidali', 'Utzi', 'Itzuli hiriburura', 'Ez da ezer aurkitu',
+        'Bidali', 'Utzi', 'Kendu herria', 'Ez da ezer aurkitu',
         'Ezin izan da zure kokapena aurkitu. Idatzi herri bat.', 'Nire kokapena',
         'Eguraldiaren datuak: Open-Meteo.com (CC BY 4.0)',
         'Kokapen-zerbitzuak desaktibatuta daude sistemaren ezarpenetan. «Bidali» sakatzean aktibatuko dira; beste aplikazioek lehenik zuri galdetu beharko dizute hala ere.',
@@ -481,11 +447,11 @@ const TEXT = {
         'Cópias: tudo guardado', 'Cópias: a última falhou', 'As cópias não estão configuradas',
         {today: 'Última: hoje às %s', yesterday: 'Última: ontem às %s', on: 'Última: %s'},
         'Widgets do ambiente de trabalho', 'Mostrar os widgets', 'Mostrar o tempo', 'Local para o tempo',
-        '%s (a capital, por predefinição)', 'Procurar uma localidade',
+        'Procurar uma localidade',
         'Só o texto que escreve é enviado para o Open-Meteo.', 'Usar a minha localização',
         'Enviar a sua localização?',
         'O Vilna vai pedir ao sistema a sua localização aproximada, arredondada a cerca de 10 km, e enviá-la para o Open-Meteo para a previsão. Nada mais é enviado.',
-        'Enviar', 'Cancelar', 'Voltar à capital', 'Nada encontrado',
+        'Enviar', 'Cancelar', 'Remover a localidade', 'Nada encontrado',
         'Não foi possível encontrar a sua localização. Escreva uma localidade.', 'A minha localização',
         'Dados meteorológicos: Open-Meteo.com (CC BY 4.0)',
         'Os serviços de localização estão desligados nas definições do sistema. «Enviar» liga-os; as outras aplicações continuam a ter de lhe perguntar primeiro.',

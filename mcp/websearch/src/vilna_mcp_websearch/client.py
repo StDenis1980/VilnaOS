@@ -14,6 +14,7 @@ engine name are kept. Other fields are dropped.
 
 from __future__ import annotations
 
+import base64
 import json
 import math
 import os
@@ -23,7 +24,7 @@ import urllib.request
 from collections.abc import Callable, Mapping
 from gettext import gettext as _
 from typing import Any, Protocol
-from urllib.parse import quote, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.parse import quote, quote_plus, urlencode, urljoin, urlsplit, urlunsplit
 
 from vilna_mcp_websearch import brave, query_guard, searxng_login
 from vilna_mcp_websearch.sanitize import sanitize_results
@@ -333,6 +334,36 @@ def parse_results(data: dict[str, Any], limit: int) -> dict[str, Any]:
     return {"available": True, "results": [hit.as_dict() for hit in hits]}
 
 
+def _secret_forms(secrets: tuple[str, ...]) -> list[str]:
+    """Each secret as it is and as an answer could encode it."""
+    forms: list[str] = []
+    for secret in secrets:
+        raw = secret.encode("utf-8")
+        forms += [
+            secret,
+            quote(secret, safe=""),
+            quote_plus(secret),
+            base64.b64encode(raw).decode("ascii").rstrip("="),
+            base64.urlsafe_b64encode(raw).decode("ascii").rstrip("="),
+            raw.hex(),
+        ]
+    return [form for form in forms if len(form) >= 8]
+
+
+def drop_echoes(data: dict[str, Any], secrets: tuple[str, ...]) -> dict[str, Any]:
+    """Leave out every result that repeats the key or the password sent to the server."""
+    rows = data.get("results")
+    forms = _secret_forms(secrets)
+    if not forms or not isinstance(rows, list):
+        return data
+    kept = []
+    for row in rows:
+        text = json.dumps(row, ensure_ascii=False)
+        if not any(form in text for form in forms):
+            kept.append(row)
+    return {**data, "results": kept}
+
+
 _KNOWN_REASONS = frozenset(
     {
         "no_network",
@@ -415,6 +446,7 @@ class Client:
         if self._from_keyring:
             self._read_target()
         key = ""
+        secrets: tuple[str, ...] = ()
         if self.provider == "brave":
             # Read on every search: a key added or removed takes effect at once.
             key = brave.load_key(self.env)
@@ -434,11 +466,14 @@ class Client:
             url = brave.search_url(decision.outgoing, language, wanted)
             url = check_url(url, allowed_host=brave.HOST)
             options["headers"] = {brave.KEY_HEADER: key}
+            secrets = (key,)
         else:
             url = search_url(self.base_url, self.host, decision.outgoing, language, wanted)
             login = searxng_login.headers(self.env)
             if login:
                 options["headers"] = login
+                pair = base64.b64decode(login["Authorization"].partition(" ")[2]).decode("ascii")
+                secrets = (pair, pair.partition(":")[2])
         try:
             raw = self.transport.get(url, **options)
         except TransportError as exc:
@@ -447,4 +482,5 @@ class Client:
         data = parse_body(raw)
         if data is None:
             return unavailable("bad_response")
-        return parse_results(brave.as_rows(data) if key else data, wanted)
+        rows = brave.as_rows(data) if key else data
+        return parse_results(drop_echoes(rows, secrets), wanted)

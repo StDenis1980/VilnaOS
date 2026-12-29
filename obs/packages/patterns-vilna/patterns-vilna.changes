@@ -1,8 +1,20 @@
 -------------------------------------------------------------------
-Mon Dec 28 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Mon Dec 29 07:15:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.32: gio-branding-Vilna and distrobox-branding-Vilna instead of
+- 0.34: gio-branding-Vilna and distrobox-branding-Vilna instead of
   openSUSE's branding packages; descriptions name Aeon Desktop
+
+-------------------------------------------------------------------
+Mon Dec 28 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.33: vilna-erase, "Erase everything" before the computer is sold or
+  given away (VilnaOS #937)
+
+-------------------------------------------------------------------
+Mon Dec 28 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.32: require vilna-shim-check, which the image build runs to make
+  sure the Secure Boot shim is signed for old and new computers
 
 -------------------------------------------------------------------
 Sun Dec 27 11:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

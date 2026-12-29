@@ -188,13 +188,18 @@ def risk_level(question: dict) -> str:
 
 
 def risk_label(question: dict) -> str:
-    """The chip's words. An R4 change that can be undone (a return of the
-    system to a saved state) is R4 because it is big, not because it is
-    lost: the chip said "cannot be undone" above "Can be undone." (laptop,
-    2026-11-26)."""
+    """The chip's words, which must not contradict the line about undoing.
+
+    An R4 change that can be undone (a return of the system to a saved state)
+    is R4 because it is big, not because it is lost: the chip said "cannot be
+    undone" above "Can be undone." (laptop, 2026-11-26). The same for R3: a
+    file change raised by untrusted content read "hard to undo" above "Can be
+    undone." (laptop, 2026-12-28)."""
     level = risk_level(question)
     if level == "R4" and question.get("undoable"):
         return _("R4 · big change, can be undone")
+    if level == "R3" and question.get("undoable"):
+        return _("R3 · take care, can be undone")
     return _(RISK_LABELS[level])
 
 

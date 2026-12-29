@@ -1083,12 +1083,20 @@ msgid "The content {what}."
 msgstr "Treść {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The question could not be shown"
+msgstr "Nie udało się pokazać pytania"
+
+#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Co mam dzisiaj?"
 
 #: src/gloxi/gui/cards.py
 msgid "What's new in my mail?"
 msgstr "Co nowego w mojej poczcie?"
+
+#: src/gloxi/gui/cards.py
+msgid "You did not answer in time"
+msgstr "Nie odpowiedziano na czas"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"
@@ -1237,6 +1245,10 @@ msgstr "Co Gloxi o Tobie pamięta"
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A card number: never saved"
 msgstr "Numer karty: nigdy nie jest zapisywany"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A passport or ID number: never saved"
+msgstr "Numer paszportu lub dowodu: nigdy nie jest zapisywany"
 
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A password or secret: never saved"

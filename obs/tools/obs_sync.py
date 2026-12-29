@@ -234,6 +234,7 @@ TARBALLS: dict[str, Tarball] = {
     ),
     "vilna-deb": Tarball("debapps", pyproject_version("debapps"), extra=(("LICENSE", "LICENSE"),)),
     "vilna-windisk": Tarball("windisk", pyproject_version("windisk"), extra=(("LICENSE", "LICENSE"),)),
+    "vilna-erase": Tarball("erase", pyproject_version("erase"), extra=(("LICENSE", "LICENSE"),)),
     "python-vilna-privacy-gateway": Tarball(
         "privacy-gateway", pyproject_version("privacy-gateway")
     ),

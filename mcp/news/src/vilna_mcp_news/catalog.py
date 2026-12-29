@@ -10,6 +10,7 @@ that a real RSS address has been checked.
 
 from __future__ import annotations
 
+import ipaddress
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -151,6 +152,120 @@ _BUILTIN_ROWS: tuple[dict[str, Any], ...] = (
     },
 )
 
+# D300: local and private addresses are never feed hosts.
+_LOCAL_NAMES = frozenset({"localhost"})
+_LOCAL_SUFFIXES = (".localhost", ".local", ".internal", ".localdomain", ".home.arpa")
+# Documentation ranges (RFC 5737, RFC 3849) are not local; tests may use them.
+_DOCUMENTATION = tuple(
+    ipaddress.ip_network(n)
+    for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "2001:db8::/32")
+)
+
+
+def _parse_ipv4_part(part: str) -> int | None:
+    """One part of an IPv4 literal in decimal, octal (0...) or hex (0x...)."""
+    if not part or not part.isascii():
+        return None
+    try:
+        if part.lower().startswith("0x"):
+            digits = part[2:]
+            if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+                return None
+            return int(digits, 16)
+        if len(part) > 1 and part.startswith("0"):
+            if any(c not in "01234567" for c in part):
+                return None
+            return int(part, 8)
+        if not part.isdigit():
+            return None
+        return int(part, 10)
+    except ValueError:
+        return None
+
+
+def parse_ipv4_literal(host: str) -> ipaddress.IPv4Address | None:
+    """IPv4 as the C library reads it: 1 to 4 parts, decimal, octal or hex.
+
+    ``2130706433``, ``0x7f000001``, ``0177.0.0.1`` and ``127.1`` are all
+    ``127.0.0.1``. ``None`` when ``host`` is not an IPv4 literal.
+    """
+    parts = host.split(".")
+    if not 1 <= len(parts) <= 4:
+        return None
+    values: list[int] = []
+    for part in parts:
+        value = _parse_ipv4_part(part)
+        if value is None:
+            return None
+        values.append(value)
+    last_bits = 8 * (4 - len(values) + 1)
+    if any(v > 255 for v in values[:-1]) or values[-1] >= 1 << last_bits:
+        return None
+    number = values[-1]
+    for index, value in enumerate(values[:-1]):
+        number |= value << (8 * (3 - index))
+    return ipaddress.IPv4Address(number)
+
+
+def is_blocked_address(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """True for loopback, private, link-local, unspecified, multicast, reserved."""
+    if isinstance(address, ipaddress.IPv6Address):
+        mapped = address.ipv4_mapped
+        if mapped is None and address.sixtofour is not None:
+            mapped = address.sixtofour
+        if mapped is None and address in ipaddress.IPv6Network("64:ff9b::/96"):
+            mapped = ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
+        if mapped is None and int(address) >> 32 == 0 and int(address) > 1:
+            # Deprecated IPv4-compatible form ::a.b.c.d
+            mapped = ipaddress.IPv4Address(int(address))
+        if mapped is not None:
+            return is_blocked_address(mapped)
+    if any(address in network for network in _DOCUMENTATION if network.version == address.version):
+        return False
+    return (
+        address.is_loopback
+        or address.is_private
+        or address.is_link_local
+        or address.is_unspecified
+        or address.is_multicast
+        or address.is_reserved
+        or not address.is_global
+    )
+
+
+def host_is_local_or_private(host: str) -> bool:
+    """True when ``host`` is a local name or a literal local/private address.
+
+    Names that only DNS can turn into an address are checked later, when the
+    real transport resolves them (see ``client``).
+    """
+    name = host.strip().casefold()
+    try:
+        name = name.encode("idna").decode("ascii") if not name.isascii() else name
+    except UnicodeError:
+        return True
+    name = name.rstrip(".")
+    if not name:
+        return True
+    if "%" in name or any(ord(c) < 33 or ord(c) == 127 for c in name):
+        return True
+    if name in _LOCAL_NAMES or name.endswith(_LOCAL_SUFFIXES):
+        return True
+    if name.startswith("[") and name.endswith("]"):
+        name = name[1:-1]
+    if ":" in name:
+        try:
+            return is_blocked_address(ipaddress.IPv6Address(name.split("%", 1)[0]))
+        except ValueError:
+            return True
+    literal = parse_ipv4_literal(name)
+    if literal is not None:
+        return is_blocked_address(literal)
+    # A name whose last label is all digits is not a DNS name; treat odd
+    # numeric forms that did not parse as suspicious.
+    last = name.rsplit(".", 1)[-1]
+    return last.isdigit() or last.startswith("0x")
+
 
 def _text(value: Any, *, max_len: int, field: str) -> str:
     if not isinstance(value, str) or not value.strip() or len(value) > max_len:
@@ -169,6 +284,12 @@ def _feed_url(value: Any) -> str:
         raise CatalogError("source URLs must have a host")
     if parts.port not in (None, 443):
         raise CatalogError("source URLs may use only the default https port")
+    try:
+        host = parts.hostname or ""
+    except ValueError as exc:
+        raise CatalogError("source URLs must have a valid host") from exc
+    if host_is_local_or_private(host):
+        raise CatalogError("source URLs must not point to local or private addresses")
     return url
 
 
@@ -261,9 +382,11 @@ def filter_sources(
 
 def public_row(source: Source) -> dict[str, Any]:
     """What ``news_sources`` returns: no feed URL, so the model cannot invent one."""
+    from vilna_mcp_news.feedparse import clean_text
+
     return {
-        "id": source.id,
-        "name": source.name,
-        "language": source.language,
-        "country": source.country,
+        "id": clean_text(source.id, max_len=MAX_ID),
+        "name": clean_text(source.name, max_len=MAX_NAME),
+        "language": clean_text(source.language, max_len=MAX_LANG),
+        "country": clean_text(source.country, max_len=MAX_COUNTRY),
     }

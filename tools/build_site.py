@@ -278,7 +278,9 @@ def load_features() -> dict:
         for entry in entries:
             if entry["state"] not in STATES:
                 raise BuildError(f"features.toml: {entry['id']}: unknown state {entry['state']!r}")
-            for source in entry["source"]:
+            # The spare host checks out only site/ and tools/ (site/deploy/update.sh),
+            # so the sources can be looked for only where the program is there.
+            for source in entry["source"] if (ROOT / "gloxi").is_dir() else []:
                 if not (ROOT / source).exists():
                     raise BuildError(f"features.toml: {entry['id']}: {source} does not exist")
     except (OSError, ValueError, KeyError, TypeError) as err:
@@ -313,7 +315,8 @@ def features_html(data: dict) -> dict[str, str]:
                 f"    <summary><span>{{{{{key}_h}}}}</span> {mark(card['state'])}</summary>\n"
                 f"{say}"
                 f"    <p>{{{{{key}_p}}}}</p>\n"
-                f"  </details>"
+                + (f"{{{{shot_{card['id']}}}}}" if "shot" in card else "")
+                + "  </details>"
             )
         tables = []
         for group in groups:
@@ -334,6 +337,27 @@ def features_html(data: dict) -> dict[str, str]:
     return out
 
 
+def shot_figures(data: dict, lang: str) -> dict[str, str]:
+    """The screenshot of a card, only in the languages it was taken in."""
+    out = {}
+    for card in data["card"]:
+        if "shot" not in card:
+            continue
+        shot = card["shot"]
+        src = f"assets/features/{shot['name']}-{lang}.png"
+        key = f"card_{card['id']}"
+        out[f"shot_{card['id']}"] = (
+            f'    <figure class="card-shot">\n'
+            f'      <img src="/{src}" alt="{{{{{key}_shot_alt}}}}" width="{shot["width"]}" '
+            f'height="{shot["height"]}" loading="lazy">\n'
+            f"      <figcaption>{{{{{key}_shot_cap}}}}</figcaption>\n"
+            f"    </figure>\n"
+            if (PUBLIC / src).is_file()
+            else ""
+        )
+    return out
+
+
 def fill(text: str, values: dict[str, str], where: str) -> str:
     for _ in range(MAX_PASSES):
         if not FIELD.search(text):
@@ -351,7 +375,8 @@ def fill(text: str, values: dict[str, str], where: str) -> str:
 def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
     out_files: dict[str, str] = {}
-    features = features_html(load_features())
+    data = load_features()
+    features = features_html(data) | shot_figures(data, lang)
     for page, (source, out, head) in PAGES.items():
         body = (SRC / "pages" / source).read_text(encoding="utf-8")
         values = dict(strings)
@@ -454,7 +479,7 @@ def main(argv: list[str]) -> int:
     check = "--check" in argv[1:]
     try:
         files = build()
-    except BuildError as err:
+    except (BuildError, OSError, UnicodeDecodeError) as err:  # a missing or broken page too
         print(f"build_site: {err}", file=sys.stderr)
         return 1
     stale = []

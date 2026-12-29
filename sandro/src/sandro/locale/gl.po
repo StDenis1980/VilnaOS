@@ -1008,3 +1008,60 @@ msgstr "Non se permitiu nada"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» pediu conectarse e a pregunta pechouse sen resposta. Volva conectar desde ese programa para que se lle pregunte outra vez."
+
+msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
+msgstr "Un programa pediu conectarse e non obtivo nada: Sandro non puido saber de que programa se trataba. Explicóuselle ao seu axente como conectarse."
+
+msgid "See the hardware of this computer and its drivers"
+msgstr "Ver o hardware deste equipo e os seus controladores"
+
+msgid "See the network adapters of this computer"
+msgstr "Ver os adaptadores de rede deste equipo"
+
+msgid "See how the computer is doing: disk space, memory, battery"
+msgstr "Ver como está o equipo: espazo en disco, memoria, batería"
+
+msgid "See what loads this computer right now: processor, memory and the programs that use them"
+msgstr "Ver que carga o equipo agora mesmo: procesador, memoria e os programas que os usan"
+
+msgid "See which services of this computer have failed"
+msgstr "Ver que servizos deste equipo fallaron"
+
+msgid "See one report of what is wrong with this computer"
+msgstr "Ver un informe do que vai mal neste equipo"
+
+msgid "List news sources"
+msgstr "Listar as fontes de noticias"
+
+msgid "Read news headlines"
+msgstr "Ler os titulares"
+
+msgid "Look up the offline reference"
+msgstr "Consultar a referencia sen conexión"
+
+msgid "Set a reminder for a time"
+msgstr "Poñer un recordatorio para unha hora"
+
+msgid "See the reminders that are waiting"
+msgstr "Ver os recordatorios pendentes"
+
+msgid "Cancel a reminder"
+msgstr "Cancelar un recordatorio"
+
+msgid "Undo an earlier change to the reminders"
+msgstr "Desfacer un cambio anterior nos recordatorios"
+
+msgid "Measure the speed of the internet"
+msgstr "Medir a velocidade de Internet"
+
+msgid "Current weather"
+msgstr "Tempo actual"
+
+msgid "Weather forecast"
+msgstr "Previsión do tempo"
+
+msgid "Search the web"
+msgstr "Buscar na web"
+
+msgid "R3 · take care, can be undone"
+msgstr "R3 · con coidado, pódese desfacer"

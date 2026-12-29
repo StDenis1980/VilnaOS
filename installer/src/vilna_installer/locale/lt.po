@@ -1036,3 +1036,15 @@ msgstr "Išeiti"
 
 msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
 msgstr "Saugokite atkūrimo raktą: jis atidarys diską, jei pamirštumėte slaptafrazę."
+
+msgid "Secure Boot is off: the computer does not check what starts it. Vilna installs either way."
+msgstr "Secure Boot išjungtas: kompiuteris netikrina, kas jį paleidžia. Vilna vis tiek bus įdiegta."
+
+msgid "This computer trusts neither of the two Microsoft certificates that Vilna starts with, so Vilna may not start with Secure Boot. An update from the computer's maker usually adds them."
+msgstr "Šis kompiuteris nepasitiki nė vienu iš dviejų „Microsoft“ sertifikatų, su kuriais paleidžiama Vilna, todėl su Secure Boot Vilna gali nepasileisti. Paprastai juos prideda kompiuterio gamintojo naujinimas."
+
+msgid "This computer trusts only the Microsoft certificate of 2011, which has expired. Vilna starts now, but later updates may need the one of 2023: install the updates from the computer's maker."
+msgstr "Šis kompiuteris pasitiki tik 2011 m. „Microsoft“ sertifikatu, kurio galiojimas baigėsi. Dabar Vilna pasileis, bet vėlesniems naujinimams gali reikėti 2023 m. sertifikato: įdiekite kompiuterio gamintojo naujinimus."
+
+msgid "This computer may not get future updates of the list of trusted boot programs. An update from the computer's maker can change that."
+msgstr "Šis kompiuteris gali negauti būsimų patikimų paleidimo programų sąrašo naujinimų. Tai gali pakeisti kompiuterio gamintojo naujinimas."

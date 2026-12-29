@@ -1083,12 +1083,20 @@ msgid "The content {what}."
 msgstr "Turinys {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The question could not be shown"
+msgstr "Nepavyko parodyti klausimo"
+
+#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Ką šiandien turiu?"
 
 #: src/gloxi/gui/cards.py
 msgid "What's new in my mail?"
 msgstr "Kas naujo mano pašte?"
+
+#: src/gloxi/gui/cards.py
+msgid "You did not answer in time"
+msgstr "Neatsakėte laiku"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"
@@ -1237,6 +1245,10 @@ msgstr "Ką Gloxi prisimena apie jus"
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A card number: never saved"
 msgstr "Kortelės numeris: niekada neįrašomas"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A passport or ID number: never saved"
+msgstr "Paso ar asmens dokumento numeris: niekada neįrašomas"
 
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A password or secret: never saved"

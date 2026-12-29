@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.32
+Version:        0.34
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -75,6 +75,8 @@ Requires:       vilna-deb
 # so OneDrive and Dropbox folders open, and a note on files only in the cloud
 # (ADR 0035).
 Requires:       vilna-windisk
+# "Erase everything" before the computer is sold or given away (ADR 0044).
+Requires:       vilna-erase
 Requires:       gnome-shell-extension-vilna
 # The dock (docs/design/desktop/README.md), set up in vilna-branding.
 Requires:       gnome-shell-extension-dash-to-dock
@@ -205,6 +207,8 @@ Requires:       fprintd
 Requires:       vilna-keyring-tpm
 # Testers tell us their hardware with it (docs/hardware.md).
 Requires:       vilna-hw-report
+# The image build checks the signatures of the shim with it (config.sh).
+Requires:       vilna-shim-check
 Requires:       gnome-software
 Requires:       wget
 Requires:       gnome-initial-setup

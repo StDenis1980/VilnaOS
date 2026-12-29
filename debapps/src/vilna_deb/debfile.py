@@ -340,8 +340,6 @@ def _check_data(fh: io.BufferedReader, name: str, start: int, size: int) -> tupl
     """Read the file list of the data archive; refuse a package whose files
     or links leave its root or reach the folders shared with Vilna.
     Returns the files that are setuid or setgid."""
-    if size == 0:
-        return ()
     stream, proc = _data_stream(name, io.BufferedReader(_Slice(fh, start, size)))
     setuid: list[str] = []
     try:

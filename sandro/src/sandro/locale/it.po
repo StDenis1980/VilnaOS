@@ -1007,3 +1007,60 @@ msgstr "Non è stato consentito nulla"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» ha chiesto di connettersi e la domanda si è chiusa senza risposta. Ricollegalo da quel programma per ricevere di nuovo la domanda."
+
+msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
+msgstr "Un programma ha chiesto di connettersi e non ha ottenuto nulla: Sandro non è riuscito a capire di quale programma si trattasse. Al suo agente è stato spiegato come connettersi."
+
+msgid "See the hardware of this computer and its drivers"
+msgstr "Vedere l’hardware di questo computer e i suoi driver"
+
+msgid "See the network adapters of this computer"
+msgstr "Vedere le schede di rete di questo computer"
+
+msgid "See how the computer is doing: disk space, memory, battery"
+msgstr "Vedere come sta il computer: spazio su disco, memoria, batteria"
+
+msgid "See what loads this computer right now: processor, memory and the programs that use them"
+msgstr "Vedere cosa impegna il computer in questo momento: processore, memoria e i programmi che li usano"
+
+msgid "See which services of this computer have failed"
+msgstr "Vedere quali servizi di questo computer non sono riusciti"
+
+msgid "See one report of what is wrong with this computer"
+msgstr "Vedere un rapporto su cosa non va in questo computer"
+
+msgid "List news sources"
+msgstr "Elencare le fonti di notizie"
+
+msgid "Read news headlines"
+msgstr "Leggere i titoli delle notizie"
+
+msgid "Look up the offline reference"
+msgstr "Consultare la guida non in linea"
+
+msgid "Set a reminder for a time"
+msgstr "Impostare un promemoria per un orario"
+
+msgid "See the reminders that are waiting"
+msgstr "Vedere i promemoria in attesa"
+
+msgid "Cancel a reminder"
+msgstr "Annullare un promemoria"
+
+msgid "Undo an earlier change to the reminders"
+msgstr "Annullare una modifica precedente ai promemoria"
+
+msgid "Measure the speed of the internet"
+msgstr "Misurare la velocità di Internet"
+
+msgid "Current weather"
+msgstr "Meteo attuale"
+
+msgid "Weather forecast"
+msgstr "Previsioni del tempo"
+
+msgid "Search the web"
+msgstr "Cercare nel web"
+
+msgid "R3 · take care, can be undone"
+msgstr "R3 · attenzione, si può annullare"

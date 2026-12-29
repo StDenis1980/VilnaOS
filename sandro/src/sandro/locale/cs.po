@@ -1007,3 +1007,60 @@ msgstr "Nic nebylo povoleno"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» požádal o připojení a otázka se zavřela bez odpovědi. Připojte se z tohoto programu znovu a dotaz se zobrazí ještě jednou."
+
+msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
+msgstr "Nějaký program požádal o připojení a nic nedostal: Sandro nedokázal zjistit, o jaký program jde. Jeho agentovi bylo vysvětleno, jak se připojit."
+
+msgid "See the hardware of this computer and its drivers"
+msgstr "Zobrazit hardware tohoto počítače a ovladače"
+
+msgid "See the network adapters of this computer"
+msgstr "Zobrazit síťové adaptéry tohoto počítače"
+
+msgid "See how the computer is doing: disk space, memory, battery"
+msgstr "Zobrazit stav počítače: místo na disku, paměť, baterie"
+
+msgid "See what loads this computer right now: processor, memory and the programs that use them"
+msgstr "Zobrazit, co právě zatěžuje počítač: procesor, paměť a programy, které je využívají"
+
+msgid "See which services of this computer have failed"
+msgstr "Zobrazit, které služby tohoto počítače selhaly"
+
+msgid "See one report of what is wrong with this computer"
+msgstr "Zobrazit jednu zprávu o tom, co je s počítačem v nepořádku"
+
+msgid "List news sources"
+msgstr "Vypsat zdroje zpráv"
+
+msgid "Read news headlines"
+msgstr "Číst titulky zpráv"
+
+msgid "Look up the offline reference"
+msgstr "Vyhledat v offline příručce"
+
+msgid "Set a reminder for a time"
+msgstr "Nastavit připomínku na určitý čas"
+
+msgid "See the reminders that are waiting"
+msgstr "Zobrazit čekající připomínky"
+
+msgid "Cancel a reminder"
+msgstr "Zrušit připomínku"
+
+msgid "Undo an earlier change to the reminders"
+msgstr "Vrátit dřívější změnu připomínek"
+
+msgid "Measure the speed of the internet"
+msgstr "Změřit rychlost internetu"
+
+msgid "Current weather"
+msgstr "Aktuální počasí"
+
+msgid "Weather forecast"
+msgstr "Předpověď počasí"
+
+msgid "Search the web"
+msgstr "Hledat na webu"
+
+msgid "R3 · take care, can be undone"
+msgstr "R3 · opatrně, lze vrátit"

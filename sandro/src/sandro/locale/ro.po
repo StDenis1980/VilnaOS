@@ -1007,3 +1007,60 @@ msgstr "Nu s-a permis nimic"
 
 msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
 msgstr "«{program}» a cerut să se conecteze, iar întrebarea s-a închis fără răspuns. Conectați din nou din acel program ca să fiți întrebat încă o dată."
+
+msgid "A program asked to connect and got nothing: Sandro could not tell which program it was. Its agent was told how to connect."
+msgstr "Un program a cerut să se conecteze și nu a primit nimic: Sandro nu a putut stabili ce program este. Agentului său i s-a explicat cum să se conecteze."
+
+msgid "See the hardware of this computer and its drivers"
+msgstr "Vezi componentele acestui calculator și driverele"
+
+msgid "See the network adapters of this computer"
+msgstr "Vezi adaptoarele de rețea ale acestui calculator"
+
+msgid "See how the computer is doing: disk space, memory, battery"
+msgstr "Vezi cum merge calculatorul: spațiu pe disc, memorie, baterie"
+
+msgid "See what loads this computer right now: processor, memory and the programs that use them"
+msgstr "Vezi ce încarcă acum calculatorul: procesorul, memoria și programele care le folosesc"
+
+msgid "See which services of this computer have failed"
+msgstr "Vezi ce servicii ale acestui calculator au eșuat"
+
+msgid "See one report of what is wrong with this computer"
+msgstr "Vezi un raport despre ce nu merge la acest calculator"
+
+msgid "List news sources"
+msgstr "Listează sursele de știri"
+
+msgid "Read news headlines"
+msgstr "Citește titlurile știrilor"
+
+msgid "Look up the offline reference"
+msgstr "Caută în referința offline"
+
+msgid "Set a reminder for a time"
+msgstr "Setează un memento pentru o oră"
+
+msgid "See the reminders that are waiting"
+msgstr "Vezi mementourile în așteptare"
+
+msgid "Cancel a reminder"
+msgstr "Anulează un memento"
+
+msgid "Undo an earlier change to the reminders"
+msgstr "Anulează o modificare anterioară a mementourilor"
+
+msgid "Measure the speed of the internet"
+msgstr "Măsoară viteza internetului"
+
+msgid "Current weather"
+msgstr "Vremea acum"
+
+msgid "Weather forecast"
+msgstr "Prognoza meteo"
+
+msgid "Search the web"
+msgstr "Caută pe web"
+
+msgid "R3 · take care, can be undone"
+msgstr "R3 · cu grijă, se poate anula"

@@ -15,6 +15,15 @@ from collections.abc import Callable, Iterable, Iterator, Mapping
 from typing import Any
 
 from privacy_gateway.detectors import Kind, detect, plain
+from privacy_gateway.limits import (
+    _ACTIVE,
+    InputTooLargeError,
+    UnmaskableContentError,
+    check_limit_value,
+    check_text,
+    limit_from_env,
+    utf8_size,
+)
 
 PLACEHOLDER_RE = re.compile(r"\[([A-Z_]+?)_(\d+)\]")
 # What a model may make of a placeholder: another case, brackets or separator,
@@ -44,6 +53,16 @@ PLACEHOLDER_HINT = (
 _MAX_PLACEHOLDER = max(len(k.value) for k in Kind) + 16
 
 
+def _count_stream(seen: int, chunk: object, limit: int | None) -> int:
+    """Add one streamed chunk to the byte count; refuse when the stream is too large."""
+    if limit is None or not isinstance(chunk, str):
+        return seen
+    seen += utf8_size(chunk)
+    if seen > limit:
+        raise InputTooLargeError(seen, limit, "streamed answer")
+    return seen
+
+
 def _normalise(kind: Kind, value: str) -> str:
     # Read the value as the rules do, so "+٣٨٠ ٦٧ …" and "+٣٨٠ ٥٠ …" are two
     # numbers, not one empty key, and an invisible character does not make a new value.
@@ -56,9 +75,20 @@ def _normalise(kind: Kind, value: str) -> str:
 
 
 class Masker:
-    def __init__(self, kinds: Iterable[Kind] | None = None, *, strict: bool = False) -> None:
+    def __init__(
+        self,
+        kinds: Iterable[Kind] | None = None,
+        *,
+        strict: bool = False,
+        max_input_bytes: int | None = None,
+    ) -> None:
         """``strict`` hides every number that passes its check, even with nothing
-        tying it to a person; see :func:`privacy_gateway.detect`."""
+        tying it to a person; see :func:`privacy_gateway.detect`.
+
+        ``max_input_bytes`` turns the input-size limit on for this masker, in
+        UTF-8 bytes. ``None`` (the default) reads the environment instead:
+        the limit is off unless ``VILNA_PRIVACY_INPUT_LIMIT`` is on.
+        """
         self.kinds = frozenset(kinds) if kinds is not None else frozenset(Kind)
         self.strict = strict
         self._placeholder_of: dict[tuple[Kind, str], str] = {}
@@ -67,6 +97,16 @@ class Masker:
         self._by_number: dict[int, list[tuple[str, str]]] = {}
         self._reserved: set[str] = set()
         self._known_values: set[str] = set()
+        self._max_input_bytes = (
+            None
+            if max_input_bytes is None
+            else check_limit_value(max_input_bytes, "max_input_bytes")
+        )
+
+    def _input_limit(self) -> int | None:
+        if self._max_input_bytes is not None:
+            return self._max_input_bytes
+        return limit_from_env()
 
     def __repr__(self) -> str:
         # Never print the values: this object ends up in logs and tracebacks.
@@ -77,6 +117,15 @@ class Masker:
 
     def mask(self, text: str) -> str:
         """Replace every finding in ``text`` with its placeholder."""
+        limit = self._input_limit()
+        check_text(text, limit)
+        token = _ACTIVE.set((limit,))
+        try:
+            return self._mask(text)
+        finally:
+            _ACTIVE.reset(token)
+
+    def _mask(self, text: str) -> str:
         known = self._known_values
         # A placeholder already in the text (put there by another masker, such as
         # Gloxi's password hider) is not a value: masking it again gave [[SECRET_1]].
@@ -106,8 +155,27 @@ class Masker:
         told to copy them unchanged (:data:`PLACEHOLDER_HINT`): appended to the
         leading system message, or as a new one in front.
         """
+        limit = self._input_limit()
+        items = list(messages)
+        if limit is not None:
+            # Measure everything before masking anything, so a refusal leaves
+            # this masker as it was and no partly masked list is returned.
+            total = 0
+            for message in items:
+                content = message.get("content")
+                if content is None or isinstance(content, str):
+                    total += check_text(content, limit, "message content")
+                else:
+                    # Bytes, lists of parts and other content are not masked
+                    # here; passing them on could pass text on unmasked.
+                    raise UnmaskableContentError(
+                        "message content is not text and cannot be masked; "
+                        "nothing was masked or returned"
+                    )
+            if total > limit:
+                raise InputTooLargeError(total, limit, "messages together")
         out = []
-        for message in messages:
+        for message in items:
             copy = dict(message)
             if isinstance(copy.get("content"), str):
                 copy["content"] = self.mask(copy["content"])
@@ -137,6 +205,8 @@ class Masker:
         looks like one is left as it is (see :meth:`unresolved`).
         """
 
+        check_text(text, self._input_limit(), "answer")
+
         def put_back(m: re.Match) -> str:
             placeholder = self._known(m)
             if placeholder is None:
@@ -152,6 +222,7 @@ class Masker:
         A non-empty list means a real value may be missing from the answer:
         the model changed a placeholder beyond recognition or made one up.
         """
+        check_text(text, self._input_limit(), "answer")
         return [
             m.group(0)
             for m in LOOSE_RE.finditer(text)
@@ -161,8 +232,11 @@ class Masker:
 
     def unmask_stream(self, chunks: Iterable[str]) -> Iterator[str]:
         """Unmask a streamed answer whose placeholders may be split across chunks."""
+        limit = self._input_limit()
+        seen = 0
         held = ""
         for chunk in chunks:
+            seen = _count_stream(seen, chunk, limit)
             held += chunk
             cut = _safe_cut(held)
             if cut:
@@ -178,6 +252,8 @@ class Masker:
         repeats in its answer. Unknown placeholders are left as they are.
         """
 
+        check_text(text, self._input_limit(), "answer")
+
         def hide(m: re.Match) -> str:
             if not self._known(m):
                 return m.group(0)
@@ -188,8 +264,11 @@ class Masker:
 
     def conceal_stream(self, chunks: Iterable[str], shown: str = "••••••") -> Iterator[str]:
         """:meth:`conceal` for a streamed answer."""
+        limit = self._input_limit()
+        seen = 0
         held = ""
         for chunk in chunks:
+            seen = _count_stream(seen, chunk, limit)
             held += chunk
             cut = _safe_cut(held)
             if cut:

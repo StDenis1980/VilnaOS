@@ -344,6 +344,13 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
     # --- IP addresses ---------------------------------------------------------------------
     AllowedRow(
         "ip",
+        "mcp/news/src/vilna_mcp_news/catalog.py|mcp/news/tests/test_news_hardening_d300.py",
+        "64:ff9b::",
+        "the well-known NAT64 prefix (RFC 6052), which the news tool unpacks to refuse private "
+        "addresses; it names no computer",
+    ),
+    AllowedRow(
+        "ip",
         "docs/adr/0032-site-hosts-dns.md|site/*|reports/client/data/vilna-reportd.service"
         "|tools/test_site_dns.py",
         "217.160.125.31|95.217.26.94|2a01:4f9:c01f:8002::",

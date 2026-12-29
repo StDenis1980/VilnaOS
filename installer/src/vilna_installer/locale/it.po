@@ -1036,3 +1036,15 @@ msgstr "Esci"
 
 msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
 msgstr "Conserva con cura la chiave di ripristino: apre il disco se dimentichi la passphrase."
+
+msgid "Secure Boot is off: the computer does not check what starts it. Vilna installs either way."
+msgstr "Secure Boot è disattivato: il computer non controlla che cosa lo avvia. Vilna si installa comunque."
+
+msgid "This computer trusts neither of the two Microsoft certificates that Vilna starts with, so Vilna may not start with Secure Boot. An update from the computer's maker usually adds them."
+msgstr "Questo computer non si fida di nessuno dei due certificati Microsoft con cui si avvia Vilna, quindi con Secure Boot Vilna potrebbe non avviarsi. Di solito li aggiunge un aggiornamento del produttore del computer."
+
+msgid "This computer trusts only the Microsoft certificate of 2011, which has expired. Vilna starts now, but later updates may need the one of 2023: install the updates from the computer's maker."
+msgstr "Questo computer si fida solo del certificato Microsoft del 2011, che è scaduto. Vilna ora si avvia, ma aggiornamenti futuri potrebbero richiedere quello del 2023: installa gli aggiornamenti del produttore del computer."
+
+msgid "This computer may not get future updates of the list of trusted boot programs. An update from the computer's maker can change that."
+msgstr "Questo computer potrebbe non ricevere i futuri aggiornamenti dell'elenco dei programmi di avvio attendibili. Un aggiornamento del produttore del computer può risolvere."

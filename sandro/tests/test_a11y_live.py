@@ -37,8 +37,10 @@ def _have_gtk_and_atspi() -> bool:
     return True
 
 
+# CI sets VILNA_A11Y_REQUIRED: there a missing library is a failure, not a skip.
 pytestmark = pytest.mark.skipif(
-    not all(shutil.which(p) for p in ("Xvfb", "dbus-daemon")) or not _have_gtk_and_atspi(),
+    not os.environ.get("VILNA_A11Y_REQUIRED")
+    and (not all(shutil.which(p) for p in ("Xvfb", "dbus-daemon")) or not _have_gtk_and_atspi()),
     reason="needs Xvfb, dbus-daemon, GTK 4, libadwaita and Atspi",
 )
 

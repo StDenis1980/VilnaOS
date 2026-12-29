@@ -15,6 +15,10 @@ Un procesador Intel o AMD de 64 bits y al menos 8 GB de memoria; con 16 GB va m�
 
 Vilna guarda estados del sistema antes de las actualizaciones. Para volver, pídeselo a Gloxi: muestra los estados guardados (número, fecha, cuál está en uso) y propone volver al que elijas. Volver atrás es una acción de riesgo: Sandro pide permiso cada vez y muestra el número del estado, y Gloxi no lo hace por sí solo. Solo un administrador puede hacerlo. Surte efecto tras reiniciar, y se puede deshacer volviendo al estado anterior. No pierdes tus archivos personales.
 
+## ¿Cómo borro todo antes de vender o regalar el ordenador?
+
+Abra «Borrar todo», lea qué se borrará y qué se conservará, escriba el nombre del equipo y la contraseña de administrador. El equipo se apaga y los datos ya no se pueden abrir ni con la contraseña ni con la clave de recuperación. No se puede deshacer, así que copie antes lo que necesite. Las copias de seguridad y los archivos en la nube se conservan. Un disco sin cifrar no se puede borrar así. Gloxi no puede hacerlo por usted.
+
 ## ¿Cómo instalo un programa desde un archivo .deb?
 
 Haz doble clic en el archivo `.deb`: se abre la ventana `vilna-deb`. Muestra nombre, versión, autor, tamaño y suma de comprobación, y avisa de que el programa se ejecuta fuera del entorno aislado y ve tu carpeta personal; la primera vez Vilna descarga unos 300 MB para un contenedor Debian aparte. Para programas conocidos la ventana ofrece antes la versión de la tienda (Flatpak). Instalar requiere que pulses el botón «Instalar». Para quitarlo, clic derecho o `vilna-deb remove`.
@@ -35,6 +39,16 @@ Entre Gloxi y el ordenador está la capa de seguridad Sandro. Deja pasar las acc
 
 No, no todo el disco. Por defecto Gloxi trabaja solo con carpetas permitidas (al principio `~/Documents`). Puedes permitir otras en los ajustes de Sandro. Gloxi no puede borrar archivos. Sandro guarda cada cambio de archivo 30 días, así que se puede deshacer.
 
+## ¿Necesito un antivirus en Vilna, hay virus en Linux, está protegido mi ordenador?
+
+En Linux sí existen virus y otros programas maliciosos. Vilna no tiene un antivirus que revise cada archivo, como en Windows, ni un icono de escudo. Protegen varias cosas a la vez: el sistema se actualiza solo (los cambios se aplican al reiniciar); la base del sistema no se puede modificar sin más, y tras una actualización fallida puedes volver atrás; SELinux limita lo que pueden hacer los servicios; la mayoría de los programas de la Tienda se ejecutan en el entorno aislado de Flatpak. El aislamiento no es absoluto: algunos programas tienen permiso para ver todos tus archivos, así que mira qué permisos pide un programa. Sandro solo revisa las acciones de Gloxi, no los programas que ejecutas tú.
+
+El peligro más común es el engaño: un correo o una web falsos, la petición de pegar un comando en el terminal, una «ayuda» por acceso remoto, una extensión maliciosa del navegador. No ejecutes comandos ni programas de webs desconocidas, no des a nadie contraseñas ni códigos, reinicia el ordenador después de las actualizaciones y guarda copias de tus archivos en otro disco o en la nube: volver el sistema atrás no protege tus documentos. El antivirus ClamAV puede servir para revisar archivos antes de enviarlos a personas que usan Windows. Vilna no lo trae y aquí no lo hemos probado.
+
+## ¿Tiene Vilna cortafuegos, firewall, están cerrados los puertos?
+
+Sí, el cortafuegos firewalld está activado. No deja entrar conexiones desde fuera, con algunas excepciones: encontrar impresoras y escáneres en tu red (mDNS), recibir una dirección del router (DHCPv6) y SSH. El servicio SSH está desactivado por defecto, así que nada responde por esa excepción; si lo activas, se podrá conectar con el ordenador desde la red. El cortafuegos no pide permiso para cada programa ni limita las conexiones que los programas abren hacia fuera. Si otro dispositivo tiene que conectarse a tu ordenador (escritorio remoto, transferencia de archivos, un juego en red), el cortafuegos puede impedirlo. Vilna no tiene una ventana para configurarlo, solo el comando firewall-cmd con permisos de administrador. No desactives el cortafuegos porque lo aconseje una web cualquiera.
+
 ## ¿Qué es Sandro? ¿Qué hace Sandro?
 
 Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Sandro no es un asistente ni un programa con el que hables. Gloxi no cambia nada por sí solo: se lo pide a Sandro, y Sandro comprueba cuánto riesgo tiene la acción. Sandro ejecuta de inmediato la acción segura, la de riesgo solo tras tu «sí», y anota cada acción en un registro. Los cambios de archivos hechos con Sandro se pueden deshacer durante 30 días.
@@ -47,9 +61,39 @@ En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. Tambié
 
 No. Por defecto Gloxi usa el modelo de tu ordenador y tus conversaciones no salen de él. La nube la activas tú, con tu propia clave de un servicio que elijas, y los datos personales se enmascaran en tu dispositivo antes de enviar. Lo que el servicio haga con el texto enmascarado lo fija su propia política. Gloxi no envía estadísticas de uso; los comentarios y los informes de fallos salen del ordenador solo con tu consentimiento.
 
+## ¿Puede Gloxi mostrar las noticias, de dónde saca los titulares?
+
+Sí, cuando esta función está activada en los ajustes de Gloxi (está desactivada por defecto). Gloxi lee solo las fuentes del catálogo que tú mismo elegiste y muestra los titulares con el nombre de la fuente, la hora y el enlace. No devuelve el texto de los artículos y no inventa nada: si no hay red o la fuente no respondió, dice claramente que no hay noticias. Las noticias son datos en vivo, así que necesitan acceso a la red, y Gloxi pide permiso para ello.
+
+## ¿Puede Gloxi decirme qué ordenador tengo, el disco, la memoria, la batería, el Wi-Fi?
+
+Sí, cuando la herramienta de hardware está activada (está desactivada por defecto). Gloxi solo lee: el modelo del procesador, la memoria, la tarjeta gráfica, el espacio libre en los discos, el desgaste y la carga de la batería, la velocidad y la señal del Wi-Fi o del cable, y qué servicios del sistema han fallado. No muestra números de serie, direcciones MAC e IP, nombres de redes, el nombre del ordenador ni el nombre de usuario. Esta herramienta no mide la velocidad de internet. Los controladores en Vilna llegan con el kernel y la actualización del sistema, así que la respuesta a «¿hay que actualizar los controladores?» es actualizar el sistema.
+
+## ¿Cómo pongo un recordatorio o una alarma con Gloxi?
+
+Di, por ejemplo, «recuérdame a las 18:00 comprar pan» o «dentro de 20 minutos apaga la cocina». Gloxi pone el recordatorio, y un servicio aparte lo muestra a su hora. Un recordatorio de una sola vez no se repite después de mostrarse. Puedes ver y cancelar los recordatorios con palabras, y una cancelación se puede deshacer. Esta función se activa en los ajustes de Gloxi (está desactivada por defecto) y no necesita la red.
+
+Un recordatorio que se repite, incluida una alarma, se puede pedir cada día, los días laborables, los fines de semana, cada semana, cada dos semanas, cada mes o cada año. Suena a la misma hora del reloj local, así que el cambio al horario de verano o de invierno no lo desplaza. Las repeticiones semanales y menos frecuentes se cuentan desde la primera vez: «cada mes el día 31» suena el último día de un mes más corto, y otra vez el 31 cuando el mes tiene ese día. Cada año el 29 de febrero suena el 28 de febrero en un año no bisiesto, y otra vez el 29 de febrero en un año bisiesto. Gloxi pone una repetición semanal, mensual o anual solo cuando está claro desde qué día empezar; si no, pregunta en vez de inventar una fecha. Gloxi no pone una repetición con final, como «hasta marzo» o «5 veces», y lo dice.
+
+Si el ordenador estaba apagado, un recordatorio perdido se muestra una vez al encenderlo, marcado como atrasado cuando han pasado más de 5 minutos. Uno que se repite pasa después a la siguiente vez futura y no muestra cada vez perdida por separado.
+
+Cancelar un recordatorio que se repite cancela toda la serie. Saltar solo una vez todavía no es posible.
+
+## ¿Cómo traigo la memoria de otro asistente a Gloxi?
+
+Abra la ventana de Gloxi y pulse el botón «Lo que Gloxi recuerda sobre usted» de arriba, y luego «Traer la memoria de otro asistente». Pida a su antiguo asistente que escriba lo que recuerda sobre usted y las instrucciones que usted le dio (el botón «Copiar la petición» copia esa petición) y pegue la respuesta. O pulse «Elegir un archivo…» y elija un archivo .md o .txt, o un archivo ZIP con esos archivos. Gloxi no trae un historial de chat completo. Todo se queda en este ordenador. Lo mismo se hace en la línea de comandos con `gloxi memory import`: un archivo, o `-` para el texto pegado.
+
+Pulse «Mostrar las entradas»: Gloxi muestra las entradas que encontró, y ninguna está marcada de antemano. Solo se guardan las que usted marque y guarde con «Guardar los marcados». En la línea de comandos, `gloxi memory import` sin `--keep` solo muestra las entradas numeradas y no guarda nada; para guardar, ejecútelo otra vez con `--keep` y los números, por ejemplo `--keep 1,3-5`.
+
+Una entrada que Gloxi ya recuerda está marcada como «Ya se recuerda» y no se guarda por segunda vez. Las contraseñas y los secretos, los números de tarjetas de pago y los IBAN que Gloxi reconoce no se muestran y nunca se guardan. Una entrada que parece una orden al asistente recibe la nota «Parece una orden al asistente: compruébelo»; solo se guarda si usted la marca. Gloxi recuerda como máximo 50 datos.
+
 ## ¿Cómo activo la búsqueda web en Gloxi, dónde pongo la contraseña de probador o la clave de Brave?
 
 Abra la ventana de Gloxi y pulse el botón «Búsqueda web» de arriba (el icono del globo). Active «Permitir que Gloxi busque en la web» (desactivado por defecto; se aplica la próxima vez que arranque Gloxi). Los probadores eligen «Un servidor SearXNG», dejan la dirección https://search.vilnaos.com y escriben el nombre y la contraseña que recibieron; un servidor SearXNG propio se escribe igual. La otra opción es Brave Search con su propia clave, que se obtiene en Brave según sus condiciones. Pulse «Guardar». La contraseña y la clave se guardan en el anillo de claves de GNOME. El servicio elegido recibe lo que usted busca. «Quitar» borra lo guardado.
+
+## ¿Sabe Gloxi el tiempo, de dónde lo saca?
+
+Gloxi obtiene el tiempo y la previsión de 1–7 días de Open-Meteo, cuando la herramienta del tiempo está activada y has permitido la red. En la petición solo van las coordenadas redondeadas a 0,1°, sin el nombre del lugar. Si falta la herramienta o la red está desactivada, Gloxi dice claramente que no hay datos, en vez de inventar una temperatura o una previsión.
 
 ## ¿Puede Gloxi revisar si una carta o un mensaje es una estafa?
 
@@ -71,6 +115,28 @@ Sí. Gloxi puede leer un PDF de una carpeta permitida (al principio `~/Documents
 
 Sí, con límites. Steam está en la Tienda (sección «Juegos») como Flatpak y aparece marcado como software no libre, porque es un programa cerrado de Valve; la mayoría de los juegos de Windows funcionan en él con Proton. Epic Games no tiene cliente para Linux, así que Vilna ofrece Heroic Games Launcher, un programa libre que abre tus bibliotecas de Epic, GOG y Amazon. Lutris también está en la Tienda. Los juegos con antitrampas a nivel de núcleo (por ejemplo Fortnite y Valorant) no funcionan en Linux, y algunos más se niegan a arrancar. Gloxi puede encontrar e instalar estos programas, y Sandro pide tu confirmación antes.
 
+## ¿Funcionan Netflix, Spotify y otros servicios de cine y música en Vilna?
+
+Muchos deberían funcionar en el navegador Firefox, pero todavía no los hemos probado en Vilna. Para los servicios con protección de contenido (DRM), activa en los ajustes de Firefox «Reproducir contenido controlado por DRM» y, en «Complementos y temas», «Plugins», deja Widevine en «Activar siempre». Netflix no funciona en una ventana privada de Firefox. Normalmente no hace falta instalar códecs: mantén actualizados Firefox y los programas de la Tienda.
+
+La calidad depende del servicio. Netflix indica hasta 1080p en Linux, pero no garantiza que funcione y su soporte no ayuda con Linux. Prime Video solo ofrece definición estándar fuera de Windows y macOS. El reproductor web de Spotify suena a 128 kbit/s gratis y a 256 kbit/s con Premium. No cuentes con 4K en un navegador en Linux, y descargar una película para verla sin internet suele ser posible solo en la aplicación del móvil o la tableta. Para otros servicios, comprueba en su web si nombran Linux. No instales herramientas para «saltarse el DRM»: incumplen las condiciones de los servicios.
+
+## ¿Cómo uso la banca en línea y los códigos de confirmación del móvil en Vilna?
+
+Si tu banco tiene versión web, ábrela en Firefox: inicia sesión y confirma el acceso o la transferencia como siempre, es decir, en la aplicación del banco en el móvil o con un código SMS. Las aplicaciones bancarias del móvil no se instalan en Vilna. Algunos bancos atienden a particulares solo en el móvil (monobank, por ejemplo): entonces usa el móvil. Si tu banco admite una llave de seguridad física (en Polonia, por ejemplo, PKO BP, ING y Pekao), conéctala antes de que el navegador la pida: Firefox puede no ver una llave conectada después. Las transferencias pueden seguir exigiendo el móvil. Escribe tú la dirección del banco, no sigas enlaces de correos y SMS, y no digas a nadie los códigos del móvil, tampoco a Gloxi.
+
+## ¿Qué sistema de archivos uso en una memoria USB entre Windows, Mac y Vilna? ¿Se abre un disco de Mac?
+
+Para una memoria o un disco externo que pasa entre Windows, Mac y Vilna, usa exFAT: los tres sistemas lo leen y escriben, y admite archivos grandes. FAT32 solo hace falta para aparatos antiguos, porque no acepta un archivo de 4 GB o más. NTFS va bien con Windows, pero un Mac normalmente solo lo lee. Formatear borra todo, así que copia antes tus archivos en otro sitio. En el programa «Discos», exFAT puede estar en «Otro».
+
+Vilna no abre discos de Mac en formato APFS (incluidas las copias de Time Machine). El disco no está roto: en el Mac, copia los archivos a una memoria exFAT o envíalos por la red o la nube. Un disco cifrado con BitLocker en Windows debería abrirse con su contraseña o clave de recuperación, pero aún no lo hemos probado en Vilna. El cifrado LUKS de «Discos» solo sirve para discos que abrirás en Linux.
+
+## ¿Cómo extraigo con seguridad una memoria USB y por qué un disco de Windows se abre en solo lectura?
+
+Antes de desconectar una memoria o un disco externo, pulsa el icono de expulsar junto a su nombre en «Archivos» y espera a que lo permita. Los datos pueden seguir escribiéndose después de que desaparezca la ventana de copia, y si lo desconectas antes, los archivos pueden dañarse. Si ocurre, no formatees primero: abre «Discos» y comprueba el sistema de archivos; un disco NTFS se comprueba mejor en Windows.
+
+Vilna abre a propósito en solo lectura las particiones de Windows del disco interno, para no dañar nada: copia el archivo a tu carpeta y trabaja con la copia. Los archivos de OneDrive que no estén en el disco no se abrirán: descárgalos antes en Windows. Si un disco externo NTFS se abrió en solo lectura, llévalo de vuelta a Windows, apaga Windows por completo (con el «Inicio rápido» desactivado) o expulsa el disco allí con seguridad.
+
 ## ¿Qué sabe hacer Gloxi? ¿En qué puedes ayudarme?
 
 Gloxi es el asistente del sistema Vilna y funciona en tu ordenador. Entre otras cosas, puede:
@@ -82,6 +148,16 @@ Gloxi es el asistente del sistema Vilna y funciona en tu ordenador. Entre otras 
 - mostrar el estado de las copias de seguridad y lanzar una copia, y mostrar los estados guardados del sistema para volver atrás tras una actualización.
 
 Gloxi hace cualquier acción de riesgo solo tras tu «sí» a través de Sandro. Algunas funciones se activan aparte en los ajustes de Gloxi: recordatorios, información del equipo, tiempo y noticias. Los datos en vivo de la red (tiempo, noticias) solo están disponibles cuando se activan y se permite la red; si no, Gloxi dice claramente que no hay datos.
+
+## ¿Qué es la clave de recuperación del disco y cuándo la muestra el instalador?
+
+Si durante la instalación se elige cifrar el disco («Cifrado, con clave de recuperación», «Cifrado, con un PIN en cada arranque» o «Cifrado con frase de contraseña»), antes de que empiece la instalación la pantalla de Sandro «Confirma la instalación» muestra la clave de recuperación: ocho grupos de ocho letras, separados por guiones. Si se elige «Sin cifrar», no hay clave.
+
+La clave abre el disco cifrado si no se abre de otra manera. Cuando el chip TPM abre el disco, la clave hace falta tras un cambio del hardware o de Secure Boot; con un PIN en el arranque, también cuando se olvida el PIN; con una frase de contraseña, cuando se olvida. Sin esta clave, si el disco no se abre de otra manera, nadie puede recuperar sus archivos: ni usted ni Vilna. Nadie más tiene la clave, ni siquiera Vilna.
+
+Puede copiar la clave a mano o hacerle una foto, guardarla como archivo en una memoria USB con «Guardar en una memoria USB» o mostrarla como código QR para la cámara de un teléfono con «Mostrar como código QR para un teléfono». Para un lector de pantalla está el botón «Leer la clave en voz alta». La clave no se envía a la red, a una impresora ni a la nube. La memoria solo puede ser un disco extraíble o USB, no aquel desde el que funciona el sistema live ni aquel en el que se instala Vilna; si hay más de una memoria, deje solo una. El archivo en la memoria tiene un nombre con las palabras recovery key y la extensión .txt. Guardar otra vez no sustituye el archivo anterior: el nuevo recibe un número en el nombre. Si la memoria se conectó después de hacer el plan, hay que sacarla antes de la instalación.
+
+Este paso no se puede saltar mientras el disco se cifra: el botón de instalación solo está disponible cuando usted escribe dos grupos al azar de la clave y marca «He guardado la clave, y no solo en este ordenador». «Volver al plan» no instala nada; si luego vuelve a esta pantalla, la clave es la misma. La copia temporal de la clave que usa la propia instalación la sobrescribe y borra el instalador después.
 
 ## ¿Cómo firmo un documento en Ucrania con firma electrónica: Diia.Signature, firma cualificada, archivo de clave?
 
