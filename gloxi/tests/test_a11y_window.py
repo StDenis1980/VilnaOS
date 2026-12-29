@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What the chat window tells the screen reader about an answer (#775).
+"""What the chat window tells the screen reader about an answer (#775), a card and an error.
 
 Needs Xvfb, dbus-run-session and PyGObject with GTK 4.14+ and libadwaita;
 skipped without them.
@@ -80,6 +80,19 @@ def tour(tmp_path_factory):
 def test_an_answer_is_said_once_and_whole_after_it_is_finished(tour):
     assert tour["while_streaming"] == []
     assert tour["said"] == ["Gloxi: It is sunny. Take a jacket."]
+
+
+def test_cards_and_errors_are_said_with_sandros_warning(tour):
+    warned, denied, error = tour["away"]
+    assert "Suspicious content" in warned
+    assert "asks to send your files away" in warned
+    assert "Denied" in denied
+    assert "Sandro did not allow it" in denied
+    assert error == "The model did not answer."
+
+
+def test_nothing_is_said_to_someone_who_is_not_waiting(tour):
+    assert tour["unwanted"] == []
 
 
 def test_the_kept_conversation_is_shown_but_not_said(tour):

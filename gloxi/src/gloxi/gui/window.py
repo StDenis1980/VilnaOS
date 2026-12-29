@@ -38,7 +38,7 @@ from gloxi.gui import (  # noqa: E402
     switcher,  # noqa: E402
 )
 from gloxi.gui import shell as vilna_shell  # noqa: E402
-from gloxi.gui.cards import card_view, starter_prompts  # noqa: E402
+from gloxi.gui.cards import CardView, card_view, starter_prompts  # noqa: E402
 from gloxi.gui.chime import Chime  # noqa: E402
 from gloxi.gui.controller import ChatController, ModelSetup  # noqa: E402
 from gloxi.gui.input import MessageInput  # noqa: E402
@@ -1371,22 +1371,36 @@ class ChatWindow(Adw.ApplicationWindow):
         The window says it, not the bubble: GTK (4.14 and 4.24 alike) drops
         the announcement of a widget no screen reader has looked at yet.
         """
-        wanted = self._asked or self.is_active()
+        wanted = self._waited_for()
         self._asked = False
-        if self.replaying or not wanted or (self.voice is not None and self.voice.speaking):
+        if not wanted or (self.voice is not None and self.voice.speaking):
             return
+        self._say(f"Gloxi: {text}")
+
+    def _waited_for(self) -> bool:
+        """Whether the person waits for what comes now (and it is not the kept history)."""
+        return not self.replaying and (self._asked or self.is_active())
+
+    def _say(self, text: str, *, urgent: bool = False) -> None:
+        """Tell the screen reader what appears away from the focus, from the window."""
         if hasattr(self, "announce"):  # GTK 4.14+
-            self.announce(f"Gloxi: {text}", Gtk.AccessibleAnnouncementPriority.MEDIUM)
+            priority = Gtk.AccessibleAnnouncementPriority
+            self.announce(text, priority.HIGH if urgent else priority.MEDIUM)
 
     @_idle
     def show_error(self, text: str) -> None:
         self._owl(OwlStates.failed)
         self.chime.failed()
         self.toasts.add_toast(Adw.Toast(title=text, timeout=6))
+        # A toast is silent too: Orca 50 with libadwaita 1.9 said nothing.
+        if self._waited_for():
+            self._say(text)
 
     @_idle
     def show_note(self, text: str) -> None:
         self.toasts.add_toast(Adw.Toast(title=text, timeout=4))
+        if self._waited_for():
+            self._say(text)
 
     @_idle
     def show_action(self, card: dict) -> None:
@@ -1432,6 +1446,19 @@ class ChatWindow(Adw.ApplicationWindow):
         for path in view.files:
             box.append(self._found_file_row(path))
         self._add_message(box)
+        self._announce_card(view)
+
+    def _announce_card(self, view: CardView) -> None:
+        """Say a card, which never takes the focus: done or refused, and Sandro's warning."""
+        if not self._waited_for():
+            return
+        said = [f"{view.title}: {view.status_label}"]
+        if view.status != "done" and view.detail:
+            said.append(view.detail)
+        if view.warnings:
+            strict = _("Sandro checks Gloxi's next actions more strictly.")
+            said += [_("Suspicious content"), *view.warnings, strict]
+        self._say(". ".join(s.rstrip(".") for s in said) + ".", urgent=bool(view.warnings))
 
     def _found_file_row(self, path: str) -> Gtk.Box:
         """A found file with "Open" and "Show in folder" (the file selected there)."""
