@@ -5,7 +5,7 @@
   Vilna OS image, first skeleton (image/README.md, image/docs/composition.md).
 
   Base: the vilna_base pattern (obs/packages/patterns-vilna): the
-  openSUSE Aeon base with Vilna branding instead of Aeon's and the Vilna
+  Aeon Desktop base with Vilna branding instead of Aeon's and the Vilna
   packages built in the same OBS project.
 
   This is a virtual-machine disk (qcow2) for trying the system in
@@ -21,7 +21,7 @@
   <description type="system">
     <author>Vilna contributors</author>
     <contact>https://github.com/StDenis1980/VilnaOS/issues</contact>
-    <specification>Vilna OS: openSUSE Aeon base with the Gloxi assistant and the Sandro permission gate</specification>
+    <specification>Vilna OS: Aeon Desktop base with the Gloxi assistant and the Sandro permission gate</specification>
   </description>
   <preferences>
     <version>0.0.1</version>
@@ -76,7 +76,7 @@
     <source path="obsrepositories:/"/>
   </repository>
   <packages type="image">
-    <!-- Vilna OS: openSUSE Aeon (GNOME, transactional-update, snapper,
+    <!-- Vilna OS: Aeon Desktop (GNOME, transactional-update, snapper,
          SELinux, flatpak, firmware) with Vilna branding, Gloxi, Sandro,
          the MCP tools and the default Flatpak apps (composition.md,
          sections 3 and 4). aeon_base itself cannot be used: it requires

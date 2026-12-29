@@ -27,6 +27,8 @@ SHORTCUTS = (
     ("toggle", "LOGO+g"),
     ("toggle-assistant-key", "LOGO+SHIFT+F23"),
 )
+# Dictation to the clipboard; asked for only where Gloxi can hear (gui/dictation.py).
+DICTATE_SHORTCUT = ("dictate", "LOGO+SHIFT+d")
 FALLBACK_COMMAND = "flatpak run io.github.stdenis1980.Gloxi --toggle"
 
 
@@ -41,9 +43,11 @@ def request_path(unique_name: str, handle_token: str) -> str:
     return f"/org/freedesktop/portal/desktop/request/{sender}/{handle_token}"
 
 
-def shortcut_entries() -> list[tuple[str, dict[str, GLib.Variant]]]:
+def shortcut_entries(dictate: bool = False) -> list[tuple[str, dict[str, GLib.Variant]]]:
     """The ``a(sa{sv})`` argument of BindShortcuts."""
-    description = _("Show or hide Gloxi")
+    wanted = [(sid, trigger, _("Show or hide Gloxi")) for sid, trigger in SHORTCUTS]
+    if dictate:
+        wanted.append((*DICTATE_SHORTCUT, _("Dictate text to the clipboard")))
     return [
         (
             sid,
@@ -52,7 +56,7 @@ def shortcut_entries() -> list[tuple[str, dict[str, GLib.Variant]]]:
                 "preferred_trigger": GLib.Variant("s", trigger),
             },
         )
-        for sid, trigger in SHORTCUTS
+        for sid, trigger, description in wanted
     ]
 
 
@@ -63,7 +67,14 @@ class GlobalShortcut:
     a missing portal, an old GNOME, or the person saying no.
     """
 
-    def __init__(self, on_activated: Callable[[], None], on_unavailable: Callable[[], None]):
+    def __init__(
+        self,
+        on_activated: Callable[[], None],
+        on_unavailable: Callable[[], None],
+        on_dictate: Callable[[str], None] | None = None,
+    ):
+        """``on_dictate`` gets the portal's activation token ("" if it sent none)."""
+        self._on_dictate = on_dictate
         self._on_activated = on_activated
         self._on_unavailable = on_unavailable
         self._bus: Gio.DBusConnection | None = None
@@ -126,7 +137,12 @@ class GlobalShortcut:
             "BindShortcuts",
             GLib.Variant(
                 "(oa(sa{sv})sa{sv})",
-                (session, shortcut_entries(), "", {"handle_token": GLib.Variant("s", handle)}),
+                (
+                    session,
+                    shortcut_entries(self._on_dictate is not None),
+                    "",
+                    {"handle_token": GLib.Variant("s", handle)},
+                ),
             ),
         )
 
@@ -135,8 +151,14 @@ class GlobalShortcut:
             self._on_unavailable()
 
     def _activated(self, _conn, _sender, _path, _iface, _signal, params) -> None:
-        session, shortcut_id = params.unpack()[:2]
-        if session == self._session and shortcut_id in {sid for sid, _t in SHORTCUTS}:
+        values = params.unpack()
+        session, shortcut_id = values[:2]
+        if session != self._session:
+            return
+        if shortcut_id == DICTATE_SHORTCUT[0] and self._on_dictate is not None:
+            options = values[3] if len(values) > 3 else {}
+            self._on_dictate(str(options.get("activation_token", "")))
+        elif shortcut_id in {sid for sid, _t in SHORTCUTS}:
             self._on_activated()
 
     # -- plumbing -----------------------------------------------------------

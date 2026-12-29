@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Documented exceptions for tools/check_site_privacy.py.
+#
+# The site must load nothing from third-party hosts and use no cookies or
+# trackers. If an exception is ever needed, add one [[allow]] table per
+# exception, with a non-empty reason. An entry that is malformed, has an
+# empty reason, has expired, or matches nothing is an error (exit code 1).
+#
+# Keys of an [[allow]] table:
+#   host    = "cdn.example.org"   the host (and its subdomains) to allow
+#   url     = "https://cdn.example.org/lib.js"   a URL or URL prefix to allow
+#   rule    = "third-party-resource"   only this rule (see the check's rules)
+#   path    = "site/public/index.html"   only findings in this file
+#   reason  = "why this is acceptable"   required, not empty
+#   expires = 2027-06-30   optional; the entry is an error after this date
+#
+# first_party = ["example.org"]   optional extra hosts counted as first-party
+# (vilnaos.com and its subdomains always are).
+#
+# At the moment no exception is needed.
+
+first_party = []
+allow = []

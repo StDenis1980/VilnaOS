@@ -14,7 +14,7 @@
 - **У Vilna календар веде Tinta Correo** (ADR 0011), а GNOME Calendar не ставиться. Correo вже має MCP-сервер з `list_events` (маніфест `sandro/catalogue/io.github.stdenis1980.ibercorreo.toml`), але сторонні програми запускає лише системний `sandrod` (ADR 0017, етап 2).
 - **R2 — це зворотні зміни з відкатом через Mitos** (`permissions.md` розд. 4). Зараз Mitos-lite і `sandrod` уміють скасовувати лише файли: `undo_info` бере `backup_id` і шлях, а скасування — це операція `restore` інструмента «файли».
 - **Мала локальна модель** (Qwen3 4B, ADR 0008) погано рахує дати: «завтра», «наступної п'ятниці», часові пояси.
-- **Портал глобальних клавіш** (`org.freedesktop.portal.GlobalShortcuts`) у GNOME є з версії 48. openSUSE Aeon іде за Tumbleweed (GNOME 49–51), але на Ubuntu 24.04 і Debian 13 GNOME старіший.
+- **Портал глобальних клавіш** (`org.freedesktop.portal.GlobalShortcuts`) у GNOME є з версії 48. Aeon Desktop іде за Tumbleweed (GNOME 49–51), але на Ubuntu 24.04 і Debian 13 GNOME старіший.
 
 ## Рішення
 

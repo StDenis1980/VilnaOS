@@ -326,7 +326,7 @@ msgstr "Ados, ez da ezer gorde edo bidali."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Ezer gehitu nahi duzu, adibidez erantzun zuzena zein den? (Sartu saltatzeko)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/dictation.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Utzi"
 
@@ -1084,12 +1084,20 @@ msgid "The content {what}."
 msgstr "Edukia: {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The question could not be shown"
+msgstr "Ezin izan da galdera erakutsi"
+
+#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Zer daukat gaur?"
 
 #: src/gloxi/gui/cards.py
 msgid "What's new in my mail?"
 msgstr "Zer berri dago nire postan?"
+
+#: src/gloxi/gui/cards.py
+msgid "You did not answer in time"
+msgstr "Ez duzu garaiz erantzun"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"
@@ -1195,6 +1203,62 @@ msgstr "{model} {host}(e)n, datu pribatuak maskaratuta"
 msgid "{model}, on this computer"
 msgstr "{model}, ordenagailu honetan"
 
+#: src/gloxi/gui/dictation.py
+msgid "Click “Copy” to put the text on the clipboard."
+msgstr "Sakatu «Kopiatu» testua arbelean jartzeko."
+
+#: src/gloxi/gui/dictation.py
+msgid "Close"
+msgstr "Itxi"
+
+#: src/gloxi/gui/dictation.py
+msgid "Copied. Close this window, then press Ctrl+V where you need the text (Ctrl+Shift+V in a terminal)."
+msgstr "Kopiatuta. Itxi leiho hau eta sakatu Ctrl+V testua behar duzun lekuan (terminalean, Ctrl+Maius+V)."
+
+#: src/gloxi/gui/dictation.py
+msgid "Copy"
+msgstr "Kopiatu"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictate again"
+msgstr "Diktatu berriro"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation"
+msgstr "Diktaketa"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation is not available: this Gloxi has no speech recognition."
+msgstr "Diktaketa ez dago erabilgarri: Gloxi honek ez du hizketa-ezagutzarik."
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download"
+msgstr "Deskargatu"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download Gloxi's voice?"
+msgstr "Gloxiren ahotsa deskargatu?"
+
+#: src/gloxi/gui/dictation.py
+msgid "Finish"
+msgstr "Amaitu"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Listening… press again to finish (Esc to cancel)"
+msgstr "Entzuten… sakatu berriro amaitzeko (Esc uzteko)"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Not now"
+msgstr "Orain ez"
+
+#: src/gloxi/gui/dictation.py
+msgid "Speech recognition does not know your language yet."
+msgstr "Hizketa-ezagutzak ez daki oraindik zure hizkuntza."
+
+#: src/gloxi/gui/dictation.py src/gloxi/voice/session.py
+msgid "The voice models are still downloading."
+msgstr "Ahots-ereduak deskargatzen ari dira oraindik."
+
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
 msgid "Bring memory from another assistant"
 msgstr "Ekarri beste laguntzaile baten memoria"
@@ -1238,6 +1302,10 @@ msgstr "Gloxik zuri buruz gogoratzen duena"
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A card number: never saved"
 msgstr "Txartel-zenbaki bat: ez da inoiz gordetzen"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A passport or ID number: never saved"
+msgstr "Pasaporte- edo nortasun-zenbaki bat: ez da inoiz gordetzen"
 
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A password or secret: never saved"
@@ -1420,6 +1488,10 @@ msgstr "Web bilaketa"
 msgid "Where to search"
 msgstr "Non bilatu"
 
+#: src/gloxi/gui/shortcuts.py src/gloxi/gui/window.py
+msgid "Dictate text to the clipboard"
+msgstr "Diktatu testua arbelera"
+
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
 msgstr "Erakutsi edo ezkutatu Gloxi"
@@ -1506,14 +1578,6 @@ msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / teklek zerrenda hau irekitzen dute"
 
 #: src/gloxi/gui/window.py
-msgid "Download"
-msgstr "Deskargatu"
-
-#: src/gloxi/gui/window.py
-msgid "Download Gloxi's voice?"
-msgstr "Gloxiren ahotsa deskargatu?"
-
-#: src/gloxi/gui/window.py
 msgid "Download the language model?"
 msgstr "Hizkuntza-eredua deskargatu?"
 
@@ -1558,10 +1622,6 @@ msgid "Listening for “Hey Gloxi”"
 msgstr "«Hey Gloxi» entzuten"
 
 #: src/gloxi/gui/window.py
-msgid "Listening… press again to finish (Esc to cancel)"
-msgstr "Entzuten… sakatu berriro amaitzeko (Esc uzteko)"
-
-#: src/gloxi/gui/window.py
 msgid "Model"
 msgstr "Eredua"
 
@@ -1580,10 +1640,6 @@ msgstr "Oraindik ez dago karpetarik: Gloxik ezin du zure fitxategietako bat ere 
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
 msgstr "Ez dago Gloxirentzako programarik instalatuta."
-
-#: src/gloxi/gui/window.py
-msgid "Not now"
-msgstr "Orain ez"
 
 #: src/gloxi/gui/window.py
 msgid "Not turned on: you said no in the Sandro window."
@@ -2343,6 +2399,21 @@ msgstr ""
 "Guztira {size}, {folder} karpetan gordeta. Zure ahotsaren soinua ez da inoiz ordenagailu honetatik ateratzen eta ez da gordetzen."
 
 #: src/gloxi/voice/session.py
+#, python-brace-format
+msgid ""
+"Gloxi can write down what you say on this computer, without the internet. For that it needs:\n"
+"\n"
+"{models}\n"
+"\n"
+"In total {size}, kept in {folder}. The sound of your voice never leaves this computer and is not saved."
+msgstr ""
+"Gloxik esaten duzuna idatz dezake ordenagailu honetan, internetik gabe. Horretarako behar du:\n"
+"\n"
+"{models}\n"
+"\n"
+"Guztira {size}, {folder} karpetan. Zure ahotsaren soinua ez da ordenagailu honetatik ateratzen eta ez da gordetzen."
+
+#: src/gloxi/voice/session.py
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "Ez da ezer entzun. Sakatu mikrofonoa eta hitz egin."
 
@@ -2373,10 +2444,6 @@ msgstr "Mikrofonoa gelditu egin da: {why}"
 #, python-brace-format
 msgid "The speech was not recognised: {why}"
 msgstr "Ez da hizketa ezagutu: {why}"
-
-#: src/gloxi/voice/session.py
-msgid "The voice models are still downloading."
-msgstr "Ahots-ereduak deskargatzen ari dira oraindik."
 
 #: src/gloxi/voice/session.py
 msgid "Ukrainian word stress"

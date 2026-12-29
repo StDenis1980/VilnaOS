@@ -325,7 +325,7 @@ msgstr "De acuerdo, no se ha guardado ni enviado nada."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "¿Quiere añadir algo, por ejemplo cuál es la respuesta correcta? (Intro para omitir)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/dictation.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -1083,12 +1083,20 @@ msgid "The content {what}."
 msgstr "El contenido {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The question could not be shown"
+msgstr "No se pudo mostrar la pregunta"
+
+#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "¿Qué tengo hoy?"
 
 #: src/gloxi/gui/cards.py
 msgid "What's new in my mail?"
 msgstr "¿Qué hay de nuevo en mi correo?"
+
+#: src/gloxi/gui/cards.py
+msgid "You did not answer in time"
+msgstr "No respondiste a tiempo"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"
@@ -1194,6 +1202,62 @@ msgstr "{model} en {host}, datos privados enmascarados"
 msgid "{model}, on this computer"
 msgstr "{model}, en este ordenador"
 
+#: src/gloxi/gui/dictation.py
+msgid "Click “Copy” to put the text on the clipboard."
+msgstr "Pulse «Copiar» para poner el texto en el portapapeles."
+
+#: src/gloxi/gui/dictation.py
+msgid "Close"
+msgstr "Cerrar"
+
+#: src/gloxi/gui/dictation.py
+msgid "Copied. Close this window, then press Ctrl+V where you need the text (Ctrl+Shift+V in a terminal)."
+msgstr "Copiado. Cierre esta ventana y pulse Ctrl+V donde necesite el texto (Ctrl+Mayús+V en un terminal)."
+
+#: src/gloxi/gui/dictation.py
+msgid "Copy"
+msgstr "Copiar"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictate again"
+msgstr "Dictar de nuevo"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation"
+msgstr "Dictado"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation is not available: this Gloxi has no speech recognition."
+msgstr "El dictado no está disponible: este Gloxi no tiene reconocimiento de voz."
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download"
+msgstr "Descargar"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download Gloxi's voice?"
+msgstr "¿Descargar la voz de Gloxi?"
+
+#: src/gloxi/gui/dictation.py
+msgid "Finish"
+msgstr "Terminar"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Listening… press again to finish (Esc to cancel)"
+msgstr "Escuchando… pulsa de nuevo para terminar (Esc para cancelar)"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Not now"
+msgstr "Ahora no"
+
+#: src/gloxi/gui/dictation.py
+msgid "Speech recognition does not know your language yet."
+msgstr "El reconocimiento de voz todavía no conoce su idioma."
+
+#: src/gloxi/gui/dictation.py src/gloxi/voice/session.py
+msgid "The voice models are still downloading."
+msgstr "Los modelos de voz aún se están descargando."
+
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
 msgid "Bring memory from another assistant"
 msgstr "Traer la memoria de otro asistente"
@@ -1237,6 +1301,10 @@ msgstr "Lo que Gloxi recuerda sobre usted"
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A card number: never saved"
 msgstr "Un número de tarjeta: nunca se guarda"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A passport or ID number: never saved"
+msgstr "Un número de pasaporte o de identidad: nunca se guarda"
 
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A password or secret: never saved"
@@ -1419,6 +1487,10 @@ msgstr "Búsqueda web"
 msgid "Where to search"
 msgstr "Dónde buscar"
 
+#: src/gloxi/gui/shortcuts.py src/gloxi/gui/window.py
+msgid "Dictate text to the clipboard"
+msgstr "Dictar texto al portapapeles"
+
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
 msgstr "Mostrar u ocultar Gloxi"
@@ -1505,14 +1577,6 @@ msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / abre esta lista"
 
 #: src/gloxi/gui/window.py
-msgid "Download"
-msgstr "Descargar"
-
-#: src/gloxi/gui/window.py
-msgid "Download Gloxi's voice?"
-msgstr "¿Descargar la voz de Gloxi?"
-
-#: src/gloxi/gui/window.py
 msgid "Download the language model?"
 msgstr "¿Descargar el modelo de lenguaje?"
 
@@ -1557,10 +1621,6 @@ msgid "Listening for “Hey Gloxi”"
 msgstr "Escuchando «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
-msgid "Listening… press again to finish (Esc to cancel)"
-msgstr "Escuchando… pulsa de nuevo para terminar (Esc para cancelar)"
-
-#: src/gloxi/gui/window.py
 msgid "Model"
 msgstr "Modelo"
 
@@ -1579,10 +1639,6 @@ msgstr "Aún no hay carpetas: Gloxi no puede ver ninguno de tus archivos."
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
 msgstr "No hay programas para Gloxi instalados."
-
-#: src/gloxi/gui/window.py
-msgid "Not now"
-msgstr "Ahora no"
 
 #: src/gloxi/gui/window.py
 msgid "Not turned on: you said no in the Sandro window."
@@ -2342,6 +2398,21 @@ msgstr ""
 "En total {size}, guardado en {folder}. El sonido de tu voz nunca sale de este ordenador y no se guarda."
 
 #: src/gloxi/voice/session.py
+#, python-brace-format
+msgid ""
+"Gloxi can write down what you say on this computer, without the internet. For that it needs:\n"
+"\n"
+"{models}\n"
+"\n"
+"In total {size}, kept in {folder}. The sound of your voice never leaves this computer and is not saved."
+msgstr ""
+"Gloxi puede escribir lo que usted dice en este equipo, sin internet. Para ello necesita:\n"
+"\n"
+"{models}\n"
+"\n"
+"En total {size}, guardado en {folder}. El sonido de su voz no sale de este equipo y no se guarda."
+
+#: src/gloxi/voice/session.py
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "No se ha oído nada. Pulsa el micrófono y habla."
 
@@ -2372,10 +2443,6 @@ msgstr "El micrófono se ha detenido: {why}"
 #, python-brace-format
 msgid "The speech was not recognised: {why}"
 msgstr "No se ha reconocido el habla: {why}"
-
-#: src/gloxi/voice/session.py
-msgid "The voice models are still downloading."
-msgstr "Los modelos de voz aún se están descargando."
 
 #: src/gloxi/voice/session.py
 msgid "Ukrainian word stress"

@@ -43,14 +43,14 @@ What you will have at the end:
 
 ## 1. What you need
 
-- Linux with GNOME. Gloxi is built for openSUSE Aeon first; Fedora, Ubuntu and other distributions with Python 3.11 or newer should work too. The terminal chat works without GNOME.
+- Linux with GNOME. Gloxi is built for Aeon Desktop first; Fedora, Ubuntu and other distributions with Python 3.11 or newer should work too. The terminal chat works without GNOME.
 - 8 GB RAM at minimum, 16 GB recommended. About 3 GB of free disk space for the model.
 - A 64-bit Intel or AMD processor; a GPU is not needed.
 - `git`, Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/).
 
 `gloxi check` (or `flatpak run --command=gloxi io.github.stdenis1980.Gloxi check`) says whether this computer is enough for the local model and prints a short hardware summary for the feedback form, with nothing personal in it.
 
-**On openSUSE Aeon** the system is immutable, so do all of the following inside a [Distrobox](https://distrobox.it/) container, which Aeon ships with:
+**On Aeon Desktop** the system is immutable, so do all of the following inside a [Distrobox](https://distrobox.it/) container, which Aeon ships with:
 
 ```sh
 distrobox create --name gloxi-dev

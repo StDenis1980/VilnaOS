@@ -1,5 +1,4 @@
-# Vilna defaults for GNOME (replace Aeon's 30_Aeon, override openSUSE's
-# 20_openSUSE-branding overrides). Design: light by default (decision 2026-11-09), the system
+# Vilna defaults for GNOME (replace Aeon's 30_Aeon). Design: light by default (decision 2026-11-09), the system
 # accent colour (image/docs/composition.md, Vilna design brief).
 
 [org.gnome.desktop.interface]
@@ -92,6 +91,10 @@ animation-time=0.28
 [org.gnome.software]
 install-bundles-system-wide=false
 enable-repos-dialog=false
+# No ratings and reviews: they come from odrs.gnome.org, which the Store
+# would ask with a hash made of the user name and the machine id (#986).
+# An empty address turns them off.
+review-server=''
 
 # Alt+Shift switches the keyboard layout, as on Windows; Super+Space, GNOME's
 # own, works too (issue #776). Also on the login screen. The system's
@@ -118,6 +121,8 @@ theme-name='vilna-wood'
 
 [org.gnome.settings-daemon.plugins.housekeeping]
 ignore-paths=['/boot/efi']
+# No «Donate to GNOME» notification: the system asks for nothing by itself (#986).
+donation-reminder-enabled=false
 
 # Super+Return (and GNOME's Ctrl+Alt+T) open the terminal through
 # gnome-settings-daemon's own «Launch terminal» key, which starts the
@@ -127,6 +132,10 @@ ignore-paths=['/boot/efi']
 # stayed empty).
 [org.gnome.settings-daemon.plugins.media-keys]
 terminal=['<Super>Return', '<Primary><Alt>t']
+help=['Help', '<Super>F1']
+# Ctrl+Alt+Del asks to shut down, not to log out.
+logout=['']
+shutdown=['<Control><Alt>Delete']
 
 [org.gnome.desktop.default-applications.terminal]
 exec='ptyxis'

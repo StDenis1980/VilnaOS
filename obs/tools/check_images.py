@@ -6,7 +6,7 @@
 
 For each image: KIWI loads and validates the description (schema and
 rules, needs the ``kiwi`` Python package: ``zypper in python3-kiwi`` or
-``pip install kiwi``), and ``config.sh`` and ``disk.sh`` pass ``bash -n``. A pattern
+``pip install kiwi``), and the KIWI scripts pass ``bash -n``. A pattern
 the image names (``<namedCollection>``) that a spec in obs/packages
 provides counts with everything it requires. With ``--rpms``, every
 Vilna package the image asks for must be among the RPMs built in DIR,
@@ -31,8 +31,29 @@ IMAGES = ROOT / "obs" / "images"
 PACKAGES = ROOT / "obs" / "packages"
 # Packages of this project; all others come from openSUSE.
 OURS = re.compile(
-    r"^(Vilna-|vilna-|distribution-logos-Vilna|.*-branding-Vilna$|sandro|gloxi|python3-vilna-|patterns-vilna|gnome-shell-extension-vilna)"
+    r"^(Vilna-|vilna-|distribution-logos-Vilna|.*-(branding|pool)-Vilna$|sandro|gloxi|python3-vilna-|patterns-vilna|gnome-shell-extension-vilna)"
 )
+
+# What openSUSE's and Aeon's trademark rules keep out of a modified system
+# (image/docs/composition.md, section 4.5); config.sh of the images checks
+# the same after the build.
+FOREIGN_BRANDING = re.compile(
+    r"^(Aeon-release|openSUSE-release|distribution-logos-openSUSE.*|.*-branding-(openSUSE|Aeon))$"
+)
+
+
+def foreign_branding(detail: str) -> list[str]:
+    """Branding packages among those zypper says it is going to install."""
+    found: set[str] = set()
+    installing = False
+    for line in detail.splitlines():
+        if line.rstrip().endswith("going to be installed:"):
+            installing = True
+        elif installing and line.startswith(" "):
+            found.update(word for word in line.split() if FOREIGN_BRANDING.match(word))
+        else:
+            installing = False
+    return sorted(found)
 
 
 def built_names(rpms: Path) -> set[str]:
@@ -111,7 +132,10 @@ def resolve(image: str, capabilities: list[str]) -> list[str]:
     summary = [line for line in detail.splitlines() if "packages to install" in line]
     if result.returncode == 0 and summary:
         print(f"{image}: zypper resolves all packages: {summary[-1].strip()}")
-        return []
+        return [
+            f"{image}: openSUSE or Aeon branding would be installed: {name}"
+            for name in foreign_branding(detail)
+        ]
     # A capability nobody provides is usually a package that was renamed:
     # list what the repositories have under a similar name.
     hints = ""
@@ -146,7 +170,7 @@ def check(image: Path, built: set[str] | None, solve: bool = False) -> list[str]
     if not kiwi.is_file():
         return [f"{image.name}: no {kiwi.name}"]
     state = XMLState(XMLDescription(str(kiwi)).load())
-    for script in ("config.sh", "disk.sh"):
+    for script in ("config.sh", "disk.sh", "edit_boot_install.sh"):
         path = image / script
         if path.is_file():
             result = subprocess.run(

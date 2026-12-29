@@ -32,9 +32,10 @@ def test_reads_ubuntu_packages_packed_with_zstd(tmp_path):
         }
     )
     packed = subprocess.run(["zstd", "-q", "-c"], input=raw, capture_output=True).stdout
+    data = subprocess.run(["zstd", "-q", "-c"], input=tar_bytes({}), capture_output=True).stdout
     deb = tmp_path / "z.deb"
     deb.write_bytes(
-        ar([("debian-binary", b"2.0\n"), ("control.tar.zst", packed), ("data.tar.zst", b"")])
+        ar([("debian-binary", b"2.0\n"), ("control.tar.zst", packed), ("data.tar.zst", data)])
     )
     assert debfile.read(deb).name == "zz"
 
@@ -113,7 +114,10 @@ def test_files_in_folders_of_the_control_archive_are_not_the_control_file(tmp_pa
             ).encode(),
         }
     )
-    deb = _deb(tmp_path, [("debian-binary", b"2.0\n"), ("control.tar", raw), ("data.tar", b"")])
+    deb = _deb(
+        tmp_path,
+        [("debian-binary", b"2.0\n"), ("control.tar", raw), ("data.tar", tar_bytes({}))],
+    )
     assert debfile.read(deb).name == "good"
 
 

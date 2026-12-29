@@ -228,13 +228,13 @@ if [ "${kiwi_iname:-}" = "tik-osimage-Vilna" ] && [ -e /usr/share/vilna/models/d
 fi
 
 # Branding check (composition.md, section 4.5): no openSUSE or Aeon
-# release, logo or branding package may be left in the image. Warn for
-# now, while the *-branding-Vilna packages do not exist yet; this
-# becomes an error before the first public image.
+# release, logo or branding package may be left in the image (openSUSE
+# trademark guidelines).
 leftover=$(rpm -qa --qf '%{NAME}\n' | grep -E '^(Aeon-release|openSUSE-release|distribution-logos-openSUSE.*|.*-branding-(openSUSE|Aeon))$' || true)
 if [ -n "$leftover" ]; then
-    echo "WARNING: openSUSE/Aeon branding still in the image:"
+    echo "ERROR: openSUSE/Aeon branding still in the image:"
     echo "$leftover"
+    exit 1
 fi
 
 # Release gate: no image with a Flatpak older than 1.18.6, where any app
@@ -246,5 +246,9 @@ if [ "$(printf '%s\n' 1.18.6 "$flatpak_version" | sort -V | head -n 1)" != 1.18.
     echo "ERROR: flatpak $flatpak_version in the image is older than 1.18.6"
     exit 1
 fi
+
+# Release gate: the Secure Boot shim is signed under both Microsoft UEFI
+# certificates, of 2011 and of 2023, or some computers cannot start Vilna.
+vilna-shim-check /usr/share/efi/*/shim*.efi
 
 exit 0

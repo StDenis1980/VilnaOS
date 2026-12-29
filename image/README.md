@@ -1,6 +1,6 @@
 # Образ системи
 
-Збірка образу Vilna на базі openSUSE Aeon / Kalpa (MicroOS). Запасний варіант — Fedora Atomic (bootc).
+Збірка образу Vilna на базі Aeon Desktop / Kalpa (MicroOS). Запасний варіант — Fedora Atomic (bootc).
 
 Тут буде:
 

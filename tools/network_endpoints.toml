@@ -1,0 +1,640 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Registry of the external hosts named in the runtime code of Vilna OS, for
+# tools/network_endpoints.py (D302). Every host the tool finds must have an entry
+# here; a new host without an entry, or an entry whose host is no longer found,
+# makes the tool exit with code 1.
+#
+# Fields of each [[endpoint]]:
+#   host     the host name, lower case
+#   purpose  why the system names or contacts it
+#   flag     the setting, environment variable or unit that controls it, or "none"
+#   consent  always_on | default_on_setting | explicit_user_action | opt_in_setting |
+#            required_for_updates | user_configured
+#   where    files where the host is written (optional, for readers)
+#   match    "subdomains" also covers every subdomain of host (optional)
+
+version = 1
+
+[[endpoint]]
+host = "api.mistral.ai"
+purpose = "Example of the cloud model provider in the Gloxi settings; the cloud address is the person's own choice"
+flag = "[router] cloud_allowed (off by default), [cloud] url, GLOXI_CLOUD_URL"
+consent = "opt_in_setting"
+where = ["gloxi/src/gloxi/config.py"]
+
+[[endpoint]]
+host = "api.open-meteo.com"
+purpose = "Weather forecast for Gloxi's weather tool and the Shell weather widget"
+flag = "Shell setting weather (on by default), weather-host; [network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "default_on_setting"
+where = ["mcp/weather/src/vilna_mcp_weather/cache.py", "mcp/weather/src/vilna_mcp_weather/client.py", "shell-extension/vilna@stdenis1980.github.io/lib/widgets.js"]
+
+[[endpoint]]
+host = "api.search.brave.com"
+purpose = "Web search through the Brave Search API with the person's own key"
+flag = "web search setting (off by default), Brave key in GNOME Keyring or VILNA_BRAVE_API_KEY; [network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "opt_in_setting"
+where = ["mcp/websearch/src/vilna_mcp_websearch/brave.py"]
+
+[[endpoint]]
+host = "base.dns.mullvad.net"
+purpose = "Mullvad's encrypted DNS resolver, only when the person chooses it instead of Quad9"
+flag = "vilna-netguard dns mullvad (through Sandro)"
+consent = "opt_in_setting"
+where = ["sandro/rs/crates/vilna-netguard/src/dns.rs"]
+
+[[endpoint]]
+host = "conncheck.opensuse.org"
+purpose = "NetworkManager connectivity check that detects captive portals (hotel and cafe Wi-Fi)"
+flag = "none (NetworkManager connectivity check, on by default)"
+consent = "always_on"
+where = ["obs/packages/vilna-branding/conncheck-vilna.conf"]
+
+[[endpoint]]
+host = "creativecommons.org"
+purpose = "Link to the CC BY 4.0 licence shown with the Open-Meteo credit; opened in the browser only when the person follows it"
+flag = "none"
+consent = "explicit_user_action"
+where = ["gloxi/src/gloxi/open_meteo_source.py"]
+
+[[endpoint]]
+host = "denikn.cz"
+purpose = "News feed of Deník N (cs) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "dl.flathub.org"
+purpose = "Flathub remote: default Flatpak apps and runtimes installed in the background by vilna-flatpak-defaults"
+flag = "vilna-flatpak-defaults.service"
+consent = "always_on"
+where = ["obs/packages/vilna-flatpak-defaults/vilna-flatpak-defaults.sh"]
+
+[[endpoint]]
+host = "dns.quad9.net"
+purpose = "Quad9 DNS-over-TLS resolver used by systemd-resolved for internet names"
+flag = "none (default resolver; the person may switch to Mullvad)"
+consent = "always_on"
+where = ["obs/packages/vilna-branding/50-vilna-dns.conf"]
+
+[[endpoint]]
+host = "docker.io"
+purpose = "Docker Hub: the official Debian image for the hidden Debian container, pulled the first time a .deb program is opened"
+flag = "none"
+consent = "explicit_user_action"
+where = ["debapps/src/vilna_deb/container.py"]
+
+[[endpoint]]
+host = "download.opensuse.org"
+purpose = "Package repository of Vilna OS on the openSUSE download server, used for system updates"
+flag = "none (system updates)"
+consent = "required_for_updates"
+where = ["obs/packages/Vilna-release/vilna.repo"]
+
+[[endpoint]]
+host = "downloads.claude.ai"
+purpose = "Anthropic's own package of Claude Desktop, downloaded by Flatpak when the person installs the extra-data wrapper"
+flag = "none"
+consent = "explicit_user_action"
+where = ["thirdparty/claude-desktop/io.github.stdenis1980.ClaudeDesktop.yml"]
+
+[[endpoint]]
+host = "downloads.cursor.com"
+purpose = "Vendor packages of Cursor and Grok Bot, downloaded by Flatpak when the person installs the extra-data wrapper"
+flag = "none"
+consent = "explicit_user_action"
+where = ["thirdparty/cursor/io.github.stdenis1980.Cursor.yml", "thirdparty/grok-bot/io.github.stdenis1980.GrokBot.yml"]
+
+[[endpoint]]
+host = "feeds.bbci.co.uk"
+purpose = "News feed of BBC News, BBC News Ukrainian (en, uk) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "feeds.elpais.com"
+purpose = "News feed of El País (es) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "feeds.meteoalarm.org"
+purpose = "MeteoAlarm weather warnings for the person's country"
+flag = "Shell settings weather-alerts and weather (both on by default); GLOXI_WEATHER_ALERTS for the weather tool (off by default)"
+consent = "default_on_setting"
+where = ["mcp/weather/src/vilna_mcp_weather/alerts.py", "shell-extension/vilna@stdenis1980.github.io/lib/alerts.js"]
+
+[[endpoint]]
+host = "files.pythonhosted.org"
+purpose = "PyPI file store: the Ukrainian stress dictionary for Gloxi's voice"
+flag = "none (voice download asked by the person)"
+consent = "explicit_user_action"
+where = ["gloxi/src/gloxi/voice/models.py"]
+
+[[endpoint]]
+host = "flatpak.vilnaos.com"
+purpose = "Vilna's own signed Flatpak repository, added in the background by vilna-flatpak-defaults"
+flag = "vilna-flatpak-defaults.service"
+consent = "always_on"
+where = ["obs/packages/vilna-flatpak-defaults/vilna.flatpakrepo"]
+
+[[endpoint]]
+host = "geocoding-api.open-meteo.com"
+purpose = "Open-Meteo geocoder: turns a place name into coordinates for the weather"
+flag = "GLOXI_WEATHER_GEOCODE (on unless off); [network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/weather/src/vilna_mcp_weather/geocode.py", "shell-extension/vilna@stdenis1980.github.io/lib/widgets.js"]
+
+[[endpoint]]
+host = "github.com"
+purpose = "Public feedback and security report forms, opened in the browser only after the person says open; project link in metadata"
+flag = "none"
+consent = "explicit_user_action"
+where = ["gloxi/src/gloxi/feedback.py", "gloxi/src/gloxi/voice/models.py", "shell-extension/vilna@stdenis1980.github.io/metadata.json"]
+
+[[endpoint]]
+host = "gitlab.com"
+purpose = "MeteoAlarm documents repository: the warning zone boundaries for the Shell weather alerts"
+flag = "Shell settings weather-alerts and weather (both on by default)"
+consent = "default_on_setting"
+where = ["shell-extension/vilna@stdenis1980.github.io/lib/alerts.js"]
+
+[[endpoint]]
+host = "graph.microsoft.com"
+purpose = "Microsoft Graph: the drive id of the person's OneDrive after sign-in"
+flag = "none (cloud folders sign-in)"
+consent = "explicit_user_action"
+where = ["cloudfolders/src/vilna_cloudfolders/oauth.py"]
+
+[[endpoint]]
+host = "hotnews.ro"
+purpose = "News feed of HotNews (ro) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "huggingface.co"
+purpose = "Model files of Gloxi: language models, translation model and voice models, pinned by commit and SHA-256"
+flag = "none (download only after the person's yes)"
+consent = "explicit_user_action"
+where = ["gloxi/src/gloxi/engine.py", "gloxi/src/gloxi/translate_madlad.py", "gloxi/src/gloxi/voice/models.py"]
+
+[[endpoint]]
+host = "login.live.com"
+purpose = "Microsoft account sign-in page recognised during the cloud folders sign-in in the browser"
+flag = "none (cloud folders sign-in)"
+consent = "explicit_user_action"
+where = ["cloudfolders/src/vilna_cloudfolders/signin.py"]
+
+[[endpoint]]
+host = "login.microsoftonline.com"
+purpose = "Microsoft sign-in for cloud folders (OneDrive), opened in the person's browser"
+flag = "none (cloud folders sign-in)"
+consent = "explicit_user_action"
+where = ["cloudfolders/src/vilna_cloudfolders/gui.py", "cloudfolders/src/vilna_cloudfolders/oauth.py", "cloudfolders/src/vilna_cloudfolders/signin.py"]
+
+[[endpoint]]
+host = "lumo.protondownload.com"
+purpose = "Proton's own package of Lumo, downloaded by Flatpak when the person installs the extra-data wrapper"
+flag = "none"
+consent = "explicit_user_action"
+where = ["thirdparty/lumo/io.github.stdenis1980.Lumo.yml"]
+
+[[endpoint]]
+host = "meteoalarm.org"
+purpose = "Link to the MeteoAlarm website shown with a weather warning; opened in the browser only when the person follows it"
+flag = "none"
+consent = "explicit_user_action"
+where = ["mcp/weather/src/vilna_mcp_weather/alerts.py", "shell-extension/vilna@stdenis1980.github.io/lib/alerts.js"]
+
+[[endpoint]]
+host = "naciodigital.cat"
+purpose = "News feed of Nació Digital (ca) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "newsfeed.zeit.de"
+purpose = "News feed of Die Zeit (de) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "nv.ua"
+purpose = "News feed of NV (uk) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "observador.pt"
+purpose = "News feed of Observador (pt) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "oko.press"
+purpose = "News feed of OKO.press (pl) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "open-meteo.com"
+purpose = "Link to Open-Meteo shown as the credit for weather data; opened in the browser only when the person follows it"
+flag = "none"
+consent = "explicit_user_action"
+where = ["gloxi/src/gloxi/open_meteo_source.py", "gloxi/src/gloxi/secretary.py", "shell-extension/vilna@stdenis1980.github.io/prefs.js", "shell-extension/vilna@stdenis1980.github.io/widgets.js"]
+
+[[endpoint]]
+host = "praza.gal"
+purpose = "News feed of Praza Pública (gl) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "prod.download.desktop.kiro.dev"
+purpose = "Vendor package of Kiro, downloaded by Flatpak when the person installs the extra-data wrapper"
+flag = "none"
+consent = "explicit_user_action"
+where = ["thirdparty/kiro/io.github.stdenis1980.Kiro.yml"]
+
+[[endpoint]]
+host = "protonvpn.com"
+purpose = "Proton VPN sign-up page offered by the VPN introduction; opened in the browser only when the person chooses it"
+flag = "none"
+consent = "explicit_user_action"
+where = ["gloxi/src/gloxi/vpn_intro.py"]
+
+[[endpoint]]
+host = "recorder.ro"
+purpose = "News feed of Recorder (ro) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "registry.opensuse.org"
+purpose = "openSUSE's container registry: the default image of Distrobox, pulled when the person makes a container without naming an image"
+flag = "container_image_default in distrobox.conf"
+consent = "explicit_user_action"
+where = ["obs/packages/vilna-branding/vilna-distrobox.conf"]
+
+[[endpoint]]
+host = "releases.warp.dev"
+purpose = "Vendor package of Warp, downloaded by Flatpak when the person installs the extra-data wrapper"
+flag = "none"
+consent = "explicit_user_action"
+where = ["thirdparty/warp/io.github.stdenis1980.Warp.yml"]
+
+[[endpoint]]
+host = "reports.vilnaos.com"
+purpose = "Vilna's own report server: crash reports, feedback, bad answers and the usage record of test builds"
+flag = "installer choice for crash reports; /stats for usage sharing (asked once, test builds)"
+consent = "explicit_user_action"
+where = ["gloxi/src/gloxi/usage_share.py", "reports/client/src/send.rs"]
+
+[[endpoint]]
+host = "revistasao.cat"
+purpose = "News feed of Revista Saó (ca@valencia) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "search.vilnaos.com"
+purpose = "SearXNG instance of Vilna's testers, offered in the web search settings"
+flag = "web search setting (off by default), VILNA_SEARXNG_URL; [network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "opt_in_setting"
+where = ["gloxi/src/gloxi/search_access.py"]
+
+[[endpoint]]
+host = "speed.vilnaos.com"
+purpose = "Vilna's own LibreSpeed server for the internet speed test"
+flag = "VILNA_SPEEDTEST_SERVER (default https://speed.vilnaos.com)"
+consent = "explicit_user_action"
+where = ["sandro/systemd/vilna-mcp-speedtest@.service"]
+
+[[endpoint]]
+host = "suspilne.media"
+purpose = "News feed of Suspilne Novyny (uk) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "taz.de"
+purpose = "News feed of taz (de) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "theconversation.com"
+purpose = "News feed of The Conversation Europe (en) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "tvn24.pl"
+purpose = "News feed of TVN24 (pl) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "us-central1-apt.pkg.dev"
+purpose = "Vendor package of Antigravity, downloaded by Flatpak when the person installs the extra-data wrapper"
+flag = "none"
+consent = "explicit_user_action"
+where = ["thirdparty/antigravity/io.github.stdenis1980.Antigravity.yml"]
+
+[[endpoint]]
+host = "vilnaos.com"
+purpose = "Homepage named in Vilna's Flatpak repository file; not contacted by the system"
+flag = "none"
+consent = "explicit_user_action"
+where = ["obs/packages/vilna-flatpak-defaults/vilna.flatpakrepo"]
+
+[[endpoint]]
+host = "windsurf-stable.codeiumdata.com"
+purpose = "Vendor package of Devin Desktop, downloaded by Flatpak when the person installs the extra-data wrapper"
+flag = "none"
+consent = "explicit_user_action"
+where = ["thirdparty/devin-desktop/io.github.stdenis1980.DevinDesktop.yml"]
+
+[[endpoint]]
+host = "www.15min.lt"
+purpose = "News feed of 15min (lt) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.ansa.it"
+purpose = "News feed of ANSA (it) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.apuntmedia.es"
+purpose = "News feed of À Punt (ca@valencia) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.ara.cat"
+purpose = "News feed of Ara (ca) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.argia.eus"
+purpose = "News feed of Argia (eu) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.berria.eus"
+purpose = "News feed of Berria (eu) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.cbc.ca"
+purpose = "News feed of CBC News (en) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.ceskenoviny.cz"
+purpose = "News feed of České noviny (cs) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.diarilaveu.cat"
+purpose = "News feed of Diari La Veu (ca@valencia) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.digi24.ro"
+purpose = "News feed of Digi24 (ro) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.eitb.eus"
+purpose = "News feed of EITB (eu) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.eldiario.es"
+purpose = "News feed of elDiario.es (es) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.europapress.es"
+purpose = "News feed of Europa Press (es) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.franceinfo.fr"
+purpose = "News feed of franceinfo (fr) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.g4media.ro"
+purpose = "News feed of G4Media (ro) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.galiciaconfidencial.com"
+purpose = "News feed of Galicia Confidencial (gl) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.geonames.org"
+purpose = "Credit for the GeoNames city names in the weather tool; not contacted by the system"
+flag = "none"
+consent = "explicit_user_action"
+where = ["mcp/weather/src/vilna_mcp_weather/cities.py"]
+
+[[endpoint]]
+host = "www.internazionale.it"
+purpose = "News feed of Internazionale (it) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.irozhlas.cz"
+purpose = "News feed of iROZHLAS (cs) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.jornaldenegocios.pt"
+purpose = "News feed of Jornal de Negócios (pt) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.lemonde.fr"
+purpose = "News feed of Le Monde (fr) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.liberation.fr"
+purpose = "News feed of Libération (fr) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.lrt.lt"
+purpose = "News feed of LRT (lt) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.meteoalarm.org"
+purpose = "Link to the MeteoAlarm website in weather warnings; opened in the browser only when the person follows it"
+flag = "none"
+consent = "explicit_user_action"
+where = ["mcp/weather/src/vilna_mcp_weather/alerts.py"]
+
+[[endpoint]]
+host = "www.nosdiario.gal"
+purpose = "News feed of Nós Diario (gl) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.open.online"
+purpose = "News feed of Open (it) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.pravda.com.ua"
+purpose = "News feed of Ukrainska Pravda (uk) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.rainews.it"
+purpose = "News feed of Rai News (it) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.rtp.pt"
+purpose = "News feed of RTP Notícias (pt) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.spiegel.de"
+purpose = "News feed of Der Spiegel (de) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.tagesschau.de"
+purpose = "News feed of tagesschau (de) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.vilaweb.cat"
+purpose = "News feed of VilaWeb (ca) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.vz.lt"
+purpose = "News feed of Verslo žinios (lt) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "wyborcza.pl"
+purpose = "News feed of Gazeta Wyborcza (pl) in the catalog of the news tool"
+flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
+consent = "explicit_user_action"
+where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "opds.library.kiwix.org"
+purpose = "The catalog of offline references (Wikipedia, Wiktionary) a person chooses to download"
+flag = "offline references (off by default), GLOXI_REFERENCE"
+consent = "opt_in_setting"
+where = ["mcp/reference/src/vilna_mcp_reference/download.py"]
+
+[[endpoint]]
+host = "opds-spec.org"
+purpose = "A link relation name inside the OPDS catalog; nothing connects to it"
+flag = "none"
+consent = "explicit_user_action"
+where = ["mcp/reference/src/vilna_mcp_reference/download.py"]
+
+[[endpoint]]
+host = "www.ecb.europa.eu"
+purpose = "Euro reference rates of the European Central Bank for the exchange rate tool; the whole table is downloaded, amounts and currencies are not sent"
+flag = "[tools] rates (off by default), GLOXI_RATES; Sandro asks the person before the network call"
+consent = "opt_in_setting"
+where = ["mcp/rates/src/vilna_mcp_rates/sources.py"]
+
+[[endpoint]]
+host = "bank.gov.ua"
+purpose = "Official hryvnia rates of the National Bank of Ukraine for the exchange rate tool; the request carries only the date"
+flag = "[tools] rates (off by default), GLOXI_RATES; Sandro asks the person before the network call"
+consent = "opt_in_setting"
+where = ["mcp/rates/src/vilna_mcp_rates/sources.py"]

@@ -137,7 +137,7 @@
     </div>
     <div class="card">
       <h3>Demande d'abord</h3>
-      <p>Gloxi ne travaille que dans les dossiers que vous choisissez, et uniquement via Sandro, qui montre ce qui va changer, vous demande votre accord et tient un journal.</p>
+      <p>Gloxi ne travaille que dans les dossiers que vous choisissez, et uniquement via Sandro, qui montre quelle action il veut effectuer et sur quoi, vous demande votre accord et tient un journal.</p>
     </div>
   </div>
 
@@ -156,10 +156,11 @@
   </details>
   <details class="card situation">
     <summary><span>Et si l’assistant abîmait quelque chose ?</span> <span class="state state-now">À essayer</span></summary>
-    <p>Gloxi ne travaille que dans les dossiers que vous choisissez. Avant une modification, Sandro montre ce qui va se passer et attend votre « oui ». Dans la préversion, la protection est plus faible que celle de Vilna OS.</p>
+    <p>Gloxi ne travaille que dans les dossiers que vous choisissez. Avant une modification, Sandro montre ce que Gloxi veut faire et avec quel fichier et attend votre « oui ». Dans la préversion, la protection est plus faible que celle de Vilna OS.</p>
   </details>
   <details class="card situation">
     <summary><span>Mais où règle-t-on ça ?</span> <span class="state state-now">À essayer</span></summary>
+    <p class="say">Vous écrivez : <strong>« Active le thème sombre. »</strong></p>
     <p>Gloxi change le thème, l’éclairage nocturne, la taille du texte, le mode « ne pas déranger » et le son, et chaque changement peut être annulé. Il répond aussi aux questions sur Vilna grâce à l’aide intégrée.</p>
   </details>
   <details class="card situation">
@@ -246,6 +247,8 @@ flatpak install --user gloxi.flatpak</code></pre></li>
     <li>Lancez Gloxi depuis le menu des applications ou avec <code>flatpak run io.github.stdenis1980.Gloxi</code>. Au premier lancement, Gloxi demande avant de télécharger le modèle (Qwen3 4B, environ 2,5 Go) et vérifie sa somme de contrôle. Rien vous concernant n'est envoyé.</li>
   </ol>
   <p>Pour le supprimer : <code>flatpak uninstall --user io.github.stdenis1980.Gloxi</code> (ajoutez <code>--delete-data</code> pour effacer aussi le modèle et les réglages).</p>
+
+  <p><a href="/fr/alpha/">Testez Vilna avec nous</a></p>
 
   <h2 id="feedback">Vos retours</h2>
   <p>Nous voulons surtout savoir ce qui a marché, ce qui n'a pas marché et où Gloxi vous a surpris. Indiquez votre distribution, la quantité de mémoire et ce que vous avez demandé.</p>

@@ -422,11 +422,6 @@ def test_a_data_stream_with_a_damaged_end_is_refused(tmp_path: Path, kind: str) 
     refused(write(tmp_path, build_deb(data_payload=_damaged_end(kind))))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="an empty data.tar member (size 0) skips the data check and is accepted, "
-    "while dpkg-deb refuses it ('This does not look like a tar archive')",
-)
 def test_an_empty_data_archive_is_refused(tmp_path: Path) -> None:
     refused(write(tmp_path, build_deb(data_payload=("data.tar", b""))))
 

@@ -70,6 +70,9 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
+    "tools/release_image.py": (
+        "prepares and verifies the files of an image release (ADR 0028), which a CI runner does not hold; tools/test_release_image.py tests it in ci.yml"
+    ),
     "tools/check_searxng.py": (
         "lints the infra/searxng templates and is off unless VILNA_CHECK_SEARXNG=1; the folder still has findings, so ci.yml runs only tools/test_check_searxng.py for now"
     ),
@@ -156,6 +159,24 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/tester_selfcheck.py": (
         "an interactive checklist for alpha testers; its tests run in ci.yml"
     ),
+    "tools/check_crisis_lines.py": (
+        "it asks for a language on every line, which gloxi/src/gloxi/data/crisis_lines.toml gives only where it differs; off unless VILNA_CHECK_CRISIS_LINES=1; tools/test_check_crisis_lines.py tests it in ci.yml"
+    ),
+    "tools/advisory_page.py": (
+        "it builds an advisory page from data a person gives it, off unless VILNA_ADVISORY_PAGE=1; tools/test_advisory_page.py tests it in ci.yml"
+    ),
+    "tools/drive_report.py": (
+        "it reports on a drive from data a person collects, off unless enabled; tools/test_drive_report.py tests it in ci.yml"
+    ),
+    "tools/net_diagnose_portal.py": (
+        "it reads a network snapshot a person gives it, off unless enabled; tools/test_net_diagnose_d307.py tests it in ci.yml"
+    ),
+    "tools/secureboot_certs.py": (
+        "it reads Secure Boot certificate lists from the computer it runs on, off unless enabled; tools/test_secureboot_certs.py tests it in ci.yml"
+    ),
+    "tools/verify_download.py": (
+        "a person runs it on a downloaded image, off unless enabled; tools/test_verify_download.py tests it in ci.yml"
+    ),
     "tools/questionnaire_score.py": (
         "scores SUS and UEQ-S answers from an anonymised CSV a person supplies, "
         "off unless VILNA_QUESTIONNAIRE_SCORE=1; tools/test_questionnaire_score.py tests it in ci.yml"
@@ -184,8 +205,11 @@ NOT_A_CHECK: dict[str, str] = {
         "a service of the IONOS server, not a check: it runs there between Uptime Kuma and ntfy "
         "(infra/monitoring) and holds alerts in the shabbat quiet time; tools/test_quiet_gate.py tests it in ci.yml"
     ),
+    "tools/a11y_apps_tour.py": (
+        "a helper: tools/test_a11y_windows.py starts it for each program inside a display of its own"
+    ),
     "tools/a11y_audit.py": (
-        "a helper: the live tests of sandro (sandro/tests/a11y_tour.py) start it as a process "
+        "a helper: the screen reader tests (sandro, the installer, tools) start it as a process "
         "of their own to read the AT-SPI tree; it needs a desktop session, so it is not a check"
     ),
     "tools/quality_report.py": (

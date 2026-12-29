@@ -57,6 +57,13 @@ def used_messages() -> set[str]:
         "org.vilna.mcp.apps",
         "org.vilna.mcp.launcher",
         "org.vilna.gloxi.network",
+        "org.vilna.mcp.hardware",
+        "org.vilna.mcp.news",
+        "org.vilna.mcp.reference",
+        "org.vilna.mcp.reminders",
+        "org.vilna.mcp.speedtest",
+        "org.vilna.mcp.weather",
+        "org.vilna.mcp.websearch",
     ):
         found |= {op.summary for op in ManifestRegistry.builtin().get(tool).operations.values()}
     return found

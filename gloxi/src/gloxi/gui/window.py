@@ -1523,11 +1523,26 @@ class GloxiApp(Adw.Application):
             _("Show Gloxi and ask it a question"),
             _("TEXT"),
         )
+        # `gloxi-gtk --dictate`: speak, and the text goes to the clipboard, for
+        # any program (gui/dictation.py).
+        self.add_main_option(
+            "dictate",
+            0,
+            GLib.OptionFlags.NONE,
+            GLib.OptionArg.NONE,
+            _("Dictate text to the clipboard"),
+            None,
+        )
+        self._voice: voice_session.VoiceController | None = None
+        self._dictation = None  # gui.dictation.Dictation, made at the first use
+        self._styled = False
 
     def do_command_line(self, command_line: Gio.ApplicationCommandLine) -> int:
         options = command_line.get_options_dict()
         if options.contains("toggle"):
             self.toggle()
+        elif options.contains("dictate"):
+            self.dictate()
         elif options.contains("vpn"):
             self.talk_about_vpn()
         elif options.contains("ask"):
@@ -1546,20 +1561,37 @@ class GloxiApp(Adw.Application):
     def talk_about_vpn(self) -> None:
         """Bring Gloxi up with the VPN talk, as if the person typed /vpn."""
         self.activate()
-        window = self.get_active_window()
-        if isinstance(window, ChatWindow):
+        window = self._chat_window()
+        if window is not None:
             window.controller.submit("/vpn")
 
     def ask(self, question: str) -> None:
         """Bring Gloxi up and send a question, as if the person typed it."""
         self.activate()
         text = question.strip()[:MAX_ASK]
-        window = self.get_active_window()
-        if text and isinstance(window, ChatWindow):
+        window = self._chat_window()
+        if text and window is not None:
             window.controller.submit(text)
 
+    def _chat_window(self) -> ChatWindow | None:
+        """The conversation window; the dictation window is not it."""
+        return next((w for w in self.get_windows() if isinstance(w, ChatWindow)), None)
+
+    def dictate(self, token: str = "") -> None:
+        """Open the dictation window, or end the phrase it is hearing."""
+        from gloxi.gui.dictation import Dictation
+
+        self._style_display()
+        if self._dictation is None:
+            self._dictation = Dictation(self, available=voice_available())
+        self._dictation.trigger(token)
+
+    @property
+    def chat_voice(self) -> voice_session.VoiceController | None:
+        return self._voice
+
     def do_activate(self) -> None:
-        window = self.get_active_window()
+        window = self._chat_window()
         if window is None:
             window = self._build_window()
         if window is not None:
@@ -1576,13 +1608,13 @@ class GloxiApp(Adw.Application):
         if shell is not None and shell.side_panel:
             shell.toggle_side_panel()
             return
-        window = self.get_active_window()
+        window = self._chat_window()
         if window is not None and window.get_visible() and window.is_active():
             window.set_visible(False)  # the conversation stays as it is
             return
         self.activate()
-        window = self.get_active_window()
-        if isinstance(window, ChatWindow):
+        window = self._chat_window()
+        if window is not None:
             window.entry.grab_focus()
 
     def _bind_shortcut(self) -> None:
@@ -1593,10 +1625,8 @@ class GloxiApp(Adw.Application):
         GLib.timeout_add_seconds(3, self._bind_when_quiet)
 
     def _bind_when_quiet(self) -> bool:
-        window = self.get_active_window()
-        if isinstance(window, ChatWindow) and person_is_busy(
-            window.entry.get_text(), window.controller.busy
-        ):
+        window = self._chat_window()
+        if window is not None and person_is_busy(window.entry.get_text(), window.controller.busy):
             return True  # try again in a few seconds
         self._bind_waiting = False
         self._start_shortcut()
@@ -1607,19 +1637,18 @@ class GloxiApp(Adw.Application):
             return
         self._shortcut = GlobalShortcut(
             on_activated=self.toggle,
+            on_dictate=self.dictate if voice_available() else None,
             on_unavailable=lambda: print(
                 f"gloxi: no global shortcut; bind a key to: {FALLBACK_COMMAND}", file=sys.stderr
             ),
         )
         self._shortcut.start()
 
-    def _build_window(self) -> ChatWindow | None:
-        try:
-            settings = check_addresses(load_settings())
-        except ConfigError as exc:
-            print(f"gloxi: {exc}", file=sys.stderr)
-            self.quit()
-            return None
+    def _style_display(self) -> None:
+        """Gloxi's icons and Vilna's style, once, before the first window."""
+        if self._styled:
+            return
+        self._styled = True
         # Running from a source checkout: the owl from data/icons.
         icons = Path(__file__).resolve().parents[3] / "data" / "icons"
         if icons.is_dir():
@@ -1630,6 +1659,23 @@ class GloxiApp(Adw.Application):
             Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
         style.install()  # Vilna's colours and components (docs/design/style)
+
+    def _enable_voice(self, window: ChatWindow) -> None:
+        """The microphone and reading aloud are the window's own, with or without gloxid."""
+        if voice_available():
+            self._voice = voice_session.VoiceController(window, prefs=voice_session.load_prefs())
+            window.enable_voice(self._voice)
+
+    def _build_window(self) -> ChatWindow | None:
+        if self._dictation is not None:
+            self._dictation.release_hold()  # the conversation window keeps the app now
+        try:
+            settings = check_addresses(load_settings())
+        except ConfigError as exc:
+            print(f"gloxi: {exc}", file=sys.stderr)
+            self.quit()
+            return None
+        self._style_display()
         sock = service_socket()
         if sock.exists():
             # Vilna: the conversation, the models and Sandro are gloxid's.
@@ -1637,6 +1683,7 @@ class GloxiApp(Adw.Application):
                 self, None, shell=vilna_shell.connect(), prefs=panel.load_prefs(), service=sock
             )
             window.enable_programs(RemotePrograms(sock))
+            self._enable_voice(window)
             GLib.idle_add(lambda: window.controller.offer_intro() and False)
             return window
         local = ChatClient(settings.local)
@@ -1687,9 +1734,7 @@ class GloxiApp(Adw.Application):
         catalogue = programs(settings.tools_enabled)
         if catalogue is not None:
             window.enable_programs(catalogue)
-        if voice_available():
-            self._voice = voice_session.VoiceController(window, prefs=voice_session.load_prefs())
-            window.enable_voice(self._voice)
+        self._enable_voice(window)
         self._model_setup = window.model_setup = ModelSetup(settings, window)
         window.controller.model_declined = lambda: self._model_setup.declined
         self._model_setup.on_started = window.controller.warm
@@ -1705,8 +1750,8 @@ class GloxiApp(Adw.Application):
             self._shortcut.stop()
         for client in getattr(self, "_clients", []):
             client.close()
-        window = self.get_active_window()
-        if isinstance(window, ChatWindow) and isinstance(window.controller, RemoteController):
+        window = self._chat_window()
+        if window is not None and isinstance(window.controller, RemoteController):
             window.controller.close()
         if getattr(self, "_tools", None):
             self._tools.close()
@@ -1718,7 +1763,9 @@ class GloxiApp(Adw.Application):
             self._endpoint.stop()
         if getattr(self, "_model_setup", None):
             self._model_setup.stop()
-        if getattr(self, "_voice", None):
+        if self._dictation is not None:
+            self._dictation.stop()
+        if self._voice is not None:
             self._voice.stop()
         if getattr(self, "_sandro", None):
             self._sandro.stop()

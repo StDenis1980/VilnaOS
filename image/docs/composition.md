@@ -1,6 +1,6 @@
 # Структура і склад образу Vilna
 
-Стан: **чернетка v0.5** (2 листопада 2026). Документ визначає, з яких шарів складається Vilna, що ми беремо з openSUSE Aeon без змін, що замінюємо і що додаємо. Машиночитний список пакетів — [`../packages.yaml`](../packages.yaml).
+Стан: **чернетка v0.5** (2 листопада 2026). Документ визначає, з яких шарів складається Vilna, що ми беремо з Aeon Desktop без змін, що замінюємо і що додаємо. Машиночитний список пакетів — [`../packages.yaml`](../packages.yaml).
 
 Збірка образу запланована на етап 2 дорожньої карти (квітень–вересень 2027, див. [`../../docs/roadmap.md`](../../docs/roadmap.md)). Склад визначаємо вже зараз, паралельно з Gloxi 0.1, щоб компоненти Gloxi й Sandro одразу писалися під реальну систему.
 
@@ -106,6 +106,7 @@
 | `vilna-mcp-apps` | MCP-сервер «програми»: пошук, встановлення, оновлення і видалення Flatpak через libflatpak від системного користувача `vilna-apps` (polkit дає йому лише це, без нових джерел), і `vilna-mcp-launcher` — запуск встановленої програми; лише через Sandro ([ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md), [`mcp/apps`](../../mcp/apps/README.md)) | Apache-2.0 |
 | `vilna-software-picks` | Добірка «Рекомендовано Vilna»: метадані AppStream, за якими GNOME Software показує вибрані програми Flathub (ADR 0012) | GPL-3.0-or-later |
 | `vilna-windisk` | Диск Windows поруч ([ADR 0035](../../docs/adr/0035-windows-disk.md)): знімає заборону openSUSE на драйвер `ntfs3`, розділи NTFS на внутрішніх дисках відкриває через ntfs3 лише для читання (теки OneDrive і Dropbox з «Файлами на вимогу» стають теками), служба користувача каже про файли лише в хмарі | GPL-3.0-or-later |
+| `vilna-erase` | «Стерти все» перед продажем чи передачею комп'ютера ([ADR 0044](../../docs/adr/0044-erase-computer.md)): знищує ключі зашифрованого диска й вимикає комп'ютер; лише людина з паролем адміністратора | GPL-3.0-or-later |
 | `vilna-mcp-mail` | MCP-сервер «пошта» (IMAP / SMTP) | Apache-2.0 |
 | `llama.cpp` (`llama-server`) | Рушій локальної моделі. Перевірити, чи є актуальний пакет у Tumbleweed; якщо ні — збираємо самі | MIT (upstream) |
 | `vilna-model-default` | Ваги моделі за замовчуванням (GGUF; пропозиція — Qwen3 4B Q4_K_M, ≈2,5 ГБ, ADR 0008) у `/usr/share/vilna/models`; оновлюється рідко | Ліцензія моделі |
@@ -132,9 +133,9 @@
 | `systemd-icon-branding-openSUSE` | — (прибрано) | Нікому в образі не потрібен |
 | `gnome-backgrounds` (лишається) | `vilna-backgrounds` | Сім пар шпалер (світла й темна): «Сонце» (за замовчуванням), «Схід», «Тюльпан», «Соняшник», «Волошка», «Мальва», «Blavet»; петриківський розпис майстрів — пізніше, після договорів |
 
-`gio-branding-openSUSE` поки лишається: конфігурація openSUSE:Factory (`image_package_conflicts`) забороняє `gio-branding-upstream` в усіх образах KIWI, тож образ із ним не розв'язується. Його `20_openSUSE-branding.gschema.override` перекриває `30_Vilna.gschema.override` (логотип на екрані входу, тема, док). Замінимо власним `gio-branding-Vilna`, коли буде що в ньому налаштувати (шпалери).
+`gio-branding-openSUSE` і `distrobox-branding-openSUSE` замінено власними `gio-branding-Vilna` і `distrobox-branding-Vilna` (пакет `vilna-branding`). `obs/tools/check_images.py --resolve` у CI і `config.sh` під час збірки образу зупиняються з помилкою, якщо в образі з'являється пакет брендування openSUSE чи Aeon.
 
-Ще лишаються пакети openSUSE без `branding` в назві брендування, але з налаштуваннями openSUSE: `distrobox-branding-openSUSE` (образ контейнера за замовчуванням), `chrony-pool-openSUSE`, `libcontainers-openSUSE-policy`, `openSUSE-build-key`, `aeon-check`. Їх замінимо, коли будуть свої налаштування або сервери.
+Ще лишаються пакети openSUSE без `branding` в назві брендування, але з налаштуваннями openSUSE: `libcontainers-openSUSE-policy`, `openSUSE-build-key`, `aeon-check`. Їх замінимо, коли будуть свої налаштування або сервери. Замість `chrony-pool-openSUSE` стоїть `chrony-pool-Vilna`: час з NTS від Netnod (Швеція), PTB (Німеччина) й TimeNL (Нідерланди), а якщо NTS заблоковано, звичайний NTP від PTB.
 
 #### Правила торгових марок openSUSE
 

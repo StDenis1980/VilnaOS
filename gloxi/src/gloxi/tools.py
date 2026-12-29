@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import quote
 
-from gloxi import compact, net_consent, saved_place
+from gloxi import compact, langid, net_consent, saved_place
 from gloxi.actionlog import ActionLog
 from gloxi.net_permission import NetPermission
 
@@ -258,6 +258,8 @@ class ToolOutcome:
     # The Keros rule ids of ``warnings``, in the same order: the window
     # translates them (gloxi.gui.cards); the descriptions stay for the model.
     warning_rules: tuple[str, ...] = ()
+    # What the operation does, as its manifest says it (English; shown translated).
+    title: str = ""
     # What the program returned, for Gloxi's own fixed steps (gloxi.mail_flow);
     # the model gets only ``for_model``.
     result: Any = field(default=None, compare=False, repr=False)
@@ -266,11 +268,17 @@ class ToolOutcome:
     arguments: Any = field(default=None, compare=False, repr=False)
 
     def summary(self) -> str:
-        what = f"{self.label}: {self.operation}"
+        what = operation_title(self.title) or f"{self.label}: {self.operation}"
         if self.path:
             what += f" {_short(self.path)}"
         if self.status == "denied":
-            return _("{what} (denied: {message})").format(what=what, message=self.message)
+            from gloxi.gui.cards import SANDRO_SAYS, said
+
+            # In English the line keeps Sandro's own words.
+            why = said(self.message)
+            if why == SANDRO_SAYS.get(self.message):
+                why = self.message
+            return _("{what} (denied: {message})").format(what=what, message=why)
         if self.status != "done":
             return _("{what} (error: {message})").format(what=what, message=self.message)
         if self.warnings:
@@ -292,12 +300,56 @@ class ToolOutcome:
             "warnings": list(self.warnings),
             "rules": list(self.warning_rules),
         }
+        if operation_title(self.title):
+            card["title"] = self.title
         if self.status == "done" and self.label == "files" and self.operation == "search":
             card["files"] = found_files(self.result)
         return decorate_card(card, self.result, enabled=credit_enabled())
 
 
 MAX_FOUND_FILES = 3
+
+
+def operation_title(title: str) -> str:
+    """A manifest's summary in the person's language, or "" without a translation.
+
+    Sandro's window has the same words. In English the card keeps "program: operation".
+    """
+    if not title:
+        return ""
+    try:
+        from sandro.i18n import _ as sandro_
+    except ImportError:
+        return ""
+    shown = sandro_(title)
+    return shown if shown != title else ""
+
+
+# The summaries of org.vilna.mcp.files.toml: the files functions are Gloxi's own.
+FILE_TITLES = {
+    "list": "List a folder",
+    "search": "Search files by name and text",
+    "read": "Read a file",
+    "create": "Create a file",
+    "write": "Change a file",
+    "delete": "Delete a file",
+}
+
+
+def person_reason(reason: str, title: str) -> str:
+    """The model's reason, or what the action does when the model wrote it in English.
+
+    Sandro's window shows the reason as it is, so "To change the date in the
+    file" stood in a Ukrainian window (laptop, 28.12).
+    """
+    ui = (langid.ui_language() or "en").split("@")[0]
+    if ui == "en" or not title:
+        return reason
+    if ui == "uk":
+        english = not any("\u0400" <= c <= "\u04ff" for c in reason)
+    else:
+        english = langid.guess(reason) == "en"
+    return (operation_title(title) or reason) if english else reason
 
 
 def found_files(result: Any) -> list[str]:
@@ -334,6 +386,8 @@ class ProgramOperation:
     program_stems: tuple[str, ...] = ()
     # The Sandro level of the operation (R0..R4): only what changes something is logged.
     level: str = ""
+    # The manifest's summary: the action's name on the card.
+    summary: str = ""
 
     def words(self) -> set[str]:
         return _words(f"{self.function} {self.description} {self.about}")
@@ -962,7 +1016,8 @@ class FileTools:
                 query = result.get("query")
                 if program.tool == WEBSEARCH_TOOL and isinstance(query, str):
                     self.confirm_wanted = (name, raw_arguments, query)
-            return replace(outcome, label=program.label)
+            title = program.summary if _own_tool(program.tool) else ""
+            return replace(outcome, label=program.label, title=title)
         op_name = name.removeprefix("files_")
         op = OPERATIONS.get(op_name) if name.startswith("files_") else None
         # Only what was offered; before Sandro answered sandro.tools, what
@@ -991,7 +1046,10 @@ class FileTools:
             f"Gloxi wants to {op.description.lower()}"
         )
 
-        return self._request(op, path, arguments, reason[:MAX_REASON], user_turn)
+        title = FILE_TITLES[op.name]
+        reason = person_reason(reason, title)
+        outcome = self._request(op, path, arguments, reason[:MAX_REASON], user_turn)
+        return replace(outcome, title=title)
 
     def flow_ready(self, *names: str) -> bool:
         """Whether Sandro lists all of these flow operations (``FLOW_OPERATIONS``)."""
@@ -1050,6 +1108,8 @@ class FileTools:
             return _error(op.name, None, "the arguments must be a JSON object")
         reason = plain_line(str(args.pop("reason", "") or ""))
         reason = reason or f"Gloxi wants to use {op.label}: {op.name}"
+        if _own_tool(op.tool):
+            reason = person_reason(reason, op.summary)
         if op.tool == WEBSEARCH_TOOL:
             # Only the person's yes sets this, never the model's arguments.
             args.pop("confirmed", None)
@@ -2085,6 +2145,7 @@ def _program_operation(
         stems=_stems(tool, name),
         program_stems=_stems(tool, ""),
         level=str(op.get("level") or ""),
+        summary=summary,
     )
 
 

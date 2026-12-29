@@ -15,6 +15,10 @@ A 64-bit Intel or AMD processor and at least 8 GB of memory; 16 GB is more comfo
 
 Vilna keeps system states before updates. To go back, ask Gloxi: it shows the saved states (number, date, which one is running) and offers a rollback to the one you choose. A rollback is a risky action: Sandro asks your permission every time and shows the state number, and Gloxi does not do it by itself. Only an administrator can roll back. It takes effect after a restart, and the rollback itself can be undone by returning to the previous state. Your personal files are not lost.
 
+## How do I erase everything before I sell or give away the computer?
+
+Open "Erase everything", read what will be erased and what stays, type the name of the computer and the administrator password. The computer switches off, and the data can no longer be opened, neither with the password nor with the recovery key. This cannot be undone, so copy what you need first. Backups and files in clouds stay. A disk that is not encrypted cannot be erased this way. Gloxi cannot do it for you.
+
 ## How do I install a program from a .deb file?
 
 Double-click the `.deb` file: the `vilna-deb` window opens. It shows the name, version, author, size and checksum, and warns that the program runs outside the sandbox and sees your home folder; the first time Vilna downloads about 300 MB for a separate Debian container. For known programs the window first offers the store version (Flatpak). Installing needs you to press the "Install" button. To remove the program, right-click it or use `vilna-deb remove`.
@@ -57,9 +61,39 @@ Open "Appearance" in the system settings and choose the dark style (dark mode). 
 
 No. By default Gloxi uses the model on your computer and your conversations do not leave it. You turn the cloud on yourself, with your own key to a service you choose, and personal data is masked on your device before sending. What the service does with the masked text is set by its own policy. Gloxi sends no usage statistics; feedback and crash reports leave the computer only with your consent.
 
+## Can Gloxi show the news, and where does it get the headlines?
+
+Yes, when this ability is turned on in the Gloxi settings (it is off by default). Gloxi reads only the sources from the catalogue that you chose yourself, and shows the headlines with the source name, the time and a link. It does not return the article texts and does not invent anything: if there is no network or the source did not answer, it says plainly that there is no news. News is live data, so it needs network access, and Gloxi asks for permission for it.
+
+## Can Gloxi tell me what computer I have, the disk, memory, battery, Wi-Fi?
+
+Yes, when the hardware tool is turned on (it is off by default). Gloxi only reads: the processor model, the memory, the graphics card, the free space on the disks, the wear and charge of the battery, the speed and signal of Wi-Fi or the cable, and which system services have failed. It does not show serial numbers, MAC and IP addresses, network names, the computer name or the user name. This tool does not measure internet speed. Drivers in Vilna come with the kernel and the system update, so the answer to "do the drivers need updating" is a system update.
+
+## How do I set a reminder or an alarm through Gloxi?
+
+Say, for example, "remind me at 18:00 to buy bread" or "in 20 minutes turn off the stove". Gloxi sets the reminder, and a separate service shows it at its time. A one-time reminder is not repeated after it is shown. You can list and cancel reminders in words, and a cancellation can be undone. This ability is turned on in the Gloxi settings (it is off by default) and does not need the network.
+
+A repeating reminder, including an alarm, can be asked for every day, on weekdays, on weekends, every week, every two weeks, every month or every year. It rings at the same time by the local clock, so the change to summer or winter time does not shift it. Weekly and longer repeats are counted from the first time: "every month on the 31st" rings on the last day of a shorter month, and on the 31st again when the month has that day. Every year on 29 February it rings on 28 February in a year that is not a leap year, and on 29 February again in a leap year. Gloxi sets a weekly, monthly or yearly repeat only when it is clear which day to start from; otherwise it asks instead of inventing a date. Gloxi does not set a repeat with an end, such as "until March" or "5 times", and says so.
+
+If the computer was off, a missed reminder is shown once after it is turned on, marked as late when more than 5 minutes have passed. A repeating one then moves on to the next future time and does not show each missed time separately.
+
+Cancelling a repeating reminder cancels the whole series. Skipping only one time is not possible yet.
+
+## How do I bring memory from another assistant into Gloxi?
+
+Open the Gloxi window and press the "What Gloxi remembers about you" button at the top, then "Bring memory from another assistant". Ask your old assistant to write out what it remembers about you and the instructions you gave it (the "Copy the request" button copies such a request), and paste the answer. Or press "Choose a file…" and choose a .md or .txt file, or a ZIP archive with such files. Gloxi does not bring over a whole chat history. Everything stays on this computer. The same works on the command line with `gloxi memory import`: a file, or `-` for pasted text.
+
+Press "Show entries": Gloxi shows the entries it found, and none of them is ticked in advance. Only the ones you tick yourself and save with "Save ticked" are stored. On the command line, `gloxi memory import` without `--keep` only shows the numbered entries and saves nothing; to save, run it again with `--keep` and the numbers, for example `--keep 1,3-5`.
+
+An entry that Gloxi already remembers is marked "Already remembered" and is not saved a second time. Passwords and secrets, payment card numbers and IBANs that Gloxi recognises are not shown and are never saved. An entry that reads like an order to the assistant gets the note "Reads like an order to the assistant: check it"; it is saved only if you tick it yourself. Gloxi remembers at most 50 facts.
+
 ## How do I turn on web search in Gloxi, where do I enter the tester password or the Brave key?
 
 Open the Gloxi window and press the "Web search" button at the top (the globe icon). Turn on "Let Gloxi search the web" (off by default; it takes effect the next time Gloxi starts). Testers choose "A SearXNG server", keep the address https://search.vilnaos.com and enter the name and password they were given; your own SearXNG server is entered the same way. The other choice is Brave Search with your own key, which you get from Brave under its terms. Press "Save". The password and the key are kept in the GNOME keyring. The service you choose gets what you search for. "Remove" erases what was saved.
+
+## Does Gloxi know the weather, and where does it get it?
+
+Gloxi gets the weather and a forecast for 1–7 days from Open-Meteo, when the weather tool is turned on and you allowed the network. The request carries only coordinates rounded to 0.1°, without the name of the place. If the tool is missing or the network is off, Gloxi says plainly that there is no data, instead of inventing a temperature or a forecast.
 
 ## Does Gloxi tell whether a letter or a message is a scam?
 
@@ -81,6 +115,28 @@ Yes. Gloxi can read a PDF from an allowed folder (at first `~/Documents`) or a f
 
 Yes, with limits. Steam is in the Store (section "Games") as a Flatpak, marked as non-free software because it is a closed program from Valve; most Windows games run in it through Proton. Epic Games has no client for Linux, so Vilna offers Heroic Games Launcher, a free program that opens your Epic, GOG and Amazon libraries. Lutris is also in the Store. Games with kernel-level anti-cheat (for example Fortnite and Valorant) do not run on Linux at all, and a few others refuse to start. Gloxi can find and install these programs, and Sandro asks for your confirmation first.
 
+## Do Netflix, Spotify and other film and music services work on Vilna?
+
+Many of them should work in the Firefox browser, but we have not tested them on Vilna yet. For services with content protection (DRM), turn on "Play DRM-controlled content" in the Firefox settings, and under "Add-ons and themes", "Plugins", leave Widevine on "Always Activate". Netflix does not work in a Firefox private window. You usually do not need to install codecs yourself: keep Firefox and the programs from the Store up to date.
+
+The quality depends on the service. Netflix states up to 1080p for Linux, but does not guarantee that it works, and its support does not help with Linux. Prime Video gives only standard definition outside Windows and macOS. The Spotify web player plays at 128 kbit/s for free and 256 kbit/s with Premium. Do not count on 4K in a browser on Linux, and downloading a film to watch without internet is usually possible only in the app on a phone or tablet. For other services, check on their website whether Linux is named. Do not install "DRM bypass" tools: they break the terms of the services.
+
+## How do I use online banking and confirmation codes from my phone on Vilna?
+
+If your bank has a web version, open it in Firefox: sign in, and confirm the sign-in or a transfer as before, that is in the bank's app on your phone or with an SMS code. Phone banking apps do not install on Vilna. Some banks serve private customers only on the phone (monobank, for example): then use the phone. If your bank accepts a hardware security key (in Poland these include PKO BP, ING and Pekao), plug the key in before the browser asks for it: Firefox may not see a key plugged in later. Transfers may still need the phone. Type the bank's address yourself, do not follow links in emails and SMS, and tell no one the codes from your phone, Gloxi included.
+
+## Which file system should a USB stick use between Windows, Mac and Vilna? Will a Mac disk open?
+
+For a USB stick or external disk that moves between Windows, Mac and Vilna, use exFAT: all three systems read and write it, and it takes large files. FAT32 is only needed for old devices, because it does not accept a file of 4 GB or more. NTFS suits Windows, but a Mac usually only reads it. Formatting erases everything on the stick, so copy your files elsewhere first. In the "Disks" program exFAT may be under "Other".
+
+Vilna does not open Mac disks in the APFS format (including Time Machine backups). The disk is not broken: on the Mac, copy the files to an exFAT stick or send them over the network or cloud. A BitLocker disk encrypted on Windows should open with its password or recovery key, but we have not tested this on Vilna yet. LUKS encryption in "Disks" suits only disks you will open on Linux.
+
+## How do I safely remove a USB stick, and why does a Windows disk open read-only?
+
+Before you unplug a USB stick or external disk, press the eject icon next to its name in "Files" and wait until it is allowed. Data may still be being written after the copy window has gone, and if you unplug earlier, files can be damaged. If that happens, do not format first: open "Disks" and check the file system; an NTFS disk is most reliably checked on Windows.
+
+Vilna deliberately opens Windows partitions on the internal disk read-only, so as not to damage anything there: copy the file to your own folder and work on the copy. OneDrive files that are not actually on the disk will not open: download them in Windows first. If an external NTFS disk opened read-only, take it back to Windows, shut Windows down completely (with "Fast Startup" off) or eject the disk safely there.
+
 ## What can Gloxi do? What can you help me with?
 
 Gloxi is the assistant of the Vilna system and runs on your computer. Among other things it can:
@@ -92,6 +148,28 @@ Gloxi is the assistant of the Vilna system and runs on your computer. Among othe
 - show the state of backups and start a backup, and show the saved system states for rolling back an update.
 
 Gloxi does anything risky only after your "yes" through Sandro. Some abilities are turned on separately in the Gloxi settings: reminders, hardware information, weather and news. Live data from the network (weather, news) is available only when it is turned on and the network is allowed; otherwise Gloxi says plainly that there is no data.
+
+## Why does the clock show the wrong time, especially after Windows?
+
+Vilna takes the time from the internet by itself: from the time servers of Netnod (Sweden), PTB (Germany) and TimeNL (the Netherlands). First check the time zone: Settings, "System", "Date & Time".
+
+If the computer also has Windows, the time may be off by one or more hours after you switch from one system to the other. Vilna keeps the computer's clock in universal time (UTC), while Windows usually keeps it in local time. It is better to tell Windows that the clock is in UTC: in Windows open a command prompt as administrator and run
+
+```bat
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f
+```
+
+then restart the computer. Microsoft has called this setting undocumented and unsupported, and we have not tested it with Vilna yet. To undo it, run the same command with 0 instead of 1. We do not advise switching Vilna to local time instead: that can go wrong when the clocks change for summer time.
+
+## What is the disk recovery key, and when does the installer show it?
+
+If disk encryption is chosen during installation ("Encrypted, with a recovery key", "Encrypted, with a PIN at every start" or "Encrypted with a passphrase"), the Sandro screen "Confirm the installation" shows the recovery key before the installation starts: eight groups of eight letters, separated by dashes. If "Not encrypted" is chosen, there is no key.
+
+The key opens the encrypted disk if it does not open any other way. When the TPM chip opens the disk, the key is needed after a change of the hardware or of Secure Boot; with a PIN at start, also when the PIN is forgotten; with a passphrase, when it is forgotten. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna. Nobody else has the key, not even Vilna.
+
+You can write the key down or take a photo of it, save it as a file on a USB stick with "Save to a USB stick", or show it as a QR code for a phone camera with "Show as a QR code for a phone". For a screen reader there is the button "Read the key aloud". The key is not sent to the network, a printer or a cloud. The stick can only be a removable or USB disk, not the one the live system runs from and not the one Vilna is installed to; if there is more than one stick, leave only one. The file on the stick has a name with the words recovery key and the extension .txt. Saving again does not replace the older file: the new one gets a number in its name. If the stick was plugged in after the plan was made, it has to be taken out before the installation.
+
+This step cannot be skipped while the disk is encrypted: the install button becomes available only after you type two random groups of the key and tick "I saved the key, and not only on this computer". "Back to the plan" installs nothing; if you come back to this screen later, the key is the same. The temporary copy of the key that the installation itself uses is overwritten and removed by the installer afterwards.
 
 ## How do I sign a document in Ukraine with an electronic signature: Diia.Signature, a qualified signature, a key file?
 

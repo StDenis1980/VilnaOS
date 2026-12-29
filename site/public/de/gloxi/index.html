@@ -137,7 +137,7 @@
     </div>
     <div class="card">
       <h3>Fragt zuerst</h3>
-      <p>Gloxi arbeitet nur in den Ordnern, die du auswählst, und nur über Sandro. Sandro zeigt, was sich ändert, fragt dich und führt ein Protokoll.</p>
+      <p>Gloxi arbeitet nur in den Ordnern, die du auswählst, und nur über Sandro. Sandro zeigt, welche Aktion Gloxi ausführen will und womit, fragt dich und führt ein Protokoll.</p>
     </div>
   </div>
 
@@ -156,10 +156,11 @@
   </details>
   <details class="card situation">
     <summary><span>Und wenn der Assistent etwas kaputt macht?</span> <span class="state state-now">Zum Ausprobieren</span></summary>
-    <p>Gloxi arbeitet nur in den Ordnern, die Sie wählen. Vor einer Änderung zeigt Sandro, was passieren wird, und wartet auf Ihr „Ja“. In der Vorschauversion ist der Schutz schwächer als später in Vilna OS.</p>
+    <p>Gloxi arbeitet nur in den Ordnern, die Sie wählen. Vor einer Änderung zeigt Sandro, was Gloxi tun will und mit welcher Datei, und wartet auf Ihr „Ja“. In der Vorschauversion ist der Schutz schwächer als später in Vilna OS.</p>
   </details>
   <details class="card situation">
     <summary><span>Wo stellt man das bloß ein?</span> <span class="state state-now">Zum Ausprobieren</span></summary>
+    <p class="say">Sie schreiben: <strong>„Schalte den dunklen Stil ein.“</strong></p>
     <p>Gloxi ändert Stil, Nachtlicht, Textgröße, „Nicht stören“ und Ton, und jede Änderung lässt sich rückgängig machen. Fragen zu Vilna beantwortet es aus der eingebauten Hilfe.</p>
   </details>
   <details class="card situation">
@@ -246,6 +247,8 @@ flatpak install --user gloxi.flatpak</code></pre></li>
     <li>Starte Gloxi aus dem Anwendungsmenü oder mit <code>flatpak run io.github.stdenis1980.Gloxi</code>. Beim ersten Start fragt Gloxi, bevor es das Modell herunterlädt (Qwen3 4B, etwa 2,5 GB), und prüft dessen Prüfsumme. Dabei wird nichts über dich gesendet.</li>
   </ol>
   <p>Zum Entfernen: <code>flatpak uninstall --user io.github.stdenis1980.Gloxi</code> (mit <code>--delete-data</code> werden auch Modell und Einstellungen gelöscht).</p>
+
+  <p><a href="/de/alpha/">Teste Vilna mit uns</a></p>
 
   <h2 id="feedback">Rückmeldung</h2>
   <p>Am meisten interessiert uns, was funktioniert hat, was nicht und wo Gloxi dich überrascht hat. Nenne bitte deine Distribution, wie viel Arbeitsspeicher du hast und worum du gebeten hast.</p>

@@ -1054,7 +1054,15 @@ async function widgets() {
     const [time] = texts(widget('vilnaClock'));
     check('widgets: the clock shows the time', /^\d{1,2}:\d{2}$/.test(time ?? ''), true);
     const weatherText = () => texts(widget('vilnaWeatherWidget'));
-    check('widgets: weather for the capital by default (Madrid)',
+    // Nothing chosen: nothing is asked for, although the clock is in Madrid.
+    check('widgets: no weather until a town is chosen',
+        await waitFor(() => weatherText().includes('Choose a town'), 5000)
+            && !weatherText().some(s => s.includes('Madrid')) || weatherText(), true);
+    check('widgets: and no warnings', [theWidgets()?.weatherAlerts?.status, theWidgets()?.weatherAlerts?.alerts.length],
+        ['off', 0]);
+    const madrid = new GLib.Variant('(sdd)', ['Madrid', 40.42, -3.70]);
+    settings.set_value('weather-location', madrid);
+    check('widgets: the weather of the chosen town',
         await waitFor(() => weatherText().includes('Madrid · Clear · ↑21° ↓11°'), 5000) && weatherText().includes('18°') || weatherText(),
         true);
     // Small by default: no values, no forecast until «Expand».
@@ -1129,9 +1137,9 @@ async function widgets() {
             'Yellow warning: Fog · until T', 'Yellow Fog Warning issued for Spain - Área de prueba',
             'EUMETNET – MeteoAlarm · issued T']);
     check('warnings: words already in the person\u2019s language, Gloxi not asked', gloxiRequests.length, 0);
-    // The first refresh came before passwordFields() turned the extension
-    // off and on, which took its notification away; the warning was
-    // remembered, so it did not come again.
+    // The town was chosen just now, so the warning's notification has come.
+    // Starting the widgets again takes it away; the warning is remembered,
+    // so it does not come again.
     const stateFile = GLib.build_filenamev([GLib.get_user_state_dir(), 'vilna', 'alerts-notified.json']);
     const notified = () => {
         try {
@@ -1142,6 +1150,11 @@ async function widgets() {
     };
     const warningNotes = () => Main.messageTray.getSources().flatMap(s => s.notifications ?? [])
         .filter(n => /warning:/.test(n.title)).map(n => [n.title, n.urgency]);
+    await waitFor(() => notified() && warningNotes().length === 1, 5000);
+    settings.set_boolean('widgets', false);
+    settings.set_boolean('widgets', true);
+    await waitFor(() => alertTexts().length === 6, 10000);
+    await sleep(500);
     check('warnings: remembered, so it comes once', [notified(), warningNotes()], ['["test.orange.wind"]', []]);
     // Forget it and start the widgets again: the orange one comes, the
     // yellow one does not.
@@ -1179,6 +1192,9 @@ async function widgets() {
     settings.set_value('weather-location', new GLib.Variant('(sdd)', ['València', 39.47, -0.38]));
     check('widgets: a chosen place wins', await waitFor(() => weatherText()[2]?.startsWith('València · '), 5000), true);
     settings.set_value('weather-location', new GLib.Variant('(sdd)', ['', 0, 0]));
+    check('widgets: a forgotten town takes its weather with it',
+        await waitFor(() => weatherText().includes('Choose a town'), 5000), true);
+    settings.set_value('weather-location', madrid);
     await waitFor(() => weatherText()[2]?.startsWith('Madrid · '), 5000);
     settings.set_boolean('weather', false);
     await sleep(200);

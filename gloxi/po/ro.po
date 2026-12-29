@@ -325,7 +325,7 @@ msgstr "Bine, nu s-a salvat și nu s-a trimis nimic."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Doriți să adăugați ceva, de exemplu care este răspunsul corect? (Enter pentru a sări)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/dictation.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Anulare"
 
@@ -1083,12 +1083,20 @@ msgid "The content {what}."
 msgstr "Conținutul {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The question could not be shown"
+msgstr "Întrebarea nu a putut fi afișată"
+
+#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Ce am azi?"
 
 #: src/gloxi/gui/cards.py
 msgid "What's new in my mail?"
 msgstr "Ce e nou în e-mailul meu?"
+
+#: src/gloxi/gui/cards.py
+msgid "You did not answer in time"
+msgstr "Nu ați răspuns la timp"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"
@@ -1194,6 +1202,62 @@ msgstr "{model} la {host}, date private mascate"
 msgid "{model}, on this computer"
 msgstr "{model}, pe acest calculator"
 
+#: src/gloxi/gui/dictation.py
+msgid "Click “Copy” to put the text on the clipboard."
+msgstr "Apăsați „Copiază” pentru a pune textul în clipboard."
+
+#: src/gloxi/gui/dictation.py
+msgid "Close"
+msgstr "Închide"
+
+#: src/gloxi/gui/dictation.py
+msgid "Copied. Close this window, then press Ctrl+V where you need the text (Ctrl+Shift+V in a terminal)."
+msgstr "Copiat. Închideți această fereastră, apoi apăsați Ctrl+V unde aveți nevoie de text (Ctrl+Shift+V într-un terminal)."
+
+#: src/gloxi/gui/dictation.py
+msgid "Copy"
+msgstr "Copiază"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictate again"
+msgstr "Dictează din nou"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation"
+msgstr "Dictare"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation is not available: this Gloxi has no speech recognition."
+msgstr "Dictarea nu este disponibilă: acest Gloxi nu are recunoaștere vocală."
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download"
+msgstr "Descarcă"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download Gloxi's voice?"
+msgstr "Descărcați vocea lui Gloxi?"
+
+#: src/gloxi/gui/dictation.py
+msgid "Finish"
+msgstr "Încheie"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Listening… press again to finish (Esc to cancel)"
+msgstr "Ascult… apăsați din nou pentru a termina (Esc pentru a anula)"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Not now"
+msgstr "Nu acum"
+
+#: src/gloxi/gui/dictation.py
+msgid "Speech recognition does not know your language yet."
+msgstr "Recunoașterea vocală nu vă cunoaște încă limba."
+
+#: src/gloxi/gui/dictation.py src/gloxi/voice/session.py
+msgid "The voice models are still downloading."
+msgstr "Modelele de voce încă se descarcă."
+
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
 msgid "Bring memory from another assistant"
 msgstr "Aduceți memoria de la alt asistent"
@@ -1237,6 +1301,10 @@ msgstr "Ce își amintește Gloxi despre dumneavoastră"
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A card number: never saved"
 msgstr "Un număr de card: nu se salvează niciodată"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A passport or ID number: never saved"
+msgstr "Un număr de pașaport sau de identitate: nu se salvează niciodată"
 
 #: src/gloxi/gui/memory_import_dialog.py
 msgid "A password or secret: never saved"
@@ -1419,6 +1487,10 @@ msgstr "Căutare pe web"
 msgid "Where to search"
 msgstr "Unde să caute"
 
+#: src/gloxi/gui/shortcuts.py src/gloxi/gui/window.py
+msgid "Dictate text to the clipboard"
+msgstr "Dictează text în clipboard"
+
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
 msgstr "Afișați sau ascundeți Gloxi"
@@ -1505,14 +1577,6 @@ msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / deschide această listă"
 
 #: src/gloxi/gui/window.py
-msgid "Download"
-msgstr "Descarcă"
-
-#: src/gloxi/gui/window.py
-msgid "Download Gloxi's voice?"
-msgstr "Descărcați vocea lui Gloxi?"
-
-#: src/gloxi/gui/window.py
 msgid "Download the language model?"
 msgstr "Descărcați modelul de limbaj?"
 
@@ -1557,10 +1621,6 @@ msgid "Listening for “Hey Gloxi”"
 msgstr "Ascult „Hey Gloxi”"
 
 #: src/gloxi/gui/window.py
-msgid "Listening… press again to finish (Esc to cancel)"
-msgstr "Ascult… apăsați din nou pentru a termina (Esc pentru a anula)"
-
-#: src/gloxi/gui/window.py
 msgid "Model"
 msgstr "Model"
 
@@ -1579,10 +1639,6 @@ msgstr "Încă nu există dosare: Gloxi nu vede niciunul dintre fișierele dumne
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
 msgstr "Nu este instalat niciun program pentru Gloxi."
-
-#: src/gloxi/gui/window.py
-msgid "Not now"
-msgstr "Nu acum"
 
 #: src/gloxi/gui/window.py
 msgid "Not turned on: you said no in the Sandro window."
@@ -2342,6 +2398,21 @@ msgstr ""
 "În total {size}, păstrate în {folder}. Sunetul vocii dumneavoastră nu părăsește niciodată acest calculator și nu este salvat."
 
 #: src/gloxi/voice/session.py
+#, python-brace-format
+msgid ""
+"Gloxi can write down what you say on this computer, without the internet. For that it needs:\n"
+"\n"
+"{models}\n"
+"\n"
+"In total {size}, kept in {folder}. The sound of your voice never leaves this computer and is not saved."
+msgstr ""
+"Gloxi poate scrie ce spuneți pe acest calculator, fără internet. Pentru aceasta are nevoie de:\n"
+"\n"
+"{models}\n"
+"\n"
+"În total {size}, păstrate în {folder}. Sunetul vocii dumneavoastră nu părăsește calculatorul și nu este salvat."
+
+#: src/gloxi/voice/session.py
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "Nu s-a auzit nimic. Apăsați microfonul și vorbiți."
 
@@ -2372,10 +2443,6 @@ msgstr "Microfonul s-a oprit: {why}"
 #, python-brace-format
 msgid "The speech was not recognised: {why}"
 msgstr "Vorbirea nu a fost recunoscută: {why}"
-
-#: src/gloxi/voice/session.py
-msgid "The voice models are still downloading."
-msgstr "Modelele de voce încă se descarcă."
 
 #: src/gloxi/voice/session.py
 msgid "Ukrainian word stress"
