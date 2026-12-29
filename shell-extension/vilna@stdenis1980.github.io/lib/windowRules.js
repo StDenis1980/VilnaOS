@@ -31,15 +31,19 @@ export function windowRole(ids) {
 /**
  * Whether a window should be kept above all others.
  * The Sandro dialog always is: Gloxi above everything must never hide the
- * question Sandro is asking. Gloxi follows the person's setting.
+ * question Sandro is asking. Gloxi follows the person's setting, except while
+ * Sandro asks: two windows kept above share a layer, and a click on Gloxi
+ * would put it over the question (#1021).
  * Only top-level windows count; Gloxi's own dialogs follow their parent.
  */
-export function wantsAbove(role, {gloxiKeepAbove = true, transient = false} = {}) {
+export function wantsAbove(role, {
+    gloxiKeepAbove = true, transient = false, sandroAsking = false,
+} = {}) {
     if (transient)
         return false;
     if (role === 'sandro-dialog')
         return true;
     if (role === 'gloxi')
-        return Boolean(gloxiKeepAbove);
+        return Boolean(gloxiKeepAbove) && !sandroAsking;
     return false;
 }

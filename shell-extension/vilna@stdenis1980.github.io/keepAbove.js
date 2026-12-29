@@ -6,8 +6,8 @@
 // Gloxi window appears, make it "above" (the same flag as "Always on Top" in
 // the window menu). The setting is read when a window appears and when it
 // changes; if the person turns "Always on Top" off by hand, that is left as
-// it is. The Sandro confirmation dialog is always kept above, so Gloxi on
-// top never hides the question.
+// it is. The Sandro confirmation dialog is always kept above, and while one
+// is open Gloxi is not, so Gloxi never hides the question.
 
 import {wantsAbove, windowRole} from './lib/windowRules.js';
 
@@ -21,6 +21,9 @@ export class KeepAbove {
         this._signals = [];
         // Windows we made "above", so we only ever undo our own change.
         this._raised = new Set();
+        // Open Sandro dialogs, and Gloxi windows lowered until they close.
+        this._dialogs = new Set();
+        this._lowered = new Set();
         // Per-window handlers, for ids that arrive after the window does.
         this._windowSignals = new Map();
     }
@@ -41,6 +44,8 @@ export class KeepAbove {
                 window.disconnect(id);
         }
         this._windowSignals.clear();
+        this._dialogs.clear();
+        this._restore();
         for (const window of this._raised) {
             if (window.is_above())
                 window.unmake_above();
@@ -69,20 +74,44 @@ export class KeepAbove {
             window.disconnect(id);
         this._windowSignals.delete(window);
         this._raised.delete(window);
+        this._lowered.delete(window);
+        if (this._dialogs.delete(window) && this._dialogs.size === 0) {
+            this._restore();
+            this._applyAll(false);
+        }
     }
 
-    _applyAll() {
+    _applyAll(settingChanged = true) {
         for (const window of this._windowSignals.keys())
-            this._apply(window, true);
+            this._apply(window, settingChanged);
+    }
+
+    // Give back "above" to what a Sandro dialog took it from.
+    _restore() {
+        for (const window of this._lowered)
+            window.make_above();
+        this._lowered.clear();
     }
 
     _apply(window, settingChanged = false) {
         const role = roleOf(window);
         if (!role)
             return;
+        if (role === 'sandro-dialog' && !this._dialogs.has(window)) {
+            this._dialogs.add(window);
+            this._applyAll(false);
+        }
+        const sandroAsking = this._dialogs.size > 0;
+        // Above by our hand or the person's: either would cover the question.
+        if (role === 'gloxi' && sandroAsking && window.is_above()) {
+            window.unmake_above();
+            this._lowered.add(window);
+            return;
+        }
         const want = wantsAbove(role, {
             gloxiKeepAbove: this._settings.get_boolean('gloxi-keep-above'),
             transient: window.get_transient_for() !== null,
+            sandroAsking,
         });
         if (want && !window.is_above()) {
             // A window seen before keeps the person's own choice, unless the
@@ -91,7 +120,7 @@ export class KeepAbove {
                 return;
             window.make_above();
             this._raised.add(window);
-        } else if (!want && this._raised.has(window)) {
+        } else if (!want && !sandroAsking && this._raised.has(window)) {
             if (window.is_above())
                 window.unmake_above();
             this._raised.delete(window);
