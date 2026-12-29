@@ -185,4 +185,4 @@ It is an app with which a person in the EU will be able to prove who they are an
 
 ## How do I see the welcome cards from the first login again?
 
-Open "Get to know Vilna" in the list of programs. These are four short cards: where programs and files are, how the system can be taken back and where to ask for help. Skipped cards do not open by themselves again.
+Open "Welcome" in the list of programs. These are four short cards: where programs and files are, how the system can be taken back and where to ask for help. Skipped cards do not open by themselves again.

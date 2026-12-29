@@ -522,7 +522,9 @@ export class PanelView {
                 actor.add_child(actor._vilnaOrigin);
             }
             // Who said it is part of the name a screen reader reads.
-            actor.accessible_name = actor._vilnaWho ? `${actor._vilnaWho}: ${text}` : text;
+            const named = actor._vilnaWho ? `${actor._vilnaWho}: ${text}` : text;
+            // The warning under a card is part of it, not a label apart.
+            actor.accessible_name = line.warned ? `${named}. ${this._t.suspicious}` : named;
         });
         this._empty.visible = this._chat.lines.length === 0;
         this._showState();

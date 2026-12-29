@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from vilna_welcome.i18n import N_
 
-TITLE = N_("Get to know Vilna")
+TITLE = N_("Welcome")
 SKIP = N_("Skip the cards")
 BACK = N_("Back")
 NEXT = N_("Next card")
@@ -52,7 +52,7 @@ CARDS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         (
             N_("Ask Gloxi in your own words, for example “How do I connect a printer?”."),
             N_("Gloxi runs on your computer and asks before a risky change."),
-            N_("To see these cards again, open “Get to know Vilna” in the list of programs."),
+            N_("To see these cards again, open “Welcome” in the list of programs."),
         ),
     ),
 )

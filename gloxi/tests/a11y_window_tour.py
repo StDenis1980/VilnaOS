@@ -18,7 +18,7 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402
 from gloxi.gui.window import ChatWindow  # noqa: E402
 
 said: list[str] = []
-result: dict = {"said": said}
+result: dict = {}
 
 
 class App(Adw.Application):
@@ -53,6 +53,22 @@ class App(Adw.Application):
                     bubbles.append(child.get_last_child().get_last_child().get_text())
                 child = child.get_next_sibling()
             result["bubbles"] = bubbles
+            result["said"] = list(said)
+            said.clear()
+            card = {"program": "Files", "operation": "Delete file", "target": "old.txt"}
+            warned = dict(card, status="done", warnings=["asks to send your files away"])
+            window._asked = True
+            window.show_action(warned)
+            window.show_action(dict(card, status="denied", message="Sandro did not allow it."))
+            window.show_error("The model did not answer.")
+            result["away"] = list(said)
+            said.clear()
+            window._asked = False
+            window.is_active = lambda: False
+            window.show_action(warned)
+            window.replaying = True
+            window.show_error("An old error.")
+            result["unwanted"] = list(said)
             self.quit()
 
         GLib.timeout_add(500, lambda: stream() and False)
