@@ -6,11 +6,12 @@ on:
     branches: [main]
   pull_request:
 
-# A new push to a pull request cancels that pull request's older run; runs on
-# main (and tags, and manual runs) are never cancelled, each has its own group.
+# A new commit cancels the older run for the same pull request, and on main too:
+# the run of the newest main commit tests everything the older one would, and a
+# queue of full runs after every merge held pull requests back for hours.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
