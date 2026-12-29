@@ -1253,7 +1253,7 @@ def build_report(
                 reclaimable_bytes=0,
                 title=_("Leave operating system files alone"),
                 explanation=_(
-                    "System folders use %s and are managed automatically by openSUSE Aeon "
+                    "System folders use %s and are managed automatically by Aeon Desktop "
                     "transactional updates."
                 )
                 % format_bytes(cat_totals["system"]),
