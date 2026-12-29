@@ -110,3 +110,12 @@ def test_sandrod_hears_when_the_screen_locks_while_a_window_is_open() -> None:
         watcher.join(2)
         ours.close()
         theirs.close()
+
+
+def test_look_says_where_a_link_leads(tmp_path: Path) -> None:
+    (tmp_path / ".ssh").mkdir()
+    (tmp_path / "Innocent").symlink_to(tmp_path / ".ssh")
+    seen = agent.look(str(tmp_path / "Innocent"))
+    assert seen == {"real": str((tmp_path / ".ssh").resolve()), "folder": True}
+    assert agent.look(str(tmp_path / "none")) is None
+    assert agent.look("relative") is None

@@ -29,7 +29,7 @@ use sandro_core::risk::Level;
 use serde_json::{Map, Value, json};
 
 use crate::config::Config;
-use crate::folders::{FolderStore, vet_folder};
+use crate::folders::{FolderStore, vet_folder_seen};
 use crate::grants::{Duration, GrantStore, grant_listing, grant_record};
 use crate::keros_model::ModelCheck;
 use crate::mitos::{Journal, JournalError, digest, read_records, verify};
@@ -150,6 +150,11 @@ impl Question {
 
 pub trait Confirmer: Send + Sync {
     fn ask(&self, question: &Question, timeout: f64) -> Answer;
+
+    /// Look at a folder for `sandro.allow_folder` (folders.rs, [`Look`]).
+    fn look(&self, path: &Path) -> Option<(PathBuf, bool)> {
+        crate::folders::look_here(path)
+    }
 }
 
 /// No way to ask the person: every question is answered "no".
@@ -673,8 +678,8 @@ impl Gate {
         if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from) {
             protected.push(runtime.join("vilna"));
         }
-        let folder = vet_folder(path, &self.config.home, &protected)?;
-        let real = resolve_path(&folder);
+        let look = |p: &Path| self.confirmer.look(p);
+        let (folder, real) = vet_folder_seen(path, &self.config.home, &protected, &look)?;
         if self
             .config
             .all_roots()
