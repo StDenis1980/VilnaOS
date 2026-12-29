@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Allowing Gloxi one more folder works with the system service: the
+  person's sandro-agent says where the folder leads.
+
+-------------------------------------------------------------------
 Mon Dec 28 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The units of the tools of other apps call sandrod where the package

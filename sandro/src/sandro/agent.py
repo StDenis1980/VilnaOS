@@ -23,6 +23,7 @@ import argparse
 import contextlib
 import html
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -119,6 +120,22 @@ def show_notice(title: str, body: str, popen=subprocess.Popen) -> None:
             stderr=subprocess.DEVNULL,
         )
         threading.Thread(target=proc.wait, daemon=True).start()
+
+
+def look(path: object) -> dict[str, Any] | None:
+    """Where ``path`` leads and whether that is a folder; None if nothing is there.
+
+    For ``sandro.allow_folder``: sandrod cannot see the home. Sandro decides
+    what may be allowed; this only says what is on the disk.
+    """
+    if not isinstance(path, str) or not os.path.isabs(path):
+        return None
+    try:
+        real = os.path.realpath(path, strict=True)
+        real.encode("utf-8")
+    except (OSError, ValueError):
+        return None
+    return {"real": real, "folder": os.path.isdir(real)}
 
 
 class NotServed(ConnectionError):
@@ -246,6 +263,9 @@ class Agent:
             elif method == "sandro.agent.notice" and "id" not in msg:
                 if words := notice_text(params):
                     show_notice(*words)
+            elif method == "sandro.agent.look" and isinstance(msg.get("id"), str):
+                seen = look(params.get("path")) or {}
+                self.send({"jsonrpc": "2.0", "id": msg["id"], "result": seen})
             elif "id" in msg and method is not None:
                 err = {"code": -32601, "message": f"unknown method {method}"}
                 self.send({"jsonrpc": "2.0", "id": msg["id"], "error": err})
