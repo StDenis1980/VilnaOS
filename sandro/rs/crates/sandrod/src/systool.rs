@@ -2,7 +2,7 @@
 //! The "system" tool of Sandro (ADR 0026, section 5): the saved states of
 //! the whole system and a return to one of them.
 //!
-//! On openSUSE Aeon every change of the system goes through
+//! On Aeon Desktop every change of the system goes through
 //! `transactional-update`, which makes a btrfs snapshot of the root (snapper
 //! config `root`) and boots it next time. Going back is the same tool's
 //! `transactional-update rollback N`: it makes snapshot N the one that

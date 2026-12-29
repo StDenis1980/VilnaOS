@@ -28,7 +28,7 @@ body:
     id: system
     attributes:
       label: "Дистрибутив і версія GNOME / Distribution and GNOME version"
-      placeholder: "openSUSE Aeon, GNOME 49"
+      placeholder: "Aeon Desktop, GNOME 49"
     validations:
       required: true
   - type: dropdown

@@ -21,7 +21,7 @@ Vilna is a free Linux operating system for everyone in Europe, with a built-in A
 
 ## What Vilna is
 
-- **Base:** openSUSE Aeon (GNOME) first, Kalpa (KDE) later. The system is immutable, updates are transactional and can be rolled back with btrfs snapshots. Fedora Atomic (bootc) is the fallback.
+- **Base:** Aeon Desktop (GNOME) first, Kalpa (KDE) later. The system is immutable, updates are transactional and can be rolled back with btrfs snapshots. Fedora Atomic (bootc) is the fallback.
 - **Gloxi** is the assistant. It runs as a system service, can work with files, apps and settings, keeps your calendar and helps organise your time. It never touches the system directly.
 - **Sandro** is the security layer. Every action Gloxi wants to take goes through one permission gate, which checks the risk level, asks you when needed and writes a tamper-evident journal. It also includes a prompt-injection filter (Keros) and undo through journal and snapshots (Mitos). Specification: [`sandro/docs/permissions.md`](sandro/docs/permissions.md).
 - **Privacy gateway.** Before anything goes to a cloud model, personal data (email addresses, phone numbers, IBANs, document numbers, keys and passwords) is replaced on your device with placeholders like `[EMAIL_1]`, and the real values are put back into the answer.
@@ -31,7 +31,7 @@ Vilna is a free Linux operating system for everyone in Europe, with a built-in A
 
 ## Try Gloxi 0.2 preview
 
-Gloxi currently runs as a development build on openSUSE Aeon, Fedora, Ubuntu or any other Linux with Python 3.11 or newer. In short:
+Gloxi currently runs as a development build on Aeon Desktop, Fedora, Ubuntu or any other Linux with Python 3.11 or newer. In short:
 
 ```sh
 llama-server -hf Qwen/Qwen3-4B-GGUF:Q4_K_M --port 8080 -c 4096 --jinja \
@@ -51,7 +51,7 @@ The full guide covers installing llama.cpp and uv, the GTK window, working with 
 | --- | --- |
 | December 2026 | **Gloxi 0.2 preview**: a Flatpak anyone can install, with an English guide; local model, privacy gateway, permission prompts, files with undo and GNOME settings |
 | January to February 2027 | Gloxi 0.3: outside testers in several languages, open model benchmarks in 10 languages |
-| until May 2027 | First Vilna image on openSUSE Aeon, Gloxi as a system service, system Sandro in Rust |
+| until May 2027 | First Vilna image on Aeon Desktop, Gloxi as a system service, system Sandro in Rust |
 | June to September 2027 | Gloxi 1.0 for any Linux with GNOME, voice |
 | October to December 2027 | Open tests of local models in European languages (10 languages today, and 15 soon), checked by native speakers |
 | by January 2028 | Vilna alpha |
@@ -71,7 +71,7 @@ This is a monorepo: each component lives in its own top-level folder with its ow
 | [`privacy-gateway/`](privacy-gateway/) | Privacy gateway library: reversible on-device masking (Apache-2.0) |
 | [`mcp/`](mcp/) | MCP tool servers, starting with files (Apache-2.0) |
 | [`sdk/`](sdk/) | SDK for third-party developers (Apache-2.0) |
-| [`image/`](image/) | The Vilna system image on openSUSE Aeon / Kalpa |
+| [`image/`](image/) | The Vilna system image on Aeon Desktop / Kalpa |
 | [`shell-extension/`](shell-extension/) | GNOME Shell extension: Latin keyboard layout in password fields, Gloxi above other windows, Gloxi as a side panel of the Shell |
 | [`backup/`](backup/) | Encrypted backups of Vilna data (restic, keys in Sandro); prototype `vilna-backup` |
 | [`obs/`](obs/) | Vilna project and RPM packages in the Open Build Service |

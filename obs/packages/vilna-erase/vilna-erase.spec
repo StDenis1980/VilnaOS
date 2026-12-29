@@ -22,6 +22,8 @@ BuildRequires:  %{python_module pytest >= 8}
 BuildRequires:  %{python_module wheel}
 BuildRequires:  cryptsetup
 BuildRequires:  fdupes
+# Owns the icon folders; without it the OBS file list check fails.
+BuildRequires:  hicolor-icon-theme
 BuildRequires:  python-rpm-macros
 Requires:       python3 >= 3.11
 # The window.
@@ -30,6 +32,7 @@ Requires:       typelib(Adw) = 1
 Requires:       typelib(Gtk) = 4.0
 # lsblk, cryptsetup erase, pkexec, systemctl poweroff.
 Requires:       cryptsetup
+Requires:       hicolor-icon-theme
 Requires:       polkit
 # A package of its own on openSUSE, and not in the image without this (VM test).
 Requires:       pkexec

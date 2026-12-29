@@ -7,7 +7,7 @@
 | № | Рішення | Стан |
 | --- | --- | --- |
 | [0001](0001-licensing.md) | Ліцензії: GPL-3.0-or-later і Apache-2.0 (Р1) | Прийнято |
-| [0002](0002-first-desktop.md) | Перше робоче середовище: GNOME, openSUSE Aeon (Р2) | Прийнято |
+| [0002](0002-first-desktop.md) | Перше робоче середовище: GNOME, Aeon Desktop (Р2) | Прийнято |
 | [0003](0003-implementation-language.md) | Мова реалізації: Python для Gloxi 0.1, Rust для системного Sandro (Р3) | Прийнято |
 | [0004](0004-local-model-engine.md) | Локальний рушій моделі: llama.cpp / llama-server (Р5) | Прийнято |
 | [0005](0005-gloxi-sandro-channel.md) | Канал Gloxi ↔ Sandro: Unix-сокет із `SO_PEERCRED` (Р6) | Прийнято |

@@ -3,7 +3,7 @@
 <project name="@PROJECT@">
   <title>Vilna</title>
   <description>Vilna OS packages: branding, Gloxi, Sandro and friends.
-Built against openSUSE Tumbleweed (the base of openSUSE Aeon).
+Built against openSUSE Tumbleweed (the base of Aeon Desktop).
 Source: https://github.com/StDenis1980/VilnaOS (obs/)</description>
   <person userid="@USER@" role="maintainer"/>
   <publish>
