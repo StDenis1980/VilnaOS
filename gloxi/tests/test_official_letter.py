@@ -384,3 +384,40 @@ def test_a_bare_question_about_paying_is_the_programs_long_after_the_letter():
     assert ol.SAY["es"]["again"] in "".join(chat.ask(question, chat.route(question)))
     other = "¿Cuándo tengo que contestar al correo de Marta?"
     assert "".join(chat.ask(other, chat.route(other))) == "model"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Чи обов'язково платити?",
+        "Це обов'язково?",
+        "Я маю це сплачувати?",
+        "Чи можна це не платити?",
+        "¿Es obligatorio o voluntario?",
+        "¿Es obligatorio pagarlo?",
+        "¿Puedo ignorarlo?",
+        "Is this mandatory?",
+        "Can I just ignore it?",
+        "Do I really need to pay this?",
+        "Czy to obowiązkowe?",
+        "Czy muszę to zapłacić?",
+        "Czy mogę to zignorować?",
+    ],
+)
+def test_asking_whether_it_is_compulsory_is_the_programs(text):
+    assert ol.asks_about(text, bare=True)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Чи обов'язково оновлювати систему?",
+        "Чи можна вимкнути комп'ютер?",
+        "¿Es obligatorio el casco en bici?",
+        "Is this mandatory in France for cyclists?",
+        "Czy to obowiązkowe w Niemczech dla rowerzystów?",
+        "Can I ignore the printer warning?",
+    ],
+)
+def test_other_things_being_compulsory_are_not_about_the_letter(text):
+    assert not ol.asks_about(text)

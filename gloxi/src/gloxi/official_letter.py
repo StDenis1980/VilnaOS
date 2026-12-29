@@ -243,6 +243,25 @@ _BARE_PATTERNS = (
     r"^[^\w]*((so|and) )?(do|must|should) i (have to |need to )?pay"
     r"( it| this| anything| now)?[^\w]*$",
     r"^[^\w]*((a|to) )?(czy )?(mam|trzeba|musze)( to)?( za)? ?płacic( teraz| coś)?[^\w]*$",
+    # The same asked as "is it compulsory?" or "can I ignore it?": the model said a
+    # tax demand was voluntary (KLX, #807).
+    r"^[^\w]*((а|і|то|тобто|чи|це|мені|я|отже) )*(не )?(обов.язково|добровільно)"
+    r"( (це|її|його))?( (платити|сплатити|сплачувати|заплатити))?( (це|чи ні))*[^\w]*$",
+    r"^[^\w]*((а|і|то|тобто|чи|це|мені|я|отже) )*"
+    r"(маю|треба|потрібно|мушу|повинен|повинна|можу|можна)"
+    r"( (чи|я|це|все|таки|взагалі|її|його|не))*"
+    r" (платити|сплатити|сплачувати|заплатити|оплатити|оплачувати|ігнорувати|проігнорувати)"
+    r"( (це|її|його|чи ні|обов.язково))*[^\w]*$",
+    r"^[^\w]*((entonces|y) )?((es|esto es|el pago es) )?(obligatorio|voluntario|opcional)"
+    r"( o (obligatorio|voluntario))?( pagar(lo|la)?| el pago)?[^\w]*$",
+    r"^[^\w]*((entonces|y) )?(tengo que|debo|hay que|puedo|se puede) (no )?"
+    r"(pagarl[oa]|ignorarl[oa]|pagar|ignorar)( esto| la carta)?[^\w]*$",
+    r"^[^\w]*((so|and) )?(is (it|this|that|payment|paying) )"
+    r"(mandatory|compulsory|optional|voluntary|obligatory)( to pay)?[^\w]*$",
+    r"^[^\w]*((so|and) )?((do|must|should) i (really )?(have to |need to )?pay|"
+    r"can i (just )?(ignore|not pay|skip))( (it|this|that))?( (or not|really))?[^\w]*$",
+    r"^[^\w]*((a|to|więc) )?(czy )?((to )?(jest )?(obowiązkowe|dobrowolne)|"
+    r"(musze|trzeba|mam|moge)( to)?( (za)?płacic| zignorowac| nie płacic))( to)?[^\w]*$",
 )
 _BARE = re.compile("|".join(_fold(p) for p in _BARE_PATTERNS))
 _ABOUT = re.compile(
@@ -573,11 +592,21 @@ def language(text: str, fallback: str | None) -> str:
         _fold(r"\b(wyjaśnij|wytłumacz|co to za|nie rozumiem|pismo|o co chodzi|piśmie)\b"), question
     ):
         return "pl"
-    if re.search(r"\b(explica|explicame|carta|que|entiendo|cuanto|cuando|plazo|pagar)\b", question):
+    if re.search(_fold(r"\b(obowiązkowe|dobrowolne|muszę|mogę|trzeba)\b"), question):
+        return "pl"
+    if re.search(
+        r"\b(explica|explicame|carta|que|entiendo|cuanto|cuando|plazo|pagar(lo|la)?|"
+        r"obligatorio|voluntario|opcional|puedo|ignorar(lo|la)?)\b",
+        question,
+    ):
         return "es"
     if re.search(r"\b(ile|kiedy|termin|zapłacic|płacic)\b", question):
         return "pl"
-    if re.search(r"\b(explain|what|letter|notice|understand|how|when|pay|deadline)\b", question):
+    if re.search(
+        r"\b(explain|what|letter|notice|understand|how|when|pay|deadline|mandatory|"
+        r"compulsory|optional|voluntary|obligatory|ignore)\b",
+        question,
+    ):
         return "en"
     return fallback if fallback in LANGS else "en"
 
