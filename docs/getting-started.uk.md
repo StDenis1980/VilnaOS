@@ -43,14 +43,14 @@ Gloxi у Flatpak не бачить жодних файлів, доки ви не
 
 ## 1. Що потрібно
 
-- Linux з GNOME. Gloxi робимо насамперед для openSUSE Aeon; Fedora, Ubuntu та інші дистрибутиви з Python 3.11 або новішим теж мають працювати. Чат у терміналі працює і без GNOME.
+- Linux з GNOME. Gloxi робимо насамперед для Aeon Desktop; Fedora, Ubuntu та інші дистрибутиви з Python 3.11 або новішим теж мають працювати. Чат у терміналі працює і без GNOME.
 - Щонайменше 8 ГБ RAM, радимо 16 ГБ. Близько 3 ГБ вільного місця для моделі.
 - 64-бітний процесор Intel чи AMD; відеокарта не потрібна.
 - `git`, Python 3.11 або новіший і [uv](https://docs.astral.sh/uv/).
 
 `gloxi check` (або `flatpak run --command=gloxi io.github.stdenis1980.Gloxi check`) каже, чи вистачить цього комп'ютера для локальної моделі, і друкує короткий опис заліза для форми відгуку, без нічого особистого.
 
-**На openSUSE Aeon** система незмінна, тож усе, що нижче, робіть у контейнері [Distrobox](https://distrobox.it/), який є в Aeon:
+**На Aeon Desktop** система незмінна, тож усе, що нижче, робіть у контейнері [Distrobox](https://distrobox.it/), який є в Aeon:
 
 ```sh
 distrobox create --name gloxi-dev

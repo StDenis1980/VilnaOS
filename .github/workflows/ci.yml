@@ -83,6 +83,7 @@ jobs:
         run: |
           python3 tools/check_kiwi.py
           python3 tools/test_check_kiwi.py
+          python3 tools/test_check_images.py
       - name: The vilnaos.com zone and the spare host (ADR 0032)
         run: |
           python3 tools/site_dns.py check

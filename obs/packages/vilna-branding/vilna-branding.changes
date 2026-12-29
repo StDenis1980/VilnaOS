@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Tue Dec 29 07:15:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.43
+- gio-branding-Vilna and distrobox-branding-Vilna replace openSUSE's
+  branding packages (openSUSE trademark guidelines)
+- The keyboard shortcuts openSUSE's override set for help and
+  Ctrl+Alt+Del are now in 30_Vilna
+
+-------------------------------------------------------------------
 Mon Dec 28 22:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.42

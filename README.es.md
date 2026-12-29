@@ -21,7 +21,7 @@ Vilna es un sistema operativo Linux libre para toda Europa, con un asistente de 
 
 ## Qué es Vilna
 
-- **Base:** primero openSUSE Aeon (GNOME), más adelante Kalpa (KDE). El sistema es inmutable, las actualizaciones son transaccionales y se pueden revertir con instantáneas de btrfs. La alternativa de reserva es Fedora Atomic (bootc).
+- **Base:** primero Aeon Desktop (GNOME), más adelante Kalpa (KDE). El sistema es inmutable, las actualizaciones son transaccionales y se pueden revertir con instantáneas de btrfs. La alternativa de reserva es Fedora Atomic (bootc).
 - **Gloxi** es el asistente. Funciona como servicio del sistema, trabaja con archivos, aplicaciones y ajustes, lleva tu calendario y te ayuda a organizar el tiempo. Nunca toca el sistema directamente.
 - **Sandro** es la capa de seguridad. Cada acción que Gloxi quiere realizar pasa por una única puerta de permisos, que comprueba el nivel de riesgo, te pregunta cuando hace falta y escribe un registro que no se puede alterar sin que se note. Incluye además un filtro contra la inyección de instrucciones (Keros) y la posibilidad de deshacer acciones mediante el registro y las instantáneas (Mitos). Especificación: [`sandro/docs/permissions.md`](sandro/docs/permissions.md).
 - **Pasarela de privacidad.** Antes de que algo salga hacia un modelo en la nube, los datos personales (correos, teléfonos, IBAN, números de documentos, claves y contraseñas) se sustituyen en tu dispositivo por marcadores como `[EMAIL_1]`, y los valores reales se restituyen en la respuesta.
@@ -31,7 +31,7 @@ Vilna es un sistema operativo Linux libre para toda Europa, con un asistente de 
 
 ## Probar Gloxi 0.2 preview
 
-Por ahora Gloxi funciona como versión de desarrollo en openSUSE Aeon, Fedora, Ubuntu o cualquier otro Linux con Python 3.11 o posterior. En resumen:
+Por ahora Gloxi funciona como versión de desarrollo en Aeon Desktop, Fedora, Ubuntu o cualquier otro Linux con Python 3.11 o posterior. En resumen:
 
 ```sh
 llama-server -hf Qwen/Qwen3-4B-GGUF:Q4_K_M --port 8080 -c 4096 --jinja \
@@ -51,7 +51,7 @@ La guía completa explica cómo instalar llama.cpp y uv, la ventana GTK, el trab
 | --- | --- |
 | Diciembre de 2026 | **Gloxi 0.2 preview**: un Flatpak que cualquiera puede instalar, con guía en inglés; modelo local, pasarela de privacidad, solicitudes de permiso, archivos con deshacer y ajustes de GNOME |
 | Enero a febrero de 2027 | Gloxi 0.3: personas que lo prueban en varios idiomas, mediciones abiertas de modelos en 10 idiomas |
-| Hasta mayo de 2027 | Primera imagen de Vilna sobre openSUSE Aeon, Gloxi como servicio del sistema, Sandro del sistema en Rust |
+| Hasta mayo de 2027 | Primera imagen de Vilna sobre Aeon Desktop, Gloxi como servicio del sistema, Sandro del sistema en Rust |
 | Junio a septiembre de 2027 | Gloxi 1.0 para cualquier Linux con GNOME, voz |
 | Octubre a diciembre de 2027 | Pruebas abiertas de modelos locales en idiomas europeos (10 idiomas hoy y 15 pronto), revisadas por hablantes nativos |
 | Hasta enero de 2028 | Versión alfa de Vilna |
@@ -71,7 +71,7 @@ Es un monorrepositorio: cada componente vive en su propia carpeta de primer nive
 | [`privacy-gateway/`](privacy-gateway/) | Biblioteca de la pasarela de privacidad: enmascaramiento reversible en el dispositivo (Apache-2.0) |
 | [`mcp/`](mcp/) | Servidores MCP de herramientas, empezando por archivos (Apache-2.0) |
 | [`sdk/`](sdk/) | SDK para desarrolladores externos (Apache-2.0) |
-| [`image/`](image/) | La imagen del sistema Vilna sobre openSUSE Aeon / Kalpa |
+| [`image/`](image/) | La imagen del sistema Vilna sobre Aeon Desktop / Kalpa |
 | [`shell-extension/`](shell-extension/) | Extensión de GNOME Shell: distribución latina en los campos de contraseña, Gloxi encima de las demás ventanas, una franja de pantalla para el panel de Gloxi |
 | [`backup/`](backup/) | Copias de seguridad cifradas de los datos de Vilna (restic, claves en Sandro) |
 | [`obs/`](obs/) | Proyecto y paquetes RPM de Vilna en Open Build Service |
