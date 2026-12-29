@@ -6,6 +6,8 @@
 [Unit]
 Description=Offline reference tool of Sandro for uid %i
 ConditionPathExists=/run/sandro-tools/%i/reference.sock
+# Its package is only recommended: without it there is nothing to start.
+ConditionFileIsExecutable=/usr/bin/vilna-mcp-reference
 
 [Service]
 Type=simple
