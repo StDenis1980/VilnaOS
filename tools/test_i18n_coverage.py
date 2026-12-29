@@ -350,10 +350,11 @@ class TestLiveRepo(unittest.TestCase):
                 "installer",
                 "reports/feedback",
                 "sandro",
+                "welcome",
                 "windisk",
             ],
         )
-        self.assertEqual(len(report.rows), 113)
+        self.assertEqual(len(report.rows), 127)
         self.assertEqual(report.total_syntax_errors, 0)
         self.assertEqual(report.total_placeholder_mismatches, 0)
         self.assertEqual(report.total_untranslated, 0)

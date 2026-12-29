@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ro\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
+"X-Vilna-Review: not reviewed by a native speaker\n"
+
+
+msgid "Get to know Vilna"
+msgstr "Descoperiți Vilna"
+
+msgid "Skip the cards"
+msgstr "Omiteți"
+
+msgid "Back"
+msgstr "Înapoi"
+
+msgid "Next card"
+msgstr "Înainte"
+
+msgid "Start"
+msgstr "Începe"
+
+msgid "Card {number} of {total}"
+msgstr "Fișa {number} din {total}"
+
+msgid "This is Vilna"
+msgstr "Acesta este Vilna"
+
+msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
+msgstr "Ca să vedeți ferestrele deschise și programele, apăsați tasta Super (pe multe tastaturi are sigla Windows) sau mutați indicatorul în colțul din stânga sus."
+
+msgid "Your files and programs"
+msgstr "Fișierele și programele dumneavoastră"
+
+msgid "Files opens your documents, pictures and downloads."
+msgstr "„Fișiere” deschide documentele, imaginile și descărcările."
+
+msgid "New programs are in the Store."
+msgstr "Programele noi sunt în Prăvălie."
+
+msgid "To find something, press the Super key and start typing its name."
+msgstr "Ca să găsiți ceva, apăsați tasta Super și începeți să-i scrieți numele."
+
+msgid "You can go back"
+msgstr "Vă puteți întoarce"
+
+msgid "Updates take effect after a restart. Vilna keeps earlier states of the system, so the system can be taken back to one of them."
+msgstr "Actualizările au efect după repornire. Vilna păstrează stări anterioare ale sistemului, așa că sistemul poate fi readus la una dintre ele."
+
+msgid "This does not protect your own files: keep a copy of what matters to you."
+msgstr "Aceasta nu vă protejează fișierele: păstrați o copie a ceea ce contează pentru dumneavoastră."
+
+msgid "Help when you need it"
+msgstr "Ajutor când aveți nevoie"
+
+msgid "Ask Gloxi in your own words, for example “How do I connect a printer?”."
+msgstr "Întrebați-l pe Gloxi cu vorbele dumneavoastră, de exemplu „Cum conectez o imprimantă?”."
+
+msgid "Gloxi runs on your computer and asks before a risky change."
+msgstr "Gloxi rulează pe calculatorul dumneavoastră și întreabă înainte de o schimbare riscantă."
+
+msgid "To see these cards again, open “Get to know Vilna” in the list of programs."
+msgstr "Ca să revedeți aceste fișe, deschideți „Descoperiți Vilna” în lista de programe."

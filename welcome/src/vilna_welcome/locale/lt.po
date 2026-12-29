@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: lt\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Vilna-Review: not reviewed by a native speaker\n"
+
+
+msgid "Get to know Vilna"
+msgstr "Susipažinkite su Vilna"
+
+msgid "Skip the cards"
+msgstr "Praleisti"
+
+msgid "Back"
+msgstr "Atgal"
+
+msgid "Next card"
+msgstr "Toliau"
+
+msgid "Start"
+msgstr "Pradėti"
+
+msgid "Card {number} of {total}"
+msgstr "Kortelė {number} iš {total}"
+
+msgid "This is Vilna"
+msgstr "Tai Vilna"
+
+msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
+msgstr "Norėdami pamatyti atvertus langus ir savo programas, paspauskite klavišą Super (daugelyje klaviatūrų jame yra Windows logotipas) arba nuveskite žymeklį į viršutinį kairįjį kampą."
+
+msgid "Your files and programs"
+msgstr "Jūsų failai ir programos"
+
+msgid "Files opens your documents, pictures and downloads."
+msgstr "„Failai“ atveria jūsų dokumentus, paveikslus ir atsiuntimus."
+
+msgid "New programs are in the Store."
+msgstr "Naujos programos yra Krautuvėlėje."
+
+msgid "To find something, press the Super key and start typing its name."
+msgstr "Norėdami ką nors rasti, paspauskite klavišą Super ir pradėkite rašyti pavadinimą."
+
+msgid "You can go back"
+msgstr "Galima grįžti atgal"
+
+msgid "Updates take effect after a restart. Vilna keeps earlier states of the system, so the system can be taken back to one of them."
+msgstr "Naujiniai įsigalioja po paleidimo iš naujo. Vilna saugo ankstesnes sistemos būsenas, todėl sistemą galima grąžinti į vieną iš jų."
+
+msgid "This does not protect your own files: keep a copy of what matters to you."
+msgstr "Tai neapsaugo jūsų pačių failų: turėkite kopiją to, kas jums svarbu."
+
+msgid "Help when you need it"
+msgstr "Pagalba, kai jos reikia"
+
+msgid "Ask Gloxi in your own words, for example “How do I connect a printer?”."
+msgstr "Paklauskite Gloxi savais žodžiais, pavyzdžiui, „Kaip prijungti spausdintuvą?“."
+
+msgid "Gloxi runs on your computer and asks before a risky change."
+msgstr "Gloxi veikia jūsų kompiuteryje ir prieš rizikingą pakeitimą paklausia."
+
+msgid "To see these cards again, open “Get to know Vilna” in the list of programs."
+msgstr "Norėdami šias korteles pamatyti vėl, programų sąraše atverkite „Susipažinkite su Vilna“."
