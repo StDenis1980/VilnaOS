@@ -82,6 +82,10 @@ def _program(raw: Any) -> Program | None:
     )
 
 
+def parse(raw: Any) -> list[Program]:
+    return [p for p in (_program(r) for r in _items(raw)) if p is not None]
+
+
 class Programs:
     """Each call on a short connection of its own: it carries no conversation."""
 
@@ -90,6 +94,10 @@ class Programs:
 
     def list(self) -> list[Program]:
         """The catalogue programs; none when Sandro is missing or too old to say."""
+        return parse(self.raw())
+
+    def raw(self) -> list:
+        """The same, as Sandro sent it: gloxid hands it on to the window."""
         from sandro.client import SandroError, SandroUnavailable
 
         try:
@@ -97,12 +105,11 @@ class Programs:
         except SandroUnavailable:
             return []
         try:
-            raw = client.programs()
+            return _items(client.programs())
         except (SandroError, SandroUnavailable):
             return []
         finally:
             client.close()
-        return [p for p in (_program(r) for r in _items(raw)) if p is not None]
 
     def set(self, tool: str, on: bool) -> Change:
         from sandro.client import SandroError, SandroUnavailable

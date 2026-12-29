@@ -17,7 +17,13 @@ from test_gui_controller import FIRST, RecordingView, sync
 
 from gloxi import ai_notice
 from gloxi.gui.controller import ChatController
-from gloxi.gui.remote import RemoteController, ServiceError, window_language
+from gloxi.gui.remote import (
+    RemoteController,
+    RemotePrograms,
+    ServiceError,
+    window_language,
+)
+from gloxi.programs import Change
 from gloxi.service import EventView, Service, bind, inherited_listener, service_socket
 
 
@@ -821,3 +827,37 @@ def test_the_service_builds_its_conversation_with_the_same_chat_settings_as_the_
     conv = build_controller(EventView())[0].conversation
     assert (conv.help_mode, conv.language_hint, conv.live_data) == ("inline", "inline", "off")
     assert conv.ui_lang == "uk"
+
+
+def test_the_window_switches_programs_through_gloxid_beside_the_chat(running):
+    class Switches:
+        def __init__(self):
+            self.answer = threading.Event()
+            self.on = False
+
+        def raw(self):
+            return [{"tool": "org.example.notes", "description": "Notes", "enabled": self.on}]
+
+        def set(self, tool, on):
+            self.answer.wait(5)  # Sandro is asking the person
+            self.on = on
+            return Change(on, restart_needed=True)
+
+    r = running()
+    r.service.programs = switches = Switches()
+    window, view = r.client()
+    programs = RemotePrograms(r.path, timeout=5)
+    assert [p.enabled for p in programs.list()] == [False]
+
+    changes = []
+    asking = threading.Thread(
+        target=lambda: changes.append(programs.set("org.example.notes", True))
+    )
+    asking.start()
+    assert window.submit("Привіт")  # the chat goes on, and the window keeps its place
+    assert wait_for(lambda: ("finish",) in view.events)
+    switches.answer.set()
+    asking.join(5)
+    assert changes[0].enabled and changes[0].restart_needed
+    assert [p.enabled for p in programs.list()] == [True]
+    window.close()

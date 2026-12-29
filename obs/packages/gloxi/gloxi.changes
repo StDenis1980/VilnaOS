@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The window shows "Programs for Gloxi" in Vilna too: it asks gloxid, which
+  talks to Sandro. Turning a program on still asks in Sandro's window.
+
+-------------------------------------------------------------------
 Tue Dec 29 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - gloxi-session requires the speech engine (python3-vilna-sherpa-onnx),
