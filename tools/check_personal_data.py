@@ -61,7 +61,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-MAX_BYTES = 8 * 1024 * 1024  # a bigger text file is an error: it cannot be searched cheaply
+MAX_BYTES = (
+    8 * 1024 * 1024
+)  # a bigger text file is an error: it cannot be searched cheaply
 SAMPLE = 8192  # bytes looked at to tell text from binary
 
 BINARY_SUFFIXES = frozenset(
@@ -79,7 +81,9 @@ BINARY_SUFFIXES = frozenset(
 
 ALLOWED_EMAIL_DOMAINS = ("example.org", "example.com", "example.net", "vilnaos.com")
 RESERVED_TLDS = frozenset({"example", "invalid", "test", "localhost"})  # RFC 2606
-NOREPLY_LOCALS = frozenset({"noreply", "no-reply", "no_reply", "donotreply", "do-not-reply"})
+NOREPLY_LOCALS = frozenset(
+    {"noreply", "no-reply", "no_reply", "donotreply", "do-not-reply"}
+)
 # ``name@1000.service`` is a systemd instance, ``ca@valencia.po`` a locale: not addresses.
 NOT_A_TLD = frozenset(
     {
@@ -151,9 +155,7 @@ class AllowedRow:
 
 
 # Tests that feed invented personal data in on purpose.
-HOSTILE_TESTS = (
-    "backup/tests/test_hostile_plan.py|backup/tests/test_robustness.py|sandro/tests/test_robustness.py|privacy-gateway/tests/test_robustness.py|gloxi/tests/test_hostile_router.py|sandro/rs/crates/sandro-core/tests/hostile_request.rs|sandro/rs/crates/sandrod/tests/hostile_daemon.rs|mcp/backup/tests/test_hostile_backup.py|reports/client/tests/hostile_client.rs|tools/test_check_branding.py|tools/test_check_obs.py|tools/test_check_reproducible.py|tools/test_check_shell_extension.py|tools/test_vuln_match.py|gloxi/tests/test_memory.py|gloxi/tests/test_smart_report.py|gloxi/tests/test_toolpick.py"
-)
+HOSTILE_TESTS = "backup/tests/test_hostile_plan.py|backup/tests/test_robustness.py|sandro/tests/test_robustness.py|privacy-gateway/tests/test_robustness.py|gloxi/tests/test_hostile_router.py|sandro/rs/crates/sandro-core/tests/hostile_request.rs|sandro/rs/crates/sandrod/tests/hostile_daemon.rs|mcp/backup/tests/test_hostile_backup.py|reports/client/tests/hostile_client.rs|tools/test_check_branding.py|tools/test_check_obs.py|tools/test_check_reproducible.py|tools/test_check_shell_extension.py|tools/test_vuln_match.py|gloxi/tests/test_memory.py|gloxi/tests/test_smart_report.py|gloxi/tests/test_toolpick.py"
 
 # Allowed findings with the reason. A real person's data never goes here.
 EXCEPTIONS: tuple[AllowedRow, ...] = (
@@ -216,6 +218,12 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
         "tools/check_reproducible.py",
         "live",
         "the home of the live user inside the image, not a path of a builder",
+    ),
+    AllowedRow(
+        "ip",
+        "obs/packages/vilna-branding/vilna-clock-rescue",
+        "9.9.9.9",
+        "the public resolver Quad9, asked for a time server's address when encrypted DNS fails",
     ),
     # --- e-mail ---------------------------------------------------------------------------
     AllowedRow(
@@ -496,9 +504,13 @@ def email_hits(line: str) -> list[Hit]:
 
 
 PHONE_INTL_RE = re.compile(r"(?<![\w+/=])\+\(?\d[\d \t().\-]{5,30}")
-PHONE_NANP_RE = re.compile(r"(?<![\w+.\-])\(?(\d{3})\)?[ .\-](\d{3})[ .\-](\d{4})(?![\w\-])")
+PHONE_NANP_RE = re.compile(
+    r"(?<![\w+.\-])\(?(\d{3})\)?[ .\-](\d{3})[ .\-](\d{4})(?![\w\-])"
+)
 SEPARATORS = re.compile(r"[ \t().\-]+")
-FICTIONAL_PHONE = re.compile(r"1?\d{3}55501\d\d")  # 555-0100 .. 555-0199 are never assigned
+FICTIONAL_PHONE = re.compile(
+    r"1?\d{3}55501\d\d"
+)  # 555-0100 .. 555-0199 are never assigned
 
 
 def decimal_digits(text: str) -> str:
@@ -581,7 +593,9 @@ def iban_hits(line: str) -> list[Hit]:
 
 
 NAME_CHARS = r"[^\s\"'`<>:;,)\]\[|{}*?\\/]"
-HOME_POSIX_RE = re.compile(r"(?<![\w.~$%-])(?:/var)?/(?:home|Users)/(" + NAME_CHARS + r"+)")
+HOME_POSIX_RE = re.compile(
+    r"(?<![\w.~$%-])(?:/var)?/(?:home|Users)/(" + NAME_CHARS + r"+)"
+)
 HOME_WIN_RE = re.compile(
     r"(?<![\w])[A-Za-z]:(?:\\\\|\\|/)Users(?:\\\\|\\|/)"
     r"([^\s\"'`<>|:*?)\\/]+(?: [^\s\"'`<>|:*?)\\/]+(?=\\|/))?)"
@@ -591,14 +605,18 @@ PLACEHOLDER_START = ("<", "$", "%", "{", "~", "*", "[", "(", "@", "&")
 
 def is_placeholder_name(name: str) -> bool:
     low = name.lower()
-    return len(low) == 1 or low.startswith(PLACEHOLDER_START) or low in PLACEHOLDER_NAMES
+    return (
+        len(low) == 1 or low.startswith(PLACEHOLDER_START) or low in PLACEHOLDER_NAMES
+    )
 
 
 def home_hits(line: str) -> list[Hit]:
     hits: list[Hit] = []
     if "/" not in line and "\\" not in line:
         return hits
-    taken: list[tuple[int, int]] = []  # spans of Windows paths: c:/Users/x is not also /Users/x
+    taken: list[
+        tuple[int, int]
+    ] = []  # spans of Windows paths: c:/Users/x is not also /Users/x
     for regex, prefix in ((HOME_WIN_RE, "C:\\Users\\"), (HOME_POSIX_RE, "/home/")):
         for m in regex.finditer(line):
             if any(a <= m.start() < b for a, b in taken):
@@ -611,7 +629,9 @@ def home_hits(line: str) -> list[Hit]:
     return hits
 
 
-IPV4_RE = re.compile(r"(?<![\w.@~^])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\w-])(?!\.\d)")
+IPV4_RE = re.compile(
+    r"(?<![\w.@~^])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\w-])(?!\.\d)"
+)
 IPV6_RE = re.compile(r"(?<![\w:.])[0-9A-Fa-f:.]{2,}(?:%\w+)?(?![\w:])")
 
 
@@ -632,7 +652,13 @@ def ip_hits(line: str) -> list[Hit]:
                 mapped_spans.append(m.span())
                 if any(mapped in net for net in IPV4_ALLOWED):
                     continue
-                hits.append(("ip", f"::ffff:{mapped}", f"::ffff:{str(mapped).split('.')[0]}.*.*"))
+                hits.append(
+                    (
+                        "ip",
+                        f"::ffff:{mapped}",
+                        f"::ffff:{str(mapped).split('.')[0]}.*.*",
+                    )
+                )
             elif not any(addr6 in net for net in IPV6_ALLOWED):
                 hits.append(("ip", str(addr6), f"{addr6.exploded[:4]}:..."))
     if "." in line:
@@ -722,7 +748,10 @@ def matches(row: AllowedRow, kind: str, path: str, value: str) -> bool:
     return (
         row.kind == kind
         and any(fnmatch.fnmatchcase(path, alt) for alt in row.path.split("|"))
-        and any(fnmatch.fnmatchcase(value.lower(), alt) for alt in row.value.lower().split("|"))
+        and any(
+            fnmatch.fnmatchcase(value.lower(), alt)
+            for alt in row.value.lower().split("|")
+        )
     )
 
 
@@ -755,12 +784,18 @@ def check_repo(
             size = path.stat().st_size
             if size > max_bytes:
                 result.problems.append(
-                    Problem(rel, 0, f"text file of {size} bytes is over the limit of {max_bytes}")
+                    Problem(
+                        rel,
+                        0,
+                        f"text file of {size} bytes is over the limit of {max_bytes}",
+                    )
                 )
                 continue
             data = path.read_bytes()
         except OSError as err:
-            result.problems.append(Problem(rel, 0, f"cannot read the file: {err.strerror or err}"))
+            result.problems.append(
+                Problem(rel, 0, f"cannot read the file: {err.strerror or err}")
+            )
             continue
         text = decode(data)
         if text is None:
@@ -777,7 +812,9 @@ def check_repo(
             known = key in legacy
             if known:
                 used_legacy.add(key)
-            result.problems.append(Problem(rel, number, MESSAGES[kind].format(shown), known))
+            result.problems.append(
+                Problem(rel, number, MESSAGES[kind].format(shown), known)
+            )
     if not only:
         for row in exceptions:
             if row not in used_rows:
@@ -793,7 +830,10 @@ def check_repo(
         for item in sorted(legacy - used_legacy):
             result.problems.append(
                 Problem(
-                    item[0], 0, f"{item[1]} {item[2]!r} is in LEGACY but not found: delete it", True
+                    item[0],
+                    0,
+                    f"{item[1]} {item[2]!r} is in LEGACY but not found: delete it",
+                    True,
                 )
             )
     return result

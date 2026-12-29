@@ -24,7 +24,7 @@ _loader.exec_module(rescue)
 NOW = 1_800_000_000
 
 
-def dns_reply(ident=7, flags=0x8180, address=bytes([192, 53, 103, 104])):
+def dns_reply(ident=7, flags=0x8180, address=bytes([192, 0, 2, 104])):
     question = rescue.dns_query("ptbtime3.ptb.de", ident)[12:]
     answer = struct.pack("!3HIH", 0xC00C, 1, 1, 60, len(address)) + address
     return struct.pack("!6H", ident, flags, 1, 1, 0, 0) + question + answer
@@ -38,7 +38,7 @@ def ntp_reply(unix, sent, first=0x24, stratum=1):
 
 class Parsing(unittest.TestCase):
     def test_dns_answer(self):
-        self.assertEqual(rescue.dns_addresses(dns_reply(), 7), ["192.53.103.104"])
+        self.assertEqual(rescue.dns_addresses(dns_reply(), 7), ["192.0.2.104"])
 
     def test_hostile_dns_replies_give_nothing(self):
         good = dns_reply()
