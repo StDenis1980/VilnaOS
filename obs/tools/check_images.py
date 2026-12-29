@@ -178,6 +178,11 @@ def check(image: Path, built: set[str] | None, solve: bool = False) -> list[str]
             )
             if result.returncode != 0:
                 errors.append(f"{image.name}: {script}: {result.stderr.strip()}")
+    # KIWI takes disk.sh by its name, but this one only when <type> names it:
+    # without the attribute the build stays green and never runs it.
+    named = state.build_type.get_editbootinstall()
+    if (image / "edit_boot_install.sh").is_file() and named != "edit_boot_install.sh":
+        errors.append(f'{image.name}: <type> lacks editbootinstall="edit_boot_install.sh"')
     wanted = set(state.get_system_packages()) | set(state.get_bootstrap_packages())
     from_images = {name for name in wanted if IMAGE_RPM.match(name)}
     errors += [
