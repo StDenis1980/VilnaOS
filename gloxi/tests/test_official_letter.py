@@ -457,3 +457,32 @@ def test_a_models_yes_pay_about_a_suspect_letter_is_followed_by_the_warning():
 def test_compulsory_with_no_word_about_paying_is_the_letters_only_soon_after(text):
     assert ol.asks_about(text)
     assert not ol.asks_about(text, bare=True)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Відкрий платформу і знайди сторінку",
+        "Abre la página de la plataforma",
+        "That is fine, thank you",
+        "Dlaczego płaczę, jak długo to trwa?",
+    ],
+)
+def test_words_that_only_look_like_paying_get_no_reminder(text):
+    assert not ol.reminder(text, "Ok.", ("x",), suspect=True, recent=False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Я це сплачую сьогодні?",
+        "Коли платити?",
+        "Який платіж?",
+        "¿Y el pago?",
+        "Is there a fine?",
+        "Czy mam to płacić?",
+        "Jaka opłata?",
+    ],
+)
+def test_words_about_paying_get_the_reminder(text):
+    assert ol.reminder(text, "Ok.", ("x",), suspect=True, recent=False)

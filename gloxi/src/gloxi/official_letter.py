@@ -305,10 +305,14 @@ _ABOUT = re.compile(
 MAX_FACTS = 8
 # Words about money and obligation. Broad on purpose: they only add the line below.
 _DUTY = _rx(
-    r"плат|обов.язк|добровільн|\bборг|\bштраф",
-    r"\bpag|obligatori|voluntari|\bdeuda|\bmulta|opcional",
-    r"\bpay|mandatory|compulsory|optional|voluntary|obligatory|\bdebt|\bfine\b",
-    r"płac|obowiązk|dobrowoln|\bdług",
+    r"\b(за|с|о|ви|пере|до)?(плат(и|ит|іж|іжу|ежі|ять|у|а|і|ити|ите|ив|или)\b|плач(у|увати|ую|увала|ував)\b)",
+    r"обов.язк|добровільн|\bборг(у|и|ів)?\b|\bштраф",
+    r"\bpag(ar|arlo|arla|o|os|a|as|an|ue|uen|ado)\b|obligatori|voluntari|opcional",
+    r"\bdeudas?\b|\bmultas?\b",
+    r"\bpay(s|ing|ment|ments|able)?\b|\bpaid\b|mandatory|compulsory|optional",
+    r"voluntary|obligatory|\bdebts?\b|\b(a|the) fines?\b",
+    r"\b(za|o|wy|do)?płac(ic|i|e|isz|a|icie|imy|ony|one)?\b|płatno|\bopłat",
+    r"obowiązk|dobrowoln|\bdług(u|i|ów)?\b",
 )
 _MONEY = re.compile(
     r"(?i)(?:(?:€|£|\$)\s?\d[\d .,]{0,20}"
