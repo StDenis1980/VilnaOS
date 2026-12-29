@@ -5,6 +5,12 @@ Tue Dec 29 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   encrypted DNS off.
 
 -------------------------------------------------------------------
+Mon Dec 28 23:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- require pkexec: without it the fingerprint settings could not be
+  saved (VilnaOS #955)
+
+-------------------------------------------------------------------
 Mon Dec 28 22:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.55: one notification when an update that was never checked gets another
