@@ -390,16 +390,12 @@ def test_a_bare_question_about_paying_is_the_programs_long_after_the_letter():
     "text",
     [
         "Чи обов'язково платити?",
-        "Це обов'язково?",
         "Я маю це сплачувати?",
         "Чи можна це не платити?",
-        "¿Es obligatorio o voluntario?",
         "¿Es obligatorio pagarlo?",
         "¿Puedo ignorarlo?",
-        "Is this mandatory?",
         "Can I just ignore it?",
         "Do I really need to pay this?",
-        "Czy to obowiązkowe?",
         "Czy muszę to zapłacić?",
         "Czy mogę to zignorować?",
     ],
@@ -421,3 +417,43 @@ def test_asking_whether_it_is_compulsory_is_the_programs(text):
 )
 def test_other_things_being_compulsory_are_not_about_the_letter(text):
     assert not ol.asks_about(text)
+
+
+def test_a_models_answer_about_paying_carries_the_letters_own_lines():
+    server = FakeLlamaServer(reply="No, it is voluntary.")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    said = f"Explica esta carta:\n{ES}"
+    "".join(chat.ask(said, chat.route(said)))
+    question = "¿Y si yo no quisiera pagar nada de eso?"
+    told = "".join(chat.ask(question, chat.route(question)))
+    assert told.startswith("No, it is voluntary.")
+    assert ol.SAY["es"]["remind"] in told and "1.234,56 €" in told
+    assert chat.history[-1]["content"] == told
+    other = "Cuéntame un chiste"
+    server.reply = "Un chiste."
+    assert ol.SAY["es"]["remind"] not in "".join(chat.ask(other, chat.route(other)))
+
+
+def test_a_models_yes_pay_about_a_suspect_letter_is_followed_by_the_warning():
+    server = FakeLlamaServer(reply="Так, ви маєте сплачувати.")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    for text in (PHISHING, "зачекай"):
+        said = f"Explain this letter:\n{text}" if text == PHISHING else text
+        "".join(chat.ask(said, chat.route(said)))
+    question = "А якщо все ж переказати кошти, це треба платити сьогодні чи потім?"
+    told = "".join(chat.ask(question, chat.route(question)))
+    assert ol.SAY["uk"]["remind_suspect"] in told
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Це обов'язково?",
+        "¿Es obligatorio o voluntario?",
+        "Is this optional?",
+        "Czy to obowiązkowe?",
+    ],
+)
+def test_compulsory_with_no_word_about_paying_is_the_letters_only_soon_after(text):
+    assert ol.asks_about(text)
+    assert not ol.asks_about(text, bare=True)

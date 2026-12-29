@@ -379,6 +379,7 @@ class Conversation:
         self._letter_turns = 0
         self._letter_suspect = False
         self._letter_explained = False  # a letter was explained in this conversation
+        self._letter_answered = False  # this message was answered as one about a letter
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
@@ -700,9 +701,14 @@ class Conversation:
                 yield told
                 return
         said: list[str] = []
+        self._letter_answered = False
         for piece in self._ask(text, route):
             said.append(piece)
             yield piece
+        under = self._under_letter(text, "".join(said), route)
+        if under:
+            self.history[-1]["content"] += under
+            yield under
         # The model, or a fixed flow, called a live-data function on words not foreseen.
         wanted = self.tools.permission_wanted if self.tools is not None else None
         if wanted and self._asking is None:
@@ -710,6 +716,27 @@ class Conversation:
             if self.history and self.history[-1]["role"] == "assistant":
                 self.history[-1]["content"] += told
             yield told
+
+    def _under_letter(self, text: str, answer: str, route: Route) -> str:
+        """The program's words under a model's answer about an explained letter."""
+        if (
+            not self._letter_explained
+            or self._letter_answered
+            or route.target != "local"
+            or not self.router.models_used()
+            or not self.history
+            or self.history[-1]["role"] != "assistant"
+        ):
+            return ""
+        line = official_letter.reminder(
+            text,
+            answer,
+            self._letter_facts,
+            self.ui_lang,
+            suspect=self._letter_suspect,
+            recent=self._letter_turns >= 0,
+        )
+        return f"\n\n{line}" if line else ""
 
     def _noted_translator(self) -> freelance.Translator | None:
         """The translation model, counted as a model on this computer (gloxi.origin)."""
@@ -797,6 +824,7 @@ class Conversation:
                 text, self._letter_facts, self.ui_lang, suspect=self._letter_suspect
             )
             self._letter_turns -= 1
+            self._letter_answered = True
             self._way("official_letter")
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
@@ -807,6 +835,7 @@ class Conversation:
             return
         self._letter_turns -= 1
         if letter is not None:
+            self._letter_answered = True
             # The program reads the letter; the local model only says it in plain words.
             told = official_letter.answer(letter, self.ui_lang, self.router.complete_local)
             if told in (say["paste"] for say in official_letter.SAY.values()):
