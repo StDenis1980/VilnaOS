@@ -1090,3 +1090,9 @@ msgstr "Windows na disku {disk} není šifrovaný nástrojem BitLocker."
 
 msgid "This computer was started the old way (BIOS), not UEFI. Vilna needs UEFI: restart and choose the UEFI entry of the USB stick, or turn UEFI on in the computer's settings."
 msgstr "Tento počítač byl spuštěn postaru (BIOS), ne přes UEFI. Vilna potřebuje UEFI: restartujte a vyberte u USB flash disku položku UEFI, nebo UEFI zapněte v nastavení počítače."
+
+msgid "{disk} has Windows files (NTFS or BitLocker). Vilna could not tell whether Windows itself is installed there."
+msgstr "Na disku {disk} jsou soubory Windows (NTFS nebo BitLocker). Vilna nedokázala zjistit, zda je tam nainstalovaný samotný Windows."
+
+msgid "A partition on {disk} is locked with BitLocker. Before you go on, make sure you have its password or recovery key."
+msgstr "Oddíl na disku {disk} je zamčený nástrojem BitLocker. Než budete pokračovat, ověřte si, že k němu máte heslo nebo obnovovací klíč."

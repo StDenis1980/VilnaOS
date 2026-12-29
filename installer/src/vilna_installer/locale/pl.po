@@ -1090,3 +1090,9 @@ msgstr "Windows na dysku {disk} nie jest zaszyfrowany funkcją BitLocker."
 
 msgid "This computer was started the old way (BIOS), not UEFI. Vilna needs UEFI: restart and choose the UEFI entry of the USB stick, or turn UEFI on in the computer's settings."
 msgstr "Ten komputer uruchomiono w starym trybie (BIOS), a nie przez UEFI. Vilna wymaga UEFI: uruchom ponownie i wybierz pozycję UEFI dla pendrive'a albo włącz UEFI w ustawieniach komputera."
+
+msgid "{disk} has Windows files (NTFS or BitLocker). Vilna could not tell whether Windows itself is installed there."
+msgstr "Na dysku {disk} są pliki systemu Windows (NTFS lub BitLocker). Vilna nie zdołała ustalić, czy sam Windows jest tam zainstalowany."
+
+msgid "A partition on {disk} is locked with BitLocker. Before you go on, make sure you have its password or recovery key."
+msgstr "Partycja na dysku {disk} jest zablokowana funkcją BitLocker. Zanim przejdziesz dalej, upewnij się, że masz do niej hasło lub klucz odzyskiwania."

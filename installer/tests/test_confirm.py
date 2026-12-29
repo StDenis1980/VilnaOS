@@ -529,3 +529,11 @@ def test_a_computer_without_uefi_cannot_be_confirmed(tmp_path):
     assert any("UEFI" in text for text in blocked.problems)
     assert not any("UEFI" in item.text for item in blocked.computer)  # said once
     assert not blocked.ready
+
+
+def test_a_data_disk_with_ntfs_is_not_called_a_windows_installation():
+    part = {"id": "d1", "kind": "data", "system": "Windows", "fstype": "ntfs"}
+    survey = {"disks": [{"id": "usb", "name": "sdb", "size": 1 << 40, "partitions": [part]}]}
+    texts = [item.text for item in precheck.check({}, survey, {}, EN)]
+    assert not any(text.startswith("Windows is on") for text in texts)
+    assert any("could not tell whether Windows" in text for text in texts)

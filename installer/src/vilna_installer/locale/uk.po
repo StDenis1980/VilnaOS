@@ -1090,3 +1090,9 @@ msgstr "Windows на диску {disk} не зашифровано BitLocker."
 
 msgid "This computer was started the old way (BIOS), not UEFI. Vilna needs UEFI: restart and choose the UEFI entry of the USB stick, or turn UEFI on in the computer's settings."
 msgstr "Цей комп'ютер запущено по-старому (BIOS), а не через UEFI. Системі Вільна потрібен UEFI: перезавантажте комп'ютер і виберіть для флешки пункт UEFI або ввімкніть UEFI в налаштуваннях комп'ютера."
+
+msgid "{disk} has Windows files (NTFS or BitLocker). Vilna could not tell whether Windows itself is installed there."
+msgstr "На диску {disk} є файли Windows (NTFS або BitLocker). Вільна не змогла з'ясувати, чи встановлена там сама Windows."
+
+msgid "A partition on {disk} is locked with BitLocker. Before you go on, make sure you have its password or recovery key."
+msgstr "Один із розділів на диску {disk} зашифровано BitLocker. Перш ніж продовжити, переконайтеся, що маєте пароль або ключ відновлення від нього."

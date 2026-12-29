@@ -36,6 +36,14 @@ BITLOCKER = (
     "your administrator."
 )
 NO_BITLOCKER = "Windows on {disk} is not encrypted with BitLocker."
+WINDOWS_FILES = (
+    "{disk} has Windows files (NTFS or BitLocker). Vilna could not tell whether Windows "
+    "itself is installed there."
+)
+BITLOCKER_FILES = (
+    "A partition on {disk} is locked with BitLocker. Before you go on, make sure you have its "
+    "password or recovery key."
+)
 
 TEXTS = (
     HEAD,
@@ -51,6 +59,8 @@ TEXTS = (
     WINDOWS_PARTITIONS,
     BITLOCKER,
     NO_BITLOCKER,
+    WINDOWS_FILES,
+    BITLOCKER_FILES,
 )
 
 
@@ -77,6 +87,15 @@ def _secure_boot(hardware: dict[str, Any], _: Texts) -> list[Item]:
     return [Item(_(SECURE_BOOT_OK if isinstance(certs, dict) else SECURE_BOOT_ON))]
 
 
+def _has_system(disk: dict[str, Any]) -> bool:
+    """Whether Windows itself is on the disk, not only files it wrote.
+
+    A data disk or a USB stick is NTFS too, and Windows gives such a GPT disk a reserved
+    partition: neither tells. A recovery partition or an EFI partition beside the files does.
+    """
+    return any(p.get("kind") in ("recovery", "efi") for p in disk.get("partitions") or [])
+
+
 def _windows(survey: dict[str, Any], plan: dict[str, Any], _: Texts) -> list[Item]:
     disks = [d for d in survey.get("disks") or [] if not d.get("boot_medium")]
     if not disks:
@@ -92,6 +111,18 @@ def _windows(survey: dict[str, Any], plan: dict[str, Any], _: Texts) -> list[Ite
         if not parts:
             continue
         name = summary.disk_name(disk, _)
+        if not _has_system(disk):
+            if not any(p.get("fstype") in ("ntfs", "BitLocker") for p in parts):
+                continue  # only a reserved partition: nothing to say
+            out.append(Item(_(WINDOWS_FILES).format(disk=name)))
+            if any(
+                p.get("encrypted") == "bitlocker"
+                and not (disk.get("id") == target and p.get("id") in formatted)
+                and not (disk.get("id") == target and layout == "replace")
+                for p in parts
+            ):
+                out.append(Item(_(BITLOCKER_FILES).format(disk=name), warning=True))
+            continue
         here = target is not None and disk.get("id") == target
         if here and layout == "replace":
             out.append(Item(_(WINDOWS_ERASED).format(disk=name), warning=True))
