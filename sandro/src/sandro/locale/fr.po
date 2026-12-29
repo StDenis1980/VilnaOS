@@ -567,8 +567,14 @@ msgstr "Ouvrir le coupe-circuit du VPN pendant 5 minutes pour se connecter à un
 msgid "Choose the encrypted DNS: Quad9 or Mullvad"
 msgstr "Choisir le DNS chiffré : Quad9 ou Mullvad"
 
+msgid "Turn off the encrypted DNS and use the DNS of the network"
+msgstr "Désactiver le DNS chiffré et utiliser le DNS du réseau"
+
 msgid "Start the service of the chosen VPN provider and keep it on after a restart"
 msgstr "Démarrer le service du fournisseur VPN choisi et le garder actif après un redémarrage"
+
+msgid "Gloxi turned off the encrypted DNS"
+msgstr "Gloxi a désactivé le DNS chiffré"
 
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi a démarré le service du fournisseur VPN"

@@ -6,7 +6,7 @@
 # between two encrypted resolvers, forgetting a local network, starting
 # the service of the VPN provider the person chose (Mullvad's daemon). What weakens
 # it is R3, asked every time (decision of Denys, 2026-11-04): turning the
-# kill switch off, letting a local network through, opening it for a
+# kill switch off, turning the encrypted DNS off, letting a local network through, opening it for a
 # captive portal (5 minutes at most), disconnecting a VPN. Connecting a VPN
 # profile of NetworkManager (a WireGuard or VPN connection the person added
 # or Proton's app made) or Mullvad is R2: it only makes protection stronger.
@@ -74,6 +74,12 @@ reversible = true
 [operations.set_dns]
 level = "R2"
 summary = "Choose the encrypted DNS: Quad9 or Mullvad"
+reversible = true
+
+[operations.dns_plain]
+level = "R3"
+polkit = "org.vilna.sandro.network.weaken"
+summary = "Turn off the encrypted DNS and use the DNS of the network"
 reversible = true
 
 [operations.start_provider]

@@ -18,6 +18,18 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import {WifiOffer, offerText} from './lib/wifiOffer.js';
 
 const GLOXI = 'io.github.stdenis1980.Gloxi.desktop';
+// Written by vilna-netguard when the person turned the encrypted DNS off.
+const DNS_OVERRIDE = '/etc/systemd/resolved.conf.d/60-vilna-dns.conf';
+
+function plainDns() {
+    try {
+        const [, bytes] = GLib.file_get_contents(DNS_OVERRIDE);
+        return new TextDecoder().decode(bytes).includes('vilna-dns: network');
+    } catch {
+        return false;
+    }
+}
+
 // The tunnel interfaces vilna-netguard knows (ruleset TUNNELS).
 const TUNNEL = /^(wg|proton|pvpn|tun)/;
 
@@ -76,7 +88,8 @@ export class VpnOffer {
     }
 
     _check() {
-        if (!this._client || !this._offer)
+        // The offer says that DNS is already encrypted: not when it is off.
+        if (!this._client || !this._offer || plainDns())
             return;
         const primary = this._client.get_primary_connection();
         const show = this._offer.update({

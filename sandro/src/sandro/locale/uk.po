@@ -576,8 +576,14 @@ msgstr "Відкрити аварійний вимикач VPN на 5 хвили
 msgid "Choose the encrypted DNS: Quad9 or Mullvad"
 msgstr "Обрати зашифрований DNS: Quad9 або Mullvad"
 
+msgid "Turn off the encrypted DNS and use the DNS of the network"
+msgstr "Вимкнути захищений DNS і питати DNS мережі"
+
 msgid "Start the service of the chosen VPN provider and keep it on after a restart"
 msgstr "Запустити службу обраного провайдера VPN і лишати її ввімкненою після перезавантаження"
+
+msgid "Gloxi turned off the encrypted DNS"
+msgstr "Gloxi вимкнув захищений DNS"
 
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi запустив службу провайдера VPN"

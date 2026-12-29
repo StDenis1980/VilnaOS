@@ -32,7 +32,7 @@ use vilna_netguard::state::{Lan, State};
 use vilna_netguard::tunnels;
 
 const USAGE: &str = "usage: vilna-netguard [--state PATH] [--nft PATH] [--wg PATH] [--cgroup-root DIR] [--resolved-dir DIR] [--systemctl PATH] [--ip PATH] [--resolvectl PATH] [--nmcli PATH] [--mullvad PATH] [--portal-dns FILE] COMMAND\n\
-commands:\n  status\n  apply\n  watch [SECONDS]\n  on | off\n  allow-lan CIDR | forget-lan CIDR\n  portal SECONDS\n  dns quad9|mullvad\n  provider mullvad\n  tunnels\n  connect NAME | disconnect NAME";
+commands:\n  status\n  apply\n  watch [SECONDS]\n  on | off\n  allow-lan CIDR | forget-lan CIDR\n  portal SECONDS\n  dns quad9|mullvad|network\n  provider mullvad\n  tunnels\n  connect NAME | disconnect NAME";
 
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_OUTPUT: u64 = 1024 * 1024;
@@ -352,6 +352,11 @@ fn current_resolver(paths: &Paths) -> Resolver {
 
 /// Write or remove the override and let systemd-resolved read it again.
 fn set_resolver(paths: &Paths, resolver: Resolver) -> Result<(), String> {
+    let before = current_resolver(paths);
+    // The system's resolvers now, to take them off the links below.
+    let old_global = resolvectl(paths, &["dns"])
+        .map(|out| portal_dns::parse_global_servers(&out))
+        .unwrap_or_default();
     let path = paths.resolved_dir.join(OVERRIDE_FILE);
     match resolver.override_file() {
         Some(text) => write_atomic(&path, &text, 0o644)?,
@@ -364,8 +369,39 @@ fn set_resolver(paths: &Paths, resolver: Resolver) -> Result<(), String> {
     run_command(
         Command::new(&paths.systemctl).args(["try-reload-or-restart", "systemd-resolved.service"]),
         None,
-    )
-    .map(|_| ())
+    )?;
+    if resolver == Resolver::Network || before == Resolver::Network {
+        switch_links(paths, resolver, &old_global);
+    }
+    Ok(())
+}
+
+/// Links keep their own DNS-over-TLS setting and servers across a reload of
+/// resolved, so turning the encrypted DNS off or on again sets them too.
+/// Best effort: a link that is missed follows after it reconnects.
+fn switch_links(paths: &Paths, resolver: Resolver, old_global: &[String]) {
+    let routes = default_routes(paths);
+    let routes: Vec<&str> = routes.iter().map(String::as_str).collect();
+    let plain = resolver == Resolver::Network;
+    for link in portal_dns::default_links(&routes) {
+        let mode = if plain { "no" } else { "yes" };
+        if let Err(e) = resolvectl(paths, &["dnsovertls", link.as_str(), mode]) {
+            eprintln!("vilna-netguard: {e}");
+        }
+        if !plain {
+            continue;
+        }
+        let have = resolvectl(paths, &["dns", link.as_str()])
+            .map(|out| portal_dns::parse_link_servers(&out))
+            .unwrap_or_default();
+        if let Some(own) = portal_dns::network_servers(&have, old_global) {
+            let mut args = vec!["dns".to_owned(), link.clone()];
+            args.extend(own);
+            if let Err(e) = resolvectl(paths, &args) {
+                eprintln!("vilna-netguard: {e}");
+            }
+        }
+    }
 }
 
 /// Provider services that are running now: nft refuses a cgroup that does not exist.
@@ -457,6 +493,17 @@ const RECHECK_SECONDS: u64 = 15;
 /// login), and the DNS of the network links that follows from both.
 fn portal_tick(paths: &Paths, state: &State, now: u64, portal: &mut Portal) -> Result<(), String> {
     let person = state.portal_open(now);
+    // Without encrypted DNS the links already ask the network: nothing to
+    // open, and "closing" a link would turn DNS-over-TLS on behind the
+    // person's back.
+    if current_resolver(paths) == Resolver::Network {
+        if paths.portal_dns.exists() {
+            fs::remove_file(&paths.portal_dns)
+                .map_err(|e| format!("{}: {e}", paths.portal_dns.display()))?;
+        }
+        portal.checked = None;
+        return Ok(());
+    }
     // With the kill switch on and no window, only a leftover needs closing.
     if state.enabled && !person && relaxed_links(paths).is_empty() {
         portal
@@ -905,6 +952,29 @@ mod tests {
         tick(&p, &State::default(), 1000, &mut Default::default());
         assert!(resolvectl_log(&dir).is_empty());
         assert!(!p.portal_dns.exists());
+    }
+
+    #[test]
+    fn without_encrypted_dns_a_window_never_turns_it_back_on() {
+        let (p, dir) = network("plain-dns");
+        set_resolver(&p, Resolver::Network).unwrap();
+        assert_eq!(current_resolver(&p), Resolver::Network);
+        let log = resolvectl_log(&dir);
+        assert!(log.contains("dnsovertls wlp2s0 no"));
+        assert!(!log.contains("wg0"));
+        // A window opens and ends: no DNS-over-TLS on the links after it.
+        let mut state = State {
+            enabled: true,
+            ..State::default()
+        };
+        state.open_portal(1000, 300).unwrap();
+        let mut portal = Portal::default();
+        tick(&p, &state, 1000, &mut portal);
+        tick(&p, &state, 1300, &mut portal);
+        assert!(!resolvectl_log(&dir).contains("dnsovertls wlp2s0 yes"));
+        // Encrypted again: the links are strict again.
+        set_resolver(&p, Resolver::Quad9).unwrap();
+        assert!(resolvectl_log(&dir).contains("dnsovertls wlp2s0 yes"));
     }
 
     #[test]

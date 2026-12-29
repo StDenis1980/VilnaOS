@@ -85,10 +85,15 @@ impl Vpn {
                     .ok()
                     .and_then(|s| s.get("dns").and_then(Value::as_str).map(str::to_owned));
                 let mut v = self.netguard(&["dns", resolver])?;
-                if let Some(before) = before.filter(|b| b != resolver) {
+                // "network" is not one of set_dns's choices: no undo to it.
+                if let Some(before) = before.filter(|b| b != resolver && b != "network") {
                     v["undo_arguments"] = json!({"resolver": before});
                 }
                 Ok(v)
+            }
+            "dns_plain" => {
+                only(obj, &[])?;
+                self.netguard(&["dns", "network"])
             }
             "list_tunnels" => {
                 only(obj, &[])?;
@@ -191,6 +196,8 @@ fn tools() -> Value {
             "additionalProperties": false,
          },
          "annotations": change},
+        {"name": "dns_plain", "description": "Turn the encrypted DNS off: use the DNS of the network, without encryption (set_dns turns it on again)",
+         "inputSchema": empty, "annotations": change},
         {"name": "start_provider", "description": "Start the service of the chosen VPN provider (mullvad) and keep it on after a reboot",
          "inputSchema": {
             "type": "object",
@@ -417,7 +424,7 @@ mod tests {
         assert_eq!(replies.len(), 4);
         assert_eq!(
             replies[1]["result"]["tools"].as_array().map(Vec::len),
-            Some(11)
+            Some(12)
         );
         assert_eq!(replies[2]["result"]["structuredContent"]["dns"], "quad9");
         assert_eq!(replies[3]["error"]["code"], -32700);

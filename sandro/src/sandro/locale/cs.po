@@ -567,8 +567,14 @@ msgstr "Otevřít nouzový vypínač VPN na 5 minut kvůli přihlášení k sít
 msgid "Choose the encrypted DNS: Quad9 or Mullvad"
 msgstr "Zvolit šifrované DNS: Quad9 nebo Mullvad"
 
+msgid "Turn off the encrypted DNS and use the DNS of the network"
+msgstr "Vypnout šifrované DNS a používat DNS sítě"
+
 msgid "Start the service of the chosen VPN provider and keep it on after a restart"
 msgstr "Spustit službu zvoleného poskytovatele VPN a nechat ji zapnutou i po restartu"
+
+msgid "Gloxi turned off the encrypted DNS"
+msgstr "Gloxi vypnul šifrované DNS"
 
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi spustil službu poskytovatele VPN"

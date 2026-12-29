@@ -1332,6 +1332,11 @@
       ],
       "additionalProperties": false
     },
+    "dns_plain": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
     "start_provider": {
       "type": "object",
       "properties": {

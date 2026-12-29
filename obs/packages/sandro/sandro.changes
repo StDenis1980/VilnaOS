@@ -4,6 +4,8 @@ Tue Dec 29 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
 - A login-page window of vilna-netguard asks only the network's own DNS:
   the system's resolvers leave the link for the window and come back
   after it
+- The encrypted DNS can be turned off (vpn dns_plain, R3): names then go
+  to the DNS of the network
 
 -------------------------------------------------------------------
 Mon Dec 28 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
