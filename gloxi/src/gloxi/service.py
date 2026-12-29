@@ -30,11 +30,13 @@ import struct
 import sys
 import threading
 from collections.abc import Callable
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from gloxi import __version__, ai_notice, freelance, lang_hint
 from gloxi import memory as memory_store
+from gloxi.programs import Programs, programs
 from gloxi.vpn_intro import CHOSEN
 
 # 2: hello takes "client": "panel" (the Shell's side panel beside the window).
@@ -51,7 +53,7 @@ MODES = ("auto", "local", "cloud")
 # Requests that other parts of the desktop make (the Shell extension's weather
 # warnings): a connection that makes only these is not a window, so it does
 # not take the events away from the Gloxi window that is open.
-NOT_A_WINDOW = frozenset({"text.translate"})
+NOT_A_WINDOW = frozenset({"text.translate", "programs.list", "programs.set"})
 # Who looks at the conversation: the Gloxi window, the Shell's side panel.
 CLIENTS = ("window", "panel")
 # Events that do something on the desktop (open a link, start an app): only
@@ -253,8 +255,11 @@ class Service:
         environ: dict[str, str] | None = None,
         allow_root: bool = True,
         translator: Callable[[str, str], str] | None = None,
+        programs: Programs | None = None,
     ) -> None:
         self.controller = controller
+        # «Programs for Gloxi»: only gloxid may talk to Sandro about them.
+        self.programs = programs
         # The window and the panel may send at the same moment: one message
         # at a time is checked against "busy" and accepted.
         self._submit_lock = threading.Lock()
@@ -278,6 +283,8 @@ class Service:
             "chat.offer_intro": self._offer_intro,
             "chat.report_problem": lambda _p: {"started": self.controller.report_problem()},
             "text.translate": self._translate,
+            "programs.list": self._programs_list,
+            "programs.set": self._programs_set,
         }
 
     # -- requests ------------------------------------------------------------------
@@ -411,6 +418,19 @@ class Service:
             return {"text": translated, "language": language, "mark": ai_notice.mark("local")}
         except ModelError as exc:
             raise RequestError("unavailable", str(exc)) from exc
+
+    def _programs_list(self, _params: dict) -> dict:
+        return {"programs": self.programs.raw() if self.programs else []}
+
+    def _programs_set(self, params: dict) -> dict:
+        """Blocks while Sandro asks the person, so the window sends it on a
+        connection of its own."""
+        tool, on = params.get("tool"), params.get("enabled")
+        if not isinstance(tool, str) or not isinstance(on, bool):
+            raise RequestError("bad_params", "tool must be text, enabled true or false")
+        if self.programs is None:
+            raise RequestError("unavailable", "no Sandro")
+        return asdict(self.programs.set(tool, on))
 
     def handle(self, request: Any) -> dict | None:
         """One request in, one response out (None for a request without id)."""
@@ -759,13 +779,21 @@ def main(argv: list[str] | None = None) -> int:
     listener = inherited_listener() if args.socket is None else None
     if listener is None:
         listener = bind(args.socket or service_socket())
+    from gloxi.config import load_settings
+
     view = EventView()
     try:
         controller, translator = build_controller(view, args.owner_uid)
     except ConfigError as exc:
         print(f"gloxid: {exc}", file=sys.stderr)
         return 78  # EX_CONFIG: systemd does not restart in a loop
-    service = Service(controller, view, owner_uid=args.owner_uid, translator=translator)
+    service = Service(
+        controller,
+        view,
+        owner_uid=args.owner_uid,
+        translator=translator,
+        programs=programs(load_settings().tools_enabled),
+    )
     # The window that started gloxid is about to be used: have the model read
     # the prompt and the functions while the person types.
     controller.warm()

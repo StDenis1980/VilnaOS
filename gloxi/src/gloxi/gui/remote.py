@@ -33,9 +33,12 @@ from gloxi.gui.controller import (
     show_action,
     show_origin,
 )
+from gloxi.programs import Change, Program, parse
 from gloxi.vpn_intro import LAUNCHABLE, installer_choice, mark_handed
 
 TIMEOUT = 10.0
+# Sandro waits this long for the person's yes or no (sandro/docs/protocol.md).
+ASK_TIMEOUT = 3700.0
 MAX_LINE = 1 << 20
 # A login session id, as logind names them (XDG_SESSION_ID, "3", "c2").
 SESSION_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
@@ -83,6 +86,54 @@ def login_session(
         return None
     session = done.stdout.strip() if done.returncode == 0 else ""
     return session if SESSION_RE.match(session) else None
+
+
+class RemotePrograms:
+    """«Programs for Gloxi» through gloxid: the window cannot ask Sandro itself.
+
+    Each request on a connection of its own, which is not the window's: turning
+    a program on waits for the person's answer in Sandro's window, and the
+    chat must go on meanwhile.
+    """
+
+    def __init__(self, path: Path, *, timeout: float = TIMEOUT) -> None:
+        self.path = path
+        self.timeout = timeout
+
+    def _ask(self, method: str, params: dict, timeout: float) -> dict:
+        line = json.dumps({"id": 1, "method": method, "params": params}) + "\n"
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+                sock.settimeout(timeout)
+                sock.connect(str(self.path))
+                sock.sendall(line.encode("utf-8"))
+                with sock.makefile("rb") as replies:
+                    message = json.loads(replies.readline(MAX_LINE))
+        except (OSError, ValueError, RecursionError) as exc:
+            raise ServiceError(str(exc)) from None
+        result = message.get("result") if isinstance(message, dict) else None
+        if not isinstance(result, dict):
+            raise ServiceError("the Gloxi service refused the request")
+        return result
+
+    def list(self) -> list[Program]:
+        try:
+            return parse(self._ask("programs.list", {}, self.timeout).get("programs"))
+        except ServiceError:
+            return []
+
+    def set(self, tool: str, on: bool) -> Change:
+        try:
+            r = self._ask("programs.set", {"tool": tool, "enabled": on}, ASK_TIMEOUT)
+        except ServiceError as exc:
+            return Change(not on, error=str(exc))
+        error = r.get("error")
+        return Change(
+            enabled=r.get("enabled") is True,
+            refused=r.get("refused") is True,
+            restart_needed=r.get("restart_needed") is True,
+            error=str(error) if error else None,
+        )
 
 
 class RemoteController:
