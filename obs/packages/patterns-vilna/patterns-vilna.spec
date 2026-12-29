@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.34
+Version:        0.35
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -268,6 +268,8 @@ Requires:       less
 Requires:       ethtool
 Requires:       pipewire-pulseaudio
 Requires:       chrony
+# Time sources; without it zypper could pick openSUSE's zone.
+Requires:       chrony-pool-Vilna
 Requires:       gjs
 Requires:       glibc-locale-base
 Requires:       selinux-tools
