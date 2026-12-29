@@ -158,6 +158,8 @@ Summary:        Default applications for Vilna
 Requires:       gio = %{gio_version}
 Provides:       gio-branding = %{gio_version}
 Conflicts:      gio-branding
+# Without this an installed system cannot take the new pattern on update.
+Obsoletes:      gio-branding-openSUSE
 
 %description -n gio-branding-Vilna
 The list of preferred applications (/etc/gnome_defaults.conf), in place of
@@ -169,6 +171,8 @@ Summary:        Distrobox defaults for Vilna
 Requires:       distrobox
 Provides:       distrobox-branding
 Conflicts:      otherproviders(distrobox-branding)
+# Without this an installed system cannot take the new pattern on update.
+Obsoletes:      distrobox-branding-openSUSE
 
 %description -n distrobox-branding-Vilna
 The default container image and name of Distrobox, in place of openSUSE's
