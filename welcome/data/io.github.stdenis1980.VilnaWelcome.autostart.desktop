@@ -1,21 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [Desktop Entry]
 Type=Application
-Name=Get to know Vilna
-Name[uk]=Знайомство: система Вільна
-Name[es]=Conocer Vilna
-Name[pl]=Poznaj system Vilna
-Name[de]=Vilna kennenlernen
-Name[fr]=Découvrir Vilna
-Name[it]=Conoscere Vilna
-Name[ro]=Descoperiți Vilna
-Name[cs]=Seznámení se systémem Vilna
-Name[lt]=Susipažinkite su Vilna
-Name[ca]=Coneix Vilna
-Name[ca@valencia]=Coneix Vilna
-Name[gl]=Coñeza Vilna
-Name[eu]=Ezagutu Vilna
-Name[pt]=Conhecer o Vilna
+Name=Welcome
+Name[uk]=Вітання
+Name[es]=Bienvenida
+Name[pl]=Powitanie
+Name[de]=Willkommen
+Name[fr]=Bienvenue
+Name[it]=Benvenuto
+Name[ro]=Bun venit
+Name[cs]=Vítejte
+Name[lt]=Sveiki
+Name[ca]=Benvinguda
+Name[ca@valencia]=Benvinguda
+Name[gl]=Benvida
+Name[eu]=Ongi etorri
+Name[pt]=Boas-vindas
 Comment=Short cards for newcomers
 Comment[uk]=Картки для тих, хто тут уперше
 Comment[es]=Tarjetas para quien llega por primera vez

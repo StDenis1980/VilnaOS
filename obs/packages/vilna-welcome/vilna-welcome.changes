@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 18:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A shorter name that fits the app grid, and a new icon that does not
+  look like a video player.
+
+-------------------------------------------------------------------
 Tue Dec 29 07:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - First package, 0.1.0~dev0 (VilnaOS #1008): the cards of the first login

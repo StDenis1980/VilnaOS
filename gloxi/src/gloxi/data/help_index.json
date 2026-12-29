@@ -460,7 +460,7 @@
       "heading": "¿Cómo veo otra vez las tarjetas de bienvenida del primer arranque?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
-      "text": "Abra «Conocer Vilna» en la lista de programas. Son cuatro tarjetas cortas: dónde están los programas y archivos, cómo volver a un estado anterior del sistema y dónde pedir ayuda. Si las omitió, no vuelven a abrirse solas."
+      "text": "Abra «Bienvenida» en la lista de programas. Son cuatro tarjetas cortas: dónde están los programas y archivos, cómo volver a un estado anterior del sistema y dónde pedir ayuda. Si las omitió, no vuelven a abrirse solas."
     },
     {
       "heading": "¿Cómo vuelvo atrás si una actualización de Vilna sale mal, cómo deshago la actualización?",
@@ -772,7 +772,7 @@
       "heading": "How do I see the welcome cards from the first login again?",
       "lang": "en",
       "path": "docs/help-vilna.md",
-      "text": "Open \"Get to know Vilna\" in the list of programs. These are four short cards: where programs and files are, how the system can be taken back and where to ask for help. Skipped cards do not open by themselves again."
+      "text": "Open \"Welcome\" in the list of programs. These are four short cards: where programs and files are, how the system can be taken back and where to ask for help. Skipped cards do not open by themselves again."
     },
     {
       "heading": "How do I set a reminder or an alarm through Gloxi?",
@@ -1054,7 +1054,7 @@
       "heading": "Як знову побачити картки знайомства з системою після першого запуску?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
-      "text": "Відкрийте «Знайомство: система Вільна» у списку програм. Це чотири короткі картки: де програми й файли, як повернути систему та де шукати допомогу. Пропущені картки самі більше не з'являються."
+      "text": "Відкрийте «Вітання» у списку програм. Це чотири короткі картки: де програми й файли, як повернути систему та де шукати допомогу. Пропущені картки самі більше не з'являються."
     },
     {
       "heading": "Як користуватися інтернет-банком і кодами підтвердження з телефона у Vilna?",
