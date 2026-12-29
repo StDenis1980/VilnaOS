@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The libraries in sherpa_onnx/lib are upstream's prebuilt binaries (PyPI
+# wheels, built for manylinux2014). They have the .gnu.hash section that
+# glibc uses, but not the old SysV .hash section, which only a rebuild from
+# source could add. The filter covers these files only.
+addFilter(r"missing-hash-section /usr/lib64/python3\.\d+/site-packages/sherpa_onnx/lib/")

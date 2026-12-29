@@ -568,8 +568,14 @@ msgstr "Ireki VPNaren larrialdiko etengailua 5 minutuz Wi-Fi sare batean saioa h
 msgid "Choose the encrypted DNS: Quad9 or Mullvad"
 msgstr "Aukeratu DNS zifratua: Quad9 edo Mullvad"
 
+msgid "Turn off the encrypted DNS and use the DNS of the network"
+msgstr "Desaktibatu DNS enkriptatua eta erabili sarearen DNSa"
+
 msgid "Start the service of the chosen VPN provider and keep it on after a restart"
 msgstr "Abiarazi aukeratutako VPN hornitzailearen zerbitzua, eta mantendu aktibo berrabiarazi ondoren"
+
+msgid "Gloxi turned off the encrypted DNS"
+msgstr "Gloxik DNS enkriptatua desaktibatu du"
 
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxik VPN hornitzailearen zerbitzua abiarazi du"

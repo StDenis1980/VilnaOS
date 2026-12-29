@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ca@valencia\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Vilna-Review: not reviewed by a native speaker\n"
+
+
+msgid "Get to know Vilna"
+msgstr "Coneix Vilna"
+
+msgid "Skip the cards"
+msgstr "Omet"
+
+msgid "Back"
+msgstr "Enrere"
+
+msgid "Next card"
+msgstr "Següent"
+
+msgid "Start"
+msgstr "Comença"
+
+msgid "Card {number} of {total}"
+msgstr "Targeta {number} de {total}"
+
+msgid "This is Vilna"
+msgstr "Açò és Vilna"
+
+msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
+msgstr "Per a veure les finestres obertes i els programes, prem la tecla Súper (en molts teclats porta el logotip de Windows) o porta el punter al cantó superior esquerre."
+
+msgid "Your files and programs"
+msgstr "Els teus fitxers i programes"
+
+msgid "Files opens your documents, pictures and downloads."
+msgstr "«Fitxers» obri els documents, les imatges i les baixades."
+
+msgid "New programs are in the Store."
+msgstr "Els programes nous estan en la Botiga."
+
+msgid "To find something, press the Super key and start typing its name."
+msgstr "Per a trobar alguna cosa, prem la tecla Súper i comença a escriure’n el nom."
+
+msgid "You can go back"
+msgstr "Es pot tornar enrere"
+
+msgid "Updates take effect after a restart. Vilna keeps earlier states of the system, so the system can be taken back to one of them."
+msgstr "Les actualitzacions s’apliquen en reiniciar. Vilna conserva estats anteriors del sistema, de manera que el sistema pot tornar a un d’ells."
+
+msgid "This does not protect your own files: keep a copy of what matters to you."
+msgstr "Açò no protegix els teus fitxers: guarda una còpia d’allò que t’importa."
+
+msgid "Help when you need it"
+msgstr "Ajuda quan la necessites"
+
+msgid "Ask Gloxi in your own words, for example “How do I connect a printer?”."
+msgstr "Pregunta a Gloxi amb les teues paraules, per exemple «Com connecto una impressora?»."
+
+msgid "Gloxi runs on your computer and asks before a risky change."
+msgstr "Gloxi funciona en el teu ordinador i pregunta abans d’un canvi arriscat."
+
+msgid "To see these cards again, open “Get to know Vilna” in the list of programs."
+msgstr "Per a tornar a veure estes targetes, obri «Coneix Vilna» en la llista de programes."

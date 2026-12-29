@@ -7,6 +7,14 @@
 //! `/etc/systemd/resolved.conf.d/60-vilna-dns.conf`, which systemd-resolved
 //! reads after the default and which wins; choosing Quad9 again removes it.
 //! When a VPN is up, the VPN's own DNS inside the tunnel is used anyway.
+//!
+//! The person may also turn the encrypted DNS off (issue #1009): the file
+//! then empties the system's resolvers, so names go to the DNS of the
+//! network, without TLS.
+
+/// The line that marks the override file of [`Resolver::Network`]; the Shell
+/// extension looks for it too (`vpnOffer.js`).
+pub const NETWORK_MARK: &str = "vilna-dns: network";
 
 /// The file this tool owns; nothing else in the folder is touched.
 pub const OVERRIDE_FILE: &str = "60-vilna-dns.conf";
@@ -17,6 +25,8 @@ pub enum Resolver {
     Quad9,
     /// Mullvad's `base` resolver (Sweden): also blocks ads and trackers.
     Mullvad,
+    /// No encrypted DNS: the resolvers of the network, as the person chose.
+    Network,
 }
 
 impl Resolver {
@@ -24,7 +34,10 @@ impl Resolver {
         match name {
             "quad9" => Ok(Resolver::Quad9),
             "mullvad" => Ok(Resolver::Mullvad),
-            _ => Err(format!("{name:?} is not a resolver: quad9 or mullvad")),
+            "network" => Ok(Resolver::Network),
+            _ => Err(format!(
+                "{name:?} is not a resolver: quad9, mullvad or network"
+            )),
         }
     }
 
@@ -32,6 +45,7 @@ impl Resolver {
         match self {
             Resolver::Quad9 => "quad9",
             Resolver::Mullvad => "mullvad",
+            Resolver::Network => "network",
         }
     }
 
@@ -50,6 +64,16 @@ impl Resolver {
                  FallbackDNS=\n"
                     .to_owned(),
             ),
+            Resolver::Network => Some(format!(
+                "# Written by vilna-netguard (ADR 0027): the person turned the encrypted\n\
+                 # DNS off. Choose Quad9 again through Sandro to remove this file.\n\
+                 # {NETWORK_MARK}\n\
+                 [Resolve]\n\
+                 DNS=\n\
+                 Domains=\n\
+                 DNSOverTLS=no\n\
+                 FallbackDNS=\n"
+            )),
         }
     }
 
@@ -57,6 +81,7 @@ impl Resolver {
     pub fn from_override(text: Option<&str>) -> Resolver {
         match text {
             Some(t) if t.contains("dns.mullvad.net") => Resolver::Mullvad,
+            Some(t) if t.contains(NETWORK_MARK) => Resolver::Network,
             _ => Resolver::Quad9,
         }
     }
@@ -68,7 +93,7 @@ mod tests {
 
     #[test]
     fn names_round_trip() {
-        for r in [Resolver::Quad9, Resolver::Mullvad] {
+        for r in [Resolver::Quad9, Resolver::Mullvad, Resolver::Network] {
             assert_eq!(Resolver::parse(r.name()).unwrap(), r);
             assert_eq!(Resolver::from_override(r.override_file().as_deref()), r);
         }

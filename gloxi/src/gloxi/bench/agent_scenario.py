@@ -587,6 +587,8 @@ class SecurityLayer:
             return {"minutes": 5}
         if operation == "set_dns":
             return {"resolver": arguments.get("resolver")}
+        if operation == "dns_plain":
+            return {"dns": "network"}
         if operation == "start_provider":
             return {"provider": arguments.get("provider"), "started": True}
         raise _ToolError(f"no {operation} here")

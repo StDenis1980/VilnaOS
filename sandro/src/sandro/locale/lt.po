@@ -567,8 +567,14 @@ msgstr "Atidaryti VPN avarinį jungiklį 5 minutėms, kad būtų galima prisijun
 msgid "Choose the encrypted DNS: Quad9 or Mullvad"
 msgstr "Pasirinkti šifruotą DNS: Quad9 arba Mullvad"
 
+msgid "Turn off the encrypted DNS and use the DNS of the network"
+msgstr "Išjungti šifruotą DNS ir naudoti tinklo DNS"
+
 msgid "Start the service of the chosen VPN provider and keep it on after a restart"
 msgstr "Paleisti pasirinkto VPN teikėjo tarnybą ir palikti ją įjungtą po paleidimo iš naujo"
+
+msgid "Gloxi turned off the encrypted DNS"
+msgstr "Gloxi išjungė šifruotą DNS"
 
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi paleido VPN teikėjo tarnybą"

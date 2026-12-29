@@ -118,6 +118,7 @@ LEGACY_MISSING: frozenset[tuple[str, str]] = frozenset(
         ("org.vilna.mcp.vpn", "forget_lan"),
         ("org.vilna.mcp.vpn", "open_portal"),
         ("org.vilna.mcp.vpn", "set_dns"),
+        ("org.vilna.mcp.vpn", "dns_plain"),
         ("org.vilna.mcp.vpn", "start_provider"),
         ("org.vilna.mcp.mail", "list_accounts"),
         ("org.vilna.mcp.mail", "list_folders"),

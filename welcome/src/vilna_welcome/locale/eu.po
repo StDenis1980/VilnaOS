@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: eu\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Vilna-Review: not reviewed by a native speaker\n"
+
+
+msgid "Get to know Vilna"
+msgstr "Ezagutu Vilna"
+
+msgid "Skip the cards"
+msgstr "Saltatu"
+
+msgid "Back"
+msgstr "Atzera"
+
+msgid "Next card"
+msgstr "Hurrengoa"
+
+msgid "Start"
+msgstr "Hasi"
+
+msgid "Card {number} of {total}"
+msgstr "{number}/{total} txartela"
+
+msgid "This is Vilna"
+msgstr "Hau Vilna da"
+
+msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
+msgstr "Irekitako leihoak eta programak ikusteko, sakatu Super tekla (teklatu askotan Windowsen logotipoa du) edo eraman erakuslea goiko ezkerreko izkinara."
+
+msgid "Your files and programs"
+msgstr "Zure fitxategiak eta programak"
+
+msgid "Files opens your documents, pictures and downloads."
+msgstr "«Fitxategiak» aplikazioak zure dokumentuak, irudiak eta deskargak irekitzen ditu."
+
+msgid "New programs are in the Store."
+msgstr "Programa berriak Dendan daude."
+
+msgid "To find something, press the Super key and start typing its name."
+msgstr "Zerbait aurkitzeko, sakatu Super tekla eta hasi izena idazten."
+
+msgid "You can go back"
+msgstr "Atzera egin daiteke"
+
+msgid "Updates take effect after a restart. Vilna keeps earlier states of the system, so the system can be taken back to one of them."
+msgstr "Eguneraketak berrabiarazi ondoren aplikatzen dira. Vilnak sistemaren aurreko egoerak gordetzen ditu, eta sistema horietako batera itzul daiteke."
+
+msgid "This does not protect your own files: keep a copy of what matters to you."
+msgstr "Horrek ez ditu zure fitxategiak babesten: gorde garrantzitsua duzunaren kopia bat."
+
+msgid "Help when you need it"
+msgstr "Laguntza behar duzunean"
+
+msgid "Ask Gloxi in your own words, for example “How do I connect a printer?”."
+msgstr "Galdetu Gloxiri zure hitzekin, adibidez «Nola konektatzen dut inprimagailu bat?»."
+
+msgid "Gloxi runs on your computer and asks before a risky change."
+msgstr "Gloxi zure ordenagailuan dabil eta aldaketa arriskutsu bat egin aurretik galdetzen du."
+
+msgid "To see these cards again, open “Get to know Vilna” in the list of programs."
+msgstr "Txartel hauek berriro ikusteko, ireki «Ezagutu Vilna» programen zerrendan."

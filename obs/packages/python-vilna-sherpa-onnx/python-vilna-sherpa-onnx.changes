@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- rpmlintrc: the prebuilt libraries have no SysV .hash section, which
+  stopped the OBS build (#1012).
+
+-------------------------------------------------------------------
 Tue Dec 29 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - New: sherpa-onnx 2.0.1 from the upstream wheels, for Gloxi's voice and
