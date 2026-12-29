@@ -34,30 +34,6 @@ fi
 # Tumbleweed, so set it here.
 sed -i -E '/[[:space:]]\/boot\/efi[[:space:]]+vfat[[:space:]]/ { /umask=/! s/^([^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+)([^[:space:]]+)/\1\2,umask=0077/ }' /etc/fstab
 
-# The shim on the EFI partition, or the disk does not start with Secure
-# Boot on: KIWI's systemd_boot runs only "bootctl install" (its
-# secure_boot_install does nothing), so the ESP gets systemd-boot alone,
-# signed by openSUSE. Lay the files out as "sdbootutil --secure-boot
-# install" does: it then sees the shim and keeps it on every update.
-# grub.efi is the name shim starts; in EFI/BOOT fallback.efi reads
-# boot.csv and makes the firmware entry.
-esp=/boot/efi
-shimdir=/usr/share/efi/x86_64
-loader=$esp/EFI/systemd/systemd-bootx64.efi
-test -f "$loader"
-install -D "$shimdir/shim.efi" "$esp/EFI/systemd/shim.efi"
-install -D "$shimdir/MokManager.efi" "$esp/EFI/systemd/MokManager.efi"
-install -D "$loader" "$esp/EFI/systemd/grub.efi"
-install -D "$shimdir/shim.efi" "$esp/EFI/BOOT/BOOTX64.EFI"
-install -D "$shimdir/MokManager.efi" "$esp/EFI/BOOT/MokManager.efi"
-install -D "$shimdir/fallback.efi" "$esp/EFI/BOOT/fallback.efi"
-{ printf '\377\376'; printf 'shim.efi,Vilna Boot Manager\n' | iconv -f ascii -t ucs-2le; } >"$esp/EFI/systemd/boot.csv"
-# "sdbootutil install" leaves this file too. Without it is-installed says
-# no and force-update does nothing.
-(. /etc/os-release && echo "$ID") >"$esp/EFI/systemd/installed_by_sdbootutil"
-# Release gate on what really is on the EFI partition.
-vilna-shim-check "$esp/EFI/BOOT/BOOTX64.EFI" "$esp/EFI/systemd/shim.efi"
-
 # With a disk.sh, KIWI leaves the SELinux labels to it: label the disk
 # as KIWI would (the first boot relabels again, config.sh asks for it).
 contexts=/etc/selinux/targeted/contexts/files/file_contexts
