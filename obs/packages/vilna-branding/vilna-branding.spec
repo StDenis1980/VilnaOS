@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.45
+Version:        0.46
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -54,6 +54,9 @@ Source41:       vilna-settings-words.toml
 Source42:       vilna-gnome-defaults.conf
 Source43:       vilna-distrobox.conf
 Source44:       vilna-chrony-pool.conf
+Source45:       vilna-clock-rescue
+Source46:       vilna-clock-rescue.service
+Source47:       vilna-clock-rescue.timer
 BuildRequires:  systemd-rpm-macros
 # gio-branding-Vilna: libgio requires "gio-branding = its own version", so
 # OBS rebuilds this package when GLib changes (as for openSUSE's branding).
@@ -163,10 +166,14 @@ Conflicts:      otherproviders(chrony-pool)
 # stops the whole update.
 Obsoletes:      chrony-pool-openSUSE
 Requires:       chrony
+# vilna-clock-rescue
+Requires:       /usr/bin/python3
+Requires:       NetworkManager
 
 %description -n chrony-pool-Vilna
 The time sources of chrony on Vilna: authenticated time (NTS) from Netnod,
-PTB and TimeNL, and plain NTP from PTB for networks that block NTS.
+PTB and TimeNL, and plain NTP from PTB for networks that block NTS. A timer sets a clock
+that is too far off for the encrypted DNS to work.
 
 %package -n gio-branding-Vilna
 Summary:        Default applications for Vilna
@@ -246,6 +253,12 @@ done
 install -D -m 0644 %{SOURCE33} %{buildroot}%{_unitdir}/vilna-update-now.service
 
 install -D -m 0644 %{SOURCE44} %{buildroot}%{_prefix}/etc/chrony.d/pool.conf
+install -D -m 0755 %{SOURCE45} %{buildroot}%{_libexecdir}/vilna/clock-rescue
+install -D -m 0644 %{SOURCE46} %{buildroot}%{_unitdir}/vilna-clock-rescue.service
+install -D -m 0644 %{SOURCE47} %{buildroot}%{_unitdir}/vilna-clock-rescue.timer
+# Enabled for installed systems too, where no preset runs again.
+install -d %{buildroot}%{_unitdir}/timers.target.wants
+ln -s ../vilna-clock-rescue.timer %{buildroot}%{_unitdir}/timers.target.wants/
 
 install -D -m 0755 %{SOURCE40} %{buildroot}%{_libexecdir}/vilna/settings-words
 install -D -m 0644 %{SOURCE41} %{buildroot}%{_datadir}/vilna/settings-words.toml
@@ -330,6 +343,12 @@ install -D -m 0644 %{SOURCE43} %{buildroot}%{_prefix}/etc/distrobox/distrobox.co
 %files -n chrony-pool-Vilna
 %dir %{_prefix}/etc/chrony.d
 %{_prefix}/etc/chrony.d/pool.conf
+%dir %{_libexecdir}/vilna
+%{_libexecdir}/vilna/clock-rescue
+%{_unitdir}/vilna-clock-rescue.service
+%{_unitdir}/vilna-clock-rescue.timer
+%dir %{_unitdir}/timers.target.wants
+%{_unitdir}/timers.target.wants/vilna-clock-rescue.timer
 
 %files -n NetworkManager-branding-Vilna
 %dir %{_prefix}/lib/NetworkManager

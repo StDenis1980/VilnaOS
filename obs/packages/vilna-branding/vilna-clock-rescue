@@ -1,0 +1,174 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Set a clock that is far off when the encrypted DNS cannot work (#1024).
+
+With the clock years behind, the certificate of the DNS-over-TLS resolver
+does not verify, no name resolves and chrony reaches no time server. Only
+then this asks the network's resolver (or Quad9) for one of Vilna's plain NTP
+servers in plain DNS, sets the clock from it and restarts chrony, which
+synchronises as usual. The system resolver is not changed.
+
+The answer is not authenticated, so it is used only when chrony has no time,
+the system resolver fails, the clock is off by more than a day, and the new
+time is between the date this file was built and twenty years after it.
+"""
+
+import ipaddress
+import os
+import socket
+import struct
+import subprocess
+import sys
+import time
+
+# The plain NTP servers of vilna-chrony-pool.conf.
+SERVERS = ("ptbtime3.ptb.de", "ptbtime4.ptb.de")
+PUBLIC_DNS = "9.9.9.9"
+NTP_EPOCH = 2208988800  # seconds from 1900 to 1970
+DAY = 86400
+LIFETIME = 20 * 365 * DAY  # no time further than this past the build date
+TIMEOUT = 3
+
+
+def run(*command):
+    """The standard output of a command, or None when it fails."""
+    try:
+        done = subprocess.run(
+            command, capture_output=True, text=True, timeout=30, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def chrony_needs_help():
+    """chronyd runs (the person has not turned it off) and has no time."""
+    if run("systemctl", "is-active", "chronyd.service") is None:
+        return False
+    tracking = run("chronyc", "-c", "tracking")
+    return tracking is not None and tracking.strip().endswith("Not synchronised")
+
+
+def system_resolves(name):
+    try:
+        socket.getaddrinfo(name, 123)
+    except OSError:
+        return False
+    return True
+
+
+def resolvers():
+    """The IPv4 resolvers the network gave, then Quad9."""
+    found = []
+    out = run("nmcli", "-g", "IP4.DNS", "device", "show") or ""
+    for word in out.replace("|", " ").split():
+        try:
+            address = ipaddress.IPv4Address(word)
+        except ValueError:
+            continue
+        if not address.is_loopback and str(address) not in found:
+            found.append(str(address))
+    return [*found[:3], PUBLIC_DNS]
+
+
+def dns_query(name, ident):
+    question = b"".join(
+        bytes([len(label)]) + label.encode("ascii") for label in name.split(".")
+    )
+    header = struct.pack("!6H", ident, 0x0100, 1, 0, 0, 0)
+    return header + question + b"\0" + struct.pack("!2H", 1, 1)
+
+
+def skip_name(data, at):
+    while data[at]:
+        if data[at] >= 0xC0:  # a pointer ends the name
+            return at + 2
+        at += data[at] + 1
+    return at + 1
+
+
+def dns_addresses(data, ident):
+    """The A records of a reply to dns_query(); [] for anything else."""
+    try:
+        got, flags, questions, answers = struct.unpack_from("!4H", data)
+        if got != ident or not flags & 0x8000 or flags & 0x000F:
+            return []
+        at = 12
+        for _ in range(questions):
+            at = skip_name(data, at) + 4
+        found = []
+        for _ in range(answers):
+            at = skip_name(data, at)
+            kind, cls, _ttl, length = struct.unpack_from("!2HIH", data, at)
+            at += 10
+            if kind == 1 and cls == 1 and length == 4 and at + 4 <= len(data):
+                found.append(str(ipaddress.IPv4Address(data[at : at + 4])))
+            at += length
+        return found
+    except (struct.error, IndexError):
+        return []
+
+
+def exchange(address, port, request):
+    """One UDP request and its reply from that address, or None."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.settimeout(TIMEOUT)
+            sock.connect((address, port))
+            sock.send(request)
+            return sock.recv(1500)
+    except OSError:
+        return None
+
+
+def sntp_time(reply, sent):
+    """Unix time of an SNTP reply to the request stamped `sent`, or None."""
+    if reply is None or len(reply) < 48:
+        return None
+    leap, mode, stratum = reply[0] >> 6, reply[0] & 7, reply[1]
+    if leap == 3 or mode != 4 or not 1 <= stratum <= 15 or reply[24:32] != sent:
+        return None
+    seconds = struct.unpack_from("!I", reply, 40)[0]
+    if not seconds:
+        return None
+    if seconds < NTP_EPOCH:  # the NTP era that starts in 2036
+        seconds += 2**32
+    return seconds - NTP_EPOCH
+
+
+def network_time():
+    for resolver in resolvers():
+        for name in SERVERS:
+            ident = int.from_bytes(os.urandom(2), "big")
+            reply = exchange(resolver, 53, dns_query(name, ident))
+            for address in dns_addresses(reply or b"", ident)[:2]:
+                sent = os.urandom(8)
+                request = bytes([0x23]) + bytes(39) + sent
+                found = sntp_time(exchange(address, 123, request), sent)
+                if found is not None:
+                    return found
+    return None
+
+
+def worth_setting(new, now, floor):
+    return floor <= new <= floor + LIFETIME and abs(new - now) > DAY
+
+
+def main():
+    if not chrony_needs_help() or system_resolves(SERVERS[0]):
+        return 0
+    new = network_time()
+    if new is None:
+        return 0
+    now = time.time()
+    if not worth_setting(new, now, os.stat(__file__).st_mtime):
+        return 0
+    time.clock_settime(time.CLOCK_REALTIME, new)
+    print(f"The clock was off by {round(new - now)} seconds: set from plain NTP.")
+    run("resolvectl", "flush-caches")
+    run("systemctl", "try-restart", "chronyd.service")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
