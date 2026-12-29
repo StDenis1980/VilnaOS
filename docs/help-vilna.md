@@ -170,3 +170,7 @@ For logging in the simplest is Cl@ve: Cl@ve Móvil (a QR code and the Cl@ve app 
 ## What is the European Digital Identity Wallet (EUDI Wallet), and can I use it from a computer?
 
 It is an app with which a person in the EU will be able to prove who they are and show documents. Using it is voluntary. Every EU country was due to offer a wallet by the end of 2026, but not all made it: in Spain it had not been launched for everyone as of December 2026. Large companies such as banks have to accept the wallet from about the end of 2027. From a computer it is meant to be used through the phone: the site shows a QR code, you scan it with the wallet and confirm on the phone. Vilna has no wallet program of its own, and logging in with a wallet has not been tested on Vilna yet.
+
+## How do I see the welcome cards from the first login again?
+
+Open "Get to know Vilna" in the list of programs. These are four short cards: where programs and files are, how the system can be taken back and where to ask for help. Skipped cards do not open by themselves again.

@@ -170,3 +170,7 @@ Para identificarte, lo más sencillo es Cl@ve: Cl@ve Móvil (código QR y la app
 ## ¿Qué es la cartera europea de identidad digital (EUDI Wallet) y puedo usarla desde el ordenador?
 
 Es una app con la que una persona en la UE podrá identificarse y mostrar documentos. Usarla es voluntario. Cada país de la UE debía ofrecer una cartera antes de que acabara 2026, pero no todos han llegado: en España, en diciembre de 2026, aún no se había lanzado para todo el mundo. Las grandes empresas, como los bancos, tendrán que aceptarla aproximadamente desde finales de 2027. Desde el ordenador está pensada para usarse con el móvil: la web muestra un código QR, lo escaneas con la cartera y confirmas en el móvil. Vilna no tiene un programa de cartera propio y la identificación con cartera aún no se ha probado en Vilna.
+
+## ¿Cómo veo otra vez las tarjetas de bienvenida del primer arranque?
+
+Abra «Conocer Vilna» en la lista de programas. Son cuatro tarjetas cortas: dónde están los programas y archivos, cómo volver a un estado anterior del sistema y dónde pedir ayuda. Si las omitió, no vuelven a abrirse solas.

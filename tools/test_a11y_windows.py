@@ -46,6 +46,7 @@ CHECKED = {
     "reports/feedback/src/vilna_feedback/window.py": OWN,
     "sandro/src/sandro/dialog.py": SANDRO,
     "sandro/src/sandro/permissions_window.py": SANDRO,
+    "welcome/src/vilna_welcome/gui.py": OWN,
 }
 MAKES_A_WINDOW = re.compile(
     r"\b(?:Adw\.(?:Application|Preferences)?Window|Gtk\.(?:Application)?Window|"
@@ -93,6 +94,7 @@ SCREENS = {
     "cloudfolders": ("not connected", "account", "clear cache", "sign-in address"),
     "feedback": ("feedback", "reports", "report", "conversation"),
     "debapps": ("working", "ask", "installed", "failed", "remove"),
+    "welcome": ("card 1", "card 2", "card 3", "card 4"),
 }  # fmt: skip
 
 

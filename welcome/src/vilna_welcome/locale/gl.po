@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: gl\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Vilna-Review: not reviewed by a native speaker\n"
+
+
+msgid "Get to know Vilna"
+msgstr "Coñeza Vilna"
+
+msgid "Skip"
+msgstr "Omitir"
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Next"
+msgstr "Seguinte"
+
+msgid "Start"
+msgstr "Comezar"
+
+msgid "Card {number} of {total}"
+msgstr "Tarxeta {number} de {total}"
+
+msgid "Welcome to Vilna"
+msgstr "Dámoslle a benvida a Vilna"
+
+msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
+msgstr "Para ver as xanelas abertas e os seus programas, prema a tecla Super (en moitos teclados leva o logotipo de Windows) ou leve o punteiro á esquina superior esquerda."
+
+msgid "Your files and programs"
+msgstr "Os seus ficheiros e programas"
+
+msgid "Files opens your documents, pictures and downloads."
+msgstr "«Ficheiros» abre os seus documentos, imaxes e descargas."
+
+msgid "New programs are in the Store."
+msgstr "Os programas novos están na Tenda."
+
+msgid "To find something, press the Super key and start typing its name."
+msgstr "Para atopar algo, prema a tecla Super e comece a escribir o nome."
+
+msgid "You can go back"
+msgstr "Pódese volver atrás"
+
+msgid "Updates take effect after a restart. Vilna keeps earlier states of the system, so the system can be taken back to one of them."
+msgstr "As actualizacións aplícanse ao reiniciar. Vilna garda estados anteriores do sistema, así que o sistema pode volver a un deles."
+
+msgid "This does not protect your own files: keep a copy of what matters to you."
+msgstr "Isto non protexe os seus propios ficheiros: garde unha copia do que lle importa."
+
+msgid "Help when you need it"
+msgstr "Axuda cando a precise"
+
+msgid "Ask Gloxi in your own words, for example “How do I connect a printer?”."
+msgstr "Pregúntelle a Gloxi coas súas palabras, por exemplo «Como conecto unha impresora?»."
+
+msgid "Gloxi runs on your computer and asks before a risky change."
+msgstr "Gloxi funciona no seu computador e pregunta antes dun cambio arriscado."
+
+msgid "To see these cards again, open “Get to know Vilna” in the list of programs."
+msgstr "Para ver estas tarxetas outra vez, abra «Coñeza Vilna» na lista de programas."

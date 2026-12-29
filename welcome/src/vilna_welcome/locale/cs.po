@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: cs\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"X-Vilna-Review: not reviewed by a native speaker\n"
+
+
+msgid "Get to know Vilna"
+msgstr "Seznámení se systémem Vilna"
+
+msgid "Skip"
+msgstr "Přeskočit"
+
+msgid "Back"
+msgstr "Zpět"
+
+msgid "Next"
+msgstr "Další"
+
+msgid "Start"
+msgstr "Začít"
+
+msgid "Card {number} of {total}"
+msgstr "Karta {number} z {total}"
+
+msgid "Welcome to Vilna"
+msgstr "Vítejte v systému Vilna"
+
+msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
+msgstr "Chcete-li vidět otevřená okna a své programy, stiskněte klávesu Super (na mnoha klávesnicích má logo Windows) nebo přesuňte ukazatel do levého horního rohu."
+
+msgid "Your files and programs"
+msgstr "Vaše soubory a programy"
+
+msgid "Files opens your documents, pictures and downloads."
+msgstr "„Soubory“ otevírají vaše dokumenty, obrázky a stažené věci."
+
+msgid "New programs are in the Store."
+msgstr "Nové programy najdete v Krámku."
+
+msgid "To find something, press the Super key and start typing its name."
+msgstr "Chcete-li něco najít, stiskněte klávesu Super a začněte psát název."
+
+msgid "You can go back"
+msgstr "Lze se vrátit"
+
+msgid "Updates take effect after a restart. Vilna keeps earlier states of the system, so the system can be taken back to one of them."
+msgstr "Aktualizace se projeví po restartu. Vilna uchovává dřívější stavy systému, takže systém lze vrátit do některého z nich."
+
+msgid "This does not protect your own files: keep a copy of what matters to you."
+msgstr "Vaše vlastní soubory to nechrání: mějte kopii toho, na čem vám záleží."
+
+msgid "Help when you need it"
+msgstr "Pomoc, když ji potřebujete"
+
+msgid "Ask Gloxi in your own words, for example “How do I connect a printer?”."
+msgstr "Zeptejte se Gloxi vlastními slovy, například „Jak připojím tiskárnu?“."
+
+msgid "Gloxi runs on your computer and asks before a risky change."
+msgstr "Gloxi běží na vašem počítači a před riskantní změnou se zeptá."
+
+msgid "To see these cards again, open “Get to know Vilna” in the list of programs."
+msgstr "Chcete-li tyto karty vidět znovu, otevřete „Seznámení se systémem Vilna“ v seznamu programů."

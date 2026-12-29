@@ -34,6 +34,7 @@ for part in (
     "cloudfolders/tests",
     "debapps/src",
     "reports/feedback/src",
+    "welcome/src",
 ):
     sys.path.append(str(ROOT / part))
 
@@ -338,7 +339,18 @@ def debapps(tour: Tour) -> None:
     tour.record("remove")
 
 
-TOURS = {f.__name__: f for f in (gloxi, backup, cloudfolders, feedback, debapps)}
+def welcome(tour: Tour) -> None:
+    from vilna_welcome import cards, gui
+
+    app = application()
+    win = gui.Window(app)
+    win.present()
+    for number in range(len(cards.CARDS)):
+        win.show_card(number)
+        tour.record(f"card {number + 1}")
+
+
+TOURS = {f.__name__: f for f in (gloxi, backup, cloudfolders, feedback, debapps, welcome)}
 
 
 # The registry must run before the first window, or the first screen is missed.

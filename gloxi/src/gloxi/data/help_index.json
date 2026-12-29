@@ -457,6 +457,12 @@
       "text": "Si tu banco tiene versión web, ábrela en Firefox: inicia sesión y confirma el acceso o la transferencia como siempre, es decir, en la aplicación del banco en el móvil o con un código SMS. Las aplicaciones bancarias del móvil no se instalan en Vilna. Algunos bancos atienden a particulares solo en el móvil (monobank, por ejemplo): entonces usa el móvil. Si tu banco admite una llave de seguridad física (en Polonia, por ejemplo, PKO BP, ING y Pekao), conéctala antes de que el navegador la pida: Firefox puede no ver una llave conectada después. Las transferencias pueden seguir exigiendo el móvil. Escribe tú la dirección del banco, no sigas enlaces de correos y SMS, y no digas a nadie los códigos del móvil, tampoco a Gloxi."
     },
     {
+      "heading": "¿Cómo veo otra vez las tarjetas de bienvenida del primer arranque?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Abra «Conocer Vilna» en la lista de programas. Son cuatro tarjetas cortas: dónde están los programas y archivos, cómo volver a un estado anterior del sistema y dónde pedir ayuda. Si las omitió, no vuelven a abrirse solas."
+    },
+    {
       "heading": "¿Cómo vuelvo atrás si una actualización de Vilna sale mal, cómo deshago la actualización?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -757,6 +763,12 @@
       "text": "Before you unplug a USB stick or external disk, press the eject icon next to its name in \"Files\" and wait until it is allowed. Data may still be being written after the copy window has gone, and if you unplug earlier, files can be damaged. If that happens, do not format first: open \"Disks\" and check the file system; an NTFS disk is most reliably checked on Windows.\n\nVilna deliberately opens Windows partitions on the internal disk read-only, so as not to damage anything there: copy the file to your own folder and work on the copy. OneDrive files that are not actually on the disk will not open: download them in Windows first. If an external NTFS disk opened read-only, take it back to Windows, shut Windows down completely (with \"Fast Startup\" off) or eject the disk safely there."
     },
     {
+      "heading": "How do I see the welcome cards from the first login again?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Open \"Get to know Vilna\" in the list of programs. These are four short cards: where programs and files are, how the system can be taken back and where to ask for help. Skipped cards do not open by themselves again."
+    },
+    {
       "heading": "How do I set a reminder or an alarm through Gloxi?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -1019,6 +1031,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "У налаштуваннях системи відкрийте «Зовнішній вигляд» і виберіть темний стиль. Також можна попросити Gloxi, наприклад «Увімкни темну тему», і він змінить стиль за вашою просьбою. Світлу тему можна повернути так само."
+    },
+    {
+      "heading": "Як знову побачити картки знайомства з системою після першого запуску?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Відкрийте «Знайомство з системою Вільна» у списку програм. Це чотири короткі картки: де програми й файли, як повернути систему та де шукати допомогу. Пропущені картки самі більше не з'являються."
     },
     {
       "heading": "Як користуватися інтернет-банком і кодами підтвердження з телефона у Vilna?",

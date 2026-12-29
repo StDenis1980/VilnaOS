@@ -208,6 +208,8 @@ Requires:       fprintd
 Requires:       vilna-keyring-tpm
 # Testers tell us their hardware with it (docs/hardware.md).
 Requires:       vilna-hw-report
+# The cards of the first login (#1008).
+Requires:       vilna-welcome
 # The image build checks the signatures of the shim with it (config.sh).
 Requires:       vilna-shim-check
 Requires:       gnome-software

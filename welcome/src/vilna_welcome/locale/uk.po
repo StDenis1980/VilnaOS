@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Vilna-Review: not reviewed by a native speaker\n"
+
+
+msgid "Get to know Vilna"
+msgstr "Знайомство з системою Вільна"
+
+msgid "Skip"
+msgstr "Пропустити"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Next"
+msgstr "Далі"
+
+msgid "Start"
+msgstr "Почати"
+
+msgid "Card {number} of {total}"
+msgstr "Картка {number} з {total}"
+
+msgid "Welcome to Vilna"
+msgstr "Вітаємо в системі Вільна"
+
+msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
+msgstr "Щоб побачити відкриті вікна й свої програми, натисніть клавішу Super (на багатьох клавіатурах на ній логотип Windows) або наведіть вказівник у лівий верхній кут."
+
+msgid "Your files and programs"
+msgstr "Ваші файли і програми"
+
+msgid "Files opens your documents, pictures and downloads."
+msgstr "«Файли» відкривають ваші документи, зображення й завантаження."
+
+msgid "New programs are in the Store."
+msgstr "Нові програми є в Крамниці."
+
+msgid "To find something, press the Super key and start typing its name."
+msgstr "Щоб щось знайти, натисніть клавішу Super і почніть друкувати назву."
+
+msgid "You can go back"
+msgstr "Можна повернутися назад"
+
+msgid "Updates take effect after a restart. Vilna keeps earlier states of the system, so the system can be taken back to one of them."
+msgstr "Оновлення діють після перезапуску. Вільна зберігає попередні стани системи, тож систему можна повернути до одного з них."
+
+msgid "This does not protect your own files: keep a copy of what matters to you."
+msgstr "Ваші власні файли це не захищає: тримайте копію того, що для вас важливе."
+
+msgid "Help when you need it"
+msgstr "Допомога, коли знадобиться"
+
+msgid "Ask Gloxi in your own words, for example “How do I connect a printer?”."
+msgstr "Запитайте Gloxi своїми словами, наприклад «Як підключити принтер?»."
+
+msgid "Gloxi runs on your computer and asks before a risky change."
+msgstr "Gloxi працює на вашому комп'ютері й питає перед ризикованою зміною."
+
+msgid "To see these cards again, open “Get to know Vilna” in the list of programs."
+msgstr "Щоб побачити ці картки знову, відкрийте «Знайомство з системою Вільна» у списку програм."
