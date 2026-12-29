@@ -953,6 +953,7 @@ class Conversation:
         *,
         progress: Path | None = None,
     ) -> None:
+        self._computer_shown = False  # the computer, said once above the first question
         self.plan_path = plan_path
         self.tools = tools
         self.model = model
@@ -1147,7 +1148,7 @@ class Conversation:
                 )
         if step in ("survey", "disk"):
             disk = self._only_disk()
-            question = self._disk_question()
+            question = self._which_disk()
             if disk and any(
                 _agrees(s, asked.endswith(question)) or _says(s, WHOLE_DISK_WORDS) for s in said
             ):
@@ -1560,6 +1561,42 @@ class Conversation:
         return ", ".join(systems) if systems else self.texts(FILES)
 
     def _disk_question(self) -> str:
+        """What the computer is like (nothing is written yet), then the disk question."""
+        return self._computer() + "\n\n" + self._which_disk()
+
+    def _computer(self) -> str:
+        """Secure Boot, Windows and BitLocker, as fixed text."""
+        from vilna_installer import precheck  # here: precheck reads this module's words
+
+        ok, hw = self.tools.call("hardware_describe")
+        items = precheck.check(
+            hw if ok and isinstance(hw, dict) else {},
+            self.state.survey or {},
+            {"disk": self.plan.get("disk") or {}},
+            self.texts,
+        )
+        return "\n".join([self.texts(precheck.LEAD), *(item.text for item in items)])
+
+    def _computer_not_said(self) -> list[str]:
+        """With several disks the model asks about them in its own words (PR #1047, VM):
+        what the computer is like still comes first, once, as fixed text."""
+        from vilna_installer import precheck
+
+        lead = self.texts(precheck.LEAD)
+        if self._computer_shown or any(
+            m["role"] == "assistant" and lead in m["content"] for m in self.history
+        ):
+            return []
+        try:
+            if self.current().key not in ("survey", "disk") or not self._disks():
+                return []
+            said = self._computer()
+        except ToolsError:
+            return []  # the tools are gone: the person still gets the answer
+        self._computer_shown = True
+        return [said]
+
+    def _which_disk(self) -> str:
         """With one disk to choose, say what it holds, so «ok» is an answer to that."""
         disks = self._disks()
         if len(disks) != 1:
@@ -1578,7 +1615,8 @@ class Conversation:
         try:
             answer = self._turn(fresh)
         except (ModelError, ToolsError):
-            return self._reply(self.texts(MODEL_FAILED), failed=True)
+            failed = [*self._computer_not_said(), self.texts(MODEL_FAILED)]
+            return self._reply("\n\n".join(failed), failed=True)
         finally:
             self._note = ""
         answer = _spoken(answer)
@@ -1587,7 +1625,9 @@ class Conversation:
             answer = self.question(self.current()) or self.texts(MODEL_FAILED)
         answer = "\n\n".join([*self._said, answer])
         self.history.append({"role": "assistant", "content": answer})
-        return self._reply(answer)
+        # Shown above the answer, not kept in the history: the next request repeats the
+        # model's own words, so llama-server reads only what is new.
+        return self._reply("\n\n".join([*self._computer_not_said(), answer]))
 
     def _turn(self, fresh: bool) -> str:
         step = self.current()

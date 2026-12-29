@@ -47,7 +47,7 @@ from typing import Any
 from vilna_mcp_installer import machine as machines
 from vilna_mcp_installer import plan as plans
 
-from vilna_installer import encryption, layout, start, summary
+from vilna_installer import encryption, layout, precheck, start, summary
 
 ARM_SECONDS = 3
 # How many groups of the recovery key the person types back, picked at random
@@ -240,10 +240,26 @@ def check(
         hardware = machine.hardware()
     except (machines.MachineError, OSError):
         hardware = {}
+    if hardware.get("uefi") is False:
+        extra.append({"code": "no_uefi", "field": "disk"})
     report["warnings"] = [*report["warnings"], *summary.secure_boot_warnings(hardware)]
-    return Check(
-        plan, survey, report, summary.summarize(plan, report, survey, texts, extra_problems=extra)
-    )
+    shown = summary.summarize(plan, report, survey, texts, extra_problems=extra)
+    computer = precheck.check(hardware, survey, plan, texts)
+    # Said once: the section about the computer leaves to the lists only what they lack.
+    said = {item.text for item in computer}
+    if any(p.get("encrypted") == "bitlocker" for p in _target_partitions(plan, survey)):
+        said.add(summary.problem_text({"code": "bitlocker_recovery_key"}, texts))
+    shown.warnings = [w for w in shown.warnings if w not in said]
+    shown.computer = [item for item in computer if item.text not in shown.problems]
+    return Check(plan, survey, report, shown)
+
+
+def _target_partitions(plan: dict[str, Any], survey: dict[str, Any]) -> list[dict[str, Any]]:
+    target = (plan.get("disk") or {}).get("target")
+    for disk in survey.get("disks") or []:
+        if disk.get("id") == target:
+            return disk.get("partitions") or []
+    return []
 
 
 def sha256(path: Path) -> str:

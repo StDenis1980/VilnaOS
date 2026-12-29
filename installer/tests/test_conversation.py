@@ -11,7 +11,7 @@ import pytest
 from vilna_mcp_installer import plan as plans
 
 from vilna_installer import conversation as conv
-from vilna_installer import start, summary
+from vilna_installer import precheck, start, summary
 from vilna_installer.conversation import Conversation, InstallerTools, ModelError, ModelReply
 
 
@@ -1245,3 +1245,25 @@ def test_the_reason_to_keep_the_recovery_key_fits_the_way_the_disk_opens():
 
 def test_the_model_is_asked_on_the_socket_of_the_system_service():
     assert conv.MODEL_URL == "unix:/run/vilna-llm/llm.sock"
+
+
+def test_with_two_disks_the_computer_is_said_before_the_models_question(plan_path):
+    c, model, tools = make(plan_path, "windows", "Який диск?", "Добре.")
+    try:
+        ok, survey = tools.call("disks_survey")
+        stick = {**survey["disks"][0], "id": "usb-Data", "name": "sdb", "model": None}
+        c.state.survey = {**survey, "disks": [*survey["disks"], stick]}
+        c.state.passed.add("intro")
+        p = plans.load(plan_path)
+        p["locale"] = {"languages": ["uk_UA.UTF-8"], "keyboards": ["ua", "us"]}
+        p["network"] = {"mode": "offline"}
+        plans.save(p, plan_path)
+        c.refresh()
+        assert c.current().key == "survey"
+        lead = start.Texts("uk")(precheck.LEAD)
+        first = c.send("які в мене диски?")
+        assert first.text.startswith(lead) and first.text.endswith("Який диск?")
+        assert "Диск sdb" not in first.text
+        assert lead not in c.send("а ще?").text  # said once
+    finally:
+        tools.close()

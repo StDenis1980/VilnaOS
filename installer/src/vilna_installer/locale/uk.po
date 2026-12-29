@@ -1048,3 +1048,51 @@ msgstr "Цей комп'ютер довіряє лише сертифікату 
 
 msgid "This computer may not get future updates of the list of trusted boot programs. An update from the computer's maker can change that."
 msgstr "Цей комп'ютер може не отримувати майбутні оновлення списку довірених програм запуску. Це може змінити оновлення від виробника комп'ютера."
+
+msgid "This computer"
+msgstr "Цей комп'ютер"
+
+msgid "Nothing on the disks has been changed yet."
+msgstr "На дисках ще нічого не змінено."
+
+msgid "Secure Boot is on, and this computer trusts the certificate Vilna starts with."
+msgstr "Secure Boot увімкнено, і цей комп'ютер довіряє сертифікату, з яким запускається Вільна."
+
+msgid "Secure Boot is on. The certificates this computer trusts could not be read."
+msgstr "Secure Boot увімкнено. Прочитати, яким сертифікатам довіряє цей комп'ютер, не вдалося."
+
+msgid "Vilna could not tell whether Secure Boot is on."
+msgstr "Вільна не змогла з'ясувати, чи ввімкнено Secure Boot."
+
+msgid "Vilna could not look at the disks, so it cannot say whether Windows is on them."
+msgstr "Вільна не змогла оглянути диски, тому невідомо, чи є на них Windows."
+
+msgid "No Windows was found on the disks."
+msgstr "Windows на дисках не знайдено."
+
+msgid "Windows is on {disk}. It is erased only if you choose to erase it."
+msgstr "Windows — на диску {disk}. Її буде стерто, лише якщо ви виберете стерти її."
+
+msgid "Windows is on {disk} and will be erased, with all its files."
+msgstr "Windows — на диску {disk}, і її буде стерто разом з усіма файлами."
+
+msgid "Windows is on {disk}. Vilna does not change that disk."
+msgstr "Windows — на диску {disk}. Вільна не змінює цей диск."
+
+msgid "Windows is on {disk}, where Vilna goes. The list of changes says which partitions are erased and which stay."
+msgstr "Windows — на диску {disk}, куди встановлюється Вільна. У списку змін сказано, які розділи буде стерто, а які залишаться."
+
+msgid "Windows on {disk} is encrypted with BitLocker. Before you go on, make sure you have its recovery key: Windows may ask for it after Vilna is installed. It is usually in your Microsoft account (account.microsoft.com/devices/recoverykey); on a work computer, ask your administrator."
+msgstr "Windows на диску {disk} зашифровано BitLocker. Перш ніж продовжити, переконайтеся, що маєте ключ відновлення: після встановлення системи Вільна Windows може його попросити. Зазвичай він є у вашому обліковому записі Microsoft (account.microsoft.com/devices/recoverykey); на робочому комп'ютері запитайте адміністратора."
+
+msgid "Windows on {disk} is not encrypted with BitLocker."
+msgstr "Windows на диску {disk} не зашифровано BitLocker."
+
+msgid "This computer was started the old way (BIOS), not UEFI. Vilna needs UEFI: restart and choose the UEFI entry of the USB stick, or turn UEFI on in the computer's settings."
+msgstr "Цей комп'ютер запущено по-старому (BIOS), а не через UEFI. Системі Вільна потрібен UEFI: перезавантажте комп'ютер і виберіть для флешки пункт UEFI або ввімкніть UEFI в налаштуваннях комп'ютера."
+
+msgid "{disk} has Windows files (NTFS or BitLocker). Vilna could not tell whether Windows itself is installed there."
+msgstr "На диску {disk} є файли Windows (NTFS або BitLocker). Вільна не змогла з'ясувати, чи встановлена там сама Windows."
+
+msgid "A partition on {disk} is locked with BitLocker. Before you go on, make sure you have its password or recovery key."
+msgstr "Один із розділів на диску {disk} зашифровано BitLocker. Перш ніж продовжити, переконайтеся, що маєте пароль або ключ відновлення від нього."

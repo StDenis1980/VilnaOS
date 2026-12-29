@@ -51,6 +51,7 @@ from vilna_installer import (  # noqa: E402
     encryption,
     keysave,
     layout_hint,
+    precheck,
     real_input,
     speech,
     start,
@@ -250,6 +251,13 @@ class ConfirmWindow(Adw.ApplicationWindow):
             disks.add(row)
         disks.set_visible(bool(s.changes))
         page.append(disks)
+
+        if s.computer:
+            computer = Adw.PreferencesGroup(title=_(precheck.HEAD))
+            for item in s.computer:
+                icon = "dialog-warning-symbolic" if item.warning else "dialog-information-symbolic"
+                computer.add(_row(item.text, icon=icon))
+            page.append(computer)
 
         if s.warnings:
             warn = Adw.PreferencesGroup(title=_(confirm.WARNINGS_HEAD))
