@@ -8,15 +8,15 @@ msgstr ""
 
 
 msgid "Get to know Vilna"
-msgstr "Знайомство з системою Вільна"
+msgstr "Знайомство: система Вільна"
 
-msgid "Skip"
+msgid "Skip the cards"
 msgstr "Пропустити"
 
 msgid "Back"
 msgstr "Назад"
 
-msgid "Next"
+msgid "Next card"
 msgstr "Далі"
 
 msgid "Start"
@@ -25,8 +25,8 @@ msgstr "Почати"
 msgid "Card {number} of {total}"
 msgstr "Картка {number} з {total}"
 
-msgid "Welcome to Vilna"
-msgstr "Вітаємо в системі Вільна"
+msgid "This is Vilna"
+msgstr "Це система Вільна"
 
 msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
 msgstr "Щоб побачити відкриті вікна й свої програми, натисніть клавішу Super (на багатьох клавіатурах на ній логотип Windows) або наведіть вказівник у лівий верхній кут."
@@ -62,4 +62,4 @@ msgid "Gloxi runs on your computer and asks before a risky change."
 msgstr "Gloxi працює на вашому комп'ютері й питає перед ризикованою зміною."
 
 msgid "To see these cards again, open “Get to know Vilna” in the list of programs."
-msgstr "Щоб побачити ці картки знову, відкрийте «Знайомство з системою Вільна» у списку програм."
+msgstr "Щоб побачити ці картки знову, відкрийте «Знайомство: система Вільна» у списку програм."

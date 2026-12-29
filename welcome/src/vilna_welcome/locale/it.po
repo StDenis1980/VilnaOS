@@ -10,13 +10,13 @@ msgstr ""
 msgid "Get to know Vilna"
 msgstr "Conoscere Vilna"
 
-msgid "Skip"
+msgid "Skip the cards"
 msgstr "Salta"
 
 msgid "Back"
 msgstr "Indietro"
 
-msgid "Next"
+msgid "Next card"
 msgstr "Avanti"
 
 msgid "Start"
@@ -25,8 +25,8 @@ msgstr "Inizia"
 msgid "Card {number} of {total}"
 msgstr "Scheda {number} di {total}"
 
-msgid "Welcome to Vilna"
-msgstr "Benvenuti in Vilna"
+msgid "This is Vilna"
+msgstr "Questo è Vilna"
 
 msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
 msgstr "Per vedere le finestre aperte e i programmi, premete il tasto Super (su molte tastiere ha il logo di Windows) oppure portate il puntatore nell’angolo in alto a sinistra."

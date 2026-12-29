@@ -9,16 +9,16 @@ from __future__ import annotations
 from vilna_welcome.i18n import N_
 
 TITLE = N_("Get to know Vilna")
-SKIP = N_("Skip")
+SKIP = N_("Skip the cards")
 BACK = N_("Back")
-NEXT = N_("Next")
+NEXT = N_("Next card")
 START = N_("Start")
 PROGRESS = N_("Card {number} of {total}")
 
 CARDS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     (
         "view-app-grid-symbolic",
-        N_("Welcome to Vilna"),
+        N_("This is Vilna"),
         (
             N_(
                 "To see your open windows and your programs, press the Super key (on many "

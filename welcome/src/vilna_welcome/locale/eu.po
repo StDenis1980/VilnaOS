@@ -10,13 +10,13 @@ msgstr ""
 msgid "Get to know Vilna"
 msgstr "Ezagutu Vilna"
 
-msgid "Skip"
+msgid "Skip the cards"
 msgstr "Saltatu"
 
 msgid "Back"
 msgstr "Atzera"
 
-msgid "Next"
+msgid "Next card"
 msgstr "Hurrengoa"
 
 msgid "Start"
@@ -25,8 +25,8 @@ msgstr "Hasi"
 msgid "Card {number} of {total}"
 msgstr "{number}/{total} txartela"
 
-msgid "Welcome to Vilna"
-msgstr "Ongi etorri Vilnara"
+msgid "This is Vilna"
+msgstr "Hau Vilna da"
 
 msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
 msgstr "Irekitako leihoak eta programak ikusteko, sakatu Super tekla (teklatu askotan Windowsen logotipoa du) edo eraman erakuslea goiko ezkerreko izkinara."

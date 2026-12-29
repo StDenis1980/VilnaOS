@@ -10,13 +10,13 @@ msgstr ""
 msgid "Get to know Vilna"
 msgstr "Seznámení se systémem Vilna"
 
-msgid "Skip"
+msgid "Skip the cards"
 msgstr "Přeskočit"
 
 msgid "Back"
 msgstr "Zpět"
 
-msgid "Next"
+msgid "Next card"
 msgstr "Další"
 
 msgid "Start"
@@ -25,8 +25,8 @@ msgstr "Začít"
 msgid "Card {number} of {total}"
 msgstr "Karta {number} z {total}"
 
-msgid "Welcome to Vilna"
-msgstr "Vítejte v systému Vilna"
+msgid "This is Vilna"
+msgstr "Toto je Vilna"
 
 msgid "To see your open windows and your programs, press the Super key (on many keyboards it has the Windows logo) or move the pointer to the top left corner."
 msgstr "Chcete-li vidět otevřená okna a své programy, stiskněte klávesu Super (na mnoha klávesnicích má logo Windows) nebo přesuňte ukazatel do levého horního rohu."
