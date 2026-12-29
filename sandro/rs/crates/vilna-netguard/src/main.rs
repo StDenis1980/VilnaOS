@@ -579,6 +579,11 @@ fn sync_portal_dns(paths: &Paths, want: &BTreeSet<String>) -> Result<(), String>
                     Err(e) => failed = Some(e),
                 }
             }
+            // Only the network's own resolvers: the system's go back when
+            // the window closes.
+            if let Err(e) = swap_servers(paths, link, portal_dns::network_servers) {
+                failed = Some(e);
+            }
             now_relaxed.insert(link.clone(), saved);
         } else {
             let closed = resolvectl(paths, &args).and_then(|_| match relaxed.get(link) {
@@ -591,6 +596,13 @@ fn sync_portal_dns(paths: &Paths, want: &BTreeSet<String>) -> Result<(), String>
                     resolvectl(paths, &back)
                 }
                 _ => Ok(String::new()),
+            });
+            // Best effort: the dispatcher adds them again when the check
+            // fails, so a link never stays open because of this.
+            let closed = closed.inspect(|_| {
+                if let Err(e) = swap_servers(paths, link, portal_dns::with_system_servers) {
+                    eprintln!("vilna-netguard: {e}");
+                }
             });
             match closed {
                 Ok(_) => {
@@ -612,6 +624,23 @@ fn sync_portal_dns(paths: &Paths, want: &BTreeSet<String>) -> Result<(), String>
         )?;
     }
     failed.map_or(Ok(()), Err)
+}
+
+/// Replace a link's DNS servers with what `edit` makes of them and of the
+/// system's; nothing when it gives `None`.
+fn swap_servers(
+    paths: &Paths,
+    link: &str,
+    edit: fn(&[String], &[String]) -> Option<Vec<String>>,
+) -> Result<(), String> {
+    let global = portal_dns::parse_global_servers(&resolvectl(paths, &["dns"])?);
+    let have = portal_dns::parse_link_servers(&resolvectl(paths, &["dns", link])?);
+    if let Some(servers) = edit(&have, &global) {
+        let mut args = vec!["dns".to_owned(), link.to_owned()];
+        args.extend(servers);
+        resolvectl(paths, &args)?;
+    }
+    Ok(())
 }
 
 fn resolvectl<S: AsRef<std::ffi::OsStr>>(paths: &Paths, args: &[S]) -> Result<String, String> {
@@ -734,7 +763,9 @@ mod tests {
         script_file(
             &p.resolvectl,
             &format!(
-                "echo \"$@\" >> {}/resolvectl.log; if [ \"$1\" = domain ] && [ $# = 2 ]; then echo \"Link 3 ($2): hotel.test\"; fi",
+                "echo \"$@\" >> {}/resolvectl.log; if [ \"$1\" = domain ] && [ $# = 2 ]; then echo \"Link 3 ($2): hotel.test\"; fi; if [ \"$1\" = dns ] && [ $# = 1 ]; then echo \"Global: 9.9.9.9#dns.quad9.net\"; fi; if [ \"$1\" = dns ] && [ $# = 2 ]; then cat {}/link.dns 2>/dev/null || echo \"Link 3 ($2): 10.0.2.3 9.9.9.9#dns.quad9.net\"; fi; if [ \"$1\" = dns ] && [ $# -gt 2 ]; then link=$2; shift 2; echo \"Link 3 ($link): $*\" > {}/link.dns; fi",
+                dir.display(),
+                dir.display(),
                 dir.display()
             ),
         );
@@ -748,8 +779,10 @@ mod tests {
         );
     }
 
-    const OPENED: &str = "domain wlp2s0\ndnsovertls wlp2s0 no\ndomain wlp2s0 ~. hotel.test\n";
-    const CLOSED: &str = "dnsovertls wlp2s0 yes\ndomain wlp2s0 hotel.test\n";
+    const OPENED: &str = "domain wlp2s0\ndnsovertls wlp2s0 no\ndomain wlp2s0 ~. hotel.test\n\
+                          dns\ndns wlp2s0\ndns wlp2s0 10.0.2.3\n";
+    const CLOSED: &str = "dnsovertls wlp2s0 yes\ndomain wlp2s0 hotel.test\n\
+                          dns\ndns wlp2s0\ndns wlp2s0 10.0.2.3 9.9.9.9#dns.quad9.net\n";
 
     /// A Wi-Fi link and a Mullvad tunnel have default routes; resolvectl logs.
     fn network(name: &str) -> (Paths, PathBuf) {
@@ -886,7 +919,7 @@ mod tests {
         assert_eq!(relaxed_links(&p).len(), 1, "kept, to try again");
         logging_resolvectl(&p, &dir);
         tick(&p, &State::default(), 1302, &mut portal);
-        assert_eq!(resolvectl_log(&dir), "dnsovertls lo yes\n");
+        assert_eq!(resolvectl_log(&dir), "dnsovertls lo yes\ndns\ndns lo\n");
         assert!(relaxed_links(&p).is_empty());
     }
 

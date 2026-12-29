@@ -131,6 +131,67 @@ pub fn parse_domains(out: &str) -> Vec<String> {
     }
 }
 
+/// How many DNS servers of a link, or of the system, are read at most.
+pub const MAX_SERVERS: usize = 16;
+
+/// A server `resolvectl dns` may take back: an address, maybe with a zone,
+/// a port or `#name`; never an option.
+fn plain_server(server: &str) -> bool {
+    !server.is_empty()
+        && server.len() <= 320
+        && !server.starts_with('-')
+        && server
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_.:#%[]".contains(&b))
+}
+
+fn servers_after(out: &str, is_line: impl Fn(&str) -> bool, mark: &str) -> Vec<String> {
+    out.lines()
+        .find(|l| is_line(l))
+        .and_then(|l| l.split_once(mark))
+        .map(|(_, list)| {
+            list.split_whitespace()
+                .filter(|s| plain_server(s))
+                .take(MAX_SERVERS)
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The system's own resolvers, from `resolvectl dns` (`Global: ...`).
+pub fn parse_global_servers(out: &str) -> Vec<String> {
+    servers_after(out, |l| l.starts_with("Global:"), ":")
+}
+
+/// The resolvers of one link, from `resolvectl dns LINK`
+/// (`Link 3 (wlan0): ...`).
+pub fn parse_link_servers(out: &str) -> Vec<String> {
+    servers_after(out, |l| l.starts_with("Link "), "):")
+}
+
+/// The link's servers for the window: only the network's own. The system's
+/// resolvers stand on the link too (`vilna-link-dns-fallback`), and resolved
+/// stays with a server that failed once: asked without TLS, they do not know
+/// the name of the login page, or the network blocks them. `None` when there
+/// is nothing to take off, or nothing would be left.
+pub fn network_servers(link: &[String], global: &[String]) -> Option<Vec<String>> {
+    let own: Vec<String> = link
+        .iter()
+        .filter(|s| !global.contains(s))
+        .cloned()
+        .collect();
+    (!own.is_empty() && own.len() < link.len()).then_some(own)
+}
+
+/// The link's servers after the window: the system's resolvers it lacks go
+/// back after them. `None` when none is missing or the link has no servers.
+pub fn with_system_servers(link: &[String], global: &[String]) -> Option<Vec<String>> {
+    let missing = global.iter().filter(|s| !link.contains(s));
+    let all: Vec<String> = link.iter().chain(missing).cloned().collect();
+    (!link.is_empty() && all.len() > link.len()).then_some(all)
+}
+
 /// The opened links, each with the domains NetworkManager had given it
 /// (`None` when they could not be read, so they are not touched on close).
 pub type Relaxed = BTreeMap<String, Option<Vec<String>>>;
@@ -349,6 +410,23 @@ mod tests {
         assert!(parse_domains("Link 3 (wlan0): --help a;b ~").is_empty());
         let many = format!("Link 3 (wlan0):{}", " a.test".repeat(100));
         assert_eq!(parse_domains(&many).len(), MAX_DOMAINS);
+    }
+
+    #[test]
+    fn only_the_networks_servers_stay_on_an_open_link() {
+        let global =
+            parse_global_servers("Global: 9.9.9.9#dns.quad9.net 2620:fe::fe#dns.quad9.net\n");
+        let link = parse_link_servers("Link 3 (wlan0): 192.168.1.1 9.9.9.9#dns.quad9.net --help\n");
+        assert_eq!(link.len(), 2);
+        let own = network_servers(&link, &global).expect("something to take off");
+        assert_eq!(own, vec!["192.168.1.1".to_owned()]);
+        // Back again, after the network's.
+        let back = with_system_servers(&own, &global).expect("something to add");
+        assert_eq!(back[0], "192.168.1.1");
+        assert!(global.iter().all(|s| back.contains(s)));
+        // A link with only the system's servers keeps them; an empty one stays.
+        assert_eq!(network_servers(&global, &global), None);
+        assert_eq!(with_system_servers(&[], &global), None);
     }
 
     #[test]

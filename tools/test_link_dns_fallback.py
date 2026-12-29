@@ -27,6 +27,10 @@ FAKE_RESOLVECTL = """\
 #!/bin/sh
 # resolvectl dns [LINK] | resolvectl dns LINK SERVER...
 state="$FAKE_DIR/dns"
+if [ "$1" = dnsovertls ]; then
+    cat "$FAKE_DIR/tls" 2>/dev/null
+    exit 0
+fi
 if [ "$1" != dns ]; then exit 1; fi
 shift
 if [ "$#" -eq 0 ]; then
@@ -55,7 +59,8 @@ GLOBAL = "203.0.113.1#dns.example 203.0.113.2#dns.example"
 
 
 def run(link_dns: str, action: str, iface: str = "wlan0", state: str = "",
-        global_dns: str = GLOBAL, types: str = "wlan0=wifi\nwg0=wireguard\n"):
+        global_dns: str = GLOBAL, types: str = "wlan0=wifi\nwg0=wireguard\n",
+        tls: str = "yes"):
     """Run the script once; return (dns state after, calls, checks)."""
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
@@ -69,6 +74,7 @@ def run(link_dns: str, action: str, iface: str = "wlan0", state: str = "",
             "Link 3 (wg0): 10.2.0.1\n"
         )
         (d / "types").write_text(types)
+        (d / "tls").write_text(f"Link 2 (wlan0): {tls}\n")
         (d / "devices").write_text("wlan0:connected\nwg0:connected\nlo:unmanaged\n")
         env = {"PATH": f"{d}:/usr/bin:/bin", "FAKE_DIR": str(d), "CONNECTIVITY_STATE": state}
         subprocess.run(
@@ -101,6 +107,12 @@ class LinkDnsFallback(unittest.TestCase):
         servers = line.split(":", 1)[1].split()
         self.assertEqual(servers.count("203.0.113.1#dns.example"), 1)
         self.assertIn("203.0.113.2#dns.example", servers)
+
+    def test_an_open_login_window_is_left_alone(self):
+        _, calls, checks = run(
+            "192.168.0.1", "connectivity-change", state="PORTAL", tls="no"
+        )
+        self.assertEqual((calls, checks), ("", ""))
 
     def test_a_tunnel_is_left_alone(self):
         _, calls, _ = run("10.2.0.1", "up", iface="wg0")
