@@ -125,7 +125,7 @@ StopWhenUnneeded=no
 Type=simple
 User=%i
 Environment=XDG_RUNTIME_DIR=/run/user/%i
-ExecStart=/usr/bin/sandrod ext-exec {program} /run/sandro-tools/%i/{short}.args
+ExecStart=/usr/libexec/sandro/sandrod ext-exec {program} /run/sandro-tools/%i/{short}.args
 StandardInput=file:/run/sandro-tools/%i/{short}.sock
 StandardOutput=file:/run/sandro-tools/%i/{short}.sock
 StandardError=journal
@@ -133,16 +133,17 @@ Restart=no
 
 # Flatpak (bubblewrap) makes the program's own sandbox, so the unit leaves it
 # namespaces and system calls; the program sees only the allowed folders.
+# No ProtectKernelTunables, ProtectKernelLogs or a protected hostname
+# (only a private one): each of them covers part of /proc, and bubblewrap
+# may then not mount its own (\"Can't mount proc\", VilnaOS #966).
 NoNewPrivileges=yes
 ProtectSystem=strict
 ReadWritePaths=-/home -/var/home -/run/user/%i
 PrivateTmp=yes
-{network}ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectKernelLogs=yes
+{network}ProtectKernelModules=yes
 ProtectControlGroups=yes
 ProtectClock=yes
-ProtectHostname=yes
+ProtectHostname=private
 RestrictRealtime=yes
 RestrictSUIDSGID=yes
 LockPersonality=yes
@@ -292,7 +293,7 @@ mod tests {
         let text = unit(&pdf()).expect("unit");
         assert!(text.contains("User=%i\n"));
         assert!(text.contains(
-            "ExecStart=/usr/bin/sandrod ext-exec vilna-mcp-ext-pdf /run/sandro-tools/%i/ext-pdf.args\n"
+            "ExecStart=/usr/libexec/sandro/sandrod ext-exec vilna-mcp-ext-pdf /run/sandro-tools/%i/ext-pdf.args\n"
         ));
         assert!(text.contains("StandardInput=file:/run/sandro-tools/%i/ext-pdf.sock\n"));
         assert!(text.contains("PrivateNetwork=yes\n"));

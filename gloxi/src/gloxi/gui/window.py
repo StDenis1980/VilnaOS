@@ -45,7 +45,7 @@ from gloxi.gui.input import MessageInput  # noqa: E402
 from gloxi.gui.model_banner import ModelBanner  # noqa: E402
 from gloxi.gui.panel import OwlState, OwlStates, PanelPrefs  # noqa: E402
 from gloxi.gui.quiet import person_is_busy  # noqa: E402
-from gloxi.gui.remote import RemoteController, ServiceError  # noqa: E402
+from gloxi.gui.remote import RemoteController, RemotePrograms, ServiceError  # noqa: E402
 from gloxi.gui.shortcuts import FALLBACK_COMMAND, GlobalShortcut  # noqa: E402
 from gloxi.i18n import setup  # noqa: E402
 from gloxi.llm import ChatClient  # noqa: E402
@@ -1682,6 +1682,7 @@ class GloxiApp(Adw.Application):
             window = ChatWindow(
                 self, None, shell=vilna_shell.connect(), prefs=panel.load_prefs(), service=sock
             )
+            window.enable_programs(RemotePrograms(sock))
             self._enable_voice(window)
             GLib.idle_add(lambda: window.controller.offer_intro() and False)
             return window
