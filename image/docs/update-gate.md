@@ -16,6 +16,8 @@
 | `rolledback` | `transactional-update rollback <перший знімок>`, перезапуск | працює перший знімок, список пакетів **такий самий**, як до оновлення |
 | `autorollback` (за `--auto-rollback`) | S6: знімок із завжди хибною перевіркою | `health-checker` сам повертає перший знімок, у `/var/lib/misc/vilna-auto-rollback` є запис для сповіщення |
 
+Якщо `dup` падає, ворота виводять у журнал прогону рядки з причиною (`VILNA-GATE update INFO output: …`, до 30), а не лише кінець виводу.
+
 Вердикт — на боці хоста (`image/tools/update_gate.py`): PASS лише коли всі етапи пройшли по порядку і гість написав `VILNA-GATE-END PASS`. Тиша, вихід QEMU, таймаут — FAIL, ніколи не PASS. Хост пише `gate-result.json` (вердикт, етапи, образ, тестовий канал, `srcmd5` пакетів тестового проєкту).
 
 Гість: `image/tests/gate-guest.sh` (лежить на диску з міткою `VILNAGATE`, зібраному `mkfs.vfat` + `mcopy`; запускає його `vilna-gate.service`, переданий у VM як systemd credential через SMBIOS, тож образ не змінюється. `combustion` не годиться: без `combustion.firstboot` чи відсутнього `/etc/machine-id` він не запускається), хост: `image/tools/update_gate.py`, S6 бере готовий `image/tests/update-rollback.sh break-next`.
