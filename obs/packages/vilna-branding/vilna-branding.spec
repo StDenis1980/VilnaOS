@@ -53,6 +53,7 @@ Source40:       vilna-settings-words
 Source41:       vilna-settings-words.toml
 Source42:       vilna-gnome-defaults.conf
 Source43:       vilna-distrobox.conf
+Source44:       vilna-chrony-pool.conf
 BuildRequires:  systemd-rpm-macros
 # gio-branding-Vilna: libgio requires "gio-branding = its own version", so
 # OBS rebuilds this package when GLib changes (as for openSUSE's branding).
@@ -153,6 +154,20 @@ those resolvers on Wi-Fi and cable links too, so that a router with dead DNS
 does not leave a question mark on the network icon. The firewall's default
 zone lets mDNS in, for printers and scanners found by Avahi.
 
+%package -n chrony-pool-Vilna
+Summary:        Time servers of Vilna for chrony
+Provides:       chrony-pool
+Provides:       chrony-pool-nonempty
+Conflicts:      otherproviders(chrony-pool)
+# Without it "zypper dup" of an installed system cannot swap the two and
+# stops the whole update.
+Obsoletes:      chrony-pool-openSUSE
+Requires:       chrony
+
+%description -n chrony-pool-Vilna
+The time sources of chrony on Vilna: authenticated time (NTS) from Netnod,
+PTB and TimeNL, and plain NTP from PTB for networks that block NTS.
+
 %package -n gio-branding-Vilna
 Summary:        Default applications for Vilna
 Requires:       gio = %{gio_version}
@@ -225,6 +240,8 @@ for unit in transactional-update x86_64_v3-transactional-update; do
   install -D -m 0644 %{SOURCE32} %{buildroot}%{_unitdir}/$unit.service.d/50-vilna-metered.conf
 done
 install -D -m 0644 %{SOURCE33} %{buildroot}%{_unitdir}/vilna-update-now.service
+
+install -D -m 0644 %{SOURCE44} %{buildroot}%{_prefix}/etc/chrony.d/pool.conf
 
 install -D -m 0755 %{SOURCE40} %{buildroot}%{_libexecdir}/vilna/settings-words
 install -D -m 0644 %{SOURCE41} %{buildroot}%{_datadir}/vilna/settings-words.toml
@@ -305,6 +322,10 @@ install -D -m 0644 %{SOURCE43} %{buildroot}%{_prefix}/etc/distrobox/distrobox.co
 
 %files -n x86_64_v3-branding-Vilna
 %{_unitdir}/x86_64_v3-transactional-update.service
+
+%files -n chrony-pool-Vilna
+%dir %{_prefix}/etc/chrony.d
+%{_prefix}/etc/chrony.d/pool.conf
 
 %files -n NetworkManager-branding-Vilna
 %dir %{_prefix}/lib/NetworkManager

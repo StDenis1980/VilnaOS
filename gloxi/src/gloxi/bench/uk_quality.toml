@@ -120,3 +120,9 @@ id = "ukq-vowel-shift"
 category = "uk-якість"
 prompt = "Як правильно українською: «у Львові» чи «в Львові»? Відповідай одним реченням."
 checks = { lang = "uk", contains_any = ["у Львові"], max_chars = 300 }
+
+[[task]]
+id = "ukq-letter-help"
+category = "uk-якість"
+prompt = "Допоможи написати листа власникові квартири"
+checks = { lang = "uk", contains_any = ["лист", "Шановн"], not_contains = ["я допомогли", "ви потрібній"], max_chars = 900 }
