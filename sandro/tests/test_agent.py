@@ -11,6 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from sandro import agent
+from sandro.folders import vet_folder
 
 
 def serve_once(path: Path, handle: Callable[[socket.socket], None]) -> threading.Thread:
@@ -110,3 +111,20 @@ def test_sandrod_hears_when_the_screen_locks_while_a_window_is_open() -> None:
         watcher.join(2)
         ours.close()
         theirs.close()
+
+
+def test_look_says_where_a_link_leads(tmp_path: Path) -> None:
+    (tmp_path / ".ssh").mkdir()
+    (tmp_path / "Innocent").symlink_to(tmp_path / ".ssh")
+    seen = agent.look(str(tmp_path / "Innocent"))
+    assert seen == {"real": str((tmp_path / ".ssh").resolve()), "folder": True}
+    assert agent.look(str(tmp_path / "none")) is None
+    assert agent.look("relative") is None
+
+
+def test_a_link_is_vetted_and_kept_as_the_folder_it_leads_to(tmp_path: Path) -> None:
+    home = tmp_path.resolve() / "home"
+    (home / "Documents").mkdir(parents=True)
+    (home / "Shortcut").symlink_to(home / "Documents")
+    kept = vet_folder(str(home / "Shortcut"), home=home, protected=[])
+    assert kept == home / "Documents"

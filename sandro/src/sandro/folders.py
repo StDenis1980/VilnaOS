@@ -120,7 +120,9 @@ def vet_folder(raw: object, *, home: Path, protected: Iterable[Path] = ()) -> Pa
             continue
         if real.is_relative_to(guard) or guard.is_relative_to(real):
             raise FolderRefused("Sandro's own folders are not for Gloxi")
-    return given
+    # Where it leads: a link given here could be turned to a hidden folder
+    # after the person's "yes".
+    return real
 
 
 class FolderStore:

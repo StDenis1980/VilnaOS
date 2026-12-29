@@ -156,6 +156,9 @@ struct Link {
     pid: Option<i32>,
 }
 
+/// How long the agent has to say where a folder leads.
+const LOOK_TIMEOUT: Duration = Duration::from_secs(10);
+
 /// How long a person has to answer the pairing of a new agent.
 const PAIR_TIMEOUT_MS: u64 = 120_000;
 
@@ -319,6 +322,29 @@ impl Agents {
         }
     }
 
+    /// Ask the person's agent where `path` leads: sandrod itself sees no home
+    /// (`ProtectHome=yes`). No agent, an old one or no answer: None.
+    pub fn look(&self, uid: u32, path: &Path) -> Option<(PathBuf, bool)> {
+        let (writer, pending) = {
+            let links = self.links.lock().ok()?;
+            let l = links.get(&uid)?;
+            (Arc::clone(&l.writer), Arc::clone(&l.pending))
+        };
+        let id = format!("look-{}", self.next.fetch_add(1, Ordering::Relaxed));
+        let (tx, rx) = channel();
+        pending.lock().ok()?.insert(id.clone(), tx);
+        let request = json!({"jsonrpc": "2.0", "id": id, "method": "sandro.agent.look",
+            "params": {"path": path.to_str()?}});
+        let reply = send(&writer, &request).then(|| rx.recv_timeout(LOOK_TIMEOUT));
+        if let Ok(mut p) = pending.lock() {
+            p.remove(&id);
+        }
+        let reply = reply?.ok()?;
+        let real = reply.pointer("/result/real")?.as_str()?;
+        let dir = reply.pointer("/result/folder")?.as_bool()?;
+        Some((PathBuf::from(real), dir))
+    }
+
     /// Show the question on the person's screen and wait for the answer.
     /// An answer that was not offered: "no". No agent or a broken one:
     /// [`Answer::Failed`], a "no" nobody saw. No
@@ -416,6 +442,10 @@ pub struct AgentConfirmer {
 impl Confirmer for AgentConfirmer {
     fn ask(&self, question: &Question, timeout: f64) -> Answer {
         self.agents.ask(self.uid, question, timeout)
+    }
+
+    fn look(&self, path: &Path) -> Option<(PathBuf, bool)> {
+        self.agents.look(self.uid, path)
     }
 }
 

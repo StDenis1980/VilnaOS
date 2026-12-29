@@ -35,12 +35,35 @@ fn portal_folder(real: &Path) -> bool {
     real.starts_with("/run/user") && parts.len() > 6 && parts[4].as_os_str() == "doc"
 }
 
+/// Where a path leads and whether that is a folder, or None if nothing is there.
+pub type Look<'a> = dyn Fn(&Path) -> Option<(PathBuf, bool)> + 'a;
+
+/// [`Look`] with this process's own eyes.
+pub fn look_here(path: &Path) -> Option<(PathBuf, bool)> {
+    let real = fs::canonicalize(path).ok()?;
+    let dir = real.is_dir();
+    Some((real, dir))
+}
+
 /// The folder to ask the person about, or why it is never offered (English,
 /// short). Refused: a path that is not absolute or has `..`; a file or a
 /// missing folder; `/`, the home or a folder that contains it; anything hidden
 /// inside the home (`~/.ssh`, `~/.config`…); system folders; Sandro's own
 /// folders. A symbolic link is judged by where it leads.
-pub fn vet_folder(raw: &str, home: &Path, protected: &[PathBuf]) -> Result<PathBuf, String> {
+#[cfg(test)]
+fn vet_folder(raw: &str, home: &Path, protected: &[PathBuf]) -> Result<PathBuf, String> {
+    vet_folder_seen(raw, home, protected, &look_here).map(|(given, _)| given)
+}
+
+/// [`vet_folder`] by the eyes of `look`: the system `sandrod` cannot see any
+/// home, so the person's session agent looks for it. Also gives where the
+/// folder leads.
+pub fn vet_folder_seen(
+    raw: &str,
+    home: &Path,
+    protected: &[PathBuf],
+    look: &Look<'_>,
+) -> Result<(PathBuf, PathBuf), String> {
     if raw.is_empty() || raw.len() > MAX_PATH || raw.contains('\0') {
         return Err("the folder must be a path".into());
     }
@@ -48,11 +71,14 @@ pub fn vet_folder(raw: &str, home: &Path, protected: &[PathBuf]) -> Result<PathB
     if !given.is_absolute() || given.components().any(|c| c == Component::ParentDir) {
         return Err("the folder must be an absolute path without '..'".into());
     }
-    let real = fs::canonicalize(&given).map_err(|_| "there is no such folder".to_owned())?;
-    if !real.is_dir() {
+    let (real, dir) = look(&given).ok_or_else(|| "there is no such folder".to_owned())?;
+    if !real.is_absolute() || real.components().any(|c| c == Component::ParentDir) {
+        return Err("there is no such folder".into());
+    }
+    if !dir {
         return Err("this is not a folder".into());
     }
-    let real_home = fs::canonicalize(home).unwrap_or_else(|_| home.to_path_buf());
+    let real_home = look(home).map_or_else(|| home.to_path_buf(), |(h, _)| h);
     for candidate in [&given, &real] {
         if candidate.parent().is_none() || real_home.starts_with(candidate) {
             return Err("this folder contains the whole home".into());
@@ -77,7 +103,7 @@ pub fn vet_folder(raw: &str, home: &Path, protected: &[PathBuf]) -> Result<PathB
             return Err("Sandro's own folders are not for Gloxi".into());
         }
     }
-    Ok(given)
+    Ok((given, real))
 }
 
 /// `folders.json` in the state folder: `{"folders": [path, ...]}`.
@@ -326,5 +352,20 @@ mod tests {
         assert!(!portal_folder(Path::new("/run/flatpak/doc")));
         assert!(!portal_folder(Path::new("/run/flatpak/other/x/y")));
         assert!(!portal_folder(Path::new("/run/user/1000/bus/x/y/z")));
+    }
+
+    #[test]
+    fn another_eye_is_believed_and_judged_by_where_the_folder_leads() {
+        let home = Path::new("/home/ana");
+        let look = |p: &Path| {
+            let real = match p.to_str()? {
+                "/home/ana/Innocent" => "/home/ana/.ssh",
+                other => other,
+            };
+            Some((PathBuf::from(real), true))
+        };
+        assert!(vet_folder_seen("/home/ana/Documents", home, &[], &look).is_ok());
+        assert!(vet_folder_seen("/home/ana/Innocent", home, &[], &look).is_err());
+        assert!(vet_folder_seen("/home/ana/Documents", home, &[], &|_| None).is_err());
     }
 }
