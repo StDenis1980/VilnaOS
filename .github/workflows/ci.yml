@@ -553,6 +553,14 @@ jobs:
         env:
           PYTHONPATH: src:../sandro/src:../privacy-gateway/src:../mcp/installer/src
         run: /usr/bin/python3 -m pytest -v -rs tests/test_a11y_live.py
+      # The other jobs have no PyGObject: the wizard's Tab order was checked nowhere (#1048).
+      - name: Tab in the installer's wizard
+        working-directory: installer
+        env:
+          PYTHONPATH: src:../sandro/src:../privacy-gateway/src:../mcp/installer/src
+        run: >-
+          xvfb-run -a dbus-run-session /usr/bin/python3 -m pytest -v -rs
+          tests/test_wizard_window.py -k tab_
       - name: Sandro's windows
         working-directory: sandro
         env:
