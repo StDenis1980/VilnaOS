@@ -35,6 +35,7 @@ CHECKED = {
     "cloudfolders/src/vilna_cloudfolders/gui.py": OWN,
     "debapps/src/vilna_deb/window.py": OWN,
     "erase/src/vilna_erase/gui.py": OWN,
+    "gloxi/src/gloxi/gui/dictation.py": OWN,
     "gloxi/src/gloxi/gui/memory_dialog.py": OWN,
     "gloxi/src/gloxi/gui/memory_import_dialog.py": OWN,
     "gloxi/src/gloxi/gui/search_dialog.py": OWN,
@@ -88,7 +89,7 @@ REQUIRED = bool(os.environ.get("VILNA_A11Y_REQUIRED"))
 SCREENS = {
     "gloxi": (
         "chat", "chat:answer", "memory", "memory:import", "web search", "folders",
-        "programs", "model download", "voice download",
+        "programs", "model download", "voice download", "dictation", "dictation:text",
     ),
     "backup": ("setup", "setup:server", "sheet", "recover", "status", "restore offer"),
     "cloudfolders": ("not connected", "account", "clear cache", "sign-in address"),

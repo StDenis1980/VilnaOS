@@ -326,7 +326,7 @@ msgstr "D’acord, no s’ha guardat ni enviat res."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Voleu afegir alguna cosa, per exemple quina és la resposta correcta? (Retorn per ometre)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/dictation.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -1203,6 +1203,62 @@ msgstr "{model} en {host}, dades privades emmascarades"
 msgid "{model}, on this computer"
 msgstr "{model}, en este ordinador"
 
+#: src/gloxi/gui/dictation.py
+msgid "Click “Copy” to put the text on the clipboard."
+msgstr "Feu clic en «Copia» per a posar el text en el porta-retalls."
+
+#: src/gloxi/gui/dictation.py
+msgid "Close"
+msgstr "Tanca"
+
+#: src/gloxi/gui/dictation.py
+msgid "Copied. Close this window, then press Ctrl+V where you need the text (Ctrl+Shift+V in a terminal)."
+msgstr "Copiat. Tanqueu esta finestra i premeu Ctrl+V on necessiteu el text (Ctrl+Maj+V en un terminal)."
+
+#: src/gloxi/gui/dictation.py
+msgid "Copy"
+msgstr "Copia"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictate again"
+msgstr "Torna a dictar"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation"
+msgstr "Dictat"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation is not available: this Gloxi has no speech recognition."
+msgstr "El dictat no està disponible: este Gloxi no té reconeixement de veu."
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download"
+msgstr "Descarrega"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download Gloxi's voice?"
+msgstr "Vols descarregar la veu de Gloxi?"
+
+#: src/gloxi/gui/dictation.py
+msgid "Finish"
+msgstr "Acaba"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Listening… press again to finish (Esc to cancel)"
+msgstr "Escoltant… torna a prémer per a acabar (Esc per a cancel·lar)"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Not now"
+msgstr "Ara no"
+
+#: src/gloxi/gui/dictation.py
+msgid "Speech recognition does not know your language yet."
+msgstr "El reconeixement de veu encara no coneix la vostra llengua."
+
+#: src/gloxi/gui/dictation.py src/gloxi/voice/session.py
+msgid "The voice models are still downloading."
+msgstr "Els models de veu encara s'estan descarregant."
+
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
 msgid "Bring memory from another assistant"
 msgstr "Porta la memòria d'un altre assistent"
@@ -1432,6 +1488,10 @@ msgstr "Cerca web"
 msgid "Where to search"
 msgstr "On buscar"
 
+#: src/gloxi/gui/shortcuts.py src/gloxi/gui/window.py
+msgid "Dictate text to the clipboard"
+msgstr "Dicta text al porta-retalls"
+
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
 msgstr "Mostra o amaga Gloxi"
@@ -1518,14 +1578,6 @@ msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / obri esta llista"
 
 #: src/gloxi/gui/window.py
-msgid "Download"
-msgstr "Descarrega"
-
-#: src/gloxi/gui/window.py
-msgid "Download Gloxi's voice?"
-msgstr "Vols descarregar la veu de Gloxi?"
-
-#: src/gloxi/gui/window.py
 msgid "Download the language model?"
 msgstr "Vols descarregar el model de llenguatge?"
 
@@ -1570,10 +1622,6 @@ msgid "Listening for “Hey Gloxi”"
 msgstr "Escoltant «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
-msgid "Listening… press again to finish (Esc to cancel)"
-msgstr "Escoltant… torna a prémer per a acabar (Esc per a cancel·lar)"
-
-#: src/gloxi/gui/window.py
 msgid "Model"
 msgstr "Model"
 
@@ -1592,10 +1640,6 @@ msgstr "Encara no hi ha carpetes: Gloxi no pot veure cap dels teus fitxers."
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
 msgstr "No hi ha cap programa per a Gloxi instal·lat."
-
-#: src/gloxi/gui/window.py
-msgid "Not now"
-msgstr "Ara no"
 
 #: src/gloxi/gui/window.py
 msgid "Not turned on: you said no in the Sandro window."
@@ -2355,6 +2399,21 @@ msgstr ""
 "En total {size}, guardat en {folder}. El so de la teua veu no ix mai d'este ordinador i no es guarda."
 
 #: src/gloxi/voice/session.py
+#, python-brace-format
+msgid ""
+"Gloxi can write down what you say on this computer, without the internet. For that it needs:\n"
+"\n"
+"{models}\n"
+"\n"
+"In total {size}, kept in {folder}. The sound of your voice never leaves this computer and is not saved."
+msgstr ""
+"Gloxi pot escriure el que dieu en este ordinador, sense internet. Per a fer-ho necessita:\n"
+"\n"
+"{models}\n"
+"\n"
+"En total {size}, guardats en {folder}. El so de la vostra veu no ix d’este ordinador i no es guarda."
+
+#: src/gloxi/voice/session.py
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "No s'ha sentit res. Prem el micròfon i parla."
 
@@ -2385,10 +2444,6 @@ msgstr "El micròfon s'ha aturat: {why}"
 #, python-brace-format
 msgid "The speech was not recognised: {why}"
 msgstr "No s'ha reconegut la parla: {why}"
-
-#: src/gloxi/voice/session.py
-msgid "The voice models are still downloading."
-msgstr "Els models de veu encara s'estan descarregant."
 
 #: src/gloxi/voice/session.py
 msgid "Ukrainian word stress"

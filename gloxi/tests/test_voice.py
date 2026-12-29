@@ -766,6 +766,24 @@ def _installed(tmp_path, lang="uk"):
         store.install(pack, tmp_path / "voice", fetch=fetch)
 
 
+def test_dictation_to_the_clipboard_downloads_no_voices(tmp_path):
+    view = View(answer=True)
+    ctl = make_controller(tmp_path, view, dictation_only=True)
+    ctl.press_microphone()
+    assert FakeMic.made[0].running
+    assert store.missing((models.PARAKEET, models.SILERO_VAD), tmp_path / "voice") == ()
+    assert store.installed(models.PIPER_UK, tmp_path / "voice") is None
+
+
+def test_an_abandoned_download_opens_no_microphone(tmp_path):
+    view = View()  # the question stays unanswered while the window closes
+    ctl = make_controller(tmp_path, view, dictation_only=True)
+    ctl.press_microphone()
+    ctl.abandon()
+    ctl.answer(True)
+    assert not FakeMic.made
+
+
 def test_second_press_ends_the_phrase_and_auto_send(tmp_path):
     _installed(tmp_path)
     view = View()

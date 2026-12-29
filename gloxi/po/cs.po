@@ -325,7 +325,7 @@ msgstr "Dobře, nic se neuložilo ani neodeslalo."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Chcete něco doplnit, například jaká je správná odpověď? (Enter přeskočí)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/dictation.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -1202,6 +1202,62 @@ msgstr "{model} na {host}, soukromé údaje maskované"
 msgid "{model}, on this computer"
 msgstr "{model}, na tomto počítači"
 
+#: src/gloxi/gui/dictation.py
+msgid "Click “Copy” to put the text on the clipboard."
+msgstr "Klikněte na „Kopírovat“, aby se text uložil do schránky."
+
+#: src/gloxi/gui/dictation.py
+msgid "Close"
+msgstr "Zavřít"
+
+#: src/gloxi/gui/dictation.py
+msgid "Copied. Close this window, then press Ctrl+V where you need the text (Ctrl+Shift+V in a terminal)."
+msgstr "Zkopírováno. Zavřete toto okno a stiskněte Ctrl+V tam, kde text potřebujete (v terminálu Ctrl+Shift+V)."
+
+#: src/gloxi/gui/dictation.py
+msgid "Copy"
+msgstr "Kopírovat"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictate again"
+msgstr "Diktovat znovu"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation"
+msgstr "Diktování"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation is not available: this Gloxi has no speech recognition."
+msgstr "Diktování není dostupné: tento Gloxi nemá rozpoznávání řeči."
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download"
+msgstr "Stáhnout"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download Gloxi's voice?"
+msgstr "Stáhnout hlas Gloxi?"
+
+#: src/gloxi/gui/dictation.py
+msgid "Finish"
+msgstr "Dokončit"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Listening… press again to finish (Esc to cancel)"
+msgstr "Poslouchám… stiskněte znovu pro dokončení (Esc pro zrušení)"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Not now"
+msgstr "Teď ne"
+
+#: src/gloxi/gui/dictation.py
+msgid "Speech recognition does not know your language yet."
+msgstr "Rozpoznávání řeči váš jazyk zatím nezná."
+
+#: src/gloxi/gui/dictation.py src/gloxi/voice/session.py
+msgid "The voice models are still downloading."
+msgstr "Hlasové modely se ještě stahují."
+
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
 msgid "Bring memory from another assistant"
 msgstr "Přenést paměť z jiného asistenta"
@@ -1431,6 +1487,10 @@ msgstr "Hledání na webu"
 msgid "Where to search"
 msgstr "Kde hledat"
 
+#: src/gloxi/gui/shortcuts.py src/gloxi/gui/window.py
+msgid "Dictate text to the clipboard"
+msgstr "Diktovat text do schránky"
+
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
 msgstr "Zobrazit nebo skrýt Gloxi"
@@ -1517,14 +1577,6 @@ msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / otevře tento seznam"
 
 #: src/gloxi/gui/window.py
-msgid "Download"
-msgstr "Stáhnout"
-
-#: src/gloxi/gui/window.py
-msgid "Download Gloxi's voice?"
-msgstr "Stáhnout hlas Gloxi?"
-
-#: src/gloxi/gui/window.py
 msgid "Download the language model?"
 msgstr "Stáhnout jazykový model?"
 
@@ -1569,10 +1621,6 @@ msgid "Listening for “Hey Gloxi”"
 msgstr "Čekám na „Hey Gloxi“"
 
 #: src/gloxi/gui/window.py
-msgid "Listening… press again to finish (Esc to cancel)"
-msgstr "Poslouchám… stiskněte znovu pro dokončení (Esc pro zrušení)"
-
-#: src/gloxi/gui/window.py
 msgid "Model"
 msgstr "Model"
 
@@ -1591,10 +1639,6 @@ msgstr "Zatím žádné složky: Gloxi nevidí žádný váš soubor."
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
 msgstr "Nejsou nainstalované žádné programy pro Gloxi."
-
-#: src/gloxi/gui/window.py
-msgid "Not now"
-msgstr "Teď ne"
 
 #: src/gloxi/gui/window.py
 msgid "Not turned on: you said no in the Sandro window."
@@ -2354,6 +2398,21 @@ msgstr ""
 "Celkem {size}, uloženo v {folder}. Zvuk vašeho hlasu nikdy neopustí tento počítač a neukládá se."
 
 #: src/gloxi/voice/session.py
+#, python-brace-format
+msgid ""
+"Gloxi can write down what you say on this computer, without the internet. For that it needs:\n"
+"\n"
+"{models}\n"
+"\n"
+"In total {size}, kept in {folder}. The sound of your voice never leaves this computer and is not saved."
+msgstr ""
+"Gloxi umí na tomto počítači bez internetu zapsat, co říkáte. Potřebuje k tomu:\n"
+"\n"
+"{models}\n"
+"\n"
+"Celkem {size}, uloženo v {folder}. Zvuk vašeho hlasu tento počítač neopustí a neukládá se."
+
+#: src/gloxi/voice/session.py
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "Nic není slyšet. Stiskněte mikrofon a mluvte."
 
@@ -2384,10 +2443,6 @@ msgstr "Mikrofon se zastavil: {why}"
 #, python-brace-format
 msgid "The speech was not recognised: {why}"
 msgstr "Řeč se nepodařilo rozpoznat: {why}"
-
-#: src/gloxi/voice/session.py
-msgid "The voice models are still downloading."
-msgstr "Hlasové modely se ještě stahují."
 
 #: src/gloxi/voice/session.py
 msgid "Ukrainian word stress"

@@ -33,7 +33,7 @@ from gloxi.engine import DownloadCancelled, EngineError, download, human_size
 from gloxi.i18n import N_
 from gloxi.voice import audio, speech, store
 from gloxi.voice.language import detect, interface_language
-from gloxi.voice.models import Pack, packs_for
+from gloxi.voice.models import PARAKEET, SILERO_VAD, Pack, packs_for
 from gloxi.voice.stt import IDLE_UNLOAD, Dictation, RecognitionError, Recognizer, SpeechDetector
 from gloxi.voice.tts import SpeechError, Synthesizer
 from gloxi.voice.wake import WAKE_THREADS, WakeWatcher, match
@@ -50,6 +50,11 @@ VOICE_CONSENT = N_(
     "internet. For that it needs:\n\n{models}\n\nIn total {size}, kept in {folder}. "
     "The sound of your voice never leaves this computer and is not saved."
 )
+DICTATION_CONSENT = N_(
+    "Gloxi can write down what you say on this computer, without the internet. For that "
+    "it needs:\n\n{models}\n\nIn total {size}, kept in {folder}. The sound of your voice "
+    "never leaves this computer and is not saved."
+)
 MODEL_LINE = N_("• {what}: {name}, {size}, {licence}, {source}")
 WHAT = {
     "stt": N_("Speech recognition"),
@@ -60,7 +65,7 @@ WHAT = {
 }
 
 
-def consent_text(packs: tuple[Pack, ...], folder: Path) -> str:
+def consent_text(packs: tuple[Pack, ...], folder: Path, intro: str = VOICE_CONSENT) -> str:
     lines = "\n".join(
         _(MODEL_LINE).format(
             name=p.file.name,
@@ -72,7 +77,7 @@ def consent_text(packs: tuple[Pack, ...], folder: Path) -> str:
         for p in packs
     )
     total = human_size(sum(p.size for p in packs))
-    return _(VOICE_CONSENT).format(models=lines, size=total, folder=folder)
+    return _(intro).format(models=lines, size=total, folder=folder)
 
 
 # -- the person's choices -----------------------------------------------------------
@@ -171,8 +176,11 @@ class VoiceController:
         microphone: Callable[..., audio.Microphone] = audio.Microphone,
         wake_net: Callable[[], object] | None = None,
         player: Callable[..., audio.Player] = audio.Player,
+        dictation_only: bool = False,
     ) -> None:
         self.view = view
+        # Dictation to the clipboard reads nothing aloud: no voices to download.
+        self.dictation_only = dictation_only
         self.base = store.voice_dir() if base is None else base
         self.prefs = prefs or VoicePrefs()
         self._save = save
@@ -203,7 +211,8 @@ class VoiceController:
     # -- downloads ---------------------------------------------------------------
 
     def missing(self) -> tuple[Pack, ...]:
-        return store.missing(packs_for(self.lang), self.base)
+        packs = (PARAKEET, SILERO_VAD) if self.dictation_only else packs_for(self.lang)
+        return store.missing(packs, self.base)
 
     def _ensure(self, then: Callable[[], None]) -> bool:
         """True if everything is here; otherwise ask, and run ``then`` after a yes."""
@@ -214,7 +223,8 @@ class VoiceController:
             self.view.show_note(_("The voice models are still downloading."))
             return False
         self._after_download = then
-        self.view.ask_voice_download(consent_text(packs, self.base), self.answer)
+        intro = DICTATION_CONSENT if self.dictation_only else VOICE_CONSENT
+        self.view.ask_voice_download(consent_text(packs, self.base, intro), self.answer)
         return False
 
     def answer(self, yes: bool) -> None:
@@ -227,6 +237,22 @@ class VoiceController:
 
     def cancel_download(self) -> None:
         self._cancel.set()
+
+    @property
+    def downloading(self) -> bool:
+        return self._downloading
+
+    def abandon(self) -> None:
+        """The window that asked is gone: nothing more may open the microphone for it."""
+        self._after_download = None
+        self.cancel_download()
+        self.cancel_listening()
+
+    def pause(self) -> None:
+        """Another part of Gloxi takes the sound; ``resume_wake`` gives it back."""
+        self.stop_speaking()
+        self.cancel_listening()
+        self._stop_wake()
 
     def _download(self) -> None:
         self._cancel.clear()
