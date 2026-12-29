@@ -1064,3 +1064,24 @@ msgstr "Szukaj w sieci"
 
 msgid "R3 · take care, can be undone"
 msgstr "R3 · ostrożnie, można cofnąć"
+
+msgid "Allow this folder"
+msgstr "Zezwól na ten folder"
+
+msgid "Gloxi keeps this access after a restart."
+msgstr "Gloxi zachowa ten dostęp po ponownym uruchomieniu."
+
+msgid "Folders Gloxi may use"
+msgstr "Foldery dostępne dla Gloxi"
+
+msgid "Remove"
+msgstr "Usuń"
+
+msgid "Remove access to this folder?"
+msgstr "Odebrać dostęp do tego folderu?"
+
+msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
+msgstr "Gloxi nie będzie już pracować w {folder}. Nic z niego nie zostanie usunięte."
+
+msgid "Access removed."
+msgstr "Dostęp odebrany."

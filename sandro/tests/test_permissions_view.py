@@ -13,6 +13,7 @@ import pytest
 
 from sandro import i18n
 from sandro import permissions_view as view
+from sandro.folders import FolderStore
 from sandro.grants import GrantStore
 from sandro.manifest import ManifestRegistry
 from sandro.mitos import Journal
@@ -338,3 +339,11 @@ def test_lite_has_no_agent_journals_to_read(tmp_path: Path):
     assert view.all_actions(view.LiteSandro(tmp_path), view.Agents()) == view.actions(
         view.LiteSandro(tmp_path).records()
     )
+
+
+def test_an_allowed_folder_is_listed_and_can_be_taken_back(tmp_path: Path) -> None:
+    lite = view.LiteSandro(state_dir=tmp_path)
+    FolderStore(tmp_path / "folders.json").add(tmp_path / "Photos")
+    assert lite.folders() == [str(tmp_path / "Photos")]
+    assert lite.release_folder(str(tmp_path / "Photos")) is True
+    assert lite.folders() == []

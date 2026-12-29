@@ -190,7 +190,7 @@ class PermissionsPage(Gtk.Box):
         self.append(self.page)
         self.groups: list[Adw.PreferencesGroup] = []
 
-    def show(self, permissions: list[view.Permission]) -> None:
+    def show(self, permissions: list[view.Permission], folders: list[str]) -> None:
         for g in self.groups:
             self.page.remove(g)
         self.groups = []
@@ -203,7 +203,7 @@ class PermissionsPage(Gtk.Box):
         self._add(intro)
         lasting = [p for p in permissions if p.duration == "permanent"]
         session = [p for p in permissions if p.duration != "permanent"]
-        if not permissions:
+        if not permissions and not folders:
             intro.add(
                 Adw.ActionRow(
                     title=_("No permissions"),
@@ -231,6 +231,23 @@ class PermissionsPage(Gtk.Box):
                 revoke.update_property([Gtk.AccessibleProperty.LABEL], [f"{_('Revoke')}: {what}"])
                 group.add(row)
             self._add(group)
+        if folders:
+            self._add_folders(folders)
+
+    def _add_folders(self, folders: list[str]) -> None:
+        group = Adw.PreferencesGroup(title=_("Folders Gloxi may use"))
+        for folder in folders:
+            shown = view.short_path(folder)
+            row = Adw.ActionRow(title=GLib.markup_escape_text(shown))
+            remove = Gtk.Button(label=_("Remove"), valign=Gtk.Align.CENTER)
+            remove.add_css_class("flat")
+            remove.add_css_class("error")
+            remove.connect("clicked", lambda _b, f=folder: self.window.release_folder(f))
+            row.add_suffix(remove)
+            remove.reset_relation(Gtk.AccessibleRelation.LABELLED_BY)  # see «Undo»
+            remove.update_property([Gtk.AccessibleProperty.LABEL], [f"{_('Remove')}: {shown}"])
+            group.add(row)
+        self._add(group)
 
     def _add(self, group: Adw.PreferencesGroup) -> None:
         self.page.add(group)
@@ -366,11 +383,12 @@ class PermissionsWindow(Adw.ApplicationWindow):
             return
         self.busy = True
 
-        def work() -> tuple[list[view.Action], list[view.Permission], view.Agents]:
+        def work() -> tuple[list[view.Action], list[view.Permission], list[str], view.Agents]:
             agents = self.sandro.agents()
             return (
                 view.all_actions(self.sandro, agents),
                 self.sandro.permissions(),
+                self.sandro.folders(),
                 agents,
             )
 
@@ -383,9 +401,9 @@ class PermissionsWindow(Adw.ApplicationWindow):
                 self.banner.set_revealed(True)
                 return
             self.banner.set_revealed(False)
-            actions, permissions, agents = result
+            actions, permissions, folders, agents = result
             self.journal.show(actions)
-            self.perms.show(permissions)
+            self.perms.show(permissions, folders)
             self.agents_tab.set_visible(agents.available)
             if agents.available:
                 self.agents_page.show(agents)
@@ -442,6 +460,35 @@ class PermissionsWindow(Adw.ApplicationWindow):
                 self.refresh()
 
             _in_thread(lambda: self.sandro.revoke_agent(agent.id), done)
+
+        dialog.connect("response", answered)
+        dialog.present(self)
+
+    def release_folder(self, folder: str) -> None:
+        dialog = Adw.AlertDialog(
+            heading=_("Remove access to this folder?"),
+            body=_("Gloxi will no longer work in {folder}. Nothing in it is deleted.").format(
+                folder=view.short_path(folder)
+            ),
+        )
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("remove", _("Remove"))
+        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+
+        def answered(_d: Adw.AlertDialog, response: str) -> None:
+            if response != "remove":
+                return
+
+            def done(result: Any, error: Exception | None) -> None:
+                if error:
+                    self.toast(str(error))
+                elif result:
+                    self.toast(_("Access removed."))
+                self.refresh()
+
+            _in_thread(lambda: self.sandro.release_folder(folder), done)
 
         dialog.connect("response", answered)
         dialog.present(self)

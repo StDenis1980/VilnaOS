@@ -1065,3 +1065,24 @@ msgstr "Bilatu webean"
 
 msgid "R3 · take care, can be undone"
 msgstr "R3 · kontuz, desegin daiteke"
+
+msgid "Allow this folder"
+msgstr "Baimendu karpeta hau"
+
+msgid "Gloxi keeps this access after a restart."
+msgstr "Gloxik sarbide hau gordetzen du berrabiarazi ondoren."
+
+msgid "Folders Gloxi may use"
+msgstr "Gloxik erabil ditzakeen karpetak"
+
+msgid "Remove"
+msgstr "Kendu"
+
+msgid "Remove access to this folder?"
+msgstr "Karpeta honetarako sarbidea kendu?"
+
+msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
+msgstr "Gloxi ez da gehiago {folder} karpetan arituko. Ez da ezer ezabatzen."
+
+msgid "Access removed."
+msgstr "Sarbidea kenduta."

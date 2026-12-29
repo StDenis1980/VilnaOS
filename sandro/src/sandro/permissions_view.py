@@ -506,6 +506,15 @@ class SystemSandro:
         answer = self._call("sandro.revoke", {"grant_id": grant_id})
         return isinstance(answer, Mapping) and answer.get("revoked") is True
 
+    def folders(self) -> list[str]:
+        answer = self._call("sandro.folders")
+        found = answer.get("folders") if isinstance(answer, Mapping) else None
+        return [f for f in found if isinstance(f, str)] if isinstance(found, list) else []
+
+    def release_folder(self, path: str) -> bool:
+        answer = self._call("sandro.release_folder", {"path": path})
+        return isinstance(answer, Mapping) and answer.get("forgotten") is True
+
     def agents(self) -> Agents:
         return agents_from(self._call("sandro.agents"))
 
@@ -559,6 +568,18 @@ class LiteSandro:
         from sandro.grants import GrantStore
 
         return GrantStore(self.state_dir / "permissions.json").revoke(grant_id)
+
+    def folders(self) -> list[str]:
+        from sandro.folders import FolderStore
+
+        return [str(f) for f in FolderStore(self.state_dir / "folders.json").folders()]
+
+    def release_folder(self, path: str) -> bool:
+        from sandro.folders import FolderStore, release_portal
+
+        forgotten = FolderStore(self.state_dir / "folders.json").remove(Path(path))
+        release_portal(path)
+        return forgotten
 
     def records(self) -> list[Any]:
         from sandro.mitos import read_records

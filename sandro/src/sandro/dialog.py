@@ -160,6 +160,41 @@ LABELS = {
     "always": "Always allow",
 }  # translated when shown
 
+# A "yes" to a folder is kept (folders.json), so the button must not say "once"
+# (#1030).
+FOLDER_ALLOW = "Allow this folder"
+FOLDER_KEPT = "Gloxi keeps this access after a restart."
+
+
+def asks_folder(question: dict) -> bool:
+    return (question.get("tool"), question.get("operation")) == (
+        "org.vilna.mcp.files",
+        "allow_folder",
+    )
+
+
+def choice_label(question: dict, choice: str) -> str:
+    """The words on an allow button (in English; translated when shown)."""
+    return FOLDER_ALLOW if choice == "once" and asks_folder(question) else LABELS[choice]
+
+
+# Titles the system sandrod sends already filled in, in English (#1032).
+FILLED_TITLES = {
+    "allow_folder": ("Let Gloxi work in the folder {folder}", "folder"),
+    "enable": ("Let Gloxi use this program: {program}", "program"),
+}
+
+
+def title_text(question: dict) -> str:
+    """Gloxi's question in the person's language."""
+    summary = str(question.get("summary", ""))
+    template, name = FILLED_TITLES.get(str(question.get("operation", "")), ("", ""))
+    start = template.partition("{")[0]
+    if start and summary.startswith(start):
+        return _(template).format(**{name: summary[len(start) :]})
+    return _(summary)
+
+
 # The level as a chip: text and colour together (brief, scheme 10.6).
 RISK_LABELS = {
     "R0": "R0 · no questions",
@@ -339,7 +374,7 @@ def main() -> int:
             if own
             else agent_text(str(question.get("summary", "")))
             if agent
-            else _(str(question.get("summary", ""))),
+            else title_text(question),
             "title-3",
         )
         title.set_hexpand(True)
@@ -376,6 +411,8 @@ def main() -> int:
         notes = [_("Can be undone.") if question.get("undoable") else _("Cannot be undone.")]
         riskier = _("Riskier than usual: {why}.")
         notes += [riskier.format(why=w) for w in translated_raises(question)]
+        if asks_folder(question):
+            notes.insert(0, _(FOLDER_KEPT))
         facts.append(text("\n".join(notes), "dim-label"))
         content = content_text(question)
         if content is not None:
@@ -438,7 +475,7 @@ def main() -> int:
         deny.connect("clicked", lambda *_: finish("deny"))
         buttons.append(deny)
         for choice in shown_choices(question):
-            b = Gtk.Button(label=_(LABELS[choice]))
+            b = Gtk.Button(label=_(choice_label(question, choice)))
             b.connect("clicked", lambda b, c=choice: allow(b, c))
             real_input.guard(b, gate)
             if choice == default_choice(question):

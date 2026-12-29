@@ -739,6 +739,17 @@ impl Gate {
         Ok(json!({"path": folder, "code": "done", "already": false, "restart_needed": true}))
     }
 
+    /// `sandro.folders`: what the person allowed on request, for their window.
+    pub fn allowed_folders(&self) -> Value {
+        let folders: Vec<String> = self
+            .folders
+            .folders()
+            .iter()
+            .map(|f| f.display().to_string())
+            .collect();
+        json!({ "folders": folders })
+    }
+
     /// `sandro.release_folder`: forget a folder and take the portal's access
     /// back. Only lessens what Gloxi reaches, so it asks nothing.
     pub fn release_folder(&self, path: &str) -> Result<Value, String> {

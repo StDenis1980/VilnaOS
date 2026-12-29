@@ -1064,3 +1064,24 @@ msgstr "Hledat na webu"
 
 msgid "R3 · take care, can be undone"
 msgstr "R3 · opatrně, lze vrátit"
+
+msgid "Allow this folder"
+msgstr "Povolit tuto složku"
+
+msgid "Gloxi keeps this access after a restart."
+msgstr "Gloxi si tento přístup ponechá i po restartu."
+
+msgid "Folders Gloxi may use"
+msgstr "Složky, které smí Gloxi používat"
+
+msgid "Remove"
+msgstr "Odebrat"
+
+msgid "Remove access to this folder?"
+msgstr "Odebrat přístup k této složce?"
+
+msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
+msgstr "Gloxi už nebude pracovat ve složce {folder}. Nic se v ní nesmaže."
+
+msgid "Access removed."
+msgstr "Přístup odebrán."

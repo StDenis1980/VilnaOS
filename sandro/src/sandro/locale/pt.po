@@ -1065,3 +1065,24 @@ msgstr "Pesquisar na Web"
 
 msgid "R3 · take care, can be undone"
 msgstr "R3 · cuidado, pode ser anulado"
+
+msgid "Allow this folder"
+msgstr "Permitir esta pasta"
+
+msgid "Gloxi keeps this access after a restart."
+msgstr "O Gloxi mantém este acesso depois de reiniciar."
+
+msgid "Folders Gloxi may use"
+msgstr "Pastas que o Gloxi pode usar"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Remove access to this folder?"
+msgstr "Remover o acesso a esta pasta?"
+
+msgid "Gloxi will no longer work in {folder}. Nothing in it is deleted."
+msgstr "O Gloxi deixará de trabalhar em {folder}. Nada é apagado."
+
+msgid "Access removed."
+msgstr "Acesso removido."
