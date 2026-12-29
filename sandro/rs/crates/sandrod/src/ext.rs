@@ -133,16 +133,17 @@ Restart=no
 
 # Flatpak (bubblewrap) makes the program's own sandbox, so the unit leaves it
 # namespaces and system calls; the program sees only the allowed folders.
+# No ProtectKernelTunables, ProtectKernelLogs or a protected hostname
+# (only a private one): each of them covers part of /proc, and bubblewrap
+# may then not mount its own (\"Can't mount proc\", VilnaOS #966).
 NoNewPrivileges=yes
 ProtectSystem=strict
 ReadWritePaths=-/home -/var/home -/run/user/%i
 PrivateTmp=yes
-{network}ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectKernelLogs=yes
+{network}ProtectKernelModules=yes
 ProtectControlGroups=yes
 ProtectClock=yes
-ProtectHostname=yes
+ProtectHostname=private
 RestrictRealtime=yes
 RestrictSUIDSGID=yes
 LockPersonality=yes

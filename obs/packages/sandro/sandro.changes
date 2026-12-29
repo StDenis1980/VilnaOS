@@ -2,7 +2,8 @@
 Mon Dec 28 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The units of the tools of other apps call sandrod where the package
-  installs it; they could not start.
+  installs it; they could not start. They also leave /proc uncovered,
+  so that bubblewrap can start the program.
 
 -------------------------------------------------------------------
 Mon Dec 28 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
