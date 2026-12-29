@@ -567,8 +567,14 @@ msgstr "Den VPN-Notausschalter für 5 Minuten öffnen, um sich bei einem WLAN an
 msgid "Choose the encrypted DNS: Quad9 or Mullvad"
 msgstr "Das verschlüsselte DNS wählen: Quad9 oder Mullvad"
 
+msgid "Turn off the encrypted DNS and use the DNS of the network"
+msgstr "Den verschlüsselten DNS ausschalten und den DNS des Netzwerks verwenden"
+
 msgid "Start the service of the chosen VPN provider and keep it on after a restart"
 msgstr "Den Dienst des gewählten VPN-Anbieters starten und nach einem Neustart aktiv lassen"
+
+msgid "Gloxi turned off the encrypted DNS"
+msgstr "Gloxi hat den verschlüsselten DNS ausgeschaltet"
 
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi hat den Dienst des VPN-Anbieters gestartet"

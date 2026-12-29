@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.56: no «DNS is already encrypted» VPN offer when the person turned the
+  encrypted DNS off.
+
+-------------------------------------------------------------------
 Mon Dec 28 23:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - require pkexec: without it the fingerprint settings could not be

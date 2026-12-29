@@ -1120,6 +1120,22 @@ words = [
 ]
 
 ["org.vilna.mcp.vpn".operations]
+dns_plain = [
+  "днс", "dns", "шифрув",
+  "dns", "encrypt",
+  "dns", "cifrad",
+  "dns", "szyfrow",
+  "dns", "verschl",
+  "dns", "chiffr",
+  "dns", "cifra",
+  "dns", "cripta",
+  "dns", "sifrov",
+  "dns", "sifruot",
+  "dns", "xifrat",
+  "dns", "cifrad",
+  "dns", "enkript",
+  "dns", "cifr",
+]
 list_tunnels = [
   "доступн", "список", "перелік", "профіл",
   "available", "list", "which", "profile",

@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Tue Dec 29 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.45
+- The link DNS fallback leaves a link alone while a login-page window
+  is open on it
+
+-------------------------------------------------------------------
 Tue Dec 29 11:05:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - gio-branding-Vilna and distrobox-branding-Vilna obsolete the openSUSE

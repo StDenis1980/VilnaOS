@@ -567,8 +567,14 @@ msgstr "Deschiderea întrerupătorului de urgență al VPN-ului pentru 5 minute,
 msgid "Choose the encrypted DNS: Quad9 or Mullvad"
 msgstr "Alegerea DNS-ului criptat: Quad9 sau Mullvad"
 
+msgid "Turn off the encrypted DNS and use the DNS of the network"
+msgstr "Dezactivează DNS-ul criptat și folosește DNS-ul rețelei"
+
 msgid "Start the service of the chosen VPN provider and keep it on after a restart"
 msgstr "Pornirea serviciului furnizorului VPN ales și păstrarea lui activ după repornire"
+
+msgid "Gloxi turned off the encrypted DNS"
+msgstr "Gloxi a dezactivat DNS-ul criptat"
 
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi a pornit serviciul furnizorului VPN"
