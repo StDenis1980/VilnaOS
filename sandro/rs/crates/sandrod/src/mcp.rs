@@ -450,10 +450,21 @@ impl Tools for McpTools {
                 all = false;
                 continue;
             };
+            let Ok(old) = slot.current.lock().map(|t| Arc::clone(&*t)) else {
+                all = false;
+                continue;
+            };
+            // Held over the restart: an action that is running (an agent's,
+            // say) ends first, since the unit is stopped.
+            let Ok(mut busy) = old.state.lock() else {
+                all = false;
+                continue;
+            };
             match relaunch() {
                 Ok(fresh) => match slot.current.lock() {
                     Ok(mut current) => {
                         *current = Arc::new(fresh);
+                        *busy = None;
                         restarted = true;
                     }
                     Err(_) => all = false,

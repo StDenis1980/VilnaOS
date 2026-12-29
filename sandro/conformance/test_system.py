@@ -559,6 +559,14 @@ def test_a_folder_the_person_allows_works_at_once(system):
         assert allowed["result"]["restart_needed"] is False, (allowed, log)
         assert read["result"]["code"] == "allowed", (read, log)
         assert "fetched" in json.dumps(read["result"]["result"])
+        # Taken back: the tool is started again without the folder.
+        _, released = system.rpc(
+            "hkt-gloxi-a", HELLO, msg(2, "sandro.release_folder", {"path": downloads})
+        )
+        assert released["result"]["forgotten"] is True, released
+        uid = pwd.getpwnam("hkt-anna").pw_uid
+        args = (system.base / "tools" / str(uid) / "files.args").read_text()
+        assert downloads not in args, args
     finally:
         subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)
         agent.wait(timeout=10)

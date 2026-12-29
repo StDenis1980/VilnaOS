@@ -766,6 +766,10 @@ impl Gate {
             return Err("'path' must be an absolute folder".into());
         }
         let forgotten = self.folders.remove(Path::new(path))?;
+        if forgotten {
+            // The running tools still have it: start them again without it.
+            self.tools.roots_changed();
+        }
         let released = crate::folders::release_portal(path);
         if forgotten {
             self.journal
