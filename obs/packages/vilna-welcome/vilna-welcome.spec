@@ -59,6 +59,7 @@ install -Dm0644 data/io.github.stdenis1980.VilnaWelcome.svg %{buildroot}%{_datad
 %doc README.md
 %{_bindir}/vilna-welcome
 %dir %{_sysconfdir}/skel/.config
+%dir %{_sysconfdir}/xdg/autostart
 %config %{_sysconfdir}/skel/.config/vilna-welcome-new
 %config %{_sysconfdir}/xdg/autostart/io.github.stdenis1980.VilnaWelcome.desktop
 %{_datadir}/applications/io.github.stdenis1980.VilnaWelcome.desktop

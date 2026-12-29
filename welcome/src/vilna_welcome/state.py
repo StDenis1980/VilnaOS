@@ -10,6 +10,7 @@ opens the cards regardless of it.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import pwd
 from pathlib import Path
@@ -30,7 +31,6 @@ def due(user: str | None = None) -> bool:
 
 
 def seen() -> None:
-    try:
+    # A read-only home: the cards come back, nothing else breaks.
+    with contextlib.suppress(OSError):
         marker().unlink(missing_ok=True)
-    except OSError:
-        pass  # A read-only home: the cards come back, nothing else breaks.
