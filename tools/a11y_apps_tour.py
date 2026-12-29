@@ -34,6 +34,7 @@ for part in (
     "cloudfolders/tests",
     "debapps/src",
     "reports/feedback/src",
+    "erase/src",
 ):
     sys.path.append(str(ROOT / part))
 
@@ -387,7 +388,28 @@ def debapps(tour: Tour) -> None:
     tour.record("remove")
 
 
-TOURS = {f.__name__: f for f in (gloxi, backup, cloudfolders, feedback, debapps)}
+def erase(tour: Tour) -> None:
+    from vilna_erase import gui, messages
+    from vilna_erase.plan import NOT_ENCRYPTED, Plan, Volume
+
+    app = application()
+    refused = gui.Window(app, Plan(blockers=(NOT_ENCRYPTED,)), [])
+    refused.present()
+    tour.record("cannot erase")
+    refused.destroy()
+    plan = Plan(
+        erase=(Volume("/dev/sda2", 500_000_000_000, "crypto_LUKS"),),
+        keep=(Volume("/dev/sdb1", 64_000_000_000, "vfat"),),
+    )
+    win = gui.Window(app, plan, ["Olena"])
+    win.present()
+    tour.record("erase")
+    # What the window says when the password was not given: nothing is run.
+    win._done(messages._(messages.CANCELLED))
+    tour.record("erase:cancelled")
+
+
+TOURS = {f.__name__: f for f in (gloxi, backup, cloudfolders, feedback, debapps, erase)}
 
 
 # The registry must run before the first window, or the first screen is missed.

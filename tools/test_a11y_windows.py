@@ -34,6 +34,7 @@ CHECKED = {
     "backup/src/vilna_backup/gui.py": OWN,
     "cloudfolders/src/vilna_cloudfolders/gui.py": OWN,
     "debapps/src/vilna_deb/window.py": OWN,
+    "erase/src/vilna_erase/gui.py": OWN,
     "gloxi/src/gloxi/gui/dictation.py": OWN,
     "gloxi/src/gloxi/gui/memory_dialog.py": OWN,
     "gloxi/src/gloxi/gui/memory_import_dialog.py": OWN,
@@ -94,6 +95,7 @@ SCREENS = {
     "cloudfolders": ("not connected", "account", "clear cache", "sign-in address"),
     "feedback": ("feedback", "reports", "report", "conversation"),
     "debapps": ("working", "ask", "installed", "failed", "remove"),
+    "erase": ("cannot erase", "erase", "erase:cancelled"),
 }  # fmt: skip
 
 
