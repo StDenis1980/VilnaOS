@@ -38,6 +38,7 @@ from vilna_installer import (  # noqa: E402
     confirm_window,
     install_window,
     layout_hint,
+    precheck,
     start,
     style,
 )
@@ -768,10 +769,32 @@ class WizardWindow(Adw.ApplicationWindow):
         manual_row.add_suffix(editor)
         what.add(replace_row)
         what.add(manual_row)
-        bitlocker = plain_row(title=_(wiz.BITLOCKER_KEY), visible=False)
-        bitlocker.set_title_lines(0)
-        bitlocker.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic"))
-        what.add(bitlocker)
+        # What the computer is like, before anything is chosen (and written).
+        computer = _group(_(precheck.HEAD), _(precheck.LEAD))
+        computer_rows: list[Adw.PreferencesRow] = []
+        hardware, survey = self.wizard.computer()
+
+        def show_computer() -> None:
+            for row in computer_rows:
+                computer.remove(row)
+            computer_rows.clear()
+            plan = dict(self.wizard.plan.get("disk") or {})
+            disk = chosen["disk"]
+            if disk is not None:
+                if disk["id"] != plan.get("target"):
+                    plan = {"target": disk["id"]}
+                if manual.get_active():
+                    plan["layout"] = "manual"
+                elif replace.get_active():
+                    plan["layout"] = "replace"
+            for item in precheck.check(hardware, survey, {"disk": plan}, _):
+                row = plain_row(title=item.text)
+                row.set_title_lines(0)
+                icon = "dialog-warning-symbolic" if item.warning else "dialog-information-symbolic"
+                row.add_prefix(Gtk.Image(icon_name=icon))
+                computer.add(row)
+                computer_rows.append(row)
+
         if disk_plan.get("layout") == "manual":
             manual.set_active(True)
         elif disk_plan.get("layout") == "replace":
@@ -789,7 +812,7 @@ class WizardWindow(Adw.ApplicationWindow):
             else:
                 replace_row.set_subtitle("")
             editor.set_sensitive(disk is not None and manual.get_active())
-            bitlocker.set_visible(manual.get_active() and wiz.has_bitlocker(disk))
+            show_computer()
             parts = (self.wizard.plan.get("disk") or {}).get("partitions")
             same = disk is not None and disk["id"] == disk_plan.get("target")
             if manual.get_active() and parts and same:
@@ -844,7 +867,7 @@ class WizardWindow(Adw.ApplicationWindow):
                 return wiz.PROBLEM_TEXT["manual_needs_editor"]
             return None
 
-        return self._page(disks, what), commit
+        return self._page(computer, disks, what), commit
 
     def _page_encryption(self):
         _ = self._
