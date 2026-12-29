@@ -365,6 +365,9 @@ impl Tools for SharedTools {
     fn execute(&self, request: &sandro_core::request::ActionRequest) -> Result<Value, String> {
         self.0.execute(request)
     }
+    fn roots_changed(&self) -> bool {
+        self.0.roots_changed()
+    }
     fn fingerprints(&self, tool: &str) -> std::collections::BTreeMap<String, String> {
         self.0.fingerprints(tool)
     }

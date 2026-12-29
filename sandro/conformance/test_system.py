@@ -520,3 +520,53 @@ def test_a_tool_that_stopped_is_started_again(system):
     finally:
         subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)
         agent.wait(timeout=10)
+
+
+def test_a_folder_the_person_allows_works_at_once(system):
+    """#1041: the files tool is started again with the folder; nobody restarts anything."""
+    home = pwd.getpwnam("hkt-anna").pw_dir
+    downloads = f"{home}/Downloads"
+    note = f"{downloads}/note.txt"
+    root("install", "-d", "-o", "hkt-anna", "-g", "hkt-anna", "-m", "0700", downloads)
+    root("sh", "-c", f"echo fetched > {note} && chown hkt-anna:hkt-anna {note}")
+    agent = as_user(
+        "hkt-anna",
+        [
+            PYTHON,
+            "-m",
+            "sandro.agent",
+            "--socket",
+            str(system.socket),
+            "--window-command",
+            str(system.base / "window"),
+        ],
+        pythonpath=str(system.base / "py"),
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert "registered" in agent.stderr.readline()
+        root("sh", "-c", f"echo once > {system.base / 'agent' / 'answer'}")
+        allow = msg(2, "sandro.allow_folder", {"path": downloads, "reason": "tidy up"})
+        _, allowed, read = system.rpc(
+            "hkt-gloxi-a",
+            HELLO,
+            allow,
+            msg(3, "sandro.request_action", read_request(note)),
+        )
+        log = (system.base / "sandrod.log").read_text()
+        assert allowed["result"]["code"] == "done", (allowed, log)
+        assert allowed["result"]["restart_needed"] is False, (allowed, log)
+        assert read["result"]["code"] == "allowed", (read, log)
+        assert "fetched" in json.dumps(read["result"]["result"])
+        # Taken back: the tool is started again without the folder.
+        _, released = system.rpc(
+            "hkt-gloxi-a", HELLO, msg(2, "sandro.release_folder", {"path": downloads})
+        )
+        assert released["result"]["forgotten"] is True, released
+        uid = pwd.getpwnam("hkt-anna").pw_uid
+        args = (system.base / "tools" / str(uid) / "files.args").read_text()
+        assert downloads not in args, args
+    finally:
+        subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)
+        agent.wait(timeout=10)

@@ -225,6 +225,18 @@ def test_sandro_is_restarted_so_that_the_files_program_sees_the_folder(unallowed
     assert restarted == [1]
 
 
+def test_a_home_gloxi_cannot_look_into_is_left_to_the_files_program(unallowed, monkeypatch):
+    # gloxid is another user than the person (#1041).
+    def refused(self):
+        raise PermissionError(13, "Permission denied")
+
+    sandro, t, _ = unallowed
+    sandro.folder_answer = {"code": "done", "restart_needed": False}
+    monkeypatch.setattr(tidy_flow.Path, "is_dir", refused)
+    assert "Done" in run(t)
+    assert [c["operation"] for c in sandro.calls] == ["tidy_plan", "move"]
+
+
 def test_in_a_sandbox_the_person_picks_the_folder_first(unallowed):
     sandro, t, home = unallowed
     picked = home / "Downloads"

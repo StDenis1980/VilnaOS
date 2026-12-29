@@ -391,6 +391,10 @@ class RemoteController:
         if not self.busy:
             self._try("chat.reset")
 
+    def report_bad_answer(self) -> bool:
+        """The window's "Bad answer" button: same as /badanswer."""
+        return self.submit("/badanswer")
+
     def offer_intro(self, *, always: bool = False) -> bool:
         params: dict[str, Any] = {"always": always}
         # The VPN chosen in the installer wizard is in the person's home,

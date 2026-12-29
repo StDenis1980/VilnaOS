@@ -317,6 +317,8 @@ struct Slot {
     relaunch: Option<Relaunch>,
     /// When we last tried to start it again; held while we try.
     last_try: Mutex<Option<Instant>>,
+    /// It was started with the allowed folders, so a new one restarts it.
+    takes_roots: bool,
 }
 
 /// The arguments a tool's `[launch]` asks for (ADR 0017), or `None` when
@@ -368,11 +370,21 @@ impl McpTools {
         self.add_slot(tool, Some(relaunch));
     }
 
+    /// As `add_relaunching`, for a tool whose `relaunch` hands it the folders
+    /// that are allowed at that moment.
+    pub fn add_following_roots(&mut self, tool: McpStdio, relaunch: Relaunch) {
+        self.add_slot(tool, Some(relaunch));
+        if let Some((_, slot)) = self.tools.last_mut() {
+            slot.takes_roots = true;
+        }
+    }
+
     fn add_slot(&mut self, tool: McpStdio, relaunch: Option<Relaunch>) {
         let slot = Slot {
             current: Mutex::new(Arc::new(tool)),
             relaunch,
             last_try: Mutex::new(None),
+            takes_roots: false,
         };
         self.tools.push((slot_name(&slot), slot));
     }
@@ -425,6 +437,45 @@ impl Tools for McpTools {
 
     fn annotations(&self, tool: &str, operation: &str) -> Option<Map<String, Value>> {
         self.get(tool)?.annotations(operation)
+    }
+
+    fn roots_changed(&self) -> bool {
+        let mut restarted = false;
+        let mut all = true;
+        for (name, slot) in &self.tools {
+            let Some(relaunch) = slot.relaunch.as_ref().filter(|_| slot.takes_roots) else {
+                continue;
+            };
+            let Ok(_last_try) = slot.last_try.lock() else {
+                all = false;
+                continue;
+            };
+            let Ok(old) = slot.current.lock().map(|t| Arc::clone(&*t)) else {
+                all = false;
+                continue;
+            };
+            // Held over the restart: an action that is running (an agent's,
+            // say) ends first, since the unit is stopped.
+            let Ok(mut busy) = old.state.lock() else {
+                all = false;
+                continue;
+            };
+            match relaunch() {
+                Ok(fresh) => match slot.current.lock() {
+                    Ok(mut current) => {
+                        *current = Arc::new(fresh);
+                        *busy = None;
+                        restarted = true;
+                    }
+                    Err(_) => all = false,
+                },
+                Err(e) => {
+                    eprintln!("sandrod: {name} did not start again: {e}");
+                    all = false;
+                }
+            }
+        }
+        restarted && all
     }
 
     fn fingerprints(&self, tool: &str) -> BTreeMap<String, String> {
