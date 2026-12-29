@@ -844,6 +844,14 @@ PROPOSALS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
         "No s’han trobat carpetes al núvol.",
         "diff",
     ),
+    (
+        "uk",
+        "gloxi/po/uk.po",
+        "Copy",
+        "Копіювати",
+        None,
+        "keep",
+    ),
 )
 
 PLACEHOLDER_RE = re.compile(
