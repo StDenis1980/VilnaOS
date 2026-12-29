@@ -217,6 +217,12 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
         "live",
         "the home of the live user inside the image, not a path of a builder",
     ),
+    AllowedRow(
+        "ip",
+        "obs/packages/vilna-branding/vilna-clock-rescue",
+        "9.9.9.9",
+        "the public resolver Quad9, asked for a time server's address when encrypted DNS fails",
+    ),
     # --- e-mail ---------------------------------------------------------------------------
     AllowedRow(
         "email",
