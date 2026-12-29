@@ -153,6 +153,9 @@ Summary:        Time servers of Vilna for chrony
 Provides:       chrony-pool
 Provides:       chrony-pool-nonempty
 Conflicts:      otherproviders(chrony-pool)
+# Without it "zypper dup" of an installed system cannot swap the two and
+# stops the whole update.
+Obsoletes:      chrony-pool-openSUSE
 Requires:       chrony
 
 %description -n chrony-pool-Vilna
