@@ -21,6 +21,9 @@
 %global __provides_exclude_from ^%{_libdir}/python3[.0-9]*/site-packages/sherpa_onnx/.*$
 %global __requires_exclude ^lib(onnxruntime|sherpa-onnx.*)\\.so.*$
 Name:           python-vilna-sherpa-onnx
+# Built for the primary Python only, without %%python_subpackages, so the
+# binary keeps this name; gloxi-session asks for the python3- one.
+Provides:       python3-vilna-sherpa-onnx = %{version}
 Version:        2.0.1
 Release:        0
 Summary:        Speech recognition and synthesis on this computer (sherpa-onnx)
