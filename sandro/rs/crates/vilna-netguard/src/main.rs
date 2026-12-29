@@ -501,7 +501,11 @@ fn portal_tick(paths: &Paths, state: &State, now: u64, portal: &mut Portal) -> R
             // Turned off during a window: the links get their domains back.
             for (link, old) in relaxed_links(paths) {
                 if let Some(old) = old {
-                    restore_domains(paths, &link, &old)?;
+                    // A link that went away takes its setting with it.
+                    match restore_domains(paths, &link, &old) {
+                        Err(e) if link_exists(&link) => return Err(e),
+                        _ => {}
+                    }
                 }
             }
             fs::remove_file(&paths.portal_dns)
