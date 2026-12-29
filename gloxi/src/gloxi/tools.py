@@ -753,7 +753,36 @@ class FileTools:
         self.offered()
         ops = self._programs
         chosen = self._ranked_programs(ops, query)
+        chosen = self._with_named(ops, chosen, query)
         return self._with_reference(ops, chosen, query)
+
+    def _with_named(
+        self,
+        ops: dict[str, ProgramOperation],
+        chosen: list[ProgramOperation],
+        query: str | None,
+    ) -> list[ProgramOperation]:
+        """A program the message names by its name brings its functions (#1022).
+
+        A catalogue program describes itself in English only and has no words in
+        ``program_words.toml``: «Перелічи документи Tinta Texto» offered none of
+        its functions, and the model looked into the Documents folder instead.
+        One place stays for what else the message asks.
+        """
+        if not query or len(ops) <= MAX_PROGRAM_FUNCTIONS:
+            return chosen
+        said = _name_words(query)
+        named = [f for f, p in ops.items() if not _own_tool(p.tool) and _names(said, p.about)]
+        if not named:
+            return chosen
+        named.sort(key=lambda f: _first_use(ops[f].name))
+        named = named[: MAX_PROGRAM_FUNCTIONS - 1]
+        offered = [p.function for p in chosen]
+        if not set(named) <= set(offered):
+            rest = [f for f in offered if f not in named]
+            self._chosen = [*named, *rest][: len(offered)]
+            return [ops[f] for f in self._chosen]
+        return chosen
 
     def _with_reference(
         self,
@@ -2051,6 +2080,40 @@ def _items(value: Any) -> list:
 def _error(operation: str, path: str | None, message: str) -> ToolOutcome:
     payload = {"status": "error", "message": message}
     return ToolOutcome(operation, path, "error", "error", message, _json(payload))
+
+
+def _name_words(text: str) -> set[str]:
+    """Words for comparing a program's name, in Latin or Cyrillic letters:
+    «Тінта Тексто» is "Tinta Texto"."""
+    out = set()
+    for word in _folded_words(text):
+        plain = _latin(word).replace("x", "ks").replace("c", "k")
+        out.add(re.sub(r"(.)\1+", r"\1", re.sub(r"[^a-z0-9]", "", plain)))
+    return out - {""}
+
+
+def _names(said: set[str], about: str) -> bool:
+    """Whether the message has every word of the name a manifest starts with
+    ("Tinta Texto: documents in the allowed folders"), with any short ending."""
+    name, colon, _rest = about.partition(":")
+    words = _name_words(name) if colon else set()
+    return bool(words) and all(
+        any(s == w or (len(w) >= 4 and s.startswith(w[:-1]) and len(s) <= len(w) + 2) for s in said)
+        for w in words
+    )
+
+
+# What a person asks of a program first; the rest keeps its order.
+_FIRST_USE = ("list_", "open_", "get_", "read_", "search_", "save_", "inspect_", "execute")
+
+
+def _first_use(operation: str) -> int:
+    if operation == "list_commands":  # for the model's own use, not what a person asks
+        return len(_FIRST_USE)
+    for place, start in enumerate(_FIRST_USE):
+        if operation.startswith(start):
+            return place
+    return len(_FIRST_USE)
 
 
 def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
