@@ -17,6 +17,7 @@ gi = pytest.importorskip("gi")
 FAKE_PORTAL = textwrap.dedent(
     """
     import sys
+    import os
     from gi.repository import Gio, GLib
 
     XML = '''<node><interface name="org.freedesktop.portal.GlobalShortcuts">
@@ -57,7 +58,8 @@ FAKE_PORTAL = textwrap.dedent(
             def press():
                 conn.emit_signal(None, "/org/freedesktop/portal/desktop",
                     "org.freedesktop.portal.GlobalShortcuts", "Activated",
-                    GLib.Variant("(osta{sv})", (SESSION, "toggle", 1, {})))
+                    GLib.Variant("(osta{sv})", (SESSION, os.environ.get("PRESS", "toggle"), 1,
+                        {"activation_token": GLib.Variant("s", "tok")})))
                 return False
             GLib.timeout_add(200, press)
 
@@ -74,7 +76,7 @@ FAKE_PORTAL = textwrap.dedent(
 
 CLIENT = textwrap.dedent(
     """
-    import sys, time
+    import os, sys, time
     from gi.repository import GLib
     from gloxi.gui.shortcuts import GlobalShortcut
     loop = GLib.MainLoop()
@@ -82,7 +84,9 @@ CLIENT = textwrap.dedent(
         print("TOGGLED", flush=True); loop.quit()
     def missing():
         print("UNAVAILABLE", flush=True); loop.quit()
-    GlobalShortcut(pressed, missing).start()
+    def dictate(token):
+        print("DICTATE", token, flush=True); loop.quit()
+    GlobalShortcut(pressed, missing, dictate if "DICTATE" in os.environ else None).start()
     GLib.timeout_add_seconds(10, loop.quit)
     loop.run()
     """
@@ -105,6 +109,24 @@ def test_binds_and_toggles_through_the_portal(tmp_path):
     ).stdout  # fmt: skip
     assert "BIND [('toggle', 'LOGO+g'), ('toggle-assistant-key', 'LOGO+SHIFT+F23')]" in out
     assert "TOGGLED" in out
+
+
+@pytest.mark.skipif(shutil.which("dbus-run-session") is None, reason="no dbus-daemon")
+def test_the_dictation_key_passes_the_activation_token(tmp_path):
+    (tmp_path / "portal.py").write_text(FAKE_PORTAL)
+    (tmp_path / "client.py").write_text(CLIENT)
+    script = (
+        f"{sys.executable} {tmp_path / 'portal.py'} & sleep 1; "
+        f"{sys.executable} {tmp_path / 'client.py'}; kill %1"
+    )
+    src = os.path.join(os.path.dirname(__file__), "..", "src")
+    env = dict(os.environ, PYTHONPATH=src, PRESS="dictate", DICTATE="1")
+    out = subprocess.run(
+        ["dbus-run-session", "--", "sh", "-c", script],
+        capture_output=True, text=True, timeout=60, env=env,
+    ).stdout  # fmt: skip
+    assert "('dictate', 'LOGO+SHIFT+d')" in out
+    assert "DICTATE tok" in out
 
 
 @pytest.mark.skipif(shutil.which("dbus-run-session") is None, reason="no dbus-daemon")

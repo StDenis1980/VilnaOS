@@ -37,7 +37,7 @@ Keywords[gl]=asistente;IA;chat;
 Keywords[eu]=laguntzailea;AA;txata;
 Keywords[pt]=assistente;IA;conversa;
 StartupNotify=true
-Actions=vpn;
+Actions=dictate;vpn;
 
 [Desktop Action vpn]
 Name=Talk about a VPN
@@ -56,3 +56,21 @@ Name[gl]=Falar sobre unha VPN
 Name[eu]=VPN bati buruz hitz egin
 Name[pt]=Falar sobre uma VPN
 Exec=gloxi-gtk --vpn
+
+[Desktop Action dictate]
+Name=Dictate text
+Name[uk]=Диктувати текст
+Name[es]=Dictar texto
+Name[pl]=Dyktuj tekst
+Name[de]=Text diktieren
+Name[fr]=Dicter du texte
+Name[it]=Detta testo
+Name[ro]=Dictează text
+Name[cs]=Diktovat text
+Name[lt]=Diktuoti tekstą
+Name[ca]=Dictar text
+Name[ca@valencia]=Dictar text
+Name[gl]=Ditar texto
+Name[eu]=Diktatu testua
+Name[pt]=Ditar texto
+Exec=gloxi-gtk --dictate
