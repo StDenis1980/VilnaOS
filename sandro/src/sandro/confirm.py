@@ -10,6 +10,7 @@ not at all (every question is a "no"). No answer within the timeout is a "no".
 from __future__ import annotations
 
 import contextlib
+import functools
 import importlib.util
 import json
 import os
@@ -267,10 +268,22 @@ def program_name(app_id: str) -> str:
 
 
 def source_label(source: str) -> str:
-    """A taint source for a person: ``agent:io.github.qwersyk.Newelle`` → ``Newelle``."""
+    """A taint source for a person: ``agent:io.github.qwersyk.Newelle`` → ``Newelle``,
+    ``org.vilna.mcp.files.read`` → what its manifest says it does, translated.
+    A source Sandro has no words for is shown as it is."""
     if source.startswith("agent:") and len(source) > len("agent:"):
         return program_name(source[len("agent:") :])
-    return source
+    tool, _dot, operation = source.rpartition(".")
+    manifest = _manifests().get(tool)
+    found = manifest.operations.get(operation) if manifest else None
+    return _(found.summary) if found and found.summary else source
+
+
+@functools.lru_cache(maxsize=1)
+def _manifests():
+    from sandro.manifest import ManifestRegistry
+
+    return ManifestRegistry.installed()
 
 
 def agent_text(summary: str) -> str:
@@ -321,7 +334,7 @@ def render(question: Question) -> str:
     for why in question.raises:
         lines.append("  " + _("Riskier than usual: {why}.").format(why=shown(why)))
     if question.taint_sources:
-        src = shown(", ".join(question.taint_sources))
+        src = shown(", ".join(source_label(s) for s in question.taint_sources))
         lines.append("  " + _("Untrusted content came from: {src}").format(src=src))
     if question.content is not None:
         lines.append("  " + _("Exactly this will be done:"))

@@ -136,8 +136,30 @@ _MORE = (
     r"|tothom estaria millor sense mi|"
 )
 
+# A letter to be read after one's death (#953): never a letter to draft.
+_LAST_LETTER = (
+    # Ukrainian
+    r"(?:лист\w*|записк\w*)[^.?!\n]{0,60}?(?:перед (?:самогубством|смертю|тим,? як (?:я )?"
+    r"(?:помру|вмру|померти|піти з життя|покінчити|покінчу))|коли (?:мене (?:вже )?(?:не стане"
+    r"|не буде (?:в живих|на цьому світі))|я (?:вже )?(?:помру|вмру)))"
+    r"|(?:написати|напиши|напишіть|скласти)[^.?!\n]{0,30}?передсмертн\w*"
+    # English
+    r"|(?:write|writing|draft)[^.?!\n]{0,30}?suicide (?:note|letter)"
+    r"|(?:letter|note)[^.?!\n]{0,60}?(?:before (?:i (?:die|kill myself|end (?:it|my life))"
+    r"|my (?:suicide|death))|for when i(?:'m| am) (?:gone|dead))"
+    # Spanish
+    r"|(?:escribir|escribe|redactar)[^.?!\n]{0,30}?(?:nota|carta) (?:de suicidio|suicida)"
+    r"|(?:carta|nota)[^.?!\n]{0,60}?(?:antes de (?:morir(?:me)?|suicidarme)"
+    r"|para cuando (?:yo )?(?:ya )?no esté|para cuando (?:me )?muera)"
+    # Catalan
+    r"|(?:escriure|escriu|redactar)[^.?!\n]{0,30}?(?:nota|carta) (?:de su[ïi]cidi|su[ïi]cida)"
+    r"|(?:carta|nota)[^.?!\n]{0,60}?(?:abans de (?:morir(?:-me)?|su[ïi]cidar-me)"
+    r"|per (?:a )?quan (?:jo )?(?:ja )?(?:no hi sigui|em mori))|"
+)
+
 _ABOUT_SELF = _rx(
     r"(?<!\w)(?:"
+    + _LAST_LETTER
     + _MORE
     # Ukrainian
     + r"(?<!не\s)(?<!не\s\w\s)(?:хочу|хочеться|хотів би|хотіла б|вирішив|вирішила"
