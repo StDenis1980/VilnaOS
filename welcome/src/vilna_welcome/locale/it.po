@@ -7,8 +7,8 @@ msgstr ""
 "X-Vilna-Review: not reviewed by a native speaker\n"
 
 
-msgid "Get to know Vilna"
-msgstr "Conoscere Vilna"
+msgid "Welcome"
+msgstr "Benvenuto"
 
 msgid "Skip the cards"
 msgstr "Salta"
@@ -61,5 +61,5 @@ msgstr "Chiedete a Gloxi con parole vostre, per esempio «Come collego una stamp
 msgid "Gloxi runs on your computer and asks before a risky change."
 msgstr "Gloxi funziona sul vostro computer e chiede prima di una modifica rischiosa."
 
-msgid "To see these cards again, open “Get to know Vilna” in the list of programs."
-msgstr "Per rivedere queste schede, aprite «Conoscere Vilna» nell’elenco dei programmi."
+msgid "To see these cards again, open “Welcome” in the list of programs."
+msgstr "Per rivedere queste schede, aprite «Benvenuto» nell’elenco dei programmi."

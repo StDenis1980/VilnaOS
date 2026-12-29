@@ -185,4 +185,4 @@ Es una app con la que una persona en la UE podrá identificarse y mostrar docume
 
 ## ¿Cómo veo otra vez las tarjetas de bienvenida del primer arranque?
 
-Abra «Conocer Vilna» en la lista de programas. Son cuatro tarjetas cortas: dónde están los programas y archivos, cómo volver a un estado anterior del sistema y dónde pedir ayuda. Si las omitió, no vuelven a abrirse solas.
+Abra «Bienvenida» en la lista de programas. Son cuatro tarjetas cortas: dónde están los programas y archivos, cómo volver a un estado anterior del sistema y dónde pedir ayuda. Si las omitió, no vuelven a abrirse solas.
