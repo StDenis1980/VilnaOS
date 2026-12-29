@@ -1,6 +1,6 @@
 # Vilna OS
 
-> Vilna OS is a free (GPL-3.0-or-later) Linux operating system for people in Europe, built on openSUSE Aeon (GNOME), with a built-in AI assistant, Gloxi, that runs on the user's own computer and acts only with their permission. It is in early development: the Vilna OS image has not been released yet; a test preview of the assistant (Gloxi 0.2.0) has.
+> Vilna OS is a free (GPL-3.0-or-later) Linux operating system for people in Europe, built on Aeon Desktop (GNOME), with a built-in AI assistant, Gloxi, that runs on the user's own computer and acts only with their permission. It is in early development: the Vilna OS image has not been released yet; a test preview of the assistant (Gloxi 0.2.0) has.
 
 Facts to keep straight when you describe the project:
 
