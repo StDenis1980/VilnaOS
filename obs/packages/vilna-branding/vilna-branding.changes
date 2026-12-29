@@ -5,6 +5,14 @@ Tue Dec 29 11:05:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   packages, so that "zypper dup" on an installed system can replace them
 
 -------------------------------------------------------------------
+Tue Dec 29 07:35:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.44
+- New chrony-pool-Vilna replaces chrony-pool-openSUSE: time from Netnod,
+  PTB and TimeNL (NTS, with plain NTP from PTB as a fallback) instead of
+  the openSUSE zone of the NTP Pool
+
+-------------------------------------------------------------------
 Tue Dec 29 07:15:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.43
