@@ -10,7 +10,7 @@ synchronises as usual. The system resolver is not changed.
 
 The answer is not authenticated, so it is used only when chrony has no time,
 the system resolver fails, the clock is off by more than a day, and the new
-time is not before the date this file was built.
+time is between the date this file was built and twenty years after it.
 """
 
 import ipaddress
@@ -26,6 +26,7 @@ SERVERS = ("ptbtime3.ptb.de", "ptbtime4.ptb.de")
 PUBLIC_DNS = "9.9.9.9"
 NTP_EPOCH = 2208988800  # seconds from 1900 to 1970
 DAY = 86400
+LIFETIME = 20 * 365 * DAY  # no time further than this past the build date
 TIMEOUT = 3
 
 
@@ -150,7 +151,7 @@ def network_time():
 
 
 def worth_setting(new, now, floor):
-    return new >= floor and abs(new - now) > DAY
+    return floor <= new <= floor + LIFETIME and abs(new - now) > DAY
 
 
 def main():

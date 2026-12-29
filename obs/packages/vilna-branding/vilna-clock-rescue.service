@@ -6,8 +6,14 @@ After=chronyd.service NetworkManager.service
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/vilna/clock-rescue
-# chronyc makes its socket in /run/chrony: no read-only /run and no
-# dropped capabilities here.
+# It reads replies from the network, so it keeps only what it needs: the
+# clock, and chronyc's socket in /run/chrony (which rules out a read-only /run).
+CapabilityBoundingSet=CAP_SYS_TIME CAP_DAC_OVERRIDE CAP_CHOWN CAP_FOWNER
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryDenyWriteExecute=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
 ProtectSystem=full
 ProtectHome=yes
 PrivateTmp=yes
