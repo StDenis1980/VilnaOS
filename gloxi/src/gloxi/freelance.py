@@ -1049,7 +1049,7 @@ class Freelance:
     # -- 3. the receipts of a month ------------------------------------------------
 
     def _receipts(self, request: Request) -> Iterator[str]:
-        wanted = tidy_flow.download_dir(self.tools.home)
+        wanted = self.tools.download_dir()
         folder = tidy_flow.allowed_downloads(self.tools, wanted) or Path(self.tools.roots[0])
         year, month = month_of(request.words, self.today)
         period = f"{year}-{month:02d}"

@@ -24,11 +24,13 @@ import contextlib
 import html
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
 import threading
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from sandro import PROTOCOL_VERSION
@@ -136,6 +138,26 @@ def look(path: object) -> dict[str, Any] | None:
     except (OSError, ValueError):
         return None
     return {"real": real, "folder": os.path.isdir(real)}
+
+
+def download_dir(home: Path | None = None) -> str | None:
+    """The person's Downloads folder as their user-dirs name it, or None.
+
+    For ``sandro.download_dir``: the folder is called in the person's language
+    («Завантаження»), and neither sandrod nor Gloxi can read the home.
+    """
+    home = home or Path.home()
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+    try:
+        text = (config / "user-dirs.dirs").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    m = re.search(r'^XDG_DOWNLOAD_DIR="([^"\n]+)"', text, re.M)
+    if not m:
+        return None
+    path = os.path.normpath(m.group(1).replace("$HOME", str(home)))
+    # The home itself means "no such folder" (xdg-user-dirs).
+    return path if os.path.isabs(path) and path != str(home) else None
 
 
 class NotServed(ConnectionError):
@@ -266,6 +288,10 @@ class Agent:
             elif method == "sandro.agent.look" and isinstance(msg.get("id"), str):
                 seen = look(params.get("path")) or {}
                 self.send({"jsonrpc": "2.0", "id": msg["id"], "result": seen})
+            elif method == "sandro.agent.download_dir" and isinstance(msg.get("id"), str):
+                found = download_dir()
+                result = {"path": found} if found else {}
+                self.send({"jsonrpc": "2.0", "id": msg["id"], "result": result})
             elif "id" in msg and method is not None:
                 err = {"code": -32601, "message": f"unknown method {method}"}
                 self.send({"jsonrpc": "2.0", "id": msg["id"], "error": err})
