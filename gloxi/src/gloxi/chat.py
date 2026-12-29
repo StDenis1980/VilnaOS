@@ -38,6 +38,7 @@ from gloxi import (
     net_consent,
     net_live,
     official_letter,
+    open_hint,
     origin,
     rates,
     recipes,
@@ -1291,6 +1292,8 @@ class Conversation:
                         content = f"{content}\n{bill_block.ASK_SHORT}"
                         if bill not in bills:
                             bills.append(bill)
+                if outcome.status == "done" and (told := open_hint.note(call.name, names)):
+                    content = f"{content}\n{told}"
                 request.append({"role": "tool", "tool_call_id": call.id, "content": content})
                 if tools.confirm_wanted is not None:
                     break  # nothing else runs until the person answers
