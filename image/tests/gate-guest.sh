@@ -42,6 +42,17 @@ finish() {  # finish PASS|FAIL text
     exit 0
 }
 
+# Why a command failed: the end of its output is often only the clean-up, so
+# send the lines that name the problem, or a longer tail if none does.
+say_why() {  # say_why STAGE LOGFILE
+    local stage=$1 log=$2 lines line
+    lines=$(grep -aiE 'problem|nothing provides|cannot be provided|conflicts with|solution [0-9]|error|fail|fatal' "$log" | head -n 30) || true
+    [ -n "$lines" ] || lines=$(tail -n 30 "$log") || true
+    while IFS= read -r line; do
+        [ -z "$line" ] || say "$stage" INFO "output: ${line:0:300}"
+    done <<<"$lines"
+}
+
 # The number of the snapshot that is the root now.
 snapshot_now() {
     local src
@@ -170,6 +181,7 @@ REPO
         local log=$STATE_DIR/dup.log
         if ! transactional-update --non-interactive dup >"$log" 2>&1; then
             # The failure of 11.12 (a broken %pre) ends up exactly here.
+            say_why update "$log"
             say update FAIL "transactional-update dup failed: $(tail -n 8 "$log" | tr '\n' '|' | cut -c1-600)"
             finish FAIL "dup failed"
         fi
