@@ -320,7 +320,7 @@ msgstr ""
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr ""
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/dictation.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr ""
 
@@ -1194,6 +1194,62 @@ msgstr ""
 msgid "{model}, on this computer"
 msgstr ""
 
+#: src/gloxi/gui/dictation.py
+msgid "Click “Copy” to put the text on the clipboard."
+msgstr ""
+
+#: src/gloxi/gui/dictation.py
+msgid "Close"
+msgstr ""
+
+#: src/gloxi/gui/dictation.py
+msgid "Copied. Close this window, then press Ctrl+V where you need the text (Ctrl+Shift+V in a terminal)."
+msgstr ""
+
+#: src/gloxi/gui/dictation.py
+msgid "Copy"
+msgstr ""
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictate again"
+msgstr ""
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation"
+msgstr ""
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation is not available: this Gloxi has no speech recognition."
+msgstr ""
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download"
+msgstr ""
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download Gloxi's voice?"
+msgstr ""
+
+#: src/gloxi/gui/dictation.py
+msgid "Finish"
+msgstr ""
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Listening… press again to finish (Esc to cancel)"
+msgstr ""
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Not now"
+msgstr ""
+
+#: src/gloxi/gui/dictation.py
+msgid "Speech recognition does not know your language yet."
+msgstr ""
+
+#: src/gloxi/gui/dictation.py src/gloxi/voice/session.py
+msgid "The voice models are still downloading."
+msgstr ""
+
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
 msgid "Bring memory from another assistant"
 msgstr ""
@@ -1423,6 +1479,10 @@ msgstr ""
 msgid "Where to search"
 msgstr ""
 
+#: src/gloxi/gui/shortcuts.py src/gloxi/gui/window.py
+msgid "Dictate text to the clipboard"
+msgstr ""
+
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
 msgstr ""
@@ -1509,14 +1569,6 @@ msgid "Ctrl + / opens this list"
 msgstr ""
 
 #: src/gloxi/gui/window.py
-msgid "Download"
-msgstr ""
-
-#: src/gloxi/gui/window.py
-msgid "Download Gloxi's voice?"
-msgstr ""
-
-#: src/gloxi/gui/window.py
 msgid "Download the language model?"
 msgstr ""
 
@@ -1561,10 +1613,6 @@ msgid "Listening for “Hey Gloxi”"
 msgstr ""
 
 #: src/gloxi/gui/window.py
-msgid "Listening… press again to finish (Esc to cancel)"
-msgstr ""
-
-#: src/gloxi/gui/window.py
 msgid "Model"
 msgstr ""
 
@@ -1582,10 +1630,6 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
-msgstr ""
-
-#: src/gloxi/gui/window.py
-msgid "Not now"
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -2341,6 +2385,16 @@ msgid ""
 msgstr ""
 
 #: src/gloxi/voice/session.py
+#, python-brace-format
+msgid ""
+"Gloxi can write down what you say on this computer, without the internet. For that it needs:\n"
+"\n"
+"{models}\n"
+"\n"
+"In total {size}, kept in {folder}. The sound of your voice never leaves this computer and is not saved."
+msgstr ""
+
+#: src/gloxi/voice/session.py
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr ""
 
@@ -2370,10 +2424,6 @@ msgstr ""
 #: src/gloxi/voice/session.py
 #, python-brace-format
 msgid "The speech was not recognised: {why}"
-msgstr ""
-
-#: src/gloxi/voice/session.py
-msgid "The voice models are still downloading."
 msgstr ""
 
 #: src/gloxi/voice/session.py

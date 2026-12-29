@@ -1,0 +1,51 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The speech engine of Gloxi's voice (ADR 0015): the two wheels of
+     sherpa-onnx that the Gloxi Flatpak pins too, and the licence texts of the
+     ONNX Runtime the core wheel carries without them. OBS fetches and checks
+     them; CI does the same with obs/tools/fetch_sources.py. -->
+<services>
+  <service name="download_url">
+    <param name="protocol">https</param>
+    <param name="host">files.pythonhosted.org</param>
+    <param name="path">/packages/3d/91/b63d3278c0a05a73c6c66350556b2b8824958d213da47421d6cb4f79cf6c/sherpa_onnx-2.0.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</param>
+    <param name="filename">sherpa_onnx-2.0.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</param>
+  </service>
+  <service name="verify_file">
+    <param name="file">_service:download_url:sherpa_onnx-2.0.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl</param>
+    <param name="verifier">sha256</param>
+    <param name="checksum">a52606059a84495374bbd752c8de2b36d3f018cd715eddac559686b4e6868789</param>
+  </service>
+  <service name="download_url">
+    <param name="protocol">https</param>
+    <param name="host">files.pythonhosted.org</param>
+    <param name="path">/packages/9a/4e/d946cc081864c8c242e787a73dd2ea61f861445f3d4207787d873e4dc65d/sherpa_onnx_core-2.0.1-py3-none-manylinux2014_x86_64.whl</param>
+    <param name="filename">sherpa_onnx_core-2.0.1-py3-none-manylinux2014_x86_64.whl</param>
+  </service>
+  <service name="verify_file">
+    <param name="file">_service:download_url:sherpa_onnx_core-2.0.1-py3-none-manylinux2014_x86_64.whl</param>
+    <param name="verifier">sha256</param>
+    <param name="checksum">f4ee0ab91c4ae596e0e49d7de32522a946295e038a652f1c1884d89014ee4ec2</param>
+  </service>
+  <service name="download_url">
+    <param name="protocol">https</param>
+    <param name="host">raw.githubusercontent.com</param>
+    <param name="path">/microsoft/onnxruntime/v1.28.2/LICENSE</param>
+    <param name="filename">LICENSE-onnxruntime</param>
+  </service>
+  <service name="verify_file">
+    <param name="file">_service:download_url:LICENSE-onnxruntime</param>
+    <param name="verifier">sha256</param>
+    <param name="checksum">2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c</param>
+  </service>
+  <service name="download_url">
+    <param name="protocol">https</param>
+    <param name="host">raw.githubusercontent.com</param>
+    <param name="path">/microsoft/onnxruntime/v1.28.2/ThirdPartyNotices.txt</param>
+    <param name="filename">ThirdPartyNotices-onnxruntime.txt</param>
+  </service>
+  <service name="verify_file">
+    <param name="file">_service:download_url:ThirdPartyNotices-onnxruntime.txt</param>
+    <param name="verifier">sha256</param>
+    <param name="checksum">0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2</param>
+  </service>
+</services>

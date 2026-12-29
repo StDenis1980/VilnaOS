@@ -326,7 +326,7 @@ msgstr "Certo, nada foi guardado nem enviado."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Quer acrescentar algo, por exemplo qual é a resposta certa? (Enter para saltar)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/dictation.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -1203,6 +1203,62 @@ msgstr "{model} em {host}, dados privados ocultados"
 msgid "{model}, on this computer"
 msgstr "{model}, neste computador"
 
+#: src/gloxi/gui/dictation.py
+msgid "Click “Copy” to put the text on the clipboard."
+msgstr "Clique em «Copiar» para pôr o texto na área de transferência."
+
+#: src/gloxi/gui/dictation.py
+msgid "Close"
+msgstr "Fechar"
+
+#: src/gloxi/gui/dictation.py
+msgid "Copied. Close this window, then press Ctrl+V where you need the text (Ctrl+Shift+V in a terminal)."
+msgstr "Copiado. Feche esta janela e prima Ctrl+V onde precisar do texto (Ctrl+Shift+V num terminal)."
+
+#: src/gloxi/gui/dictation.py
+msgid "Copy"
+msgstr "Copiar"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictate again"
+msgstr "Ditar novamente"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation"
+msgstr "Ditado"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation is not available: this Gloxi has no speech recognition."
+msgstr "O ditado não está disponível: este Gloxi não tem reconhecimento de voz."
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download"
+msgstr "Transferir"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download Gloxi's voice?"
+msgstr "Transferir a voz do Gloxi?"
+
+#: src/gloxi/gui/dictation.py
+msgid "Finish"
+msgstr "Terminar"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Listening… press again to finish (Esc to cancel)"
+msgstr "A ouvir… carregue novamente para terminar (Esc para cancelar)"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Not now"
+msgstr "Agora não"
+
+#: src/gloxi/gui/dictation.py
+msgid "Speech recognition does not know your language yet."
+msgstr "O reconhecimento de voz ainda não conhece a sua língua."
+
+#: src/gloxi/gui/dictation.py src/gloxi/voice/session.py
+msgid "The voice models are still downloading."
+msgstr "Os modelos de voz ainda estão a ser transferidos."
+
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
 msgid "Bring memory from another assistant"
 msgstr "Trazer a memória de outro assistente"
@@ -1432,6 +1488,10 @@ msgstr "Pesquisa na web"
 msgid "Where to search"
 msgstr "Onde pesquisar"
 
+#: src/gloxi/gui/shortcuts.py src/gloxi/gui/window.py
+msgid "Dictate text to the clipboard"
+msgstr "Ditar texto para a área de transferência"
+
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
 msgstr "Mostrar ou ocultar o Gloxi"
@@ -1518,14 +1578,6 @@ msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / abre esta lista"
 
 #: src/gloxi/gui/window.py
-msgid "Download"
-msgstr "Transferir"
-
-#: src/gloxi/gui/window.py
-msgid "Download Gloxi's voice?"
-msgstr "Transferir a voz do Gloxi?"
-
-#: src/gloxi/gui/window.py
 msgid "Download the language model?"
 msgstr "Transferir o modelo de linguagem?"
 
@@ -1570,10 +1622,6 @@ msgid "Listening for “Hey Gloxi”"
 msgstr "A ouvir «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
-msgid "Listening… press again to finish (Esc to cancel)"
-msgstr "A ouvir… carregue novamente para terminar (Esc para cancelar)"
-
-#: src/gloxi/gui/window.py
 msgid "Model"
 msgstr "Modelo"
 
@@ -1592,10 +1640,6 @@ msgstr "Ainda não há pastas: o Gloxi não pode ver nenhum dos seus ficheiros."
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
 msgstr "Não há programas para o Gloxi instalados."
-
-#: src/gloxi/gui/window.py
-msgid "Not now"
-msgstr "Agora não"
 
 #: src/gloxi/gui/window.py
 msgid "Not turned on: you said no in the Sandro window."
@@ -2355,6 +2399,21 @@ msgstr ""
 "No total {size}, guardado em {folder}. O som da sua voz nunca sai deste computador e não é guardado."
 
 #: src/gloxi/voice/session.py
+#, python-brace-format
+msgid ""
+"Gloxi can write down what you say on this computer, without the internet. For that it needs:\n"
+"\n"
+"{models}\n"
+"\n"
+"In total {size}, kept in {folder}. The sound of your voice never leaves this computer and is not saved."
+msgstr ""
+"O Gloxi pode escrever o que diz neste computador, sem internet. Para isso precisa de:\n"
+"\n"
+"{models}\n"
+"\n"
+"No total {size}, guardados em {folder}. O som da sua voz nunca sai deste computador e não é gravado."
+
+#: src/gloxi/voice/session.py
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "Não se ouviu nada. Carregue no microfone e fale."
 
@@ -2385,10 +2444,6 @@ msgstr "O microfone parou: {why}"
 #, python-brace-format
 msgid "The speech was not recognised: {why}"
 msgstr "A fala não foi reconhecida: {why}"
-
-#: src/gloxi/voice/session.py
-msgid "The voice models are still downloading."
-msgstr "Os modelos de voz ainda estão a ser transferidos."
 
 #: src/gloxi/voice/session.py
 msgid "Ukrainian word stress"

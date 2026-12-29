@@ -80,6 +80,17 @@ Requires:       %{name} = %{version}-%{release}
 Requires:       python3-gobject
 Requires:       typelib(Adw) = 1
 Requires:       typelib(Gtk) = 4.0
+# Voice and dictation (ADR 0015): the speech engine, the microphone and the
+# speakers through GStreamer, eSpeak NG for the languages without a model.
+# The models are downloaded only after the person agrees.
+Requires:       python3-vilna-sherpa-onnx
+Requires:       python3-numpy
+Requires:       espeak-ng
+Requires:       typelib(Gst) = 1.0
+Requires:       gstreamer-plugins-base
+Requires:       gstreamer-plugins-good
+# Ukrainian word stress when reading aloud; without it Gloxi reads unstressed.
+Recommends:     python3-marisa-trie
 # /usr/share/icons/hicolor/{scalable,symbolic}/apps for the Gloxi owl.
 Requires:       hicolor-icon-theme
 BuildArch:      noarch

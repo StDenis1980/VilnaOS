@@ -325,7 +325,7 @@ msgstr "Gerai, nieko neišsaugota ir neišsiųsta."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Ar norite kažką pridėti, pavyzdžiui, koks teisingas atsakymas? (Enter – praleisti)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/dictation.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Atšaukti"
 
@@ -1202,6 +1202,62 @@ msgstr "{model} serveryje {host}, privatūs duomenys maskuoti"
 msgid "{model}, on this computer"
 msgstr "{model}, šiame kompiuteryje"
 
+#: src/gloxi/gui/dictation.py
+msgid "Click “Copy” to put the text on the clipboard."
+msgstr "Spustelėkite „Kopijuoti“, kad tekstas būtų įdėtas į iškarpinę."
+
+#: src/gloxi/gui/dictation.py
+msgid "Close"
+msgstr "Užverti"
+
+#: src/gloxi/gui/dictation.py
+msgid "Copied. Close this window, then press Ctrl+V where you need the text (Ctrl+Shift+V in a terminal)."
+msgstr "Nukopijuota. Užverkite šį langą ir paspauskite Ctrl+V ten, kur reikia teksto (terminale – Ctrl+Shift+V)."
+
+#: src/gloxi/gui/dictation.py
+msgid "Copy"
+msgstr "Kopijuoti"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictate again"
+msgstr "Diktuoti dar kartą"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation"
+msgstr "Diktavimas"
+
+#: src/gloxi/gui/dictation.py
+msgid "Dictation is not available: this Gloxi has no speech recognition."
+msgstr "Diktavimas neprieinamas: šis Gloxi neturi kalbos atpažinimo."
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download"
+msgstr "Atsisiųsti"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Download Gloxi's voice?"
+msgstr "Atsisiųsti Gloxi balsą?"
+
+#: src/gloxi/gui/dictation.py
+msgid "Finish"
+msgstr "Baigti"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Listening… press again to finish (Esc to cancel)"
+msgstr "Klausausi… paspauskite dar kartą, kad baigtumėte (Esc – atšaukti)"
+
+#: src/gloxi/gui/dictation.py src/gloxi/gui/window.py
+msgid "Not now"
+msgstr "Ne dabar"
+
+#: src/gloxi/gui/dictation.py
+msgid "Speech recognition does not know your language yet."
+msgstr "Kalbos atpažinimas jūsų kalbos dar nemoka."
+
+#: src/gloxi/gui/dictation.py src/gloxi/voice/session.py
+msgid "The voice models are still downloading."
+msgstr "Balso modeliai dar atsisiunčiami."
+
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
 msgid "Bring memory from another assistant"
 msgstr "Perkelti atmintį iš kito asistento"
@@ -1431,6 +1487,10 @@ msgstr "Paieška žiniatinklyje"
 msgid "Where to search"
 msgstr "Kur ieškoti"
 
+#: src/gloxi/gui/shortcuts.py src/gloxi/gui/window.py
+msgid "Dictate text to the clipboard"
+msgstr "Diktuoti tekstą į iškarpinę"
+
 #: src/gloxi/gui/shortcuts.py
 msgid "Show or hide Gloxi"
 msgstr "Rodyti arba slėpti Gloxi"
@@ -1517,14 +1577,6 @@ msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / atveria šį sąrašą"
 
 #: src/gloxi/gui/window.py
-msgid "Download"
-msgstr "Atsisiųsti"
-
-#: src/gloxi/gui/window.py
-msgid "Download Gloxi's voice?"
-msgstr "Atsisiųsti Gloxi balsą?"
-
-#: src/gloxi/gui/window.py
 msgid "Download the language model?"
 msgstr "Atsisiųsti kalbos modelį?"
 
@@ -1569,10 +1621,6 @@ msgid "Listening for “Hey Gloxi”"
 msgstr "Laukiu „Hey Gloxi“"
 
 #: src/gloxi/gui/window.py
-msgid "Listening… press again to finish (Esc to cancel)"
-msgstr "Klausausi… paspauskite dar kartą, kad baigtumėte (Esc – atšaukti)"
-
-#: src/gloxi/gui/window.py
 msgid "Model"
 msgstr "Modelis"
 
@@ -1591,10 +1639,6 @@ msgstr "Aplankų dar nėra: Gloxi nemato nė vieno jūsų failo."
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
 msgstr "Programų Gloxi neįdiegta."
-
-#: src/gloxi/gui/window.py
-msgid "Not now"
-msgstr "Ne dabar"
 
 #: src/gloxi/gui/window.py
 msgid "Not turned on: you said no in the Sandro window."
@@ -2354,6 +2398,21 @@ msgstr ""
 "Iš viso {size}, saugoma {folder}. Jūsų balso garsas niekada nepalieka šio kompiuterio ir nėra išsaugomas."
 
 #: src/gloxi/voice/session.py
+#, python-brace-format
+msgid ""
+"Gloxi can write down what you say on this computer, without the internet. For that it needs:\n"
+"\n"
+"{models}\n"
+"\n"
+"In total {size}, kept in {folder}. The sound of your voice never leaves this computer and is not saved."
+msgstr ""
+"Gloxi gali šiame kompiuteryje be interneto užrašyti, ką sakote. Tam reikia:\n"
+"\n"
+"{models}\n"
+"\n"
+"Iš viso {size}, laikoma {folder}. Jūsų balso įrašas iš šio kompiuterio neišsiunčiamas ir neįrašomas."
+
+#: src/gloxi/voice/session.py
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "Nieko negirdėti. Paspauskite mikrofoną ir kalbėkite."
 
@@ -2384,10 +2443,6 @@ msgstr "Mikrofonas sustojo: {why}"
 #, python-brace-format
 msgid "The speech was not recognised: {why}"
 msgstr "Kalba neatpažinta: {why}"
-
-#: src/gloxi/voice/session.py
-msgid "The voice models are still downloading."
-msgstr "Balso modeliai dar atsisiunčiami."
 
 #: src/gloxi/voice/session.py
 msgid "Ukrainian word stress"

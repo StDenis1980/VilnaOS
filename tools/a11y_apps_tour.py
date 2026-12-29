@@ -179,6 +179,55 @@ def gloxi(tour: Tour) -> None:
     tour.dialog(
         "voice download", win, lambda: win.ask_voice_download("1 GB", lambda _a: None)
     )
+    dictation(tour, app)
+
+
+def dictation(tour: Tour, app: Adw.Application) -> None:
+    """The dictation window (gui/dictation.py), with no microphone and no model."""
+    from gloxi.gui.dictation import Dictation
+
+    class Ears:
+        lang = "en"
+        downloading = listening = False
+        recognizer = None
+
+        def __init__(self, view, **_options) -> None:
+            self.view = view
+
+        def press_microphone(self) -> None:
+            self.listening = not self.listening
+            self.view.set_listening(self.listening)
+            if not self.listening:
+                self.view.put_dictation("Buy milk on Friday.", False)
+
+        def abandon(self) -> None:
+            self.listening = False
+
+    app.chat_voice = None
+    dictate = Dictation(app, available=True, controller=Ears)
+    dictate.trigger()
+    spin(1.0)
+    tour.record("dictation")
+    window = dictate.window
+    dictate.trigger()  # the second press ends the phrase
+    spin()
+    tour.record("dictation:text")
+    # Without the keyboard it must not say "copied"; the button says how.
+    if not window.copied:
+        assert window.copy_button.get_visible()
+        window.copy_button.emit("clicked")
+    spin()
+    assert window.copied
+    read = []
+    window.get_clipboard().read_text_async(
+        None, lambda board, result: read.append(board.read_text_finish(result))
+    )
+    spin()
+    assert read == ["Buy milk on Friday."], read
+    window.close()
+    spin(0.3)
+    assert dictate.window is None
+    dictate.release_hold()
 
 
 def backup(tour: Tour) -> None:
