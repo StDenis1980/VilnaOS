@@ -96,6 +96,13 @@ def _has_system(disk: dict[str, Any]) -> bool:
     return any(p.get("kind") in ("recovery", "efi") for p in disk.get("partitions") or [])
 
 
+def _disk_name(disk: dict[str, Any], _: Texts) -> str | None:
+    """The sentences already say «disk»: a disk without a model is just «vda (40 GiB)»."""
+    if summary.visible(disk.get("model")):
+        return summary.disk_name(disk, _)
+    return f"{summary.visible(disk.get('name'))} ({summary.size(disk.get('size'), _)})"
+
+
 def _windows(survey: dict[str, Any], plan: dict[str, Any], _: Texts) -> list[Item]:
     disks = [d for d in survey.get("disks") or [] if not d.get("boot_medium")]
     if not disks:
@@ -110,7 +117,7 @@ def _windows(survey: dict[str, Any], plan: dict[str, Any], _: Texts) -> list[Ite
         parts = [p for p in disk.get("partitions") or [] if p.get("system") == "Windows"]
         if not parts:
             continue
-        name = summary.disk_name(disk, _)
+        name = _disk_name(disk, _)
         if not _has_system(disk):
             if not any(p.get("fstype") in ("ntfs", "BitLocker") for p in parts):
                 continue  # only a reserved partition: nothing to say
