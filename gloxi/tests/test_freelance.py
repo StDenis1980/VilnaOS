@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from gloxi import freelance
+from gloxi import freelance, tidy_flow
 from gloxi.tools import FILES_TOOL, ToolOutcome
 
 TODAY = date(2026, 12, 16)
@@ -38,7 +38,7 @@ class Tools:
         return True
 
     def download_dir(self):
-        return self.home / "Downloads"
+        return tidy_flow.download_dir(self.home)
 
     def _answer(self, operation, args):
         self.calls.append((operation, args))
