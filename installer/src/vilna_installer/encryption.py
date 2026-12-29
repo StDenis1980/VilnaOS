@@ -635,5 +635,12 @@ def run_steps(
         except (OSError, subprocess.SubprocessError) as e:
             raise EncryptionError(f"{step.why}: {e}") from e
         if done.returncode != 0:
-            err = (done.stderr or b"").decode("utf-8", "replace").strip().splitlines()[-6:]
+            text = (done.stderr or b"").decode("utf-8", "replace")
+            # A program may echo what it read; no secret goes into the error or the log.
+            for name in ("recovery_key", "passphrase", "pin"):
+                secret = secrets_of(name)
+                if secret:
+                    text = text.replace(secret, "<secret>")
+                    text = text.replace(secret.replace("-", ""), "<secret>")
+            err = text.strip().splitlines()[-6:]
             raise EncryptionError(f"{step.why}: {step.argv[0]} failed: {' / '.join(err)}")

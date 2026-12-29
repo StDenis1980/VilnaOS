@@ -89,6 +89,18 @@ def _ring_days(repeat: str, first: date, after: date) -> Iterator[date]:
             yield date(year, month + 1, min(first.day, calendar.monthrange(year, month + 1)[1]))
 
 
+def _series_day(repeat: str, first: date, around: date) -> date:
+    """The day of the series that ``around`` stands for.
+
+    A change of zone can have moved a late or early reminder over midnight, so
+    the day before and the day after are looked at too.
+    """
+    for day in (around, around - timedelta(days=1), around + timedelta(days=1)):
+        if day in _ring_days(repeat, first, day):
+            return day
+    return around
+
+
 def clean_text(text: Any) -> str:
     if not isinstance(text, str):
         raise ReminderError("text must be a string")
@@ -200,9 +212,50 @@ class Store:
                 return item
         raise ReminderError(f"no reminder {id_!r}")
 
+    def _follow_zone(self, data: dict, now: datetime) -> bool:
+        """Move a repeating reminder whose stored offset is not the current zone's
+        to its anchor wall time in the current zone. Returns whether anything changed.
+        """
+        changed = False
+        for index, item in enumerate(data["items"]):
+            if "repeat" not in item or "anchor" not in item:
+                continue
+            due = datetime.fromisoformat(item["due"])
+            here = due.astimezone()
+            if here.utcoffset() == due.utcoffset() and here.replace(tzinfo=None) == due.replace(
+                tzinfo=None
+            ):
+                continue
+            anchor = datetime.fromisoformat(item["anchor"])
+            if here.replace(tzinfo=None).time() == anchor.time() and here.date() == due.date():
+                # Same wall time already (only the offset text differs): just restamp.
+                data["items"][index] = {**item, "due": here.isoformat(timespec="minutes")}
+                changed = True
+                continue
+            try:
+                if here > now:
+                    # Not yet rung: its own day at the anchor wall time, if still ahead.
+                    day = _series_day(item["repeat"], anchor.date(), due.date())
+                    same_day = datetime.combine(day, anchor.time()).astimezone()
+                    if same_day > now and same_day.date() == day:
+                        ring = same_day
+                    elif item["repeat"] in _DAYS:
+                        ring = next_ring(here, item["repeat"], now, item["anchor"])
+                    else:
+                        ring = here  # skipping it would lose a whole week or month
+                else:
+                    ring = here  # already due: shown once, then rescheduled as usual
+            except ReminderError:
+                continue
+            data["items"][index] = {**item, "due": ring.isoformat(timespec="minutes")}
+            changed = True
+        return changed
+
     def take_due(self, now: datetime) -> list[dict]:
         """Remove and return the reminders whose moment has come."""
         data = self._read()
+        if self._follow_zone(data, now):
+            self._write(data)
         due = [i for i in data["items"] if datetime.fromisoformat(i["due"]) <= now]
         if due:
             kept = []

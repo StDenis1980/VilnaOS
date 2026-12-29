@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
-import {LANGUAGES, MAX_AGE_SECONDS, noticeText, parseNote, shouldShow} from '../vilna@stdenis1980.github.io/lib/rollbackNotice.js';
+import {LANGUAGES, MAX_AGE_SECONDS, noticeText, parseNote, parseRetryNote, retryText, shouldShow} from '../vilna@stdenis1980.github.io/lib/rollbackNotice.js';
 
 // As vilna-health-last-working writes it.
 const NOTE = 'failed=4\nrestored=1\ntime=1763640000\n';
@@ -43,4 +43,13 @@ test('the words in all main languages, English otherwise', () => {
     }
     assert.equal(noticeText(['uk_UA.UTF-8', 'uk', 'C']).title, 'Оновлення скасовано');
     assert.equal(noticeText(['ja_JP.UTF-8', 'C']).title, 'Update undone');
+});
+
+test('the note of vilna-boot-retry, once per update, in all languages', () => {
+    const note = parseRetryNote('retried=5\ntime=1763640000\n');
+    assert.equal(shouldShow(note, '', note.time), true);
+    assert.equal(shouldShow(note, '5', note.time), false);
+    assert.equal(parseRetryNote(NOTE), null);
+    for (const lang of LANGUAGES)
+        assert.notEqual(retryText([lang]).body, noticeText([lang]).body, lang);
 });

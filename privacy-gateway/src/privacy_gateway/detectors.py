@@ -23,6 +23,8 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 
+from privacy_gateway.limits import active_limit, check_text
+
 
 class Kind(StrEnum):
     """What a value is. The name is shown to the model in the placeholder."""
@@ -1022,6 +1024,7 @@ def detect(
     ``known`` holds values already hidden earlier in the conversation: a bare
     number among them stays hidden.
     """
+    check_text(text, active_limit())
     if _needs_plain(text):
         flat, index = plain(text)
         return [

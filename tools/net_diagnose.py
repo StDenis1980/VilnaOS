@@ -39,6 +39,11 @@ from typing import Any
 
 sys.dont_write_bytecode = True
 
+try:  # D307: captive portal and protected DNS checks (optional module)
+    import net_diagnose_portal as portal_dns
+except ImportError:  # pragma: no cover - module not installed
+    portal_dns = None  # type: ignore[assignment]
+
 DOMAIN = "vilna-net-diagnose"
 ENV_FLAG = "VILNA_NET_DIAGNOSE"
 SCHEMA_VERSION = 1
@@ -2417,6 +2422,20 @@ def _build_parser() -> argparse.ArgumentParser:
         help=_("Shortcut for --format json."),
     )
     parser.add_argument(
+        "--portal-dns-checks",
+        action="store_true",
+        help=_(
+            "D307: also recognise captive portals and protected DNS conflicts "
+            "from portal_dns.txt (or set VILNA_NET_DIAGNOSE_PORTAL=1)."
+        ),
+    )
+    parser.add_argument(
+        "--portal-dns",
+        type=Path,
+        default=None,
+        help=_("D307: path to a recorded portal_dns.txt snapshot."),
+    )
+    parser.add_argument(
         "--strict",
         action="store_true",
         help=_(
@@ -2516,11 +2535,60 @@ def main(argv: Sequence[str] | None = None) -> int:
             lang=args.lang,
             parse_warnings=warnings,
         )
+        merged: dict[str, Any] | None = None
+        if _portal_checks_enabled(args):
+            if portal_dns is None:
+                raise InputError(_("The portal and protected DNS checks are not installed"))
+            snap_path = args.portal_dns
+            if snap_path is None and args.dir is not None:
+                candidate = args.dir / portal_dns.PORTAL_FILENAME
+                try:
+                    os.lstat(candidate)
+                    snap_path = candidate
+                except FileNotFoundError:
+                    snap_path = None
+                except OSError as exc:
+                    raise InputError(
+                        _("Cannot inspect %s: %s")
+                        % (sanitize_text(str(candidate)), exc.strerror or exc)
+                    ) from exc
+            snap_warnings: list[str] = []
+            if snap_path is not None:
+                txt, w = read_fixture_text(snap_path, budget=budget)
+                snap_warnings.extend(w)
+                snap = portal_dns.parse_snapshot(txt)
+            else:
+                snap = portal_dns.parse_snapshot("")
+            snap_warnings.extend(snap.warnings)
+            dot_mode = None
+            if resolv_data is not None:
+                modes = [resolv_data.global_dns_over_tls] + [
+                    link.dns_over_tls for link in resolv_data.links
+                ]
+                if any(m in {"yes", "true", "strict"} for m in modes):
+                    dot_mode = "yes"
+            findings = portal_dns.analyse(
+                snap,
+                nm_connectivity=nmcli_data.connectivity if nmcli_data is not None else None,
+                resolvectl_dot=dot_mode,
+                vpn_default_route=bool(route_data is not None and route_data.has_vpn_default),
+                primary_code=str(report.primary_cause["cause_code"]),
+            )
+            merged = portal_dns.merge_into_report(
+                report.to_dict(), findings, lang=args.lang, warnings=snap_warnings
+            )
     except InputError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
     fmt = "json" if args.json else args.output_format
+    if merged is not None and portal_dns is not None:
+        if fmt == "json":
+            output = json.dumps(merged, ensure_ascii=False, indent=2) + "\n"
+        else:
+            output = portal_dns.render_markdown_merged(merged, render_markdown(report), args.lang)
+        sys.stdout.write(output)
+        return portal_dns.exit_code(merged, strict=args.strict)
     output = render_json(report) if fmt == "json" else render_markdown(report)
     sys.stdout.write(output)
 
@@ -2529,6 +2597,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if report.overall_status == "warning" and args.strict:
         return 1
     return 0
+
+
+def _portal_checks_enabled(args: argparse.Namespace) -> bool:
+    """D307 checks are off unless --portal-dns-checks or VILNA_NET_DIAGNOSE_PORTAL=1."""
+    if args.portal_dns_checks:
+        return True
+    if portal_dns is None:
+        return False
+    return os.environ.get(portal_dns.PORTAL_ENV) == "1"
 
 
 if __name__ == "__main__":

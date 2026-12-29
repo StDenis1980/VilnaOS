@@ -158,7 +158,7 @@ class Server:
         except WebSearchError as e:
             return _tool_error(str(e))
         except Exception as e:  # report, keep serving
-            return _tool_error(f"{type(e).__name__}: {e}")
+            return _tool_error(f"{type(e).__name__}: the search failed")
         return {
             "content": [{"type": "text", "text": dump(out)}],
             "structuredContent": out,
