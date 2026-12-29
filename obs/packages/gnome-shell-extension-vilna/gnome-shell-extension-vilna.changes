@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.58: the side panel tells a screen reader about Sandro's warning under a
+  card, not only shows it
+
+-------------------------------------------------------------------
 Tue Dec 29 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.56: no «DNS is already encrypted» VPN offer when the person turned the

@@ -534,6 +534,13 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
     check('side panel: a screen reader hears the card, then the whole answer once',
         heard.map(([w]) => w), ['Settings: dark theme · Done', 'Gloxi: Готово: темну тему ввімкнено.']);
     check('side panel: politely', heard.every(([, p]) => p === Atk.Live.POLITE), true);
+    // Sandro's warning is under the card on screen, and in what is heard.
+    view._onLine({event: 'action', card: {program: 'Files', operation: 'read', status: 'done', warnings: ['x']}});
+    await sleep(300);
+    check('side panel: a warned card is heard with the warning, at once', heard.at(-1),
+        ['Files: read · Done. Suspicious content: see the Gloxi window', Atk.Live.ASSERTIVE]);
+    view.chat.lines.pop();
+    view._render();
     check('side panel: the owl is ready again, and says so', [view.chat.state, Boolean(view.actor.accessible_description)],
         ['idle', true]);
     check('side panel: the owl picture is there', view._owl.gicon?.get_file?.().query_exists(null) ?? false, true);
