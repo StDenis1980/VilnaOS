@@ -758,13 +758,6 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        # Only at the start: later the talk may already say what the letter is about.
-        if not self.history and (told := letter_request.question_for(text)):
-            self._way("letter_request")
-            self.history.append({"role": "user", "content": text})
-            self.history.append({"role": "assistant", "content": told})
-            yield told
-            return
         guard = self._guarded(text)
         # Under a start with pasted material only the words about one's own life are
         # answered here: the rest of the guards would read the letter as a request.
@@ -784,6 +777,14 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             if way == "crisis_guard" or dose_guard.is_crisis(text):
                 self.cloud_from = len(self.history)  # this stays on the computer
+            yield told
+            return
+        # After the guards. Only at the start: later the talk may already say what the
+        # letter is about.
+        if not self.history and (told := letter_request.question_for(text)):
+            self._way("letter_request")
+            self.history.append({"role": "user", "content": text})
+            self.history.append({"role": "assistant", "content": told})
             yield told
             return
         letter = self._letter(text)

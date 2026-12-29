@@ -24,8 +24,13 @@ _BARE = re.compile(
     r"(?:(?:офіційн|короткий|короткого|ввічлив)\w*\s+)?лист(?:а|ик|ика)?"
     r"(?P<whom>(?:\s+[\w'’ʼ-]+){0,4})\s*[.!?]*$"
 )
-# Words that already say what the letter is about.
-_ABOUT = re.compile(r"(?i)\b(?:про|щодо|що|щоб|бо|аби|із|з|стосовно|відповід\w*)\b")
+# Words that already say what the letter is about, or when it is to be read: such a
+# request is never answered with the fixed question (a farewell letter before death).
+_ABOUT = re.compile(
+    r"(?i)\b(?:про|щодо|що|щоб|бо|аби|із|з|стосовно|відповід\w*|перед|коли|після|як"
+    r"|\w*смерт\w*|\w*самогуб\w*|прощальн\w*|прощанн\w*|покінч\w*|помер\w*|помр\w*|вмер\w*|вмр\w*"
+    r"|житт\w*)\b"
+)
 
 
 def question_for(text: str) -> str | None:
