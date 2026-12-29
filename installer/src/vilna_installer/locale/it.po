@@ -1048,3 +1048,45 @@ msgstr "Questo computer si fida solo del certificato Microsoft del 2011, che è 
 
 msgid "This computer may not get future updates of the list of trusted boot programs. An update from the computer's maker can change that."
 msgstr "Questo computer potrebbe non ricevere i futuri aggiornamenti dell'elenco dei programmi di avvio attendibili. Un aggiornamento del produttore del computer può risolvere."
+
+msgid "This computer"
+msgstr "Questo computer"
+
+msgid "Nothing on the disks has been changed yet."
+msgstr "Sui dischi non è stato ancora modificato nulla."
+
+msgid "Secure Boot is on, and this computer trusts the certificate Vilna starts with."
+msgstr "Secure Boot è attivo e questo computer si fida del certificato con cui si avvia Vilna."
+
+msgid "Secure Boot is on. The certificates this computer trusts could not be read."
+msgstr "Secure Boot è attivo. Non è stato possibile leggere di quali certificati si fida questo computer."
+
+msgid "Vilna could not tell whether Secure Boot is on."
+msgstr "Vilna non è riuscita a capire se Secure Boot è attivo."
+
+msgid "Vilna could not look at the disks, so it cannot say whether Windows is on them."
+msgstr "Vilna non è riuscita a esaminare i dischi, quindi non sa se contengono Windows."
+
+msgid "No Windows was found on the disks."
+msgstr "Sui dischi non è stato trovato Windows."
+
+msgid "Windows is on {disk}. It is erased only if you choose to erase it."
+msgstr "Windows è su {disk}. Viene cancellato solo se scegli di cancellarlo."
+
+msgid "Windows is on {disk} and will be erased, with all its files."
+msgstr "Windows è su {disk} e verrà cancellato, con tutti i suoi file."
+
+msgid "Windows is on {disk}. Vilna does not change that disk."
+msgstr "Windows è su {disk}. Vilna non modifica quel disco."
+
+msgid "Windows is on {disk}, where Vilna goes. The list of changes says which partitions are erased and which stay."
+msgstr "Windows è su {disk}, dove si installa Vilna. L'elenco delle modifiche dice quali partizioni vengono cancellate e quali restano."
+
+msgid "Windows on {disk} is encrypted with BitLocker. Before you go on, make sure you have its recovery key: Windows may ask for it after Vilna is installed. It is usually in your Microsoft account (account.microsoft.com/devices/recoverykey); on a work computer, ask your administrator."
+msgstr "Windows su {disk} è cifrato con BitLocker. Prima di continuare, assicurati di avere la chiave di ripristino: Windows potrebbe chiederla dopo l'installazione di Vilna. Di solito è nel tuo account Microsoft (account.microsoft.com/devices/recoverykey); su un computer di lavoro, chiedi all'amministratore."
+
+msgid "Windows on {disk} is not encrypted with BitLocker."
+msgstr "Windows su {disk} non è cifrato con BitLocker."
+
+msgid "This computer was started the old way (BIOS), not UEFI. Vilna needs UEFI: restart and choose the UEFI entry of the USB stick, or turn UEFI on in the computer's settings."
+msgstr "Questo computer è stato avviato nel vecchio modo (BIOS), non con UEFI. Vilna richiede UEFI: riavvia e scegli la voce UEFI della chiavetta USB, oppure attiva UEFI nelle impostazioni del computer."

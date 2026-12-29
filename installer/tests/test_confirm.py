@@ -12,7 +12,7 @@ import pytest
 from vilna_mcp_installer import machine as machines
 from vilna_mcp_installer import plan as plans
 
-from vilna_installer import confirm, encryption, keysave, start, summary
+from vilna_installer import confirm, encryption, keysave, precheck, start, summary
 from vilna_installer.vault import Vault
 
 UK = start.Texts("uk")
@@ -97,7 +97,8 @@ def test_summary_knows_the_manual_layouts_changes():
 @pytest.mark.parametrize("code", [c for c in start.CODES if c != "en"])
 def test_every_new_text_is_translated(code):
     catalog = start.catalog(code)
-    assert [t for t in (*summary.TEXTS, *confirm.TEXTS) if t not in catalog] == []
+    texts = (*summary.TEXTS, *confirm.TEXTS, *precheck.TEXTS)
+    assert [t for t in texts if t not in catalog] == []
 
 
 @pytest.mark.parametrize(
@@ -490,3 +491,41 @@ def test_secure_boot_warnings_say_what_the_computer_trusts(hardware, codes):
     assert [w["code"] for w in warnings] == codes
     for warning in warnings:
         assert summary.problem_text(warning, lambda text: text) in summary.PROBLEMS.values()
+
+
+def _computer(target=None, layout=None, hardware=None):
+    """precheck on the demo computer with Windows and BitLocker, as (text, warning) pairs."""
+    machine = machines.DemoMachine("windows")
+    survey = machines.survey(machine.disks())
+    ids = {None: None, "windows": survey["disks"][0]["id"], "other": "another-disk"}
+    plan = {"disk": {"target": ids[target], "layout": layout}}
+    items = precheck.check(hardware or machine.hardware(), survey, plan, EN)
+    return [(item.text, item.warning) for item in items]
+
+
+@pytest.mark.parametrize(
+    ("target", "layout"), [(None, None), ("other", "replace"), ("windows", "manual")]
+)
+def test_a_bitlocker_windows_that_stays_asks_for_its_recovery_key(target, layout):
+    warned = [text for text, warning in _computer(target, layout) if warning]
+    assert len(warned) == 1 and "recovery key" in warned[0]
+
+
+def test_a_windows_that_goes_is_said_to_be_erased_and_needs_no_key():
+    texts = [text for text, _warning in _computer("windows", "replace")]
+    assert any("will be erased" in text for text in texts)
+    assert not any("recovery key" in text for text in texts)
+
+
+def test_a_computer_without_uefi_cannot_be_confirmed(tmp_path):
+    class Bios(machines.DemoMachine):
+        def hardware(self):
+            return {**super().hardware(), "uefi": False}
+
+    machine = Bios("empty")
+    path = tmp_path / "plan.json"
+    full_plan(path, "empty", "passphrase")
+    blocked = confirm.check(path, machine, EN).summary
+    assert any("UEFI" in text for text in blocked.problems)
+    assert not any("UEFI" in item.text for item in blocked.computer)  # said once
+    assert not blocked.ready

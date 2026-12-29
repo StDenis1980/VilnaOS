@@ -1147,7 +1147,7 @@ class Conversation:
                 )
         if step in ("survey", "disk"):
             disk = self._only_disk()
-            question = self._disk_question()
+            question = self._which_disk()
             if disk and any(
                 _agrees(s, asked.endswith(question)) or _says(s, WHOLE_DISK_WORDS) for s in said
             ):
@@ -1560,6 +1560,20 @@ class Conversation:
         return ", ".join(systems) if systems else self.texts(FILES)
 
     def _disk_question(self) -> str:
+        """What the computer is like (nothing is written yet), then the disk question."""
+        from vilna_installer import precheck  # here: precheck reads this module's words
+
+        ok, hw = self.tools.call("hardware_describe")
+        items = precheck.check(
+            hw if ok and isinstance(hw, dict) else {},
+            self.state.survey or {},
+            {"disk": self.plan.get("disk") or {}},
+            self.texts,
+        )
+        said = [self.texts(precheck.LEAD), *(item.text for item in items)]
+        return "\n".join(said) + "\n\n" + self._which_disk()
+
+    def _which_disk(self) -> str:
         """With one disk to choose, say what it holds, so «ok» is an answer to that."""
         disks = self._disks()
         if len(disks) != 1:

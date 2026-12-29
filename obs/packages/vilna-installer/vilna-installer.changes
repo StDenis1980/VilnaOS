@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Tue Dec 29 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Before anything on the disks changes, the disk step, Gloxi and the
+  Sandro screen say what the computer is like: Secure Boot, Windows and
+  BitLocker. A computer started without UEFI is refused before the disk
+  is written to. All 15 languages.
+
+-------------------------------------------------------------------
 Thu Dec 24 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Sandro screen, recovery key: what losing it costs, groups numbered

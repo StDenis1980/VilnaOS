@@ -1048,3 +1048,45 @@ msgstr "Acest calculator are încredere doar în certificatul Microsoft din 2011
 
 msgid "This computer may not get future updates of the list of trusted boot programs. An update from the computer's maker can change that."
 msgstr "Acest calculator s-ar putea să nu primească actualizările viitoare ale listei de programe de pornire de încredere. O actualizare de la producătorul calculatorului poate schimba asta."
+
+msgid "This computer"
+msgstr "Acest calculator"
+
+msgid "Nothing on the disks has been changed yet."
+msgstr "Pe discuri nu s-a schimbat încă nimic."
+
+msgid "Secure Boot is on, and this computer trusts the certificate Vilna starts with."
+msgstr "Secure Boot este activat, iar acest calculator are încredere în certificatul cu care pornește Vilna."
+
+msgid "Secure Boot is on. The certificates this computer trusts could not be read."
+msgstr "Secure Boot este activat. Nu s-a putut citi în ce certificate are încredere acest calculator."
+
+msgid "Vilna could not tell whether Secure Boot is on."
+msgstr "Vilna nu a putut afla dacă Secure Boot este activat."
+
+msgid "Vilna could not look at the disks, so it cannot say whether Windows is on them."
+msgstr "Vilna nu a putut examina discurile, așa că nu știe dacă au Windows pe ele."
+
+msgid "No Windows was found on the disks."
+msgstr "Nu s-a găsit Windows pe discuri."
+
+msgid "Windows is on {disk}. It is erased only if you choose to erase it."
+msgstr "Windows este pe {disk}. Se șterge doar dacă alegeți să îl ștergeți."
+
+msgid "Windows is on {disk} and will be erased, with all its files."
+msgstr "Windows este pe {disk} și va fi șters, cu toate fișierele sale."
+
+msgid "Windows is on {disk}. Vilna does not change that disk."
+msgstr "Windows este pe {disk}. Vilna nu modifică acel disc."
+
+msgid "Windows is on {disk}, where Vilna goes. The list of changes says which partitions are erased and which stay."
+msgstr "Windows este pe {disk}, unde se instalează Vilna. Lista modificărilor spune ce partiții se șterg și ce partiții rămân."
+
+msgid "Windows on {disk} is encrypted with BitLocker. Before you go on, make sure you have its recovery key: Windows may ask for it after Vilna is installed. It is usually in your Microsoft account (account.microsoft.com/devices/recoverykey); on a work computer, ask your administrator."
+msgstr "Windows de pe {disk} este criptat cu BitLocker. Înainte de a continua, asigurați-vă că aveți cheia de recuperare: Windows o poate cere după instalarea Vilna. De obicei este în contul dumneavoastră Microsoft (account.microsoft.com/devices/recoverykey); pe un calculator de serviciu, întrebați administratorul."
+
+msgid "Windows on {disk} is not encrypted with BitLocker."
+msgstr "Windows de pe {disk} nu este criptat cu BitLocker."
+
+msgid "This computer was started the old way (BIOS), not UEFI. Vilna needs UEFI: restart and choose the UEFI entry of the USB stick, or turn UEFI on in the computer's settings."
+msgstr "Acest calculator a pornit în modul vechi (BIOS), nu prin UEFI. Vilna are nevoie de UEFI: reporniți și alegeți intrarea UEFI a stickului USB sau activați UEFI din setările calculatorului."

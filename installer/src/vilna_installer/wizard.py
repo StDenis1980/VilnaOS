@@ -634,6 +634,15 @@ class Wizard:
         """The disks Vilna can go on: not the USB stick it runs from."""
         return [d for d in self.survey()["disks"] if not d.get("boot_medium")]
 
+    def computer(self) -> tuple[dict[str, Any], dict[str, Any]]:
+        """The hardware and the survey of the disks, for what the disk step says of them."""
+        if self._hardware is None:
+            try:
+                self._hardware = self.machine.hardware()
+            except (machines.MachineError, OSError):
+                return {}, self.survey()
+        return self._hardware, self.survey()
+
     def target(self) -> dict[str, Any] | None:
         disk_id = (self.plan.get("disk") or {}).get("target")
         return next((d for d in self.disks() if d["id"] == disk_id), None)
