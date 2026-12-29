@@ -92,24 +92,40 @@ impl Units {
             let unit = launch.program.as_str();
             let short = unit.trim_start_matches("vilna-mcp-");
             // A program from Flatpak gets only its folders, one per line (ext.rs).
-            let all_roots = config.all_roots();
-            let args = if launch.flatpak.is_some() {
-                let roots = &all_roots;
-                (!roots.is_empty()).then(|| roots.iter().map(|r| r.display().to_string()).collect())
-            } else {
-                mcp::launch_args(launch, &backups, &all_roots)
-            };
-            let started = match args {
-                None => Err("no allowed folders".to_owned()),
-                // The unit reads its arguments from <short>.args (vilna-mcp-files@.service).
-                Some(args) if !args.is_empty() => {
-                    args_file(&dir.join(format!("{short}.args")), &args)
-                        .and_then(|()| self.launch(name, unit, uid, &dir))
+            let flatpak = launch.flatpak.is_some();
+            let takes_roots = flatpak || launch.wants("roots");
+            // The unit reads its arguments from <short>.args (vilna-mcp-files@.service).
+            // Written again before every start: the folders may have changed.
+            let write_args = {
+                let (config, launch, backups) = (config.clone(), launch.clone(), backups.clone());
+                let file = dir.join(format!("{short}.args"));
+                move || {
+                    let roots = config.all_roots();
+                    let args = if flatpak {
+                        (!roots.is_empty())
+                            .then(|| roots.iter().map(|r| r.display().to_string()).collect())
+                    } else {
+                        mcp::launch_args(&launch, &backups, &roots)
+                    };
+                    match args {
+                        None => Err("no allowed folders".to_owned()),
+                        Some(args) if args.is_empty() => Ok(()),
+                        Some(args) => args_file(&file, &args),
+                    }
                 }
-                Some(_) => self.launch(name, unit, uid, &dir),
             };
+            let started = write_args().and_then(|()| self.launch(name, unit, uid, &dir));
             match started {
-                Ok(t) => tools.add_relaunching(t, self.relaunch(name, unit, uid, &dir)),
+                Ok(t) => {
+                    let again = self.relaunch(name, unit, uid, &dir);
+                    let relaunch: mcp::Relaunch =
+                        Box::new(move || write_args().and_then(|()| again()));
+                    if takes_roots {
+                        tools.add_following_roots(t, relaunch);
+                    } else {
+                        tools.add_relaunching(t, relaunch);
+                    }
+                }
                 Err(e) => eprintln!("sandrod: {name} for {}: {e}", person.account.name),
             }
         }

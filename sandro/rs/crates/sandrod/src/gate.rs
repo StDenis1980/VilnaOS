@@ -175,6 +175,11 @@ pub trait Tools: Send + Sync {
     fn fingerprints(&self, _tool: &str) -> BTreeMap<String, String> {
         BTreeMap::new()
     }
+    /// The allowed folders changed: start again the tools that were given
+    /// them. `false` when a new folder reaches them only at the next start.
+    fn roots_changed(&self) -> bool {
+        false
+    }
     /// The server's own `tools/list` entry for an operation: external content.
     fn entry(&self, _tool: &str, _operation: &str) -> Option<Value> {
         None
@@ -671,7 +676,8 @@ impl Gate {
     ///
     /// Sandro vets the folder, then asks the person in its own window (R2, only
     /// "yes" or "no"); the model cannot answer for them. A "yes" is kept in
-    /// `folders.json` and counts from the next start of the tools
+    /// `folders.json`, and the tools that take folders are started again with
+    /// it; where that cannot be done, it counts from their next start
     /// (`restart_needed`). `Err` for a folder that is never offered.
     pub fn allow_folder(&self, path: &str, reason: &str) -> Result<Value, String> {
         let mut protected = vec![self.config.state_dir.clone()];
@@ -736,7 +742,10 @@ impl Gate {
             )
             .map_err(|e| e.0)?;
         self.folders.add(&folder)?;
-        Ok(json!({"path": folder, "code": "done", "already": false, "restart_needed": true}))
+        // The system Sandro restarts the tools itself (#1041); Gloxi cannot.
+        let restart_needed = !self.tools.roots_changed();
+        Ok(json!({"path": folder, "code": "done", "already": false,
+            "restart_needed": restart_needed}))
     }
 
     /// `sandro.folders`: what the person allowed on request, for their window.

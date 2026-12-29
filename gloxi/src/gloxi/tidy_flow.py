@@ -141,6 +141,18 @@ def download_dir(home: Path | None) -> Path:
 _PORTAL = re.compile(r"^/run/(?:user/\d+|flatpak)/doc/(?:by-app/[^/]+/)?[0-9A-Za-z_-]+/[^/]+$")
 
 
+def _may_be_folder(folder: Path) -> bool:
+    """False only when Gloxi can see that there is no such folder.
+
+    gloxid runs as its own user and cannot look into the person's home
+    (ADR 0025); the files program, which runs as the person, can.
+    """
+    try:
+        return folder.is_dir()
+    except PermissionError:
+        return True
+
+
 def allowed_downloads(tools: FileTools, wanted: Path) -> Path | None:
     """The allowed folder that is the person's Downloads, if there is one.
 
@@ -253,7 +265,7 @@ class TidyFlow:
             if not self.tools.flow_ready("tidy_plan", "move"):
                 yield _("I cannot tidy folders yet: the file tool is not ready.")
                 return
-        if not folder.is_dir():
+        if not _may_be_folder(folder):
             yield _("I could not find your Downloads folder.")
             return
         outcome = self._call(

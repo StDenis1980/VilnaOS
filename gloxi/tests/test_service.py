@@ -115,6 +115,16 @@ def test_model_switch_goes_through_the_service(running):
     assert remote.current_choice() == "local"
 
 
+def test_the_bad_answer_button_works_through_the_service(running):
+    r = running()
+    remote, view = r.client()
+    remote.submit("раз")
+    assert wait_for(lambda: not remote.busy and ("finish",) in view.events)
+    before = len(view.events)
+    assert remote.report_bad_answer()
+    assert wait_for(lambda: ("finish",) in view.events[before:])
+
+
 def test_reset_clears_the_service_history(running):
     r = running()
     remote, view = r.client()

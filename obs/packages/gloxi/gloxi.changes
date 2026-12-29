@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Tue Dec 29 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Tidying a folder no longer fails in Vilna, where Gloxi cannot look into
+  the person's home itself (VilnaOS #1041).
+- The "Bad answer" button works in Vilna (VilnaOS #1042).
+
+-------------------------------------------------------------------
 Tue Dec 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The window shows "Programs for Gloxi" in Vilna too: it asks gloxid, which
