@@ -11,15 +11,16 @@
 // appears while the person is busy in another program does not take the
 // keyboard from it: it waits on top until they turn to it.
 
-import {leavesKeyboard, wantsAbove, windowRole} from './lib/windowRules.js';
+import {TYPING_MS, leavesKeyboard, wantsAbove, windowRole} from './lib/windowRules.js';
 
 export function roleOf(window) {
     return windowRole([window.get_wm_class(), window.get_gtk_application_id()]);
 }
 
 export class KeepAbove {
-    constructor(settings) {
+    constructor(settings, clock = Date.now) {
         this._settings = settings;
+        this._clock = clock;
         this._signals = [];
         // Windows we made "above", so we only ever undo our own change.
         this._raised = new Set();
@@ -102,7 +103,13 @@ export class KeepAbove {
         const idle = global.backend.get_core_idle_monitor().get_idletime();
         if (!leavesKeyboard(roleOf(previous), idle))
             return;
+        const appeared = this._clock();
         const giveBack = () => {
+            // Mutter did not focus it on appearing: a later focus is theirs.
+            if (this._clock() - appeared >= TYPING_MS) {
+                this._stopWaiting(dialog);
+                return;
+            }
             if (global.display.focus_window !== dialog)
                 return;
             // Once only: a later turn to the dialog is the person's own.

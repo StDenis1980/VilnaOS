@@ -75,7 +75,7 @@ test('a Gloxi opened while Sandro asks stays under the question', () => {
     assert.equal(gloxi.is_above(), true);
 });
 
-function startWithFocus(focused, idleMs) {
+function startWithFocus(focused, idleMs, clock = () => 0) {
     const handlers = {};
     let time = 0;
     globalThis.display = {
@@ -88,11 +88,13 @@ function startWithFocus(focused, idleMs) {
     globalThis.get_current_time = () => ++time;
     const activated = [];
     focused.activate = () => { activated.push(focused); display.focus_window = focused; };
-    const keep = new KeepAbove({get_boolean: () => true, connect: () => 9, disconnect: () => {}});
+    const keep = new KeepAbove(
+        {get_boolean: () => true, connect: () => 9, disconnect: () => {}}, clock);
     keep.enable();
     const appear = window => {
         handlers['window-created'](null, window);
-        display.focus_window = window;
+        if (window.focusOnAppear !== false)
+            display.focus_window = window;
         handlers['notify::focus-window']?.();
     };
     const turnTo = window => {
@@ -119,4 +121,16 @@ test('the question takes the keyboard after a pause, and over Gloxi', () => {
         appear(fakeWindow(SANDRO));
         assert.equal(activated.length, 0, id);
     }
+});
+
+test('a later turn to a question that did not get the keyboard is the person\'s', () => {
+    let now = 0;
+    const editor = fakeWindow('org.gnome.TextEditor');
+    const {appear, turnTo, activated} = startWithFocus(editor, 100, () => now);
+    const dialog = fakeWindow(SANDRO);
+    dialog.focusOnAppear = false;
+    appear(dialog);
+    now = 5000;
+    turnTo(dialog);
+    assert.equal(activated.length, 0);
 });
