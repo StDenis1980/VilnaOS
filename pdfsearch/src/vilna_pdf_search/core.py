@@ -216,6 +216,9 @@ class Job:
         command += [self.tesseract, *inputs]
         package = str(Path(__file__).resolve().parent.parent)
         env = dict(os.environ, TMPDIR=str(tmp), HOME=str(tmp), PYTHONPATH=package)
+        # The recognition has nothing to say to the session.
+        for name in ("DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR", "WAYLAND_DISPLAY", "DISPLAY"):
+            env.pop(name, None)
         self.process = subprocess.Popen(
             command,
             cwd=tmp,

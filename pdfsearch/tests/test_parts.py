@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Grouping, names, the confinement and the catalogues: no OCR programs needed."""
 
+import os
 import subprocess
 import sys
 from importlib import resources
@@ -49,3 +50,12 @@ def test_every_language_translates_every_message():
             for msgid, msgstr in catalog.items():
                 for name in ("{blank}", "{pages}"):
                     assert (name in msgid) == (name in msgstr), (po.name, msgid)
+
+
+@pytest.mark.skipif(os.uname().machine != "x86_64", reason="the filter is for x86_64")
+def test_the_recognition_can_make_no_sockets(tmp_path):
+    for family in ("AF_UNIX", "AF_INET"):
+        code = f"import socket; socket.socket(socket.{family}, socket.SOCK_DGRAM)"
+        command = [sys.executable, "-m", "vilna_pdf_search.confine", str(tmp_path)]
+        done = subprocess.run([*command, sys.executable, "-c", code], capture_output=True)
+        assert done.returncode != 0 and b"PermissionError" in done.stderr, family

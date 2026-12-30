@@ -39,11 +39,31 @@ def strip_jpeg(data: bytes) -> bytes:
     return bytes(out + data[at:])
 
 
+def first_picture(data: bytes, size: int) -> bytes:
+    """The first JPEG of an MPO (HDR and portrait photos of phones), with its Exif.
+
+    The index of the other pictures (APP2 "MPF") goes too, or the file would still
+    be read as several pictures. Other APP2 segments (the colour profile) stay.
+    """
+    data = data[:size]
+    out, at = bytearray(data[:2]), 2
+    while at + 4 <= len(data) and data[at] == 0xFF and data[at + 1] != 0xDA:
+        end = at + 2 + int.from_bytes(data[at + 2 : at + 4], "big")
+        if not (data[at + 1] == 0xE2 and data[at + 4 : at + 8] == b"MPF\0"):
+            out += data[at:end]
+        at = end
+    return bytes(out + data[at:])
+
+
 def _flat(path: str) -> list[bytes]:
     """The pictures of one file as img2pdf takes them: no transparency, no metadata."""
     from PIL import Image
 
     with Image.open(path) as image:
+        if image.format == "MPO":
+            # The other frames are a gain map or a second exposure, not more pages.
+            with open(path, "rb") as handle:
+                return [first_picture(handle.read(), image.mpinfo[0xB002][0]["Size"])]
         if image.format == "JPEG":
             # Orientation is read by img2pdf from the Exif, so keep the bytes here
             # and strip the streams inside the PDF afterwards.

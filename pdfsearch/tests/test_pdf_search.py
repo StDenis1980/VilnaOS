@@ -62,6 +62,26 @@ def test_photos_become_one_searchable_pdf_without_their_location(tmp_path):
     assert list((tmp_path / "cache").iterdir()) == []  # the copies are gone
 
 
+def test_a_phone_photo_with_a_second_frame_is_one_upright_page(tmp_path):
+    exif = Image.Exif()
+    exif[0x0112] = 6  # turned: the stored picture lies on its side
+    upright = Image.open(page(tmp_path / "upright.png", "UPRIGHT PHOTO"))
+    stored = upright.rotate(90, expand=True)
+    source = tmp_path / "phone.jpg"
+    stored.save(source, "MPO", save_all=True, append_images=[stored.copy()], exif=exif)
+    with Image.open(source) as made:
+        assert made.format == "MPO" and made.n_frames == 2
+
+    result = core.Job([source], "en").run()
+
+    assert result.pages == 1
+    assert "UPRIGHT" in text(result.path).upper()
+    with pikepdf.open(result.path) as pdf:
+        box = pdf.pages[0].mediabox
+        turned = pdf.pages[0].obj.get("/Rotate", 0) % 180 != 0
+        assert (float(box[2]) > float(box[3])) == turned  # seen as portrait
+
+
 def test_a_second_run_does_not_overwrite_the_first(tmp_path):
     source = page(tmp_path / "letter.png", "HELLO WORLD")
     first = core.Job([source], "en").run().path
