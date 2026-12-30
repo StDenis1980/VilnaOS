@@ -163,6 +163,10 @@ impl Connection {
                 }
             }
             "sandro.download_dir" => result(id, self.gate.download_dir()),
+            "sandro.documents_dir" => match self.gate.documents_dir() {
+                Ok(answer) => result(id, answer),
+                Err(e) => error(id, INVALID_PARAMS, &e),
+            },
             "sandro.release_folder" => match params.get("path").and_then(Value::as_str) {
                 Some(path) => match self.gate.release_folder(path) {
                     Ok(answer) => result(id, answer),

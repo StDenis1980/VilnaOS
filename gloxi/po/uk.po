@@ -2446,19 +2446,16 @@ msgid "The answer could not be read aloud: {why}"
 msgstr "Відповідь не вдалося прочитати вголос: {why}"
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The microphone could not be opened: {why}"
-msgstr "Не вдалося відкрити мікрофон: {why}"
+msgid "The microphone could not be opened. Check that it is connected, then try again."
+msgstr "Не вдалося відкрити мікрофон. Перевірте, чи він під'єднаний, і спробуйте ще раз."
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The microphone stopped: {why}"
-msgstr "Мікрофон зупинився: {why}"
+msgid "The microphone stopped. Check that it is connected, then try again."
+msgstr "Мікрофон зупинився. Перевірте, чи він під'єднаний, і спробуйте ще раз."
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The speech was not recognised: {why}"
-msgstr "Мовлення не розпізнано: {why}"
+msgid "The speech was not recognised. Try again."
+msgstr "Мовлення не розпізнано. Спробуйте ще раз."
 
 #: src/gloxi/voice/session.py
 msgid "Ukrainian word stress"
@@ -2473,9 +2470,8 @@ msgid "Voice"
 msgstr "Голос"
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "Voice could not be started: {why}"
-msgstr "Не вдалося ввімкнути голос: {why}"
+msgid "Voice could not be started. Try again."
+msgstr "Не вдалося ввімкнути голос. Спробуйте ще раз."
 
 #: src/gloxi/voice/session.py
 msgid "Voices"

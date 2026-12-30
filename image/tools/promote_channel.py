@@ -28,6 +28,7 @@ import argparse
 import json
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -40,6 +41,7 @@ API = "https://api.opensuse.org/public"
 REPOSITORY = "openSUSE_Tumbleweed"
 # Package results that leave the published repository as the sources say.
 BUILT = {"succeeded", "disabled", "excluded"}
+POLL_SECONDS = 300
 
 
 class Refused(Exception):
@@ -127,9 +129,21 @@ def project_sources(project: str) -> dict[str, dict[str, str]]:
     return parse_sources(fetch(f"/source/{project}?view=info"))
 
 
-def ready_sources(project: str) -> dict[str, dict[str, str]]:
-    check_ready(fetch(f"/build/{project}/_result"))
-    return project_sources(project)
+def ready_sources(project: str, wait_minutes: float = 0) -> dict[str, dict[str, str]]:
+    """The sources of a fully built project; while it is not one, ask again.
+
+    Waiting never lowers the bar: after ``wait_minutes`` the refusal stands.
+    """
+    deadline = time.monotonic() + wait_minutes * 60
+    while True:
+        try:
+            check_ready(fetch(f"/build/{project}/_result"))
+            return project_sources(project)
+        except (Refused, OSError) as e:
+            if time.monotonic() >= deadline:
+                raise
+            print(f"waiting for {project}: {e}", file=sys.stderr, flush=True)
+            time.sleep(POLL_SECONDS)
 
 
 def osc(*args: str) -> None:
@@ -159,7 +173,7 @@ def copy_held(test_project: str, stable_project: str, test: dict[str, dict[str, 
 
 def promote(args: argparse.Namespace) -> None:
     result = json.loads(args.result.read_text())
-    test = ready_sources(args.test)
+    test = ready_sources(args.test, args.wait)
     check_result(result, {p: e["srcmd5"] for p, e in test.items()}, datetime.now(timezone.utc), args.max_age_hours)
     packages = outdated(test, project_sources(args.stable))
     if not packages:
@@ -177,17 +191,19 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sources", help="print {package: srcmd5} of a fully built project as JSON")
     s.add_argument("--project", required=True)
+    s.add_argument("--wait", type=float, default=0, help="minutes to wait for a build to finish")
     g = sub.add_parser("promote", help="copy the tested packages to the stable project")
     g.add_argument("--result", type=Path, required=True)
     g.add_argument("--test", required=True)
     g.add_argument("--stable", required=True)
     g.add_argument("--max-age-hours", type=float, default=36)
+    g.add_argument("--wait", type=float, default=0, help="minutes to wait for a build to finish")
     g.add_argument("--yes", action="store_true", help="really copy (default: only say what would be copied)")
     args = p.parse_args(argv)
 
     try:
         if args.cmd == "sources":
-            found = ready_sources(args.project)
+            found = ready_sources(args.project, args.wait)
             json.dump({p: e["srcmd5"] for p, e in found.items()}, sys.stdout, indent=2, sort_keys=True)
             print()
         else:

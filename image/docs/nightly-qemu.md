@@ -5,7 +5,7 @@
 
 ## Що робить
 
-Щоночі (02:17 UTC, крім ночі на суботу) [`nightly-qemu.yml`](../../.github/workflows/nightly-qemu.yml) бере `images/iso/Vilna-Live.x86_64.iso` з OBS (`home:StDenis1980:vilna`), звіряє sha256 і запускає [`image/tools/qemu_smoke.py`](../tools/qemu_smoke.py): QEMU з UEFI, 8 ГБ ОЗП (заявлений мінімум), KVM, якщо він є на виконавці. Кожні 10 с знімається екран через QMP, поруч читається послідовний порт.
+З неділі по четвер (за cron 19:17 UTC; GitHub запускає із запізненням, тож зазвичай уночі) [`nightly-qemu.yml`](../../.github/workflows/nightly-qemu.yml) бере `images/iso/Vilna-Live.x86_64.iso` з OBS (`home:StDenis1980:vilna`), звіряє sha256 і запускає [`image/tools/qemu_smoke.py`](../tools/qemu_smoke.py): QEMU з UEFI, 8 ГБ ОЗП (заявлений мінімум), KVM, якщо він є на виконавці. Кожні 10 с знімається екран через QMP, поруч читається послідовний порт.
 
 **Пройшло**, якщо останні три знімки багаті (щонайменше 64 кольори, не менше 30 % не чорного) і однакові між собою, машину скинуто не більше разу, QEMU ще працює, а на послідовному порту немає `Kernel panic`, `emergency mode` чи збою GDM або установника. **Не пройшло** — з причиною у `report.json`. Знімок `last.png`, звіт і `serial.log` лишаються артефактом на 14 днів.
 

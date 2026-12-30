@@ -896,6 +896,22 @@ default = true
 why = "Карти й маршрути OpenStreetMap."
 
 [[app]]
+id = "org.gnome.Showtime"
+category = "music"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = true
+why = "Відтворення відео."
+
+[[app]]
+id = "org.gnome.Decibels"
+category = "music"
+license = "GPL-3.0-only"
+source = "flathub-verified"
+default = true
+why = "Прослуховування аудіофайлів."
+
+[[app]]
 id = "org.gnome.Loupe"
 category = "system"
 license = "GPL-3.0-or-later"

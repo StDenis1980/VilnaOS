@@ -161,6 +161,11 @@ pub trait Confirmer: Send + Sync {
     fn download_dir(&self) -> Option<PathBuf> {
         None
     }
+
+    /// The person's Documents folder, for `sandro.documents_dir`.
+    fn documents_dir(&self) -> Option<PathBuf> {
+        None
+    }
 }
 
 /// No way to ask the person: every question is answered "no".
@@ -907,6 +912,51 @@ impl Gate {
     pub fn download_dir(&self) -> Value {
         let path = self.confirmer.download_dir();
         json!({ "path": path.map(|p| p.display().to_string()) })
+    }
+
+    /// `sandro.documents_dir`: where the person's Documents really are
+    /// («Документи»), or null. It takes the place of `~/Documents` in
+    /// `allowed_roots`, so it must be a folder Sandro would offer at all.
+    pub fn documents_dir(&self) -> Result<Value, String> {
+        let answer = || {
+            let kept = self.config.documents();
+            let mut answer = json!({"path": kept.first()});
+            if let Some(old) = kept.get(1) {
+                answer["old"] = json!(old);
+            }
+            Ok(answer)
+        };
+        let Some(said) = self.confirmer.documents_dir() else {
+            return answer();
+        };
+        let protected = [self.config.state_dir.clone()];
+        let look = |p: &Path| self.confirmer.look(p);
+        let vetted = |p: &Path| {
+            let path = p.display().to_string();
+            vet_folder_seen(&path, &self.config.home, &protected, &look)
+                .ok()
+                // Kept where the path leads, as `allow_folder` does.
+                .map(|(_, folder)| resolve_path(&folder))
+        };
+        let Some(real) = vetted(&said) else {
+            return answer();
+        };
+        // Documents that lead out of the home are not opened by themselves: the
+        // person allows such a folder, and until then `~/Documents` is as it was.
+        let home = look(&self.config.home).map_or_else(|| self.config.home.clone(), |(h, _)| h);
+        let inside =
+            |p: &PathBuf| *p != home && p.starts_with(&home) && !p.to_string_lossy().contains('\n');
+        let mut wanted = Vec::new();
+        if inside(&real) {
+            wanted.push(real);
+            // Renaming the folders at login leaves the files where they were.
+            let old = vetted(&self.config.home.join("Documents"));
+            wanted.extend(old.filter(|p| inside(p) && !wanted.contains(p)));
+        }
+        if self.config.documents() != wanted && self.config.set_documents(&wanted)? {
+            self.tools.roots_changed();
+        }
+        answer()
     }
 
     /// `sandro.folders`: what the person allowed on request, for their window.
