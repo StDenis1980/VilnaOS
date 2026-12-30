@@ -899,9 +899,6 @@ msgstr "Gloxik VPN bat konektatu du"
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxik VPN bat deskonektatu du"
 
-msgid "Undo action {action_id}"
-msgstr "Desegin {action_id} ekintza"
-
 # Other AI agents (ADR 0038)
 msgid "Agent revoked."
 msgstr "Agentea indargabetu da."
@@ -1161,3 +1158,18 @@ msgstr "aurreko egoera {days} egunez gordetzen da; desegin «Baimenak» leihoan"
 
 msgid "Say what a change to a file would do"
 msgstr "Fitxategi baten aldaketak zer egingo lukeen esan"
+
+msgid "this file was created by that change, so it will be removed"
+msgstr "aldaketa hark sortu zuen fitxategi hau, beraz kendu egingo da"
+
+msgid "the file is not there now and will come back"
+msgstr "fitxategia orain ez dago eta itzuli egingo da"
+
+msgid "Undo an earlier change"
+msgstr "Desegin lehenagoko aldaketa bat"
+
+msgid "What will change:"
+msgstr "Zer aldatuko den:"
+
+msgid "The earlier version was brought back"
+msgstr "Aurreko bertsioa berreskuratu da"

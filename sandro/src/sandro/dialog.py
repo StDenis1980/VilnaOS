@@ -32,11 +32,14 @@ from sandro.confirm import (
     agent_reason,
     agent_text,
     asked_by_agent,
+    asks_undo,
+    content_heading,
     content_lines,
     own_question,
     own_text,
     readable_resource,
     source_label,
+    undo_note,
 )
 from sandro.i18n import _
 
@@ -48,7 +51,7 @@ def shown_reason(reason: object) -> str:
     interface language, whatever else is the model's words."""
     text = str(reason)
     m = _UNDO_REASON.fullmatch(text)
-    return _("Undo action {action_id}").format(action_id=m.group(1)) if m else text
+    return _("Undo an earlier change") if m else text
 
 
 CONSENT_SOUND = "x-vilna-sandro-consent"
@@ -433,7 +436,11 @@ def main() -> int:
         mark.set_pixel_size(16)
         mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
         who.append(mark)
-        own = own_question(str(question.get("tool", "")))
+        own = own_question(str(question.get("tool", ""))) or asks_undo(
+            str(question.get("tool", "")),
+            str(question.get("operation", "")),
+            question.get("reason", ""),
+        )
         agent = not own and asked_by_agent(str(question.get("summary", "")), question.get("agent"))
         who.append(
             text(
@@ -484,7 +491,7 @@ def main() -> int:
             if len(resources) > 10:
                 listing += "\n" + _("… and {n} more").format(n=len(resources) - 10)
             facts.append(narrow(text(listing, selectable=True)))
-        notes = [_("Can be undone.") if question.get("undoable") else _("Cannot be undone.")]
+        notes = undo_note(level, question.get("undoable"))
         riskier = _("Riskier than usual: {why}.")
         notes += [riskier.format(why=w) for w in translated_raises(question)]
         if asks_folder(question):
@@ -492,7 +499,7 @@ def main() -> int:
         facts.append(text("\n".join(notes), "dim-label"))
         content = content_text(question)
         if content is not None:
-            facts.append(text(_("Exactly this will be done:"), "heading"))
+            facts.append(text(content_heading(question.get("content")), "heading"))
             facts.append(narrow(text(content, "monospace", selectable=True)))
         # Many files or a long list of arguments must not push the buttons off the
         # screen: the facts scroll, the answer stays in view.

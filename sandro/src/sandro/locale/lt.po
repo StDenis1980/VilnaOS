@@ -898,9 +898,6 @@ msgstr "Gloxi prijungė VPN"
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi atjungė VPN"
 
-msgid "Undo action {action_id}"
-msgstr "Atšaukti veiksmą {action_id}"
-
 # Other AI agents (ADR 0038)
 msgid "Agent revoked."
 msgstr "Agentas atšauktas."
@@ -1160,3 +1157,18 @@ msgstr "ankstesnė būsena saugoma {days} d.; atšaukite lange „Leidimai“"
 
 msgid "Say what a change to a file would do"
 msgstr "Pasakyti, ką padarytų failo pakeitimas"
+
+msgid "this file was created by that change, so it will be removed"
+msgstr "šį failą sukūrė tas pakeitimas, todėl jis bus pašalintas"
+
+msgid "the file is not there now and will come back"
+msgstr "failo dabar nėra, jis sugrįš"
+
+msgid "Undo an earlier change"
+msgstr "Atšaukti ankstesnį pakeitimą"
+
+msgid "What will change:"
+msgstr "Kas pasikeis:"
+
+msgid "The earlier version was brought back"
+msgstr "Grąžinta ankstesnė versija"

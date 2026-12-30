@@ -213,6 +213,8 @@ CHANGE_PHRASES = (
     "a file with this name already exists, so nothing will be changed",
     "the file name ending changes, so another program may open it",
     "only line breaks or spaces at line ends change",
+    "this file was created by that change, so it will be removed",
+    "the file is not there now and will come back",
 )
 _UNDO_KEPT = re.compile(r"the previous state is kept for ([0-9.]+) days; undo it in Permissions")
 
@@ -272,6 +274,34 @@ OWN_QUESTIONS = (
 )
 
 
+# The reason Sandro's own ``sandro.undo`` words; the id is the journal's.
+_UNDO_ASK = re.compile(r"Undo action [A-Za-z0-9_-]{1,64}")
+
+
+def asks_undo(tool: str, operation: str, reason: object) -> bool:
+    """An undo of an earlier change: the person pressed «Undo» or asked Gloxi to, so
+    the window must not say that the idea or the reason is Gloxi's (#1102)."""
+    return (
+        tool == "org.vilna.mcp.files"
+        and operation in ("restore", "restore_snapshot")
+        and bool(_UNDO_ASK.fullmatch(str(reason)))
+    )
+
+
+def undo_note(level: str, undoable: object) -> list[str]:
+    """The line about undoing; reading changes nothing, so there is none (#1103)."""
+    if level in ("R0", "R1"):
+        return []
+    return [_("Can be undone.") if undoable else _("Cannot be undone.")]
+
+
+def content_heading(content: object) -> str:
+    """Above the content: "exactly this" only when the arguments themselves follow."""
+    if isinstance(content, dict) and content and all(k in CHANGE_LABELS for k in content):
+        return _("What will change:")
+    return _("Exactly this will be done:")
+
+
 def own_text(text: str) -> str:
     """The translation of what Sandro words in English for itself. The program's name in
     the pairing question is not part of the message, so it is cut out and put back."""
@@ -282,6 +312,8 @@ def own_text(text: str) -> str:
     )
     if found:
         return _(OWN_QUESTIONS[2]).format(name=found.group(1))
+    if _UNDO_ASK.fullmatch(text):
+        return _("Undo an earlier change")
     return _(text)
 
 
@@ -358,7 +390,9 @@ def own_question(tool: str) -> bool:
 
 
 def render(question: Question) -> str:
-    own = own_question(question.tool)
+    own = own_question(question.tool) or asks_undo(
+        question.tool, question.operation, question.reason
+    )
     agent = not own and asked_by_agent(question.summary, question.agent)
     summary = (
         own_text(question.summary)
@@ -387,14 +421,14 @@ def render(question: Question) -> str:
     lines += [f"    • {shown(readable_resource(r))}" for r in question.resources[:10]]
     if len(question.resources) > 10:
         lines.append("    " + _("… and {n} more").format(n=len(question.resources) - 10))
-    lines.append("  " + (_("Can be undone.") if question.undoable else _("Cannot be undone.")))
+    lines += ["  " + note for note in undo_note(question.level.name, question.undoable)]
     for why in question.raises:
         lines.append("  " + _("Riskier than usual: {why}.").format(why=shown(why)))
     if question.taint_sources:
         src = shown(", ".join(source_label(s) for s in question.taint_sources))
         lines.append("  " + _("Untrusted content came from: {src}").format(src=src))
     if question.content is not None:
-        lines.append("  " + _("Exactly this will be done:"))
+        lines.append("  " + content_heading(question.content))
         lines += [f"    {shown(line)}" for line in content_lines(question.content)]
     options = [_(_LABELS[c]) for c in question.choices] + [_("[n] deny")]
     lines.append("  " + "   ".join(options))

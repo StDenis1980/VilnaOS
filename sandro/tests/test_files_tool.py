@@ -166,3 +166,17 @@ def test_the_question_shows_what_changes_and_gloxi_cannot_ask_for_it(setup):
     # Gloxi itself may not run it: it would read the file without a question.
     assert call(gate, "describe", report).code == "denied_forbidden"
     assert "Say what a change" not in str(gate.listing())
+
+
+def test_an_undo_shows_what_will_come_back(setup):
+    gate, docs, _config = setup
+    report = docs / "zvit.txt"
+    report.write_text("дата: 1 листопада")
+    session = SessionState()
+    done = call(gate, "write", report, session=session, text="дата: 2 листопада")
+    assert gate.undo(done.action_id, session).code == "allowed"
+    question = gate.confirmer.questions[-1]
+    assert question.operation == "restore"
+    assert "2 листопада" in question.content["Change 1: was"]
+    assert "1 листопада" in question.content["Change 1: will be"]
+    assert report.read_text() == "дата: 1 листопада"

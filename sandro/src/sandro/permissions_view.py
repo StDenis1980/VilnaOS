@@ -263,23 +263,29 @@ def title(action: Action, registry: ManifestRegistry | None = None) -> str:
         name = object_name(action)
         return f"{text}: {name}" if name else text
     done = DONE.get((action.tool, action.operation))
-    if action.decision == "denied" or action.ok is False or done is None:
+    # Not yet answered or still running is not done (#1102).
+    if action.decision == "denied" or action.ok is not True or done is None:
         what = _summary(registry, action.tool, action.operation)
-        if action.decision == "denied":
+        if action.decision == "denied" or (action.decision is None and done):
             text = _(ASKED).format(what=what[:1].lower() + what[1:])
         else:
             text = what
     else:
-        text = _(done)
+        # An undo is often the person's own press of «Undo», not Gloxi's doing.
+        text = _("The earlier version was brought back") if action.undo_of else _(done)
     name = object_name(action)
     return f"{text}: {name}" if name else text
 
 
 def object_name(action: Action) -> str:
-    if not action.resources:
+    resources, count = action.resources, action.resource_count
+    if (action.tool, action.operation) == (FILES, "move") and count > 1:
+        # The folder, then every source, then every destination: name the files (#1103).
+        resources, count = resources[1:], (count - 1) // 2
+    if not resources:
         return ""
-    first = PurePosixPath(action.resources[0]).name or action.resources[0]
-    more = action.resource_count - 1
+    first = PurePosixPath(resources[0]).name or resources[0]
+    more = count - 1
     return first if more <= 0 else _("{name} and {n} more").format(name=first, n=more)
 
 
