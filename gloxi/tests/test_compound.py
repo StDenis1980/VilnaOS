@@ -4,7 +4,7 @@
 import pytest
 from fake_server import FakeLlamaServer
 from helpers import TODAY, ask, make_router
-from test_tools import Connector, FakeSandro
+from test_tools import Connector, FakeSandro, real_sandro  # noqa: F401
 
 from gloxi import compound
 from gloxi.chat import Conversation
@@ -116,3 +116,20 @@ def test_off_the_message_goes_to_the_model_with_its_functions(tmp_path):
     ask(conv, ASK)
     assert not sandro.calls
     assert model.requests[0]["tools"]
+
+
+def test_end_to_end_through_the_real_sandro_and_files_server(real_sandro):  # noqa: F811
+    from sandro.client import SandroClient
+    from sandro.confirm import Answer
+
+    docs, path, confirmer, _config = real_sandro
+    confirmer._answer = Answer.ONCE  # the person allows the search and the read
+    model = FakeLlamaServer("A meeting.")
+    tools = FileTools(lambda: SandroClient.connect(path, timeout=10), [docs])
+    conv = Conversation(make_router(model), "SYS", tools=tools, compound_requests=True, today=TODAY)
+    try:
+        assert ask(conv, "Find plan.txt and tell me what it is about") == "A meeting."
+        assert [q.operation for q in confirmer.questions] == ["search", "read"]
+        assert "Зустріч" in model.requests[0]["messages"][-1]["content"]
+    finally:
+        tools.reset()
