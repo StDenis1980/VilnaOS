@@ -1094,3 +1094,69 @@ msgstr "Gloxi ne travaillera plus dans {folder} sans demander. Rien n’y est su
 
 msgid "Access removed."
 msgstr "Accès retiré."
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "Folder"
+msgstr "Dossier"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Starts with"
+msgstr "Commence ainsi"
+
+msgid "Note"
+msgstr "Remarque"
+
+msgid "Places changed"
+msgstr "Endroits modifiés"
+
+msgid "Words added"
+msgstr "Mots ajoutés"
+
+msgid "Words removed"
+msgstr "Mots supprimés"
+
+msgid "Changes not shown"
+msgstr "Modifications non affichées"
+
+msgid "To undo"
+msgstr "Pour annuler"
+
+msgid "Change {n}, was"
+msgstr "Modification {n}, avant"
+
+msgid "Change {n}, will be"
+msgstr "Modification {n}, après"
+
+msgid "Change {n}, added"
+msgstr "Modification {n}, ajouté"
+
+msgid "Change {n}, removed"
+msgstr "Modification {n}, supprimé"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "le fichier n'est pas du texte brut : l'ancien et le nouveau ne peuvent pas être comparés"
+
+msgid "the file is too large to compare line by line"
+msgstr "le fichier est trop grand pour être comparé ligne par ligne"
+
+msgid "the file already has exactly this text"
+msgstr "le fichier contient déjà exactement ce texte"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "un fichier de ce nom existe déjà, rien ne sera donc modifié"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "la fin du nom de fichier change, un autre programme pourrait donc l'ouvrir"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "seuls des sauts de ligne ou des espaces en fin de ligne changent"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "l'état précédent est conservé {days} jours ; annulez dans « Autorisations »"
+
+msgid "Say what a change to a file would do"
+msgstr "Dire ce que ferait une modification d'un fichier"

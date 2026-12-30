@@ -1094,3 +1094,69 @@ msgstr "Gloxi більше не працюватиме в теці {folder} бе
 
 msgid "Access removed."
 msgstr "Доступ забрано."
+
+msgid "File"
+msgstr "Файл"
+
+msgid "Folder"
+msgstr "Тека"
+
+msgid "Size"
+msgstr "Розмір"
+
+msgid "Starts with"
+msgstr "Починається так"
+
+msgid "Note"
+msgstr "Зауваження"
+
+msgid "Places changed"
+msgstr "Змінено місць"
+
+msgid "Words added"
+msgstr "Додано слів"
+
+msgid "Words removed"
+msgstr "Видалено слів"
+
+msgid "Changes not shown"
+msgstr "Не показано змін"
+
+msgid "To undo"
+msgstr "Як повернути"
+
+msgid "Change {n}, was"
+msgstr "Зміна {n}. Було"
+
+msgid "Change {n}, will be"
+msgstr "Зміна {n}. Стане"
+
+msgid "Change {n}, added"
+msgstr "Зміна {n}. Додано"
+
+msgid "Change {n}, removed"
+msgstr "Зміна {n}. Видалено"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "це не простий текст, тому порівняти старе й нове не можна"
+
+msgid "the file is too large to compare line by line"
+msgstr "файл завеликий, щоб порівняти його по рядках"
+
+msgid "the file already has exactly this text"
+msgstr "у файлі вже саме такий текст"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "файл з такою назвою вже є, тому нічого не зміниться"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "змінюється закінчення назви файлу, тож його може відкривати інша програма"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "змінюються лише переноси рядків або пробіли в кінці рядків"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "попередній стан зберігається {days} днів; повернути його можна у вікні «Дозволи»"
+
+msgid "Say what a change to a file would do"
+msgstr "Сказати, що змінить дія з файлом"

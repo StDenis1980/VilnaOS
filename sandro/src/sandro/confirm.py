@@ -178,13 +178,67 @@ def _preview_value(value: str) -> str:
     return "; ".join(pieces)
 
 
+# The lines of the files tool's `describe` (G198): what a change does, in the order
+# a person reads it. The system service sends them sorted by name, so the order is
+# set here. Names and lines of the file are shown as they are.
+CHANGE_LABELS = (
+    "File",
+    "Folder",
+    "Files",
+    "Size",
+    "Starts with",
+    "Note",
+    "Places changed",
+    "Words added",
+    "Words removed",
+    *(
+        f"Change {n}: {what}"
+        for n in range(1, 6)
+        for what in ("was", "will be", "added", "removed")
+    ),
+    "Changes not shown",
+    "To undo",
+)
+CHANGE_WORDS = {
+    "was": "Change {n}, was",
+    "will be": "Change {n}, will be",
+    "added": "Change {n}, added",
+    "removed": "Change {n}, removed",
+}  # translated when shown
+CHANGE_PHRASES = (
+    "the file is not plain text, so old and new cannot be compared",
+    "the file is too large to compare line by line",
+    "the file already has exactly this text",
+    "a file with this name already exists, so nothing will be changed",
+    "the file name ending changes, so another program may open it",
+    "only line breaks or spaces at line ends change",
+)
+_UNDO_KEPT = re.compile(r"the previous state is kept for ([0-9.]+) days; undo it in Permissions")
+
+
+def _change_line(key: str, value: object) -> str:
+    if found := re.fullmatch(r"Change (\d+): (.+)", key):
+        label = _(CHANGE_WORDS[found.group(2)]).format(n=found.group(1))
+    else:
+        label = _(key)
+    text = value if isinstance(value, str) else json.dumps(value)
+    if key == "Note" and text in CHANGE_PHRASES:
+        text = _(text)
+    elif key == "To undo" and (kept := _UNDO_KEPT.fullmatch(text)):
+        said = _("the previous state is kept for {days} days; undo it in Permissions")
+        text = said.format(days=kept.group(1))
+    return f"{label}: {text}"
+
+
 def content_lines(content: dict) -> list[str]:
     """The arguments as a person reads them: text as text, not as JSON with ``\\n``.
 
     Every argument is shown; a multi-line value is shown line by line, indented.
     """
-    lines: list[str] = []
+    lines = [_change_line(key, content[key]) for key in CHANGE_LABELS if key in content]
     for key, value in content.items():
+        if key in CHANGE_LABELS:
+            continue
         if key in PREVIEW_LABELS and isinstance(value, str):
             lines.append(f"{_(key)}: {_preview_value(value)}")
             continue

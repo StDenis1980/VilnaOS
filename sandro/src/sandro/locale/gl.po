@@ -1095,3 +1095,69 @@ msgstr "Gloxi xa non traballará en {folder} sen preguntar. Non se elimina nada 
 
 msgid "Access removed."
 msgstr "Acceso retirado."
+
+msgid "File"
+msgstr "Ficheiro"
+
+msgid "Folder"
+msgstr "Cartafol"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Starts with"
+msgstr "Comeza así"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "Places changed"
+msgstr "Lugares cambiados"
+
+msgid "Words added"
+msgstr "Palabras engadidas"
+
+msgid "Words removed"
+msgstr "Palabras eliminadas"
+
+msgid "Changes not shown"
+msgstr "Cambios non amosados"
+
+msgid "To undo"
+msgstr "Para desfacer"
+
+msgid "Change {n}, was"
+msgstr "Cambio {n}, antes"
+
+msgid "Change {n}, will be"
+msgstr "Cambio {n}, despois"
+
+msgid "Change {n}, added"
+msgstr "Cambio {n}, engadido"
+
+msgid "Change {n}, removed"
+msgstr "Cambio {n}, eliminado"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "o ficheiro non é texto sinxelo, polo que non se pode comparar o anterior co novo"
+
+msgid "the file is too large to compare line by line"
+msgstr "o ficheiro é demasiado grande para comparalo liña por liña"
+
+msgid "the file already has exactly this text"
+msgstr "o ficheiro xa ten exactamente este texto"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "xa hai un ficheiro con este nome, así que non se cambiará nada"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "cambia a terminación do nome do ficheiro, así que pode abrilo outro programa"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "só cambian saltos de liña ou espazos ao final das liñas"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "o estado anterior consérvase {days} días; desfágao en «Permisos»"
+
+msgid "Say what a change to a file would do"
+msgstr "Dicir que faría un cambio nun ficheiro"

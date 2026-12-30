@@ -1094,3 +1094,69 @@ msgstr "Gloxi arbeitet nicht mehr ohne Rückfrage in {folder}. Darin wird nichts
 
 msgid "Access removed."
 msgstr "Zugriff entzogen."
+
+msgid "File"
+msgstr "Datei"
+
+msgid "Folder"
+msgstr "Ordner"
+
+msgid "Size"
+msgstr "Größe"
+
+msgid "Starts with"
+msgstr "Beginnt so"
+
+msgid "Note"
+msgstr "Hinweis"
+
+msgid "Places changed"
+msgstr "Geänderte Stellen"
+
+msgid "Words added"
+msgstr "Hinzugefügte Wörter"
+
+msgid "Words removed"
+msgstr "Entfernte Wörter"
+
+msgid "Changes not shown"
+msgstr "Nicht gezeigte Änderungen"
+
+msgid "To undo"
+msgstr "Zum Rückgängigmachen"
+
+msgid "Change {n}, was"
+msgstr "Änderung {n}, vorher"
+
+msgid "Change {n}, will be"
+msgstr "Änderung {n}, nachher"
+
+msgid "Change {n}, added"
+msgstr "Änderung {n}, hinzugefügt"
+
+msgid "Change {n}, removed"
+msgstr "Änderung {n}, entfernt"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "die Datei ist kein reiner Text, deshalb lassen sich Alt und Neu nicht vergleichen"
+
+msgid "the file is too large to compare line by line"
+msgstr "die Datei ist zu groß für einen zeilenweisen Vergleich"
+
+msgid "the file already has exactly this text"
+msgstr "die Datei hat schon genau diesen Text"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "eine Datei mit diesem Namen gibt es schon, deshalb wird nichts geändert"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "die Endung des Dateinamens ändert sich, deshalb öffnet sie vielleicht ein anderes Programm"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "nur Zeilenumbrüche oder Leerzeichen am Zeilenende ändern sich"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "der vorherige Stand wird {days} Tage aufbewahrt; rückgängig machen unter „Berechtigungen“"
+
+msgid "Say what a change to a file would do"
+msgstr "Sagen, was eine Änderung an einer Datei bewirken würde"

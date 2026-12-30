@@ -588,11 +588,12 @@ pub fn parse_manifest(data: &Table, source: &str) -> Result<Manifest, ManifestEr
     for op in operations.values() {
         if let Some(p) = &op.preview {
             let at = format!("{source}: operations.{}", op.name);
-            match operations.get(p).and_then(|o| o.level) {
-                Some(Level::R0) => {}
+            // "forbidden" (no level): only Sandro runs it, never Gloxi.
+            match operations.get(p).map(|o| o.level) {
+                Some(None | Some(Level::R0)) => {}
                 _ => {
                     return bad(format!(
-                        "{at}: 'preview' must name an R0 operation of this tool"
+                        "{at}: 'preview' must name an R0 or forbidden operation of this tool"
                     ));
                 }
             }

@@ -1095,3 +1095,69 @@ msgstr "Gloxi ez da gehiago {folder} karpetan arituko galdetu gabe. Ez da ezer e
 
 msgid "Access removed."
 msgstr "Sarbidea kenduta."
+
+msgid "File"
+msgstr "Fitxategia"
+
+msgid "Folder"
+msgstr "Karpeta"
+
+msgid "Size"
+msgstr "Tamaina"
+
+msgid "Starts with"
+msgstr "Honela hasten da"
+
+msgid "Note"
+msgstr "Oharra"
+
+msgid "Places changed"
+msgstr "Aldatutako lekuak"
+
+msgid "Words added"
+msgstr "Gehitutako hitzak"
+
+msgid "Words removed"
+msgstr "Kendutako hitzak"
+
+msgid "Changes not shown"
+msgstr "Erakutsi gabeko aldaketak"
+
+msgid "To undo"
+msgstr "Desegiteko"
+
+msgid "Change {n}, was"
+msgstr "{n}. aldaketa, lehen"
+
+msgid "Change {n}, will be"
+msgstr "{n}. aldaketa, gero"
+
+msgid "Change {n}, added"
+msgstr "{n}. aldaketa, gehituta"
+
+msgid "Change {n}, removed"
+msgstr "{n}. aldaketa, kenduta"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "fitxategia ez da testu soila, beraz ezin dira zaharra eta berria alderatu"
+
+msgid "the file is too large to compare line by line"
+msgstr "fitxategia handiegia da lerroz lerro alderatzeko"
+
+msgid "the file already has exactly this text"
+msgstr "fitxategiak testu hori bera du dagoeneko"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "bada izen hori duen fitxategi bat, beraz ez da ezer aldatuko"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "fitxategi-izenaren amaiera aldatzen da, beraz beste programa batek ireki dezake"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "lerro-jauziak edo lerro amaierako zuriuneak baino ez dira aldatzen"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "aurreko egoera {days} egunez gordetzen da; desegin «Baimenak» leihoan"
+
+msgid "Say what a change to a file would do"
+msgstr "Fitxategi baten aldaketak zer egingo lukeen esan"

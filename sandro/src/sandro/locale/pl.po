@@ -1094,3 +1094,69 @@ msgstr "Gloxi nie będzie już pracować w {folder} bez pytania. Nic z niego nie
 
 msgid "Access removed."
 msgstr "Dostęp odebrany."
+
+msgid "File"
+msgstr "Plik"
+
+msgid "Folder"
+msgstr "Folder"
+
+msgid "Size"
+msgstr "Rozmiar"
+
+msgid "Starts with"
+msgstr "Zaczyna się tak"
+
+msgid "Note"
+msgstr "Uwaga"
+
+msgid "Places changed"
+msgstr "Zmienione miejsca"
+
+msgid "Words added"
+msgstr "Dodane słowa"
+
+msgid "Words removed"
+msgstr "Usunięte słowa"
+
+msgid "Changes not shown"
+msgstr "Niepokazane zmiany"
+
+msgid "To undo"
+msgstr "Jak cofnąć"
+
+msgid "Change {n}, was"
+msgstr "Zmiana {n}, było"
+
+msgid "Change {n}, will be"
+msgstr "Zmiana {n}, będzie"
+
+msgid "Change {n}, added"
+msgstr "Zmiana {n}, dodano"
+
+msgid "Change {n}, removed"
+msgstr "Zmiana {n}, usunięto"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "plik nie jest zwykłym tekstem, więc nie można porównać starego z nowym"
+
+msgid "the file is too large to compare line by line"
+msgstr "plik jest za duży, aby porównać go wiersz po wierszu"
+
+msgid "the file already has exactly this text"
+msgstr "plik ma już dokładnie taki tekst"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "plik o tej nazwie już istnieje, więc nic się nie zmieni"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "zmienia się końcówka nazwy pliku, więc może go otwierać inny program"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "zmieniają się tylko podziały wierszy lub spacje na końcach wierszy"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "poprzedni stan jest przechowywany przez {days} dni; cofnij w oknie „Uprawnienia”"
+
+msgid "Say what a change to a file would do"
+msgstr "Powiedzieć, co zmieni działanie na pliku"
