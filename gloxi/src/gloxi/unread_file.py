@@ -14,7 +14,10 @@ from gloxi import lang_hint
 
 # A path with an extension: ~/Documents/notes.txt, /etc/fstab.d/x.conf, ./a.md.
 # A bare name ("notes.txt") or an address (https://...) is left alone.
-_PATH = re.compile(r"(?<![\w/:.])(?:~|\.{1,2})?/(?:[\w.+-]+/)*[\w.+-]*\w\.[A-Za-z0-9]{1,5}\b")
+# A folder name may hold single spaces ("~/Робочий стіл/plan.odt"): a space is
+# part of the path only when the same part goes on to a "/".
+_PART = r"[\w.+-]+(?: [\w.+-]+(?=[\w.+-]*/))*"
+_PATH = re.compile(rf"(?<![\w/:.])(?:~|\.{{1,2}})?/(?:{_PART}/)*[\w.+-]*\w\.[A-Za-z0-9]{{1,5}}\b")
 
 
 def note(text: str) -> str | None:

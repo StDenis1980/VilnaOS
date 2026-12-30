@@ -17,7 +17,11 @@ Vilna guarda estados del sistema antes de las actualizaciones. Para volver, píd
 
 ## ¿Cómo borro todo antes de vender o regalar el ordenador?
 
-Abra «Borrar todo», lea qué se borrará y qué se conservará, escriba el nombre del equipo y la contraseña de administrador. El equipo se apaga y los datos ya no se pueden abrir ni con la contraseña ni con la clave de recuperación. No se puede deshacer, así que copie antes lo que necesite. Las copias de seguridad y los archivos en la nube se conservan. Un disco sin cifrar no se puede borrar así. Gloxi no puede hacerlo por usted.
+Abra «Borrar todo» en la lista de programas. La ventana muestra qué se borrará: todas las cuentas, archivos, programas, ajustes y contraseñas de este equipo, y enumera las cuentas que se borrarán. También indica los discos y particiones que se quedan como están, por ejemplo Windows u otros discos, y pueden contener sus archivos. Las copias de seguridad y los archivos en la nube se conservan, y debe quitar usted este equipo de sus cuentas en línea.
+
+Para confirmar, escriba el nombre de este equipo: el botón «Borrar todo» solo se activa cuando el nombre coincide. Después el sistema pide la contraseña de administrador; si cierra esa ventana de contraseña, no se borra nada. Puede hacer lo mismo en un terminal: `vilna-erase status` muestra qué se borrará y qué se conservará, y `vilna-erase now` borra después de escribir el nombre del equipo y la contraseña de administrador.
+
+Después del borrado, el equipo se apaga y los datos ya no se pueden abrir ni con la contraseña ni con la clave de recuperación. No se puede deshacer, así que copie antes lo que necesite. Luego habrá que instalar Vilna de nuevo. Si el borrado no ha terminado, el equipo no se apaga y avisa de que no lo entregue todavía. Un disco sin cifrar no se puede borrar así. Gloxi no puede hacerlo por usted.
 
 ## ¿Cómo elimino a una persona de este equipo y qué pasa con sus datos?
 
@@ -140,6 +144,16 @@ Vilna no abre discos de Mac en formato APFS (incluidas las copias de Time Machin
 Antes de desconectar una memoria o un disco externo, pulsa el icono de expulsar junto a su nombre en «Archivos» y espera a que lo permita. Los datos pueden seguir escribiéndose después de que desaparezca la ventana de copia, y si lo desconectas antes, los archivos pueden dañarse. Si ocurre, no formatees primero: abre «Discos» y comprueba el sistema de archivos; un disco NTFS se comprueba mejor en Windows.
 
 Vilna abre a propósito en solo lectura las particiones de Windows del disco interno, para no dañar nada: copia el archivo a tu carpeta y trabaja con la copia. Los archivos de OneDrive que no estén en el disco no se abrirán: descárgalos antes en Windows. Si un disco externo NTFS se abrió en solo lectura, llévalo de vuelta a Windows, apaga Windows por completo (con el «Inicio rápido» desactivado) o expulsa el disco allí con seguridad.
+
+## ¿Cómo dicto un texto con la voz?
+
+Puede dictar en la ventana de Gloxi o para cualquier otro programa. La voz se reconoce en este equipo, sin internet. El sonido de su voz no sale del equipo y no se guarda.
+
+En la ventana de Gloxi, pulse el botón del micrófono junto al campo de escritura, o Ctrl+M, y diga una frase. Gloxi deja de escuchar cuando usted se calla, cuando pulsa el botón otra vez o al cabo de un minuto. El texto aparece en el campo de escritura, y lo envía usted. Si activa «Enviar el texto dictado al momento» en el menú «Tamaño y aspecto del panel», el texto se envía enseguida; de forma predeterminada está desactivado. Esc, mientras Gloxi escucha, descarta la frase.
+
+Para dictar texto para otro programa, abra «Dictar texto», que está en el menú del icono de Gloxi en la lista de programas. Si aceptó la tecla que propuso GNOME, puede pulsar Super+Shift+D. La orden `gloxi-gtk --dictate` hace lo mismo. Se abre una ventana «Dictado» y empieza a escuchar. Cuando termine de hablar, pulse «Terminar» o la misma tecla otra vez. Si esa ventana está activa, el texto pasa solo al portapapeles: cierre la ventana y pulse Ctrl+V donde necesite el texto, o Ctrl+Mayús+V en un terminal. Si ya ha pasado a otra ventana, pulse «Copiar». «Cancelar» o Esc cierra la ventana, y la frase no se reconoce. «Dictar de nuevo» empieza otra frase.
+
+Cuando todavía no están los modelos de reconocimiento, Gloxi pregunta primero si debe descargarlos, y no descarga nada sin su consentimiento. Si el idioma del sistema es catalán, gallego o vasco, la ventana avisa de que el reconocimiento de voz todavía no conoce su idioma.
 
 ## ¿Qué sabe hacer Gloxi? ¿En qué puedes ayudarme?
 

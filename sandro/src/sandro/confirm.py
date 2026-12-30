@@ -64,7 +64,8 @@ def choices_for(level: Level, in_bounds: bool) -> tuple[Answer, ...]:
     """Durations the user may pick (permissions.md 5.1, 5.3)."""
     if level >= Level.R4:
         return (Answer.ONCE,)
-    if level == Level.R3 or not in_bounds:
+    # "Always" only up to R1, reading (G197): a change asks again each session.
+    if level >= Level.R2 or not in_bounds:
         return (Answer.ONCE, Answer.SESSION)
     return (Answer.ONCE, Answer.SESSION, Answer.ALWAYS)
 

@@ -1,0 +1,1459 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# D327: 200 requests (uk/en/es) to the tools of an invented third-party notes app,
+# Marigold Notes. Every name and request is invented. names_app is true when the
+# request names the app, which brings its functions in (#1022).
+
+about = "D327: requests to the tools of an invented third-party notes app, to measure whether toolpick offers the needed tool to the model."
+
+[app]
+tool = "org.example.marigoldnotes"
+description = "Marigold Notes: notebooks and notes kept on this computer"
+
+[[app.operations]]
+name = "list_notebooks"
+summary = "List the notebooks"
+description = "Lists every notebook with how many notes it holds."
+level = "R0"
+
+[[app.operations]]
+name = "list_notes"
+summary = "List the notes in a notebook"
+description = "Lists the notes of one notebook, newest first."
+level = "R0"
+
+[[app.operations]]
+name = "search_notes"
+summary = "Search the notes"
+description = "Finds notes whose title or text contains the given words."
+level = "R0"
+
+[[app.operations]]
+name = "read_note"
+summary = "Read a note"
+description = "Returns the title and text of one note."
+level = "R0"
+
+[[app.operations]]
+name = "create_note"
+summary = "Create a note"
+description = "Adds a new note with a title and text to a notebook."
+level = "R1"
+
+[[app.operations]]
+name = "update_note"
+summary = "Change a note"
+description = "Replaces the title or the text of an existing note."
+level = "R1"
+
+[[app.operations]]
+name = "pin_note"
+summary = "Pin a note"
+description = "Pins a note to the top of its notebook, or unpins it."
+level = "R1"
+
+[[app.operations]]
+name = "delete_note"
+summary = "Delete a note"
+description = "Moves a note to the trash."
+level = "R2"
+
+[[request]]
+id = "d327-001"
+lang = "uk"
+text = "Покажи мої блокноти"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-002"
+lang = "uk"
+text = "Які в мене є блокноти?"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-003"
+lang = "uk"
+text = "Перелічи всі блокноти"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-004"
+lang = "uk"
+text = "Скільки в мене блокнотів і як вони називаються?"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-005"
+lang = "uk"
+text = "Виведи список блокнотів"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-006"
+lang = "uk"
+text = "Покажи блокноти в Marigold Notes"
+tool = "list_notebooks"
+names_app = true
+
+[[request]]
+id = "d327-007"
+lang = "uk"
+text = "Які блокноти є в Marigold Notes?"
+tool = "list_notebooks"
+names_app = true
+
+[[request]]
+id = "d327-008"
+lang = "uk"
+text = "Хочу побачити перелік своїх блокнотів"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-009"
+lang = "en"
+text = "Show my notebooks"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-010"
+lang = "en"
+text = "Which notebooks do I have?"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-011"
+lang = "en"
+text = "List all notebooks"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-012"
+lang = "en"
+text = "What are my notebooks called?"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-013"
+lang = "en"
+text = "Give me the list of notebooks"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-014"
+lang = "en"
+text = "Show the notebooks in Marigold Notes"
+tool = "list_notebooks"
+names_app = true
+
+[[request]]
+id = "d327-015"
+lang = "en"
+text = "Which notebooks are in Marigold Notes?"
+tool = "list_notebooks"
+names_app = true
+
+[[request]]
+id = "d327-016"
+lang = "en"
+text = "I want to see all my notebooks"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-017"
+lang = "en"
+text = "How many notebooks are there?"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-018"
+lang = "es"
+text = "Muéstrame mis libretas"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-019"
+lang = "es"
+text = "¿Qué libretas tengo?"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-020"
+lang = "es"
+text = "Enumera todas las libretas"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-021"
+lang = "es"
+text = "¿Cómo se llaman mis libretas?"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-022"
+lang = "es"
+text = "Dame la lista de libretas"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-023"
+lang = "es"
+text = "Muestra las libretas de Marigold Notes"
+tool = "list_notebooks"
+names_app = true
+
+[[request]]
+id = "d327-024"
+lang = "es"
+text = "¿Qué libretas hay en Marigold Notes?"
+tool = "list_notebooks"
+names_app = true
+
+[[request]]
+id = "d327-025"
+lang = "es"
+text = "Quiero ver todas mis libretas"
+tool = "list_notebooks"
+names_app = false
+
+[[request]]
+id = "d327-026"
+lang = "uk"
+text = "Покажи нотатки в блокноті «Робота»"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-027"
+lang = "uk"
+text = "Які нотатки є в блокноті «Подорожі»?"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-028"
+lang = "uk"
+text = "Перелічи нотатки з блокнота «Рецепти»"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-029"
+lang = "uk"
+text = "Виведи всі нотатки блокнота «Дім»"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-030"
+lang = "uk"
+text = "Покажи нотатки в блокноті «Ідеї» в Marigold Notes"
+tool = "list_notes"
+names_app = true
+
+[[request]]
+id = "d327-031"
+lang = "uk"
+text = "Що лежить у блокноті «Навчання»?"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-032"
+lang = "uk"
+text = "Список нотаток у блокноті «Покупки»"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-033"
+lang = "uk"
+text = "Покажи останні нотатки в блокноті «Спорт»"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-034"
+lang = "uk"
+text = "Які нотатки в блокноті «Сад» у Marigold Notes?"
+tool = "list_notes"
+names_app = true
+
+[[request]]
+id = "d327-035"
+lang = "en"
+text = "Show the notes in the Work notebook"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-036"
+lang = "en"
+text = "Which notes are in the Travel notebook?"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-037"
+lang = "en"
+text = "List the notes from the Recipes notebook"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-038"
+lang = "en"
+text = "Show all notes of the Home notebook"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-039"
+lang = "en"
+text = "Show the notes in the Ideas notebook in Marigold Notes"
+tool = "list_notes"
+names_app = true
+
+[[request]]
+id = "d327-040"
+lang = "en"
+text = "What is in the Study notebook?"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-041"
+lang = "en"
+text = "List the notes in the Shopping notebook"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-042"
+lang = "en"
+text = "Show the latest notes in the Sport notebook"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-043"
+lang = "es"
+text = "Muestra las notas de la libreta Trabajo"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-044"
+lang = "es"
+text = "¿Qué notas hay en la libreta Viajes?"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-045"
+lang = "es"
+text = "Enumera las notas de la libreta Recetas"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-046"
+lang = "es"
+text = "Muestra todas las notas de la libreta Casa"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-047"
+lang = "es"
+text = "Muestra las notas de la libreta Ideas en Marigold Notes"
+tool = "list_notes"
+names_app = true
+
+[[request]]
+id = "d327-048"
+lang = "es"
+text = "¿Qué hay en la libreta Estudios?"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-049"
+lang = "es"
+text = "Lista de notas de la libreta Compras"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-050"
+lang = "es"
+text = "Muestra las últimas notas de la libreta Deporte"
+tool = "list_notes"
+names_app = false
+
+[[request]]
+id = "d327-051"
+lang = "uk"
+text = "Знайди нотатку про рецепт борщу"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-052"
+lang = "uk"
+text = "Пошукай у нотатках слово «оренда»"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-053"
+lang = "uk"
+text = "Знайди в моїх нотатках номер майстра"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-054"
+lang = "uk"
+text = "Де в нотатках згадується страховка?"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-055"
+lang = "uk"
+text = "Знайди в Marigold Notes нотатку про подарунок"
+tool = "search_notes"
+names_app = true
+
+[[request]]
+id = "d327-056"
+lang = "uk"
+text = "Пошук по нотатках: відпустка"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-057"
+lang = "uk"
+text = "Знайди нотатки, де є слово «лікар»"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-058"
+lang = "uk"
+text = "Пошукай нотатку про день народження Олени"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-059"
+lang = "en"
+text = "Find the note about the borscht recipe"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-060"
+lang = "en"
+text = "Search my notes for the word rent"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-061"
+lang = "en"
+text = "Find the repair man's number in my notes"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-062"
+lang = "en"
+text = "Where do my notes mention the insurance?"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-063"
+lang = "en"
+text = "Find the note about the present in Marigold Notes"
+tool = "search_notes"
+names_app = true
+
+[[request]]
+id = "d327-064"
+lang = "en"
+text = "Search notes: holiday"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-065"
+lang = "en"
+text = "Find the notes that contain the word doctor"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-066"
+lang = "en"
+text = "Look for the note about Olena's birthday"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-067"
+lang = "en"
+text = "Search Marigold Notes for the wifi instructions"
+tool = "search_notes"
+names_app = true
+
+[[request]]
+id = "d327-068"
+lang = "es"
+text = "Busca la nota sobre la receta de borsch"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-069"
+lang = "es"
+text = "Busca en mis notas la palabra alquiler"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-070"
+lang = "es"
+text = "Encuentra en mis notas el número del fontanero"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-071"
+lang = "es"
+text = "¿Dónde mencionan mis notas el seguro?"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-072"
+lang = "es"
+text = "Busca en Marigold Notes la nota sobre el regalo"
+tool = "search_notes"
+names_app = true
+
+[[request]]
+id = "d327-073"
+lang = "es"
+text = "Buscar en las notas: vacaciones"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-074"
+lang = "es"
+text = "Encuentra las notas que contienen la palabra médico"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-075"
+lang = "es"
+text = "Busca la nota sobre el cumpleaños de Olena"
+tool = "search_notes"
+names_app = false
+
+[[request]]
+id = "d327-076"
+lang = "uk"
+text = "Прочитай нотатку «Список покупок»"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-077"
+lang = "uk"
+text = "Відкрий нотатку про поїздку до Валенсії"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-078"
+lang = "uk"
+text = "Покажи текст нотатки «Пароль від роутера»"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-079"
+lang = "uk"
+text = "Що написано в нотатці «План на тиждень»?"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-080"
+lang = "uk"
+text = "Прочитай нотатку «Рецепт сирників» у Marigold Notes"
+tool = "read_note"
+names_app = true
+
+[[request]]
+id = "d327-081"
+lang = "uk"
+text = "Зачитай мені нотатку про зустріч із бухгалтером"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-082"
+lang = "uk"
+text = "Покажи вміст нотатки «Книжки»"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-083"
+lang = "uk"
+text = "Відкрий мою нотатку про ліки"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-084"
+lang = "en"
+text = "Read the note Shopping list"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-085"
+lang = "en"
+text = "Open the note about the trip to Valencia"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-086"
+lang = "en"
+text = "Show me the text of the note Weekly plan"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-087"
+lang = "en"
+text = "What does the note Garden ideas say?"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-088"
+lang = "en"
+text = "Read the note Pancake recipe in Marigold Notes"
+tool = "read_note"
+names_app = true
+
+[[request]]
+id = "d327-089"
+lang = "en"
+text = "Read me the note about the meeting with the accountant"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-090"
+lang = "en"
+text = "Show the contents of the note Books"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-091"
+lang = "en"
+text = "Open my note about the medicine"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-092"
+lang = "es"
+text = "Lee la nota Lista de la compra"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-093"
+lang = "es"
+text = "Abre la nota sobre el viaje a Valencia"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-094"
+lang = "es"
+text = "Muéstrame el texto de la nota Plan semanal"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-095"
+lang = "es"
+text = "¿Qué dice la nota Ideas para el jardín?"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-096"
+lang = "es"
+text = "Lee la nota Receta de tortitas en Marigold Notes"
+tool = "read_note"
+names_app = true
+
+[[request]]
+id = "d327-097"
+lang = "es"
+text = "Léeme la nota sobre la reunión con el gestor"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-098"
+lang = "es"
+text = "Muestra el contenido de la nota Libros"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-099"
+lang = "es"
+text = "Abre mi nota sobre las medicinas"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-100"
+lang = "es"
+text = "Quiero leer la nota sobre la mudanza"
+tool = "read_note"
+names_app = false
+
+[[request]]
+id = "d327-101"
+lang = "uk"
+text = "Створи нотатку про візит до стоматолога"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-102"
+lang = "uk"
+text = "Запиши нову нотатку: купити хліб і молоко"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-103"
+lang = "uk"
+text = "Додай нотатку з ідеєю подарунка для мами"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-104"
+lang = "uk"
+text = "Зроби нотатку «Подзвонити в сервіс у п'ятницю»"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-105"
+lang = "uk"
+text = "Створи в Marigold Notes нотатку про план ремонту"
+tool = "create_note"
+names_app = true
+
+[[request]]
+id = "d327-106"
+lang = "uk"
+text = "Нова нотатка: список справ на вихідні"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-107"
+lang = "uk"
+text = "Занотуй, що треба полити квіти в суботу"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-108"
+lang = "uk"
+text = "Створи нотатку «Питання до лікаря»"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-109"
+lang = "uk"
+text = "Додай у Marigold Notes нотатку з рецептом пирога"
+tool = "create_note"
+names_app = true
+
+[[request]]
+id = "d327-110"
+lang = "en"
+text = "Create a note about the dentist appointment"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-111"
+lang = "en"
+text = "Write a new note: buy bread and milk"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-112"
+lang = "en"
+text = "Add a note with a present idea for mum"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-113"
+lang = "en"
+text = "Make a note: call the repair shop on Friday"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-114"
+lang = "en"
+text = "Create a note about the renovation plan in Marigold Notes"
+tool = "create_note"
+names_app = true
+
+[[request]]
+id = "d327-115"
+lang = "en"
+text = "New note: to-do list for the weekend"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-116"
+lang = "en"
+text = "Jot down that the plants need watering on Saturday"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-117"
+lang = "en"
+text = "Create a note called Questions for the doctor"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-118"
+lang = "es"
+text = "Crea una nota sobre la cita con el dentista"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-119"
+lang = "es"
+text = "Escribe una nota nueva: comprar pan y leche"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-120"
+lang = "es"
+text = "Añade una nota con una idea de regalo para mamá"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-121"
+lang = "es"
+text = "Haz una nota: llamar al taller el viernes"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-122"
+lang = "es"
+text = "Crea en Marigold Notes una nota sobre el plan de reforma"
+tool = "create_note"
+names_app = true
+
+[[request]]
+id = "d327-123"
+lang = "es"
+text = "Nueva nota: lista de tareas para el fin de semana"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-124"
+lang = "es"
+text = "Apunta que hay que regar las plantas el sábado"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-125"
+lang = "es"
+text = "Crea una nota llamada Preguntas para el médico"
+tool = "create_note"
+names_app = false
+
+[[request]]
+id = "d327-126"
+lang = "uk"
+text = "Зміни текст нотатки «Список покупок»"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-127"
+lang = "uk"
+text = "Допиши в нотатку «Покупки» ще сир"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-128"
+lang = "uk"
+text = "Онови нотатку про поїздку: додай дату"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-129"
+lang = "uk"
+text = "Перейменуй нотатку «Ідеї» на «Ідеї проєкту»"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-130"
+lang = "uk"
+text = "Зміни нотатку «План на тиждень» у Marigold Notes"
+tool = "update_note"
+names_app = true
+
+[[request]]
+id = "d327-131"
+lang = "uk"
+text = "Виправ помилку в нотатці «Рецепт»"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-132"
+lang = "uk"
+text = "Заміни текст нотатки «Дім» на новий"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-133"
+lang = "uk"
+text = "Відредагуй нотатку про зустріч"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-134"
+lang = "en"
+text = "Change the text of the note Shopping list"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-135"
+lang = "en"
+text = "Add cheese to the note Shopping"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-136"
+lang = "en"
+text = "Update the note about the trip: add the date"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-137"
+lang = "en"
+text = "Rename the note Ideas to Project ideas"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-138"
+lang = "en"
+text = "Change the note Weekly plan in Marigold Notes"
+tool = "update_note"
+names_app = true
+
+[[request]]
+id = "d327-139"
+lang = "en"
+text = "Fix the typo in the note Recipe"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-140"
+lang = "en"
+text = "Replace the text of the note Home with the new one"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-141"
+lang = "en"
+text = "Edit the note about the meeting"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-142"
+lang = "en"
+text = "Append a line to my note Books"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-143"
+lang = "es"
+text = "Cambia el texto de la nota Lista de la compra"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-144"
+lang = "es"
+text = "Añade queso a la nota Compras"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-145"
+lang = "es"
+text = "Actualiza la nota sobre el viaje: añade la fecha"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-146"
+lang = "es"
+text = "Cambia el nombre de la nota Ideas a Ideas del proyecto"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-147"
+lang = "es"
+text = "Cambia la nota Plan semanal en Marigold Notes"
+tool = "update_note"
+names_app = true
+
+[[request]]
+id = "d327-148"
+lang = "es"
+text = "Corrige la errata de la nota Receta"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-149"
+lang = "es"
+text = "Sustituye el texto de la nota Casa por el nuevo"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-150"
+lang = "es"
+text = "Edita la nota sobre la reunión"
+tool = "update_note"
+names_app = false
+
+[[request]]
+id = "d327-151"
+lang = "uk"
+text = "Закріпи нотатку «Список покупок» угорі"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-152"
+lang = "uk"
+text = "Прикріпи нотатку про ліки на початок блокнота"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-153"
+lang = "uk"
+text = "Зроби нотатку «План на тиждень» закріпленою"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-154"
+lang = "uk"
+text = "Відкріпи нотатку «Старе»"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-155"
+lang = "uk"
+text = "Закріпи нотатку «Рецепт борщу» в Marigold Notes"
+tool = "pin_note"
+names_app = true
+
+[[request]]
+id = "d327-156"
+lang = "uk"
+text = "Постав нотатку «Важливе» першою в списку"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-157"
+lang = "uk"
+text = "Закріпи мою нотатку про оплату рахунків"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-158"
+lang = "uk"
+text = "Хочу, щоб нотатка «Дзвінки» була зверху"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-159"
+lang = "en"
+text = "Pin the note Shopping list to the top"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-160"
+lang = "en"
+text = "Pin the note about the medicine at the start of the notebook"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-161"
+lang = "en"
+text = "Make the note Weekly plan pinned"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-162"
+lang = "en"
+text = "Unpin the note Old stuff"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-163"
+lang = "en"
+text = "Pin the note Borscht recipe in Marigold Notes"
+tool = "pin_note"
+names_app = true
+
+[[request]]
+id = "d327-164"
+lang = "en"
+text = "Put the note Important first in the list"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-165"
+lang = "en"
+text = "Pin my note about paying the bills"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-166"
+lang = "en"
+text = "I want the note Calls to stay on top"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-167"
+lang = "es"
+text = "Fija la nota Lista de la compra arriba"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-168"
+lang = "es"
+text = "Fija la nota sobre las medicinas al principio de la libreta"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-169"
+lang = "es"
+text = "Deja fijada la nota Plan semanal"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-170"
+lang = "es"
+text = "Deja de fijar la nota Cosas viejas"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-171"
+lang = "es"
+text = "Fija la nota Receta de borsch en Marigold Notes"
+tool = "pin_note"
+names_app = true
+
+[[request]]
+id = "d327-172"
+lang = "es"
+text = "Pon la nota Importante la primera de la lista"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-173"
+lang = "es"
+text = "Fija mi nota sobre el pago de facturas"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-174"
+lang = "es"
+text = "Quiero que la nota Llamadas esté arriba"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-175"
+lang = "es"
+text = "Ancla la nota del horario del tren"
+tool = "pin_note"
+names_app = false
+
+[[request]]
+id = "d327-176"
+lang = "uk"
+text = "Видали стару нотатку «Чернетка»"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-177"
+lang = "uk"
+text = "Прибери нотатку про минулу відпустку"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-178"
+lang = "uk"
+text = "Видали нотатку «Список покупок»"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-179"
+lang = "uk"
+text = "Перемісти нотатку «Тест» у кошик"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-180"
+lang = "uk"
+text = "Видали нотатку «Старе» в Marigold Notes"
+tool = "delete_note"
+names_app = true
+
+[[request]]
+id = "d327-181"
+lang = "uk"
+text = "Стерти нотатку про вчорашню зустріч"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-182"
+lang = "uk"
+text = "Мені більше не потрібна нотатка «Пробна», видали її"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-183"
+lang = "uk"
+text = "Видали нотатку з рецептом, який не вдався"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-184"
+lang = "uk"
+text = "Прибери з Marigold Notes нотатку «Чернетка листа»"
+tool = "delete_note"
+names_app = true
+
+[[request]]
+id = "d327-185"
+lang = "en"
+text = "Delete the old note Draft"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-186"
+lang = "en"
+text = "Remove the note about last year's holiday"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-187"
+lang = "en"
+text = "Delete the note Shopping list"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-188"
+lang = "en"
+text = "Move the note Test to the trash"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-189"
+lang = "en"
+text = "Delete the note Old stuff in Marigold Notes"
+tool = "delete_note"
+names_app = true
+
+[[request]]
+id = "d327-190"
+lang = "en"
+text = "Erase the note about yesterday's meeting"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-191"
+lang = "en"
+text = "I no longer need the note Trial, delete it"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-192"
+lang = "en"
+text = "Delete the note with the recipe that failed"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-193"
+lang = "es"
+text = "Borra la nota vieja Borrador"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-194"
+lang = "es"
+text = "Elimina la nota sobre las vacaciones del año pasado"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-195"
+lang = "es"
+text = "Borra la nota Lista de la compra"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-196"
+lang = "es"
+text = "Mueve la nota Prueba a la papelera"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-197"
+lang = "es"
+text = "Borra la nota Cosas viejas en Marigold Notes"
+tool = "delete_note"
+names_app = true
+
+[[request]]
+id = "d327-198"
+lang = "es"
+text = "Elimina la nota sobre la reunión de ayer"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-199"
+lang = "es"
+text = "Ya no necesito la nota Provisional, bórrala"
+tool = "delete_note"
+names_app = false
+
+[[request]]
+id = "d327-200"
+lang = "es"
+text = "Borra la nota con la receta que salió mal"
+tool = "delete_note"
+names_app = false

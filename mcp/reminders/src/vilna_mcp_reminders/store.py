@@ -233,18 +233,25 @@ class Store:
                 changed = True
                 continue
             try:
-                if here > now:
-                    # Not yet rung: its own day at the anchor wall time, if still ahead.
-                    day = _series_day(item["repeat"], anchor.date(), due.date())
-                    same_day = datetime.combine(day, anchor.time()).astimezone()
-                    if same_day > now and same_day.date() == day:
-                        ring = same_day
-                    elif item["repeat"] in _DAYS:
-                        ring = next_ring(here, item["repeat"], now, item["anchor"])
-                    else:
-                        ring = here  # skipping it would lose a whole week or month
-                else:
-                    ring = here  # already due: shown once, then rescheduled as usual
+                # The pending ring belongs to one day of the series. Put it at the
+                # anchor wall time of that day in the current zone.
+                day = _series_day(item["repeat"], anchor.date(), due.date())
+                ring = datetime.combine(day, anchor.time()).astimezone()
+                if ring.date() != day and ring > now:
+                    ring = next_ring(here, item["repeat"], now, item["anchor"])
+                elif here > now and ring <= now:
+                    # Moved east past the anchor time of that day, but the stored
+                    # moment is still ahead: keep it, so the ring is shown once,
+                    # unless that would put a second ring on a later ring day.
+                    kept = here.date()
+                    later_ring_day = kept > day and kept in _ring_days(
+                        item["repeat"], anchor.date(), kept
+                    )
+                    ring = (
+                        next_ring(here, item["repeat"], now, item["anchor"])
+                        if later_ring_day
+                        else here
+                    )
             except ReminderError:
                 continue
             data["items"][index] = {**item, "due": ring.isoformat(timespec="minutes")}

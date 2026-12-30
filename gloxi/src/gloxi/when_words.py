@@ -43,6 +43,310 @@ _UNITS = ("minute", "hour", "day", "week", "month")
 REPEATS = ("daily", "weekdays", "weekends", "weekly", "fortnightly", "monthly", "yearly")
 _BYDAY = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 
+# D318: Spanish clock fractions right after the hour: "y media" (+30), "y cuarto" (+15),
+# "menos cuarto" (-15). Only these three; anything else after the hour is not guessed.
+_CLOCK_FRACTIONS = {"es": (("y media", 30), ("y cuarto", 15), ("menos cuarto", -15))}
+# D318: "and a half" right after an hour counted from now: "in an hour and a half".
+_HALF_MORE = {"es": "y media", "ca": "i mitja", "en": "and a half"}
+# D318: a weekday followed by "past": "el viernes pasado", "divendres passat".
+_PAST_AFTER = {"es": r"pasad[oa]s?", "ca": r"passat|passada|passats|passades"}
+# D318: a past-tense verb that tells a story about a day: "el domingo hice la compra".
+_PAST_VERBS = {
+    "es": (
+        r"hice|hiciste|hizo|hicimos|hicieron|fui|fuiste|fue|fuimos|fueron|estuve|estuviste|"
+        r"estuvo|estuvimos|estuvieron|tuve|tuviste|tuvo|tuvimos|tuvieron|dije|dijo|dijimos|"
+        r"vinieron|vino|llegue|llego|llegamos|compre|compro|compramos|vi|vio|vimos|hubo"
+    ),
+    # "divendres vaig al metge" is "on Friday I go to the doctor": before "a" it is not past.
+    "ca": r"(?:vaig|vas|va|vam|vau|van|varem|vareu)(?!\s+a(?:ls?|mb)?(?!\w))",
+    "en": r"did|was|were|went|had",
+}
+
+
+# D319: spoken forms the rules missed, each rewritten into a form the rules already read.
+# Every pattern is narrow: it names its own words, and anything beside it that could change
+# the meaning is left alone (the phrase then stays unread, as before).
+
+_D319_EN_HOURS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+}  # fmt: skip
+_D319_CA_HOURS = {
+    "una": 1, "dues": 2, "dos": 2, "tres": 3, "quatre": 4, "cinc": 5, "sis": 6,
+    "set": 7, "vuit": 8, "nou": 9, "deu": 10, "onze": 11, "dotze": 12,
+}  # fmt: skip
+_D319_UK_ORD = {
+    "першу": 1, "другу": 2, "третю": 3, "четверту": 4, "п'яту": 5, "шосту": 6,
+    "сьому": 7, "восьму": 8, "дев'яту": 9, "десяту": 10, "одинадцяту": 11, "дванадцяту": 12,
+}  # fmt: skip
+_D319_UK_NOM = {
+    "перша": 1, "друга": 2, "третя": 3, "четверта": 4, "п'ята": 5, "шоста": 6,
+    "сьома": 7, "восьма": 8, "дев'ята": 9, "десята": 10, "одинадцята": 11, "дванадцята": 12,
+}  # fmt: skip
+# A past day: the words, and how many days back.
+_D319_PAST_DAYS = {
+    "uk": ((r"позавчора", 2),),
+    "en": ((r"(?:the\s+)?day\s+before\s+yesterday", 2), (r"yesterday", 1)),
+    "es": ((r"anteayer|antes\s+de\s+ayer", 2),),
+    "ca": ((r"abans-d'ahir|despus-ahir", 2),),
+}  # fmt: skip
+_D319_MIDNIGHT = {
+    "uk": r"(?:рівно\s+)?опівночі",
+    "en": r"midnight",
+    "es": r"medianoche",
+    "ca": r"mitjanit",
+}
+_D319_HALF_HOUR = {
+    "uk": r"через\s+пів\s+години",
+    "en": r"in\s+half\s+an\s+hour",
+    "es": r"(?:en|dentro\s+de)\s+media\s+hora",
+    "ca": r"(?:d'aqui\s+a|d'aqui|en)\s+mitja\s+hora",
+}
+_D319_HALF_HOUR_TO = {
+    "uk": "через 30 хвилин",
+    "en": "in 30 minutes",
+    "es": "en 30 minutos",
+    "ca": "d'aqui a 30 minuts",
+}
+
+
+_D319_GUARDS = {
+    "uk": r"до|перед|після|не|за|по|від|з",
+    "en": r"before|after|by|until|till|not|past|since|from",
+    "es": r"antes|despues|hasta|desde|no",
+    "ca": r"abans|despres|fins|des|no",
+}
+_D319_ARTICLES = r"(?:\s+(?:del|de|d'|the|el|la|l'))?"
+
+
+def _d319_sub_unguarded(lang: str, pattern: str, repl, text: str) -> str:
+    """Replace ``pattern`` unless a guard word (with an article) stands right before it."""
+    tail = r"\s*$"
+    body = rf"(?<!\w)(?:{_D319_GUARDS[lang]})" + ("" if lang == "uk" else _D319_ARTICLES) + tail
+    guard = re.compile(body)
+
+    def one(m: re.Match[str]) -> str:
+        if guard.search(m.string[: m.start()]):
+            return m.group(0)
+        return repl(m) if callable(repl) else m.expand(repl)
+
+    return re.sub(pattern, one, text)
+
+
+def _d319_hour(word: str, names: dict[str, int]) -> int | None:
+    hour = int(word) if word.isdigit() else names.get(word, 0)
+    return hour if 1 <= hour <= 12 else None
+
+
+def _d319_clock(hour: int, minute: int) -> str:
+    """A clock written without a leading zero, so that 1 to 6 is asked about as "6:30" is."""
+    return f"{hour}:{minute:02d}"
+
+
+def _d319_spoken(lang: str, folded: str, today: date) -> str:
+    """`folded` with the spoken forms of D319 written as the rules already read them."""
+    text = folded
+
+    # Past days: "позавчора", "the day before yesterday", "anteayer", "abans-d'ahir".
+    for words, back in _D319_PAST_DAYS.get(lang, ()):
+        text = _d319_sub_unguarded(
+            lang,
+            rf"(?<![\w'-])(?:{words})(?![\w'-])",
+            f" {(today - timedelta(days=back)).isoformat()} ",
+            text,
+        )
+
+    if lang == "uk":
+        # "через 5 діб": the genitive plural of "доба".
+        text = re.sub(r"(?<!\w)діб(?!\w)", "днів", text)
+        # "через півтори години".
+        text = re.sub(r"(?<!\w)через\s+півтори\s+години(?!\w)", " через 90 хвилин ", text)
+        # "о пів на сьому", "пів на десяту": half past the hour before.
+        ords = "|".join(_D319_UK_ORD)
+        text = re.sub(
+            rf"(?<!\w)пів\s+на\s+({ords})(?!\w)",
+            lambda m: f" пів на {_D319_UK_ORD[m.group(1)]} ",
+            text,
+        )
+        # "чверть на сьому" = 6:15.
+        text = re.sub(
+            rf"(?<!\w)чверть\s+на\s+({ords})(?!\w)",
+            lambda m: _d319_clock(_D319_UK_ORD[m.group(1)] - 1 or 12, 15),
+            text,
+        )
+        # "за чверть шоста" = 5:45. "за" also means "before", so the whole form is needed.
+        noms = "|".join(_D319_UK_NOM)
+        text = re.sub(
+            rf"(?<!\w)за\s+чверть\s+({noms})(?!\w)",
+            lambda m: _d319_clock(_D319_UK_NOM[m.group(1)] - 1 or 12, 45),
+            text,
+        )
+
+    if lang == "ca":
+        hours = "|".join(_D319_CA_HOURS)
+        # "dos quarts de set" = 6:30, "tres quarts de sis" = 5:45, "un quart de vuit" = 7:15.
+        quarters = {"1": 15, "un": 15, "2": 30, "3": 45}
+
+        def _quarter(m: re.Match[str]) -> str:
+            hour = _D319_CA_HOURS.get(m.group(2)) or int(m.group(2))
+            if not 1 <= hour <= 12:
+                return m.group(0)
+            return _d319_clock((hour - 2) % 12 + 1, quarters[m.group(1)])
+
+        text = re.sub(
+            rf"(?<![\w'])(un|1|2|3)\s+quarts?\s+de\s+({hours}|\d{{1,2}})(?!\w)",
+            _quarter,
+            text,
+        )
+        # "a les nou del matí": an hour in words right after "a les" / "a la".
+        text = re.sub(
+            rf"(?<!\w)(a\s+les|a\s+la)\s+({hours})(?!\w)",
+            lambda m: f"{m.group(1)} {_D319_CA_HOURS[m.group(2)]}",
+            text,
+        )
+        # "els divendres": the plural with the article means every Friday.
+        plurals = (
+            "dilluns",
+            "dimarts",
+            "dimecres",
+            "dijous",
+            "divendres",
+            "dissabtes",
+            "diumenges",
+        )
+        singular = (
+            "dilluns",
+            "dimarts",
+            "dimecres",
+            "dijous",
+            "divendres",
+            "dissabte",
+            "diumenge",
+        )
+        for plural, single in zip(plurals, singular, strict=True):
+            text = re.sub(
+                rf"(?<!\w)(?<!no\s)els\s+{plural}(?!\w)(?!\s+(?:no|i|o)(?!\w))",
+                f"cada {single}",
+                text,
+            )
+        # "al migdia".
+        text = _d319_sub_unguarded(lang, r"(?<!\w)migdia(?!\w)", "12:00", text)
+        # "en cinc dies", "d'aquí a dues setmanes".
+        counts = {"un": 1, "una": 1, "dos": 2, "dues": 2, "tres": 3, "quatre": 4, "cinc": 5,
+                  "sis": 6, "set": 7, "vuit": 8, "nou": 9, "deu": 10}  # fmt: skip
+        units = "|".join(_list(lang, "units"))
+        text = re.sub(
+            rf"(?<!\w)(d'aqui\s+a|d'aqui|en)\s+({'|'.join(counts)})\s+({units})(?!\w)",
+            lambda m: f"{m.group(1)} {counts[m.group(2)]} {m.group(3)}",
+            text,
+        )
+        # "el primer de gener".
+        months = "|".join(_list(lang, "months"))
+        text = re.sub(rf"(?<!\w)(?:el\s+)?primer\s+de\s+(?=(?:{months})(?!\w))", " 1 de ", text)
+
+    if lang == "es":
+        # "a las once": "once" is left out of the number words, as it is English too.
+        text = re.sub(
+            r"(?<!\w)(a\s+las)\s+once(?!\w)(?!\s+(?:y|menos)\s+(?:media|cuarto)(?!\w))",
+            r"\1 11",
+            text,
+        )
+        # "el primero de enero".
+        months = "|".join(_list(lang, "months"))
+        text = re.sub(rf"(?<!\w)(?:el\s+)?primero\s+de\s+(?=(?:{months})(?!\w))", " 1 de ", text)
+
+    if lang == "en":
+        hours = "|".join(_D319_EN_HOURS)
+        hour_word = rf"(\d{{1,2}}|{hours})(?!\s*[ap]\.?m\b)"
+
+        def _half_past(m: re.Match[str]) -> str:
+            hour = _d319_hour(m.group(1), _D319_EN_HOURS)
+            return _d319_clock(hour, 30) if hour else m.group(0)
+
+        def _quarter(delta: int, minute: int):
+            def repl(m: re.Match[str]) -> str:
+                hour = _d319_hour(m.group(1), _D319_EN_HOURS)
+                if not hour:
+                    return m.group(0)
+                return _d319_clock((hour - 1 + delta) % 12 + 1, minute)
+
+            return repl
+
+        text = re.sub(rf"(?<!\w)half\s+past\s+{hour_word}(?!\w)", _half_past, text)
+        text = re.sub(rf"(?<!\w)(?:a\s+)?quarter\s+past\s+{hour_word}(?!\w)", _quarter(0, 15), text)
+        text = re.sub(rf"(?<!\w)(?:a\s+)?quarter\s+to\s+{hour_word}(?!\w)", _quarter(-1, 45), text)
+        # "9 in the morning", "8 in the evening", "11 at night": the part of the day makes
+        # the bare number a clock.
+        text = re.sub(
+            r"(?:^|(?<=\bme )|(?<=\bat ))(\d{1,2})"
+            r"\s+(in\s+the\s+morning|in\s+the\s+evening|in\s+the\s+afternoon|at\s+night)(?!\w)",
+            r" at \1 \2 ",
+            text,
+        )
+        # "the 2nd of January", "15th of March".
+        months = "|".join(_list(lang, "months"))
+        text = re.sub(
+            rf"(?<![\w.:])(\d{{1,2}})(?:st|nd|rd|th)\s+of\s+({months})(?!\w)", r" \1 \2 ", text
+        )
+        # "two weeks from now", "a week from tomorrow", "a fortnight from Friday".
+        text = _d319_from(text, today)
+
+    # "in half an hour", "через пів години", "en media hora", "d'aquí a mitja hora".
+    half = _D319_HALF_HOUR.get(lang)
+    if half:
+        text = re.sub(rf"(?<!\w){half}(?!\w)", f" {_D319_HALF_HOUR_TO[lang]} ", text)
+    midnight = _D319_MIDNIGHT.get(lang)
+    if midnight:
+        text = _d319_sub_unguarded(lang, rf"(?<!\w)(?:{midnight})(?!\w)", "00:00", text)
+    return re.sub(r"[ \t]+", " ", text)
+
+
+_D319_FROM = re.compile(
+    r"(?<!\w)(\d{1,2}|an?)\s+(fortnight|weeks?|days?)\s+from\s+(now|tomorrow|monday|tuesday|"
+    r"wednesday|thursday|friday|saturday|sunday)(?!\w)"
+)
+_D319_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def _d319_from(text: str, today: date) -> str:
+    def repl(m: re.Match[str]) -> str:
+        count = 1 if m.group(1) in ("a", "an") else int(m.group(1))
+        unit = m.group(2)
+        days = count * (14 if unit == "fortnight" else 7 if unit.startswith("week") else 1)
+        anchor = m.group(3)
+        if count <= 0:
+            return m.group(0)
+        if anchor == "now":
+            if re.match(rf"\s+(?:on\s+)?(?:{'|'.join(_D319_WEEKDAYS)})(?!\w)", text[m.end() :]):
+                return m.group(0)  # "two weeks from now on Friday": which day is not clear
+            base = today
+        elif anchor == "tomorrow":
+            base = today + timedelta(days=1)
+        else:
+            ahead = (_D319_WEEKDAYS.index(anchor) - today.weekday()) % 7
+            if ahead == 0:
+                return m.group(0)  # "from Friday" said on a Friday: today or next Friday
+            base = today + timedelta(days=ahead)
+        return f" {(base + timedelta(days=days)).isoformat()} "
+
+    return _D319_FROM.sub(repl, text)
+
+
+# D319: D318 leftovers that are wrong values, left to the model instead.
+def _d319_unsure(lang: str, folded: str) -> bool:
+    if lang == "en":
+        # "in a week and a half": the half week is dropped.
+        if re.search(
+            r"(?<!\w)in\s+(?:\d{1,2}|an?)\s+(?:days?|weeks?)\s+and\s+a\s+half(?!\w)", folded
+        ):
+            return True
+        # "Sunday past": the Sunday that has gone, read as the next one.
+        names = "|".join(_list(lang, "weekdays"))
+        if re.search(rf"(?<!\w)(?:{names})\s+past(?!\w)", folded):
+            return True
+    # "середа це канал": a definition, as "середа — це канал".
+    return lang == "uk" and bool(re.search(r"(?<!\w)(?:середа|субота|п'ятниця)\s+це(?!\w)", folded))
+
 
 @dataclass(frozen=True)
 class When:
@@ -169,7 +473,9 @@ def _offset(lang: str, text: _Text) -> tuple[str, int] | None:
     return None
 
 
-def _offsets_in(lang: str, text: _Text, today: date) -> tuple[list[int], list[date], bool]:
+def _offsets_in(
+    lang: str, text: _Text, today: date, folded: str = ""
+) -> tuple[list[int], list[date], bool]:
     """ "In N units" and its likes: minutes, days, and whether something went wrong."""
     data = _data()[lang]
     minutes: list[int] = []
@@ -184,9 +490,19 @@ def _offsets_in(lang: str, text: _Text, today: date) -> tuple[list[int], list[da
                 rf"{_words(lang, 'in_post')}(?!\w)"
             )
         for match in text.take(pattern):
+            if unit == "week" and re.match(r"\s+santa(?!\w)", folded[match.end() :]):
+                continue  # "Semana Santa" is a holiday, not "in a week"
             count = _count(lang, match.group(1))
             if unit in ("minute", "hour"):
                 total = count * (60 if unit == "hour" else 1)
+                more = _HALF_MORE.get(lang) if unit == "hour" else None
+                half = re.match(rf"\s+{more}(?!\w)", text.text[match.end() :]) if more else None
+                if half:
+                    # "and a half and a half" is not a length the rules read.
+                    again = rf"\s+{more}(?!\w)"
+                    if re.match(again, text.text[match.end() + half.end() :]):
+                        bad = True
+                    total += 30
                 if 0 < total <= MAX_MINUTES:
                     minutes.append(total)
                 else:
@@ -437,19 +753,52 @@ def _clock(lang: str, text: _Text) -> tuple[list[time], bool, bool]:
         rf"{prefix}(?<![\d.:])([01]?\d|2[0-3])()(?:\s?(?:{post}))?(?![\w:.]\d)(?!\w)",
         rf"(?<![\d.:])([01]?\d|2[0-3])()\s?(?:{post})(?!\w)",
     )
+    spans: list[int] = []
     for pattern in patterns:
         for match in text.take(pattern):
             written = match.group(1)
             times.append((int(written), int(match.group(2) or 0), written.startswith("0")))
+            spans.append(match.end())
     for word, hour in (("noon|опівдні|полудень|mediodia|mittag|midi|mezzogiorno", 12),):
         if text.take(_bounded(_fold(word))):
             times.append((hour, 0, True))
 
+    # D318: "a las seis y media", "a las siete y cuarto", "a las seis menos cuarto".
+    # The hour itself is already blanked, so the fraction is looked for right after one
+    # of the spans the hour patterns took.
+    shifted: set[int] = set()
+    fractions = _CLOCK_FRACTIONS.get(lang, ())
+    if fractions and len(times) == 1 and len(spans) == 1:
+        hour, minute, fixed = times[0]
+        tail = text.text[spans[0] :]
+        for word, delta in fractions:
+            if not re.match(rf"\s+{re.escape(word)}(?!\w)", tail):
+                continue
+            if minute == 0 and not fixed and 0 <= hour <= 23:
+                minute += delta
+                if minute < 0:
+                    minute += 60
+                    hour = (hour - 1) % 24
+                times[0] = (hour, minute, fixed)
+                shifted.add(0)
+                begin = spans[0] + len(tail) - len(tail.lstrip())
+                stop = spans[0] + re.match(rf"\s+{re.escape(word)}", tail).end()
+                if re.match(r"\s+(?:y|menos)\s+(?:media|cuarto)(?!\w)", text.text[stop:]):
+                    unread = True  # "seis y media y cuarto": not one time
+                text.used += stop - begin
+                text.text = text.text[:begin] + " " * (stop - begin) + text.text[stop:]
+            else:
+                unread = True  # "6:15 y media": not a form the rules read
+            break
+
     part = _part_of_day(lang, text)
     out: list[time] = []
     either = False
-    for hour, minute, fixed in times:
-        either = either or (not fixed and not part and 1 <= hour <= 6)
+    for index, (hour, minute, fixed) in enumerate(times):
+        # A spoken "six thirty" is not asked about, as the D312 expectations have it;
+        # a time moved back before the hour ("menos cuarto") keeps the question.
+        late_half = index in shifted and hour == 6 and minute > 0
+        either = either or (not fixed and not part and 1 <= hour <= 6 and not late_half)
         if not fixed:
             if part == "pm" and hour < 12:
                 hour += 12
@@ -468,8 +817,10 @@ def _clock(lang: str, text: _Text) -> tuple[list[time], bool, bool]:
 
 def _read(lang: str, folded: str, now: datetime) -> _Reading:
     today = now.date()
+    folded = _d319_spoken(lang, folded, today)
+    d319_unsure = _d319_unsure(lang, folded)
     text = _Text(folded)
-    unsure = bool(re.search(_bounded(_words(lang, "anywhere")), folded))
+    unsure = d319_unsure or bool(re.search(_bounded(_words(lang, "anywhere")), folded))
 
     # "in the morning" and "de la mañana" hold words that also name a day.
     morning_words = _Text(folded)
@@ -484,7 +835,7 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
     endless = not (rrule and _bounded_repeat(lang, folded, bool(repeat)))
     month_days = _month_days(lang, text) if rrule == "FREQ=MONTHLY" else set()
     offset = _offset(lang, text)
-    minutes, days, bad = _offsets_in(lang, text, today)
+    minutes, days, bad = _offsets_in(lang, text, today, folded)
     # What is read already ("a week before", "po 3 dienų") holds no guard word, and neither
     # does "the day after tomorrow".
     after_words = _Text(text.text)
@@ -531,12 +882,32 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
 
     # A word right before a date that turns it round: "before Friday", "не в понеділок".
     guard = _words(lang, "guard")
+    # D318: "del" and "dels" are "de" with the article; written as "de" plus spaces, the
+    # positions stay the same and the guard sees the day that follows.
+    guarded = re.sub(r"(?<!\w)del(?!\w)", "de ", guarded)
+    guarded = re.sub(r"(?<!\w)dels(?!\w)", "de  ", guarded)
     for match in re.finditer(rf"(?<!\w){guard}\s+(?:\w{{1,3}}\s+)?(\S+)", guarded):
         start = match.start(1)
         if start < len(day_text.text) and hidden[start] != " " and day_text.text[start] == " ":
             unsure = True
         read_as_day = start < len(guarded) and guarded[start] != " " and hidden[start] == " "
         if read_as_day and not any(s <= start < e for s, e in part_spans):
+            unsure = True
+
+    # D318: "el viernes pasado", "divendres passat": the weekday is over, as "last Friday".
+    past_after = _PAST_AFTER.get(lang)
+    if past_after and weekdays:
+        names = "|".join(_list(lang, "weekdays"))
+        if re.search(rf"(?<!\w)(?:{names})\s+(?:{past_after})(?!\w)", folded):
+            unsure = True
+    # D318: a story in the past tense about a day is not a time to remind of.
+    verbs = _PAST_VERBS.get(lang)
+    if verbs and (weekdays or days or dates) and re.search(rf"(?<!\w)(?:{verbs})(?!\w)", folded):
+        unsure = True
+    # D318: "середа — це канал": a weekday that a sentence defines is not a date.
+    if lang == "uk" and weekdays:
+        names = "|".join(_list(lang, "weekdays"))
+        if re.search(rf"(?<!\w)(?:{names})\s*[—–-]\s*це(?!\w)", folded):
             unsure = True
 
     clocks, either, unread = _clock(lang, text)

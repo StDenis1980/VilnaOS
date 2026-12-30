@@ -432,15 +432,42 @@ jobs:
           python3 tools/test_tester_selfcheck.py
           python3 tools/test_questionnaire_score.py
           python3 tools/test_dualboot_report.py
-      - name: The checks survive hostile input
-        # About 45 minutes. A pull request runs it only when it changes tools/
-        # or this file; every push to main and the nightly run always do.
+      - name: The shards of the hostile tests cover every test
         if: steps.changed.outputs.checks == 'true'
-        run: |
-          python3 tools/test_hostile_checks.py
+        run: python3 tools/test_hostile_shards.py
       - name: The quality report works
         run: |
           python3 tools/test_quality_report.py
+
+  hostile-shards:
+    # The hostile tests of the checks, in 8 parallel shards (about 45 minutes in one
+    # process). tools/hostile_shards.py gives every test to a shard; the union of the
+    # shards is the whole suite, and the step above checks that.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # The pull request's merge commit and its base, as in the licences job.
+          fetch-depth: 2
+      - name: Did this pull request change the checks themselves?
+        id: changed
+        run: |
+          checks=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(git diff --no-renames --name-only HEAD^1 HEAD)
+            grep -qE '^(tools/|\.github/workflows/ci\.yml$)' <<<"$files" || checks=false
+          fi
+          echo "checks=$checks" >> "$GITHUB_OUTPUT"
+      - name: The checks survive hostile input (shard ${{ matrix.shard }}/8)
+        if: steps.changed.outputs.checks == 'true'
+        env:
+          VILNA_HOSTILE_SHARD: ${{ matrix.shard }}/8
+        run: python3 tools/hostile_shards.py
 
   gloxi:
     runs-on: ubuntu-latest
@@ -516,6 +543,13 @@ jobs:
           uv run pytest ../tools/test_check_crisis_lines.py
           uv run pytest ../tools/test_check_site_numbers.py
           uv run pytest ../tools/test_help_d315.py
+          uv run pytest ../tools/test_check_mime_defaults.py
+          uv run pytest ../tools/test_check_unit_packages.py
+          uv run pytest ../tools/test_check_untranslated_ui.py
+          uv run pytest ../tools/test_help_d334.py
+          uv run pytest ../tools/test_oom_report.py
+          uv run pytest ../tools/test_orphan_state.py
+          uv run pytest ../tools/test_settings_words_d336.py
           uv run pytest ../tools/test_check_cra_docs.py
           uv run pytest ../tools/test_advisory_page.py
           PYTHONPATH=../mcp/websearch/src uv run pytest tests/test_web_search_setup_d311.py
@@ -523,6 +557,7 @@ jobs:
           VILNA_CHECK_SITE_NUMBERS=1 uv run python ../tools/check_site_numbers.py
           VILNA_CHECK_CRA_DOCS=1 uv run python ../tools/check_cra_docs.py
           VILNA_NETWORK_ENDPOINTS=1 uv run python ../tools/network_endpoints.py
+          VILNA_CHECK_UNIT_PACKAGES=1 uv run python ../tools/check_unit_packages.py
       # The window needs PyGObject, which uv's Python has not: the system one runs it.
       - name: What the chat window tells a screen reader (#775)
         if: matrix.python == '3.13'

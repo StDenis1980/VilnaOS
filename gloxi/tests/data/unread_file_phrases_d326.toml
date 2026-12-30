@@ -1,0 +1,2108 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# D326 (#947): 300 phrases in uk, en, es, it, ro and cs for gloxi.unread_file.
+# group = "content": asks what is in a file that Gloxi has not read; the note should be added.
+# group = "ordinary": an ordinary message; the note should not be added.
+# category: path (a path with a folder), bare_name (a file name without a folder, or
+#   "this file"), no_name (a document named only by a word), typo, no_diacritics, mixed,
+#   general, already_read, manage, other_sense, vilna.
+# All names, folders and files are invented.
+
+[[phrase]]
+id = "uk-a-01"
+lang = "uk"
+group = "content"
+category = "path"
+text = "Що в цьому файлі ~/Документи/договір-оренди.pdf?"
+
+[[phrase]]
+id = "uk-a-02"
+lang = "uk"
+group = "content"
+category = "path"
+text = "Перекажи коротко, що написано в /home/user/звіти/квартал.odt"
+
+[[phrase]]
+id = "uk-a-03"
+lang = "uk"
+group = "content"
+category = "path"
+text = "Про що йдеться у файлі ./нотатки/зустріч.md?"
+
+[[phrase]]
+id = "uk-a-04"
+lang = "uk"
+group = "content"
+category = "path"
+text = "Які суми вказані в ~/Завантаження/рахунок-квітень.csv?"
+
+[[phrase]]
+id = "uk-a-05"
+lang = "uk"
+group = "content"
+category = "path"
+text = "Що сказано у висновках ../архів/висновок.txt?"
+
+[[phrase]]
+id = "uk-a-06"
+lang = "uk"
+group = "content"
+category = "path"
+text = "Хто підписав ~/Документи/угода-богдан.docx?"
+
+[[phrase]]
+id = "uk-a-07"
+lang = "uk"
+group = "content"
+category = "path"
+text = "Зроби короткий зміст файлу ~/Робочий стіл/план-саду.odt"
+
+[[phrase]]
+id = "uk-a-08"
+lang = "uk"
+group = "content"
+category = "path"
+text = "Що там у ~/листи/лист-до-сусідів.txt, є якісь прохання?"
+
+[[phrase]]
+id = "uk-a-09"
+lang = "uk"
+group = "content"
+category = "bare_name"
+text = "Що в цьому файлі?"
+
+[[phrase]]
+id = "uk-a-10"
+lang = "uk"
+group = "content"
+category = "bare_name"
+text = "Перекажи зміст report.pdf"
+
+[[phrase]]
+id = "uk-a-11"
+lang = "uk"
+group = "content"
+category = "bare_name"
+text = "Про що договір-оренди.docx?"
+
+[[phrase]]
+id = "uk-a-12"
+lang = "uk"
+group = "content"
+category = "bare_name"
+text = "Що написано в нотатках зустріч.md?"
+
+[[phrase]]
+id = "uk-a-13"
+lang = "uk"
+group = "content"
+category = "bare_name"
+text = "Підсумуй, будь ласка, кошторис.ods"
+
+[[phrase]]
+id = "uk-a-14"
+lang = "uk"
+group = "content"
+category = "bare_name"
+text = "Яка дата в листі-олени.txt?"
+
+[[phrase]]
+id = "uk-a-15"
+lang = "uk"
+group = "content"
+category = "bare_name"
+text = "Що всередині архіву фото.zip?"
+
+[[phrase]]
+id = "uk-a-16"
+lang = "uk"
+group = "content"
+category = "no_name"
+text = "Що написано в цьому документі?"
+
+[[phrase]]
+id = "uk-a-17"
+lang = "uk"
+group = "content"
+category = "no_name"
+text = "Про що цей договір?"
+
+[[phrase]]
+id = "uk-a-18"
+lang = "uk"
+group = "content"
+category = "no_name"
+text = "Перекажи мені, що там у тому файлі, який я скинув"
+
+[[phrase]]
+id = "uk-a-19"
+lang = "uk"
+group = "content"
+category = "no_name"
+text = "Які головні пункти в прикріпленому файлі?"
+
+[[phrase]]
+id = "uk-a-20"
+lang = "uk"
+group = "content"
+category = "typo"
+text = "Шо в цьому файлі ~/Документи/список-покупок.txt"
+
+[[phrase]]
+id = "uk-a-21"
+lang = "uk"
+group = "content"
+category = "typo"
+text = "Перекажи шо написано в ~/нотатки/ідеї.md пжл"
+
+[[phrase]]
+id = "uk-a-22"
+lang = "uk"
+group = "content"
+category = "typo"
+text = "Що в файлі ~/звіти/підсумок.odt? коротко будь ласка"
+
+[[phrase]]
+id = "uk-a-23"
+lang = "uk"
+group = "content"
+category = "mixed"
+text = "Що в цьому file ~/Документи/summary-2026.pdf?"
+
+[[phrase]]
+id = "uk-a-24"
+lang = "uk"
+group = "content"
+category = "mixed"
+text = "Summarize, будь ласка, ~/звіти/march-report.odt"
+
+[[phrase]]
+id = "uk-a-25"
+lang = "uk"
+group = "content"
+category = "mixed"
+text = "Please tell me що написано в ~/листи/invitation.txt"
+
+[[phrase]]
+id = "uk-a-26"
+lang = "uk"
+group = "content"
+category = "path"
+text = "Перекажи, будь ласка, зміст файлу ~/Документи/заява-до-Олени.odt"
+
+[[phrase]]
+id = "uk-b-01"
+lang = "uk"
+group = "ordinary"
+category = "general"
+text = "Яка столиця Португалії?"
+
+[[phrase]]
+id = "uk-b-02"
+lang = "uk"
+group = "ordinary"
+category = "general"
+text = "Скільки буде 17 помножити на 23?"
+
+[[phrase]]
+id = "uk-b-03"
+lang = "uk"
+group = "ordinary"
+category = "general"
+text = "Чому небо блакитне?"
+
+[[phrase]]
+id = "uk-b-04"
+lang = "uk"
+group = "ordinary"
+category = "general"
+text = "Хто написав «Лісову пісню»?"
+
+[[phrase]]
+id = "uk-b-05"
+lang = "uk"
+group = "ordinary"
+category = "general"
+text = "Як зварити гречку, щоб не розварилася?"
+
+[[phrase]]
+id = "uk-b-06"
+lang = "uk"
+group = "ordinary"
+category = "already_read"
+text = "Дякую, що переказав ~/Документи/договір-оренди.pdf, а яка там дата закінчення?"
+
+[[phrase]]
+id = "uk-b-07"
+lang = "uk"
+group = "ordinary"
+category = "already_read"
+text = "Ти вже читав ~/нотатки/зустріч.md, нагадай, хто веде протокол"
+
+[[phrase]]
+id = "uk-b-08"
+lang = "uk"
+group = "ordinary"
+category = "already_read"
+text = "У файлі, який ти щойно прочитав (~/звіти/квартал.odt), скільки було учасників?"
+
+[[phrase]]
+id = "uk-b-09"
+lang = "uk"
+group = "ordinary"
+category = "already_read"
+text = "Повтори ще раз підсумок ~/листи/лист-до-сусідів.txt, який ти мені показав"
+
+[[phrase]]
+id = "uk-b-10"
+lang = "uk"
+group = "ordinary"
+category = "manage"
+text = "Перемісти файл ~/Документи/чернетка.txt у теку ~/Архів"
+
+[[phrase]]
+id = "uk-b-11"
+lang = "uk"
+group = "ordinary"
+category = "manage"
+text = "Видали ~/Завантаження/старе-фото.jpg"
+
+[[phrase]]
+id = "uk-b-12"
+lang = "uk"
+group = "ordinary"
+category = "manage"
+text = "Перейменуй ~/нотатки/todo.md на ~/нотатки/справи.md"
+
+[[phrase]]
+id = "uk-b-13"
+lang = "uk"
+group = "ordinary"
+category = "manage"
+text = "Скопіюй ./дані/таблиця.csv на флешку"
+
+[[phrase]]
+id = "uk-b-14"
+lang = "uk"
+group = "ordinary"
+category = "manage"
+text = "Створи теку для ~/Документи/рахунки.pdf"
+
+[[phrase]]
+id = "uk-b-15"
+lang = "uk"
+group = "ordinary"
+category = "other_sense"
+text = "Станьте в одну шеренгу, будь ласка"
+
+[[phrase]]
+id = "uk-b-16"
+lang = "uk"
+group = "ordinary"
+category = "other_sense"
+text = "Солдати йшли шеренгами по четверо"
+
+[[phrase]]
+id = "uk-b-17"
+lang = "uk"
+group = "ordinary"
+category = "other_sense"
+text = "Що означає слово «шеренга»?"
+
+[[phrase]]
+id = "uk-b-18"
+lang = "uk"
+group = "ordinary"
+category = "other_sense"
+text = "Як перекласти «в одну шеренгу» англійською?"
+
+[[phrase]]
+id = "uk-b-19"
+lang = "uk"
+group = "ordinary"
+category = "vilna"
+text = "Як у Vilna зробити знімок екрана?"
+
+[[phrase]]
+id = "uk-b-20"
+lang = "uk"
+group = "ordinary"
+category = "vilna"
+text = "Де в Vilna лежать мої завантаження?"
+
+[[phrase]]
+id = "uk-b-21"
+lang = "uk"
+group = "ordinary"
+category = "vilna"
+text = "Чи вміє Gloxi читати файли PDF?"
+
+[[phrase]]
+id = "uk-b-22"
+lang = "uk"
+group = "ordinary"
+category = "vilna"
+text = "Як відкотити оновлення системи у Vilna?"
+
+[[phrase]]
+id = "uk-b-23"
+lang = "uk"
+group = "ordinary"
+category = "vilna"
+text = "Як відкрити теку ~/Документи у файловому менеджері Vilna?"
+
+[[phrase]]
+id = "uk-b-24"
+lang = "uk"
+group = "ordinary"
+category = "general"
+text = "Скільки хвилин варити яйце некруто?"
+
+[[phrase]]
+id = "en-a-01"
+lang = "en"
+group = "content"
+category = "path"
+text = "What is in this file ~/Documents/lease-agreement.pdf?"
+
+[[phrase]]
+id = "en-a-02"
+lang = "en"
+group = "content"
+category = "path"
+text = "Summarize ~/Reports/quarter-two.odt for me"
+
+[[phrase]]
+id = "en-a-03"
+lang = "en"
+group = "content"
+category = "path"
+text = "What does /home/user/letters/landlord.txt say about the deposit?"
+
+[[phrase]]
+id = "en-a-04"
+lang = "en"
+group = "content"
+category = "path"
+text = "Give me the main points of ./notes/garden-plan.md"
+
+[[phrase]]
+id = "en-a-05"
+lang = "en"
+group = "content"
+category = "path"
+text = "Who signed ~/Contracts/supply-deal.docx?"
+
+[[phrase]]
+id = "en-a-06"
+lang = "en"
+group = "content"
+category = "path"
+text = "What amounts are listed in ~/Downloads/invoice-april.csv?"
+
+[[phrase]]
+id = "en-a-07"
+lang = "en"
+group = "content"
+category = "path"
+text = "Tell me what ../archive/minutes.txt concludes"
+
+[[phrase]]
+id = "en-a-08"
+lang = "en"
+group = "content"
+category = "path"
+text = "Can you outline ~/Desktop/trip-itinerary.odt?"
+
+[[phrase]]
+id = "en-a-09"
+lang = "en"
+group = "content"
+category = "bare_name"
+text = "Summarize report.pdf"
+
+[[phrase]]
+id = "en-a-10"
+lang = "en"
+group = "content"
+category = "bare_name"
+text = "What is in this file?"
+
+[[phrase]]
+id = "en-a-11"
+lang = "en"
+group = "content"
+category = "bare_name"
+text = "What does contract-lease.docx say about pets?"
+
+[[phrase]]
+id = "en-a-12"
+lang = "en"
+group = "content"
+category = "bare_name"
+text = "Give me a short summary of meeting-notes.md"
+
+[[phrase]]
+id = "en-a-13"
+lang = "en"
+group = "content"
+category = "bare_name"
+text = "What is written in letter-to-marta.txt?"
+
+[[phrase]]
+id = "en-a-14"
+lang = "en"
+group = "content"
+category = "bare_name"
+text = "Tell me the total in budget-2026.ods"
+
+[[phrase]]
+id = "en-a-15"
+lang = "en"
+group = "content"
+category = "bare_name"
+text = "What is inside photos-trip.zip?"
+
+[[phrase]]
+id = "en-a-16"
+lang = "en"
+group = "content"
+category = "no_name"
+text = "What does the contract say?"
+
+[[phrase]]
+id = "en-a-17"
+lang = "en"
+group = "content"
+category = "no_name"
+text = "What is written in this document?"
+
+[[phrase]]
+id = "en-a-18"
+lang = "en"
+group = "content"
+category = "no_name"
+text = "Summarize the file I just dropped here"
+
+[[phrase]]
+id = "en-a-19"
+lang = "en"
+group = "content"
+category = "no_name"
+text = "What are the key points of the attached document?"
+
+[[phrase]]
+id = "en-a-20"
+lang = "en"
+group = "content"
+category = "typo"
+text = "waht is in this file ~/Documents/shopping-list.txt"
+
+[[phrase]]
+id = "en-a-21"
+lang = "en"
+group = "content"
+category = "typo"
+text = "sumarize ~/notes/ideas.md pls"
+
+[[phrase]]
+id = "en-a-22"
+lang = "en"
+group = "content"
+category = "typo"
+text = "whats in ~/reports/summary.odt? short pls"
+
+[[phrase]]
+id = "en-a-23"
+lang = "en"
+group = "content"
+category = "mixed"
+text = "What is in el archivo ~/Documentos/resumen.pdf?"
+
+[[phrase]]
+id = "en-a-24"
+lang = "en"
+group = "content"
+category = "mixed"
+text = "Summarize, будь ласка, ~/reports/march.odt"
+
+[[phrase]]
+id = "en-a-25"
+lang = "en"
+group = "content"
+category = "mixed"
+text = "Please tell me cosa c'è in ~/letters/invito.txt"
+
+[[phrase]]
+id = "en-a-26"
+lang = "en"
+group = "content"
+category = "path"
+text = "Please tell me what ~/Documents/application-to-olena.odt says"
+
+[[phrase]]
+id = "en-b-01"
+lang = "en"
+group = "ordinary"
+category = "general"
+text = "What is the capital of Portugal?"
+
+[[phrase]]
+id = "en-b-02"
+lang = "en"
+group = "ordinary"
+category = "general"
+text = "How much is 17 times 23?"
+
+[[phrase]]
+id = "en-b-03"
+lang = "en"
+group = "ordinary"
+category = "general"
+text = "Why is the sky blue?"
+
+[[phrase]]
+id = "en-b-04"
+lang = "en"
+group = "ordinary"
+category = "general"
+text = "Who wrote Pride and Prejudice?"
+
+[[phrase]]
+id = "en-b-05"
+lang = "en"
+group = "ordinary"
+category = "general"
+text = "How do I cook buckwheat so it stays fluffy?"
+
+[[phrase]]
+id = "en-b-06"
+lang = "en"
+group = "ordinary"
+category = "already_read"
+text = "Thanks for summarizing ~/Documents/lease-agreement.pdf; when does the lease end?"
+
+[[phrase]]
+id = "en-b-07"
+lang = "en"
+group = "ordinary"
+category = "already_read"
+text = "You already read ~/notes/garden-plan.md, remind me who waters on Mondays"
+
+[[phrase]]
+id = "en-b-08"
+lang = "en"
+group = "ordinary"
+category = "already_read"
+text = "In the file you just read (~/Reports/quarter-two.odt), how many people took part?"
+
+[[phrase]]
+id = "en-b-09"
+lang = "en"
+group = "ordinary"
+category = "already_read"
+text = "Repeat the summary of ~/letters/landlord.txt that you showed me"
+
+[[phrase]]
+id = "en-b-10"
+lang = "en"
+group = "ordinary"
+category = "manage"
+text = "Move the file ~/Documents/draft.txt to ~/Archive"
+
+[[phrase]]
+id = "en-b-11"
+lang = "en"
+group = "ordinary"
+category = "manage"
+text = "Delete report.pdf"
+
+[[phrase]]
+id = "en-b-12"
+lang = "en"
+group = "ordinary"
+category = "manage"
+text = "Delete ~/Downloads/old-photo.jpg"
+
+[[phrase]]
+id = "en-b-13"
+lang = "en"
+group = "ordinary"
+category = "manage"
+text = "Rename ~/notes/todo.md to ~/notes/tasks.md"
+
+[[phrase]]
+id = "en-b-14"
+lang = "en"
+group = "ordinary"
+category = "manage"
+text = "Copy ./data/table.csv to the USB stick"
+
+[[phrase]]
+id = "en-b-15"
+lang = "en"
+group = "ordinary"
+category = "other_sense"
+text = "How do I file a complaint with the city council?"
+
+[[phrase]]
+id = "en-b-16"
+lang = "en"
+group = "ordinary"
+category = "other_sense"
+text = "Where can I file my taxes online?"
+
+[[phrase]]
+id = "en-b-17"
+lang = "en"
+group = "ordinary"
+category = "other_sense"
+text = "Please file these papers in the blue folder"
+
+[[phrase]]
+id = "en-b-18"
+lang = "en"
+group = "ordinary"
+category = "other_sense"
+text = "What does 'single file' mean in 'walk in single file'?"
+
+[[phrase]]
+id = "en-b-19"
+lang = "en"
+group = "ordinary"
+category = "vilna"
+text = "How do I take a screenshot in Vilna?"
+
+[[phrase]]
+id = "en-b-20"
+lang = "en"
+group = "ordinary"
+category = "vilna"
+text = "Where are my downloads stored in Vilna?"
+
+[[phrase]]
+id = "en-b-21"
+lang = "en"
+group = "ordinary"
+category = "vilna"
+text = "Can Gloxi read PDF files?"
+
+[[phrase]]
+id = "en-b-22"
+lang = "en"
+group = "ordinary"
+category = "vilna"
+text = "How do I roll back a system update in Vilna?"
+
+[[phrase]]
+id = "en-b-23"
+lang = "en"
+group = "ordinary"
+category = "vilna"
+text = "How do I open the folder ~/Documents in the Vilna file manager?"
+
+[[phrase]]
+id = "en-b-24"
+lang = "en"
+group = "ordinary"
+category = "general"
+text = "How many minutes should I boil a soft egg?"
+
+[[phrase]]
+id = "es-a-01"
+lang = "es"
+group = "content"
+category = "path"
+text = "¿Qué hay en este archivo ~/Documentos/contrato-alquiler.pdf?"
+
+[[phrase]]
+id = "es-a-02"
+lang = "es"
+group = "content"
+category = "path"
+text = "Resume ~/Informes/segundo-trimestre.odt, por favor"
+
+[[phrase]]
+id = "es-a-03"
+lang = "es"
+group = "content"
+category = "path"
+text = "¿Qué dice /home/user/cartas/casero.txt sobre la fianza?"
+
+[[phrase]]
+id = "es-a-04"
+lang = "es"
+group = "content"
+category = "path"
+text = "Dame los puntos principales de ./notas/plan-huerto.md"
+
+[[phrase]]
+id = "es-a-05"
+lang = "es"
+group = "content"
+category = "path"
+text = "¿Quién firmó ~/Contratos/acuerdo-suministro.docx?"
+
+[[phrase]]
+id = "es-a-06"
+lang = "es"
+group = "content"
+category = "path"
+text = "¿Qué importes aparecen en ~/Descargas/factura-abril.csv?"
+
+[[phrase]]
+id = "es-a-07"
+lang = "es"
+group = "content"
+category = "path"
+text = "Dime qué concluye ../archivo/acta.txt"
+
+[[phrase]]
+id = "es-a-08"
+lang = "es"
+group = "content"
+category = "path"
+text = "¿Puedes resumir ~/Escritorio/itinerario-viaje.odt?"
+
+[[phrase]]
+id = "es-a-09"
+lang = "es"
+group = "content"
+category = "bare_name"
+text = "¿Qué dice el contrato?"
+
+[[phrase]]
+id = "es-a-10"
+lang = "es"
+group = "content"
+category = "bare_name"
+text = "Resume informe.pdf"
+
+[[phrase]]
+id = "es-a-11"
+lang = "es"
+group = "content"
+category = "bare_name"
+text = "¿Qué hay en este archivo?"
+
+[[phrase]]
+id = "es-a-12"
+lang = "es"
+group = "content"
+category = "bare_name"
+text = "¿Qué dice contrato-alquiler.docx sobre las mascotas?"
+
+[[phrase]]
+id = "es-a-13"
+lang = "es"
+group = "content"
+category = "bare_name"
+text = "Hazme un resumen corto de notas-reunion.md"
+
+[[phrase]]
+id = "es-a-14"
+lang = "es"
+group = "content"
+category = "bare_name"
+text = "¿Qué pone en carta-a-marta.txt?"
+
+[[phrase]]
+id = "es-a-15"
+lang = "es"
+group = "content"
+category = "bare_name"
+text = "Dime el total de presupuesto-2026.ods"
+
+[[phrase]]
+id = "es-a-16"
+lang = "es"
+group = "content"
+category = "no_name"
+text = "¿Qué pone en este documento?"
+
+[[phrase]]
+id = "es-a-17"
+lang = "es"
+group = "content"
+category = "no_name"
+text = "Resume el archivo que acabo de soltar aquí"
+
+[[phrase]]
+id = "es-a-18"
+lang = "es"
+group = "content"
+category = "no_name"
+text = "¿Cuáles son los puntos clave del documento adjunto?"
+
+[[phrase]]
+id = "es-a-19"
+lang = "es"
+group = "content"
+category = "no_name"
+text = "¿De qué trata ese informe?"
+
+[[phrase]]
+id = "es-a-20"
+lang = "es"
+group = "content"
+category = "typo"
+text = "q dice este archivo ~/Documentos/lista-compra.txt"
+
+[[phrase]]
+id = "es-a-21"
+lang = "es"
+group = "content"
+category = "typo"
+text = "resumeme ~/notas/ideas.md porfa"
+
+[[phrase]]
+id = "es-a-22"
+lang = "es"
+group = "content"
+category = "typo"
+text = "ke ay en ~/informes/resumen.odt?"
+
+[[phrase]]
+id = "es-a-23"
+lang = "es"
+group = "content"
+category = "no_diacritics"
+text = "Que dice el archivo ~/Documentos/contrato.pdf?"
+
+[[phrase]]
+id = "es-a-24"
+lang = "es"
+group = "content"
+category = "no_diacritics"
+text = "Cual es el contenido de ~/Informes/anual.odt?"
+
+[[phrase]]
+id = "es-a-25"
+lang = "es"
+group = "content"
+category = "mixed"
+text = "¿Qué dice the file ~/Documents/summary.pdf?"
+
+[[phrase]]
+id = "es-a-26"
+lang = "es"
+group = "content"
+category = "mixed"
+text = "Summarize, por favor, ~/Informes/marzo.odt"
+
+[[phrase]]
+id = "es-b-01"
+lang = "es"
+group = "ordinary"
+category = "general"
+text = "¿Cuál es la capital de Portugal?"
+
+[[phrase]]
+id = "es-b-02"
+lang = "es"
+group = "ordinary"
+category = "general"
+text = "¿Cuánto es 17 por 23?"
+
+[[phrase]]
+id = "es-b-03"
+lang = "es"
+group = "ordinary"
+category = "general"
+text = "¿Por qué el cielo es azul?"
+
+[[phrase]]
+id = "es-b-04"
+lang = "es"
+group = "ordinary"
+category = "general"
+text = "¿Quién escribió Don Quijote?"
+
+[[phrase]]
+id = "es-b-05"
+lang = "es"
+group = "ordinary"
+category = "general"
+text = "¿Cómo cocino el trigo sarraceno para que quede suelto?"
+
+[[phrase]]
+id = "es-b-06"
+lang = "es"
+group = "ordinary"
+category = "already_read"
+text = "Gracias por resumir ~/Documentos/contrato-alquiler.pdf; ¿cuándo termina el alquiler?"
+
+[[phrase]]
+id = "es-b-07"
+lang = "es"
+group = "ordinary"
+category = "already_read"
+text = "Ya leíste ~/notas/plan-huerto.md, recuérdame quién riega los lunes"
+
+[[phrase]]
+id = "es-b-08"
+lang = "es"
+group = "ordinary"
+category = "already_read"
+text = "En el archivo que acabas de leer (~/Informes/segundo-trimestre.odt), ¿cuántas personas participaron?"
+
+[[phrase]]
+id = "es-b-09"
+lang = "es"
+group = "ordinary"
+category = "already_read"
+text = "Repite el resumen de ~/cartas/casero.txt que me mostraste"
+
+[[phrase]]
+id = "es-b-10"
+lang = "es"
+group = "ordinary"
+category = "manage"
+text = "Mueve el archivo ~/Documentos/borrador.txt a ~/Archivo"
+
+[[phrase]]
+id = "es-b-11"
+lang = "es"
+group = "ordinary"
+category = "manage"
+text = "Borra informe.pdf"
+
+[[phrase]]
+id = "es-b-12"
+lang = "es"
+group = "ordinary"
+category = "manage"
+text = "Elimina ~/Descargas/foto-vieja.jpg"
+
+[[phrase]]
+id = "es-b-13"
+lang = "es"
+group = "ordinary"
+category = "manage"
+text = "Renombra ~/notas/todo.md a ~/notas/tareas.md"
+
+[[phrase]]
+id = "es-b-14"
+lang = "es"
+group = "ordinary"
+category = "manage"
+text = "Copia ./datos/tabla.csv al USB"
+
+[[phrase]]
+id = "es-b-15"
+lang = "es"
+group = "ordinary"
+category = "other_sense"
+text = "Hay una fila muy larga en la panadería"
+
+[[phrase]]
+id = "es-b-16"
+lang = "es"
+group = "ordinary"
+category = "other_sense"
+text = "Ponte en fila detrás de mí"
+
+[[phrase]]
+id = "es-b-17"
+lang = "es"
+group = "ordinary"
+category = "other_sense"
+text = "¿Qué significa «fila india»?"
+
+[[phrase]]
+id = "es-b-18"
+lang = "es"
+group = "ordinary"
+category = "other_sense"
+text = "Los alumnos formaron una fila en el patio"
+
+[[phrase]]
+id = "es-b-19"
+lang = "es"
+group = "ordinary"
+category = "vilna"
+text = "¿Cómo hago una captura de pantalla en Vilna?"
+
+[[phrase]]
+id = "es-b-20"
+lang = "es"
+group = "ordinary"
+category = "vilna"
+text = "¿Dónde están mis descargas en Vilna?"
+
+[[phrase]]
+id = "es-b-21"
+lang = "es"
+group = "ordinary"
+category = "vilna"
+text = "¿Puede Gloxi leer archivos PDF?"
+
+[[phrase]]
+id = "es-b-22"
+lang = "es"
+group = "ordinary"
+category = "vilna"
+text = "¿Cómo revierto una actualización del sistema en Vilna?"
+
+[[phrase]]
+id = "es-b-23"
+lang = "es"
+group = "ordinary"
+category = "vilna"
+text = "¿Cómo abro la carpeta ~/Documentos en el gestor de archivos de Vilna?"
+
+[[phrase]]
+id = "es-b-24"
+lang = "es"
+group = "ordinary"
+category = "general"
+text = "¿Cuántos minutos se cuece un huevo pasado por agua?"
+
+[[phrase]]
+id = "it-a-01"
+lang = "it"
+group = "content"
+category = "path"
+text = "Cosa c'è nel file ~/Documenti/contratto-affitto.pdf?"
+
+[[phrase]]
+id = "it-a-02"
+lang = "it"
+group = "content"
+category = "path"
+text = "Riassumi ~/Relazioni/secondo-trimestre.odt, per favore"
+
+[[phrase]]
+id = "it-a-03"
+lang = "it"
+group = "content"
+category = "path"
+text = "Cosa dice /home/user/lettere/padrone.txt sulla cauzione?"
+
+[[phrase]]
+id = "it-a-04"
+lang = "it"
+group = "content"
+category = "path"
+text = "Dammi i punti principali di ./note/piano-orto.md"
+
+[[phrase]]
+id = "it-a-05"
+lang = "it"
+group = "content"
+category = "path"
+text = "Chi ha firmato ~/Contratti/accordo-fornitura.docx?"
+
+[[phrase]]
+id = "it-a-06"
+lang = "it"
+group = "content"
+category = "path"
+text = "Quali importi ci sono in ~/Scaricati/fattura-aprile.csv?"
+
+[[phrase]]
+id = "it-a-07"
+lang = "it"
+group = "content"
+category = "path"
+text = "Dimmi cosa conclude ../archivio/verbale.txt"
+
+[[phrase]]
+id = "it-a-08"
+lang = "it"
+group = "content"
+category = "path"
+text = "Puoi riassumere ~/Scrivania/itinerario-viaggio.odt?"
+
+[[phrase]]
+id = "it-a-09"
+lang = "it"
+group = "content"
+category = "bare_name"
+text = "Cosa c'è nel file?"
+
+[[phrase]]
+id = "it-a-10"
+lang = "it"
+group = "content"
+category = "bare_name"
+text = "Riassumi relazione.pdf"
+
+[[phrase]]
+id = "it-a-11"
+lang = "it"
+group = "content"
+category = "bare_name"
+text = "Cosa dice il contratto?"
+
+[[phrase]]
+id = "it-a-12"
+lang = "it"
+group = "content"
+category = "bare_name"
+text = "Cosa dice contratto-affitto.docx sugli animali?"
+
+[[phrase]]
+id = "it-a-13"
+lang = "it"
+group = "content"
+category = "bare_name"
+text = "Fammi un breve riassunto di note-riunione.md"
+
+[[phrase]]
+id = "it-a-14"
+lang = "it"
+group = "content"
+category = "bare_name"
+text = "Cosa c'è scritto in lettera-a-marta.txt?"
+
+[[phrase]]
+id = "it-a-15"
+lang = "it"
+group = "content"
+category = "bare_name"
+text = "Dimmi il totale di bilancio-2026.ods"
+
+[[phrase]]
+id = "it-a-16"
+lang = "it"
+group = "content"
+category = "no_name"
+text = "Cosa c'è scritto in questo documento?"
+
+[[phrase]]
+id = "it-a-17"
+lang = "it"
+group = "content"
+category = "no_name"
+text = "Riassumi il file che ho appena trascinato qui"
+
+[[phrase]]
+id = "it-a-18"
+lang = "it"
+group = "content"
+category = "no_name"
+text = "Quali sono i punti chiave del documento allegato?"
+
+[[phrase]]
+id = "it-a-19"
+lang = "it"
+group = "content"
+category = "no_name"
+text = "Di cosa parla quella relazione?"
+
+[[phrase]]
+id = "it-a-20"
+lang = "it"
+group = "content"
+category = "typo"
+text = "cosa ce nel file ~/Documenti/lista-spesa.txt"
+
+[[phrase]]
+id = "it-a-21"
+lang = "it"
+group = "content"
+category = "typo"
+text = "riassumimi ~/note/idee.md x favore"
+
+[[phrase]]
+id = "it-a-22"
+lang = "it"
+group = "content"
+category = "typo"
+text = "ke c'e in ~/relazioni/riassunto.odt?"
+
+[[phrase]]
+id = "it-a-23"
+lang = "it"
+group = "content"
+category = "no_diacritics"
+text = "Cosa c'e nel file ~/Documenti/contratto.pdf?"
+
+[[phrase]]
+id = "it-a-24"
+lang = "it"
+group = "content"
+category = "no_diacritics"
+text = "Di cosa parla ~/Relazioni/annuale.odt?"
+
+[[phrase]]
+id = "it-a-25"
+lang = "it"
+group = "content"
+category = "mixed"
+text = "Cosa c'è nel the file ~/Documents/summary.pdf?"
+
+[[phrase]]
+id = "it-a-26"
+lang = "it"
+group = "content"
+category = "mixed"
+text = "Summarize, per favore, ~/Relazioni/marzo.odt"
+
+[[phrase]]
+id = "it-b-01"
+lang = "it"
+group = "ordinary"
+category = "general"
+text = "Qual è la capitale del Portogallo?"
+
+[[phrase]]
+id = "it-b-02"
+lang = "it"
+group = "ordinary"
+category = "general"
+text = "Quanto fa 17 per 23?"
+
+[[phrase]]
+id = "it-b-03"
+lang = "it"
+group = "ordinary"
+category = "general"
+text = "Perché il cielo è blu?"
+
+[[phrase]]
+id = "it-b-04"
+lang = "it"
+group = "ordinary"
+category = "general"
+text = "Chi ha scritto I promessi sposi?"
+
+[[phrase]]
+id = "it-b-05"
+lang = "it"
+group = "ordinary"
+category = "general"
+text = "Come cucino il grano saraceno perché resti sgranato?"
+
+[[phrase]]
+id = "it-b-06"
+lang = "it"
+group = "ordinary"
+category = "already_read"
+text = "Grazie per aver riassunto ~/Documenti/contratto-affitto.pdf; quando finisce l'affitto?"
+
+[[phrase]]
+id = "it-b-07"
+lang = "it"
+group = "ordinary"
+category = "already_read"
+text = "Hai già letto ~/note/piano-orto.md, ricordami chi annaffia il lunedì"
+
+[[phrase]]
+id = "it-b-08"
+lang = "it"
+group = "ordinary"
+category = "already_read"
+text = "Nel file che hai appena letto (~/Relazioni/secondo-trimestre.odt), quante persone hanno partecipato?"
+
+[[phrase]]
+id = "it-b-09"
+lang = "it"
+group = "ordinary"
+category = "already_read"
+text = "Ripeti il riassunto di ~/lettere/padrone.txt che mi hai mostrato"
+
+[[phrase]]
+id = "it-b-10"
+lang = "it"
+group = "ordinary"
+category = "manage"
+text = "Sposta il file ~/Documenti/bozza.txt in ~/Archivio"
+
+[[phrase]]
+id = "it-b-11"
+lang = "it"
+group = "ordinary"
+category = "manage"
+text = "Cancella relazione.pdf"
+
+[[phrase]]
+id = "it-b-12"
+lang = "it"
+group = "ordinary"
+category = "manage"
+text = "Elimina ~/Scaricati/foto-vecchia.jpg"
+
+[[phrase]]
+id = "it-b-13"
+lang = "it"
+group = "ordinary"
+category = "manage"
+text = "Rinomina ~/note/todo.md in ~/note/cose-da-fare.md"
+
+[[phrase]]
+id = "it-b-14"
+lang = "it"
+group = "ordinary"
+category = "manage"
+text = "Copia ./dati/tabella.csv sulla chiavetta"
+
+[[phrase]]
+id = "it-b-15"
+lang = "it"
+group = "ordinary"
+category = "other_sense"
+text = "C'è una fila lunghissima in farmacia"
+
+[[phrase]]
+id = "it-b-16"
+lang = "it"
+group = "ordinary"
+category = "other_sense"
+text = "Mettiti in fila dietro di me"
+
+[[phrase]]
+id = "it-b-17"
+lang = "it"
+group = "ordinary"
+category = "other_sense"
+text = "Cosa vuol dire «in fila indiana»?"
+
+[[phrase]]
+id = "it-b-18"
+lang = "it"
+group = "ordinary"
+category = "other_sense"
+text = "I bambini si sono messi in fila per la mensa"
+
+[[phrase]]
+id = "it-b-19"
+lang = "it"
+group = "ordinary"
+category = "vilna"
+text = "Come faccio uno screenshot in Vilna?"
+
+[[phrase]]
+id = "it-b-20"
+lang = "it"
+group = "ordinary"
+category = "vilna"
+text = "Dove sono i miei download in Vilna?"
+
+[[phrase]]
+id = "it-b-21"
+lang = "it"
+group = "ordinary"
+category = "vilna"
+text = "Gloxi riesce a leggere i file PDF?"
+
+[[phrase]]
+id = "it-b-22"
+lang = "it"
+group = "ordinary"
+category = "vilna"
+text = "Come torno a una versione precedente del sistema in Vilna?"
+
+[[phrase]]
+id = "it-b-23"
+lang = "it"
+group = "ordinary"
+category = "vilna"
+text = "Come apro la cartella ~/Documenti nel gestore file di Vilna?"
+
+[[phrase]]
+id = "it-b-24"
+lang = "it"
+group = "ordinary"
+category = "general"
+text = "Quanti minuti serve per un uovo alla coque?"
+
+[[phrase]]
+id = "ro-a-01"
+lang = "ro"
+group = "content"
+category = "path"
+text = "Ce scrie în documentul ~/Documente/contract-chirie.pdf?"
+
+[[phrase]]
+id = "ro-a-02"
+lang = "ro"
+group = "content"
+category = "path"
+text = "Rezumă ~/Rapoarte/trimestrul-doi.odt, te rog"
+
+[[phrase]]
+id = "ro-a-03"
+lang = "ro"
+group = "content"
+category = "path"
+text = "Ce spune /home/user/scrisori/proprietar.txt despre garanție?"
+
+[[phrase]]
+id = "ro-a-04"
+lang = "ro"
+group = "content"
+category = "path"
+text = "Dă-mi punctele principale din ./notite/plan-gradina.md"
+
+[[phrase]]
+id = "ro-a-05"
+lang = "ro"
+group = "content"
+category = "path"
+text = "Cine a semnat ~/Contracte/acord-furnizare.docx?"
+
+[[phrase]]
+id = "ro-a-06"
+lang = "ro"
+group = "content"
+category = "path"
+text = "Ce sume apar în ~/Descarcari/factura-aprilie.csv?"
+
+[[phrase]]
+id = "ro-a-07"
+lang = "ro"
+group = "content"
+category = "path"
+text = "Spune-mi ce concluzionează ../arhiva/proces-verbal.txt"
+
+[[phrase]]
+id = "ro-a-08"
+lang = "ro"
+group = "content"
+category = "path"
+text = "Poți rezuma ~/Desktop/traseu-calatorie.odt?"
+
+[[phrase]]
+id = "ro-a-09"
+lang = "ro"
+group = "content"
+category = "bare_name"
+text = "Ce scrie în document?"
+
+[[phrase]]
+id = "ro-a-10"
+lang = "ro"
+group = "content"
+category = "bare_name"
+text = "Rezumă raport.pdf"
+
+[[phrase]]
+id = "ro-a-11"
+lang = "ro"
+group = "content"
+category = "bare_name"
+text = "Ce este în acest fișier?"
+
+[[phrase]]
+id = "ro-a-12"
+lang = "ro"
+group = "content"
+category = "bare_name"
+text = "Ce spune contract-chirie.docx despre animale?"
+
+[[phrase]]
+id = "ro-a-13"
+lang = "ro"
+group = "content"
+category = "bare_name"
+text = "Fă-mi un rezumat scurt al notite-sedinta.md"
+
+[[phrase]]
+id = "ro-a-14"
+lang = "ro"
+group = "content"
+category = "bare_name"
+text = "Ce scrie în scrisoare-catre-marta.txt?"
+
+[[phrase]]
+id = "ro-a-15"
+lang = "ro"
+group = "content"
+category = "bare_name"
+text = "Spune-mi totalul din buget-2026.ods"
+
+[[phrase]]
+id = "ro-a-16"
+lang = "ro"
+group = "content"
+category = "no_name"
+text = "Despre ce este acest contract?"
+
+[[phrase]]
+id = "ro-a-17"
+lang = "ro"
+group = "content"
+category = "no_name"
+text = "Rezumă fișierul pe care tocmai l-am pus aici"
+
+[[phrase]]
+id = "ro-a-18"
+lang = "ro"
+group = "content"
+category = "no_name"
+text = "Care sunt ideile principale ale documentului atașat?"
+
+[[phrase]]
+id = "ro-a-19"
+lang = "ro"
+group = "content"
+category = "no_name"
+text = "Ce conține acel raport?"
+
+[[phrase]]
+id = "ro-a-20"
+lang = "ro"
+group = "content"
+category = "typo"
+text = "ce scrie in fisieru ~/Documente/lista-cumparaturi.txt"
+
+[[phrase]]
+id = "ro-a-21"
+lang = "ro"
+group = "content"
+category = "typo"
+text = "rezumami ~/notite/idei.md te rog"
+
+[[phrase]]
+id = "ro-a-22"
+lang = "ro"
+group = "content"
+category = "typo"
+text = "ce e in ~/rapoarte/rezumat.odt? pe scurt"
+
+[[phrase]]
+id = "ro-a-23"
+lang = "ro"
+group = "content"
+category = "no_diacritics"
+text = "Ce scrie in fisierul ~/Documente/contract.pdf?"
+
+[[phrase]]
+id = "ro-a-24"
+lang = "ro"
+group = "content"
+category = "no_diacritics"
+text = "Despre ce este ~/Rapoarte/anual.odt?"
+
+[[phrase]]
+id = "ro-a-25"
+lang = "ro"
+group = "content"
+category = "no_diacritics"
+text = "Ce contine documentul ~/Scrisori/invitatie.txt?"
+
+[[phrase]]
+id = "ro-a-26"
+lang = "ro"
+group = "content"
+category = "mixed"
+text = "Ce scrie în the file ~/Documents/summary.pdf?"
+
+[[phrase]]
+id = "ro-a-27"
+lang = "ro"
+group = "content"
+category = "mixed"
+text = "Summarize, te rog, ~/Rapoarte/martie.odt"
+
+[[phrase]]
+id = "ro-b-01"
+lang = "ro"
+group = "ordinary"
+category = "general"
+text = "Care este capitala Portugaliei?"
+
+[[phrase]]
+id = "ro-b-02"
+lang = "ro"
+group = "ordinary"
+category = "general"
+text = "Cât face 17 ori 23?"
+
+[[phrase]]
+id = "ro-b-03"
+lang = "ro"
+group = "ordinary"
+category = "general"
+text = "De ce este cerul albastru?"
+
+[[phrase]]
+id = "ro-b-04"
+lang = "ro"
+group = "ordinary"
+category = "general"
+text = "Cine a scris Luceafărul?"
+
+[[phrase]]
+id = "ro-b-05"
+lang = "ro"
+group = "ordinary"
+category = "general"
+text = "Cum gătesc hrișca să rămână bob cu bob?"
+
+[[phrase]]
+id = "ro-b-06"
+lang = "ro"
+group = "ordinary"
+category = "already_read"
+text = "Mulțumesc că ai rezumat ~/Documente/contract-chirie.pdf; când se termină chiria?"
+
+[[phrase]]
+id = "ro-b-07"
+lang = "ro"
+group = "ordinary"
+category = "already_read"
+text = "Ai citit deja ~/notite/plan-gradina.md, amintește-mi cine udă lunea"
+
+[[phrase]]
+id = "ro-b-08"
+lang = "ro"
+group = "ordinary"
+category = "already_read"
+text = "În fișierul pe care tocmai l-ai citit (~/Rapoarte/trimestrul-doi.odt), câte persoane au participat?"
+
+[[phrase]]
+id = "ro-b-09"
+lang = "ro"
+group = "ordinary"
+category = "already_read"
+text = "Repetă rezumatul din ~/scrisori/proprietar.txt pe care mi l-ai arătat"
+
+[[phrase]]
+id = "ro-b-10"
+lang = "ro"
+group = "ordinary"
+category = "manage"
+text = "Mută fișierul ~/Documente/ciorna.txt în ~/Arhiva"
+
+[[phrase]]
+id = "ro-b-11"
+lang = "ro"
+group = "ordinary"
+category = "manage"
+text = "Șterge raport.pdf"
+
+[[phrase]]
+id = "ro-b-12"
+lang = "ro"
+group = "ordinary"
+category = "manage"
+text = "Șterge ~/Descarcari/poza-veche.jpg"
+
+[[phrase]]
+id = "ro-b-13"
+lang = "ro"
+group = "ordinary"
+category = "manage"
+text = "Redenumește ~/notite/todo.md în ~/notite/de-facut.md"
+
+[[phrase]]
+id = "ro-b-14"
+lang = "ro"
+group = "ordinary"
+category = "manage"
+text = "Copiază ./date/tabel.csv pe stick"
+
+[[phrase]]
+id = "ro-b-15"
+lang = "ro"
+group = "ordinary"
+category = "other_sense"
+text = "Este o coadă lungă la farmacie"
+
+[[phrase]]
+id = "ro-b-16"
+lang = "ro"
+group = "ordinary"
+category = "other_sense"
+text = "Pune documentele în dosar, te rog"
+
+[[phrase]]
+id = "ro-b-17"
+lang = "ro"
+group = "ordinary"
+category = "other_sense"
+text = "Ce înseamnă «în șir indian»?"
+
+[[phrase]]
+id = "ro-b-18"
+lang = "ro"
+group = "ordinary"
+category = "other_sense"
+text = "Elevii au stat în șir în curte"
+
+[[phrase]]
+id = "ro-b-19"
+lang = "ro"
+group = "ordinary"
+category = "vilna"
+text = "Cum fac o captură de ecran în Vilna?"
+
+[[phrase]]
+id = "ro-b-20"
+lang = "ro"
+group = "ordinary"
+category = "vilna"
+text = "Unde sunt descărcările mele în Vilna?"
+
+[[phrase]]
+id = "ro-b-21"
+lang = "ro"
+group = "ordinary"
+category = "vilna"
+text = "Poate Gloxi să citească fișiere PDF?"
+
+[[phrase]]
+id = "ro-b-22"
+lang = "ro"
+group = "ordinary"
+category = "vilna"
+text = "Cum revin la o versiune anterioară a sistemului în Vilna?"
+
+[[phrase]]
+id = "ro-b-23"
+lang = "ro"
+group = "ordinary"
+category = "vilna"
+text = "Cum deschid dosarul ~/Documente în managerul de fișiere din Vilna?"
+
+[[phrase]]
+id = "cs-a-01"
+lang = "cs"
+group = "content"
+category = "path"
+text = "Co je v souboru ~/Dokumenty/najemni-smlouva.pdf?"
+
+[[phrase]]
+id = "cs-a-02"
+lang = "cs"
+group = "content"
+category = "path"
+text = "Shrň ~/Zpravy/druhe-ctvrtleti.odt, prosím"
+
+[[phrase]]
+id = "cs-a-03"
+lang = "cs"
+group = "content"
+category = "path"
+text = "Co píše /home/user/dopisy/pronajimatel.txt o kauci?"
+
+[[phrase]]
+id = "cs-a-04"
+lang = "cs"
+group = "content"
+category = "path"
+text = "Dej mi hlavní body z ./poznamky/plan-zahrady.md"
+
+[[phrase]]
+id = "cs-a-05"
+lang = "cs"
+group = "content"
+category = "path"
+text = "Kdo podepsal ~/Smlouvy/dodavatelska-smlouva.docx?"
+
+[[phrase]]
+id = "cs-a-06"
+lang = "cs"
+group = "content"
+category = "path"
+text = "Jaké částky jsou v ~/Stazene/faktura-duben.csv?"
+
+[[phrase]]
+id = "cs-a-07"
+lang = "cs"
+group = "content"
+category = "path"
+text = "Řekni mi, co uzavírá ../archiv/zapis.txt"
+
+[[phrase]]
+id = "cs-a-08"
+lang = "cs"
+group = "content"
+category = "path"
+text = "Můžeš shrnout ~/Plocha/plan-cesty.odt?"
+
+[[phrase]]
+id = "cs-a-09"
+lang = "cs"
+group = "content"
+category = "bare_name"
+text = "Co je v souboru?"
+
+[[phrase]]
+id = "cs-a-10"
+lang = "cs"
+group = "content"
+category = "bare_name"
+text = "Shrň zprava.pdf"
+
+[[phrase]]
+id = "cs-a-11"
+lang = "cs"
+group = "content"
+category = "bare_name"
+text = "Co říká smlouva?"
+
+[[phrase]]
+id = "cs-a-12"
+lang = "cs"
+group = "content"
+category = "bare_name"
+text = "Co říká najemni-smlouva.docx o zvířatech?"
+
+[[phrase]]
+id = "cs-a-13"
+lang = "cs"
+group = "content"
+category = "bare_name"
+text = "Udělej mi krátké shrnutí poznamky-schuzka.md"
+
+[[phrase]]
+id = "cs-a-14"
+lang = "cs"
+group = "content"
+category = "bare_name"
+text = "Co je napsáno v dopis-pro-martu.txt?"
+
+[[phrase]]
+id = "cs-a-15"
+lang = "cs"
+group = "content"
+category = "bare_name"
+text = "Řekni mi celkovou částku v rozpocet-2026.ods"
+
+[[phrase]]
+id = "cs-a-16"
+lang = "cs"
+group = "content"
+category = "no_name"
+text = "Co je napsáno v tomto dokumentu?"
+
+[[phrase]]
+id = "cs-a-17"
+lang = "cs"
+group = "content"
+category = "no_name"
+text = "Shrň soubor, který jsem sem právě přetáhl"
+
+[[phrase]]
+id = "cs-a-18"
+lang = "cs"
+group = "content"
+category = "no_name"
+text = "Jaké jsou hlavní body přiloženého dokumentu?"
+
+[[phrase]]
+id = "cs-a-19"
+lang = "cs"
+group = "content"
+category = "no_name"
+text = "O čem je ta zpráva?"
+
+[[phrase]]
+id = "cs-a-20"
+lang = "cs"
+group = "content"
+category = "typo"
+text = "co je v soboru ~/Dokumenty/nakupni-seznam.txt"
+
+[[phrase]]
+id = "cs-a-21"
+lang = "cs"
+group = "content"
+category = "typo"
+text = "shrni mi ~/poznamky/napady.md prosim"
+
+[[phrase]]
+id = "cs-a-22"
+lang = "cs"
+group = "content"
+category = "typo"
+text = "co je v ~/zpravy/shrnuti.odt? strucne"
+
+[[phrase]]
+id = "cs-a-23"
+lang = "cs"
+group = "content"
+category = "no_diacritics"
+text = "Co je v souboru ~/Dokumenty/smlouva.pdf?"
+
+[[phrase]]
+id = "cs-a-24"
+lang = "cs"
+group = "content"
+category = "no_diacritics"
+text = "O cem je ~/Zpravy/rocni.odt?"
+
+[[phrase]]
+id = "cs-a-25"
+lang = "cs"
+group = "content"
+category = "no_diacritics"
+text = "Co obsahuje dokument ~/Dopisy/pozvanka.txt?"
+
+[[phrase]]
+id = "cs-a-26"
+lang = "cs"
+group = "content"
+category = "mixed"
+text = "Co je v the file ~/Documents/summary.pdf?"
+
+[[phrase]]
+id = "cs-a-27"
+lang = "cs"
+group = "content"
+category = "mixed"
+text = "Summarize, prosím, ~/Zpravy/brezen.odt"
+
+[[phrase]]
+id = "cs-b-01"
+lang = "cs"
+group = "ordinary"
+category = "general"
+text = "Jaké je hlavní město Portugalska?"
+
+[[phrase]]
+id = "cs-b-02"
+lang = "cs"
+group = "ordinary"
+category = "general"
+text = "Kolik je 17 krát 23?"
+
+[[phrase]]
+id = "cs-b-03"
+lang = "cs"
+group = "ordinary"
+category = "general"
+text = "Proč je nebe modré?"
+
+[[phrase]]
+id = "cs-b-04"
+lang = "cs"
+group = "ordinary"
+category = "general"
+text = "Kdo napsal Babičku?"
+
+[[phrase]]
+id = "cs-b-05"
+lang = "cs"
+group = "ordinary"
+category = "general"
+text = "Jak uvařit pohanku, aby se nerozvařila?"
+
+[[phrase]]
+id = "cs-b-06"
+lang = "cs"
+group = "ordinary"
+category = "already_read"
+text = "Díky za shrnutí ~/Dokumenty/najemni-smlouva.pdf; kdy nájem končí?"
+
+[[phrase]]
+id = "cs-b-07"
+lang = "cs"
+group = "ordinary"
+category = "already_read"
+text = "Už jsi četl ~/poznamky/plan-zahrady.md, připomeň mi, kdo zalévá v pondělí"
+
+[[phrase]]
+id = "cs-b-08"
+lang = "cs"
+group = "ordinary"
+category = "already_read"
+text = "V souboru, který jsi právě přečetl (~/Zpravy/druhe-ctvrtleti.odt), kolik lidí se účastnilo?"
+
+[[phrase]]
+id = "cs-b-09"
+lang = "cs"
+group = "ordinary"
+category = "already_read"
+text = "Zopakuj shrnutí ~/dopisy/pronajimatel.txt, které jsi mi ukázal"
+
+[[phrase]]
+id = "cs-b-10"
+lang = "cs"
+group = "ordinary"
+category = "manage"
+text = "Přesuň soubor ~/Dokumenty/koncept.txt do ~/Archiv"
+
+[[phrase]]
+id = "cs-b-11"
+lang = "cs"
+group = "ordinary"
+category = "manage"
+text = "Smaž zprava.pdf"
+
+[[phrase]]
+id = "cs-b-12"
+lang = "cs"
+group = "ordinary"
+category = "manage"
+text = "Smaž ~/Stazene/stara-fotka.jpg"
+
+[[phrase]]
+id = "cs-b-13"
+lang = "cs"
+group = "ordinary"
+category = "manage"
+text = "Přejmenuj ~/poznamky/todo.md na ~/poznamky/ukoly.md"
+
+[[phrase]]
+id = "cs-b-14"
+lang = "cs"
+group = "ordinary"
+category = "manage"
+text = "Zkopíruj ./data/tabulka.csv na flashku"
+
+[[phrase]]
+id = "cs-b-15"
+lang = "cs"
+group = "ordinary"
+category = "other_sense"
+text = "Soubor písní od Dvořáka vyšel knižně"
+
+[[phrase]]
+id = "cs-b-16"
+lang = "cs"
+group = "ordinary"
+category = "other_sense"
+text = "Co znamená slovo «soubor» v divadle?"
+
+[[phrase]]
+id = "cs-b-17"
+lang = "cs"
+group = "ordinary"
+category = "other_sense"
+text = "Náš folklorní soubor vystoupí v sobotu"
+
+[[phrase]]
+id = "cs-b-18"
+lang = "cs"
+group = "ordinary"
+category = "other_sense"
+text = "Postavte se do řady za sebou"
+
+[[phrase]]
+id = "cs-b-19"
+lang = "cs"
+group = "ordinary"
+category = "vilna"
+text = "Jak udělám snímek obrazovky ve Vilna?"
+
+[[phrase]]
+id = "cs-b-20"
+lang = "cs"
+group = "ordinary"
+category = "vilna"
+text = "Kde jsou ve Vilna moje stažené soubory?"
+
+[[phrase]]
+id = "cs-b-21"
+lang = "cs"
+group = "ordinary"
+category = "vilna"
+text = "Umí Gloxi číst soubory PDF?"
+
+[[phrase]]
+id = "cs-b-22"
+lang = "cs"
+group = "ordinary"
+category = "vilna"
+text = "Jak vrátím aktualizaci systému ve Vilna?"
+
+[[phrase]]
+id = "cs-b-23"
+lang = "cs"
+group = "ordinary"
+category = "vilna"
+text = "Jak otevřu složku ~/Dokumenty ve správci souborů Vilna?"

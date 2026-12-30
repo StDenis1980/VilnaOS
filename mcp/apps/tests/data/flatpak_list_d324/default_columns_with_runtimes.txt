@@ -1,0 +1,4 @@
+GNOME Platform	org.gnome.Platform	47	47	flathub
+User Only	org.example.UserOnly	1.2	stable	flathub
+Locale	org.example.UserOnly.Locale		stable	flathub
+System Only	org.example.SystemOnly	1.0	stable	flathub

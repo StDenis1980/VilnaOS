@@ -17,7 +17,11 @@ Vilna keeps system states before updates. To go back, ask Gloxi: it shows the sa
 
 ## How do I erase everything before I sell or give away the computer?
 
-Open "Erase everything", read what will be erased and what stays, type the name of the computer and the administrator password. The computer switches off, and the data can no longer be opened, neither with the password nor with the recovery key. This cannot be undone, so copy what you need first. Backups and files in clouds stay. A disk that is not encrypted cannot be erased this way. Gloxi cannot do it for you.
+Open "Erase everything" in the list of programs. The window shows what will be erased: every account, file, program, setting and password on this computer, and lists the accounts that will be erased. It also names the disks and partitions that stay as they are, for example Windows or other disks, and they may hold your files. Backups and files in clouds stay, and you have to remove this computer from your online accounts yourself.
+
+To confirm, type the name of this computer: the "Erase everything" button becomes available only when the name matches. Then the system asks for the administrator password; if you close that password window, nothing is erased. You can do the same in a terminal: `vilna-erase status` shows what will be erased and what stays, and `vilna-erase now` erases after you type the name of the computer and the administrator password.
+
+After erasing, the computer switches off, and the data can no longer be opened, neither with the password nor with the recovery key. This cannot be undone, so copy what you need first. Vilna will then have to be installed again. If erasing did not finish, the computer does not switch off and says not to give it away yet. A disk that is not encrypted cannot be erased this way. Gloxi cannot do it for you.
 
 ## How do I remove a person from this computer, and what happens to their data?
 
@@ -140,6 +144,16 @@ Vilna does not open Mac disks in the APFS format (including Time Machine backups
 Before you unplug a USB stick or external disk, press the eject icon next to its name in "Files" and wait until it is allowed. Data may still be being written after the copy window has gone, and if you unplug earlier, files can be damaged. If that happens, do not format first: open "Disks" and check the file system; an NTFS disk is most reliably checked on Windows.
 
 Vilna deliberately opens Windows partitions on the internal disk read-only, so as not to damage anything there: copy the file to your own folder and work on the copy. OneDrive files that are not actually on the disk will not open: download them in Windows first. If an external NTFS disk opened read-only, take it back to Windows, shut Windows down completely (with "Fast Startup" off) or eject the disk safely there.
+
+## How do I dictate text by voice?
+
+You can dictate in the Gloxi window, or for any other program. Speech is recognised on this computer, without the internet. The sound of your voice does not leave the computer and is not saved.
+
+In the Gloxi window, press the microphone button next to the input field, or Ctrl+M, and say one phrase. Gloxi stops listening when you stop speaking, when you press the button again, or after one minute. The text appears in the input field, and you send it yourself. If you turn on "Send dictated text at once" in the "Panel size and look" menu, the text is sent straight away; this is off by default. Esc, while Gloxi is listening, drops the phrase.
+
+To dictate text for another program, open "Dictate text", which is in the menu of the Gloxi icon in the list of programs. If you agreed to the key that GNOME suggested, you can press Super+Shift+D. The command `gloxi-gtk --dictate` does the same. A "Dictation" window opens and starts listening. When you have finished speaking, press "Finish" or the same key again. If this window is active, the text goes to the clipboard by itself: close the window and press Ctrl+V where you need the text, or Ctrl+Shift+V in a terminal. If you have already moved to another window, press "Copy". "Cancel" or Esc closes the window, and the phrase is not recognised. "Dictate again" starts a new phrase.
+
+When the recognition models are not there yet, Gloxi first asks whether to download them, and downloads nothing without your consent. If the system language is Catalan, Galician or Basque, the window warns that speech recognition does not know your language yet.
 
 ## What can Gloxi do? What can you help me with?
 
