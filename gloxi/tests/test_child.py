@@ -12,8 +12,8 @@ from gloxi.config import load_settings
 from gloxi.tools import FileTools
 
 PASSWD = (
-    "bohdan:x:1000:100::/home/bohdan:/bin/bash\n"
-    "olia:x:1001:100::/home/olia:/bin/bash\n"
+    "bohdan:x:1000:100::/nonexistent:/bin/bash\n"
+    "olia:x:1001:100::/nonexistent:/bin/bash\n"
     "gloxi-1000:x:470:469::/var/lib/gloxi/1000:/usr/sbin/nologin\n"
     "gloxi-1001:x:471:469::/var/lib/gloxi/1001:/usr/sbin/nologin\n"
 )
@@ -86,7 +86,7 @@ def test_turned_on_by_an_administrator_it_starts_without_the_internet(tmp_path, 
 
 def test_the_mark_of_a_removed_account_goes_with_it(tmp_path, marks):
     child.write_mark(1001, False)
-    sync(tmp_path, PASSWD.replace("olia:x:1001:100::/home/olia:/bin/bash\n", ""))
+    sync(tmp_path, PASSWD.replace("olia:x:1001:100::/nonexistent:/bin/bash\n", ""))
     assert child.mark_of(1001) is None
 
 
@@ -160,4 +160,4 @@ def test_add_then_on_then_remove(marks, monkeypatch):
 def _entry(uid, name):
     import pwd
 
-    return pwd.struct_passwd((name, "x", uid, 100, "", f"/home/{name}", "/bin/bash"))
+    return pwd.struct_passwd((name, "x", uid, 100, "", "/nonexistent", "/bin/bash"))
