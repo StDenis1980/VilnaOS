@@ -91,7 +91,7 @@
 <header class="site"><div class="wrap">
   <a class="brand" href="/cs/"><img src="/assets/vilna-icon.svg" alt="" width="36" height="36">Vilna OS</a>
   <div class="menus">
-  <nav class="site" aria-label="Sekce"><a href="/cs/" aria-current="page">Domů</a> <a href="/cs/gloxi/">Gloxi</a> <a href="/cs/features/">Co umí</a> <a href="/cs/sandro/">Bezpečnostní vrstva</a> <a href="/cs/local-ai/">AI ve Vilna</a> <a href="/cs/feedback/">Zpětná vazba</a> <a href="https://github.com/StDenis1980/VilnaOS">Kód</a></nav>
+  <nav class="site" aria-label="Sekce"><a href="/cs/features/">Co umí</a> <a href="/cs/gloxi/">Asistent Gloxi</a> <a href="/cs/sandro/">Soukromí a bezpečnost</a> <a href="/cs/#faq">Otázky</a> <a class="cta" href="/cs/alpha/">Staňte se testerem</a></nav>
   <details class="langs">
     <summary aria-label="Jazyk: Čeština">Čeština</summary>
     <ul>
@@ -111,41 +111,64 @@
 </div></header>
 
 <main id="main"><div class="wrap">
-  <section class="hero">
+  <section class="hero home-hero">
     <div>
-      <h1>Váš počítač. Váš asistent.</h1>
-      <p class="lead">Vilna OS je svobodný systém založený na Linuxu s vestavěným AI asistentem Gloxi. Přemýšlí na vašem počítači a jedná jen s vaším svolením.</p>
+      <p class="status">Systém se teprve staví. Asistenta Gloxi lze vyzkoušet už teď</p>
+      <h1>Počítač, který se zeptá, než cokoli udělá</h1>
+      <p class="lead">Vilna OS je bezplatný systém místo Windows s asistentem Gloxi, který pracuje na vašem počítači, ne v cizím cloudu.</p>
+      <p><a class="button" href="/cs/alpha/">Staňte se testerem</a> <a class="button secondary" href="/cs/gloxi/#install">Vyzkoušet Gloxi na Linuxu</a></p>
+      <p class="note">Máte Windows? <a href="/cs/alpha/">Nechte nám e-mail</a>: testery ze seznamu zveme, když se uvolní místa.</p>
     </div>
-    <img src="/assets/vilna-logo.svg" alt="Logo Vilna: vlaštovka vylétá z kruhu malovaného štětcem" width="140" height="140">
+    <img class="home-shot" src="/assets/gloxi/window-cs.jpg" alt="Okno Gloxi: sova, otázka „S čím pomoci?“, tři navržené požadavky a pole pro zprávu." width="730" height="1300">
   </section>
 
-  <div class="cards four">
-    <div class="card">
-      <h3>Přemýšlí na vašem počítači</h3>
-      <p>Gloxi používá malý model přímo na vašem počítači a vaše slova z něj neodcházejí. Cloud použije jen tehdy, když ho zapnete a souhlasíte, a než cokoli odešle, citlivé údaje se skryjí už na počítači.</p>
-    </div>
-    <div class="card">
-      <h3>Nic bez vašeho svolení</h3>
-      <p>Mezi Gloxi a počítačem stojí bezpečnostní vrstva. Riskantní akce počká, dokud neřeknete „ano“. Vidíte, co se stalo, a můžete to vrátit, když si to rozmyslíte.</p>
-    </div>
-    <div class="card">
-      <h3>Aktualizace se nepovedla? Dá se vrátit</h3>
-      <p>Aktualizace se použije buď celá, nebo vůbec. Když se něco pokazí, můžete počítač vrátit do stavu před ní, jako byste dostali zpátky včerejšek.</p>
-    </div>
-    <div class="card">
-      <h3>Zkoumat, měnit, předávat dál</h3>
-      <p>Vilna OS a Gloxi včetně bezpečnostní vrstvy jsou svobodný software (GPL-3.0-or-later): můžete se podívat, jak jsou udělané, změnit je a sdílet. Se systémem dostanete kancelářské programy Tinta Office.</p>
-    </div>
+  <h2>Zní to povědomě?</h2>
+  <div class="cards two">
+    <div class="card"><h3>Nechci své údaje v cizím cloudu</h3><p>Gloxi odpovídá modelem ve vašem počítači. Do cloudu se obrací, jen když ho sami zapnete se svým klíčem, a osobní údaje nejprve zamaskuje.</p><span class="state state-now">K vyzkoušení</span></div>
+    <div class="card"><h3>Co když asistent něco pokazí?</h3><p>Gloxi pracuje jen ve složkách, které vyberete. Před změnou Sandro ukáže, co chce Gloxi udělat a s kterým souborem, a počká na vaše „ano“. V testovací verzi je ochrana slabší, než bude ve Vilna OS.</p><span class="state state-now">K vyzkoušení</span></div>
+    <div class="card"><h3>Po aktualizaci se všechno rozbilo</h3><p>Aktualizace se nainstaluje do samostatného snímku systému a projeví se po restartu. Pokud systém nenaběhne správně, Vilna se sama vrátí k předchozímu snímku; můžete ho také vybrat v zaváděcí nabídce.</p><span class="state state-code">Napsané, nevydané</span></div>
+    <div class="card"><h3>Bojím se, že instalaci nezvládnu</h3><p>Instalátorem Vilny lze projít jako rozhovorem s Gloxi, nebo jako obyčejným průvodcem bez asistenta. Než smaže disk, ukáže každou změnu jednoduchými slovy a počká na vaše potvrzení.</p><span class="state state-code">Napsané, nevydané</span></div>
+  </div>
+  <p><a href="/cs/features/">Co umí →</a></p>
+
+  <div class="cards two fit">
+    <div class="card"><h3>Vyzkoušejte teď, pokud</h3><ul><li>máte počítač s Linuxem a GNOME;</li><li>vám nevadí testovací verze s chybami;</li><li>chcete mluvit do toho, jaký asistent bude.</li></ul></div>
+    <div class="card"><h3>Raději počkejte, pokud</h3><ul><li>máte jen jeden počítač a je na něm vše důležité;</li><li>hledáte už dnes hotovou náhradu Windows;</li><li>nechcete používat terminál.</li></ul></div>
   </div>
 
-  <p><a href="/cs/features/">Podívejte se, co Vilna umí, na konkrétních situacích</a></p>
+  <h2>Co přijde a kdy</h2>
+  <ol class="timeline">
+    <li class="now"><strong>Teď</strong> Gloxi 0.2 preview pro Linux</li>
+    <li><strong>Do března 2027</strong> Gloxi 0.3 s testery</li>
+    <li><strong>2027</strong> První obrazy systému</li>
+    <li><strong>Do ledna 2028</strong> Alfa Vilna „Blavet“ s malou skupinou</li>
+  </ol>
 
-  <h2>Pro koho</h2>
-  <p>Pro ty, kdo chtějí mít na počítači asistenta a nevzdat se kontroly. Vilna OS stojí na Linuxu (Aeon Desktop): je to systém pro počítač ve stejné roli jako Windows nebo macOS, jen ho můžete zkoumat a měnit. Používat ho může kdokoli, z jakékoli země. Servery projektu jsou v Evropě. Dnes 10 jazyků, brzy 15.</p>
-
-  <h2>První kroky</h2>
-  <p>Prvním krokem je <strong>Gloxi 0.2 preview</strong>: asistent jako aplikace pro jakýkoli Linux s GNOME. Balíček pro testery je dostupný od 13. prosince 2026. Samotná Vilna OS přijde v roce 2027, nejprve jako uzavřená zkouška v malé skupině.</p>
-  <p><a class="button" href="/cs/gloxi/">Gloxi 0.2 pro testery</a></p>
+  <h2 id="faq">Časté otázky</h2>
+  <details class="faq">
+    <summary>Kolik to stojí?</summary>
+    <p>Vilna OS a Gloxi jsou svobodný software (GPL-3.0-or-later) a neplatí se za ně. Můžete je zkoumat, upravovat a šířit dál. Součástí systému jsou programy Tinta Office.</p>
+  </details>
+  <details class="faq">
+    <summary>Můžu si vedle nechat Windows?</summary>
+    <p>Nejjednodušší cesta v instalátoru smaže celý disk. Windows lze zachovat ručním rozdělením disku. Instalátor ještě nevyšel, takže než cokoli uděláte, zkopírujte si soubory na bezpečné místo.</p>
+  </details>
+  <details class="faq">
+    <summary>Potřebuji internet a výkonný počítač?</summary>
+    <p>Po stažení modelu (asi 2,5 GB) odpovídá Gloxi bez internetu. Potřebuje 64bitový procesor Intel nebo AMD; grafická karta není nutná. Požadavky na paměť a disk zveřejníme, až je změříme.</p>
+  </details>
+  <details class="faq">
+    <summary>Kam putují moje data?</summary>
+    <p>Co napíšete Gloxi, zůstává na vašem počítači. Cloud použije, jen když ho sami zapnete se svým klíčem, a osobní údaje nejprve skryje. <a href="/cs/local-ai/">Jak funguje AI ve Vilna</a> · <a href="/cs/privacy/">Soukromí</a></p>
+  </details>
+  <details class="faq">
+    <summary>V jakých jazycích?</summary>
+    <p>Dnes 10 jazyků, brzy 15.</p>
+  </details>
+  <details class="faq">
+    <summary>Kdo to dělá a proč mu věřit?</summary>
+    <p>Je to otevřený projekt Vilna OS. Celý <a href="https://github.com/StDenis1980/VilnaOS">kód na GitHubu</a> si může každý ověřit a servery projektu jsou v Evropě. Zveřejňujeme také <a href="/cs/measurements/">měření Gloxi</a> i se slabými výsledky.</p>
+  </details>
 </div></main>
 
 <footer class="site"><div class="wrap">

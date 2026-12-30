@@ -1,19 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Vilna OS site. Colours from docs/design/brief.md; no fonts or files from other hosts. */
 :root {
-  --night: #1f345c;
-  --ink: #0b0e14;
-  --bg: #10151f;
-  --surface: #172033;
-  --line: #2a3650;
-  --text: #e9edf5;
-  --muted: #a9b3c7;
-  --blue: #2d6bff;
-  --link: #5b8cff;
+  --ink: #172033;
+  --bg: #fbf7ef;
+  --header: #fbf7ef;
+  --surface: #ffffff;
+  --soft: #f4ecdb;
+  --field: #ffffff;
+  --line: #e3d9c3;
+  --text: #172033;
+  --muted: #4f5a75;
+  --blue: #1f55d6;
+  --link: #1f55d6;
   --gold: #f5c24a;
-  --cream: #f2e8d5;
   --radius: 14px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -28,8 +29,8 @@ body {
 }
 
 a { color: var(--link); text-underline-offset: 3px; }
-a:hover { color: var(--cream); }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+a:hover { color: var(--text); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 
 .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
 
@@ -38,7 +39,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-
 
 header.site {
   border-bottom: 1px solid var(--line);
-  background: var(--ink);
+  background: var(--header);
 }
 header.site .wrap {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -84,12 +85,12 @@ h3 { font-size: 18px; margin: 24px 0 8px; }
   display: inline-block; background: var(--blue); color: #fff; text-decoration: none; font-weight: 700;
   border-radius: 10px; padding: 12px 20px; margin: 8px 12px 8px 0;
 }
-.button:hover { background: #1f57e0; color: #fff; }
+.button:hover { background: #17439f; color: #fff; }
 .button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
 .button.secondary:hover { border-color: var(--link); }
 
 pre {
-  background: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
   overflow-x: auto; font: 14px/1.5 "Adwaita Mono", "JetBrains Mono", ui-monospace, monospace;
 }
 code { font-family: "Adwaita Mono", "JetBrains Mono", ui-monospace, monospace; font-size: .92em; }
@@ -114,8 +115,8 @@ footer.site a { color: var(--muted); }
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
 }
 .langs li a { display: block; padding: 6px 16px; color: var(--text); text-decoration: none; }
-.langs li a:hover { background: var(--line); }
-.langs li a[aria-current] { color: var(--gold); }
+.langs li a:hover { background: var(--soft); }
+.langs li a[aria-current] { color: var(--blue); font-weight: 700; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
 .shots img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
@@ -132,11 +133,11 @@ form.feedback label.choice { display: block; margin: 6px 0; cursor: pointer; }
 form.feedback .hint { color: var(--muted); font-size: 15px; margin: 0 0 8px; }
 form.feedback textarea, form.feedback input[type="email"], form.feedback input[type="text"]:not([name="website"]), form.feedback select {
   display: block; width: 100%; margin: 0 0 20px; padding: 10px 12px;
-  background: var(--ink); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
+  background: var(--field); color: var(--text); border: 1px solid #8a8370; border-radius: 10px;
   font: inherit;
 }
 form.feedback textarea { resize: vertical; min-height: 180px; }
-form.feedback textarea:focus-visible, form.feedback input:focus-visible, form.feedback select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+form.feedback textarea:focus-visible, form.feedback input:focus-visible, form.feedback select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 form.feedback input[type="radio"], form.feedback input[type="checkbox"] { accent-color: var(--blue); width: 18px; height: 18px; vertical-align: -3px; }
 form.feedback button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 /* A field for bots only: people never see it, and the server drops what fills it. */
@@ -156,7 +157,7 @@ form.feedback button { border: 0; font: inherit; font-weight: 700; cursor: point
 .state-off { border-color: var(--gold); }
 .state-wip { border-style: dashed; border-color: var(--muted); color: var(--muted); }
 .situation summary { cursor: pointer; font-weight: 700; }
-.situation summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+.situation summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 .situation summary .state { margin-left: 8px; }
 .situation .say { font-size: 19px; }
 .card-shot { margin: 16px 0 0; max-width: 560px; }
@@ -205,3 +206,38 @@ dl.facts dd { margin: 0; }
 .sandro-badge .bt { position: absolute; left: 36.56%; white-space: nowrap; line-height: 1; }
 .sandro-badge .bt1 { top: 52.9%; font-size: 4.06cqw; font-weight: 700; color: #eef2f8; }
 .sandro-badge .bt2 { top: 69.6%; font-size: 3.75cqw; color: #a9b6cc; }
+
+/* The Gloxi and Blavet marks have a cream ring drawn for a dark ground. */
+.hero img[src="/assets/gloxi.svg"], .hero img[src="/assets/blavet.svg"] { background: var(--ink); border-radius: 50%; padding: 12px; }
+
+nav.site { align-items: center; }
+nav.site a.cta { background: var(--blue); color: #fff; font-weight: 700; border-radius: 10px; padding: 5px 14px; }
+nav.site a.cta:hover { background: #17439f; color: #fff; }
+
+/* Home page. */
+.home-hero { grid-template-columns: minmax(0, 1fr) 280px; }
+.hero img.home-shot { width: 280px; height: 380px; object-fit: cover; object-position: top; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 18px 50px rgb(0 0 0 / 14%); }
+.status { display: inline-block; background: var(--soft); border: 1px solid var(--gold); border-radius: 14px; padding: 5px 14px; font-size: 14px; font-weight: 700; margin: 0 0 16px; }
+.note { font-size: 15px; color: var(--muted); margin: 8px 0 0; }
+.cards.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.cards.fit { margin-top: 44px; }
+.cards .card ul { margin: 0; padding-left: 20px; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.timeline li { border-top: 4px solid var(--line); padding-top: 10px; }
+.timeline li.now { border-color: var(--gold); }
+.timeline strong { display: block; }
+.faq { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.faq summary { cursor: pointer; font-weight: 700; }
+.faq p { margin: 10px 0 0; }
+@media (max-width: 700px) {
+  .home-hero { grid-template-columns: 1fr; }
+  .hero img.home-shot { width: 100%; max-width: 340px; height: 340px; }
+  .timeline { grid-template-columns: 1fr; }
+  nav.site { gap: 6px 14px; font-size: 14px; }
+}
+@media (max-width: 360px) { .cards.two { grid-template-columns: 1fr; } }
+
+/* One row for the brand and the menu where there is room. */
+header.site .wrap { max-width: 1040px; padding-top: 8px; padding-bottom: 8px; }
+.menus, nav.site { gap: 16px; }
+@media (max-width: 700px) { .menus, nav.site { gap: 6px 14px; } .hero img.home-shot { order: 0; } }
