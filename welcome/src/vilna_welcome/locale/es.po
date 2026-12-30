@@ -110,7 +110,7 @@ msgid "Accessibility settings"
 msgstr "Ajustes de accesibilidad"
 
 msgid "Big and simple is on."
-msgstr "«Grande y sencillo» está activado."
+msgstr "«Grande y sencillo» activado."
 
 msgid "Big and simple is off. Your earlier settings are back."
 msgstr "«Grande y sencillo» está desactivado. Han vuelto sus ajustes anteriores."
