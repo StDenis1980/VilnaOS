@@ -25,6 +25,7 @@ import {
     MAX_INPUT, PanelChat, helloLanguage, owlFile, panelText, requestLine, safeUri, stateText,
 } from './lib/gloxiPanel.js';
 import {languageOf, widgetText} from './lib/widgets.js';
+import {panelKeyAction} from './lib/panelKeys.js';
 import {verticalBox} from './vbox.js';
 import {answerCard} from './weatherCard.js';
 
@@ -295,20 +296,21 @@ export class PanelView {
         text.line_wrap = true;
         text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
         text.connect('key-press-event', (_a, event) => {
-            const key = event.get_key_symbol();
-            if (key === Clutter.KEY_Escape) {
+            // Enter sends, Shift+Enter starts a new line (lib/panelKeys.js
+            // decides, also for the keypad Enter and ISO Enter). The new
+            // line is put in here: since GNOME 51 Clutter.Text drops the
+            // new line of Enter, so a propagated Shift+Enter did nothing
+            // (#669).
+            const action = panelKeyAction(event.get_key_symbol(), event.get_state());
+            if (action === 'close') {
                 this._onClose();
                 return Clutter.EVENT_STOP;
             }
-            if ((key === Clutter.KEY_Return || key === Clutter.KEY_KP_Enter) &&
-                !(event.get_state() & Clutter.ModifierType.SHIFT_MASK)) {
+            if (action === 'send') {
                 this._submit();
                 return Clutter.EVENT_STOP;
             }
-            if (key === Clutter.KEY_Return || key === Clutter.KEY_KP_Enter) {
-                // Shift+Enter: the new line is put in here. GNOME 51's
-                // Clutter.Text no longer inserts it for a field that is
-                // not activatable, so the key did nothing.
+            if (action === 'newline') {
                 text.insert_unichar('\n');
                 return Clutter.EVENT_STOP;
             }
