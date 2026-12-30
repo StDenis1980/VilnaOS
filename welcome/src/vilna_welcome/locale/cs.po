@@ -63,3 +63,60 @@ msgstr "Gloxi běží na vašem počítači a před riskantní změnou se zeptá
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Chcete-li tyto karty vidět znovu, otevřete „Vítejte“ v seznamu programů."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Větší text a ukazatel zapnete v seznamu programů pod názvem „Velké a jednoduché“."
+
+msgid "Big and simple"
+msgstr "Velké a jednoduché"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Všechno o něco větší a klidnější. Vypnutím se vrátí vaše nastavení."
+
+msgid "What changes"
+msgstr "Co se změní"
+
+msgid "Bigger text"
+msgstr "Větší text"
+
+msgid "Bigger pointer"
+msgstr "Větší ukazatel"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "Levá klávesa Ctrl ukáže, kde je ukazatel"
+
+msgid "More time for a double click"
+msgstr "Více času na dvojklik"
+
+msgid "A held key repeats later and more slowly"
+msgstr "Držená klávesa se opakuje později a pomaleji"
+
+msgid "Scrollbars are always visible"
+msgstr "Posuvníky jsou stále vidět"
+
+msgid "Bigger icons in Files"
+msgstr "Větší ikony v Souborech"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "Nabídka přístupnosti je na horní liště"
+
+msgid "The clock shows the day of the week"
+msgstr "Hodiny ukazují den v týdnu"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "Vysoký kontrast, lupa a čtečka obrazovky zůstávají beze změny. Můžete je zapnout v nastavení přístupnosti."
+
+msgid "Accessibility settings"
+msgstr "Nastavení přístupnosti"
+
+msgid "Big and simple is on."
+msgstr "„Velké a jednoduché“ je zapnuto."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "„Velké a jednoduché“ je vypnuto. Vaše předchozí nastavení je zpět."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Tohle jste změnili sami, proto zůstává, jak je: {names}."
+
+msgid "The settings could not be changed."
+msgstr "Nastavení se nepodařilo změnit."

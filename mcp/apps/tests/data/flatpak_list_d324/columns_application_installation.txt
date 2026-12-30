@@ -1,0 +1,4 @@
+org.example.SystemOnly	system
+org.example.UserOnly	user
+org.example.Both	system
+org.example.Both	user

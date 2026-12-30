@@ -52,6 +52,10 @@ CARDS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         (
             N_("Ask Gloxi in your own words, for example “How do I connect a printer?”."),
             N_("Gloxi runs on your computer and asks before a risky change."),
+            N_(
+                "For bigger text and a bigger pointer, open “Big and simple” in the list of "
+                "programs."
+            ),
             N_("To see these cards again, open “Welcome” in the list of programs."),
         ),
     ),

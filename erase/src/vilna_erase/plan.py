@@ -145,5 +145,13 @@ def read_plan(run: Callable[..., Any] = subprocess.run) -> Plan:
     try:
         out = run(LSBLK, capture_output=True, text=True, timeout=30, check=True)
         return make_plan(json.loads(out.stdout))
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as e:
+    except (
+        OSError,
+        subprocess.SubprocessError,
+        ValueError,
+        KeyError,
+        TypeError,
+        AttributeError,
+        RecursionError,
+    ) as e:
         raise PlanError(str(e)) from e

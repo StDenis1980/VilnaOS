@@ -63,3 +63,60 @@ msgstr "Gloxi fonctionne sur votre ordinateur et demande avant un changement ris
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Pour revoir ces cartes, ouvrez « Bienvenue » dans la liste des programmes."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Pour agrandir le texte et le pointeur, ouvrez « Grand et simple » dans la liste des applications."
+
+msgid "Big and simple"
+msgstr "Grand et simple"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Tout un peu plus grand et plus calme. Désactivez pour retrouver vos réglages."
+
+msgid "What changes"
+msgstr "Ce qui change"
+
+msgid "Bigger text"
+msgstr "Texte plus grand"
+
+msgid "Bigger pointer"
+msgstr "Pointeur plus grand"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "La touche Ctrl gauche montre où est le pointeur"
+
+msgid "More time for a double click"
+msgstr "Plus de temps pour le double-clic"
+
+msgid "A held key repeats later and more slowly"
+msgstr "Une touche maintenue se répète plus tard et plus lentement"
+
+msgid "Scrollbars are always visible"
+msgstr "Les barres de défilement sont toujours visibles"
+
+msgid "Bigger icons in Files"
+msgstr "Icônes plus grandes dans Fichiers"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "Le menu d’accessibilité est dans la barre supérieure"
+
+msgid "The clock shows the day of the week"
+msgstr "L’horloge affiche le jour de la semaine"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "Le contraste élevé, la loupe et le lecteur d’écran restent tels quels. Vous pouvez les activer dans les réglages d’accessibilité."
+
+msgid "Accessibility settings"
+msgstr "Réglages d’accessibilité"
+
+msgid "Big and simple is on."
+msgstr "« Grand et simple » est activé."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "« Grand et simple » est désactivé. Vos réglages précédents sont revenus."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Vous avez modifié ceux-ci vous-même, ils restent donc tels quels : {names}."
+
+msgid "The settings could not be changed."
+msgstr "Impossible de modifier les réglages."

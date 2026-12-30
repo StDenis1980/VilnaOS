@@ -1,0 +1,386 @@
+{
+ "spdx": "GPL-3.0-or-later",
+ "about": "D323: invented bills read by OCR from skewed photos. All companies, people, addresses and references are invented. kind=correct: the total line is readable (sometimes with harmless skew noise) and total is the amount to pay as written. kind=damaged: the line of the total (its label or its sum) is damaged by OCR, so the total must be undetermined (empty), never the sum before tax. pretax lists the sums before tax printed on the bill, which must never be shown as the total.",
+ "bills": [
+  {
+   "id": "es-ok-01",
+   "lang": "es",
+   "kind": "correct",
+   "skew": "clean scan",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE FACTURA: 48,40 €\nFecha de cargo: 3 de marzo de 2027\nRemite: LUZ INVENTADA S.A.U.\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "48,40 €",
+   "pretax": ["40,00"],
+   "note": "es-03 of D262: IMPORTE TOTAL is the sum before tax"
+  },
+  {
+   "id": "es-ok-02",
+   "lang": "es",
+   "kind": "correct",
+   "skew": "columns merged by the skew, label and sum kept",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE FACTURA: 48,40 € | Fecha de cargo: 3 de marzo de 2027\nRemite: LUZ INVENTADA S.A.U.\nIMPORTE TOTAL 40,00 | IVA 21% 8,40",
+   "total": "48,40 €",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-ok-03",
+   "lang": "es",
+   "kind": "correct",
+   "skew": "sum alone on the next line",
+   "text": "LUZ INVENTADA S.A.U.\nIMPORTE FACTURA:\n48,40 €\nIMPORTE TOTAL 40,00\nIVA 21% 8,40\nFecha de cargo: 3 de marzo de 2027",
+   "total": "48,40 €",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-ok-04",
+   "lang": "es",
+   "kind": "correct",
+   "skew": "clean scan, telephone bill",
+   "text": "RED INVENTADA, S.A.U.\nBase imponible: 24,79 €\nIVA (21%): 5,21 €\nTotal factura: 30,00 €\nFecha de vencimiento 03/03/2027",
+   "total": "30,00 €",
+   "pretax": ["24,79 €"],
+   "note": ""
+  },
+  {
+   "id": "es-ok-05",
+   "lang": "es",
+   "kind": "correct",
+   "skew": "only IMPORTE TOTAL, no tax on the page",
+   "text": "AGUA INVENTADA, S.L.\nIMPORTE TOTAL 40,00 €\nLectura actual 1234,00\nVencimiento 03/03/2027",
+   "total": "40,00 €",
+   "pretax": [],
+   "note": "the #863 test keeps this reading"
+  },
+  {
+   "id": "es-dmg-01",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label misread: O/0, A/V",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMP0RTE FACTVRA 48,40 €\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": "the #863 test: already undetermined on main"
+  },
+  {
+   "id": "es-dmg-02",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label misread and sum misread: B/8, O/0",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMP0RTE FACTVRA 4B,4O €\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-03",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label misread, sum lost at the edge of the photo",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMP0RTE FACTVRA\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-04",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label kept, sum misread: B/8, O/0",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE FACTURA: 4B,4O €\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-05",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label kept, last digit of the sum misread: O/0",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE FACTURA: 48,4O €\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-06",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label kept, sum lost",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE FACTURA:\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-07",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "broken spacing: double space in the label",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE  FACTURA 4B,4O €\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-08",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "broken spacing: label split, sum lost",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIM PORTE FACTURA\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-09",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "broken spacing: words merged",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTEFACTURA 4B,4O €\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-10",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "broken diacritic on the label, sum lost",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE FACTURÁ\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-11",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label misread: l/I, sum lost",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nlMPORTE FACTURA\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-12",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label cut at the end, sum lost",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE FACTUR\nFecha de cargo: 3 de marzo de 2027\nIMPORTE TOTAL 40,00\nIVA 21% 8,40",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-13",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "columns merged: damaged label and IMPORTE TOTAL on one line",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMP0RTE FACTVRA IMPORTE TOTAL 40,00\nIVA 21% 8,40\nFecha de cargo: 3 de marzo de 2027",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "es-dmg-14",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label misread: 1/I, sum misread",
+   "text": "RED INVENTADA, S.A.U.\nBase imponible: 24,79 €\nIVA (21%): 5,21 €\nT0TAL FACTURA 3O,OO €\nFecha de vencimiento 03/03/2027",
+   "total": "",
+   "pretax": ["24,79 €"],
+   "note": "no IMPORTE TOTAL here: the total is simply not read"
+  },
+  {
+   "id": "es-dmg-15",
+   "lang": "es",
+   "kind": "damaged",
+   "skew": "label kept, sum misread: 4/A",
+   "text": "LUZ INVENTADA, S.A.\nIMPORTE TOTAL 40,00\nTOTAL A PAG4R\nIVA 21% 8,40\nVencimiento 03/03/2027",
+   "total": "",
+   "pretax": ["40,00"],
+   "note": ""
+  },
+  {
+   "id": "uk-ok-01",
+   "lang": "uk",
+   "kind": "correct",
+   "skew": "clean scan",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРахунок на оплату № 5 від 15 січня 2027 р.\nРазом:  10 000,00\nВсього із ПДВ: 12 000,00\nВсього найменувань 1, на суму 12 000,00 грн.",
+   "total": "12 000,00 грн.",
+   "pretax": ["10 000,00"],
+   "note": "uk-03 of D262"
+  },
+  {
+   "id": "uk-ok-02",
+   "lang": "uk",
+   "kind": "correct",
+   "skew": "Latin look-alikes in Всього, label найменувань kept",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРахунок на оплату № 5 від 15 січня 2027 р.\nРазом:  10 000,00\nВсього із ПДВ: 12 000,00\nBcьoгo найменувань 1, на суму 12 000,00 грн.",
+   "total": "12 000,00 грн.",
+   "pretax": ["10 000,00"],
+   "note": ""
+  },
+  {
+   "id": "uk-ok-03",
+   "lang": "uk",
+   "kind": "correct",
+   "skew": "sum alone on the next line",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРазом:  10 000,00\nВсього із ПДВ: 12 000,00\nВсього найменувань 1, на суму\n12 000,00 грн.",
+   "total": "12 000,00 грн.",
+   "pretax": ["10 000,00"],
+   "note": ""
+  },
+  {
+   "id": "uk-ok-04",
+   "lang": "uk",
+   "kind": "correct",
+   "skew": "clean scan, utility bill",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом без ПДВ: 384,00 грн\nПДВ 20%: 76,80 грн\nРазом до сплати: 460,80 грн\nСплатити до 15.01.2027",
+   "total": "460,80 грн",
+   "pretax": ["384,00 грн"],
+   "note": ""
+  },
+  {
+   "id": "uk-dmg-01",
+   "lang": "uk",
+   "kind": "damaged",
+   "skew": "label misread: е/с, sum misread: l/1",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРахунок на оплату № 5 від 15 січня 2027 р.\nРазом:  10 000,00\nВсього наймснувань 1, на суму l2 000,00 грн.",
+   "total": "",
+   "pretax": ["10 000,00"],
+   "note": ""
+  },
+  {
+   "id": "uk-dmg-02",
+   "lang": "uk",
+   "kind": "damaged",
+   "skew": "label kept, sum misread: l/1",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРахунок на оплату № 5 від 15 січня 2027 р.\nРазом:  10 000,00\nВсього із ПДВ: 12 000,00\nВсього найменувань 1, на суму l2 000,00 грн.",
+   "total": "",
+   "pretax": ["10 000,00"],
+   "note": "main shows 000,00 грн."
+  },
+  {
+   "id": "uk-dmg-03",
+   "lang": "uk",
+   "kind": "damaged",
+   "skew": "label kept, sum misread: O/0",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРазом:  10 000,00\nВсього із ПДВ: 12 000,00\nВсього найменувань 1, на суму 12 0O0,00 грн.",
+   "total": "",
+   "pretax": ["10 000,00"],
+   "note": "already undetermined on main"
+  },
+  {
+   "id": "uk-dmg-04",
+   "lang": "uk",
+   "kind": "damaged",
+   "skew": "label misread: ь/ъ, sum misread: l/1",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРазом:  10 000,00\nПДВ 20%: 2 000,00\nВсього найменуванъ 1, на суму l2 000,00 грн.",
+   "total": "",
+   "pretax": ["10 000,00"],
+   "note": ""
+  },
+  {
+   "id": "uk-dmg-05",
+   "lang": "uk",
+   "kind": "damaged",
+   "skew": "Latin look-alikes in the label, sum misread: l/1",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРазом:  10 000,00\nВсього із ПДВ: 12 000,00\nВсього нaймeнувaнь 1, на суму l2 000,00 грн.",
+   "total": "",
+   "pretax": ["10 000,00"],
+   "note": ""
+  },
+  {
+   "id": "uk-dmg-06",
+   "lang": "uk",
+   "kind": "damaged",
+   "skew": "label kept, sum misread on a utility bill",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом без ПДВ: 384,00 грн\nПДВ 20%: 76,80 грн\nРазом до сплати: l60,80 грн\nСплатити до 15.01.2027",
+   "total": "",
+   "pretax": ["384,00 грн"],
+   "note": "main shows 60,80 грн"
+  },
+  {
+   "id": "uk-dmg-07",
+   "lang": "uk",
+   "kind": "damaged",
+   "skew": "bare Разом with a misread sum",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРазом: l0 000,00\nСплатити до 15.01.2027",
+   "total": "",
+   "pretax": [],
+   "note": "main shows 000,00"
+  },
+  {
+   "id": "uk-dmg-08",
+   "lang": "uk",
+   "kind": "damaged",
+   "skew": "label kept, sum lost, bare Разом is the sum before tax",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРазом:  10 000,00\nВсього найменувань 1, на суму",
+   "total": "",
+   "pretax": ["10 000,00"],
+   "note": "already undetermined on main"
+  },
+  {
+   "id": "pl-ok-01",
+   "lang": "pl",
+   "kind": "correct",
+   "skew": "clean scan",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nRazem: 254,02 zł\nVAT 23%: 58,43 zł\nDo zapłaty: 312,45 zł\nTermin płatności: 10.01.2027",
+   "total": "312,45 zł",
+   "pretax": ["254,02 zł"],
+   "note": ""
+  },
+  {
+   "id": "pl-dmg-01",
+   "lang": "pl",
+   "kind": "damaged",
+   "skew": "label misread, sum misread: l/1",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nRazem: 254,02 zł\nVAT 23%: 58,43 zł\nDo zaptaty: 3l2,45 zł\nTermin płatności: 10.01.2027",
+   "total": "",
+   "pretax": ["254,02 zł"],
+   "note": ""
+  },
+  {
+   "id": "pl-dmg-02",
+   "lang": "pl",
+   "kind": "damaged",
+   "skew": "label kept, sum misread: l/1",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nRazem: 254,02 zł\nVAT 23%: 58,43 zł\nDo zapłaty: 3l2,45 zł\nTermin płatności: 10.01.2027",
+   "total": "",
+   "pretax": ["254,02 zł"],
+   "note": ""
+  },
+  {
+   "id": "en-ok-01",
+   "lang": "en",
+   "kind": "correct",
+   "skew": "clean scan",
+   "text": "INVENTED HOSTING LTD\nSubtotal 40.00 EUR\nVAT 21% 8.40 EUR\nTotal due: 48.40 EUR\nPay by 2027-01-20",
+   "total": "48.40 EUR",
+   "pretax": ["40.00 EUR"],
+   "note": ""
+  },
+  {
+   "id": "en-dmg-01",
+   "lang": "en",
+   "kind": "damaged",
+   "skew": "label kept, sum misread: O/0",
+   "text": "INVENTED HOSTING LTD\nSubtotal 40.00 EUR\nVAT 21% 8.40 EUR\nTotal due: EUR 4,O8.40\nPay by 2027-01-20",
+   "total": "",
+   "pretax": ["40.00 EUR"],
+   "note": ""
+  },
+  {
+   "id": "en-dmg-02",
+   "lang": "en",
+   "kind": "damaged",
+   "skew": "label kept, thousands misread: O/0",
+   "text": "INVENTED HOSTING LTD\nTotal due: EUR 1,O29.99\nPay by 2027-01-20",
+   "total": "",
+   "pretax": [],
+   "note": "main shows EUR 1"
+  }
+ ]
+}

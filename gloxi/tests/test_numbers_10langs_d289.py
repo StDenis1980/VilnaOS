@@ -253,24 +253,14 @@ def test_a_grouped_number_is_one_marker(number):
     _round_trip(f"Total: {number} units.")
 
 
-SPACE_SPLIT = pytest.mark.xfail(
-    strict=True, reason="D289-N1: an ASCII space between thousands splits the number"
-)
-THIN_SPLIT = pytest.mark.xfail(
-    strict=True, reason="D289-N2: a thin space U+2009 between thousands splits the number"
-)
-APOS_SPLIT = pytest.mark.xfail(
-    strict=True,
-    reason="D289-N3: a typographic apostrophe U+2019 between thousands splits the number",
-)
 GROUPED_SPLIT = [
-    pytest.param("1 234", marks=SPACE_SPLIT),
-    pytest.param("1 234 567", marks=SPACE_SPLIT),
-    pytest.param("12 345 678,90", marks=SPACE_SPLIT),
-    pytest.param(f"1{THIN}234", marks=THIN_SPLIT),
-    pytest.param(f"1{THIN}234{THIN}567", marks=THIN_SPLIT),
-    pytest.param(f"1{RSQUO}234", marks=APOS_SPLIT),
-    pytest.param(f"1{RSQUO}234{RSQUO}567", marks=APOS_SPLIT),
+    "1 234",
+    "1 234 567",
+    "12 345 678,90",
+    f"1{THIN}234",
+    f"1{THIN}234{THIN}567",
+    f"1{RSQUO}234",
+    f"1{RSQUO}234{RSQUO}567",
 ]
 
 
@@ -325,12 +315,8 @@ def test_a_percentage_is_one_marker_with_its_sign(value):
     assert mask(f"A rate of {value} applies").values == (value,)
 
 
-PERCENT_OUTSIDE = pytest.mark.xfail(
-    strict=True, reason="D289-N4: the % after an expression is left outside the marker"
-)
 PERCENT_EXPRESSIONS = [
-    pytest.param(text, marks=PERCENT_OUTSIDE)
-    for text in ("200 + 15%", "200 - 20%", "200+15%", "200-20%", "200 + 15 %", "200 * 15%")
+    text for text in ("200 + 15%", "200 - 20%", "200+15%", "200-20%", "200 + 15 %", "200 * 15%")
 ]
 
 
@@ -346,11 +332,8 @@ def test_a_percent_sign_before_an_expression_stays_with_its_number():
     assert mask("Take 15% of 200").values == ("15%", "200")
 
 
-SIGN_OUTSIDE = pytest.mark.xfail(
-    strict=True, reason="D289-N5: the sign before a number is left outside the marker"
-)
 SIGNED_VALUES = [
-    pytest.param(text, value, marks=SIGN_OUTSIDE)
+    (text, value)
     for text, value in (
         ("-5", "-5"),
         (f"{MINUS}5", f"{MINUS}5"),
@@ -409,30 +392,16 @@ def test_locale_sentences_come_back_unchanged_and_leave_no_digit_visible(lang):
 
 
 DATED_MONTH_MASKED = [
-    pytest.param(
-        text,
-        marks=pytest.mark.xfail(
-            strict=True,
-            reason="D289-N6: a day before a Czech or German month name is masked",
-        ),
-    )
-    for text in (
-        "25. prosince 2026",
-        "25. prosince",
-        "3. června",
-        "25. Dezember 2026",
-        "25. Dezember",
-        "am 3. Dezember",
-    )
-] + [
-    pytest.param(
-        text,
-        marks=pytest.mark.xfail(
-            strict=True,
-            reason="D289-N6: a day beside a Lithuanian or ordinal Ukrainian month is masked",
-        ),
-    )
-    for text in ("3 kovą", "kovo 3 d.", "3-тє березня", "3-го березня")
+    "25. prosince 2026",
+    "25. prosince",
+    "3. června",
+    "25. Dezember 2026",
+    "25. Dezember",
+    "am 3. Dezember",
+    "3 kovą",
+    "kovo 3 d.",
+    "3-тє березня",
+    "3-го березня",
 ]
 
 

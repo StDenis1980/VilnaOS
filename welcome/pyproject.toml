@@ -12,6 +12,7 @@ dependencies = []
 
 [project.scripts]
 vilna-welcome = "vilna_welcome.__main__:main"
+vilna-comfort = "vilna_welcome.comfort_gui:main"
 
 [dependency-groups]
 dev = [
