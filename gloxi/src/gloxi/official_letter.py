@@ -312,7 +312,12 @@ _DUTY = _rx(
     r"\bpay(s|ing|ment|ments|able)?\b|\bpaid\b|mandatory|compulsory|optional",
     r"voluntary|obligatory|\bdebts?\b|\b(a|the) fines?\b",
     r"\b(za|o|wy|do)?płac(ic|i|e|isz|a|icie|imy|ony|one)?\b|płatno|\bopłat",
-    r"obowiązk|dobrowoln|\bdług(u|i|ów)?\b",
+    r"obowiąz|dobrowoln|\bdług(u|i|ów)?\b",
+    # Other ways of asking the same, missed on KLX.
+    r"\bгрош|\bкошти\b|\bвинен\b|\bвинна\b|зобов.язан|\bзабити на\b",
+    r"\bdebo\b|\babonar|\bpasar de\b|obligad|obligacion",
+    r"\bowe[sd]?\b|\bobliged\b|\bobligation|\bbin (this|the|that) letter",
+    r"\bodda(c|je)\b|\bwinien\b|\bwinna\b|\bwyrzucic\b",
 )
 _MONEY = re.compile(
     r"(?i)(?:(?:€|£|\$)\s?\d[\d .,]{0,20}"
@@ -586,6 +591,15 @@ def asks_about(text: str, *, bare: bool = False) -> bool:
     return bool((_BARE if bare else _ABOUT).search(folded))
 
 
+def _bad_ibans(lines: tuple[str, ...], say: dict[str, str]) -> list[str]:
+    """A warning for each account number in ``lines`` that cannot be right."""
+    return [
+        "- " + say["iban_bad"].format(iban=f"`{plain_line(i.shown)}`")
+        for i in ibans("\n".join(lines))
+        if not i.ok
+    ]
+
+
 def reminder(
     question: str,
     answer: str,
@@ -600,17 +614,20 @@ def reminder(
     A model once called a tax demand voluntary and told the owner of a phishing
     letter to pay (KLX, #807); a list of questions cannot foresee every wording,
     so this does not depend on how it was asked. ``recent``: the letter was a few
-    messages ago, so the answer's own words count too.
+    messages ago, so an answer that names one of its sums counts too.
     """
     asked = _DUTY.search(_fold(question[:MAX_TEXT]))
-    if not asked and not (recent and _DUTY.search(_fold(answer[:MAX_TEXT]))):
+    sums = [m.group() for line in lines for m in _MONEY.finditer(line)]
+    named = recent and any(x.strip() in answer for x in sums)
+    if not asked and not named:
         return ""
     say = SAY[language(question, ui_lang)]
     if suspect:
         return say["remind_suspect"]
     if not lines:
         return ""
-    return "\n".join([say["remind"], *(f"- {line}" for line in lines[:3])])
+    shown = lines[:3]
+    return "\n".join([say["remind"], *(f"- {line}" for line in shown), *_bad_ibans(shown, say)])
 
 
 def follow_up(
@@ -623,11 +640,7 @@ def follow_up(
         # The demands of a possible scam are not repeated back as the answer.
         return "\n".join([say["signs"], scam_check.SAY[lang]["advice"], "", say["check_other"]])
     found = [f"- {line}" for line in lines] or [say["nothing"]]
-    found += [
-        "- " + say["iban_bad"].format(iban=f"`{plain_line(i.shown)}`")
-        for i in ibans("\n".join(lines))
-        if not i.ok
-    ]
+    found += _bad_ibans(lines, say)
     return "\n".join([say["again"], *found, "", say["count"], say["advice"]])
 
 

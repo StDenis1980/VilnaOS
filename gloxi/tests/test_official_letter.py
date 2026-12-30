@@ -486,3 +486,32 @@ def test_words_that_only_look_like_paying_get_no_reminder(text):
 )
 def test_words_about_paying_get_the_reminder(text):
     assert ol.reminder(text, "Ok.", ("x",), suspect=True, recent=False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Мені віддавати гроші?",
+        "Скільки я винен?",
+        "¿Cuánto debo?",
+        "How much do I owe?",
+        "Czy mam obowiązek?",
+        "Czy jestem winien?",
+    ],
+)
+def test_other_ways_of_asking_about_the_debt_get_the_reminder(text):
+    assert ol.reminder(text, "Ok.", ("x",), suspect=True, recent=False)
+
+
+def test_the_reminder_repeats_the_warning_about_a_wrong_account():
+    lines = ol.facts("Zapłać na konto PL61 1090 1014 0000 0712 1981 2875 do dnia 5 maja.")
+    told = ol.reminder("Ile mam zapłacić?", "Ok.", lines, suspect=False, recent=True)
+    assert "NIE zgadza" in told
+
+
+def test_an_answer_that_only_mentions_paying_gets_no_reminder():
+    lines = ("Debe pagar 1.234,56 € antes del 5 de mayo.",)
+    said = "You pay nothing for Linux."
+    assert not ol.reminder("Is Linux free?", said, lines, suspect=False, recent=True)
+    named = "Son 1.234,56 € en total."
+    assert ol.reminder("¿Y entonces?", named, lines, suspect=False, recent=True)
