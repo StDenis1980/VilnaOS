@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Wed Dec 30 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.59: Sandro's question does not take the keyboard from a person busy in
+  another program; it waits on top
+
+-------------------------------------------------------------------
 Tue Dec 29 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.58: the side panel tells a screen reader about Sandro's warning under a

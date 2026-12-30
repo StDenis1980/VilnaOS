@@ -78,13 +78,14 @@ def test_r3_is_denied_in_lite_without_asking(tmp_path):
 
 
 def test_taint_from_a_read_raises_the_next_write(tmp_path):
-    env = Env(tmp_path, Answer.ALWAYS)
+    env = Env(tmp_path, Answer.SESSION)
     s = SessionState()
     assert env.gate.handle(request(env, "write", env.docs / "a"), s).allowed  # R2, clean
     assert env.gate.handle(request(env, "read", env.docs / "mail.eml"), s).allowed
     assert s.tainted
     # The same write is now R3: the permission no longer covers it. Lite asks
     # again, "once" only, so the answer "always" counts as a no.
+    env.confirmer._answer = Answer.ALWAYS
     out = env.gate.handle(request(env, "write", env.docs / "a"), s)
     assert out.code == "denied_user" and out.level == Level.R3
     q = env.confirmer.questions[-1]

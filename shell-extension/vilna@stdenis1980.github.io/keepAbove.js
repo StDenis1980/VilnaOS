@@ -7,17 +7,22 @@
 // the window menu). The setting is read when a window appears and when it
 // changes; if the person turns "Always on Top" off by hand, that is left as
 // it is. The Sandro confirmation dialog is always kept above, and while one
-// is open Gloxi is not, so Gloxi never hides the question.
+// is open Gloxi is not, so Gloxi never hides the question. A dialog that
+// appears while the person is busy in another program does not take the
+// keyboard from it: it waits on top until they turn to it (not with a screen
+// reader on, which would then not announce it).
 
-import {wantsAbove, windowRole} from './lib/windowRules.js';
+import {TYPING_MS, leavesKeyboard, wantsAbove, windowRole} from './lib/windowRules.js';
 
 export function roleOf(window) {
     return windowRole([window.get_wm_class(), window.get_gtk_application_id()]);
 }
 
 export class KeepAbove {
-    constructor(settings) {
+    constructor(settings, clock = Date.now, screenReader = () => false) {
         this._settings = settings;
+        this._clock = clock;
+        this._screenReader = screenReader;
         this._signals = [];
         // Windows we made "above", so we only ever undo our own change.
         this._raised = new Set();
@@ -26,10 +31,17 @@ export class KeepAbove {
         this._lowered = new Set();
         // Per-window handlers, for ids that arrive after the window does.
         this._windowSignals = new Map();
+        // Who had the keyboard when each window appeared, and the waits for a
+        // dialog to take it.
+        this._before = new Map();
+        this._focusWaits = new Map();
     }
 
     enable() {
-        this._connect(global.display, 'window-created', (_d, window) => this._track(window));
+        this._connect(global.display, 'window-created', (_d, window) => {
+            this._before.set(window, global.display.focus_window ?? null);
+            this._track(window);
+        });
         this._connect(this._settings, 'changed::gloxi-keep-above', () => this._applyAll());
         for (const actor of global.get_window_actors())
             this._track(actor.meta_window);
@@ -44,6 +56,9 @@ export class KeepAbove {
                 window.disconnect(id);
         }
         this._windowSignals.clear();
+        for (const window of this._focusWaits.keys())
+            this._stopWaiting(window);
+        this._before.clear();
         this._dialogs.clear();
         this._restore();
         for (const window of this._raised) {
@@ -73,12 +88,51 @@ export class KeepAbove {
         for (const id of this._windowSignals.get(window) ?? [])
             window.disconnect(id);
         this._windowSignals.delete(window);
+        this._stopWaiting(window);
+        this._before.delete(window);
         this._raised.delete(window);
         this._lowered.delete(window);
         if (this._dialogs.delete(window) && this._dialogs.size === 0) {
             this._restore();
             this._applyAll(false);
         }
+    }
+
+    _leaveKeyboard(dialog) {
+        // A screen reader says nothing about a window that has no focus: the
+        // person would not know they are asked.
+        if (this._screenReader())
+            return;
+        const previous = this._before.get(dialog);
+        if (!previous || previous === dialog)
+            return;
+        const idle = global.backend.get_core_idle_monitor().get_idletime();
+        if (!leavesKeyboard(roleOf(previous), idle))
+            return;
+        const appeared = this._clock();
+        const giveBack = () => {
+            // Mutter did not focus it on appearing: a later focus is theirs.
+            if (this._clock() - appeared >= TYPING_MS) {
+                this._stopWaiting(dialog);
+                return;
+            }
+            if (global.display.focus_window !== dialog)
+                return;
+            // Once only: a later turn to the dialog is the person's own.
+            this._stopWaiting(dialog);
+            if (this._windowSignals.has(previous))
+                previous.activate(global.get_current_time());
+        };
+        this._focusWaits.set(dialog,
+            global.display.connect('notify::focus-window', giveBack));
+        giveBack();
+    }
+
+    _stopWaiting(window) {
+        const id = this._focusWaits.get(window);
+        if (id !== undefined)
+            global.display.disconnect(id);
+        this._focusWaits.delete(window);
     }
 
     _applyAll(settingChanged = true) {
@@ -99,6 +153,7 @@ export class KeepAbove {
             return;
         if (role === 'sandro-dialog' && !this._dialogs.has(window)) {
             this._dialogs.add(window);
+            this._leaveKeyboard(window);
             this._applyAll(false);
         }
         const sandroAsking = this._dialogs.size > 0;

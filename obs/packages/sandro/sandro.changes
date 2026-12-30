@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Wed Dec 30 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The permission window takes no "allow" in its first 0.6 s or while the
+  person is typing; "Always allow" only for reading (R0-R1)
+
+-------------------------------------------------------------------
 Tue Dec 29 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - ~/Documents in allowed_roots means the person's Documents folder,
