@@ -729,11 +729,11 @@ def main(argv: list[str] | None = None) -> int:
         return memory_store.cli_main(args.action, args.target, keep=args.keep)
     if args.command == "usage":
         return _usage(args.clear, args.forget)
-    if args.command == "apps":
-        return _apps(args.action, " ".join(args.name), args.yes)
     if child.blocked(os.getuid()):
         print(child.blocked_message(), file=sys.stderr)
         return 1
+    if args.command == "apps":
+        return _apps(args.action, " ".join(args.name), args.yes)
     try:
         settings = _settings(args)
     except ConfigError as exc:

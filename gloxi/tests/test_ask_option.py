@@ -92,3 +92,21 @@ def test_ask_submits_trimmed_and_cut(monkeypatch):
     window.GloxiApp.ask(app, "   ")
     assert controller.sent == ["я" * window.MAX_ASK]
     assert app.calls == [("activate",), ("activate",)]
+
+
+@pytest.mark.parametrize("options", [{}, {"ask": "?"}, {"toggle": True}, {"vpn": True}])
+def test_in_a_childs_account_every_launch_only_explains(monkeypatch, options):
+    shell = FakeShell()
+    monkeypatch.setattr(window.vilna_shell, "connect", lambda: shell)
+    monkeypatch.setattr(window.child, "blocked", lambda uid: True)
+    app = FakeApp()
+    app._show_child_notice = lambda: app.calls.append(("notice",))
+    line = FakeCommandLine(
+        **{
+            k: GLib.Variant("b", v) if isinstance(v, bool) else GLib.Variant("s", v)
+            for k, v in options.items()
+        }
+    )
+    assert window.GloxiApp.do_command_line(app, line) == 0
+    assert app.calls == [("notice",)]
+    assert shell.opened == []

@@ -1584,10 +1584,15 @@ class GloxiApp(Adw.Application):
         self._voice: voice_session.VoiceController | None = None
         self._dictation = None  # gui.dictation.Dictation, made at the first use
         self._styled = False
+        self._child_notice: Adw.ApplicationWindow | None = None
 
     def do_command_line(self, command_line: Gio.ApplicationCommandLine) -> int:
         options = command_line.get_options_dict()
-        if options.contains("toggle"):
+        if child.blocked(os.getuid()):
+            # Before every way in: a plain launch goes to the Shell's side
+            # panel and would never reach the window (ADR 0042).
+            self._show_child_notice()
+        elif options.contains("toggle"):
             self.toggle()
         elif options.contains("dictate"):
             self.dictate()
@@ -1640,6 +1645,9 @@ class GloxiApp(Adw.Application):
 
     def _show_child_notice(self) -> None:
         """Why there is no Gloxi here; closing the window ends the application."""
+        if self._child_notice is not None and self._child_notice.get_application() is not None:
+            self._child_notice.present()
+            return
         notice = Adw.ApplicationWindow(application=self, title="Gloxi")
         notice.set_default_size(420, 260)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -1655,9 +1663,13 @@ class GloxiApp(Adw.Application):
         )
         box.append(label)
         notice.set_content(box)
+        self._child_notice = notice
         notice.present()
 
     def do_activate(self) -> None:
+        if child.blocked(os.getuid()):
+            self._show_child_notice()
+            return
         window = self._chat_window()
         if window is None:
             window = self._build_window()
@@ -1743,9 +1755,6 @@ class GloxiApp(Adw.Application):
             self.quit()
             return None
         self._style_display()
-        if child.blocked(os.getuid()):
-            self._show_child_notice()
-            return None
         sock = service_socket()
         if sock.exists():
             # Vilna: the conversation, the models and Sandro are gloxid's.
