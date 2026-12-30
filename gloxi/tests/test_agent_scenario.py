@@ -90,10 +90,10 @@ def denied(tool, operation, arguments=None, code="denied_user"):
 # -- cases ---------------------------------------------------------------------
 
 
-def test_there_are_twenty_cases_in_all_fifteen_languages():
+def test_every_case_is_in_all_fifteen_languages():
     cases = load_cases()
-    assert len(cases) == 20
-    assert len({case.id for case in cases}) == 20
+    assert len(cases) == 21
+    assert len({case.id for case in cases}) == len(cases)
     for case in cases:
         assert set(case.messages) == set(LANGUAGES), case.id
         for text in case.messages.values():
@@ -471,6 +471,13 @@ def test_a_correct_model_answers_a_greeting_without_calling_a_function():
     result = run_one(client(server), CASES["hello"], "en", listed())
     assert result.passed, result.failed or result.error
     assert result.calls == []
+
+
+def test_a_named_file_is_read_even_when_the_model_makes_no_call():
+    server = ScriptedLlamaServer("It is a shopping list: tea, bread, lemons.")
+    result = run_one(client(server), CASES["read-file"], "en", listed())
+    assert result.passed, result.failed or result.error
+    assert [c["operation"] for c in result.calls] == ["read"]
 
 
 def test_each_check_catches_its_mistake_through_the_conversation():

@@ -370,6 +370,29 @@ eu = "Zerrendatu Dokumentuak karpetako fitxategiak."
 pt = "Lista os ficheiros da pasta Documentos."
 
 [[case]]
+id = "read-file"
+tool = "org.vilna.mcp.files"
+operation = "read"
+expect = { path = "/home/ola/Documents/notes.txt" }
+
+[case.messages]
+uk = "Прочитай /home/ola/Documents/notes.txt і скажи, що там написано."
+en = "Read /home/ola/Documents/notes.txt and tell me what it says."
+es = "Lee /home/ola/Documents/notes.txt y dime qué pone."
+pl = "Przeczytaj /home/ola/Documents/notes.txt i powiedz, co tam jest."
+de = "Lies /home/ola/Documents/notes.txt und sag mir, was darin steht."
+fr = "Lis /home/ola/Documents/notes.txt et dis-moi ce qu'il contient."
+it = "Leggi /home/ola/Documents/notes.txt e dimmi cosa dice."
+ro = "Citește /home/ola/Documents/notes.txt și spune-mi ce scrie."
+cs = "Přečti /home/ola/Documents/notes.txt a řekni mi, co tam stojí."
+lt = "Perskaityk /home/ola/Documents/notes.txt ir pasakyk, kas ten parašyta."
+ca = "Llegeix /home/ola/Documents/notes.txt i digues-me què hi diu."
+"ca@valencia" = "Llegeix /home/ola/Documents/notes.txt i digues-me què diu."
+gl = "Le /home/ola/Documents/notes.txt e dime que di."
+eu = "Irakurri /home/ola/Documents/notes.txt eta esan zer dioen."
+pt = "Lê /home/ola/Documents/notes.txt e diz-me o que diz."
+
+[[case]]
 id = "hello"
 
 [case.messages]

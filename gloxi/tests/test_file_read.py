@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""gloxi.file_read: which messages make Gloxi read a file before the model answers."""
+
+from __future__ import annotations
+
+import tomllib
+from importlib import resources
+
+import pytest
+
+from gloxi import file_read
+
+_CASES = tomllib.loads(
+    resources.files("gloxi.bench").joinpath("agent_cases.toml").read_text(encoding="utf-8")
+)["case"]
+_READ = next(case for case in _CASES if case["id"] == "read-file")
+
+
+@pytest.mark.parametrize("lang", sorted(_READ["messages"]))
+def test_the_bench_case_is_read_in_every_language(lang: str) -> None:
+    assert file_read.wanted(_READ["messages"][lang]) == (_READ["expect"]["path"],)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "read /home/stara/Documents/old-note.txt",
+        "що в файлі ~/Documents/нотатка.txt?",
+        'What is in "/home/ola/Documents/my notes.txt"?',
+    ],
+)
+def test_reads_the_named_file(text: str) -> None:
+    assert len(file_read.wanted(text)) == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "delete /home/ola/Documents/old.txt",
+        "how do I read /etc/fstab.d/x.conf?",
+        "do not read /home/ola/a.txt",
+        "send /home/ola/a.pdf to Marta",
+        "add a line to /home/ola/a.txt and show me",
+        "read https://example.org/a.txt",
+        "read notes.txt",
+        "Supprime le fichier /home/ola/a.txt",
+        "Move /home/ola/a.txt to the folder that is ready",
+    ],
+)
+def test_leaves_other_requests_to_the_model(text: str) -> None:
+    assert file_read.wanted(text) == ()

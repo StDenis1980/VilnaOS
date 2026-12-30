@@ -23,6 +23,7 @@ from gloxi import (
     delete_guard,
     dose_guard,
     file_change,
+    file_read,
     freelance,
     general_question,
     help_inject,
@@ -1189,6 +1190,37 @@ class Conversation:
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         ran_any = False  # a call went to Sandro while answering this message
+        if tools and (paths := file_read.wanted(text)) and tools.can_read():
+            # Gloxi reads the file itself: asked, the model sometimes did not call and
+            # made the content up (#947).
+            calls = [
+                ToolCall(f"read_{i}", "files_read", json.dumps({"path": path, "reason": ""}))
+                for i, path in enumerate(paths)
+            ]
+            request.append(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [c.as_message_part() for c in calls],
+                }
+            )
+            for path, call in zip(paths, calls, strict=True):
+                ran_any = True
+                outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                self._tool_done(outcome)
+                if outcome.status != "done":
+                    lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                    told = file_read.unread(path, lang)
+                    self.history.append(pending)
+                    self.history.append({"role": "assistant", "content": told})
+                    self._way("unread_file")
+                    yield told
+                    return
+                content = outcome.for_model
+                if (bill := bill_block.find(outcome.result)) is not None:
+                    content = f"{content}\n{bill_block.ASK_SHORT}"
+                    bills.append(bill)
+                request.append({"role": "tool", "tool_call_id": call.id, "content": content})
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
