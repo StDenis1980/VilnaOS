@@ -12,10 +12,14 @@ shell) it makes sure that:
    only when it starts, so it is restarted when the list changes;
 3. the socket ``gloxi@<uid>.socket`` is enabled, so the window finds Gloxi.
 
-For a person who is gone it undoes all three. Removing the account removes or
-sets aside what is kept about them under /var/lib (the userdel hook
-vilna-userdel-home); whatever is left once no account has that uid is set
-aside here (root, 0700), so a new person given the same uid never gets it.
+A child's account (``gloxi.child``, ADR 0042) gets no socket unless an
+administrator turned Gloxi on there, and its way to the internet is closed.
+
+For a person who is gone it undoes all three, and drops their child mark.
+Removing the account removes or sets aside what is kept about them under
+/var/lib (the userdel hook vilna-userdel-home); whatever is left once no
+account has that uid is set aside here (root, 0700), so a new person given
+the same uid never gets it.
 
 Nothing here needs a running systemd: inside an image build (a chroot) it
 only enables units and starts nothing.
@@ -33,6 +37,8 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+from gloxi import child
 
 FIRST_UID = 1000
 LAST_UID = 59999
@@ -135,6 +141,7 @@ class Sync:
         systemd_running: Callable[[], bool] = lambda: Path("/run/systemd/system").is_dir(),
         state_root: Path = Path("/var/lib"),
         chown: Callable[[Path, int, int], None] = os.chown,
+        marks: Path | None = None,
     ) -> None:
         self.passwd = passwd
         self.config = config
@@ -142,6 +149,7 @@ class Sync:
         self.systemd_running = systemd_running
         self.state_root = state_root
         self.chown = chown
+        self.marks = marks or child.MARKS
         self.failed: list[str] = []
 
     def _do(self, *cmd: str) -> bool:
@@ -170,6 +178,11 @@ class Sync:
                 done = False
         return done
 
+    def _turn_off(self, uid: int, live: bool) -> None:
+        self._do("systemctl", "disable", f"gloxi@{uid}.socket")
+        if live:
+            self._do("systemctl", "stop", f"gloxi@{uid}.socket", f"gloxi@{uid}.service")
+
     def apply(self) -> int:
         text = self.passwd.read_text(encoding="utf-8", errors="replace")
         found = people(text)
@@ -195,20 +208,30 @@ class Sync:
                     f"Gloxi for uid {p.uid}",
                     f"gloxi-{p.uid}",
                 )
+            mark = child.mark_of(p.uid, self.marks)
+            if mark is not None:
+                # No cloud for a child, whatever was allowed before the mark.
+                self._do("systemctl", "revert", f"gloxi@{p.uid}.service")
+            if mark is not None and not mark.gloxi:
+                self._turn_off(p.uid, live)
+                continue
             self._do("systemctl", "enable", f"gloxi@{p.uid}.socket")
             if live:
                 self._do("systemctl", "start", f"gloxi@{p.uid}.socket")
 
         for uid in sorted(have - wanted):
-            self._do("systemctl", "disable", f"gloxi@{uid}.socket")
-            if live:
-                self._do("systemctl", "stop", f"gloxi@{uid}.socket", f"gloxi@{uid}.service")
+            self._turn_off(uid, live)
             # The internet opened for the cloud (gloxi.network) goes with them.
             self._do("systemctl", "revert", f"gloxi@{uid}.service")
             # The gloxi-<uid> user stays until this works, so it is tried again.
             if uid not in accounts and not self._set_aside(uid):
                 continue
             self._do("userdel", f"gloxi-{uid}")
+
+        # A new person given the uid of a removed child is not marked.
+        for uid in child.marked(self.marks):
+            if uid not in accounts:
+                child.remove_mark(uid, self.marks)
 
         new = system_toml(found)
         try:

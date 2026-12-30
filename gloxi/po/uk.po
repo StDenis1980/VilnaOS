@@ -499,6 +499,10 @@ msgstr "Цей комп'ютер достатньо швидкий для біл
 msgid "To paste into the feedback form:"
 msgstr "Щоб вставити у форму відгуку:"
 
+#: src/gloxi/child.py
+msgid "Gloxi is turned off in this account, because it is a child's account. An adult with administrator rights can turn it on."
+msgstr "Gloxi вимкнено в цьому обліковому записі, бо це запис дитини. Увімкнути його може дорослий з правами адміністратора."
+
 #: src/gloxi/cli.py
 msgid "(interrupted)"
 msgstr "(перервано)"

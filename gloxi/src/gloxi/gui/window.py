@@ -19,6 +19,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from gloxi import (  # noqa: E402
     ai_notice,
+    child,
     crash,
     endpoint,
     freelance,
@@ -1637,6 +1638,25 @@ class GloxiApp(Adw.Application):
     def chat_voice(self) -> voice_session.VoiceController | None:
         return self._voice
 
+    def _show_child_notice(self) -> None:
+        """Why there is no Gloxi here; closing the window ends the application."""
+        notice = Adw.ApplicationWindow(application=self, title="Gloxi")
+        notice.set_default_size(420, 260)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(Adw.HeaderBar())
+        label = Gtk.Label(
+            label=child.blocked_message(),
+            wrap=True,
+            margin_top=24,
+            margin_bottom=24,
+            margin_start=24,
+            margin_end=24,
+            vexpand=True,
+        )
+        box.append(label)
+        notice.set_content(box)
+        notice.present()
+
     def do_activate(self) -> None:
         window = self._chat_window()
         if window is None:
@@ -1723,6 +1743,9 @@ class GloxiApp(Adw.Application):
             self.quit()
             return None
         self._style_display()
+        if child.blocked(os.getuid()):
+            self._show_child_notice()
+            return None
         sock = service_socket()
         if sock.exists():
             # Vilna: the conversation, the models and Sandro are gloxid's.
@@ -1733,6 +1756,9 @@ class GloxiApp(Adw.Application):
             self._enable_voice(window)
             GLib.idle_add(lambda: window.controller.offer_intro() and False)
             return window
+        in_child = child.mark_of(os.getuid()) is not None
+        if in_child:
+            settings = child.restrict(settings)
         local = ChatClient(settings.local)
         cloud = ChatClient(settings.cloud) if settings.cloud else None
         self._clients = [c for c in (local, cloud) if c]
@@ -1741,6 +1767,8 @@ class GloxiApp(Adw.Application):
         self._tools = file_tools(
             settings.tools_enabled, picker=settings.tools_picker, own=settings.tools_own
         )
+        if self._tools is not None:
+            self._tools.vilna_programs_only = in_child
         conversation = Conversation(
             router,
             settings.system_prompt,
@@ -1778,7 +1806,7 @@ class GloxiApp(Adw.Application):
         )
         if self._sandro is not None:
             window.enable_folders(self._sandro, self._tools)
-        catalogue = programs(settings.tools_enabled)
+        catalogue = None if in_child else programs(settings.tools_enabled)
         if catalogue is not None:
             window.enable_programs(catalogue)
         self._enable_voice(window)

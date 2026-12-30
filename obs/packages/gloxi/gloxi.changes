@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Wed Dec 30 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Gloxi is off in an account marked as a child's (vilna-child-account)
+  until an administrator turns it on, and then works without the cloud and
+  programs of other makers (VilnaOS #796, ADR 0042).
+
+-------------------------------------------------------------------
 Wed Dec 30 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - A request about a named document no longer carries Vilna's help, the
