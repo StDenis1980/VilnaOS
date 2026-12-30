@@ -24,7 +24,10 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+from collections.abc import Callable
 
+from sandro import real_input
 from sandro.confirm import (
     agent_reason,
     agent_text,
@@ -280,6 +283,70 @@ def needs_acknowledgement(question: dict) -> bool:
     return risk_level(question) == "R4"
 
 
+# The window appears on its own, maybe under a click or a key already on the
+# way. So a press counts only after this pause.
+SETTLE_SECONDS = 0.6
+
+# Held together with another key, so not a sign of typing (Shift+Tab).
+_MODIFIERS = ("Shift_", "Control_", "Alt_", "Meta_", "Super_", "ISO_Level")
+
+
+class Settle:
+    """Has the person had time to see the window?
+
+    The pause starts again each time the window gets the keyboard, and while
+    keys of ordinary typing keep arriving: somebody writing elsewhere neither
+    allows nor denies by a stray Enter or space. The pointer on "Deny" and
+    closing the window work at once.
+    """
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self.clock = clock
+        self.restart()
+
+    def restart(self) -> None:
+        self.since = self.clock()
+
+    def ready(self) -> bool:
+        return self.clock() - self.since >= SETTLE_SECONDS
+
+    def swallows(self, keyname: str | None) -> bool:
+        """A key arrived: must the window drop it?"""
+        name = keyname or ""
+        if name in real_input.PRESS_KEYS:
+            if self.ready():
+                return False
+            self.restart()
+            return True
+        if name not in real_input.FOCUS_KEYS and not name.startswith(_MODIFIERS):
+            self.restart()
+        return False
+
+
+class SettledInput(real_input.RealInput):
+    """Real presses, minus those made before the window had settled."""
+
+    def __init__(self, settle: Settle) -> None:
+        super().__init__(settle.clock)
+        self.settle = settle
+        self._early: set[int] = set()
+
+    def pointer_pressed(self, target: object) -> None:
+        if self.settle.ready():
+            self._early.discard(id(target))
+            super().pointer_pressed(target)
+        else:
+            self._early.add(id(target))
+            self._pressed.pop(id(target), None)
+
+    def was_early(self, target: object) -> bool:
+        """Was the last pointer press on ``target`` too early? Asked once."""
+        if id(target) in self._early:
+            self._early.discard(id(target))
+            return True
+        return False
+
+
 def main() -> int:
     try:
         question = json.loads(sys.stdin.read())
@@ -293,9 +360,9 @@ def main() -> int:
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gtk, Pango
+    from gi.repository import Adw, Gdk, Gtk, Pango
 
-    from sandro import real_input, style, virtual_input
+    from sandro import style, virtual_input
     from sandro.risk_chip import risk_chip
 
     # Until the person answers: a window that never showed is no "no" of
@@ -339,7 +406,16 @@ def main() -> int:
         )
         win.set_default_size(480, -1)
         win.connect("close-request", lambda *_: finish("deny") or False)
-        gate = real_input.RealInput()
+        settle = Settle()
+        gate = SettledInput(settle)
+        early_keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        early_keys.connect(
+            "key-pressed",
+            lambda _c, keyval, _code, _state: settle.swallows(Gdk.keyval_name(keyval)),
+        )
+        win.add_controller(early_keys)
+        win.connect("map", lambda *_: settle.restart())
+        win.connect("notify::is-active", lambda w, _p: w.is_active() and settle.restart())
         real_input.watch_window(win, gate)
         virtual = virtual_input.devices() if level == "R4" else []
 
@@ -453,6 +529,9 @@ def main() -> int:
             not_real.set_visible(True)
 
         def allow(button: Gtk.Button, choice: str) -> None:
+            # Too soon to have been read: nothing happens, the next press counts.
+            if gate.was_early(button):
+                return
             # A press sent by a program over AT-SPI is not the person's answer.
             if not virtual and gate.allows(button):
                 finish(choice)

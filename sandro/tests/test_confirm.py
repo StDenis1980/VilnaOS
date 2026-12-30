@@ -29,7 +29,12 @@ def test_dialog_gets_question_and_returns_answer(tmp_path):
     seen = tmp_path / "seen.json"
     d = fake(f"import sys; open({str(seen)!r}, 'w').write(sys.stdin.read()); print('session')")
     assert d.ask(q(), timeout=10) is Answer.SESSION
-    assert json.loads(seen.read_text())["choices"] == ["once", "session", "always"]
+    assert json.loads(seen.read_text())["choices"] == ["once", "session"]
+
+
+def test_always_is_offered_for_reading_only():
+    assert Answer.ALWAYS in choices_for(Level.R1, True)
+    assert Answer.ALWAYS not in choices_for(Level.R2, True)
 
 
 def test_dialog_answer_outside_choices_is_deny():

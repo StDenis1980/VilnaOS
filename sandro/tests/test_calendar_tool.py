@@ -87,13 +87,14 @@ def titles(g, when):
 
 def test_new_event_asks_once_then_undo_and_redo(gate):
     g, confirmer = gate
+    confirmer._answer = Answer.SESSION  # a change is never "always"
     s = SessionState()
     out = call(g, "create_event", s, title="Lunch", start="2030-01-02T13:00")
     assert out.code == "allowed", out.message
     assert out.level is Level.R2
     assert confirmer.questions[-1].undoable is True
     asked = len(confirmer.questions)
-    # Allowed "always" once: the next new event asks nothing (permissions.md 5.1).
+    # Allowed for the session: the next new event asks nothing (permissions.md 5.1).
     assert call(g, "create_event", s, title="Gym", start="2030-01-02T18:00").code == "allowed"
     assert len(confirmer.questions) == asked
     assert titles(g, "2030-01-02") == ["Lunch", "Gym"]
@@ -107,7 +108,8 @@ def test_new_event_asks_once_then_undo_and_redo(gate):
 
 
 def test_change_and_its_undo(gate):
-    g, _ = gate
+    g, confirmer = gate
+    confirmer._answer = Answer.SESSION
     made = call(g, "create_event", SessionState(), title="Dentist", start="2030-01-03T16:00")
     event_id = made.result["created"]["id"]
     moved = call(g, "update_event", SessionState(), id=event_id, start="2030-01-04T09:00")
@@ -136,7 +138,8 @@ def test_after_reading_a_change_shows_exactly_what_will_be_written(gate):
 
 
 def test_deleting_is_r3_and_not_done_by_sandro_lite(gate):
-    g, _ = gate
+    g, confirmer = gate
+    confirmer._answer = Answer.SESSION
     made = call(g, "create_event", SessionState(), title="Lunch", start="2030-01-02T13:00")
     out = call(g, "delete_event", SessionState(), id=made.result["created"]["id"])
     assert out.level is Level.R3
