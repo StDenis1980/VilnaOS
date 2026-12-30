@@ -33,3 +33,21 @@ _HOWTO_START = re.compile(
 def is_howto(text: str) -> bool:
     """A question that asks how or why, as opposed to a request to do something."""
     return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
+
+
+# "And how do I …?", "Gloxi, як …?": the question word comes after these.
+_BEFORE = re.compile(
+    r"^\W*(?:(?:а|і|and|so|y|e|i|et|und|hey|gloxi|підкажи|скажи)\W+)+", re.IGNORECASE
+)
+# "How do I …?" in the 15 languages, on folded text. Narrower than ``is_howto``: "what is in
+# a.txt?" and "why …?" may need a function that acts, and so may "як тільки буде 18:00,
+# нагадай" or "how about dark mode?".
+_HOW = re.compile(
+    r"^\W*(?!як тільки|як буде|як щодо|як на рахунок|how about|como no |jak tylko)"
+    r"(?:як|how|como|com|jak|wie|comment|come|cum|kaip|nola)\b"
+)
+
+
+def asks_how_to(text: str) -> bool:
+    """A question that must change nothing: what answers it is words (#1074)."""
+    return bool(_HOW.match(helpdocs.fold(_BEFORE.sub("", text)).strip()))

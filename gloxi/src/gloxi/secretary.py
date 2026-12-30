@@ -51,7 +51,7 @@ from gloxi import (
     when_words,
 )
 from gloxi import sources as source_list
-from gloxi.howto import is_howto
+from gloxi.howto import asks_how_to
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
@@ -445,16 +445,12 @@ _ACTS = _CHANGES | {
     "mute", "apps_open", "windows_press", "reminder", "event_add", "event_change",
     "mail_reply",
 }  # fmt: skip
-# "And how do I …?", "Gloxi, як …?": the question word comes after these.
-_BEFORE_HOW = re.compile(
-    r"^\W*(?:(?:а|і|and|so|y|e|i|et|und|hey|gloxi|підкажи|скажи)\W+)+", re.IGNORECASE
-)
 
 
 def detect(tools: FileTools, text: str, state: State | None = None) -> str | None:
     """The recipe a message starts, or None; a question only reads, it changes nothing."""
     recipe = _detect_asked(tools, text, state)
-    if recipe is None or not is_howto(_BEFORE_HOW.sub("", text)):
+    if recipe is None or not asks_how_to(text):
         return recipe
     folded = _folded_words(text)
     if (

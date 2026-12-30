@@ -67,7 +67,7 @@ from gloxi import (
     usage_log as usage,
 )
 from gloxi.actionlog import ActionLog
-from gloxi.howto import is_howto
+from gloxi.howto import asks_how_to, is_howto
 from gloxi.llm import CutOff, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
@@ -165,6 +165,14 @@ def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
 HELP_NOTE = (
     "\nIf the question asks how to do something, explain the steps in words "
     "and do not do it yourself. Answer in the language of the question."
+)
+# The same without a help passage, and why a call was then not run.
+HOW_NOTE = (
+    "If the question asks how to do something, explain in words and offer to do it; "
+    "change nothing now."
+)
+HOW_NOT_DONE = (
+    "the person asked how to do it: nothing was changed; explain the steps and offer to do it"
 )
 # For a request ("list the files in my Documents folder") the person wants the
 # thing done: only the language line, or the model explains instead of acting (VM 9.12).
@@ -288,6 +296,8 @@ def extras(
         found = help_inject.for_message(text, lang)
         if found:
             added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
+        if not found and asks_how_to(text):
+            added.append(HOW_NOTE)
     if language_hint == "inline":
         reminder = None if lang in lang_hint.NOT_REMINDED else lang_hint.hint(lang)
         if reminder:
@@ -1308,6 +1318,9 @@ class Conversation:
                 elif call.name not in names:
                     # Only what was offered this time (Sandro decides anyway).
                     outcome = tools.not_run(call.name, "it was not offered now")
+                elif asks_how_to(text) and tools.changes(call.name):
+                    # Asked "how …?", the local model did it all the same (#1074).
+                    outcome = tools.not_run(call.name, HOW_NOT_DONE)
                 elif key in refused:
                     outcome = tools.not_run(call.name, "the person already said no to this")
                 elif (earlier := self._earlier_no(call)) is not None:

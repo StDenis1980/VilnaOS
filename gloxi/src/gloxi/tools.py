@@ -1333,6 +1333,16 @@ class FileTools:
                 return function
         return None
 
+    def changes(self, name: str) -> bool:
+        """Whether a function changes something or acts, rather than only reads."""
+        program = self._programs.get(name)
+        if program is not None:
+            # R1 mostly reads; these act on the desktop all the same.
+            acts = program.name in ("launch", "media_control", "lock_screen", "notify")
+            return acts or program.level not in ("R0", "R1")
+        op = OPERATIONS.get(name.removeprefix("files_")) if name.startswith("files_") else None
+        return op is not None and op.name not in ("list", "search", "read")
+
     def reads_outside(self, name: str) -> bool:
         """Whether a function brings in content from outside (an email, a file):
         what the model does with it has to wait until it has seen it."""
