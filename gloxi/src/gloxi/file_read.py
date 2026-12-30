@@ -45,12 +45,19 @@ _ASKS = re.compile(
     re.IGNORECASE,
 )
 
+# Only files with text are read first: a photo, a film or an archive is shown, measured
+# or unpacked, and a failed read would swallow that request.
+_TEXT_TYPES = frozenset(
+    "txt md markdown csv tsv log json xml yaml yml toml ini conf cfg html htm pdf odt ods "
+    "odp docx xlsx pptx rtf tex py sh js rs c h".split()
+)
+
 # The path is then where something goes, or the file is handed on: nothing to read
 # first, and it may not exist yet ("summarise this and save it to ~/summary.txt").
 _WRITES = re.compile(
     r"(?<!\w)(?:"
     r"save\b|write\b|create\b|make\b|send\b|attach|e-?mail\b|put\b|add\b|append|copy\b|move\b"
-    r"|rename|print\b|delete|remove\b"
+    r"|rename|print\b|delete|remove\b|compress|unzip|zip\b|стисни|розпакуй"
     r"|запиш|збереж|зберег|створ|надішл|відправ|прикріп|додай|допиш|напиш|скопіюй|перемісти|видал"
     r"|guárd|guarda|escribe\b|escríbe|crea\b|créa|envía|envia|adjunt|añade|copia\b|mueve|borra"
     r"|zapisz|utwórz|stwórz|wyślij|załącz|dodaj|skopiuj|przenieś|usuń|napisz"
@@ -121,7 +128,8 @@ def wanted(text: str) -> tuple[str, ...]:
         if start < end:
             continue  # the bare form of a path already taken in quotes
         words.append(said[end:start])
-        found.append(path)
+        if path.rsplit(".", 1)[-1].lower() in _TEXT_TYPES:
+            found.append(path)
         end = stop
     if not found:
         return ()
