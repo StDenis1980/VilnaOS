@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-pdf-search (issue #1122)
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
+msgstr "Ten plik nie jest plikiem PDF ani obrazem JPEG, PNG lub TIFF."
+
+msgid "The file is too large."
+msgstr "Plik jest za duży."
+
+msgid "The file could not be read. It may be damaged."
+msgstr "Nie udało się odczytać pliku. Może być uszkodzony."
+
+msgid "The PDF is protected by a password."
+msgstr "PDF jest chroniony hasłem."
+
+msgid "The PDF has a digital signature, which recognition would break. It was left as it is."
+msgstr "PDF ma podpis cyfrowy, który rozpoznawanie by zniszczyło. Pozostawiono go bez zmian."
+
+msgid "A program or the data for this language is not installed."
+msgstr "Program lub dane dla tego języka nie są zainstalowane."
+
+msgid "The new file could not be saved."
+msgstr "Nie udało się zapisać nowego pliku."
+
+msgid "Recognition took too long and was stopped."
+msgstr "Rozpoznawanie trwało zbyt długo i zostało zatrzymane."
+
+msgid "Recognition failed."
+msgstr "Rozpoznawanie się nie powiodło."
+
+msgid "No text was recognised, so search will not work in this file. Try another language or a sharper picture."
+msgstr "Nie rozpoznano żadnego tekstu, więc wyszukiwanie w tym pliku nie zadziała. Spróbuj innego języka lub ostrzejszego obrazu."
+
+msgid "No text was recognised on {blank} of {pages} pages."
+msgstr "Nie rozpoznano tekstu na {blank} z {pages} stron."
+
+msgid "searchable"
+msgstr "z wyszukiwaniem"
+
+msgid "Make a searchable PDF from scans and photos. The originals stay."
+msgstr "Utwórz przeszukiwalny PDF ze skanów i zdjęć. Oryginały pozostają."
+
+msgid "the language of the document"
+msgstr "język dokumentu"
+
+msgid "Make a searchable PDF"
+msgstr "Utwórz przeszukiwalny PDF"
+
+msgid "The pictures become the pages of one PDF, in this order."
+msgstr "Obrazy staną się stronami jednego pliku PDF, w tej kolejności."
+
+msgid "Language of the document"
+msgstr "Język dokumentu"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Recognising the text. This may take a few minutes."
+msgstr "Rozpoznawanie tekstu. To może potrwać kilka minut."
+
+msgid "Cancelled. The originals were not changed."
+msgstr "Anulowano. Oryginałów nie zmieniono."
+
+msgid "Done. The originals were not changed."
+msgstr "Gotowe. Oryginałów nie zmieniono."
+
+msgid "Open"
+msgstr "Otwórz"
+
+msgid "Show in folder"
+msgstr "Pokaż w katalogu"

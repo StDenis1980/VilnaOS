@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-pdf-search (issue #1122)
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
+msgstr "Fitxategi hau ez da PDFa, ezta JPEG, PNG edo TIFF irudia ere."
+
+msgid "The file is too large."
+msgstr "Fitxategia handiegia da."
+
+msgid "The file could not be read. It may be damaged."
+msgstr "Ezin izan da fitxategia irakurri. Baliteke hondatuta egotea."
+
+msgid "The PDF is protected by a password."
+msgstr "PDFa pasahitz bidez babestuta dago."
+
+msgid "The PDF has a digital signature, which recognition would break. It was left as it is."
+msgstr "PDFak sinadura digitala du, eta ezagutzeak hautsi egingo luke. Bere horretan utzi da."
+
+msgid "A program or the data for this language is not installed."
+msgstr "Programa bat edo hizkuntza honen datuak ez daude instalatuta."
+
+msgid "The new file could not be saved."
+msgstr "Ezin izan da fitxategi berria gorde."
+
+msgid "Recognition took too long and was stopped."
+msgstr "Ezagutzeak denbora gehiegi behar zuen eta gelditu egin da."
+
+msgid "Recognition failed."
+msgstr "Ezagutzeak huts egin du."
+
+msgid "No text was recognised, so search will not work in this file. Try another language or a sharper picture."
+msgstr "Ez da testurik ezagutu; beraz, bilaketak ez du fitxategi honetan funtzionatuko. Saiatu beste hizkuntza batekin edo irudi zorrotzago batekin."
+
+msgid "No text was recognised on {blank} of {pages} pages."
+msgstr "Ez da testurik ezagutu {pages} orritatik {blank} orritan."
+
+msgid "searchable"
+msgstr "bilagarria"
+
+msgid "Make a searchable PDF from scans and photos. The originals stay."
+msgstr "Sortu PDF bilagarria eskaneatutako orrietatik eta argazkietatik. Jatorrizkoak mantentzen dira."
+
+msgid "the language of the document"
+msgstr "dokumentuaren hizkuntza"
+
+msgid "Make a searchable PDF"
+msgstr "Sortu PDF bilagarria"
+
+msgid "The pictures become the pages of one PDF, in this order."
+msgstr "Irudiak PDF bakar baten orriak izango dira, ordena honetan."
+
+msgid "Language of the document"
+msgstr "Dokumentuaren hizkuntza"
+
+msgid "Cancel"
+msgstr "Utzi"
+
+msgid "Recognising the text. This may take a few minutes."
+msgstr "Testua ezagutzen. Minutu batzuk iraun dezake."
+
+msgid "Cancelled. The originals were not changed."
+msgstr "Bertan behera utzi da. Jatorrizkoak ez dira aldatu."
+
+msgid "Done. The originals were not changed."
+msgstr "Eginda. Jatorrizkoak ez dira aldatu."
+
+msgid "Open"
+msgstr "Ireki"
+
+msgid "Show in folder"
+msgstr "Erakutsi karpetan"

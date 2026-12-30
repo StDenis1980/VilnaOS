@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-pdf-search (issue #1122)
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
+msgstr "Este ficheiro não é um PDF nem uma imagem JPEG, PNG ou TIFF."
+
+msgid "The file is too large."
+msgstr "O ficheiro é demasiado grande."
+
+msgid "The file could not be read. It may be damaged."
+msgstr "Não foi possível ler o ficheiro. Pode estar danificado."
+
+msgid "The PDF is protected by a password."
+msgstr "O PDF está protegido por palavra-passe."
+
+msgid "The PDF has a digital signature, which recognition would break. It was left as it is."
+msgstr "O PDF tem uma assinatura digital que o reconhecimento invalidaria. Ficou como estava."
+
+msgid "A program or the data for this language is not installed."
+msgstr "Um programa ou os dados deste idioma não estão instalados."
+
+msgid "The new file could not be saved."
+msgstr "Não foi possível guardar o ficheiro novo."
+
+msgid "Recognition took too long and was stopped."
+msgstr "O reconhecimento demorava demasiado e foi parado."
+
+msgid "Recognition failed."
+msgstr "O reconhecimento falhou."
+
+msgid "No text was recognised, so search will not work in this file. Try another language or a sharper picture."
+msgstr "Não foi reconhecido nenhum texto, por isso a pesquisa não funcionará neste ficheiro. Experimente outro idioma ou uma imagem mais nítida."
+
+msgid "No text was recognised on {blank} of {pages} pages."
+msgstr "Não foi reconhecido texto em {blank} de {pages} páginas."
+
+msgid "searchable"
+msgstr "pesquisável"
+
+msgid "Make a searchable PDF from scans and photos. The originals stay."
+msgstr "Criar um PDF pesquisável a partir de digitalizações e fotografias. Os originais mantêm-se."
+
+msgid "the language of the document"
+msgstr "o idioma do documento"
+
+msgid "Make a searchable PDF"
+msgstr "Criar um PDF pesquisável"
+
+msgid "The pictures become the pages of one PDF, in this order."
+msgstr "As imagens serão as páginas de um só PDF, por esta ordem."
+
+msgid "Language of the document"
+msgstr "Idioma do documento"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Recognising the text. This may take a few minutes."
+msgstr "A reconhecer o texto. Pode demorar alguns minutos."
+
+msgid "Cancelled. The originals were not changed."
+msgstr "Cancelado. Os originais não foram alterados."
+
+msgid "Done. The originals were not changed."
+msgstr "Concluído. Os originais não foram alterados."
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Show in folder"
+msgstr "Mostrar na pasta"

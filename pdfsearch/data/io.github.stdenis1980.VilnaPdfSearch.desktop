@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Name=Make a searchable PDF
+Name[uk]=Створити PDF із пошуком
+Name[es]=Crear un PDF con búsqueda
+Name[pl]=Utwórz przeszukiwalny PDF
+Name[de]=Durchsuchbares PDF erstellen
+Name[fr]=Créer un PDF consultable
+Name[it]=Crea un PDF ricercabile
+Name[ro]=Creează un PDF cu căutare
+Name[cs]=Vytvořit prohledávatelné PDF
+Name[lt]=Sukurti PDF su paieška
+Name[ca]=Crea un PDF amb cerca
+Name[ca@valencia]=Crea un PDF amb cerca
+Name[gl]=Crear un PDF con busca
+Name[eu]=Sortu PDF bilagarria
+Name[pt]=Criar um PDF pesquisável
+Exec=vilna-pdf-search-gui %F
+Icon=io.github.stdenis1980.VilnaPdfSearch
+Terminal=false
+NoDisplay=true
+Categories=Office;Scanning;
+MimeType=application/pdf;image/jpeg;image/png;image/tiff;

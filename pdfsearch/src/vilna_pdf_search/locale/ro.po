@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-pdf-search (issue #1122)
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
+msgstr "Acest fișier nu este un PDF sau o imagine JPEG, PNG ori TIFF."
+
+msgid "The file is too large."
+msgstr "Fișierul este prea mare."
+
+msgid "The file could not be read. It may be damaged."
+msgstr "Fișierul nu a putut fi citit. Poate fi deteriorat."
+
+msgid "The PDF is protected by a password."
+msgstr "PDF-ul este protejat cu parolă."
+
+msgid "The PDF has a digital signature, which recognition would break. It was left as it is."
+msgstr "PDF-ul are o semnătură digitală pe care recunoașterea ar invalida-o. A fost lăsat neschimbat."
+
+msgid "A program or the data for this language is not installed."
+msgstr "Un program sau datele pentru această limbă nu sunt instalate."
+
+msgid "The new file could not be saved."
+msgstr "Fișierul nou nu a putut fi salvat."
+
+msgid "Recognition took too long and was stopped."
+msgstr "Recunoașterea a durat prea mult și a fost oprită."
+
+msgid "Recognition failed."
+msgstr "Recunoașterea a eșuat."
+
+msgid "No text was recognised, so search will not work in this file. Try another language or a sharper picture."
+msgstr "Nu s-a recunoscut niciun text, așa că, în acest fișier, căutarea nu va funcționa. Încercați altă limbă sau o imagine mai clară."
+
+msgid "No text was recognised on {blank} of {pages} pages."
+msgstr "Nu s-a recunoscut text pe {blank} din {pages} pagini."
+
+msgid "searchable"
+msgstr "cu căutare"
+
+msgid "Make a searchable PDF from scans and photos. The originals stay."
+msgstr "Creează un PDF cu căutare din scanări și fotografii. Originalele rămân."
+
+msgid "the language of the document"
+msgstr "limba documentului"
+
+msgid "Make a searchable PDF"
+msgstr "Creează un PDF cu căutare"
+
+msgid "The pictures become the pages of one PDF, in this order."
+msgstr "Imaginile vor deveni paginile unui singur PDF, în această ordine."
+
+msgid "Language of the document"
+msgstr "Limba documentului"
+
+msgid "Cancel"
+msgstr "Anulează"
+
+msgid "Recognising the text. This may take a few minutes."
+msgstr "Se recunoaște textul. Poate dura câteva minute."
+
+msgid "Cancelled. The originals were not changed."
+msgstr "Anulat. Originalele nu au fost modificate."
+
+msgid "Done. The originals were not changed."
+msgstr "Gata. Originalele nu au fost modificate."
+
+msgid "Open"
+msgstr "Deschide"
+
+msgid "Show in folder"
+msgstr "Arată în dosar"

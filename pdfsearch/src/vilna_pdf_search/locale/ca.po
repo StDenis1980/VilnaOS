@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-pdf-search (issue #1122)
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
+msgstr "Aquest fitxer no és un PDF ni una imatge JPEG, PNG o TIFF."
+
+msgid "The file is too large."
+msgstr "El fitxer és massa gran."
+
+msgid "The file could not be read. It may be damaged."
+msgstr "No s’ha pogut llegir el fitxer. Potser està malmès."
+
+msgid "The PDF is protected by a password."
+msgstr "El PDF està protegit amb contrasenya."
+
+msgid "The PDF has a digital signature, which recognition would break. It was left as it is."
+msgstr "El PDF té una signatura digital que el reconeixement trencaria. S’ha deixat tal com estava."
+
+msgid "A program or the data for this language is not installed."
+msgstr "No hi ha instal·lat un programa o les dades d’aquest idioma."
+
+msgid "The new file could not be saved."
+msgstr "No s’ha pogut desar el fitxer nou."
+
+msgid "Recognition took too long and was stopped."
+msgstr "El reconeixement trigava massa i s’ha aturat."
+
+msgid "Recognition failed."
+msgstr "El reconeixement ha fallat."
+
+msgid "No text was recognised, so search will not work in this file. Try another language or a sharper picture."
+msgstr "No s’ha reconegut cap text, així que la cerca no funcionarà en aquest fitxer. Proveu un altre idioma o una imatge més nítida."
+
+msgid "No text was recognised on {blank} of {pages} pages."
+msgstr "No s’ha reconegut text en {blank} de {pages} pàgines."
+
+msgid "searchable"
+msgstr "amb cerca"
+
+msgid "Make a searchable PDF from scans and photos. The originals stay."
+msgstr "Crea un PDF amb cerca a partir d’escanejos i fotos. Els originals es conserven."
+
+msgid "the language of the document"
+msgstr "l’idioma del document"
+
+msgid "Make a searchable PDF"
+msgstr "Crea un PDF amb cerca"
+
+msgid "The pictures become the pages of one PDF, in this order."
+msgstr "Les imatges seran les pàgines d’un sol PDF, en aquest ordre."
+
+msgid "Language of the document"
+msgstr "Idioma del document"
+
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgid "Recognising the text. This may take a few minutes."
+msgstr "S’està reconeixent el text. Pot trigar uns minuts."
+
+msgid "Cancelled. The originals were not changed."
+msgstr "S’ha cancel·lat. Els originals no s’han modificat."
+
+msgid "Done. The originals were not changed."
+msgstr "Fet. Els originals no s’han modificat."
+
+msgid "Open"
+msgstr "Obre"
+
+msgid "Show in folder"
+msgstr "Mostra a la carpeta"
