@@ -11,6 +11,7 @@ that must stay as they are today. No network: the list is in the package.
 from __future__ import annotations
 
 import pytest
+
 from vilna_mcp_weather.cities import fold, is_city, nominative
 
 BT = chr(96)

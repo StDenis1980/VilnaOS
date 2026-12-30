@@ -8,9 +8,9 @@ The phrases here are not the ones of test_langid_short_bench.py.
 from __future__ import annotations
 
 import pytest
-from gloxi.langid import details, guess
 
 from gloxi import lang_hint, langid
+from gloxi.langid import details, guess
 
 # --- Catalan ela geminada -----------------------------------------------------------
 

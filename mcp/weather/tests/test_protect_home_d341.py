@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from test_client import current_payload, daily_payload
+
 from vilna_mcp_weather import geocode
 from vilna_mcp_weather import server as server_mod
 

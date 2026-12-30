@@ -13,11 +13,11 @@ from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytest
-from gloxi.service import deliver_schedule
 from test_morning_digest import EVENTS, GOOD_BACKUP, Tools
 from test_schedule import Notes, service
 
 from gloxi import schedule
+from gloxi.service import deliver_schedule
 
 TICK = timedelta(seconds=30)
 
