@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Wed Dec 30 11:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.13: Video Player (org.gnome.Showtime) and Audio Player
+  (org.gnome.Decibels) are installed and open video and sound files;
+  old .xls workbooks open in Tinta Calculo (issue #1078)
+
+-------------------------------------------------------------------
 Tue Dec 29 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.12: web pages saved on the computer (HTML, XHTML) open in
