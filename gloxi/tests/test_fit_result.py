@@ -119,3 +119,11 @@ def test_hostile_texts_are_cut_to_the_length_asked():
     for text in ("x" * 500_000, "\\n" * 300_000, ". " * 200_000, "а\ud800 " * 5000, ""):
         for keep in (0, 1, 600, 5000):
             assert len(excerpt(text, text[:200], keep)) <= keep
+
+
+def test_a_text_without_its_end_says_so():
+    from gloxi.excerpts import GAP, excerpt
+
+    text = "The contract begins. " + "A clause of the contract. " * 100
+    for keep in (100, 800):
+        assert excerpt(text, "contract", keep).endswith(GAP)

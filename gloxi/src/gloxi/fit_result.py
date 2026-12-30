@@ -68,7 +68,8 @@ def _cut(
     head = body[: opened.end()] if opened else ""
     body = body[len(head) :]
     per_token = per_token or len(body) / max(1, estimate_tokens(body))
-    keep = max(len(body) - int(tokens * per_token), least)
+    # ``least`` counts the text; the mark of what was left out comes on top.
+    keep = max(len(body) - int(tokens * per_token), least + len(GAP))
     if keep >= len(body) - len(GAP):
         return False
     request[at] = {**request[at], "content": head + excerpt(body, question, keep) + tail}

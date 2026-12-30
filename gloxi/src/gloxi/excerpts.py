@@ -4,6 +4,7 @@
 The beginning of a long document often does not hold what the person asked
 about. The excerpts are the beginning and the pieces that share words with the
 question (or pieces from all over the text), in its order; nothing is rephrased.
+Every place where something is left out is marked, the end included.
 """
 
 from __future__ import annotations
@@ -50,12 +51,17 @@ def _pieces(text: str, size: int) -> list[str]:
     return pieces
 
 
+def _beginning(text: str, keep: int) -> str:
+    """The first ``keep`` characters of a longer ``text``, marked as not all of it."""
+    return text[: keep - len(GAP)] + GAP if keep > len(GAP) else text[: max(0, keep)]
+
+
 def excerpt(text: str, question: str, keep: int) -> str:
     """At most ``keep`` characters of ``text``, chosen for ``question``."""
     if len(text) <= keep:
         return text
     if keep < SHORTEST_EXCERPTS:
-        return text[: max(0, keep)]
+        return _beginning(text, keep)
     end_of_text = text[-MAX_CHARS // 4 :] if len(text) > MAX_CHARS else ""
     text = text[: MAX_CHARS - len(end_of_text)] + end_of_text
     pieces = _pieces(text, max(40, min(PIECE_CHARS, keep // 4)))
@@ -73,17 +79,17 @@ def excerpt(text: str, question: str, keep: int) -> str:
         step //= 2
         spread.extend(range(step, last, max(1, step * 2)))
     chosen: set[int] = set()
-    used = 0
+    used = len(GAP)  # the mark at the end
     for i in [0, *best, *spread, *range(1, last + 1)]:
         cost = len(pieces[i]) + len(GAP)
         if i not in chosen and used + cost <= keep:
             chosen.add(i)
             used += cost
     if 0 not in chosen:
-        return text[:keep]
+        return _beginning(text, keep)
     out = ""
     before = -1
     for i in sorted(chosen):
         out += (GAP if i != before + 1 else "") + pieces[i]
         before = i
-    return out
+    return out if before == last else out + GAP
