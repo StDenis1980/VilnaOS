@@ -122,6 +122,8 @@ flatpak_defaults:
   - io.github.stdenis1980.ibercorreo
   - org.gnome.TextEditor
   - org.gnome.Loupe
+  - org.gnome.Showtime        # відео (#1078)
+  - org.gnome.Decibels        # аудіо (#1078)
   - org.gnome.Calculator
   - org.gnome.clocks
   - org.gnome.Weather

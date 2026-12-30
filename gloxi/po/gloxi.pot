@@ -2412,18 +2412,15 @@ msgid "The answer could not be read aloud: {why}"
 msgstr ""
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The microphone could not be opened: {why}"
+msgid "The microphone could not be opened. Check that it is connected, then try again."
 msgstr ""
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The microphone stopped: {why}"
+msgid "The microphone stopped. Check that it is connected, then try again."
 msgstr ""
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The speech was not recognised: {why}"
+msgid "The speech was not recognised. Try again."
 msgstr ""
 
 #: src/gloxi/voice/session.py
@@ -2439,8 +2436,7 @@ msgid "Voice"
 msgstr ""
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "Voice could not be started: {why}"
+msgid "Voice could not be started. Try again."
 msgstr ""
 
 #: src/gloxi/voice/session.py

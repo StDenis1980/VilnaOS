@@ -4,6 +4,9 @@
 org.mozilla.firefox
 org.gnome.TextEditor
 org.gnome.Loupe
+# Video and audio files (issue #1078)
+org.gnome.Showtime
+org.gnome.Decibels
 org.gnome.Calculator
 org.gnome.clocks
 org.gnome.Weather

@@ -24,6 +24,8 @@ from gloxi import (
     delete_guard,
     dose_guard,
     file_change,
+    file_read,
+    fit_result,
     freelance,
     general_question,
     help_inject,
@@ -236,6 +238,28 @@ def is_code_request(text: str) -> bool:
     return bool(_CODE_REQUEST.search(text) or lang_hint.ERROR_NAME.search(text))
 
 
+# A file the person names by its path or name, or the word processor it is in.
+_DOCUMENT = re.compile(
+    r"\.(?:docx?|odt|rtf|pdf|txt|md|tex|csv|xlsx?|ods|pptx?|odp|html?|json|log|png|jpe?g)"
+    r"(?![\w.])|\btinta\s*(?:texto|writer)\b",
+    re.IGNORECASE,
+)
+_PATH_WORD = re.compile(r"\S*[/\\.]\S+")
+
+
+def is_document_request(text: str) -> bool:
+    """A request about a named document, not a question about Vilna (#1063).
+
+    «Відкрий у Tinta Texto файл … і скажи, про що він» scored as a question
+    about Vilna on its common words, and the two help passages took about
+    1,000 of the 4,096 tokens: the answer was then cut off.
+    """
+    if not _DOCUMENT.search(text) or is_howto(text) or help_inject.is_capability_question(text):
+        return False
+    # "vilna" in a folder or file name is not a question about Vilna.
+    return not help_inject.names_vilna(_PATH_WORD.sub(" ", text))
+
+
 def is_howto(text: str) -> bool:
     """A question that asks how or why, as opposed to a request to do something."""
     return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
@@ -283,7 +307,10 @@ def extras(
     guessed = helpdocs.guess_language(lang_hint.own_words(text)) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
     if help_mode == "inline" and not (
-        is_polite_request(text) or is_plain_order(text, lang) or is_code_request(text)
+        is_polite_request(text)
+        or is_plain_order(text, lang)
+        or is_code_request(text)
+        or is_document_request(text)
     ):
         found = help_inject.for_message(text, lang)
         if found:
@@ -1191,6 +1218,38 @@ class Conversation:
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         ran_any = False  # a call went to Sandro while answering this message
         read_part = cut_off = False  # not all was read, or not all was said (#1063)
+        if tools and (paths := file_read.wanted(text)) and tools.can_read():
+            # Gloxi reads the file itself: asked, the model sometimes did not call and
+            # made the content up (#947).
+            calls = [
+                ToolCall(f"read_{i}", "files_read", json.dumps({"path": path, "reason": ""}))
+                for i, path in enumerate(paths)
+            ]
+            request.append(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [c.as_message_part() for c in calls],
+                }
+            )
+            for path, call in zip(paths, calls, strict=True):
+                ran_any = True
+                outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                self._tool_done(outcome)
+                if outcome.status != "done":
+                    lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                    told = file_read.unread(path, lang)
+                    self.history.append(pending)
+                    self.history.append({"role": "assistant", "content": told})
+                    self._way("unread_file")
+                    yield told
+                    return
+                read_part = read_part or outcome.cut
+                content = outcome.for_model
+                if (bill := bill_block.find(outcome.result)) is not None:
+                    content = f"{content}\n{bill_block.ASK_SHORT}"
+                    bills.append(bill)
+                request.append({"role": "tool", "tool_call_id": call.id, "content": content})
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
@@ -1221,8 +1280,11 @@ class Conversation:
             if approved is not None and offered:
                 events: Iterable = [approved]  # the call the person said yes to, as it was
             else:
-                events = self.router.stream_events(request, route, offered)
+                events = fit_result.events(self.router, request, route, offered)
             for event in events:
+                if isinstance(event, fit_result.Shortened):
+                    read_part = True
+                    continue
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
                         self.on_status(status_line(event.name))

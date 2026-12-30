@@ -9,8 +9,10 @@ name: Nightly image check
 
 on:
   schedule:
-    # Not on Saturday nights (Shabbat): no failure mail then.
-    - cron: "17 2 * * 0-5"
+    # Evening in UTC: GitHub has started scheduled runs about 7 hours late
+    # (30.12.2026: 02:17 ran at 09:30, amid the day's merges). Sunday to
+    # Thursday only: nothing is published and no failure mail on Shabbat.
+    - cron: "17 19 * * 0-4"
   workflow_dispatch:
   pull_request:
     paths: [".github/workflows/nightly-qemu.yml", "image/tools/qemu_smoke.py", "image/tools/update_gate.py", "image/tests/gate-guest.sh"]
@@ -66,7 +68,7 @@ jobs:
 
   update-gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,9 +91,12 @@ jobs:
         # The sources are noted before the VM updates. While the test channel
         # is still building or has a failed package, the gate runs all the
         # same, but its result carries no sources and nothing is promoted.
+        # A run that can promote first waits for a build to finish.
+        env:
+          WAIT: ${{ github.event_name == 'pull_request' && '0' || '60' }}
         run: |
           sources=()
-          if python3 image/tools/promote_channel.py sources --project "$TEST_PROJECT" >sources.json; then
+          if python3 image/tools/promote_channel.py sources --project "$TEST_PROJECT" --wait "$WAIT" >sources.json; then
             sources=(--sources sources.json)
           else
             echo "::warning::the test channel is not ready: this run cannot promote"
@@ -120,7 +125,7 @@ jobs:
     needs: update-gate
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.OBS_USER != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     container: opensuse/tumbleweed
     steps:
       - name: Retry helper for the package mirrors
@@ -167,7 +172,7 @@ jobs:
       - name: Copy the tested packages to the stable channel
         run: >
           python3 image/tools/promote_channel.py promote --result gate-out/gate-result.json
-          --test "$TEST_PROJECT" --stable "$STABLE_PROJECT" --yes
+          --test "$TEST_PROJECT" --stable "$STABLE_PROJECT" --wait 45 --yes
       - name: Apply the project settings to the stable channel
         env:
           OBS_USER: ${{ vars.OBS_USER }}

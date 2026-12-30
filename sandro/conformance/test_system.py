@@ -95,8 +95,9 @@ s.connect(sys.argv[1])
 f = s.makefile("rwb")
 out = []
 for line in sys.stdin:
-    f.write(line.encode()); f.flush()
+    # sandrod closes a stranger's connection at once, sometimes before the write.
     try:
+        f.write(line.encode()); f.flush()
         reply = f.readline()
     except OSError:
         reply = b""
@@ -547,6 +548,91 @@ def test_gloxi_learns_what_the_downloads_folder_is_called(system):
         subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)
         agent.wait(timeout=10)
         root("rm", "-f", f"{home}/.config/user-dirs.dirs")
+
+
+def documents_of_anna(system, docs: str, *messages: dict):
+    """hkt-anna's user-dirs name `docs`; her session agent runs for the messages."""
+    home = pwd.getpwnam("hkt-anna").pw_dir
+    root(
+        "sh",
+        "-c",
+        f"mkdir -p {home}/.config {docs} && echo sheet > {docs}/note.txt && "
+        f"echo 'XDG_DOCUMENTS_DIR=\"{docs}\"' > {home}/.config/user-dirs.dirs && "
+        f"chown -R hkt-anna:hkt-anna {home}/.config {docs}",
+    )
+    agent = as_user(
+        "hkt-anna",
+        [
+            PYTHON,
+            "-m",
+            "sandro.agent",
+            "--socket",
+            str(system.socket),
+            "--window-command",
+            str(system.base / "window"),
+        ],
+        pythonpath=str(system.base / "py"),
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert "registered" in agent.stderr.readline()
+        root("sh", "-c", f"echo once > {system.base / 'agent' / 'answer'}")
+        return system.rpc("hkt-gloxi-a", HELLO, *messages)[1:]
+    finally:
+        subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)
+        agent.wait(timeout=10)
+        root("rm", "-rf", f"{home}/.config/user-dirs.dirs", docs)
+
+
+def test_documents_are_found_under_their_own_name(system):
+    """#1052: «Документи» takes the place of ~/Documents for the files tool too."""
+    docs = f"{pwd.getpwnam('hkt-anna').pw_dir}/Документи"
+    found, read = documents_of_anna(
+        system,
+        docs,
+        msg(2, "sandro.documents_dir"),
+        msg(3, "sandro.request_action", read_request(f"{docs}/note.txt")),
+    )
+    log = (system.base / "sandrod.log").read_text()
+    assert found["result"]["path"] == docs, (found, log)
+    assert read["result"]["code"] == "allowed", (read, log)
+    assert "sheet" in json.dumps(read["result"]["result"])
+
+
+def test_the_old_documents_stay_open_after_the_folders_are_renamed(system):
+    home = pwd.getpwnam("hkt-anna").pw_dir
+    old, new = f"{home}/Documents", f"{home}/Документи"
+    root(
+        "sh",
+        "-c",
+        f"mkdir -p {old} && echo minutes > {old}/old.txt && chown -R hkt-anna:hkt-anna {old}",
+    )
+    try:
+        found, read = documents_of_anna(
+            system,
+            new,
+            msg(2, "sandro.documents_dir"),
+            msg(3, "sandro.request_action", read_request(f"{old}/old.txt")),
+        )
+        assert found["result"] == {"path": new, "old": old}, found
+        assert read["result"]["code"] == "allowed", read
+        assert "minutes" in json.dumps(read["result"]["result"])
+    finally:
+        root("rm", "-rf", old)
+
+
+def test_documents_outside_the_home_are_not_opened_by_themselves(system):
+    docs = "/mnt/hkt-documents"
+    try:
+        (found,) = documents_of_anna(system, docs, msg(2, "sandro.documents_dir"))
+        assert found["result"] == {"path": None}, found
+        uid = pwd.getpwnam("hkt-anna").pw_uid
+        kept = system.state / str(uid) / "documents.path"
+        stored = subprocess.run([*(SUDO or []), "test", "-e", str(kept)], check=False)
+        assert stored.returncode != 0
+    finally:
+        root("rm", "-rf", docs)
 
 
 def test_a_folder_the_person_allows_works_at_once(system):

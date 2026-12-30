@@ -130,6 +130,16 @@ class Channels(unittest.TestCase):
         stable = {"same": {"verifymd5": "1", "srcmd5": "other"}, "changed": {"verifymd5": "old"}, "gone": {"verifymd5": "9"}}
         self.assertEqual(pc.outdated(test, stable), ["changed", "new"])
 
+    def test_waiting_for_a_build_ends_in_the_same_refusal(self):
+        answers = [results(state="building"), results()]
+        with mock.patch.object(pc, "fetch", lambda path: answers.pop(0)), \
+                mock.patch.object(pc, "project_sources", lambda project: {"a": {}}), \
+                mock.patch.object(pc.time, "sleep", lambda s: None), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(pc.ready_sources("t", 60), {"a": {}})
+        with mock.patch.object(pc, "fetch", lambda path: results(code="failed")):
+            with self.assertRaises(pc.Refused):
+                pc.ready_sources("t", 0)
+
     def test_publishing_stays_off_until_every_package_is_copied(self):
         test = {p: {"rev": "1"} for p in ("a", "b")}
 
