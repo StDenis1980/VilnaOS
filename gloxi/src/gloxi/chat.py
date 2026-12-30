@@ -1292,7 +1292,7 @@ class Conversation:
                         content = f"{content}\n{bill_block.ASK_SHORT}"
                         if bill not in bills:
                             bills.append(bill)
-                if outcome.status == "done" and (told := open_hint.note(call.name, names)):
+                if outcome.status == "done" and (told := open_hint.note(call.name, names, text)):
                     content = f"{content}\n{told}"
                 request.append({"role": "tool", "tool_call_id": call.id, "content": content})
                 if tools.confirm_wanted is not None:
