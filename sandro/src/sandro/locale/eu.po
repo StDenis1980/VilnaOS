@@ -805,6 +805,9 @@ msgstr "Elementua"
 msgid "Text now"
 msgstr "Oraingo testua"
 
+msgid "How the program describes this action now"
+msgstr "Programak orain nola deskribatzen duen ekintza hau"
+
 msgid "Turn one event sound on or off"
 msgstr "Aktibatu edo desaktibatu gertaera-soinu bat"
 

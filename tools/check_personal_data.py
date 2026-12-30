@@ -167,6 +167,12 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
         "invented values that these tests pass in on purpose (hostile input, checks of checks)",
     ),
     AllowedRow(
+        "home",
+        "tools/fixtures/oom_report/privacy.jsonl",
+        "canaryuser",
+        "a marker name that the test of the report requires never to appear in its output",
+    ),
+    AllowedRow(
         "email",
         "gloxi/tests/test_hostile_mail_flow.py",
         "attacker@evil.com|hidden@evil.com|forged@evil.com",

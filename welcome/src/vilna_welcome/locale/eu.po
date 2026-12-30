@@ -63,3 +63,60 @@ msgstr "Gloxi zure ordenagailuan dabil eta aldaketa arriskutsu bat egin aurretik
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Txartel hauek berriro ikusteko, ireki «Ongi etorri» programen zerrendan."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Testua eta erakuslea handiagoak izateko, ireki «Handia eta erraza» aplikazioen zerrendan."
+
+msgid "Big and simple"
+msgstr "Handia eta erraza"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Dena pixka bat handiagoa eta lasaiagoa. Desaktibatu zure ezarpenak berreskuratzeko."
+
+msgid "What changes"
+msgstr "Zer aldatzen den"
+
+msgid "Bigger text"
+msgstr "Testu handiagoa"
+
+msgid "Bigger pointer"
+msgstr "Erakusle handiagoa"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "Ezkerreko Ktrl teklak erakuslea non dagoen erakusten du"
+
+msgid "More time for a double click"
+msgstr "Denbora gehiago klik bikoitzerako"
+
+msgid "A held key repeats later and more slowly"
+msgstr "Sakatuta eutsitako tekla geroago eta motelago errepikatzen da"
+
+msgid "Scrollbars are always visible"
+msgstr "Korritze-barrak beti ikusten dira"
+
+msgid "Bigger icons in Files"
+msgstr "Ikono handiagoak Fitxategiak aplikazioan"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "Irisgarritasun-menua goiko barran dago"
+
+msgid "The clock shows the day of the week"
+msgstr "Erlojuak asteko eguna erakusten du"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "Kontraste altua, lupa eta pantaila-irakurlea dauden bezala geratzen dira. Irisgarritasun-ezarpenetan aktiba ditzakezu."
+
+msgid "Accessibility settings"
+msgstr "Irisgarritasun-ezarpenak"
+
+msgid "Big and simple is on."
+msgstr "«Handia eta erraza» aktibatuta dago."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "«Handia eta erraza» desaktibatuta dago. Lehengo ezarpenak itzuli dira."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Hauek zuk zeuk aldatu dituzu, beraz dauden bezala geratzen dira: {names}."
+
+msgid "The settings could not be changed."
+msgstr "Ezin izan dira ezarpenak aldatu."

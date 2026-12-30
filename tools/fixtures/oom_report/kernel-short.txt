@@ -1,0 +1,8 @@
+-- Journal begins at Mon 2026-12-28 08:00:00 UTC, ends at Tue 2026-12-29 13:00:00 UTC. --
+Dec 29 12:10:00 canaryhost kernel: chromium invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+Dec 29 12:10:00 canaryhost kernel: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/user.slice/user-4242.slice/user@4242.service/app.slice/app-flatpak-org.chromium.Chromium-900.scope,task=chromium,pid=9100,uid=4242
+Dec 29 12:10:00 canaryhost kernel: Out of memory: Killed process 9100 (chromium) total-vm:7000000kB, anon-rss:3000000kB, file-rss:100kB, shmem-rss:0kB, UID:4242 pgtables:9000kB oom_score_adj:0
+Dec 29 12:10:01 canaryhost systemd[1400]: app-flatpak-org.chromium.Chromium-900.scope: A process of this unit has been killed by the OOM killer.
+Dec 29 12:40:00 canaryhost kernel: gnome-shell invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+Dec 29 12:40:00 canaryhost kernel: Out of memory: Killed process 1200 (gnome-shell) total-vm:5000000kB, anon-rss:900000kB, file-rss:100kB, shmem-rss:0kB, UID:4242 pgtables:3000kB oom_score_adj:0
+Dec 29 12:40:02 canaryhost systemd[1]: Failed to start something unrelated.

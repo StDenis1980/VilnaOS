@@ -1589,8 +1589,8 @@ msgid "Folders Gloxi may use"
 msgstr "Složky, které Gloxi smí používat"
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
-msgstr "Gloxi může používat jen programy, které tu zapnete. Sandro se vás zeptá, než nějaký zapne, a každá akce přes něj i nadále prochází."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it. Say the program's name in your message so that Gloxi finds its actions."
+msgstr "Gloxi může používat jen programy, které tu zapnete. Sandro se vás zeptá, než nějaký zapne, a každá akce přes něj i nadále prochází. Uveďte ve zprávě název programu, aby Gloxi našel jeho akce."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
@@ -1739,6 +1739,10 @@ msgid "Small"
 msgstr "Malý"
 
 #: src/gloxi/gui/window.py
+msgid "Some actions changed since you allowed them."
+msgstr "Některé akce se od vašeho povolení změnily."
+
+#: src/gloxi/gui/window.py
 msgid "Speak instead of typing (Ctrl+M)"
 msgstr "Mluvte místo psaní (Ctrl+M)"
 
@@ -1794,6 +1798,10 @@ msgstr "Průsvitný"
 #: src/gloxi/gui/window.py
 msgid "Wake with “Hey Gloxi”"
 msgstr "Probudit slovem „Hey Gloxi“"
+
+#: src/gloxi/gui/window.py
+msgid "What it can do"
+msgstr "Co umí"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
@@ -1991,6 +1999,14 @@ msgstr "počasí (Open-Meteo)"
 #: src/gloxi/origin.py
 msgid "web search"
 msgstr "vyhledávání na webu"
+
+#: src/gloxi/programs.py
+msgid "Changed since you allowed it: Gloxi does not read what the program says about it until you allow it again."
+msgstr "Od vašeho povolení se změnilo: Gloxi nečte, co o tom program říká, dokud to znovu nepovolíte."
+
+#: src/gloxi/programs.py
+msgid "Gloxi cannot offer this action to its model."
+msgstr "Gloxi nemůže tuto akci nabídnout svému modelu."
 
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"

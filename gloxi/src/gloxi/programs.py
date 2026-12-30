@@ -11,6 +11,7 @@ window calls it from a worker thread.
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable
 from dataclasses import dataclass
 from gettext import gettext as _
@@ -26,12 +27,39 @@ class Hidden:
 
 
 @dataclass(frozen=True)
+class Action:
+    """One operation of a program, as the person reads it on the page."""
+
+    name: str
+    summary: str
+    description: str = ""
+    # The program changed it since Sandro remembered it.
+    changed: bool = False
+    # Sandro lists it, but Gloxi cannot make a function of it for its model.
+    unusable: bool = False
+
+    def details(self) -> str:
+        notes = [self.description] if self.description else []
+        if self.changed:
+            notes.append(
+                _(
+                    "Changed since you allowed it: Gloxi does not read what the program says "
+                    "about it until you allow it again."
+                )
+            )
+        if self.unusable:
+            notes.append(_("Gloxi cannot offer this action to its model."))
+        return "\n".join(notes)
+
+
+@dataclass(frozen=True)
 class Program:
     tool: str
     title: str
     enabled: bool
     running: bool
     hidden: tuple[Hidden, ...] = ()
+    actions: tuple[Action, ...] = ()
 
     def status(self) -> str:
         if not self.enabled:
@@ -73,13 +101,50 @@ def _program(raw: Any) -> Program | None:
         if isinstance(h, dict) and isinstance(h.get("operation"), str):
             why = tuple(_sandro_text(w) for w in _items(h.get("why")) if isinstance(w, str))
             hidden.append(Hidden(h["operation"], why))
+    actions = [
+        Action(
+            name=a["name"],
+            summary=_sandro_text(str(a.get("summary") or a["name"])),
+            description=str(a.get("description") or ""),
+            changed=a.get("changed") is True,
+            unusable=a.get("unusable") is True,
+        )
+        for a in _items(raw.get("operations"))
+        if isinstance(a, dict) and isinstance(a.get("name"), str)
+    ]
     return Program(
         tool=raw["tool"],
         title=str(raw.get("description") or raw["tool"]),
         enabled=raw.get("enabled") is True,
         running=raw.get("running") is True,
         hidden=tuple(hidden),
+        actions=tuple(actions),
     )
+
+
+def mark_unusable(programs: list, listed: Any) -> None:
+    """Which operations ``sandro.tools`` lists that Gloxi cannot offer its model:
+    a schema too long, no schema, an argument named like Gloxi's own. The page
+    says so instead of letting them vanish."""
+    from gloxi.tools import _program_operations
+
+    built = {(p.tool, p.name) for p in _program_operations(_items(listed)).values()}
+    offered = {
+        (t.get("tool"), op.get("name"))
+        for t in _items(listed)
+        if isinstance(t, dict)
+        for op in _items(t.get("operations"))
+        if isinstance(op, dict)
+    }
+    for program in programs:
+        if not isinstance(program, dict):
+            continue
+        for op in _items(program.get("operations")):
+            if not isinstance(op, dict):
+                continue
+            key = (program.get("tool"), op.get("name"))
+            if key in offered and key not in built:
+                op["unusable"] = True
 
 
 def parse(raw: Any) -> list[Program]:
@@ -105,7 +170,11 @@ class Programs:
         except SandroUnavailable:
             return []
         try:
-            return _items(client.programs())
+            found = _items(client.programs())
+            # Without the list the programs are still shown.
+            with contextlib.suppress(SandroError, SandroUnavailable):
+                mark_unusable(found, client.tools())
+            return found
         except (SandroError, SandroUnavailable):
             return []
         finally:

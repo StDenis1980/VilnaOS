@@ -15,6 +15,7 @@ or the network.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, replace
 
 # What files.read returns for a document; a plain text file has no format.
@@ -282,6 +283,140 @@ def _values(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) -
     return list(found.values())
 
 
+# --- D323: damaged total lines -------------------------------------------------
+# OCR of a skewed photo misreads letters and digits (O/0, l/1, S/5, B/8), breaks
+# spacing or accents. A total line that is there but cannot be read must not
+# let a sum before tax ("IMPORTE TOTAL", a bare "Разом") stand for the total.
+_OCR_FOLD = str.maketrans({
+    "0": "o", "1": "l", "|": "l", "!": "l", "5": "s", "8": "b", "2": "z", "6": "b",
+    "4": "a", "3": "e", "7": "t", "9": "g", "$": "s", "ú": "u", ">": "»",
+})  # fmt: skip
+# Lines that look like a total label but name the sum before tax or something else.
+_NOT_TOTAL = (
+    "importe total",
+    "base imponible",
+    "base imposable",
+    "razem netto",
+    "wartość netto",
+    "total neto",
+    "subtotal",
+    "sub total",
+    "net amount",
+    "total excl",
+    "total sin iva",
+)  # fmt: skip
+_LATIN_TO_CYRILLIC = str.maketrans({
+    "a": "а", "b": "в", "c": "с", "e": "е", "h": "н", "i": "і", "k": "к",
+    "m": "м", "o": "о", "p": "р", "t": "т", "x": "х", "y": "у",
+})  # fmt: skip
+_DAMAGED_MIN = 8  # shorter cues ("mokėti", "de plată") are not guessed at
+
+
+def _fold_label(text: str) -> str:
+    """Lower case, accents dropped, OCR look-alikes folded, spaces collapsed."""
+    text = unicodedata.normalize("NFKD", text.lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    # "|" between spaces is a table border, not a misread "l".
+    text = re.sub(r"(?:(?<=\s)|^)\|(?=\s|$)", " ", text)
+    text = text.translate(_OCR_FOLD)
+    # Latin letters that look like Cyrillic ones, as OCR reads them on a skewed photo.
+    if any("\u0400" <= c <= "\u04ff" for c in text):
+        text = text.translate(_LATIN_TO_CYRILLIC)
+    return " ".join(text.split())
+
+
+def _distance(a: str, b: str, limit: int) -> int:
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def _near(segment: str, cue: str) -> bool:
+    """Whether ``segment`` is ``cue`` with OCR damage (spacing, look-alikes, one edit)."""
+    seg, c = _fold_label(segment), _fold_label(cue)
+    if seg.replace(" ", "") == c.replace(" ", ""):
+        return True
+    limit = 1 if len(c) < 16 else 2
+    if _distance(seg, c, limit) <= limit:
+        return True
+    return _distance(seg.replace(" ", ""), c.replace(" ", ""), limit) <= limit
+
+
+def _damaged_total_lines(lines: list[str]) -> list[int]:
+    """Indexes of lines that carry a damaged, unreadable label of the total."""
+    found = []
+    cues = [c for c in _TOTAL if len(c) >= _DAMAGED_MIN]
+    for at, line in enumerate(lines):
+        low = line.lower()
+        if any(cue in low for cue in _TOTAL):
+            continue
+        words = _fold_label(line).split()
+        hit = False
+        for cue in cues:
+            n = len(cue.split())
+            for width in {max(1, n - 1), n, n + 1}:
+                for i in range(len(words) - width + 1):
+                    segment = " ".join(words[i : i + width]).strip(":;.,|«»\"'()")
+                    # A label of the sum before tax is not a damaged total label.
+                    if any(_near(segment, n) for n in _NOT_TOTAL):
+                        continue
+                    if segment and _near(segment, cue):
+                        hit = True
+        if hit:
+            found.append(at)
+    return found
+
+
+# A sum with a letter where a digit should be: "l2 000,00", "48,4O", "1,O29.99".
+_OCR_DIGITS = "0-9OoОоIlІі|SsЗзБбBbGgЧчZzAa"
+_DAMAGED_SUM = re.compile(
+    rf"(?<![\w])[{_OCR_DIGITS}][{_OCR_DIGITS} \u00a0\u202f.,]*[.,][{_OCR_DIGITS}]{{1,2}}(?![\w])"
+)
+
+
+def _damaged_sum(text: str) -> bool:
+    """Whether ``text`` has an amount-like token with a letter among its digits."""
+    for m in _DAMAGED_SUM.finditer(text):
+        token = m.group()
+        if any(c.isalpha() or c == "|" for c in token) and any(c.isdigit() for c in token):
+            return True
+    return False
+
+
+def _ocr_piece(token: str) -> bool:
+    """A token that mixes digits with letters: a piece of a misread amount."""
+    return any(c.isdigit() for c in token) and any(c.isalpha() or c == "|" for c in token)
+
+
+def _clean_money(text: str) -> list[str]:
+    """The sums in ``text`` that are not cut out of a damaged amount."""
+    hits = []
+    for m in _MONEY.finditer(text):
+        before = text[: m.start()].rstrip()
+        after = text[m.end() :]
+        # "l2 000,00": a misread piece of the number right before it.
+        if before and _ocr_piece(before.split()[-1].strip(":;,(")):
+            continue
+        # "l 040,00": a misread "1" standing apart from the rest of the number.
+        if before and before[-1] in "lI|ОоO" and (len(before) == 1 or not before[-2].isalnum()):
+            continue
+        if before and before[-1] in "|":
+            continue
+        # "EUR 1,O29.99": the match stops before the misread part.
+        if re.match(r"[.,]\d*[A-Za-zОоІі|]\w*\d|[.,][A-Za-zОоІі|]\w*\d", after):
+            continue
+        if re.match(r"[ \u00a0\u202f]\S*\d", after) and _ocr_piece(after.split()[0]):
+            continue
+        hits.append(m.group())
+    return hits
+
+
 def _amount(value: str) -> float:
     number = _MONEY_DIGITS.search(value).group()
     digits = re.sub(r"\D", "", number)
@@ -292,6 +427,10 @@ def _amount(value: str) -> float:
 def _loose(lines: list[str]) -> list[str]:
     """The sums of the loose words, without one that may be the sum before tax."""
     found = _values(lines, _TOTAL_LOOSE, _MONEY)
+    # A misread sum ("l 040,00") is not shown as a part of itself.
+    if any(_damaged_sum(line) for line in lines if any(c in line.lower() for c in _TOTAL_LOOSE)):
+        found = [v for v in found if not _damaged_sum(v)]
+        found = [v for v in found if any(v in _clean_money(line) for line in lines)]
     sums = [_amount(m) for line in lines for m in _MONEY.findall(line)]
     return [v for v in found if not any(_amount(v) < s <= _amount(v) * _MAX_TAX for s in sums)]
 
@@ -415,7 +554,10 @@ def _bare(lines: list[str]) -> list[str]:
                 continue
         if not _BARE_TOTAL.match(label):
             continue
-        hits = _MONEY.findall(rest)
+        hits = _clean_money(rest)
+        if not hits and _damaged_sum(rest):
+            # "Разом: l0 000,00": the sum is misread, so it is not a total.
+            return ["", ""]
         if hits and (len(hits) == 1 or _MONEY.fullmatch(rest.strip())):
             value = " ".join(hits[0].split())
             found[re.sub(r"\D", "", value)] = value
@@ -497,11 +639,51 @@ def _due_values(lines: list[str]) -> list[str]:
     return list(found.values())
 
 
+def _total_lines(lines: list[str]) -> tuple[list[str], bool]:
+    """(different clean sums on the lines with the total words, whether one is damaged).
+
+    A line with the total words whose sum is missing or misread ("48,4O €",
+    "l2 000,00 грн") is damaged: its total is not known.
+    """
+    found: dict[str, str] = {}
+    damaged = False
+    for at, line in enumerate(lines):
+        low = line.lower()
+        ends = [low.rfind(cue) + len(cue) for cue in _TOTAL if cue in low]
+        if not ends:
+            continue
+        # After the words; else earlier on the line; else alone on the next one.
+        spots = [line[min(ends) :], line]
+        hits: list[str] = []
+        for spot in spots:
+            hits = _clean_money(spot)
+            if hits or _damaged_sum(spot):
+                if not hits:
+                    damaged = True
+                break
+        if not hits and at + 1 < len(lines):
+            nxt = lines[at + 1]
+            if _MONEY.fullmatch(nxt) and _clean_money(nxt):
+                hits = [nxt]
+            elif _damaged_sum(nxt) and not _MONEY.search(nxt):
+                damaged = True
+        if hits:
+            value = " ".join(hits[0].split())
+            found[re.sub(r"\D", "", value)] = value
+    return list(found.values()), damaged
+
+
 def from_text(text: str) -> Bill | None:
     """The bill in a text, or None."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     # Sums that disagree leave the total out; the loose words do not settle them.
-    totals = _values(lines, _TOTAL, _MONEY) or _loose(lines) or _bare(lines)
+    totals, damaged = _total_lines(lines)
+    labelled = any(cue in line.lower() for line in lines for cue in _TOTAL)
+    if not totals and (damaged or labelled or _damaged_total_lines(lines)):
+        # The total line is there, but damaged or unread: not a sum before tax.
+        totals = []
+    elif not totals:
+        totals = _loose(lines) or _bare(lines)
     total = totals[0] if len(totals) == 1 else ""
     dues = _due_values(lines)
     due = dues[0] if len(dues) == 1 else ""

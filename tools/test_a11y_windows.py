@@ -48,6 +48,7 @@ CHECKED = {
     "reports/feedback/src/vilna_feedback/window.py": OWN,
     "sandro/src/sandro/dialog.py": SANDRO,
     "sandro/src/sandro/permissions_window.py": SANDRO,
+    "welcome/src/vilna_welcome/comfort_gui.py": OWN,
     "welcome/src/vilna_welcome/gui.py": OWN,
 }
 MAKES_A_WINDOW = re.compile(
@@ -98,6 +99,7 @@ SCREENS = {
     "debapps": ("working", "ask", "installed", "failed", "remove"),
     "erase": ("cannot erase", "erase", "erase:cancelled"),
     "welcome": ("card 1", "card 2", "card 3", "card 4"),
+    "comfort": ("off", "on"),
 }  # fmt: skip
 
 

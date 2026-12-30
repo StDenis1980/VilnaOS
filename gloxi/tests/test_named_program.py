@@ -46,6 +46,19 @@ def test_the_reading_function_is_offered(message):
     assert [p.function for p in offering.programs(message)] == names
 
 
+def test_every_catalogue_program_is_reached_by_its_name():
+    """A new program must be found by the model once it is turned on (G196)."""
+    catalogue = ROOT / "sandro" / "catalogue"
+    if not catalogue.is_dir():
+        pytest.skip("the package build runs without Sandro's manifests")
+    programs = listed_programs(root=ROOT, manifests=catalogue)
+    for wanted in (p for p in programs if p["tool"].startswith("io.github.")):
+        offering = tools(Connector(FakeSandro(listed=listed_programs(root=ROOT) + programs)))
+        name = wanted["description"].partition(":")[0]
+        offered = offering.programs(f"Відкрий {name}")
+        assert any(p.tool == wanted["tool"] for p in offered), name
+
+
 def test_a_message_that_names_no_program_brings_none():
     offering = _tools()
     for message in ["Переклади цей текст", "Яка погода у Валенсії?"]:

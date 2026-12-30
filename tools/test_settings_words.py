@@ -83,7 +83,7 @@ class SettingsWords(unittest.TestCase):
     def test_the_list(self) -> None:
         for panel, languages in WORDS.items():
             with self.subTest(panel=panel):
-                self.assertEqual(set(languages), {"uk", "es", "ca", "pl", "en"})
+                self.assertEqual(set(languages), {"uk", "es", "ca", "pl", "de", "fr", "en"})
                 for word in (w for words in languages.values() for w in words):
                     self.assertEqual(word, word.strip())
                     self.assertFalse(set(word) & set(";\\\n"), word)
