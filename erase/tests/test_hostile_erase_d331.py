@@ -118,8 +118,16 @@ class Runner:
         return ("systemctl", "poweroff", "--force") in self.calls
 
 
+def as_named(path):
+    """The targets here are made up or are image files: the helper's check that
+    a target is a disk in /dev is tested in test_wipe."""
+    return path
+
+
 def helper(run, todo, args=("pc",), uid=0):
-    return wipe.main(args, run=run, plan=lambda: todo, hostname=lambda: "pc", euid=lambda: uid)
+    return wipe.main(
+        args, run=run, plan=lambda: todo, hostname=lambda: "pc", euid=lambda: uid, target=as_named
+    )
 
 
 # --- sandbox with canaries ---------------------------------------------------
@@ -205,6 +213,7 @@ class Sandbox:
             plan=lambda: todo,
             hostname=lambda: "pc",
             euid=lambda: 0,
+            target=as_named,
         )
 
 
@@ -505,7 +514,12 @@ def test_non_utf8_name_is_erased_and_canaries_stay(box):
     before = box.canaries()
     todo = Plan(erase=(Volume(os.fsdecode(raw), 0),))
     rc = wipe.main(
-        ["pc"], run=real_runner, plan=lambda: todo, hostname=lambda: "pc", euid=lambda: 0
+        ["pc"],
+        run=real_runner,
+        plan=lambda: todo,
+        hostname=lambda: "pc",
+        euid=lambda: 0,
+        target=as_named,
     )
     assert rc == wipe.OK
     assert box.canaries() == before
