@@ -365,9 +365,10 @@ class SettledInput(real_input.RealInput):
         return False
 
 
-def spoken_question(title: str, lines: list[str]) -> str:
-    """What a screen reader says of the window: the question, then the facts."""
-    return ". ".join(part.strip().rstrip(".") for part in (title, *lines) if part.strip()) + "."
+def spoken_facts(lines: list[str]) -> str:
+    """The window's description for a screen reader. The question is in its name,
+    so it is not said again here."""
+    return ". ".join(part.strip().rstrip(".") for part in lines if part.strip()) + "."
 
 
 def main() -> int:
@@ -528,8 +529,7 @@ def main() -> int:
         win.update_property(
             [Gtk.AccessibleProperty.DESCRIPTION],
             [
-                spoken_question(
-                    asked,
+                spoken_facts(
                     [
                         why,
                         *(readable_resource(str(r)) for r in resources[:10]),
@@ -586,10 +586,10 @@ def main() -> int:
                 elif not virtual:
                     not_real.set_label(_(NOT_REAL))
                 not_real.set_visible(True)
-                if hasattr(not_real, "announce"):  # GTK 4.14+
-                    not_real.announce(
-                        not_real.get_label(), Gtk.AccessibleAnnouncementPriority.MEDIUM
-                    )
+                # From the button: the label is not in the accessibility tree
+                # yet when it has just been shown, and Orca said nothing.
+                if hasattr(button, "announce"):  # GTK 4.14+
+                    button.announce(not_real.get_label(), Gtk.AccessibleAnnouncementPriority.HIGH)
 
         default = deny = Gtk.Button(label=_("Deny"))
         if needs_acknowledgement(question):

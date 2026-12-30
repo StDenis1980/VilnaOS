@@ -15,7 +15,6 @@ from sandro.dialog import (
     risk_label,
     risk_level,
     shown_choices,
-    spoken_question,
 )
 
 REPO = Path(__file__).resolve().parents[2]
@@ -255,8 +254,3 @@ def test_enter_on_a_focus_the_window_set_asks_for_tab():
     gate.focus_entered(button)
     gate.key_pressed(button, "Return")
     assert gate.allows(button) and not gate.needs_tab(button)
-
-
-def test_the_screen_reader_gets_the_question_first():
-    said = spoken_question("Change a file", ["Gloxi's reason: fix a date.", "Can be undone."])
-    assert said == "Change a file. Gloxi's reason: fix a date. Can be undone."
