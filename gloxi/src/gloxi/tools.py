@@ -266,6 +266,8 @@ class ToolOutcome:
     # The arguments Sandro was asked with, after Gloxi filled them in: what
     # the person saw in its window (gloxi.mail_flow tells them the same).
     arguments: Any = field(default=None, compare=False, repr=False)
+    # The model got only the beginning of the result (#1063).
+    cut: bool = field(default=False, compare=False)
 
     def summary(self) -> str:
         what = operation_title(self.title) or f"{self.label}: {self.operation}"
@@ -1442,14 +1444,15 @@ def _from_answer(
     message = str(answer.get("message", ""))
     if answer.get("decision") == "allowed" and code == "allowed":
         result = _fit(answer.get("result"))
+        cut = result is not answer.get("result")
         if not op.external:
             payload = {"status": "done", "result": result}
             done = ToolOutcome(op.name, path, "done", code, message, _json(payload))
-            return replace(done, result=answer.get("result"))
+            return replace(done, result=answer.get("result"), cut=cut)
         outcome = _external(
             op, path, code, message, result, answer.get("keros"), tool, first_source
         )
-        return replace(outcome, result=answer.get("result"))
+        return replace(outcome, result=answer.get("result"), cut=cut)
     if code == "tool_error":
         return _error(op.name, path, message or "the tool failed")
     note = {"denied_timeout": TIMEOUT_NOTE, "denied_error": ERROR_NOTE}.get(code, DENIED_NOTE)
@@ -2339,9 +2342,25 @@ def _scores(ops: dict[str, ProgramOperation], query: str) -> dict[str, int]:
 
 def _fit(result: Any) -> Any:
     text = _json(result)
-    if len(text) <= MAX_RESULT_CHARS:
+    end = _room(text)
+    if end >= len(text):
         return result
-    return {"preview": text[:MAX_RESULT_CHARS], "truncated": True}
+    return {"preview": text[:end], "truncated": True}
+
+
+def _room(text: str) -> int:
+    """How many characters of ``text`` the model is given.
+
+    At most ``MAX_RESULT_CHARS``. Cyrillic takes about twice the tokens of Latin
+    text (Qwen3: 1,000 Ukrainian characters are about 490 tokens), so it counts
+    twice: 6,000 Ukrainian characters did not fit in the window (#1063).
+    """
+    used = 0
+    for i, ch in enumerate(text[:MAX_RESULT_CHARS]):
+        used += 2 if "\u0400" <= ch <= "\u04ff" else 1
+        if used > MAX_RESULT_CHARS:
+            return i
+    return min(len(text), MAX_RESULT_CHARS)
 
 
 def _json(value: Any) -> str:

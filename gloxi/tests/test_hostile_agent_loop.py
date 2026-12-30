@@ -597,7 +597,9 @@ def test_a_ten_megabyte_result_is_cut_for_the_model_and_stays_out_of_history():
     )
     server = ScriptedLlamaServer([("files_read", args(path=DOC, reason="read it"))], "Done.")
     conv = conversation(server, layer)
-    assert reply(conv, "Read the notes") == "Done."
+    said = reply(conv, "Read the notes")
+    # The model's words, then that only the beginning was read (#1063).
+    assert said.startswith("Done.\n\n") and "only its beginning" in said
     shown = tool_messages(server.requests[1])[0]["content"]
     assert len(shown) < MAX_RESULT_CHARS + 2000
     assert "truncated" in shown
