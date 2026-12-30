@@ -175,9 +175,15 @@ def total_ram(meminfo: Path = Path("/proc/meminfo")) -> int | None:
     return None
 
 
+# --cache-ram: llama-server keeps the prompts of finished requests in memory, up
+# to 8192 MiB by default, which is all of an 8 GB computer: under a 5 GB limit it
+# grew past 6.4 GiB and was killed (KLX, 20.12.2026, vilna-llm.service). A slot
+# still reuses its own prompt without that cache, so the chat loses nothing.
 SERVER_ARGS = (
     "--ctx-size",
     "4096",
+    "--cache-ram",
+    "0",
     "--jinja",
     # ADR 0008: no thinking; never --reasoning-budget 0 (breaks parsing in b12048).
     "--chat-template-kwargs",
@@ -185,7 +191,8 @@ SERVER_ARGS = (
 )
 # Inline suggestions read the code around the cursor: a short context is enough and
 # keeps the answer fast. No chat template: the editor sends the code itself.
-CODE_SERVER_ARGS = ("--ctx-size", "2048")
+# Its prompts are half as long at most, so a small cache still holds many files.
+CODE_SERVER_ARGS = ("--ctx-size", "2048", "--cache-ram", "256")
 
 
 class EngineError(Exception):
