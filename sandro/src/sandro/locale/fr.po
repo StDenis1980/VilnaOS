@@ -1101,13 +1101,13 @@ msgstr "Fichier"
 msgid "Folder"
 msgstr "Dossier"
 
-msgid "Size"
-msgstr "Taille"
+msgid "File size"
+msgstr "Taille du fichier"
 
 msgid "Starts with"
 msgstr "Commence ainsi"
 
-msgid "Note"
+msgid "Please note"
 msgstr "Remarque"
 
 msgid "Places changed"

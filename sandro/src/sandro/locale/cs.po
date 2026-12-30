@@ -1101,13 +1101,13 @@ msgstr "Soubor"
 msgid "Folder"
 msgstr "Složka"
 
-msgid "Size"
-msgstr "Velikost"
+msgid "File size"
+msgstr "Velikost souboru"
 
 msgid "Starts with"
 msgstr "Začíná takto"
 
-msgid "Note"
+msgid "Please note"
 msgstr "Poznámka"
 
 msgid "Places changed"

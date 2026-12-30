@@ -418,7 +418,7 @@ class Files:
         with os.fdopen(self._open_file(f), "rb") as handle:
             size = os.fstat(handle.fileno()).st_size
             data = handle.read(change_preview.MAX_COMPARE_BYTES + 1)
-        facts["Size"] = f"{size} B" if size < 1000 else f"{size / 1000:.1f} kB"
+        facts["File size"] = f"{size} B" if size < 1000 else f"{size / 1000:.1f} kB"
         too_large = len(data) > change_preview.MAX_COMPARE_BYTES
         old = None if too_large else _plain_text(data)
         if text is None:
@@ -427,9 +427,9 @@ class Files:
         else:
             new = _encode(text).decode("utf-8")
             if too_large or len(new) > change_preview.MAX_COMPARE_BYTES:
-                facts["Note"] = change_preview.TOO_LARGE
+                facts["Please note"] = change_preview.TOO_LARGE
             elif old is None:
-                facts["Note"] = change_preview.NOT_TEXT
+                facts["Please note"] = change_preview.NOT_TEXT
             else:
                 facts |= change_preview.compare(old, new)
         facts["To undo"] = undo

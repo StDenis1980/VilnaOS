@@ -185,9 +185,9 @@ CHANGE_LABELS = (
     "File",
     "Folder",
     "Files",
-    "Size",
+    "File size",
     "Starts with",
-    "Note",
+    "Please note",
     "Places changed",
     "Words added",
     "Words removed",
@@ -222,7 +222,7 @@ def _change_line(key: str, value: object) -> str:
     else:
         label = _(key)
     text = value if isinstance(value, str) else json.dumps(value)
-    if key == "Note" and text in CHANGE_PHRASES:
+    if key == "Please note" and text in CHANGE_PHRASES:
         text = _(text)
     elif key == "To undo" and (kept := _UNDO_KEPT.fullmatch(text)):
         said = _("the previous state is kept for {days} days; undo it in Permissions")

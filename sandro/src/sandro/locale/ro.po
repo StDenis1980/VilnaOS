@@ -1101,13 +1101,13 @@ msgstr "Fișier"
 msgid "Folder"
 msgstr "Dosar"
 
-msgid "Size"
-msgstr "Dimensiune"
+msgid "File size"
+msgstr "Dimensiunea"
 
 msgid "Starts with"
 msgstr "Începe așa"
 
-msgid "Note"
+msgid "Please note"
 msgstr "Notă"
 
 msgid "Places changed"

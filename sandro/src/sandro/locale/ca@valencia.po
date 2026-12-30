@@ -1102,13 +1102,13 @@ msgstr "Fitxer"
 msgid "Folder"
 msgstr "Carpeta"
 
-msgid "Size"
-msgstr "Mida"
+msgid "File size"
+msgstr "Mida del fitxer"
 
 msgid "Starts with"
 msgstr "Comença així"
 
-msgid "Note"
+msgid "Please note"
 msgstr "Nota"
 
 msgid "Places changed"
@@ -1124,7 +1124,7 @@ msgid "Changes not shown"
 msgstr "Canvis no mostrats"
 
 msgid "To undo"
-msgstr "Per a desfer-ho"
+msgstr "Desfer-ho"
 
 msgid "Change {n}, was"
 msgstr "Canvi {n}, abans"

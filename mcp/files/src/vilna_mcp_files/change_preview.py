@@ -80,17 +80,17 @@ def _words(old: list[str], new: list[str]) -> tuple[int, int]:
 def compare(old: str, new: str) -> dict:
     """The facts of replacing ``old`` with ``new``."""
     if old == new:
-        return {"Note": NO_CHANGE}
+        return {"Please note": NO_CHANGE}
     a, b = old.splitlines(), new.splitlines()
     if len(a) > MAX_COMPARE_LINES or len(b) > MAX_COMPARE_LINES:
-        return {"Note": TOO_LARGE}
+        return {"Please note": TOO_LARGE}
     hunks = [
         (a[i1:i2], b[j1:j2])
         for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b).get_opcodes()
         if tag != "equal"
     ]
     if not hunks:
-        return {"Note": LINE_ENDS}
+        return {"Please note": LINE_ENDS}
     added = removed = 0
     for was, will in hunks:
         more, less = _words(was, will)
@@ -118,9 +118,9 @@ def moves(root: Path, sources: list[Path], destinations: list[Path], undo: str) 
     facts: dict = {"Folder": _name(str(root)), "Files": len(sources), "To undo": undo}
     pairs = list(zip(sources, destinations, strict=True))
     if any(os.path.lexists(d) for _, d in pairs):
-        facts["Note"] = EXISTS
+        facts["Please note"] = EXISTS
     elif any(s.suffix.lower() != d.suffix.lower() for s, d in pairs):
-        facts["Note"] = TYPE_CHANGES
+        facts["Please note"] = TYPE_CHANGES
     for n, (source, target) in enumerate(pairs[:MAX_MOVE_LINES], 1):
         facts[f"Change {n}: was"] = _name(os.path.relpath(source, root))
         facts[f"Change {n}: will be"] = _name(os.path.relpath(target, root))

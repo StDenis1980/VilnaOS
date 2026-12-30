@@ -1101,13 +1101,13 @@ msgstr "Failas"
 msgid "Folder"
 msgstr "Aplankas"
 
-msgid "Size"
-msgstr "Dydis"
+msgid "File size"
+msgstr "Failo dydis"
 
 msgid "Starts with"
 msgstr "Prasideda taip"
 
-msgid "Note"
+msgid "Please note"
 msgstr "Pastaba"
 
 msgid "Places changed"

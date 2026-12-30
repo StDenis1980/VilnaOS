@@ -1102,13 +1102,13 @@ msgstr "Fitxategia"
 msgid "Folder"
 msgstr "Karpeta"
 
-msgid "Size"
-msgstr "Tamaina"
+msgid "File size"
+msgstr "Fitxategi-tamaina"
 
 msgid "Starts with"
 msgstr "Honela hasten da"
 
-msgid "Note"
+msgid "Please note"
 msgstr "Oharra"
 
 msgid "Places changed"

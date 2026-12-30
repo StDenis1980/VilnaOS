@@ -395,7 +395,7 @@ def test_describe_of_a_file_it_cannot_compare_says_so(files, tmp_path):
     f.parent.mkdir(exist_ok=True)
     f.write_bytes(b"\x89PNG\x00")
     facts = files.describe(str(f), "text")["facts"]
-    assert "not plain text" in facts["Note"]
+    assert "not plain text" in facts["Please note"]
     assert not any(k.startswith("Change ") for k in facts)
 
 
@@ -414,7 +414,7 @@ def test_describe_of_moves_warns_of_a_name_that_is_taken(files, tmp_path):
     facts = files.describe(
         folder=str(root), sources=[str(root / "a.txt")], destinations=[str(root / "b.txt")]
     )["facts"]
-    assert "already exists" in facts["Note"]
+    assert "already exists" in facts["Please note"]
     assert facts["Change 1: was"] == "a.txt"
 
 
