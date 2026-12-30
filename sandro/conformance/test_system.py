@@ -460,7 +460,8 @@ def test_system_sandro_asks_for_r3_and_r4(system):
         assert b["result"]["decision"] == "allowed", b
         asked = [json.loads(q) for q in questions.read_text().splitlines()]
         assert len(asked) == 1 and asked[0]["choices"] == ["once", "session"]
-        assert asked[0].get("content") is None
+        # What the delete will do (G198), but not the exact arguments.
+        assert asked[0]["content"]["File"] == "a.txt" and "path" not in asked[0]["content"]
         assert not exists(f"{docs}/a.txt") and not exists(f"{docs}/b.txt")
 
         # After a read, the session holds untrusted content: a delete is R4,
@@ -476,7 +477,8 @@ def test_system_sandro_asks_for_r3_and_r4(system):
         assert (denied["result"]["code"], denied["result"]["level"]) == ("denied_user", "R4")
         q = json.loads(questions.read_text().splitlines()[-1])
         assert q["level"] == "R4" and q["choices"] == ["once"]
-        assert q["content"] == {"path": f"{docs}/c.txt"}
+        assert q["content"]["path"] == f"{docs}/c.txt"
+        assert q["content"]["File"] == "c.txt"
         assert exists(f"{docs}/c.txt")
     finally:
         subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)

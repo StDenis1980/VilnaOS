@@ -762,7 +762,7 @@ def test_the_summary_gloxi_sees_is_the_manifests_not_the_servers(serve, tmp_path
 
 
 def test_a_tool_that_is_off_is_not_listed_and_not_run_even_with_a_permission(serve, tmp_path):
-    rig = rig_with_server(serve, tmp_path, answer=Answer.ALWAYS)
+    rig = rig_with_server(serve, tmp_path, answer=most)
     assert rig.handle(req("write", resources=[rig.docs / "a"])).allowed
     rig.gate.programs.set(TOOL, False)
     out = rig.handle(req("write", resources=[rig.docs / "a"]))
@@ -974,8 +974,9 @@ def two_programs(tmp_path, answer, other="org.example.other", **cfg):
     return rig, one, two
 
 
-@pytest.mark.parametrize("answer", [Answer.SESSION, Answer.ALWAYS])
+@pytest.mark.parametrize("answer", [Answer.SESSION, most])
 def test_a_permission_for_one_program_does_not_open_another(tmp_path, answer):
+    """``most`` keeps a read for good and a write for the session."""
     rig, one, two = two_programs(tmp_path, answer)
     target = [rig.docs / "a"]
     assert rig.handle(req("write", resources=target)).allowed
@@ -1000,15 +1001,16 @@ def test_a_permission_for_one_program_does_not_open_another(tmp_path, answer):
     ],
 )
 def test_a_program_with_a_similar_name_does_not_inherit_a_permission(tmp_path, lookalike):
-    rig, _, _ = two_programs(tmp_path, Answer.ALWAYS, other=lookalike)
+    rig, _, _ = two_programs(tmp_path, most, other=lookalike)
     target = [rig.docs / "a"]
-    assert rig.handle(req("write", resources=target)).allowed
-    assert rig.handle(req("write", tool=lookalike, resources=target)).allowed
-    assert len(rig.confirmer.questions) == 2
+    for op in ("read", "write"):
+        assert rig.handle(req(op, resources=target)).allowed
+        assert rig.handle(req(op, tool=lookalike, resources=target)).allowed
+    assert len(rig.confirmer.questions) == 4
 
 
 def test_a_permission_for_one_operation_does_not_cover_the_others(tmp_path):
-    rig, _, _ = two_programs(tmp_path, Answer.ALWAYS)
+    rig, _, _ = two_programs(tmp_path, most)
     target = [rig.docs / "a"]
     for op in ("read", "write", "liar"):
         assert rig.handle(req(op, resources=target)).allowed
@@ -1020,7 +1022,7 @@ def test_a_permission_for_one_folder_does_not_cover_another_with_a_similar_name(
     docs, old, short = home / "Documents", home / "Documents-old", home / "Doc"
     for folder in (docs, old, short):
         folder.mkdir(parents=True, exist_ok=True)
-    rig, _, _ = two_programs(tmp_path, Answer.ALWAYS, allowed_roots=(docs, old, short))
+    rig, _, _ = two_programs(tmp_path, most, allowed_roots=(docs, old, short))
     assert rig.handle(req("write", resources=[docs / "a"])).allowed
     assert rig.handle(req("write", resources=[old / "a"])).allowed
     assert rig.handle(req("write", resources=[short / "a"])).allowed
