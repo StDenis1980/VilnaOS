@@ -69,6 +69,10 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # Scripts of tools/ that are not checks and that CI does not run itself. A script
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
+# A test that CI runs through another script: it counts as run wherever that
+# script runs, and only there.
+RUN_THROUGH: dict[str, str] = {"tools/test_hostile_checks.py": "tools/hostile_shards.py"}
+
 NOT_A_CHECK: dict[str, str] = {
     "tools/check_mime_defaults.py": (
         "off unless VILNA_CHECK_MIME_DEFAULTS=1; the image still has types without a default, so ci.yml runs only tools/test_check_mime_defaults.py for now"
@@ -81,9 +85,6 @@ NOT_A_CHECK: dict[str, str] = {
     ),
     "tools/orphan_state.py": (
         "looks for leftovers of removed accounts on an installed computer; tools/test_orphan_state.py tests it in ci.yml"
-    ),
-    "tools/test_hostile_checks.py": (
-        "ci.yml and hostile-checks.yml run it in shards through tools/hostile_shards.py"
     ),
     "tools/release_image.py": (
         "prepares and verifies the files of an image release (ADR 0028), which a CI runner does not hold; tools/test_release_image.py tests it in ci.yml"
@@ -1501,7 +1502,7 @@ def check_runs(
             CHECK_FILE.search(path) or TEST_FILE.search(path) or LOOSE_TOOL.match(path)
         ):
             continue
-        running = executed.get(path, set())
+        running = executed.get(path, set()) | executed.get(RUN_THROUGH.get(path, ""), set())
         exempt = path in NOT_A_CHECK
         if running and exempt:
             problems.append(
