@@ -244,18 +244,32 @@ def test_nothing_is_left_for_the_next_holder_of_the_name_or_uid(machine, flags) 
 
 
 @pytest.mark.parametrize("flags", [("-f",), ("-fr",)])
-def test_mail_of_a_kept_person_is_set_aside(machine, flags) -> None:
-    stubs, _, _, _, userdel = machine
+def test_the_mailbox_goes_or_is_set_aside(machine, flags) -> None:
+    stubs, _, config, _, userdel = machine
+    uid = int(config.name.removeprefix("mitos-"))
     mail = stubs.parent / "var" / "mail" / "olena"
     mail.parent.mkdir(parents=True)
     mail.write_text("letter")
+    if os.getuid() == 0:
+        os.chown(mail, uid, uid)
     assert userdel(*flags).returncode == 0
     if "r" in flags[0]:
-        assert mail.read_text() == "letter"  # userdel itself removes it
+        assert not mail.exists()
     else:
         (kept,) = mail.parent.iterdir()
         assert kept != mail and kept.read_text() == "letter"
         assert kept.stat().st_mode & 0o777 == 0o600
+
+
+@pytest.mark.skipif(os.getuid() != 0, reason="needs a file of another owner")
+def test_a_mailbox_of_somebody_else_is_not_deleted(machine) -> None:
+    stubs, _, _, _, userdel = machine
+    mail = stubs.parent / "var" / "mail" / "olena"
+    mail.parent.mkdir(parents=True)
+    mail.write_text("theirs")
+    os.chown(mail, 4242, 4242)
+    assert userdel("-fr").returncode == 0
+    assert mail.exists()
 
 
 def test_a_stopped_removal_leaves_the_traces(machine) -> None:
