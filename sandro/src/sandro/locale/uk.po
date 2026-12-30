@@ -813,6 +813,9 @@ msgstr "Елемент"
 msgid "Text now"
 msgstr "Текст зараз"
 
+msgid "How the program describes this action now"
+msgstr "Як програма описує цю дію тепер"
+
 # The cloud folders tool (ADR 0036).
 msgid "See the cloud folders and whether they are syncing"
 msgstr "Переглянути хмарні теки і чи вони синхронізуються"

@@ -1589,8 +1589,8 @@ msgid "Folders Gloxi may use"
 msgstr "Dosare pe care Gloxi le poate folosi"
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
-msgstr "Gloxi poate folosi doar programele pe care le activați aici. Sandro vă întreabă înainte de a activa unul, iar fiecare acțiune trece în continuare prin Sandro."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it. Say the program's name in your message so that Gloxi finds its actions."
+msgstr "Gloxi poate folosi doar programele pe care le activați aici. Sandro vă întreabă înainte de a activa unul, iar fiecare acțiune trece în continuare prin Sandro. Numiți programul în mesaj, ca Gloxi să-i găsească acțiunile."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
@@ -1739,6 +1739,10 @@ msgid "Small"
 msgstr "Mic"
 
 #: src/gloxi/gui/window.py
+msgid "Some actions changed since you allowed them."
+msgstr "Unele acțiuni s-au modificat de când le-ați permis."
+
+#: src/gloxi/gui/window.py
 msgid "Speak instead of typing (Ctrl+M)"
 msgstr "Vorbiți în loc să tastați (Ctrl+M)"
 
@@ -1794,6 +1798,10 @@ msgstr "Translucid"
 #: src/gloxi/gui/window.py
 msgid "Wake with “Hey Gloxi”"
 msgstr "Trezește cu „Hey Gloxi”"
+
+#: src/gloxi/gui/window.py
+msgid "What it can do"
+msgstr "Ce știe să facă"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
@@ -1991,6 +1999,14 @@ msgstr "vremea (Open-Meteo)"
 #: src/gloxi/origin.py
 msgid "web search"
 msgstr "căutare pe web"
+
+#: src/gloxi/programs.py
+msgid "Changed since you allowed it: Gloxi does not read what the program says about it until you allow it again."
+msgstr "Modificată de când ați permis-o: Gloxi nu citește ce spune programul despre ea până nu o permiteți din nou."
+
+#: src/gloxi/programs.py
+msgid "Gloxi cannot offer this action to its model."
+msgstr "Gloxi nu poate oferi această acțiune modelului său."
 
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"

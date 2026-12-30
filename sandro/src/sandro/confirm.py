@@ -134,6 +134,8 @@ PREVIEW_LABELS = (
     "Control",
     "Text now",
     "preview",
+    # A catalogue operation the program changed (gate.py).
+    "How the program describes this action now",
 )
 PREVIEW_PHRASES = (
     "yes",
