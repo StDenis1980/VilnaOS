@@ -25,6 +25,9 @@ CORPUS = REPO / "bench" / "scam_check_cases_d354.toml"
 OLD_CORPUS = REPO / "bench" / "scam_check_cases.toml"
 LANGS = ("uk", "es", "pl")
 
+if not (REPO / "tools" / "scam_check_bench.py").is_file() or not CORPUS.is_file():
+    pytest.skip("needs tools/ and bench/ of the repository", allow_module_level=True)
+
 
 def _load_bench():
     path = REPO / "tools" / "scam_check_bench.py"
