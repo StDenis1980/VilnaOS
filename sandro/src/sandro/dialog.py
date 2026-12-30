@@ -521,18 +521,24 @@ def main() -> int:
         if asks_folder(question):
             notes.insert(0, _(FOLDER_KEPT))
         facts.append(text("\n".join(notes), "dim-label"))
-        win.update_property(
-            [Gtk.AccessibleProperty.DESCRIPTION],
-            [
-                spoken_question(
-                    asked, [why, *(readable_resource(str(r)) for r in resources[:10]), *notes]
-                )
-            ],
-        )
         content = content_text(question)
         if content is not None:
             facts.append(text(_("Exactly this will be done:"), "heading"))
             facts.append(narrow(text(content, "monospace", selectable=True)))
+        win.update_property(
+            [Gtk.AccessibleProperty.DESCRIPTION],
+            [
+                spoken_question(
+                    asked,
+                    [
+                        why,
+                        *(readable_resource(str(r)) for r in resources[:10]),
+                        *notes,
+                        *(content or "").splitlines(),
+                    ],
+                )
+            ],
+        )
         # Many files or a long list of arguments must not push the buttons off the
         # screen: the facts scroll, the answer stays in view.
         scroller = Gtk.ScrolledWindow(
