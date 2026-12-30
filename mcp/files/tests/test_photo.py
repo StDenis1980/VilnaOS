@@ -114,6 +114,21 @@ def test_a_blurred_photo_is_marked_however_sure_ocr_is(monkeypatch) -> None:
     assert extract.extract(b"plain", "image")["unclear"] is True
 
 
+def test_a_photo_without_a_score_is_marked(monkeypatch) -> None:
+    assert _extract(monkeypatch, None, None)["unclear"] is True
+
+
+def test_a_failed_second_reading_keeps_the_first(monkeypatch) -> None:
+    class Failing(_Reader):
+        def read(self, image: bytes) -> str:
+            if image == b"plain":
+                raise extract.ExtractError("cannot be opened")
+            return super().read(image)
+
+    monkeypatch.setattr(extract, "_Ocr", lambda tmp, deadline: Failing(70.0, 0.0))
+    assert "straight photo" in extract.extract(b"plain", "image")["text"]
+
+
 def test_blur_lowers_the_measured_sharpness() -> None:
     sheet = _sheet()
     soft = sheet.filter(ImageFilter.GaussianBlur(2.5))

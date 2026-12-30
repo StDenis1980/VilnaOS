@@ -30,6 +30,8 @@ LOOK_PIXELS = 600
 BLURRED = 0.17
 # The share of the picture below which even a level sheet is cut out.
 SMALL_SHEET = 0.3
+# The pictures extract.py hands over; no other decoder is tried.
+FORMATS = ("PNG", "JPEG", "TIFF", "WEBP", "BMP")
 # Larger pictures are reduced first: Tesseract gains nothing from them.
 MAX_PIXELS = 3500
 # Below this Tesseract reads the lines as they are.
@@ -277,7 +279,7 @@ def main(argv: list[str]) -> None:
     tmp, out = argv
     Image.init()  # every decoder is loaded while the files can still be read
     confine.limit(tmp)
-    with Image.open(io.BytesIO(sys.stdin.buffer.read())) as picture:
+    with Image.open(io.BytesIO(sys.stdin.buffer.read()), formats=FORMATS) as picture:
         # Tesseract reads every page of a many-page TIFF; one picture would lose them.
         # Nor are 16-bit and other deep pictures turned into 8 bits here: they clip.
         if getattr(picture, "n_frames", 1) > 1 or picture.mode.startswith(("I", "F")):

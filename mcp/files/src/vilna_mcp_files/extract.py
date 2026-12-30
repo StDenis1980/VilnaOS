@@ -211,13 +211,14 @@ def _photo(ocr: _Ocr, data: bytes) -> tuple[str, float | None, bool]:
     straight = ocr.straighten(data) if hasattr(ocr, "straighten") else None
     text = ocr.read(straight or data)
     sureness = ocr.sureness() if hasattr(ocr, "sureness") else None
-    blurred = getattr(ocr, "blurred", False)
+    # A score that could not be had leaves the photo doubtful, not passed.
+    blurred = getattr(ocr, "blurred", False) or (hasattr(ocr, "sureness") and sureness is None)
     if straight and sureness is not None and sureness < DOUBTFUL:
         # Straightening guesses too: if the photo as taken reads better, use that.
         try:
             again = ocr.read(data)
             other = ocr.sureness()
-        except (SlowPage, subprocess.TimeoutExpired):
+        except (ExtractError, subprocess.TimeoutExpired):
             return text, sureness, blurred
         if other is not None and other > sureness:
             return again, other, blurred
