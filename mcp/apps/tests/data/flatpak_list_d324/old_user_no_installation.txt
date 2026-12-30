@@ -1,0 +1,2 @@
+User Only	org.example.UserOnly	1.2	stable	flathub
+Both	org.example.Both	2.0	stable	flathub

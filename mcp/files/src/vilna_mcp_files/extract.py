@@ -95,7 +95,13 @@ def extract(data: bytes, what: str, max_chars: int = MAX_TEXT_CHARS) -> dict:
             if what == "pdf":
                 text, unread = _pdf(data, tmp, deadline, notes)
             else:
-                text = _Ocr(tmp, deadline).read(data)
+                try:
+                    text = _Ocr(tmp, deadline).read(data)
+                except (SlowPage, subprocess.TimeoutExpired):
+                    # A picture is one page: nothing was read before it.
+                    raise ExtractError(
+                        "recognising this picture takes too long: OCR read 0 of 1 pages"
+                    ) from None
                 notes.append(OCR_NOTE)
     text = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]{3,}", "  ", text)).strip()
     if not text:
@@ -195,6 +201,18 @@ def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> tuple[str,
         return "\n\n".join(pages), 0
     try:
         ocr = _Ocr(tmp, deadline)
+    except subprocess.TimeoutExpired:
+        # The time ran out before the first scanned page: keep the text pages.
+        if not any(_letters(page) >= MIN_PAGE_TEXT for page in pages):
+            raise ExtractError(
+                f"recognising these pages takes too long: OCR read 0 of {len(scanned)} pages"
+            ) from None
+        notes.append(
+            f"OCR read 0 of {len(scanned)} scanned pages; stopped before page "
+            f"{scanned[0] + 1} (timeout)."
+        )
+        notes.append(f"{len(scanned)} scanned pages were not read: tell the person so.")
+        return "\n\n".join(pages), len(scanned)
     except ExtractError:
         if len(scanned) == len(pages):
             raise
@@ -202,6 +220,7 @@ def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> tuple[str,
         return "\n\n".join(pages), len(scanned)
     pdftoppm = _program("pdftoppm", "poppler-tools")
     done, recognised = 0, False
+    stopped: int | None = None  # the page (from 1) whose rendering or OCR ran out of time
     for n in scanned[:MAX_OCR_PAGES]:
         number = str(n + 1)
         try:
@@ -214,7 +233,9 @@ def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> tuple[str,
             )  # fmt: skip
             seen = ocr.read(Path(tmp, "page.png").read_bytes())
         except (subprocess.TimeoutExpired, SlowPage):
-            # What was read so far is kept.
+            # What was read so far is kept. Nothing of this page is used: a tool
+            # stopped by its timeout may have written only part of its output.
+            stopped = n + 1
             break
         done += 1
         # A page with little text of its own keeps it, unless the picture says more.
@@ -225,8 +246,19 @@ def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> tuple[str,
         notes.append(OCR_NOTE)
     unread = len(scanned) - done
     if unread:
-        if not any(_letters(page) >= MIN_PAGE_TEXT for page in pages):
+        if not done and not any(_letters(page) >= MIN_PAGE_TEXT for page in pages):
+            if stopped is not None:
+                raise ExtractError(
+                    f"recognising these pages takes too long: OCR read 0 of {len(scanned)} "
+                    f"pages; stopped at page {stopped} (timeout)"
+                )
             raise ExtractError("recognising these pages takes too long")
+        if stopped is not None:
+            # Pages read by OCR, even short ones, are kept and counted.
+            notes.append(
+                f"OCR read {done} of {len(scanned)} scanned pages; stopped at page "
+                f"{stopped} (timeout)."
+            )
         notes.append(f"{unread} scanned pages were not read: tell the person so.")
     return "\n\n".join(pages), unread
 

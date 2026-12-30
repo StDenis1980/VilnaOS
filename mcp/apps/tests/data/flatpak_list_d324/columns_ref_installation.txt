@@ -1,0 +1,4 @@
+app/org.example.UserOnly/x86_64/stable	user
+runtime/org.gnome.Platform/x86_64/47	system
+runtime/org.example.UserOnly.Locale/x86_64/stable	user
+app/org.example.SystemOnly/x86_64/stable	system

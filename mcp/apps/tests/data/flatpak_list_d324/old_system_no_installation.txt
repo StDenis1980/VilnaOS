@@ -1,0 +1,2 @@
+System Only	org.example.SystemOnly	1.0	stable	flathub
+Both	org.example.Both	2.0	stable	flathub
