@@ -145,3 +145,9 @@ def test_the_sentences_of_every_language_have_the_same_placeholders():
     for key in secretary_quick._KEYS:
         reference = holes(secretary_quick.SAY["en"][key])
         assert all(holes(say[key]) == reference for say in secretary_quick.SAY.values()), key
+
+
+@pytest.mark.parametrize("text", ["Make a copy of Documents", "make a copy of Downloads"])
+def test_one_letter_word_does_not_make_english_galician(text: str) -> None:
+    assert secretary_quick.hinted_language(text) is None
+    assert secretary.language(text, "en") == "en"

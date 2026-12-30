@@ -31,6 +31,7 @@ from gloxi import (
     lang_hint,
     letter_changes,
     letter_request,
+    link_guard,
     live_data,
     mail_digest,
     mail_flow,
@@ -559,6 +560,8 @@ class Conversation:
             return "human_question", told
         if told := delete_guard.answer(text):
             return "delete_guard", told
+        if told := link_guard.answer(text):
+            return "link_guard", told
         if told := dose_guard.answer(text):
             return "dose_guard", told
         return None
@@ -566,7 +569,7 @@ class Conversation:
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
         fixed = crisis_guard.match(text) or delete_guard.match(text) or dose_guard.match(text)
-        fixed = fixed or human_question.answer(text) is not None
+        fixed = fixed or link_guard.match(text) or human_question.answer(text) is not None
         if (self.scam_check and scam_check.wants(text)) or fixed:
             force = "local"  # fixed rules answer; the text goes nowhere
         if self._letter(text) is not None or self._about_letter(text):
