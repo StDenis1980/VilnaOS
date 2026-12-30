@@ -2,8 +2,7 @@
 Wed Dec 30 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Gloxi on 8 GB: the model server Gloxi starts itself no longer keeps up to
-  8 GB of old prompts, and when memory runs out vilna-llm.service is stopped
-  before Gloxi and the person's programs.
+  8 GB of old prompts.
 
 -------------------------------------------------------------------
 Wed Dec 30 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

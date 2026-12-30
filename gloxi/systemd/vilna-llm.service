@@ -73,13 +73,6 @@ WorkingDirectory=/usr/share/vilna/models
 # The protection is soft: the kernel still takes this memory when nothing else
 # is left, and it does not change whom the OOM killer picks.
 MemoryLow=65%
-# When nothing is left, the kernel kills the model first: it holds the most
-# memory, it comes back by itself, and the person's document does not. Without
-# this line the small gloxid (OOMScoreAdjust=300 in gloxi@.service) scored as
-# high as the whole model, and killing gloxid frees almost nothing. No
-# MemoryHigh or MemoryMax here: the model needs ~4.7 GB (PSS), and a limit that
-# tight would push out the weights that MemoryLow keeps.
-OOMScoreAdjust=500
 Restart=on-failure
 RestartSec=5
 

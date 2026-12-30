@@ -560,18 +560,6 @@ def test_the_local_model_keeps_its_weights_in_memory():
     assert "\nMemoryLow=65%\n" in unit.read_text()
 
 
-def test_the_model_is_killed_before_gloxi_when_memory_runs_out():
-    # OOMScoreAdjust counts as a share of all memory: gloxid with 300 and no
-    # line on the model would go first, and that frees almost nothing.
-    systemd = Path(__file__).resolve().parents[1] / "systemd"
-
-    def adjust(name):
-        unit = (systemd / name).read_text()
-        return int(unit.split("\nOOMScoreAdjust=", 1)[1].split("\n", 1)[0])
-
-    assert adjust("vilna-llm.service") > adjust("gloxi@.service")
-
-
 def test_system_slice_lets_the_model_keep_its_protection():
     # cgroup v2 protects a unit only up to its parent slice, and system.slice
     # has memory.low=0: without this drop-in MemoryLow of vilna-llm did
