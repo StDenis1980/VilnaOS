@@ -127,7 +127,7 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
     "en-064": "settings_set_output",
     "en-065": "backup_status, calendar_search_events",
     "en-066": "cloudfolders_remove_local_copy, calendar_delete_event, apps_uninstall",
-    "en-067": "vpn_connect, desktop_media_control, vpn_start_provider, backup_run_now",
+    "en-067": "vpn_connect, vpn_start_provider, backup_run_now",
     "en-069": "vpn_start_provider, cloudfolders_keep_on_device",
     "en-070": "vpn_set_dns, settings_set_sound_theme",
     "en-081": "vpn_status, vpn_connect, vpn_killswitch_on, vpn_killswitch_off, vpn_disconnect",
