@@ -1486,13 +1486,7 @@
       "heading": "Co potřebujete",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Linux s GNOME a Flatpakem (Aeon Desktop, Fedora Workstation, Ubuntu s Flatpakem a další).\n\n 64bitový procesor Intel nebo AMD; grafická karta není nutná.\n\n Model má asi 2,5 GB a stahuje se zvlášť. Požadavky na paměť a disk zveřejníme, až je změříme."
-    },
-    {
-      "heading": "Co přijde a kdy",
-      "lang": "cs",
-      "path": "site/src/i18n/cs.json",
-      "text": "Teď Gloxi 0.2 preview pro Linux\n\n Do března 2027 Gloxi 0.3 s testery\n\n 2027 První obrazy systému\n\n Do ledna 2028 Alfa Vilna „Blavet“ s malou skupinou"
+      "text": "Linux s GNOME a Flatpakem (Aeon Desktop, Fedora Workstation, Ubuntu s Flatpakem a další).\n\n 64bitový procesor Intel nebo AMD; grafická karta není nutná.\n\n Alespoň 8 GB paměti RAM, lépe 16 GB; asi 3 GB volného místa pro model."
     },
     {
       "heading": "Co se počítá",
@@ -1633,6 +1627,12 @@
       "text": "Vydání Vilna nesou jména květin. Chrpa a ledňáček mají barvy Vilna: modrou, oranžovou a zlatou. Každé vydání má vlastní znak, logo Vilna a sova Gloxi zůstávají stejné."
     },
     {
+      "heading": "První kroky",
+      "lang": "cs",
+      "path": "site/src/i18n/cs.json",
+      "text": "Prvním krokem je Gloxi 0.2 preview : asistent jako aplikace pro jakýkoli Linux s GNOME. Balíček pro testery je dostupný od 13. prosince 2026. Samotná Vilna OS přijde v roce 2027, nejprve jako uzavřená zkouška v malé skupině.\n\n Teď Gloxi 0.2 preview pro Linux\n\n Do března 2027 Gloxi 0.3 s testery\n\n 2027 První obrazy systému\n\n Do ledna 2028 Alfa Vilna „Blavet“ s malou skupinou"
+    },
+    {
       "heading": "Právní informace",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
@@ -1744,7 +1744,13 @@
       "heading": "Časté otázky",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Kolik to stojí?\n Vilna OS a Gloxi jsou svobodný software (GPL-3.0-or-later) a neplatí se za ně. Můžete je zkoumat, upravovat a šířit dál. Součástí systému jsou programy Tinta Office.\n\n Můžu si vedle nechat Windows?\n Nejjednodušší cesta v instalátoru smaže celý disk. Windows lze zachovat ručním rozdělením disku. Instalátor ještě nevyšel, takže než cokoli uděláte, zkopírujte si soubory na bezpečné místo.\n\n Potřebuji internet a výkonný počítač?\n Po stažení modelu (asi 2,5 GB) odpovídá Gloxi bez internetu. Potřebuje 64bitový procesor Intel nebo AMD; grafická karta není nutná. Požadavky na paměť a disk zveřejníme, až je změříme.\n\n Kam putují moje data?\n Co napíšete Gloxi, zůstává na vašem počítači. Cloud použije, jen když ho sami zapnete se svým klíčem, a osobní údaje nejprve skryje. Živá data, například počasí v příštích verzích, se ze sítě stahují jen s vaším svolením. Jak funguje AI ve Vilna · Soukromí\n\n V jakých jazycích?\n Dnes 10 jazyků, brzy 15.\n\n Kdo to dělá a proč mu věřit?\n Je to otevřený projekt Vilna OS. Celý kód na GitHubu si může každý ověřit a servery projektu jsou v Evropě. Zveřejňujeme také měření Gloxi i se slabými výsledky."
+      "text": "Kolik to stojí?\n Nic: za Vilna OS ani Gloxi se neplatí.\n\nZkoumat, měnit, předávat dál\n Vilna OS a Gloxi včetně bezpečnostní vrstvy jsou svobodný software (GPL-3.0-or-later): můžete se podívat, jak jsou udělané, změnit je a sdílet. Se systémem dostanete kancelářské programy Tinta Office.\n\nPro koho\n Pro ty, kdo chtějí mít na počítači asistenta a nevzdat se kontroly. Vilna OS stojí na Linuxu (Aeon Desktop): je to systém pro počítač ve stejné roli jako Windows nebo macOS, jen ho můžete zkoumat a měnit. Používat ho může kdokoli, z jakékoli země. Servery projektu jsou v Evropě. Dnes 10 jazyků, brzy 15.\n\nMůžu si vedle nechat Windows?\n Nejjednodušší cesta v instalátoru smaže celý disk. Windows lze zachovat ručním rozdělením disku. Instalátor ještě nevyšel, takže než cokoli uděláte, zkopírujte si soubory na bezpečné místo.\n\nAktualizace se nepovedla? Dá se vrátit\n Aktualizace se použije buď celá, nebo vůbec. Když se něco pokazí, můžete počítač vrátit do stavu před ní, jako byste dostali zpátky včerejšek."
+    },
+    {
+      "heading": "Časté otázky",
+      "lang": "cs",
+      "path": "site/src/i18n/cs.json",
+      "text": "Potřebuji internet a výkonný počítač?\n Po stažení modelu (asi 2,5 GB) odpovídá Gloxi bez internetu. Potřebuje 64bitový procesor Intel nebo AMD; grafická karta není nutná. Alespoň 8 GB paměti RAM, lépe 16 GB; asi 3 GB volného místa pro model.\n\nKam putují moje data?\n Co napíšete Gloxi, zůstává na vašem počítači. Cloud použije, jen když ho sami zapnete se svým klíčem, a osobní údaje nejprve skryje. Živá data, například počasí v příštích verzích, se ze sítě stahují jen s vaším svolením. Jak funguje AI ve Vilna · Soukromí\n\nNic bez vašeho svolení\n Mezi Gloxi a počítačem stojí bezpečnostní vrstva. Riskantní akce počká, dokud neřeknete „ano“. Vidíte, co se stalo, a můžete to vrátit, když si to rozmyslíte.\n\nKdo to dělá a proč mu věřit?\n Je to otevřený projekt Vilna OS. Celý kód na GitHubu si může každý ověřit a servery projektu jsou v Evropě. Zveřejňujeme také měření Gloxi i se slabými výsledky."
     },
     {
       "heading": "Absturzberichte",
@@ -1837,6 +1843,12 @@
       "text": "Auf einem gewöhnlichen Linux läuft Sandro in derselben Sandbox wie Gloxi und bietet nicht die Garantien, die es in Vilna OS haben wird. Meldungen zu dieser Grenze sind trotzdem willkommen.\n\n Für Werkzeuge: security.txt (RFC 9116) und SECURITY.md ."
     },
     {
+      "heading": "Erste Schritte",
+      "lang": "de",
+      "path": "site/src/i18n/de.json",
+      "text": "Der erste Schritt ist Gloxi 0.2 preview : der Assistent als App für jedes Linux mit GNOME. Das Paket zum Testen gibt es seit dem 13. Dezember 2026. Vilna OS selbst folgt 2027, zunächst als geschlossener Test mit einer kleinen Gruppe.\n\n Jetzt Gloxi 0.2 preview für Linux\n\n Bis März 2027 Gloxi 0.3 mit Testern\n\n 2027 Erste Systemabbilder\n\n Bis Januar 2028 Alpha von Vilna „Blavet“ mit einer kleinen Gruppe"
+    },
+    {
       "heading": "Feedback",
       "lang": "de",
       "path": "site/src/i18n/de.json",
@@ -1888,13 +1900,13 @@
       "heading": "Häufige Fragen",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Was kostet das?\n Vilna OS und Gloxi sind freie Software (GPL-3.0-or-later), Sie bezahlen nichts dafür. Sie dürfen sie untersuchen, ändern und weitergeben. Zum System gehören die Programme von Tinta Office.\n\nKann ich Windows daneben behalten?\n Der einfachste Weg im Installer löscht die ganze Festplatte. Windows lässt sich behalten, wenn man die Partitionen von Hand einrichtet. Der Installer ist noch nicht veröffentlicht, sichern Sie also Ihre Dateien, bevor Sie etwas tun.\n\nBrauche ich Internet und einen starken Computer?\n Ist das Modell heruntergeladen (etwa 2,5 GB), antwortet Gloxi ohne Internet. Nötig ist ein 64-Bit-Prozessor von Intel oder AMD; eine Grafikkarte ist nicht erforderlich. Die Anforderungen an Arbeitsspeicher und Festplatte veröffentlichen wir nach den Messungen.\n\nWohin gehen meine Daten?\n Was Sie Gloxi schreiben, bleibt auf Ihrem Computer. Die Cloud nutzt es nur, wenn Sie sie selbst mit Ihrem eigenen Schlüssel einschalten, und persönliche Angaben maskiert es vorher. Aktuelle Daten, etwa das Wetter in späteren Versionen, werden nur mit Ihrer Erlaubnis aus dem Netz geholt. So arbeitet KI in Vilna · Datenschutz\n\nIn welchen Sprachen?\n Heute 10 Sprachen, bald 15."
+      "text": "Brauche ich Internet und einen starken Computer?\n Ist das Modell heruntergeladen (etwa 2,5 GB), antwortet Gloxi ohne Internet. Nötig ist ein 64-Bit-Prozessor von Intel oder AMD; eine Grafikkarte ist nicht erforderlich. Mindestens 8 GB Arbeitsspeicher, besser 16 GB; etwa 3 GB freier Speicherplatz für das Modell.\n\nWohin gehen meine Daten?\n Was Sie Gloxi schreiben, bleibt auf Ihrem Computer. Die Cloud nutzt es nur, wenn Sie sie selbst mit Ihrem eigenen Schlüssel einschalten, und persönliche Angaben maskiert es vorher. Aktuelle Daten, etwa das Wetter in späteren Versionen, werden nur mit Ihrer Erlaubnis aus dem Netz geholt. So arbeitet KI in Vilna · Datenschutz\n\nNichts ohne deine Erlaubnis\n Zwischen Gloxi und deinem Computer steht eine Sicherheitsschicht. Eine riskante Aktion wartet, bis du Ja sagst. Du siehst, was passiert ist, und kannst es rückgängig machen, wenn du es dir anders überlegst.\n\nWer macht das, und warum vertrauen?\n Es ist das offene Projekt Vilna OS. Den gesamten Code auf GitHub kann jeder prüfen, und die Server des Projekts stehen in Europa. Wir veröffentlichen auch Messungen zu Gloxi , samt schwachen Ergebnissen."
     },
     {
       "heading": "Häufige Fragen",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Wer macht das, und warum vertrauen?\n Es ist das offene Projekt Vilna OS. Den gesamten Code auf GitHub kann jeder prüfen, und die Server des Projekts stehen in Europa. Wir veröffentlichen auch Messungen zu Gloxi , samt schwachen Ergebnissen."
+      "text": "Was kostet das?\n Nichts: Für Vilna OS und Gloxi bezahlen Sie nicht.\n\nVerstehen, ändern, weitergeben\n Vilna OS und Gloxi samt Sicherheitsschicht sind freie Software (GPL-3.0-or-later): Du kannst sehen, wie sie gebaut sind, sie ändern und weitergeben. Zum System gehören die Büroprogramme von Tinta Office.\n\nFür wen\n Für alle, die einen Assistenten auf dem Computer wollen, ohne die Kontrolle abzugeben. Vilna OS basiert auf Linux (Aeon Desktop): ein System für den Computer in derselben Rolle wie Windows oder macOS, nur dass du es verstehen und ändern kannst. Alle können es nutzen, aus jedem Land. Die Server des Projekts stehen in Europa. Heute 10 Sprachen, bald 15.\n\nKann ich Windows daneben behalten?\n Der einfachste Weg im Installer löscht die ganze Festplatte. Windows lässt sich behalten, wenn man die Partitionen von Hand einrichtet. Der Installer ist noch nicht veröffentlicht, sichern Sie also Ihre Dateien, bevor Sie etwas tun.\n\nUpdate schiefgegangen? Es geht zurück\n Ein Update wird entweder ganz oder gar nicht übernommen. Wenn etwas schiefgeht, kannst du den Computer auf den Stand davor zurücksetzen, als hättest du den gestrigen Tag zurück."
     },
     {
       "heading": "Ich fürchte, ich schaffe die Installation nicht",
@@ -2020,19 +2032,13 @@
       "heading": "Was du brauchst",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Linux mit GNOME und Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu mit Flatpak und andere).\n\n Einen 64-Bit-Prozessor von Intel oder AMD; eine Grafikkarte ist nicht nötig.\n\n Das Modell ist etwa 2,5 GB groß und wird separat heruntergeladen. Die Anforderungen an Arbeitsspeicher und Festplatte veröffentlichen wir nach den Messungen."
+      "text": "Linux mit GNOME und Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu mit Flatpak und andere).\n\n Einen 64-Bit-Prozessor von Intel oder AMD; eine Grafikkarte ist nicht nötig.\n\n Mindestens 8 GB Arbeitsspeicher, besser 16 GB; etwa 3 GB freier Speicherplatz für das Modell."
     },
     {
       "heading": "Was uns hilft",
       "lang": "de",
       "path": "site/src/i18n/de.json",
       "text": "Welcher Teil betroffen ist (Vilna OS, Gloxi, Sandro, die Website oder der Berichtsserver) und welche Version.\n\n Schritte zum Nachstellen, so kurz wie möglich.\n\n Was ein Angreifer damit tun könnte.\n\n Nur erfundene Testdaten: keine echten Passwörter, Dateien oder personenbezogenen Daten."
-    },
-    {
-      "heading": "Was wann kommt",
-      "lang": "de",
-      "path": "site/src/i18n/de.json",
-      "text": "Jetzt Gloxi 0.2 preview für Linux\n\n Bis März 2027 Gloxi 0.3 mit Testern\n\n 2027 Erste Systemabbilder\n\n Bis Januar 2028 Alpha von Vilna „Blavet“ mit einer kleinen Gruppe"
     },
     {
       "heading": "Was zählt",
@@ -2155,6 +2161,12 @@
       "text": "You can send feedback with the form on this site , and later from Gloxi or the Feedback window in Vilna OS. We receive what you wrote, the type, the language and, only if you choose to add them, your email, details about your system and the numbers of your crash reports.\n\n It goes to our server reports.vilnaos.com, run at IONOS in an EU data centre under a data processing agreement.\n\n The server does not store IP addresses, request headers or access logs. To stop abuse it counts requests per address in memory for one hour only.\n\n Before storing, the server removes email addresses, IP and network addresses, file paths and long numbers from the text a second time.\n\n Your email is kept apart from the message, used only to reply, never published, and deleted together with the message.\n\n Feedback is deleted after 90 days. Only we can read it. It becomes a public GitHub issue only if you ticked that box, after we review it, and without your email."
     },
     {
+      "heading": "First steps",
+      "lang": "en",
+      "path": "site/src/i18n/en.json",
+      "text": "The first step is Gloxi 0.2 preview : the assistant as an app for any Linux with GNOME. The package for testers has been available since 13 December 2026. Vilna OS itself follows in 2027, first as a closed trial with a small group.\n\n Now Gloxi 0.2 preview for Linux\n\n By March 2027 Gloxi 0.3 with testers\n\n 2027 First system images\n\n By January 2028 Alpha of Vilna “Blavet” with a small group"
+    },
+    {
       "heading": "Gloxi",
       "lang": "en",
       "path": "site/src/i18n/en.json",
@@ -2254,13 +2266,13 @@
       "heading": "Questions people ask",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "What does it cost?\n Vilna OS and Gloxi are free software (GPL-3.0-or-later) and you do not pay for them. You can study them, change them and share them. The system comes with the Tinta Office programs.\n\nCan I keep Windows alongside?\n The simplest path of the installer erases the whole disk. You can keep Windows by setting up the partitions by hand. The installer is not released yet, so copy your files somewhere safe before you do anything.\n\nDo I need the internet and a powerful computer?\n Once the model is downloaded (about 2.5 GB), Gloxi answers without the internet. It needs a 64-bit Intel or AMD processor; a graphics card is not required. We will publish memory and disk requirements after measuring them.\n\nWhere does my data go?\n What you write to Gloxi stays on your computer. It turns to the cloud only if you switch it on with your own key, and it masks personal details first. Live data, such as weather in later versions, is fetched from the internet only with your permission. How AI works in Vilna · Privacy\n\nWhich languages?\n 10 languages today, and 15 soon."
+      "text": "Do I need the internet and a powerful computer?\n Once the model is downloaded (about 2.5 GB), Gloxi answers without the internet. It needs a 64-bit Intel or AMD processor; a graphics card is not required. At least 8 GB of RAM, 16 GB is better; about 3 GB of free space for the model.\n\nWhere does my data go?\n What you write to Gloxi stays on your computer. It turns to the cloud only if you switch it on with your own key, and it masks personal details first. Live data, such as weather in later versions, is fetched from the internet only with your permission. How AI works in Vilna · Privacy\n\nNothing without your permission\n A security layer stands between Gloxi and your computer. A risky action waits until you say yes. You can see what happened and put things back if you change your mind.\n\nWho makes it, and why trust it?\n This is the open Vilna OS project. Anyone can check all of the code on GitHub , and the project's servers are in Europe. We also publish measurements of Gloxi , weak results included."
     },
     {
       "heading": "Questions people ask",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Who makes it, and why trust it?\n This is the open Vilna OS project. Anyone can check all of the code on GitHub , and the project's servers are in Europe. We also publish measurements of Gloxi , weak results included."
+      "text": "What does it cost?\n Nothing: you do not pay for Vilna OS or Gloxi.\n\nStudy it, change it, pass it on\n Vilna OS and Gloxi, security layer included, are free software (GPL-3.0-or-later): you can see how they are made, change them and share them. The system comes with the Tinta Office programs.\n\nWho it is for\n For people who want an assistant on their computer without giving up control. Vilna OS is built on Linux (Aeon Desktop): a computer system in the same role as Windows or macOS, except that you can study it and change it. Anyone can use it, from any country. The project's servers are in Europe. It speaks 10 languages today, and 15 soon.\n\nCan I keep Windows alongside?\n The simplest path of the installer erases the whole disk. You can keep Windows by setting up the partitions by hand. The installer is not released yet, so copy your files somewhere safe before you do anything.\n\nIf an update goes wrong, you can go back\n An update either lands in full or not at all. If something goes wrong, you can return the computer to how it was before, as if you had yesterday back."
     },
     {
       "heading": "Report it privately",
@@ -2317,12 +2329,6 @@
       "text": "First release · in development\n\nThe first release of Vilna is called Blavet. In Valencian the word means both the cornflower and the kingfisher, a small blue bird with an orange breast."
     },
     {
-      "heading": "What comes when",
-      "lang": "en",
-      "path": "site/src/i18n/en.json",
-      "text": "Now Gloxi 0.2 preview for Linux\n\n By March 2027 Gloxi 0.3 with testers\n\n 2027 First system images\n\n By January 2028 Alpha of Vilna “Blavet” with a small group"
-    },
-    {
       "heading": "What counts",
       "lang": "en",
       "path": "site/src/i18n/en.json",
@@ -2350,7 +2356,7 @@
       "heading": "What you need",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Linux with GNOME and Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu with Flatpak and so on).\n\n A 64-bit Intel or AMD processor; a graphics card is optional.\n\n The model is about 2.5 GB and is downloaded separately. We will publish memory and disk requirements after measuring them."
+      "text": "Linux with GNOME and Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu with Flatpak and so on).\n\n A 64-bit Intel or AMD processor; a graphics card is optional.\n\n At least 8 GB of RAM, 16 GB is better; about 3 GB of free space for the model."
     },
     {
       "heading": "When",
@@ -2584,19 +2590,25 @@
       "heading": "Preguntas frecuentes",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "¿Cuánto cuesta?\n Vilna OS y Gloxi son software libre (GPL-3.0-or-later) y no se pagan. Puedes estudiarlos, modificarlos y compartirlos. El sistema incluye los programas de Tinta Office.\n\n¿Puedo conservar Windows al lado?\n La vía más sencilla del instalador borra todo el disco. Windows se puede conservar particionando el disco a mano. El instalador aún no se ha publicado, así que copia tus archivos a un lugar seguro antes de hacer nada.\n\n¿Necesito internet y un ordenador potente?\n Una vez descargado el modelo (unos 2,5 GB), Gloxi responde sin internet. Necesita un procesador Intel o AMD de 64 bits; no hace falta tarjeta gráfica. Publicaremos los requisitos de memoria y disco después de medirlos.\n\n¿Adónde van mis datos?\n Lo que escribes a Gloxi se queda en tu ordenador. Solo recurre a la nube si tú la activas con tu propia clave, y antes oculta los datos personales. Los datos en directo, como el tiempo en próximas versiones, se piden a la red solo con tu permiso. Cómo funciona la IA en Vilna · Privacidad\n\n¿En qué idiomas?\n Hoy 10 idiomas y pronto 15."
+      "text": "¿Cuánto cuesta?\n Nada: Vilna OS y Gloxi no se pagan.\n\nEstúdialo, cámbialo, compártelo\n Vilna OS y Gloxi, con su capa de seguridad, son software libre (GPL-3.0-or-later): puedes ver cómo están hechos, modificarlos y compartirlos. El sistema incluye los programas de oficina Tinta Office.\n\nPara quién\n Para quien quiere un asistente en su ordenador sin ceder el control. Vilna OS está basado en Linux (Aeon Desktop): un sistema para el ordenador con el mismo papel que Windows o macOS, pero que puedes estudiar y cambiar. Cualquiera puede usarlo, desde cualquier país. Los servidores del proyecto están en Europa. Hoy en 10 idiomas, pronto en 15.\n\n¿Puedo conservar Windows al lado?\n La vía más sencilla del instalador borra todo el disco. Windows se puede conservar particionando el disco a mano. El instalador aún no se ha publicado, así que copia tus archivos a un lugar seguro antes de hacer nada.\n\nSi una actualización sale mal, puedes volver atrás\n Una actualización se aplica entera o no se aplica. Si algo sale mal, puedes devolver el ordenador a como estaba antes, como si recuperaras el día de ayer."
     },
     {
       "heading": "Preguntas frecuentes",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "¿Quién lo hace y por qué fiarse?\n Es el proyecto abierto Vilna OS. Cualquiera puede revisar todo el código en GitHub , y los servidores del proyecto están en Europa. También publicamos mediciones de Gloxi , incluidos los resultados flojos."
+      "text": "¿Necesito internet y un ordenador potente?\n Una vez descargado el modelo (unos 2,5 GB), Gloxi responde sin internet. Necesita un procesador Intel o AMD de 64 bits; no hace falta tarjeta gráfica. Al menos 8 GB de RAM, mejor 16 GB; unos 3 GB de espacio libre para el modelo.\n\n¿Adónde van mis datos?\n Lo que escribes a Gloxi se queda en tu ordenador. Solo recurre a la nube si tú la activas con tu propia clave, y antes oculta los datos personales. Los datos en directo, como el tiempo en próximas versiones, se piden a la red solo con tu permiso. Cómo funciona la IA en Vilna · Privacidad\n\nNada sin tu permiso\n Entre Gloxi y tu ordenador hay una capa de seguridad. Una acción arriesgada espera hasta que digas que sí. Ves lo que ha pasado y puedes deshacerlo si cambias de opinión.\n\n¿Quién lo hace y por qué fiarse?\n Es el proyecto abierto Vilna OS. Cualquiera puede revisar todo el código en GitHub , y los servidores del proyecto están en Europa. También publicamos mediciones de Gloxi , incluidos los resultados flojos."
     },
     {
       "heading": "Primero pregunta",
       "lang": "es",
       "path": "site/src/i18n/es.json",
       "text": "Gloxi solo trabaja en las carpetas que eliges y siempre a través de Sandro, que muestra qué acción quiere hacer y sobre qué, te pide permiso y lleva un registro."
+    },
+    {
+      "heading": "Primeros pasos",
+      "lang": "es",
+      "path": "site/src/i18n/es.json",
+      "text": "El primer paso es Gloxi 0.2 preview : el asistente como aplicación para cualquier Linux con GNOME. El paquete para probadores está disponible desde el 13 de diciembre de 2026. Vilna OS llegará en 2027, primero como prueba cerrada con un grupo pequeño.\n\n Ahora Gloxi 0.2 preview para Linux\n\n Hasta marzo de 2027 Gloxi 0.3 con probadores\n\n 2027 Primeras imágenes del sistema\n\n Hasta enero de 2028 Alfa de Vilna «Blavet» con un grupo pequeño"
     },
     {
       "heading": "Privacidad",
@@ -2629,16 +2641,10 @@
       "text": "Cualquier cosa que permita a Gloxi o a cualquier programa actuar sin el permiso de la persona, saltarse Sandro, leer datos que no debe, o que filtre datos del servidor de informes o de este sitio. Lo que solo empaquetamos (openSUSE, GNOME, aplicaciones de Flathub) es mejor comunicarlo a sus autores; si dudas, escríbenos igualmente."
     },
     {
-      "heading": "Qué llega y cuándo",
-      "lang": "es",
-      "path": "site/src/i18n/es.json",
-      "text": "Ahora Gloxi 0.2 preview para Linux\n\n Hasta marzo de 2027 Gloxi 0.3 con probadores\n\n 2027 Primeras imágenes del sistema\n\n Hasta enero de 2028 Alfa de Vilna «Blavet» con un grupo pequeño"
-    },
-    {
       "heading": "Qué necesitas",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Linux con GNOME y Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu con Flatpak, etc.).\n\n Un procesador Intel o AMD de 64 bits; la tarjeta gráfica es opcional.\n\n El modelo ocupa unos 2,5 GB y se descarga aparte. Publicaremos los requisitos de memoria y disco después de medirlos."
+      "text": "Linux con GNOME y Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu con Flatpak, etc.).\n\n Un procesador Intel o AMD de 64 bits; la tarjeta gráfica es opcional.\n\n Al menos 8 GB de RAM, mejor 16 GB; unos 3 GB de espacio libre para el modelo."
     },
     {
       "heading": "Qué nos ayuda",
@@ -2740,13 +2746,7 @@
       "heading": "Ce qu'il vous faut",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Linux avec GNOME et Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu avec Flatpak, etc.).\n\n Un processeur Intel ou AMD 64 bits ; une carte graphique est facultative.\n\n Le modèle pèse environ 2,5 GB et se télécharge à part. Nous publierons la mémoire et l'espace disque requis après les avoir mesurés."
-    },
-    {
-      "heading": "Ce qui arrive et quand",
-      "lang": "fr",
-      "path": "site/src/i18n/fr.json",
-      "text": "Maintenant Gloxi 0.2 preview pour Linux\n\n D'ici mars 2027 Gloxi 0.3 avec des testeurs\n\n 2027 Premières images du système\n\n D'ici janvier 2028 Alpha de Vilna « Blavet » avec un petit groupe"
+      "text": "Linux avec GNOME et Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu avec Flatpak, etc.).\n\n Un processeur Intel ou AMD 64 bits ; une carte graphique est facultative.\n\n Au moins 8 Go de mémoire vive, 16 Go c'est mieux ; environ 3 Go d'espace libre pour le modèle."
     },
     {
       "heading": "Ce qui compte",
@@ -2917,6 +2917,12 @@
       "text": "Les versions de Vilna portent des noms de fleurs. Le bleuet et le martin-pêcheur ont les couleurs de Vilna : bleu, orange et or. Chaque version a son propre emblème ; le logo de Vilna et la chouette Gloxi restent les mêmes."
     },
     {
+      "heading": "Premiers pas",
+      "lang": "fr",
+      "path": "site/src/i18n/fr.json",
+      "text": "La première étape est Gloxi 0.2 preview : l’assistant sous forme d’application pour tout Linux avec GNOME. Le paquet pour les testeurs est disponible depuis le 13 décembre 2026. Vilna OS suivra en 2027, d’abord en essai fermé avec un petit groupe.\n\n Maintenant Gloxi 0.2 preview pour Linux\n\n D'ici mars 2027 Gloxi 0.3 avec des testeurs\n\n 2027 Premières images du système\n\n D'ici janvier 2028 Alpha de Vilna « Blavet » avec un petit groupe"
+    },
+    {
       "heading": "Quand",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
@@ -2926,13 +2932,19 @@
       "heading": "Questions fréquentes",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Combien ça coûte ?\n Vilna OS et Gloxi sont des logiciels libres (GPL-3.0-or-later) et vous ne les payez pas. Vous pouvez les étudier, les modifier et les partager. Le système est fourni avec les programmes Tinta Office.\n\nPuis-je garder Windows à côté ?\n La voie la plus simple de l'installateur efface tout le disque. On peut garder Windows en partitionnant le disque à la main. L'installateur n'est pas encore publié : copiez vos fichiers en lieu sûr avant toute manipulation.\n\nFaut-il internet et un ordinateur puissant ?\n Une fois le modèle téléchargé (environ 2,5 GB), Gloxi répond sans internet. Il faut un processeur Intel ou AMD 64 bits ; la carte graphique n'est pas nécessaire. Nous publierons la mémoire et l'espace disque requis après les avoir mesurés.\n\nOù vont mes données ?\n Ce que vous écrivez à Gloxi reste sur votre ordinateur. Il ne passe par le cloud que si vous l'activez vous-même avec votre clé, et il masque d'abord les données personnelles. Les données en direct, comme la météo dans les prochaines versions, ne sont cherchées sur le réseau qu'avec votre accord. Comment fonctionne l'IA dans Vilna · Vie privée\n\nDans quelles langues ?\n 10 langues aujourd'hui, bientôt 15."
+      "text": "Combien ça coûte ?\n Rien : Vilna OS et Gloxi ne se paient pas.\n\nL'étudier, le modifier, le partager\n Vilna OS et Gloxi, couche de sécurité comprise, sont des logiciels libres (GPL-3.0-or-later) : vous pouvez voir comment ils sont faits, les modifier et les partager. Le système est livré avec les programmes de bureautique Tinta Office.\n\nPour qui\n Pour celles et ceux qui veulent un assistant sur leur ordinateur sans céder le contrôle. Vilna OS est basé sur Linux (Aeon Desktop) : un système pour l'ordinateur qui joue le même rôle que Windows ou macOS, sauf que vous pouvez l'étudier et le modifier. Tout le monde peut l'utiliser, depuis n'importe quel pays. Les serveurs du projet sont en Europe. Aujourd'hui en 10 langues, bientôt en 15.\n\nPuis-je garder Windows à côté ?\n La voie la plus simple de l'installateur efface tout le disque. On peut garder Windows en partitionnant le disque à la main. L'installateur n'est pas encore publié : copiez vos fichiers en lieu sûr avant toute manipulation."
     },
     {
       "heading": "Questions fréquentes",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
       "text": "Qui le fait, et pourquoi lui faire confiance ?\n C'est le projet ouvert Vilna OS. Chacun peut vérifier tout le code sur GitHub , et les serveurs du projet sont en Europe. Nous publions aussi des mesures de Gloxi , résultats faibles compris."
+    },
+    {
+      "heading": "Questions fréquentes",
+      "lang": "fr",
+      "path": "site/src/i18n/fr.json",
+      "text": "Une mise à jour a échoué ? On revient en arrière\n Une mise à jour s'applique entièrement ou pas du tout. Si quelque chose tourne mal, vous pouvez remettre l'ordinateur dans l'état d'avant, comme si vous retrouviez la veille.\n\nFaut-il internet et un ordinateur puissant ?\n Une fois le modèle téléchargé (environ 2,5 GB), Gloxi répond sans internet. Il faut un processeur Intel ou AMD 64 bits ; la carte graphique n'est pas nécessaire. Au moins 8 Go de mémoire vive, 16 Go c'est mieux ; environ 3 Go d'espace libre pour le modèle.\n\nOù vont mes données ?\n Ce que vous écrivez à Gloxi reste sur votre ordinateur. Il ne passe par le cloud que si vous l'activez vous-même avec votre clé, et il masque d'abord les données personnelles. Les données en direct, comme la météo dans les prochaines versions, ne sont cherchées sur le réseau qu'avec votre accord. Comment fonctionne l'IA dans Vilna · Vie privée\n\nRien sans votre permission\n Une couche de sécurité se tient entre Gloxi et votre ordinateur. Une action risquée attend que vous disiez oui. Vous voyez ce qui s'est passé et pouvez revenir en arrière si vous changez d'avis."
     },
     {
       "heading": "Qui est responsable",
@@ -3091,12 +3103,6 @@
       "text": "Domande sulla privacy: il modulo per le opinioni (lascia un'email se vuoi una risposta). Vulnerabilità: in privato, vedi Sicurezza ."
     },
     {
-      "heading": "Cosa arriva e quando",
-      "lang": "it",
-      "path": "site/src/i18n/it.json",
-      "text": "Adesso Gloxi 0.2 preview per Linux\n\n Entro marzo 2027 Gloxi 0.3 con i tester\n\n 2027 Prime immagini del sistema\n\n Entro gennaio 2028 Alpha di Vilna «Blavet» con un piccolo gruppo"
-    },
-    {
       "heading": "Cosa ci aiuta",
       "lang": "it",
       "path": "site/src/i18n/it.json",
@@ -3112,7 +3118,7 @@
       "heading": "Cosa serve",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Linux con GNOME e Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu con Flatpak e così via).\n\n Un processore Intel o AMD a 64 bit; la scheda grafica è facoltativa.\n\n Il modello pesa circa 2,5 GB e si scarica a parte. Pubblicheremo i requisiti di memoria e disco dopo averli misurati."
+      "text": "Linux con GNOME e Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu con Flatpak e così via).\n\n Un processore Intel o AMD a 64 bit; la scheda grafica è facoltativa.\n\n Almeno 8 GB di RAM, meglio 16 GB; circa 3 GB di spazio libero per il modello."
     },
     {
       "heading": "Cosa succede dopo",
@@ -3124,13 +3130,13 @@
       "heading": "Domande frequenti",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Chi lo fa e perché fidarsi?\n È il progetto aperto Vilna OS. Chiunque può controllare tutto il codice su GitHub e i server del progetto sono in Europa. Pubblichiamo anche le misurazioni di Gloxi , risultati deboli compresi."
+      "text": "Quanto costa?\n Niente: Vilna OS e Gloxi non si pagano.\n\nStudialo, cambialo, condividilo\n Vilna OS e Gloxi, livello di sicurezza compreso, sono software libero (GPL-3.0-or-later): puoi vedere come sono fatti, modificarli e condividerli. Il sistema include i programmi da ufficio Tinta Office.\n\nPer chi\n Per chi vuole un assistente sul computer senza cedere il controllo. Vilna OS si basa su Linux (Aeon Desktop): un sistema per il computer con lo stesso ruolo di Windows o macOS, ma che puoi studiare e modificare. Chiunque può usarlo, da qualsiasi paese. I server del progetto sono in Europa. Oggi 10 lingue, presto 15.\n\nPosso tenere Windows accanto?\n La via più semplice dell'installatore cancella l'intero disco. Windows si può conservare partizionando il disco a mano. L'installatore non è ancora uscito, quindi copia i tuoi file al sicuro prima di fare qualsiasi cosa.\n\nAggiornamento andato male? Si torna indietro\n Un aggiornamento si applica per intero o per niente. Se qualcosa va storto, puoi riportare il computer a com'era prima, come se tornassi a ieri."
     },
     {
       "heading": "Domande frequenti",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Quanto costa?\n Vilna OS e Gloxi sono software libero (GPL-3.0-or-later) e non si pagano. Puoi studiarli, modificarli e condividerli. Il sistema include i programmi Tinta Office.\n\nPosso tenere Windows accanto?\n La via più semplice dell'installatore cancella l'intero disco. Windows si può conservare partizionando il disco a mano. L'installatore non è ancora uscito, quindi copia i tuoi file al sicuro prima di fare qualsiasi cosa.\n\nServono internet e un computer potente?\n Una volta scaricato il modello (circa 2,5 GB), Gloxi risponde senza internet. Serve un processore Intel o AMD a 64 bit; la scheda grafica non è necessaria. Pubblicheremo i requisiti di memoria e disco dopo averli misurati.\n\nDove finiscono i miei dati?\n Ciò che scrivi a Gloxi resta sul tuo computer. Ricorre al cloud solo se lo attivi tu con la tua chiave, e prima maschera i dati personali. I dati in tempo reale, come il meteo nelle prossime versioni, vengono presi dalla rete solo con il tuo permesso. Come funziona l'IA in Vilna · Privacy\n\nIn quali lingue?\n Oggi 10 lingue, presto 15."
+      "text": "Servono internet e un computer potente?\n Una volta scaricato il modello (circa 2,5 GB), Gloxi risponde senza internet. Serve un processore Intel o AMD a 64 bit; la scheda grafica non è necessaria. Almeno 8 GB di RAM, meglio 16 GB; circa 3 GB di spazio libero per il modello.\n\nDove finiscono i miei dati?\n Ciò che scrivi a Gloxi resta sul tuo computer. Ricorre al cloud solo se lo attivi tu con la tua chiave, e prima maschera i dati personali. I dati in tempo reale, come il meteo nelle prossime versioni, vengono presi dalla rete solo con il tuo permesso. Come funziona l'IA in Vilna · Privacy\n\nNiente senza il tuo permesso\n Tra Gloxi e il tuo computer c'è un livello di sicurezza. Un'azione rischiosa aspetta finché non dici di sì. Vedi cosa è successo e puoi tornare indietro se cambi idea.\n\nChi lo fa e perché fidarsi?\n È il progetto aperto Vilna OS. Chiunque può controllare tutto il codice su GitHub e i server del progetto sono in Europa. Pubblichiamo anche le misurazioni di Gloxi , risultati deboli compresi."
     },
     {
       "heading": "Download da GitHub",
@@ -3277,6 +3283,12 @@
       "text": "Gloxi lavora solo nelle cartelle che scegli e solo tramite Sandro, che mostra quale azione vuole eseguire e su che cosa, ti chiede il permesso e tiene un registro."
     },
     {
+      "heading": "Primi passi",
+      "lang": "it",
+      "path": "site/src/i18n/it.json",
+      "text": "Il primo passo è Gloxi 0.2 preview : l’assistente come applicazione per qualsiasi Linux con GNOME. Il pacchetto per i tester è disponibile dal 13 dicembre 2026. Vilna OS arriverà nel 2027, prima come prova chiusa con un piccolo gruppo.\n\n Adesso Gloxi 0.2 preview per Linux\n\n Entro marzo 2027 Gloxi 0.3 con i tester\n\n 2027 Prime immagini del sistema\n\n Entro gennaio 2028 Alpha di Vilna «Blavet» con un piccolo gruppo"
+    },
+    {
       "heading": "Privacy",
       "lang": "it",
       "path": "site/src/i18n/it.json",
@@ -3418,13 +3430,13 @@
       "heading": "Dažni klausimai",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Kas tai kuria ir kodėl pasitikėti?\n Tai atviras Vilna OS projektas. Visą kodą GitHub gali patikrinti kiekvienas, o projekto serveriai yra Europoje. Taip pat skelbiame Gloxi matavimus , įskaitant silpnus rezultatus."
+      "text": "Ar reikia interneto ir galingo kompiuterio?\n Atsisiuntus modelį (apie 2,5 GB), Gloxi atsako be interneto. Reikia 64 bitų Intel arba AMD procesoriaus; vaizdo plokštė nebūtina. Bent 8 GB operatyviosios atminties, geriau 16 GB; apie 3 GB laisvos vietos modeliui.\n\nKur patenka mano duomenys?\n Tai, ką rašote Gloxi, lieka jūsų kompiuteryje. Į debesį jis kreipiasi tik tada, kai patys jį įjungiate su savo raktu, o asmens duomenis pirmiausia užmaskuoja. Gyvi duomenys, pavyzdžiui, orai vėlesnėse versijose, iš tinklo imami tik jums leidus. Kaip veikia DI sistemoje Vilna · Privatumas\n\nNieko be jūsų leidimo\n Tarp Gloxi ir kompiuterio stovi saugos sluoksnis. Rizikingas veiksmas laukia, kol pasakysite „taip“. Matote, kas įvyko, ir galite viską atšaukti, jei persigalvojate.\n\nKas tai kuria ir kodėl pasitikėti?\n Tai atviras Vilna OS projektas. Visą kodą GitHub gali patikrinti kiekvienas, o projekto serveriai yra Europoje. Taip pat skelbiame Gloxi matavimus , įskaitant silpnus rezultatus."
     },
     {
       "heading": "Dažni klausimai",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Kiek tai kainuoja?\n Vilna OS ir Gloxi yra laisvoji programinė įranga (GPL-3.0-or-later), už ją mokėti nereikia. Ją galima nagrinėti, keisti ir platinti. Su sistema pateikiamos Tinta Office programos.\n\nAr galiu palikti Windows šalia?\n Paprasčiausias diegyklės kelias ištrina visą diską. Windows galima išsaugoti suskirstant diską rankiniu būdu. Diegyklė dar neišleista, todėl prieš ką nors darydami nusikopijuokite failus į saugią vietą.\n\nAr reikia interneto ir galingo kompiuterio?\n Atsisiuntus modelį (apie 2,5 GB), Gloxi atsako be interneto. Reikia 64 bitų Intel arba AMD procesoriaus; vaizdo plokštė nebūtina. Atminties ir disko reikalavimus paskelbsime juos išmatavę.\n\nKur patenka mano duomenys?\n Tai, ką rašote Gloxi, lieka jūsų kompiuteryje. Į debesį jis kreipiasi tik tada, kai patys jį įjungiate su savo raktu, o asmens duomenis pirmiausia užmaskuoja. Gyvi duomenys, pavyzdžiui, orai vėlesnėse versijose, iš tinklo imami tik jums leidus. Kaip veikia DI sistemoje Vilna · Privatumas\n\nKokiomis kalbomis?\n Šiandien 10 kalbų, netrukus 15."
+      "text": "Kiek tai kainuoja?\n Nieko: už Vilna OS ir Gloxi mokėti nereikia.\n\nTyrinėkite, keiskite, perduokite kitiems\n Vilna OS ir Gloxi kartu su saugos sluoksniu yra laisvoji programinė įranga (GPL-3.0-or-later): galite pažiūrėti, kaip jos sukurtos, jas keisti ir jomis dalytis. Kartu su sistema gaunate biuro programas Tinta Office.\n\nKam skirta\n Tiems, kas nori asistento savo kompiuteryje ir nenori atiduoti kontrolės. Vilna OS sukurta Linux (Aeon Desktop) pagrindu: tai kompiuterio sistema, atliekanti tą patį vaidmenį kaip Windows ar macOS, tik ją galima tyrinėti ir keisti. Naudotis gali bet kas, iš bet kurios šalies. Projekto serveriai yra Europoje. Šiandien 10 kalbų, netrukus – 15.\n\nAr galiu palikti Windows šalia?\n Paprasčiausias diegyklės kelias ištrina visą diską. Windows galima išsaugoti suskirstant diską rankiniu būdu. Diegyklė dar neišleista, todėl prieš ką nors darydami nusikopijuokite failus į saugią vietą.\n\nAtnaujinimas nepavyko? Galima grįžti\n Atnaujinimas pritaikomas arba visas, arba visai ne. Jei kas nors nepavyksta, kompiuterį galima grąžinti į ankstesnę būseną, tarsi susigrąžintumėte vakarykštę dieną."
     },
     {
       "heading": "Debesis tik su jūsų raktu",
@@ -3487,12 +3499,6 @@
       "text": "Duomenų valdytojas\n projektas Vilna OS\n\n Kontaktai\n atsiliepimų forma (jei norite atsakymo, nurodykite el. paštą)\n\n Tai duomenų valdytojas pagal ES Bendrąjį duomenų apsaugos reglamentą (BDAR), atsakingas už šiame puslapyje aprašytus duomenis."
     },
     {
-      "heading": "Kas ir kada",
-      "lang": "lt",
-      "path": "site/src/i18n/lt.json",
-      "text": "Dabar Gloxi 0.2 preview, skirta Linux\n\n Iki 2027 m. kovo Gloxi 0.3 su testuotojais\n\n 2027 Pirmieji sistemos atvaizdai\n\n Iki 2028 m. sausio Vilna „Blavet“ alfa su maža grupe"
-    },
-    {
       "heading": "Kas laikoma pažeidžiamumu",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
@@ -3526,7 +3532,7 @@
       "heading": "Ko reikia",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Linux su GNOME ir Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu su Flatpak ir pan.).\n\n 64 bitų Intel arba AMD procesorius; vaizdo plokštė nebūtina.\n\n Modelis užima apie 2,5 GB ir atsisiunčiamas atskirai. Atminties ir disko reikalavimus paskelbsime juos išmatavę."
+      "text": "Linux su GNOME ir Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu su Flatpak ir pan.).\n\n 64 bitų Intel arba AMD procesorius; vaizdo plokštė nebūtina.\n\n Bent 8 GB operatyviosios atminties, geriau 16 GB; apie 3 GB laisvos vietos modeliui."
     },
     {
       "heading": "Kodėl Blavet",
@@ -3587,6 +3593,12 @@
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
       "text": "Gloxi dirba tik jūsų pasirinktuose aplankuose ir tik per Sandro, kuris parodo, kokį veiksmą ir su kuo jis nori atlikti, paklausia jūsų ir veda žurnalą."
+    },
+    {
+      "heading": "Pirmieji žingsniai",
+      "lang": "lt",
+      "path": "site/src/i18n/lt.json",
+      "text": "Pirmasis žingsnis – Gloxi 0.2 preview : asistentas kaip programa bet kuriam Linux su GNOME. Paketas testuotojams prieinamas nuo 2026 m. gruodžio 13 d. Pati Vilna OS pasirodys 2027 m., iš pradžių kaip uždaras bandymas nedideliame rate.\n\n Dabar Gloxi 0.2 preview, skirta Linux\n\n Iki 2027 m. kovo Gloxi 0.3 su testuotojais\n\n 2027 Pirmieji sistemos atvaizdai\n\n Iki 2028 m. sausio Vilna „Blavet“ alfa su maža grupe"
     },
     {
       "heading": "Po atnaujinimo viskas sugedo",
@@ -3721,12 +3733,6 @@
       "text": "Staramy się odpowiedzieć w ciągu tygodnia, po ukraińsku, angielsku lub hiszpańsku. Potwierdzamy problem, naprawiamy go i publikujemy komunikat z poprawką. Jeśli chcesz, wymienimy cię z nazwiska. Daj nam czas na poprawkę, zanim cokolwiek opublikujesz; datę ustalimy razem."
     },
     {
-      "heading": "Co i kiedy",
-      "lang": "pl",
-      "path": "site/src/i18n/pl.json",
-      "text": "Teraz Gloxi 0.2 preview na Linuksa\n\n Do marca 2027 Gloxi 0.3 z testerami\n\n 2027 Pierwsze obrazy systemu\n\n Do stycznia 2028 Alfa Vilna „Blavet” z małą grupą"
-    },
-    {
       "heading": "Co nam pomoże",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
@@ -3742,19 +3748,19 @@
       "heading": "Czego potrzebujesz",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Linux z GNOME i Flatpakiem (Aeon Desktop, Fedora Workstation, Ubuntu z Flatpakiem itp.).\n\n 64-bitowy procesor Intel lub AMD; karta graficzna nie jest wymagana.\n\n Model ma około 2,5 GB i jest pobierany osobno. Wymagania dotyczące pamięci i dysku opublikujemy po pomiarach."
+      "text": "Linux z GNOME i Flatpakiem (Aeon Desktop, Fedora Workstation, Ubuntu z Flatpakiem itp.).\n\n 64-bitowy procesor Intel lub AMD; karta graficzna nie jest wymagana.\n\n Co najmniej 8 GB RAM, lepiej 16 GB; około 3 GB wolnego miejsca na model."
     },
     {
       "heading": "Częste pytania",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Ile to kosztuje?\n Vilna OS i Gloxi to wolne oprogramowanie (GPL-3.0-or-later) i nie płaci się za nie. Można je poznawać, zmieniać i przekazywać dalej. System zawiera programy Tinta Office.\n\nCzy mogę zostawić obok Windows?\n Najprostsza droga w instalatorze kasuje cały dysk. Windows można zachować, dzieląc dysk na partycje ręcznie. Instalator nie został jeszcze wydany, więc zanim cokolwiek zrobisz, skopiuj pliki w bezpieczne miejsce.\n\nCzy potrzebuję internetu i mocnego komputera?\n Po pobraniu modelu (około 2,5 GB) Gloxi odpowiada bez internetu. Potrzebny jest 64-bitowy procesor Intel lub AMD; karta graficzna nie jest wymagana. Wymagania dotyczące pamięci i dysku opublikujemy po pomiarach.\n\nDokąd trafiają moje dane?\n To, co piszesz do Gloxi, zostaje na Twoim komputerze. Do chmury sięga tylko wtedy, gdy sam ją włączysz z własnym kluczem, a dane osobowe najpierw maskuje. Dane na żywo, na przykład pogoda w kolejnych wersjach, są pobierane z sieci tylko za Twoją zgodą. Jak działa AI w Vilna · Prywatność\n\nW jakich językach?\n Dziś 10 języków, wkrótce 15."
+      "text": "Czy potrzebuję internetu i mocnego komputera?\n Po pobraniu modelu (około 2,5 GB) Gloxi odpowiada bez internetu. Potrzebny jest 64-bitowy procesor Intel lub AMD; karta graficzna nie jest wymagana. Co najmniej 8 GB RAM, lepiej 16 GB; około 3 GB wolnego miejsca na model.\n\nDokąd trafiają moje dane?\n To, co piszesz do Gloxi, zostaje na Twoim komputerze. Do chmury sięga tylko wtedy, gdy sam ją włączysz z własnym kluczem, a dane osobowe najpierw maskuje. Dane na żywo, na przykład pogoda w kolejnych wersjach, są pobierane z sieci tylko za Twoją zgodą. Jak działa AI w Vilna · Prywatność\n\nNic bez Twojej zgody\n Między Gloxi a komputerem stoi warstwa bezpieczeństwa. Ryzykowne działanie czeka, aż powiesz „tak”. Widzisz, co się stało, i możesz to cofnąć, jeśli zmienisz zdanie.\n\nKto to robi i dlaczego mu ufać?\n To otwarty projekt Vilna OS. Każdy może sprawdzić cały kod na GitHubie , a serwery projektu są w Europie. Publikujemy też pomiary Gloxi , razem ze słabymi wynikami."
     },
     {
       "heading": "Częste pytania",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Kto to robi i dlaczego mu ufać?\n To otwarty projekt Vilna OS. Każdy może sprawdzić cały kod na GitHubie , a serwery projektu są w Europie. Publikujemy też pomiary Gloxi , razem ze słabymi wynikami."
+      "text": "Ile to kosztuje?\n Nic: za Vilna OS i Gloxi się nie płaci.\n\nPoznaj, zmieniaj, przekazuj dalej\n Vilna OS i Gloxi wraz z warstwą bezpieczeństwa to wolne oprogramowanie (GPL-3.0-or-later): możesz zobaczyć, jak są zrobione, zmienić je i udostępnić innym. Razem z systemem dostajesz programy biurowe Tinta Office.\n\nDla kogo\n Dla tych, którzy chcą mieć asystenta na komputerze i nie oddawać kontroli. Vilna OS jest oparty na Linuksie (Aeon Desktop): to system komputerowy w tej samej roli co Windows czy macOS, tylko możesz go poznać i zmienić. Może z niego korzystać każdy, z dowolnego kraju. Serwery projektu są w Europie. Dziś 10 języków, wkrótce 15.\n\nCzy mogę zostawić obok Windows?\n Najprostsza droga w instalatorze kasuje cały dysk. Windows można zachować, dzieląc dysk na partycje ręcznie. Instalator nie został jeszcze wydany, więc zanim cokolwiek zrobisz, skopiuj pliki w bezpieczne miejsce.\n\nAktualizacja nie wyszła? Można wrócić\n Aktualizacja albo wchodzi w całości, albo wcale. Jeśli coś pójdzie nie tak, możesz przywrócić komputer do stanu sprzed zmiany, jakby wrócił wczorajszy dzień."
     },
     {
       "heading": "Dlaczego Blavet",
@@ -3901,6 +3907,12 @@
       "text": "Opinię możesz wysłać przez formularz na tej stronie , a później także z Gloxi lub okna opinii w Vilna OS. Otrzymujemy to, co napisano, rodzaj, język i tylko wtedy, gdy zdecydujesz się je dodać, twój e-mail, informacje o systemie i numery twoich raportów o awariach.\n\n Trafia ona na nasz serwer reports.vilnaos.com działający w IONOS w centrum danych w UE na podstawie umowy powierzenia przetwarzania danych.\n\n Serwer nie zapisuje adresów IP, nagłówków żądań ani dzienników dostępu. Aby zapobiec nadużyciom, liczy żądania z danego adresu wyłącznie w pamięci i tylko przez godzinę.\n\n Przed zapisaniem serwer ponownie usuwa z tekstu adresy e-mail, adresy IP i sieciowe, ścieżki plików i długie liczby.\n\n Twój e-mail jest przechowywany osobno od wiadomości, używany tylko do odpowiedzi, nigdy nie jest publikowany i jest usuwany razem z wiadomością.\n\n Opinie są usuwane po 90 dniach. Czytać je możemy tylko my. Publicznym zgłoszeniem na GitHubie stają się tylko wtedy, gdy zaznaczono tę opcję, po naszym przejrzeniu i bez twojego e-maila."
     },
     {
+      "heading": "Pierwsze kroki",
+      "lang": "pl",
+      "path": "site/src/i18n/pl.json",
+      "text": "Pierwszy krok to Gloxi 0.2 preview : asystent jako aplikacja dla każdego Linuksa z GNOME. Pakiet dla testerów jest dostępny od 13 grudnia 2026 roku. Sama Vilna OS w 2027 roku, najpierw jako zamknięty test w małym gronie.\n\n Teraz Gloxi 0.2 preview na Linuksa\n\n Do marca 2027 Gloxi 0.3 z testerami\n\n 2027 Pierwsze obrazy systemu\n\n Do stycznia 2028 Alfa Vilna „Blavet” z małą grupą"
+    },
+    {
       "heading": "Po aktualizacji wszystko się zepsuło",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
@@ -4039,12 +4051,6 @@
       "text": "Încercăm să răspundem într-o săptămână, în ucraineană, engleză sau spaniolă. Confirmăm problema, o corectăm și publicăm un aviz cu corectura. Dacă doriți, vă menționăm numele. Vă rugăm să ne lăsați timp să o corectăm înainte de a publica ceva; stabilim împreună o dată."
     },
     {
-      "heading": "Ce vine și când",
-      "lang": "ro",
-      "path": "site/src/i18n/ro.json",
-      "text": "Acum Gloxi 0.2 preview pentru Linux\n\n Până în martie 2027 Gloxi 0.3 cu testeri\n\n 2027 Primele imagini de sistem\n\n Până în ianuarie 2028 Alfa Vilna „Blavet” cu un grup mic"
-    },
-    {
       "heading": "Cine prelucrează date pentru noi",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
@@ -4096,7 +4102,7 @@
       "heading": "De ce ai nevoie",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Linux cu GNOME și Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu cu Flatpak și altele).\n\n Un procesor Intel sau AMD pe 64 de biți; placa video este opțională.\n\n Modelul are circa 2,5 GB și se descarcă separat. Vom publica cerințele de memorie și disc după ce le măsurăm."
+      "text": "Linux cu GNOME și Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu cu Flatpak și altele).\n\n Un procesor Intel sau AMD pe 64 de biți; placa video este opțională.\n\n Cel puțin 8 GB de RAM, mai bine 16 GB; aproximativ 3 GB de spațiu liber pentru model."
     },
     {
       "heading": "Descărcări de pe GitHub",
@@ -4199,6 +4205,12 @@
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
       "text": "Actualizarea se instalează într-un instantaneu separat al sistemului și are efect după repornire. Dacă sistemul nu pornește cum trebuie, Vilna revine singură la instantaneul anterior; îl poți alege și din meniul de pornire."
+    },
+    {
+      "heading": "Primii pași",
+      "lang": "ro",
+      "path": "site/src/i18n/ro.json",
+      "text": "Primul pas este Gloxi 0.2 preview : asistentul ca aplicație pentru orice Linux cu GNOME. Pachetul pentru testeri este disponibil din 13 decembrie 2026. Vilna OS urmează în 2027, mai întâi ca test închis cu un grup mic.\n\n Acum Gloxi 0.2 preview pentru Linux\n\n Până în martie 2027 Gloxi 0.3 cu testeri\n\n 2027 Primele imagini de sistem\n\n Până în ianuarie 2028 Alfa Vilna „Blavet” cu un grup mic"
     },
     {
       "heading": "Proiectul",
@@ -4306,13 +4318,13 @@
       "heading": "Întrebări frecvente",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Cine îl face și de ce să ai încredere?\n Este proiectul deschis Vilna OS. Oricine poate verifica tot codul pe GitHub , iar serverele proiectului sunt în Europa. Publicăm și măsurătorile Gloxi , inclusiv rezultatele slabe."
+      "text": "Cât costă?\n Nimic: Vilna OS și Gloxi nu se plătesc.\n\nStudiază-l, schimbă-l, dă-l mai departe\n Vilna OS și Gloxi, cu tot cu stratul de securitate, sunt software liber (GPL-3.0-or-later): poți vedea cum sunt făcute, le poți modifica și împărtăși. Sistemul vine cu programele de birou Tinta Office.\n\nPentru cine\n Pentru cei care vor un asistent pe calculator fără să renunțe la control. Vilna OS se bazează pe Linux (Aeon Desktop): un sistem pentru calculator cu același rol ca Windows sau macOS, doar că îl poți studia și schimba. Oricine îl poate folosi, din orice țară. Serverele proiectului sunt în Europa. Azi 10 limbi, în curând 15.\n\nPot păstra Windows alături?\n Calea cea mai simplă din programul de instalare șterge tot discul. Windows poate fi păstrat dacă împarți discul manual. Programul de instalare nu este încă lansat, așa că pune-ți fișierele la adăpost înainte de orice.\n\nO actualizare a mers prost? Poți reveni\n O actualizare se aplică fie complet, fie deloc. Dacă ceva merge prost, poți readuce calculatorul la starea de dinainte, ca și cum ai recupera ziua de ieri."
     },
     {
       "heading": "Întrebări frecvente",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Cât costă?\n Vilna OS și Gloxi sunt software liber (GPL-3.0-or-later) și nu se plătesc. Le poți studia, modifica și da mai departe. Sistemul vine cu programele Tinta Office.\n\nPot păstra Windows alături?\n Calea cea mai simplă din programul de instalare șterge tot discul. Windows poate fi păstrat dacă împarți discul manual. Programul de instalare nu este încă lansat, așa că pune-ți fișierele la adăpost înainte de orice.\n\nÎmi trebuie internet și un calculator puternic?\n După descărcarea modelului (circa 2,5 GB), Gloxi răspunde fără internet. Îi trebuie un procesor Intel sau AMD pe 64 de biți; placa video nu este necesară. Vom publica cerințele de memorie și disc după ce le măsurăm.\n\nUnde ajung datele mele?\n Ce îi scrii lui Gloxi rămâne pe calculatorul tău. Apelează la cloud doar dacă îl activezi tu cu cheia ta, iar datele personale le maschează mai întâi. Datele în timp real, cum ar fi vremea în versiunile următoare, sunt luate de pe internet doar cu permisiunea ta. Cum funcționează IA în Vilna · Confidențialitate\n\nÎn ce limbi?\n Astăzi 10 limbi, în curând 15."
+      "text": "Îmi trebuie internet și un calculator puternic?\n După descărcarea modelului (circa 2,5 GB), Gloxi răspunde fără internet. Îi trebuie un procesor Intel sau AMD pe 64 de biți; placa video nu este necesară. Cel puțin 8 GB de RAM, mai bine 16 GB; aproximativ 3 GB de spațiu liber pentru model.\n\nUnde ajung datele mele?\n Ce îi scrii lui Gloxi rămâne pe calculatorul tău. Apelează la cloud doar dacă îl activezi tu cu cheia ta, iar datele personale le maschează mai întâi. Datele în timp real, cum ar fi vremea în versiunile următoare, sunt luate de pe internet doar cu permisiunea ta. Cum funcționează IA în Vilna · Confidențialitate\n\nNimic fără permisiunea ta\n Între Gloxi și calculator stă un strat de securitate. O acțiune riscantă așteaptă până spui „da”. Vezi ce s-a întâmplat și poți reveni dacă te răzgândești.\n\nCine îl face și de ce să ai încredere?\n Este proiectul deschis Vilna OS. Oricine poate verifica tot codul pe GitHub , iar serverele proiectului sunt în Europa. Publicăm și măsurătorile Gloxi , inclusiv rezultatele slabe."
     },
     {
       "heading": "Întâi întreabă",
@@ -4465,12 +4477,6 @@
       "text": "Blavet у розробці. Альфу заплановано до січня 2028 року. За роботою можна стежити у відкритому коді.\n\n Код"
     },
     {
-      "heading": "Коли що буде",
-      "lang": "uk",
-      "path": "site/src/i18n/uk.json",
-      "text": "Зараз Gloxi 0.2 preview для Linux\n\n До березня 2027 Gloxi 0.3 з тестерами\n\n 2027 Перші образи системи\n\n До січня 2028 Альфа Vilna «Blavet» з невеликою групою"
-    },
-    {
       "heading": "Комп'ютер, який питає, перш ніж щось зробити",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
@@ -4517,6 +4523,12 @@
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
       "text": "Основа — Aeon Desktop: система оновлюється сама у фоні, і кожне оновлення можна відкотити."
+    },
+    {
+      "heading": "Перші кроки",
+      "lang": "uk",
+      "path": "site/src/i18n/uk.json",
+      "text": "Перший крок — Gloxi 0.2 preview : помічник як застосунок для будь-якого Linux з GNOME. Пакет для тестувальників доступний з 13 грудня 2026 року. Сама Vilna OS — у 2027 році, спершу як закрита перевірка з невеликим колом людей.\n\n Зараз Gloxi 0.2 preview для Linux\n\n До березня 2027 Gloxi 0.3 з тестерами\n\n 2027 Перші образи системи\n\n До січня 2028 Альфа Vilna «Blavet» з невеликою групою"
     },
     {
       "heading": "Повідомте приватно",
@@ -4594,13 +4606,13 @@
       "heading": "Часті питання",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Скільки це коштує?\n Vilna OS і Gloxi — вільні програми (GPL-3.0-or-later), за них не треба платити. Їх можна вивчати, змінювати й передавати далі. Разом із системою йдуть офісні програми Tinta Office.\n\nЧи можна лишити Windows поряд?\n Найпростіший шлях установника стирає весь диск. Зберегти Windows можна ручною розміткою диска. Установник ще не випущений, тож перш ніж щось робити, зробіть копію своїх файлів.\n\nЧи потрібен інтернет і потужний комп'ютер?\n Коли модель завантажено (близько 2,5 ГБ), Gloxi відповідає без інтернету. Потрібен 64-бітний процесор Intel або AMD, відеокарта не обов'язкова. Вимоги до пам'яті й диска опублікуємо після замірів.\n\nКуди потрапляють мої дані?\n Те, що ви пишете Gloxi, лишається на комп'ютері. До хмари він звертається, лише якщо ви самі її ввімкнете зі своїм ключем, а особисті дані спершу маскує. Живі дані, як-от погода в наступних версіях, беруться з мережі лише з вашого дозволу. Як працює ШІ у Vilna · Приватність\n\nЯкими мовами?\n Зараз 10 мов, скоро буде 15."
+      "text": "Скільки це коштує?\n Нічого: за Vilna OS і Gloxi не треба платити.\n\nМожна вивчати, змінювати й передавати далі\n Vilna OS і Gloxi разом із шаром безпеки — вільні програми (GPL-3.0-or-later): можна подивитися, як вони зроблені, змінити їх і поділитися з іншими. Разом із системою йдуть офісні програми Tinta Office.\n\nДля кого\n Для тих, хто хоче мати помічника на комп'ютері й не віддавати контроль. Vilna OS побудована на Linux (Aeon Desktop): це система для комп'ютера, за роллю як Windows чи macOS, тільки її можна вивчати й змінювати. Користуватися може кожен, з будь-якої країни. Сервери проєкту — в Європі. Зараз 10 мов, скоро буде 15.\n\nЧи можна лишити Windows поряд?\n Найпростіший шлях установника стирає весь диск. Зберегти Windows можна ручною розміткою диска. Установник ще не випущений, тож перш ніж щось робити, зробіть копію своїх файлів.\n\nОновлення пішло не так — можна повернути\n Оновлення або стає цілком, або не стає зовсім. Якщо щось пішло не так, комп'ютер можна повернути до того, яким він був, — наче до вчорашнього дня."
     },
     {
       "heading": "Часті питання",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Хто це робить і чому йому довіряти?\n Це відкритий проєкт Vilna OS. Увесь код на GitHub може перевірити кожен, а сервери проєкту — в Європі. Ми також публікуємо заміри Gloxi разом зі слабкими результатами."
+      "text": "Чи потрібен інтернет і потужний комп'ютер?\n Коли модель завантажено (близько 2,5 ГБ), Gloxi відповідає без інтернету. Потрібен 64-бітний процесор Intel або AMD, відеокарта не обов'язкова. Від 8 ГБ оперативної пам'яті, краще 16 ГБ; близько 3 ГБ вільного місця для моделі.\n\nКуди потрапляють мої дані?\n Те, що ви пишете Gloxi, лишається на комп'ютері. До хмари він звертається, лише якщо ви самі її ввімкнете зі своїм ключем, а особисті дані спершу маскує. Живі дані, як-от погода в наступних версіях, беруться з мережі лише з вашого дозволу. Як працює ШІ у Vilna · Приватність\n\nНічого без вашого дозволу\n Між Gloxi і комп'ютером стоїть шар безпеки. Ризикована дія чекає, поки ви не скажете «так». Ви бачите, що сталося, і можете повернути, як було, якщо передумали.\n\nХто це робить і чому йому довіряти?\n Це відкритий проєкт Vilna OS. Увесь код на GitHub може перевірити кожен, а сервери проєкту — в Європі. Ми також публікуємо заміри Gloxi разом зі слабкими результатами."
     },
     {
       "heading": "Чесно про preview",
@@ -4642,7 +4654,7 @@
       "heading": "Що потрібно",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Linux з GNOME і Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu з Flatpak тощо).\n\n 64-бітний процесор Intel або AMD; відеокарта не обов'язкова.\n\n Модель важить близько 2,5 ГБ і завантажується окремо. Вимоги до пам'яті й диска опублікуємо після замірів."
+      "text": "Linux з GNOME і Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu з Flatpak тощо).\n\n 64-бітний процесор Intel або AMD; відеокарта не обов'язкова.\n\n Від 8 ГБ оперативної пам'яті, краще 16 ГБ; близько 3 ГБ вільного місця для моделі."
     },
     {
       "heading": "Як виглядає",

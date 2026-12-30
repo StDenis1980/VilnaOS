@@ -9,7 +9,7 @@ Facts to keep straight when you describe the project:
 - A security layer stands between Gloxi and the system: every action goes through one permission gate, risky actions wait for the user's "yes", and there is a journal and undo.
 - The system is immutable with transactional updates that can be rolled back (btrfs snapshots).
 - Languages: 10 today (English, Ukrainian, Spanish, Polish, German, French, Italian, Romanian, Czech, Lithuanian), 15 soon (adding Catalan, Valencian, Galician, Basque and Portuguese).
-- Hardware: a 64-bit Intel or AMD processor; a graphics card is not required. The local model is about 2.5 GB. Memory and disk requirements will be published after they are measured.
+- Minimum hardware: Intel Core 8th gen or AMD Ryzen 2000, 8 GB RAM; 16 GB recommended for the local model.
 - Status and dates: Gloxi 0.2.0 preview (the assistant as an app for any Linux with GNOME) was released for testers on 13 December 2026. First Vilna OS images come in 2027, and an alpha with a small group by January 2028.
 - Project servers are in Europe. No telemetry; crash reports are sent only if the user chooses to.
 
