@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# How much the update the person is asked about would download
+# (vilna-update-size.service, read by vilna-update-notice). It refreshes the
+# package lists, which itself uses some data, and then only computes: nothing
+# is installed and no packages are downloaded. The result is one line,
+# "<bytes to download> <packages to change>", or "error".
+out=${VILNA_SIZE_FILE:-/run/vilna-update-size}
+
+say() {
+    printf '%s\n' "$1" >"$out.new" && chmod 0644 "$out.new" && mv -f "$out.new" "$out"
+}
+
+fail() {
+    say error
+    exit 1
+}
+
+zypper --non-interactive refresh >/dev/null || fail
+# The same dup as "transactional-update dup", as a dry run: that works on the
+# read-only system too.
+summary=$(zypper --non-interactive --no-cd --no-refresh --xmlout dup \
+    --auto-agree-with-product-licenses --dry-run | grep '<install-summary ')
+bytes=$(printf '%s' "$summary" | sed -n 's/.* download-size="\([0-9][0-9]*\)".*/\1/p')
+count=$(printf '%s' "$summary" | sed -n 's/.* packages-to-change="\([0-9][0-9]*\)".*/\1/p')
+[ -n "$bytes" ] && [ -n "$count" ] || fail
+say "$bytes $count"
