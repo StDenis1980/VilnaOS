@@ -249,10 +249,11 @@ def test_the_downloads_folder_is_asked_for_by_its_own_name(unallowed):
 def test_documents_follow_the_name_sandro_knows(tmp_path):
     # ~/Documents is «Документи» for this person, and only Sandro can tell (#1052).
     sandro = Scripted(tmp_path)
-    sandro.documents_dir = lambda: str(tmp_path / "Документи")
+    new, old = tmp_path / "Документи", tmp_path / "Documents"
+    sandro.documents_dirs = lambda: [str(new), str(old)]
     t = FileTools(Connector(sandro), [tmp_path / "Documents"], home=tmp_path)
     t.offered()
-    assert t.roots == (tmp_path / "Документи",)
+    assert t.roots == (new, old)
 
 
 def test_in_a_sandbox_the_person_picks_the_folder_first(unallowed):

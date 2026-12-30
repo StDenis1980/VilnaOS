@@ -49,44 +49,48 @@ impl Config {
         self.state_dir.join("documents.path")
     }
 
-    pub fn documents(&self) -> Option<PathBuf> {
-        // Only `set_documents` writes it, and only a path that leads inside the
+    /// First the current one, then the old `~/Documents` while it is there.
+    pub fn documents(&self) -> Vec<PathBuf> {
+        // Only `set_documents` writes it, and only paths that lead inside the
         // home: which may itself be a link, so no comparison with `home` here.
-        let text = std::fs::read_to_string(self.documents_path()).ok()?;
-        let path = PathBuf::from(text);
-        path.is_absolute().then_some(path)
+        let text = std::fs::read_to_string(self.documents_path()).unwrap_or_default();
+        text.lines()
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+            .collect()
     }
 
-    /// Keep it, or forget it with `None`; `true` when something changed.
-    pub fn set_documents(&self, path: Option<&Path>) -> Result<bool, String> {
+    /// Keep them, or forget them when empty; `true` when something changed.
+    pub fn set_documents(&self, paths: &[PathBuf]) -> Result<bool, String> {
         let file = self.documents_path();
         let failed = |e: std::io::Error| format!("{}: {e}", file.display());
-        let Some(path) = path else {
+        if paths.is_empty() {
             return match std::fs::remove_file(&file) {
                 Ok(()) => Ok(true),
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
                 Err(e) => Err(failed(e)),
             };
-        };
-        let Some(text) = path.to_str() else {
+        }
+        let lines: Option<Vec<&str>> = paths.iter().map(|p| p.to_str()).collect();
+        let Some(lines) = lines else {
             return Ok(false);
         };
         std::fs::create_dir_all(&self.state_dir)
-            .and_then(|()| std::fs::write(&file, text))
+            .and_then(|()| std::fs::write(&file, lines.join("\n")))
             .map_err(failed)?;
         Ok(true)
     }
 
     /// `allowed_roots` and the folders added later, each once. `~/Documents`
-    /// there means the person's Documents, whatever their language calls it.
+    /// there means the person's Documents, whatever their language calls it,
+    /// and the old folder of that name while it still exists.
     pub fn all_roots(&self) -> Vec<PathBuf> {
         let mut roots = self.allowed_roots.clone();
-        if let Some(documents) = self.documents() {
-            let usual = self.home.join("Documents");
-            for root in &mut roots {
-                if *root == usual {
-                    root.clone_from(&documents);
-                }
+        let documents = self.documents();
+        let usual = self.home.join("Documents");
+        if let Some(at) = roots.iter().position(|r| *r == usual) {
+            if !documents.is_empty() {
+                roots.splice(at..=at, documents);
             }
         }
         for folder in crate::folders::FolderStore::new(&self.folders_path()).folders() {

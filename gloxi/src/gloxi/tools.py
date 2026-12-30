@@ -629,12 +629,13 @@ class FileTools:
         if self.home is None or self.home / "Documents" not in self.roots:
             return
         try:
-            found = client.documents_dir()
+            found = client.documents_dirs()
         except Exception:  # noqa: BLE001 - an older Sandro, or none
             return
-        if found and Path(found).is_absolute():
-            usual = self.home / "Documents"
-            self.roots = tuple(Path(found) if r == usual else r for r in self.roots)
+        folders = [Path(f) for f in found if Path(f).is_absolute()]
+        if folders:
+            at = self.roots.index(self.home / "Documents")
+            self.roots = (*self.roots[:at], *folders, *self.roots[at + 1 :])
 
     def ask_folder(self, folder: Path, reason: str, *, name: str | None = None) -> FolderAnswer:
         """Ask the person to let Gloxi work in ``folder`` (``sandro.allow_folder``).

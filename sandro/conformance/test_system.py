@@ -595,9 +595,31 @@ def test_documents_are_found_under_their_own_name(system):
         msg(3, "sandro.request_action", read_request(f"{docs}/note.txt")),
     )
     log = (system.base / "sandrod.log").read_text()
-    assert found["result"] == {"path": docs}, (found, log)
+    assert found["result"]["path"] == docs, (found, log)
     assert read["result"]["code"] == "allowed", (read, log)
     assert "sheet" in json.dumps(read["result"]["result"])
+
+
+def test_the_old_documents_stay_open_after_the_folders_are_renamed(system):
+    home = pwd.getpwnam("hkt-anna").pw_dir
+    old, new = f"{home}/Documents", f"{home}/Документи"
+    root(
+        "sh",
+        "-c",
+        f"mkdir -p {old} && echo minutes > {old}/old.txt && chown -R hkt-anna:hkt-anna {old}",
+    )
+    try:
+        found, read = documents_of_anna(
+            system,
+            new,
+            msg(2, "sandro.documents_dir"),
+            msg(3, "sandro.request_action", read_request(f"{old}/old.txt")),
+        )
+        assert found["result"] == {"path": new, "old": old}, found
+        assert read["result"]["code"] == "allowed", read
+        assert "minutes" in json.dumps(read["result"]["result"])
+    finally:
+        root("rm", "-rf", old)
 
 
 def test_documents_outside_the_home_are_not_opened_by_themselves(system):
