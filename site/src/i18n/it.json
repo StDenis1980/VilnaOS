@@ -396,9 +396,5 @@
   "gloxi_try": "Prova Gloxi",
   "card_settings_shot_alt": "La finestra di Sandro: Gloxi chiede il permesso di cambiare tema chiaro o scuro.",
   "card_settings_shot_cap": "Gloxi 0.2.0 chiede il permesso prima di cambiare tema.",
-  "card_settings_say": "«Attiva il tema scuro.»",
-  "preinstall_h": "Controlla prima di installare Vilna",
-  "preinstall_erase": "Controlla quale disco scegli. Se scegli di cancellare l’intero disco, verrà cancellato tutto il suo contenuto.",
-  "preinstall_backup": "Copia prima tutto ciò che ti serve su un altro disco o su una chiavetta USB.",
-  "preinstall_bitlocker": "Se conservi Windows cifrato con BitLocker, salva prima la chiave di ripristino di BitLocker: Windows potrebbe chiederla dopo l’installazione di Vilna. La chiave si trova di solito nel tuo account Microsoft; su un computer di lavoro, chiedi all’amministratore."
+  "card_settings_say": "«Attiva il tema scuro.»"
 }

@@ -396,9 +396,5 @@
   "gloxi_try": "Try Gloxi",
   "card_settings_shot_alt": "The Sandro window: Gloxi asks for permission to switch the light or dark theme.",
   "card_settings_shot_cap": "Gloxi 0.2.0 asks for permission before changing the theme.",
-  "card_settings_say": "“Turn on the dark theme.”",
-  "preinstall_h": "Check before installing Vilna",
-  "preinstall_erase": "Check which disk you choose. If you choose to erase the whole disk, everything on it will be erased.",
-  "preinstall_backup": "First copy anything you need to another disk or a USB stick.",
-  "preinstall_bitlocker": "If you keep Windows encrypted with BitLocker, save the BitLocker recovery key first: Windows may ask for it after Vilna is installed. The key is usually in your Microsoft account; on a work computer, ask your administrator."
+  "card_settings_say": "“Turn on the dark theme.”"
 }

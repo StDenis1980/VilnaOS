@@ -396,9 +396,5 @@
   "gloxi_try": "Vyzkoušet Gloxi",
   "card_settings_shot_alt": "Okno Sandro: Gloxi žádá o svolení přepnout světlý nebo tmavý motiv.",
   "card_settings_shot_cap": "Gloxi 0.2.0 žádá o svolení, než změní motiv.",
-  "card_settings_say": "„Zapni tmavý režim.“",
-  "preinstall_h": "Zkontrolujte před instalací Vilna",
-  "preinstall_erase": "Zkontrolujte, který disk vybíráte. Pokud zvolíte smazání celého disku, smaže se vše, co na něm je.",
-  "preinstall_backup": "Nejprve zkopírujte vše, co potřebujete, na jiný disk nebo na USB flash disk.",
-  "preinstall_bitlocker": "Pokud si ponecháte Windows zašifrovaný pomocí BitLockeru, nejprve si uložte obnovovací klíč BitLockeru: po instalaci Vilna si o něj Windows může říct. Klíč bývá ve vašem účtu Microsoft; na pracovním počítači se obraťte na správce."
+  "card_settings_say": "„Zapni tmavý režim.“"
 }
