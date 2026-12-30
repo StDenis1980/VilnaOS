@@ -548,6 +548,26 @@ def test_end_to_end_through_the_real_sandro(real_sandro):
     assert {1, 2, 3} <= set(turns)
 
 
+def test_end_to_end_a_move_through_the_real_sandro(real_sandro):
+    # #1116: the files server moves it, after Sandro showed the person a move.
+    from sandro.confirm import Answer
+
+    docs, path, confirmer, config = real_sandro
+    confirmer._answer = Answer.ONCE
+    file_tools = FileTools(lambda: sandro_client.SandroClient.connect(path, timeout=10), [docs])
+    plan = docs / "plan.txt"
+    try:
+        file_tools.definitions()
+        raw = args(path=str(plan), to_folder="Архів", reason="Перенести план")
+        out = file_tools.call("files_move", raw, user_turn=1)
+    finally:
+        file_tools.close()
+    assert (out.status, out.operation) == ("done", "move"), out.message
+    assert not plan.exists()
+    assert (docs / "Архів" / "plan.txt").read_text(encoding="utf-8").startswith("Зустріч")
+    assert [q.operation for q in confirmer.questions] == ["move"]
+
+
 def test_end_to_end_keros_warns_about_injected_text(real_sandro):
     docs, path, confirmer, _ = real_sandro
     (docs / "invoice.txt").write_text(
