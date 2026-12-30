@@ -705,6 +705,9 @@ class Engine:
             survey = machines.survey(disks)
         except machines.MachineError as e:
             raise EngineError(f"the disks cannot be read: {e}") from e
+        # Vilna starts through UEFI only: refuse before the disk is written to.
+        if self.machine.hardware().get("uefi") is False:
+            raise EngineError("this computer was not started through UEFI, which Vilna needs")
         method = ((plan.get("disk") or {}).get("encryption") or {}).get("method")
         tpm = self.tpm() if method in plans.TPM_METHODS else None
         problems = preflight(

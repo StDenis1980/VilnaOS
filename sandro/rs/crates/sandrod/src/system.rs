@@ -322,9 +322,9 @@ impl Agents {
         }
     }
 
-    /// Ask the person's agent where `path` leads: sandrod itself sees no home
-    /// (`ProtectHome=yes`). No agent, an old one or no answer: None.
-    pub fn look(&self, uid: u32, path: &Path) -> Option<(PathBuf, bool)> {
+    /// One question to the person's agent that needs nobody to answer it.
+    /// No agent, an old one or no answer: None.
+    fn request(&self, uid: u32, method: &str, params: Value) -> Option<Value> {
         let (writer, pending) = {
             let links = self.links.lock().ok()?;
             let l = links.get(&uid)?;
@@ -333,16 +333,29 @@ impl Agents {
         let id = format!("look-{}", self.next.fetch_add(1, Ordering::Relaxed));
         let (tx, rx) = channel();
         pending.lock().ok()?.insert(id.clone(), tx);
-        let request = json!({"jsonrpc": "2.0", "id": id, "method": "sandro.agent.look",
-            "params": {"path": path.to_str()?}});
+        let request = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
         let reply = send(&writer, &request).then(|| rx.recv_timeout(LOOK_TIMEOUT));
         if let Ok(mut p) = pending.lock() {
             p.remove(&id);
         }
-        let reply = reply?.ok()?;
+        reply?.ok()
+    }
+
+    /// Ask the person's agent where `path` leads: sandrod itself sees no home
+    /// (`ProtectHome=yes`).
+    pub fn look(&self, uid: u32, path: &Path) -> Option<(PathBuf, bool)> {
+        let params = json!({"path": path.to_str()?});
+        let reply = self.request(uid, "sandro.agent.look", params)?;
         let real = reply.pointer("/result/real")?.as_str()?;
         let dir = reply.pointer("/result/folder")?.as_bool()?;
         Some((PathBuf::from(real), dir))
+    }
+
+    /// The person's Downloads folder, under the name their language gives it.
+    pub fn download_dir(&self, uid: u32) -> Option<PathBuf> {
+        let reply = self.request(uid, "sandro.agent.download_dir", json!({}))?;
+        let path = PathBuf::from(reply.pointer("/result/path")?.as_str()?);
+        path.is_absolute().then_some(path)
     }
 
     /// Show the question on the person's screen and wait for the answer.
@@ -446,6 +459,10 @@ impl Confirmer for AgentConfirmer {
 
     fn look(&self, path: &Path) -> Option<(PathBuf, bool)> {
         self.agents.look(self.uid, path)
+    }
+
+    fn download_dir(&self) -> Option<PathBuf> {
+        self.agents.download_dir(self.uid)
     }
 }
 

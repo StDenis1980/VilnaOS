@@ -82,6 +82,10 @@ PROBLEMS = {
     # Warnings: they do not block.
     "no_encryption": "Without encryption anyone who has the disk can read your files.",
     "removable": "The chosen disk is removable, such as a USB disk.",
+    "no_uefi": (
+        "This computer was started the old way (BIOS), not UEFI. Vilna needs UEFI: restart and "
+        "choose the UEFI entry of the USB stick, or turn UEFI on in the computer's settings."
+    ),
     "secure_boot_off": (
         "Secure Boot is off: the computer does not check what starts it. Vilna installs either way."
     ),
@@ -184,6 +188,8 @@ class Summary:
     disk: str | None = None
     # True when the plan erases something (the screen asks for a tick then).
     erases: bool = False
+    # What the computer is like (precheck.Item), filled by the Sandro screen.
+    computer: list[Any] = field(default_factory=list)
 
     @property
     def ready(self) -> bool:

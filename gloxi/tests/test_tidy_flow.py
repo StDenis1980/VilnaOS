@@ -237,6 +237,15 @@ def test_a_home_gloxi_cannot_look_into_is_left_to_the_files_program(unallowed, m
     assert [c["operation"] for c in sandro.calls] == ["tidy_plan", "move"]
 
 
+def test_the_downloads_folder_is_asked_for_by_its_own_name(unallowed):
+    # gloxid cannot read user-dirs.dirs: Sandro knows what the folder is called (#1049).
+    sandro, t, home = unallowed
+    sandro.download_dir = lambda: str(home / "Завантаження")
+    (home / "Завантаження").mkdir()
+    run(t)
+    assert [path for path, _ in sandro.asked_folders] == [str(home / "Завантаження")]
+
+
 def test_in_a_sandbox_the_person_picks_the_folder_first(unallowed):
     sandro, t, home = unallowed
     picked = home / "Downloads"

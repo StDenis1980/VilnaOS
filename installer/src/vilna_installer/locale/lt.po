@@ -1048,3 +1048,51 @@ msgstr "Šis kompiuteris pasitiki tik 2011 m. „Microsoft“ sertifikatu, kurio
 
 msgid "This computer may not get future updates of the list of trusted boot programs. An update from the computer's maker can change that."
 msgstr "Šis kompiuteris gali negauti būsimų patikimų paleidimo programų sąrašo naujinimų. Tai gali pakeisti kompiuterio gamintojo naujinimas."
+
+msgid "This computer"
+msgstr "Šis kompiuteris"
+
+msgid "Nothing on the disks has been changed yet."
+msgstr "Diskuose dar niekas nepakeista."
+
+msgid "Secure Boot is on, and this computer trusts the certificate Vilna starts with."
+msgstr "Secure Boot įjungtas, ir šis kompiuteris pasitiki sertifikatu, su kuriuo paleidžiama Vilna."
+
+msgid "Secure Boot is on. The certificates this computer trusts could not be read."
+msgstr "Secure Boot įjungtas. Nepavyko nuskaityti, kuriais sertifikatais pasitiki šis kompiuteris."
+
+msgid "Vilna could not tell whether Secure Boot is on."
+msgstr "Vilna nepavyko nustatyti, ar Secure Boot įjungtas."
+
+msgid "Vilna could not look at the disks, so it cannot say whether Windows is on them."
+msgstr "Vilna nepavyko apžiūrėti diskų, todėl neaišku, ar juose yra „Windows“."
+
+msgid "No Windows was found on the disks."
+msgstr "Diskuose „Windows“ nerasta."
+
+msgid "Windows is on {disk}. It is erased only if you choose to erase it."
+msgstr "„Windows“ yra diske {disk}. Ji bus ištrinta tik tada, jei pasirinksite ją ištrinti."
+
+msgid "Windows is on {disk} and will be erased, with all its files."
+msgstr "„Windows“ yra diske {disk} ir bus ištrinta su visais failais."
+
+msgid "Windows is on {disk}. Vilna does not change that disk."
+msgstr "„Windows“ yra diske {disk}. Vilna šio disko nekeičia."
+
+msgid "Windows is on {disk}, where Vilna goes. The list of changes says which partitions are erased and which stay."
+msgstr "„Windows“ yra diske {disk}, į kurį diegiama Vilna. Pakeitimų sąraše nurodyta, kurie skaidiniai bus ištrinti, o kurie liks."
+
+msgid "Windows on {disk} is encrypted with BitLocker. Before you go on, make sure you have its recovery key: Windows may ask for it after Vilna is installed. It is usually in your Microsoft account (account.microsoft.com/devices/recoverykey); on a work computer, ask your administrator."
+msgstr "„Windows“ diske {disk} užšifruota su „BitLocker“. Prieš tęsdami įsitikinkite, kad turite atkūrimo raktą: įdiegus Vilna „Windows“ gali jo paprašyti. Paprastai jis yra jūsų „Microsoft“ paskyroje (account.microsoft.com/devices/recoverykey); darbo kompiuteryje paklauskite administratoriaus."
+
+msgid "Windows on {disk} is not encrypted with BitLocker."
+msgstr "„Windows“ diske {disk} neužšifruota su „BitLocker“."
+
+msgid "This computer was started the old way (BIOS), not UEFI. Vilna needs UEFI: restart and choose the UEFI entry of the USB stick, or turn UEFI on in the computer's settings."
+msgstr "Šis kompiuteris paleistas senuoju būdu (BIOS), o ne per UEFI. Vilna reikia UEFI: paleiskite iš naujo ir pasirinkite USB atmintuko UEFI įrašą arba įjunkite UEFI kompiuterio nustatymuose."
+
+msgid "{disk} has Windows files (NTFS or BitLocker). Vilna could not tell whether Windows itself is installed there."
+msgstr "Diske {disk} yra „Windows“ failų (NTFS arba „BitLocker“). Vilna nepavyko nustatyti, ar jame įdiegta pati „Windows“."
+
+msgid "A partition on {disk} is locked with BitLocker. Before you go on, make sure you have its password or recovery key."
+msgstr "Vienas disko {disk} skaidinys užrakintas su „BitLocker“. Prieš tęsdami įsitikinkite, kad turite jo slaptažodį arba atkūrimo raktą."

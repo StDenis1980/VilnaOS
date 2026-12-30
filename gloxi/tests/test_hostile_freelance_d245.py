@@ -41,7 +41,7 @@ from typing import Any
 
 import pytest
 
-from gloxi import freelance
+from gloxi import freelance, tidy_flow
 from gloxi.llm import ModelError, ModelUnavailable
 from gloxi.tools import FILES_TOOL, ToolOutcome
 
@@ -94,6 +94,9 @@ class Tools:
     """The file tools as far as the recipes use them; every call is recorded."""
 
     home = Path(HOME)
+
+    def download_dir(self):
+        return tidy_flow.download_dir(self.home)
 
     def __init__(
         self,

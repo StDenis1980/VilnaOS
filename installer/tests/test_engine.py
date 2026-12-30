@@ -364,6 +364,15 @@ def test_nothing_is_written_when_the_plan_cannot_be_installed(setup, change, sec
     assert data["state"] == "failed" and data["disk_changed"] is False
 
 
+def test_nothing_is_written_on_a_computer_started_without_uefi(setup):
+    engine, system, progress, _ = make(setup)
+    real = engine.machine.hardware
+    engine.machine.hardware = lambda: {**real(), "uefi": False}
+    with pytest.raises(eng.EngineError, match="UEFI") as e:
+        engine.install()
+    assert not e.value.touched and system.argvs() == []
+
+
 def test_a_plan_changed_after_the_sandro_screen_is_refused(setup):
     engine, system, *_ = make(setup, digest="0" * 64)
     with pytest.raises(eng.EngineError, match="not the one confirmed"):

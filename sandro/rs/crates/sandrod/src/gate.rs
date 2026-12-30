@@ -155,6 +155,12 @@ pub trait Confirmer: Send + Sync {
     fn look(&self, path: &Path) -> Option<(PathBuf, bool)> {
         crate::folders::look_here(path)
     }
+
+    /// The person's Downloads folder, for `sandro.download_dir`. None when
+    /// only Gloxi itself can tell (it then runs as the person).
+    fn download_dir(&self) -> Option<PathBuf> {
+        None
+    }
 }
 
 /// No way to ask the person: every question is answered "no".
@@ -746,6 +752,13 @@ impl Gate {
         let restart_needed = !self.tools.roots_changed();
         Ok(json!({"path": folder, "code": "done", "already": false,
             "restart_needed": restart_needed}))
+    }
+
+    /// `sandro.download_dir`: what the person's Downloads folder is called,
+    /// or null. A name only; using the folder still needs their "yes".
+    pub fn download_dir(&self) -> Value {
+        let path = self.confirmer.download_dir();
+        json!({ "path": path.map(|p| p.display().to_string()) })
     }
 
     /// `sandro.folders`: what the person allowed on request, for their window.

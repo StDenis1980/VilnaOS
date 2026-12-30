@@ -598,6 +598,28 @@ class FileTools:
         """Whether Sandro runs, so that Gloxi can ask the person for one more folder."""
         return not self._lost and self._available()
 
+    def download_dir(self) -> Path:
+        """The person's Downloads folder, under the name their language gives it.
+
+        gloxid cannot read their home (ADR 0025), so it asks Sandro; where that
+        is not possible, Gloxi reads the person's user-dirs itself.
+        """
+        from gloxi.tidy_flow import download_dir
+
+        if self.home is not None:
+            client = None
+            try:
+                client = self._connect()
+                found = client.download_dir()
+                if found and Path(found).is_absolute():
+                    return Path(found)
+            except Exception:  # noqa: BLE001 - an older Sandro, or none
+                pass
+            finally:
+                if client is not None:
+                    client.close()
+        return download_dir(self.home)
+
     def ask_folder(self, folder: Path, reason: str, *, name: str | None = None) -> FolderAnswer:
         """Ask the person to let Gloxi work in ``folder`` (``sandro.allow_folder``).
 

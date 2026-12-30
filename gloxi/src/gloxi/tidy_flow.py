@@ -250,7 +250,7 @@ class TidyFlow:
         )
 
     def run(self, text: str) -> Iterator[str]:
-        wanted = download_dir(self.tools.home)
+        wanted = self.tools.download_dir()
         folder = allowed_downloads(self.tools, wanted)
         if folder is None:
             granted: Path | None = None
