@@ -804,6 +804,9 @@ msgstr "Element"
 msgid "Text now"
 msgstr "Tekst teraz"
 
+msgid "How the program describes this action now"
+msgstr "Jak program opisuje teraz to działanie"
+
 msgid "Turn one event sound on or off"
 msgstr "Włączyć lub wyłączyć jeden dźwięk zdarzenia"
 

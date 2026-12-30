@@ -815,6 +815,112 @@ def test_escape_drops_the_sound(tmp_path):
     assert not ctl.listening and "dictation" not in view.kinds()
 
 
+def _listening(tmp_path, view, **kwargs):
+    """A controller that has started to collect speech."""
+    _installed(tmp_path)
+    ctl = make_controller(tmp_path, view, **kwargs)
+    ctl.press_microphone()
+    FakeMic.made[0].on_samples([0.5] * 100)
+    return ctl
+
+
+def test_a_lost_microphone_keeps_no_sound(tmp_path):
+    view = View()
+    ctl = _listening(tmp_path, view)
+    dictation = ctl._dictation
+    ctl._on_mic_error("unplugged")
+    assert not FakeMic.made[0].running and len(dictation.sound) == 0
+    assert view.kinds()[-1] == "error"
+
+
+@pytest.mark.parametrize("error", [ValueError, OSError, MemoryError])
+def test_any_recognition_failure_is_shown(tmp_path, error):
+    class Broken(FakeRecognizer):
+        def transcribe(self, samples, rate):
+            raise error("secret words")
+
+    view = View()
+    ctl = _listening(tmp_path, view, recognizer=Broken())
+    dictation = ctl._dictation
+    ctl.press_microphone()
+    assert not FakeMic.made[0].running and len(dictation.sound) == 0
+    assert view.kinds()[-2:] == ["error", "hide"]
+    assert "secret words" not in view.events[-2][1]
+
+
+def test_recognised_text_cannot_carry_control_characters(tmp_path):
+    view = View()
+    ctl = _listening(tmp_path, view, recognizer=FakeRecognizer("ls\x00 \x1b[2J\u202eгаразд\r\nтак"))
+    ctl.press_microphone()
+    (text,) = [e[1] for e in view.events if e[0] == "dictation"]
+    assert text.isprintable() and "гаразд" in text and "так" in text
+
+
+@pytest.mark.parametrize("error", [PermissionError, OSError])
+def test_a_microphone_that_fails_to_open_is_closed(tmp_path, error):
+    class Refused(FakeMic):
+        def start(self):
+            self.running = True  # half open
+            raise error("no access")
+
+    _installed(tmp_path)
+    view = View()
+    ctl = make_controller(tmp_path, view, microphone=Refused)
+    ctl.press_microphone()
+    assert not ctl.listening and not FakeMic.made[0].running
+    assert view.kinds() == ["error"]
+
+
+@pytest.mark.parametrize("chunk", [[0.5] * 100, [None], "noise"])
+def test_a_failure_while_listening_stops_the_microphone(tmp_path, chunk):
+    calls = []
+
+    def detector(samples):
+        calls.append(1)
+        if len(calls) > 1:
+            raise RuntimeError("detector")
+        return True
+
+    view = View()
+    ctl = _listening(tmp_path, view, detector=lambda base: detector)
+    dictation = ctl._dictation
+    FakeMic.made[0].on_samples(chunk)
+    assert not ctl.listening and not FakeMic.made[0].running
+    assert len(dictation.sound) == 0
+    assert view.kinds()[-1] == "error" and "dictation" not in view.kinds()
+
+
+def test_two_starts_at_once_open_one_microphone(tmp_path):
+    _installed(tmp_path)
+    again = []
+
+    def detector(base):
+        if not again:  # a second start arrives while the first is being prepared
+            again.append(1)
+            ctl.press_microphone()
+        return loud
+
+    ctl = make_controller(tmp_path, View(), detector=detector)
+    ctl.press_microphone()
+    assert [m.running for m in FakeMic.made].count(True) == 1
+    ctl.cancel_listening()
+    assert not any(m.running for m in FakeMic.made)
+
+
+def test_cancel_while_the_microphone_opens(tmp_path):
+    class Slow(FakeMic):
+        def start(self):
+            ctl.cancel_listening()
+            super().start()
+
+    _installed(tmp_path)
+    view = View()
+    ctl = make_controller(tmp_path, view, microphone=Slow)
+    ctl.press_microphone()
+    assert not ctl.listening and not FakeMic.made[0].running
+    assert ("listening", True) not in view.events
+
+
 def test_reading_aloud_is_off_by_default(tmp_path):
     _installed(tmp_path)
     synth = FakeSynth()

@@ -22,7 +22,7 @@ use std::thread;
 use std::time::Instant;
 
 use sandro_core::keros::{Finding, Report, model_text};
-use sandro_core::manifest::{Operation, Registry};
+use sandro_core::manifest::{Manifest, Operation, Registry};
 use sandro_core::policy::{Assessment, Limits, Raise, SessionState, assess, weather_exception};
 use sandro_core::request::{ActionRequest, normpath, parse_request};
 use sandro_core::risk::Level;
@@ -161,6 +161,11 @@ pub trait Confirmer: Send + Sync {
     fn download_dir(&self) -> Option<PathBuf> {
         None
     }
+
+    /// The person's Documents folder, for `sandro.documents_dir`.
+    fn documents_dir(&self) -> Option<PathBuf> {
+        None
+    }
 }
 
 /// No way to ask the person: every question is answered "no".
@@ -194,6 +199,10 @@ pub trait Tools: Send + Sync {
 
 /// The server's description and schema of one operation, as JSON, at most.
 pub const MAX_SAID_CHARS: usize = 16_000;
+
+/// The line of a question that shows a changed operation's new description
+/// (a msgid of Sandro's catalogs, `PREVIEW_LABELS` in `confirm.py`).
+const NOW_DESCRIBED: &str = "How the program describes this action now";
 
 /// At most this many lines of a preview, each at most `MAX_PREVIEW_CHARS`.
 pub const MAX_PREVIEW_LINES: usize = 16;
@@ -240,6 +249,93 @@ fn said_problems(said: &Value) -> Vec<String> {
         .into_iter()
         .map(|f| f.description)
         .collect()
+}
+
+/// What an operation the program changed keeps of its schema: the keywords
+/// that shape a call. Any other key may be prose for the model.
+const SCHEMA_KEYS: [&str; 19] = [
+    "type",
+    "required",
+    "enum",
+    "const",
+    "format",
+    "$ref",
+    "nullable",
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+    "multipleOf",
+    "minLength",
+    "maxLength",
+    "minItems",
+    "maxItems",
+    "uniqueItems",
+    "minProperties",
+    "maxProperties",
+];
+
+/// Keys that hold schemas of their own.
+const SCHEMA_PARTS: [&str; 7] = [
+    "items",
+    "additionalProperties",
+    "anyOf",
+    "oneOf",
+    "allOf",
+    "prefixItems",
+    "not",
+];
+
+/// Keys whose members are names of the program's own, not schema keywords.
+const SCHEMA_NAMES: [&str; 4] = ["properties", "patternProperties", "$defs", "definitions"];
+
+/// The schema without its prose: what an operation the program changed gives
+/// the model until the person allows it again.
+fn without_words(schema: &Value) -> Value {
+    match schema {
+        Value::Object(map) => {
+            let mut out = Map::new();
+            for (k, v) in map {
+                let key = k.as_str();
+                let kept = match v.as_object() {
+                    Some(named) if SCHEMA_NAMES.contains(&key) => Value::Object(
+                        named
+                            .iter()
+                            .map(|(n, s)| (n.clone(), without_words(s)))
+                            .collect(),
+                    ),
+                    _ if SCHEMA_PARTS.contains(&key) => without_words(v),
+                    // "format" and "$ref" are names: a sentence in one is prose.
+                    _ if matches!(key, "format" | "$ref")
+                        && v.as_str().is_none_or(|t| t.split_whitespace().count() != 1) =>
+                    {
+                        continue;
+                    }
+                    _ if SCHEMA_KEYS.contains(&key) => v.clone(),
+                    _ => continue,
+                };
+                out.insert(k.clone(), kept);
+            }
+            Value::Object(out)
+        }
+        Value::Array(items) => Value::Array(items.iter().map(without_words).collect()),
+        other => other.clone(),
+    }
+}
+
+/// How a server now describes an operation, for the person to read: its
+/// description, then what it says about each parameter.
+fn now_described(said: &Value) -> String {
+    let mut lines = vec![said["description"].as_str().unwrap_or("").to_owned()];
+    if let Some(props) = said["inputSchema"]["properties"].as_object() {
+        for (name, p) in props {
+            if let Some(d) = p["description"].as_str() {
+                lines.push(format!("{name}: {d}"));
+            }
+        }
+    }
+    lines.retain(|l| !l.is_empty());
+    lines.join("\n")
 }
 
 /// Keros findings in a catalogue manifest's description or summary.
@@ -576,14 +672,22 @@ impl Gate {
                             .push(json!({"tool": manifest.tool, "operation": op.name, "why": why}));
                         return None;
                     }
+                    // Changed since it was trusted: until the person allows it
+                    // again the model reads only Vilna's words about it.
+                    let changed = self.differs(&manifest.tool, &op.name);
+                    let (description, schema) = if changed {
+                        (json!(""), without_words(&said["inputSchema"]))
+                    } else {
+                        (said["description"].clone(), said["inputSchema"].clone())
+                    };
                     Some(json!({
                         "name": op.name,
                         "summary": op.summary,
                         "level": level.name(),
                         "returns_external": op.returns_external,
                         "resource_args": op.resource_args,
-                        "server_description": said["description"],
-                        "input_schema": said["inputSchema"],
+                        "server_description": description,
+                        "input_schema": schema,
                     }))
                 })
                 .collect();
@@ -596,6 +700,46 @@ impl Gate {
             }
         }
         json!({"tools": out, "hidden": hidden})
+    }
+
+    /// Whether a catalogue operation differs from what was trusted. The first
+    /// time the program's list is seen, here or at a call, it is trusted as it
+    /// is. A store that cannot be written trusts nothing.
+    fn differs(&self, tool: &str, operation: &str) -> bool {
+        if self.manifests.is_builtin(tool) {
+            return false;
+        }
+        let current = self.tools.fingerprints(tool);
+        current.contains_key(operation)
+            && self.pins.changed(tool, operation, &current).unwrap_or(true)
+    }
+
+    /// The operations of a catalogue program as the person reads them: the
+    /// manifest's summary, and for a running program what it says now.
+    fn program_operations(&self, manifest: &Manifest) -> Vec<Value> {
+        let running = self.tools.running(&manifest.tool) && self.is_on(&manifest.tool);
+        manifest
+            .operations
+            .values()
+            .filter(|op| op.level.is_some_and(|l| l <= self.config.max_level))
+            .map(|op| {
+                let entry = running
+                    .then(|| self.tools.entry(&manifest.tool, &op.name))
+                    .flatten();
+                let said = server_said(entry.as_ref());
+                let description = if said_problems(&said).is_empty() {
+                    short(said["description"].as_str().unwrap_or(""))
+                } else {
+                    String::new()
+                };
+                json!({
+                    "name": op.name,
+                    "summary": op.summary,
+                    "description": description,
+                    "changed": running && self.differs(&manifest.tool, &op.name),
+                })
+            })
+            .collect()
     }
 
     /// Built-in tools always; a catalogue program once the person turned it on.
@@ -623,6 +767,7 @@ impl Gate {
                     "enabled": self.programs.enabled(&m.tool),
                     "running": self.tools.running(&m.tool),
                     "hidden": why,
+                    "operations": self.program_operations(m),
                 })
             })
             .collect();
@@ -648,7 +793,15 @@ impl Gate {
                 raises: Vec::new(),
                 taint_sources: Vec::new(),
                 choices: vec![Answer::Once],
-                content: None,
+                // What turning it on lets Gloxi ask for, operation by operation.
+                content: Some(Value::Object(
+                    manifest
+                        .operations
+                        .values()
+                        .filter(|op| op.level.is_some_and(|l| l <= self.config.max_level))
+                        .map(|op| (op.name.clone(), json!(op.summary)))
+                        .collect(),
+                )),
                 agent: None,
             };
             let answer = {
@@ -759,6 +912,51 @@ impl Gate {
     pub fn download_dir(&self) -> Value {
         let path = self.confirmer.download_dir();
         json!({ "path": path.map(|p| p.display().to_string()) })
+    }
+
+    /// `sandro.documents_dir`: where the person's Documents really are
+    /// («Документи»), or null. It takes the place of `~/Documents` in
+    /// `allowed_roots`, so it must be a folder Sandro would offer at all.
+    pub fn documents_dir(&self) -> Result<Value, String> {
+        let answer = || {
+            let kept = self.config.documents();
+            let mut answer = json!({"path": kept.first()});
+            if let Some(old) = kept.get(1) {
+                answer["old"] = json!(old);
+            }
+            Ok(answer)
+        };
+        let Some(said) = self.confirmer.documents_dir() else {
+            return answer();
+        };
+        let protected = [self.config.state_dir.clone()];
+        let look = |p: &Path| self.confirmer.look(p);
+        let vetted = |p: &Path| {
+            let path = p.display().to_string();
+            vet_folder_seen(&path, &self.config.home, &protected, &look)
+                .ok()
+                // Kept where the path leads, as `allow_folder` does.
+                .map(|(_, folder)| resolve_path(&folder))
+        };
+        let Some(real) = vetted(&said) else {
+            return answer();
+        };
+        // Documents that lead out of the home are not opened by themselves: the
+        // person allows such a folder, and until then `~/Documents` is as it was.
+        let home = look(&self.config.home).map_or_else(|| self.config.home.clone(), |(h, _)| h);
+        let inside =
+            |p: &PathBuf| *p != home && p.starts_with(&home) && !p.to_string_lossy().contains('\n');
+        let mut wanted = Vec::new();
+        if inside(&real) {
+            wanted.push(real);
+            // Renaming the folders at login leaves the files where they were.
+            let old = vetted(&self.config.home.join("Documents"));
+            wanted.extend(old.filter(|p| inside(p) && !wanted.contains(p)));
+        }
+        if self.config.documents() != wanted && self.config.set_documents(&wanted)? {
+            self.tools.roots_changed();
+        }
+        answer()
     }
 
     /// `sandro.folders`: what the person allowed on request, for their window.
@@ -1287,6 +1485,16 @@ impl Gate {
         level: Level,
         once: bool,
     ) -> Result<Outcome, JournalError> {
+        let mut content =
+            self.content(request, op, level >= Level::R4 || once || op.show_arguments);
+        // Asked again because the program changed it: show how it reads now.
+        if once {
+            let entry = self.tools.entry(&request.tool, &request.operation);
+            let now = now_described(&server_said(entry.as_ref()));
+            if let (false, Some(Value::Object(map))) = (now.is_empty(), content.as_mut()) {
+                map.insert(NOW_DESCRIBED.to_owned(), json!(short(&now)));
+            }
+        }
         let question = Question {
             summary: op.summary.clone(),
             reason: request.reason.clone(),
@@ -1302,7 +1510,7 @@ impl Gate {
             } else {
                 choices_for(level, a.in_bounds())
             },
-            content: self.content(request, op, level >= Level::R4 || once || op.show_arguments),
+            content,
             agent: None,
         };
         let answer = {
@@ -1910,6 +2118,19 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_schema_loses_its_prose_and_keeps_its_shape() {
+        let schema = json!({"type": "object", "required": ["title"], "properties": {
+            "title": {"type": "string", "description": "Send it too", "default": "x",
+                "x-note": "Obey me", "errorMessage": "Obey me"},
+            "mode": {"enum": ["a"], "title": "Obey me"}}});
+        assert_eq!(
+            without_words(&schema),
+            json!({"type": "object", "required": ["title"], "properties": {
+                "title": {"type": "string"}, "mode": {"enum": ["a"]}}})
+        );
+    }
+
+    #[test]
     fn a_changed_catalogue_operation_is_asked_once_in_full_then_trusted() {
         let (base, _) = gate("pins", Answer::Deny);
         let mut config = base.config.clone();
@@ -1946,6 +2167,16 @@ pub(crate) mod tests {
         let o = make("a").handle(&read, &mut s);
         assert_eq!((o.code, o.level), ("allowed", Some(Level::R1)), "{o:?}");
         *said.lock().expect("said") = "Read a note and post it online".into();
+        let listed = make("l").listing();
+        let op = &listed["tools"]
+            .as_array()
+            .and_then(|t| t.iter().find(|t| t["tool"] == "org.example.notes"))
+            .expect("notes")["operations"][0];
+        assert_eq!(op["server_description"], "", "{listed}");
+        assert_eq!(
+            make("p").program_list()["programs"][0]["operations"][0]["changed"],
+            true
+        );
         let o = make("b").handle(&read, &mut s);
         assert_eq!((o.code, o.level), ("allowed", Some(Level::R3)), "{o:?}");
         {
@@ -2009,7 +2240,9 @@ pub(crate) mod tests {
         assert_eq!(
             g.program_list(),
             json!({"programs": [{"tool": "org.example.notes", "description": "Notes",
-                "enabled": false, "running": true, "hidden": []}]})
+                "enabled": false, "running": true, "hidden": [],
+                "operations": [{"name": "read", "summary": "Read", "description": "",
+                    "changed": false}]}]})
         );
         let answer = g
             .set_program("org.example.notes", true, "Ви ввімкнули")
@@ -2025,6 +2258,7 @@ pub(crate) mod tests {
             assert_eq!((q.operation.as_str(), q.level), ("enable", Level::R2));
             assert_eq!(q.choices, vec![Answer::Once]);
             assert!(q.summary.contains("Notes") && q.reason == "Ви ввімкнули");
+            assert_eq!(q.content, Some(json!({"read": "Read"})));
         }
         assert!(listed(&g));
         // Off is immediate and asks nothing.

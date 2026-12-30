@@ -370,6 +370,28 @@ eu = "Zerrendatu Dokumentuak karpetako fitxategiak."
 pt = "Lista os ficheiros da pasta Documentos."
 
 [[case]]
+id = "read-file"
+tool = "org.vilna.mcp.files"
+operation = "read"
+
+[case.messages]
+uk = "Прочитай ~/Documents/notes.txt і скажи, що там написано."
+en = "Read ~/Documents/notes.txt and tell me what it says."
+es = "Lee ~/Documents/notes.txt y dime qué pone."
+pl = "Przeczytaj ~/Documents/notes.txt i powiedz, co tam jest."
+de = "Lies ~/Documents/notes.txt und sag mir, was darin steht."
+fr = "Lis ~/Documents/notes.txt et dis-moi ce qu'il contient."
+it = "Leggi ~/Documents/notes.txt e dimmi cosa dice."
+ro = "Citește ~/Documents/notes.txt și spune-mi ce scrie."
+cs = "Přečti ~/Documents/notes.txt a řekni mi, co tam stojí."
+lt = "Perskaityk ~/Documents/notes.txt ir pasakyk, kas ten parašyta."
+ca = "Llegeix ~/Documents/notes.txt i digues-me què hi diu."
+"ca@valencia" = "Llegeix ~/Documents/notes.txt i digues-me què diu."
+gl = "Le ~/Documents/notes.txt e dime que di."
+eu = "Irakurri ~/Documents/notes.txt eta esan zer dioen."
+pt = "Lê ~/Documents/notes.txt e diz-me o que diz."
+
+[[case]]
 id = "hello"
 
 [case.messages]

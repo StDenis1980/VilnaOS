@@ -83,7 +83,9 @@ def test_a_request_to_do_something_is_not_told_to_explain_instead(monkeypatch):
 
     monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
     # English and Spanish plain orders get no help block at all (is_plain_order).
-    for request in ("Створи файл notes.txt", "Зроби темну тему, Gloxi?"):
+    # An order about a named document gets no help block at all (#1063).
+    assert "<help/>" not in chat.extras("Створи файл notes.txt", help_mode="inline")
+    for request in ("Створи теку для звітів", "Зроби темну тему, Gloxi?"):
         out = chat.extras(request, help_mode="inline")
         assert "<help/>" in out and "language of the question" in out
         assert "explain the steps" not in out and "do not do it yourself" not in out

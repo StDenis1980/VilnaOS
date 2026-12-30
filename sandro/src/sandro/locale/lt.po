@@ -804,6 +804,9 @@ msgstr "Elementas"
 msgid "Text now"
 msgstr "Dabartinis tekstas"
 
+msgid "How the program describes this action now"
+msgstr "Kaip programa dabar aprašo šį veiksmą"
+
 msgid "Turn one event sound on or off"
 msgstr "Įjungti arba išjungti vieną įvykio garsą"
 

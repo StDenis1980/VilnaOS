@@ -298,6 +298,9 @@ def test_catalogue_programs_are_off_until_turned_on(tmp_path):
                 "enabled": False,
                 "running": False,
                 "hidden": [],
+                "operations": [
+                    {"name": "read", "summary": "Read a file", "description": "", "changed": False}
+                ],
             }
             r = call(client, "org.example.files", "read", [h.docs / "a.txt"], {"path": "a.txt"})
             assert (r["decision"], r["code"]) == ("denied", "denied_no_tool")

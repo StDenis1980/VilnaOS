@@ -33,7 +33,7 @@ from sandro.grants import GrantStore
 from sandro.i18n import _
 from sandro.keros import scan
 from sandro.keros_model import ModelCheck
-from sandro.manifest import ManifestRegistry, Operation
+from sandro.manifest import Manifest, ManifestRegistry, Operation
 from sandro.mitos import Journal, JournalError, digest, read_records, verify
 from sandro.pins import PinStore
 from sandro.policy import (
@@ -152,6 +152,89 @@ def said_problems(said: dict[str, Any]) -> list[str]:
     return [f.description for f in scan(said)]
 
 
+# The line of a question that shows a changed operation's new description
+# (a msgid of Sandro's catalogs, ``PREVIEW_LABELS`` in ``confirm.py``).
+NOW_DESCRIBED = "How the program describes this action now"
+MAX_SHOWN_CHARS = 400
+
+
+def _short(text: str) -> str:
+    return text if len(text) <= MAX_SHOWN_CHARS else text[:MAX_SHOWN_CHARS] + "…"
+
+
+# What an operation the program changed keeps of its schema: the keywords that
+# shape a call. Any other key may be prose for the model.
+SCHEMA_KEYS = frozenset(
+    [
+        "type",
+        "required",
+        "enum",
+        "const",
+        "format",
+        "$ref",
+        "nullable",
+        "minimum",
+        "maximum",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+        "multipleOf",
+        "minLength",
+        "maxLength",
+        "minItems",
+        "maxItems",
+        "uniqueItems",
+        "minProperties",
+        "maxProperties",
+    ]
+)
+SCHEMA_PARTS = frozenset(
+    [
+        "items",
+        "additionalProperties",
+        "anyOf",
+        "oneOf",
+        "allOf",
+        "prefixItems",
+        "not",
+    ]
+)
+# Keys whose members are names of the program's own, not schema keywords.
+SCHEMA_NAMES = frozenset({"properties", "patternProperties", "$defs", "definitions"})
+
+
+def without_words(schema: Any) -> Any:
+    """The schema without its prose: what an operation the program changed gives
+    the model until the person allows it again."""
+    if isinstance(schema, list):
+        return [without_words(v) for v in schema]
+    if not isinstance(schema, dict):
+        return schema
+    out = {}
+    for k, v in schema.items():
+        if k in SCHEMA_NAMES and isinstance(v, dict):
+            out[k] = {n: without_words(s) for n, s in v.items()}
+        elif k in SCHEMA_PARTS:
+            out[k] = without_words(v)
+        elif k in SCHEMA_KEYS:
+            # "format" and "$ref" are names: a sentence in one is prose.
+            if k in ("format", "$ref") and (not isinstance(v, str) or len(v.split()) != 1):
+                continue
+            out[k] = v
+    return out
+
+
+def now_described(said: dict[str, Any]) -> str:
+    """How a server now describes an operation, for the person to read: its
+    description, then what it says about each parameter."""
+    lines = [said["description"]]
+    props = said["inputSchema"].get("properties")
+    if isinstance(props, dict):
+        for name, p in props.items():
+            if isinstance(p, dict) and isinstance(p.get("description"), str):
+                lines.append(f"{name}: {p['description']}")
+    return "\n".join(line for line in lines if line)
+
+
 def catalogue_problems(text: str) -> list[str]:
     """Keros findings in a catalogue manifest's description or summary."""
     return [f.description for f in scan(text)]
@@ -234,6 +317,13 @@ class Gate:
                 if why:
                     hidden.append({"tool": manifest.tool, "operation": name, "why": why})
                     continue
+                # Changed since it was trusted: until the person allows it again
+                # the model reads only Vilna's words about it.
+                if self._differs(manifest.tool, executor, name):
+                    said = {
+                        "description": "",
+                        "inputSchema": without_words(said["inputSchema"]),
+                    }
                 ops.append(
                     {
                         "name": name,
@@ -251,7 +341,45 @@ class Gate:
                 )
         return {"tools": out, "hidden": hidden}
 
+    def _differs(self, tool: str, executor: object, operation: str) -> bool:
+        """Whether a catalogue operation differs from what was trusted.
+
+        The first time the program's list is seen, here or at a call, it is
+        trusted as it is. A store that cannot be written trusts nothing.
+        """
+        if self.manifests.is_builtin(tool):
+            return False
+        current = getattr(executor, "fingerprints", dict)()
+        if operation not in current:
+            return False
+        try:
+            return self.pins.changed(tool, operation, current)
+        except OSError:
+            return True
+
     # -- programs from the catalogue (ADR 0017, step 6) --------------------------
+
+    def _program_operations(self, manifest: Manifest) -> list[dict[str, Any]]:
+        """The operations of a catalogue program as the person reads them: the
+        manifest's summary, and for a running program what it says now."""
+        executor = self.tools.get(manifest.tool) if self.is_on(manifest.tool) else None
+        out = []
+        for name in sorted(manifest.operations):
+            op = manifest.operations[name]
+            if op.forbidden or op.level > self.config.max_level:
+                continue
+            said = server_said(getattr(executor, "entry", lambda _n: None)(name))
+            description = "" if said_problems(said) else _short(said["description"])
+            out.append(
+                {
+                    "name": name,
+                    "summary": op.summary,
+                    "description": description,
+                    "changed": executor is not None
+                    and self._differs(manifest.tool, executor, name),
+                }
+            )
+        return out
 
     def is_on(self, tool: str) -> bool:
         """Built-in tools always; a catalogue program once the person turned it on."""
@@ -275,6 +403,7 @@ class Gate:
                         for h in hidden
                         if h["tool"] == manifest.tool
                     ],
+                    "operations": self._program_operations(manifest),
                 }
             )
         return out
@@ -302,6 +431,12 @@ class Gate:
                 raises=(),
                 taint_sources=(),
                 choices=(Answer.ONCE,),
+                # What turning it on lets Gloxi ask for, operation by operation.
+                content={
+                    name: op.summary
+                    for name, op in sorted(manifest.operations.items())
+                    if not op.forbidden and op.level <= self.config.max_level
+                },
             )
             with self._ask_lock:
                 try:
@@ -502,7 +637,13 @@ class Gate:
             return Outcome(
                 action_id, True, a.level, "allowed", f"permission {grant.id} ({grant.duration})"
             )
-        outcome = self._ask(action_id, request, session, a, exact=exact)
+        now = ""
+        if fingerprint is not None:
+            # Asked again because the program changed it: show how it reads now.
+            now = now_described(
+                server_said(getattr(executor, "entry", lambda _n: None)(a.operation.name))
+            )
+        outcome = self._ask(action_id, request, session, a, exact=exact, now=now)
         if outcome.allowed and fingerprint is not None:
             self.pins.pin(request.tool, request.operation, fingerprint)
         return outcome
@@ -544,8 +685,12 @@ class Gate:
         a: Assessment,
         *,
         exact: bool = False,
+        now: str = "",
     ) -> Outcome:
         assert a.level is not None and a.operation is not None
+        content = dict(request.arguments) if exact or a.operation.show_arguments else None
+        if content is not None and now:
+            content[NOW_DESCRIBED] = _short(now)
         question = Question(
             summary=_(a.operation.summary),
             reason=request.reason,
@@ -559,7 +704,7 @@ class Gate:
             raises=a.raises,
             taint_sources=tuple(session.taint_sources),
             choices=(Answer.ONCE,) if exact else choices_for(a.level, a.in_bounds),
-            content=dict(request.arguments) if exact or a.operation.show_arguments else None,
+            content=content,
         )
         with self._ask_lock:
             started = time.monotonic()

@@ -1590,8 +1590,8 @@ msgid "Folders Gloxi may use"
 msgstr "Pastas que o Gloxi pode usar"
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
-msgstr "O Gloxi só pode usar os programas que ativar aqui. O Sandro pergunta antes de ativar um, e cada ação continua a passar pelo Sandro."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it. Say the program's name in your message so that Gloxi finds its actions."
+msgstr "O Gloxi só pode usar os programas que ativar aqui. O Sandro pergunta antes de ativar um, e cada ação continua a passar pelo Sandro. Indique o nome do programa na mensagem para que o Gloxi encontre as suas ações."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
@@ -1740,6 +1740,10 @@ msgid "Small"
 msgstr "Pequeno"
 
 #: src/gloxi/gui/window.py
+msgid "Some actions changed since you allowed them."
+msgstr "Algumas ações mudaram desde que as permitiu."
+
+#: src/gloxi/gui/window.py
 msgid "Speak instead of typing (Ctrl+M)"
 msgstr "Fale em vez de escrever (Ctrl+M)"
 
@@ -1795,6 +1799,10 @@ msgstr "Translúcido"
 #: src/gloxi/gui/window.py
 msgid "Wake with “Hey Gloxi”"
 msgstr "Acordar com «Hey Gloxi»"
+
+#: src/gloxi/gui/window.py
+msgid "What it can do"
+msgstr "O que sabe fazer"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
@@ -1992,6 +2000,14 @@ msgstr "meteorologia (Open-Meteo)"
 #: src/gloxi/origin.py
 msgid "web search"
 msgstr "pesquisa na web"
+
+#: src/gloxi/programs.py
+msgid "Changed since you allowed it: Gloxi does not read what the program says about it until you allow it again."
+msgstr "Mudou desde que a permitiu: o Gloxi não lê o que o programa diz sobre ela até a permitir de novo."
+
+#: src/gloxi/programs.py
+msgid "Gloxi cannot offer this action to its model."
+msgstr "O Gloxi não pode propor esta ação ao seu modelo."
 
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"
@@ -2431,19 +2447,16 @@ msgid "The answer could not be read aloud: {why}"
 msgstr "Não foi possível ler a resposta em voz alta: {why}"
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The microphone could not be opened: {why}"
-msgstr "Não foi possível abrir o microfone: {why}"
+msgid "The microphone could not be opened. Check that it is connected, then try again."
+msgstr "Não foi possível abrir o microfone. Verifique se está ligado e tente novamente."
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The microphone stopped: {why}"
-msgstr "O microfone parou: {why}"
+msgid "The microphone stopped. Check that it is connected, then try again."
+msgstr "O microfone parou. Verifique se está ligado e tente novamente."
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The speech was not recognised: {why}"
-msgstr "A fala não foi reconhecida: {why}"
+msgid "The speech was not recognised. Try again."
+msgstr "A fala não foi reconhecida. Tente novamente."
 
 #: src/gloxi/voice/session.py
 msgid "Ukrainian word stress"
@@ -2458,9 +2471,8 @@ msgid "Voice"
 msgstr "Voz"
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "Voice could not be started: {why}"
-msgstr "Não foi possível iniciar a voz: {why}"
+msgid "Voice could not be started. Try again."
+msgstr "Não foi possível iniciar a voz. Tente novamente."
 
 #: src/gloxi/voice/session.py
 msgid "Voices"

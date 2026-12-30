@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-flatpak-defaults
-Version:        0.12
+Version:        0.13
 Release:        0
 Summary:        Installs Vilna's default Flatpak apps on first boot
 License:        GPL-3.0-or-later

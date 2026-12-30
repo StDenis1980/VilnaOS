@@ -32,11 +32,15 @@ class FakeSandro:
         self.fail = fail
         self.sets = []
         self.closed = 0
+        self.offered = []
 
     def programs(self):
         if self.fail:
             raise self.fail
         return self.listed
+
+    def tools(self):
+        return self.offered
 
     def set_program(self, tool, enabled, reason=""):
         if self.fail:
@@ -106,3 +110,38 @@ def test_an_error_leaves_the_switch_where_it_was():
     fake = FakeSandro(fail=SandroError(-32602, "not a program"))
     change = Programs(lambda: fake).set("org.example.notes", True)
     assert change.enabled is False and "not a program" in change.error
+
+
+def test_the_page_says_what_changed_and_what_the_model_cannot_be_offered():
+    plain = {"type": "object", "properties": {"id": {"type": "string"}}}
+    # An argument named like Gloxi's own: no function can be made of it.
+    clash = {"type": "object", "properties": {"reason": {"type": "string"}}}
+    fake = FakeSandro(
+        listed=[
+            {
+                "tool": "org.example.notes",
+                "description": "Notes",
+                "enabled": True,
+                "running": True,
+                "operations": [
+                    {"name": "read", "summary": "Read", "description": "Reads", "changed": True},
+                    {"name": "why", "summary": "Why"},
+                    "junk",
+                ],
+            }
+        ]
+    )
+    fake.offered = [
+        {
+            "tool": "org.example.notes",
+            "description": "Notes",
+            "operations": [
+                {"name": "read", "summary": "Read", "input_schema": plain},
+                {"name": "why", "summary": "Why", "input_schema": clash},
+            ],
+        }
+    ]
+    (notes,) = Programs(lambda: fake).list()
+    read, why = notes.actions
+    assert (read.changed, read.unusable, why.changed, why.unusable) == (True, False, False, True)
+    assert read.details().startswith("Reads\n") and why.details()

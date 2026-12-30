@@ -52,16 +52,8 @@ REQUEST_STARTS = ("нагадай", "recuérdame", "recorda'm", "remind me")
 
 # uk: Relative days and offsets
 UK_RELATIVE: list[tuple[str, dict | None]] = [
-    pytest.param(
-        "позавчора вранці",
-        {"day": "2026-12-22", "ask": "past"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "нагадай позавчора",
-        {"day": "2026-12-22", "ask": "past"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("позавчора вранці", {"day": "2026-12-22", "ask": "past"}),
+    ("нагадай позавчора", {"day": "2026-12-22", "ask": "past"}),
     ("через 4 дні", {"day": "2026-12-28"}),
     ("через 10 днів", {"day": "2027-01-03"}),
     ("через один день", {"day": "2026-12-25"}),
@@ -70,11 +62,7 @@ UK_RELATIVE: list[tuple[str, dict | None]] = [
     ("через місяць", {"day": "2027-01-24"}),
     ("через тиждень", {"day": "2026-12-31"}),
     ("через добу", {"day": "2026-12-25"}),
-    pytest.param(
-        "через 5 діб",
-        {"day": "2026-12-29"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("через 5 діб", {"day": "2026-12-29"}),
     ("через чотири дні", {"day": "2026-12-28"}),
     ("через п'ять днів", {"day": "2026-12-29"}),
     ("нагадай мені через 6 днів полити квіти", {"day": "2026-12-30"}),
@@ -141,31 +129,15 @@ UK_DATES: list[tuple[str, dict | None]] = [
 
 # uk: Times of day and clock expressions
 UK_TIMES: list[tuple[str, dict | None]] = [
-    pytest.param(
-        "о пів на п'яту",
-        {"time": "04:30", "ask": "hour"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("о пів на п'яту", {"time": "04:30", "ask": "hour"}),
     pytest.param(
         "о пів на сьому",
         {"time": "06:30"},
         marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
     ),
-    pytest.param(
-        "пів на десяту",
-        {"time": "09:30"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "о пів на дванадцяту",
-        {"time": "11:30"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "за чверть шоста",
-        {"time": "05:45", "ask": "hour"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("пів на десяту", {"time": "09:30"}),
+    ("о пів на дванадцяту", {"time": "11:30"}),
+    ("за чверть шоста", {"time": "05:45", "ask": "hour"}),
     pytest.param(
         "чверть на сьому",
         {"time": "06:15"},
@@ -178,11 +150,7 @@ UK_TIMES: list[tuple[str, dict | None]] = [
     ("о 6 вечора", {"time": "18:00"}),
     ("о 11 ночі", {"time": "23:00"}),
     ("о 12 ночі", {"time": "00:00"}),
-    pytest.param(
-        "рівно опівночі",
-        {"time": "00:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("рівно опівночі", {"time": "00:00"}),
     ("о 12 дня", {"time": "12:00"}),
     ("о 15:45", {"time": "15:45"}),
     ("о 18 годині", {"time": "18:00"}),
@@ -192,16 +160,8 @@ UK_TIMES: list[tuple[str, dict | None]] = [
     ("о 04:00", {"time": "04:00"}),
     ("о 20:15", {"time": "20:15"}),
     ("через 45 хвилин", {"minutes": 45}),
-    pytest.param(
-        "через півтори години",
-        {"minutes": 90},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "через пів години",
-        {"minutes": 30},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("через півтори години", {"minutes": 90}),
+    ("через пів години", {"minutes": 30}),
     ("через годину", {"minutes": 60}),
     ("через 2 години", {"minutes": 120}),
     ("через 10 хвилин", {"minutes": 10}),
@@ -274,27 +234,13 @@ UK_NEGATIVE: list[tuple[str, dict | None]] = [
     ("привіт, як твої справи", None),
     ("розкажи мені анекдот", None),
     ("травень — гарний місяць", None),
-    pytest.param(
-        "середа — це канал",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
+    ("середа — це канал", None),
 ]
 
 # es: Relative days and offsets
 ES_RELATIVE: list[tuple[str, dict | None]] = [
-    pytest.param(
-        "anteayer",
-        {"day": "2026-12-22", "ask": "past"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "antes de ayer por la tarde",
-        {"day": "2026-12-22", "ask": "past"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("anteayer", {"day": "2026-12-22", "ask": "past"}),
+    ("antes de ayer por la tarde", {"day": "2026-12-22", "ask": "past"}),
     ("dentro de 4 días", {"day": "2026-12-28"}),
     ("dentro de 10 días", {"day": "2027-01-03"}),
     ("dentro de un día", {"day": "2026-12-25"}),
@@ -321,20 +267,8 @@ ES_WEEKDAY: list[tuple[str, dict | None]] = [
     ("este sábado", {"day": "2026-12-26"}),
     ("este domingo", {"day": "2026-12-27"}),
     ("este jueves", {"day": "2026-12-31"}),
-    pytest.param(
-        "el viernes pasado",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
-    pytest.param(
-        "el miércoles pasado",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
+    ("el viernes pasado", None),
+    ("el miércoles pasado", None),
     ("el viernes", {"day": "2026-12-25"}),
     ("el sábado", {"day": "2026-12-26"}),
     ("el domingo", {"day": "2026-12-27"}),
@@ -365,11 +299,7 @@ ES_DATES: list[tuple[str, dict | None]] = [
     ("25 de diciembre", {"day": "2026-12-25"}),
     ("26 de diciembre", {"day": "2026-12-26"}),
     ("el 24 de diciembre", {"day": "2026-12-24"}),
-    pytest.param(
-        "el primero de enero",
-        {"day": "2027-01-01"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("el primero de enero", {"day": "2027-01-01"}),
     ("15 de febrero de 2027", {"day": "2027-02-15"}),
     ("2 de enero del 2027", {"day": "2027-01-02"}),
     ("28 de febrero de 2027", {"day": "2027-02-28"}),
@@ -386,56 +316,24 @@ ES_DATES: list[tuple[str, dict | None]] = [
 
 # es: Times of day and clock expressions
 ES_TIMES: list[tuple[str, dict | None]] = [
-    pytest.param(
-        "a las cuatro y media",
-        {"time": "04:30", "ask": "hour"},
-        marks=pytest.mark.xfail(strict=True, reason="wrong time"),
-    ),
-    pytest.param(
-        "a las seis y media",
-        {"time": "06:30"},
-        marks=pytest.mark.xfail(strict=True, reason="wrong time"),
-    ),
-    pytest.param(
-        "a las nueve y media",
-        {"time": "09:30"},
-        marks=pytest.mark.xfail(strict=True, reason="wrong time"),
-    ),
+    ("a las cuatro y media", {"time": "04:30", "ask": "hour"}),
+    ("a las seis y media", {"time": "06:30"}),
+    ("a las nueve y media", {"time": "09:30"}),
     pytest.param(
         "a las once y media",
         {"time": "11:30"},
         marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
     ),
-    pytest.param(
-        "a las seis menos cuarto",
-        {"time": "05:45", "ask": "hour"},
-        marks=pytest.mark.xfail(strict=True, reason="wrong time"),
-    ),
-    pytest.param(
-        "a las siete y cuarto",
-        {"time": "07:15"},
-        marks=pytest.mark.xfail(strict=True, reason="wrong time"),
-    ),
+    ("a las seis menos cuarto", {"time": "05:45", "ask": "hour"}),
+    ("a las siete y cuarto", {"time": "07:15"}),
     ("a las nueve de la mañana", {"time": "09:00"}),
     ("a las ocho de la tarde", {"time": "20:00"}),
     ("a las siete de la mañana", {"time": "07:00"}),
     ("a las diez de la noche", {"time": "22:00"}),
     ("a las seis de la tarde", {"time": "18:00"}),
-    pytest.param(
-        "a las once de la noche",
-        {"time": "23:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "a las doce de la noche",
-        {"time": "00:00"},
-        marks=pytest.mark.xfail(strict=True, reason="wrong time"),
-    ),
-    pytest.param(
-        "a medianoche",
-        {"time": "00:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("a las once de la noche", {"time": "23:00"}),
+    ("a las doce de la noche", {"time": "00:00"}),
+    ("a medianoche", {"time": "00:00"}),
     ("a las doce del mediodía", {"time": "12:00"}),
     ("a las 15:45", {"time": "15:45"}),
     ("a las 18 horas", {"time": "18:00"}),
@@ -445,16 +343,8 @@ ES_TIMES: list[tuple[str, dict | None]] = [
     ("a las 04:00", {"time": "04:00"}),
     ("a las 20:15", {"time": "20:15"}),
     ("en 45 minutos", {"minutes": 45}),
-    pytest.param(
-        "dentro de hora y media",
-        {"minutes": 90},
-        marks=pytest.mark.xfail(strict=True, reason="wrong duration: the half hour is dropped"),
-    ),
-    pytest.param(
-        "en media hora",
-        {"minutes": 30},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("dentro de hora y media", {"minutes": 90}),
+    ("en media hora", {"minutes": 30}),
     ("dentro de una hora", {"minutes": 60}),
     ("en 2 horas", {"minutes": 120}),
     ("dentro de 10 minutos", {"minutes": 10}),
@@ -477,11 +367,7 @@ ES_COMBINED: list[tuple[str, dict | None]] = [
     ("dentro de 3 días a las 9 de la mañana", {"day": "2026-12-27", "time": "09:00"}),
     ("el sábado a las 11", {"day": "2026-12-26", "time": "11:00"}),
     ("el 15 de marzo a las 14:30", {"day": "2027-03-15", "time": "14:30"}),
-    pytest.param(
-        "mañana a las seis y media",
-        {"day": "2026-12-25", "time": "06:30"},
-        marks=pytest.mark.xfail(strict=True, reason="wrong time"),
-    ),
+    ("mañana a las seis y media", {"day": "2026-12-25", "time": "06:30"}),
 ]
 
 # es: Repeats, end of month, leap day
@@ -526,55 +412,23 @@ ES_NEGATIVE: list[tuple[str, dict | None]] = [
     ("el partido acabó 3:1", None),
     ("el martes o el miércoles", None),
     ("no el viernes", None),
-    pytest.param(
-        "después del lunes",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
-    pytest.param(
-        "antes del sábado",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
+    ("después del lunes", None),
+    ("antes del sábado", None),
     ("hasta el miércoles", None),
     ("mañana o pasado mañana", None),
     ("dentro de unos días", None),
     ("algún día de marzo", None),
-    pytest.param(
-        "en Semana Santa",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
+    ("en Semana Santa", None),
     ("hola, ¿cómo estás?", None),
     ("cuéntame un chiste corto, por favor", None),
     ("mayo es un mes bonito", None),
-    pytest.param(
-        "el domingo hice la compra",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
+    ("el domingo hice la compra", None),
 ]
 
 # ca: Relative days and offsets
 CA_RELATIVE: list[tuple[str, dict | None]] = [
-    pytest.param(
-        "abans-d'ahir",
-        {"day": "2026-12-22", "ask": "past"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "despús-ahir",
-        {"day": "2026-12-22", "ask": "past"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("abans-d'ahir", {"day": "2026-12-22", "ask": "past"}),
+    ("despús-ahir", {"day": "2026-12-22", "ask": "past"}),
     ("d'aquí a 4 dies", {"day": "2026-12-28"}),
     ("d'aquí a 10 dies", {"day": "2027-01-03"}),
     ("d'aquí a un dia", {"day": "2026-12-25"}),
@@ -584,18 +438,10 @@ CA_RELATIVE: list[tuple[str, dict | None]] = [
     ("d'aquí a una setmana", {"day": "2026-12-31"}),
     ("en 4 dies", {"day": "2026-12-28"}),
     ("en una setmana", {"day": "2026-12-31"}),
-    pytest.param(
-        "en cinc dies",
-        {"day": "2026-12-29"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("en cinc dies", {"day": "2026-12-29"}),
     ("en tres mesos", {"day": "2027-03-24"}),
     ("recorda'm d'aquí a 6 dies regar les plantes", {"day": "2026-12-30"}),
-    pytest.param(
-        "d'aquí a dues setmanes",
-        {"day": "2027-01-07"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("d'aquí a dues setmanes", {"day": "2027-01-07"}),
     ("demà passat al matí", {"day": "2026-12-26"}),
 ]
 
@@ -609,20 +455,8 @@ CA_WEEKDAY: list[tuple[str, dict | None]] = [
     ("aquest dissabte", {"day": "2026-12-26"}),
     ("aquest diumenge", {"day": "2026-12-27"}),
     ("aquest dijous", {"day": "2026-12-31"}),
-    pytest.param(
-        "divendres passat",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
-    pytest.param(
-        "dimecres passat",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
+    ("divendres passat", None),
+    ("dimecres passat", None),
     ("el divendres", {"day": "2026-12-25"}),
     ("el dissabte", {"day": "2026-12-26"}),
     ("el diumenge", {"day": "2026-12-27"}),
@@ -653,11 +487,7 @@ CA_DATES: list[tuple[str, dict | None]] = [
     ("25 de desembre", {"day": "2026-12-25"}),
     ("26 de desembre", {"day": "2026-12-26"}),
     ("el 24 de desembre", {"day": "2026-12-24"}),
-    pytest.param(
-        "el primer de gener",
-        {"day": "2027-01-01"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("el primer de gener", {"day": "2027-01-01"}),
     ("15 de febrer de 2027", {"day": "2027-02-15"}),
     ("2 de gener del 2027", {"day": "2027-01-02"}),
     ("28 de febrer de 2027", {"day": "2027-02-28"}),
@@ -674,77 +504,25 @@ CA_DATES: list[tuple[str, dict | None]] = [
 
 # ca: Times of day and clock expressions
 CA_TIMES: list[tuple[str, dict | None]] = [
-    pytest.param(
-        "dos quarts de cinc",
-        {"time": "04:30", "ask": "hour"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("dos quarts de cinc", {"time": "04:30", "ask": "hour"}),
     pytest.param(
         "dos quarts de set",
         {"time": "06:30"},
         marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
     ),
-    pytest.param(
-        "dos quarts de deu",
-        {"time": "09:30"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "dos quarts de dotze",
-        {"time": "11:30"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "tres quarts de sis",
-        {"time": "05:45", "ask": "hour"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "un quart de vuit",
-        {"time": "07:15"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "a les nou del matí",
-        {"time": "09:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "a les vuit del vespre",
-        {"time": "20:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "a les set del matí",
-        {"time": "07:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "a les deu de la nit",
-        {"time": "22:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "a les sis de la tarda",
-        {"time": "18:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("dos quarts de deu", {"time": "09:30"}),
+    ("dos quarts de dotze", {"time": "11:30"}),
+    ("tres quarts de sis", {"time": "05:45", "ask": "hour"}),
+    ("un quart de vuit", {"time": "07:15"}),
+    ("a les nou del matí", {"time": "09:00"}),
+    ("a les vuit del vespre", {"time": "20:00"}),
+    ("a les set del matí", {"time": "07:00"}),
+    ("a les deu de la nit", {"time": "22:00"}),
+    ("a les sis de la tarda", {"time": "18:00"}),
     ("a les onze de la nit", {"time": "23:00"}),
-    pytest.param(
-        "a les dotze de la nit",
-        {"time": "00:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "a mitjanit",
-        {"time": "00:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "al migdia",
-        {"time": "12:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("a les dotze de la nit", {"time": "00:00"}),
+    ("a mitjanit", {"time": "00:00"}),
+    ("al migdia", {"time": "12:00"}),
     ("a les 15:45", {"time": "15:45"}),
     ("a les 18 hores", {"time": "18:00"}),
     ("a les 11", {"time": "11:00"}),
@@ -753,16 +531,8 @@ CA_TIMES: list[tuple[str, dict | None]] = [
     ("a les 04:00", {"time": "04:00"}),
     ("a les 20:15", {"time": "20:15"}),
     ("d'aquí a 45 minuts", {"minutes": 45}),
-    pytest.param(
-        "d'aquí a una hora i mitja",
-        {"minutes": 90},
-        marks=pytest.mark.xfail(strict=True, reason="wrong duration: the half hour is dropped"),
-    ),
-    pytest.param(
-        "d'aquí a mitja hora",
-        {"minutes": 30},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("d'aquí a una hora i mitja", {"minutes": 90}),
+    ("d'aquí a mitja hora", {"minutes": 30}),
     ("d'aquí a una hora", {"minutes": 60}),
     ("d'aquí a 2 hores", {"minutes": 120}),
     ("d'aquí a 10 minuts", {"minutes": 10}),
@@ -776,11 +546,7 @@ CA_COMBINED: list[tuple[str, dict | None]] = [
     ("demà passat a les 18:30", {"day": "2026-12-26", "time": "18:30"}),
     ("avui a les 19:00", {"day": "2026-12-24", "time": "19:00"}),
     ("avui a les 8 del matí", {"day": "2026-12-24", "time": "08:00"}),
-    pytest.param(
-        "demà al migdia",
-        {"day": "2026-12-25", "time": "12:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the day is read but the time is lost"),
-    ),
+    ("demà al migdia", {"day": "2026-12-25", "time": "12:00"}),
     ("demà a les 6 de la tarda", {"day": "2026-12-25", "time": "18:00"}),
     ("divendres a les 10 del matí", {"day": "2026-12-25", "time": "10:00"}),
     ("divendres que ve a les 9", {"day": "2026-12-25", "time": "09:00"}),
@@ -803,13 +569,7 @@ CA_REPEATS: list[tuple[str, dict | None]] = [
         "cada divendres a les 18",
         {"day": "2026-12-25", "rrule": "FREQ=WEEKLY;BYDAY=FR", "time": "18:00"},
     ),
-    pytest.param(
-        "els divendres",
-        {"day": "2026-12-25", "rrule": "FREQ=WEEKLY;BYDAY=FR"},
-        marks=pytest.mark.xfail(
-            strict=True, reason="miss: the weekday is read but the weekly repeat is lost"
-        ),
-    ),
+    ("els divendres", {"day": "2026-12-25", "rrule": "FREQ=WEEKLY;BYDAY=FR"}),
     ("el dia 1 de cada mes", {"day": "2027-01-01", "rrule": "FREQ=MONTHLY"}),
     ("cada any l'1 de gener", {"day": "2027-01-01", "rrule": "FREQ=YEARLY"}),
     ("cada dia a les 7 del matí", {"repeat": "daily", "rrule": "FREQ=DAILY", "time": "07:00"}),
@@ -851,27 +611,13 @@ CA_NEGATIVE: list[tuple[str, dict | None]] = [
     ("hola, com va?", None),
     ("explica'm un acudit molt curt", None),
     ("el maig és un mes bonic", None),
-    pytest.param(
-        "diumenge vaig fer la compra",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
+    ("diumenge vaig fer la compra", None),
 ]
 
 # en: Relative days and offsets
 EN_RELATIVE: list[tuple[str, dict | None]] = [
-    pytest.param(
-        "the day before yesterday",
-        {"day": "2026-12-22", "ask": "past"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "yesterday evening",
-        {"day": "2026-12-23", "ask": "past"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("the day before yesterday", {"day": "2026-12-22", "ask": "past"}),
+    ("yesterday evening", {"day": "2026-12-23", "ask": "past"}),
     ("in 4 days", {"day": "2026-12-28"}),
     ("in 10 days", {"day": "2027-01-03"}),
     ("in one day", {"day": "2026-12-25"}),
@@ -884,26 +630,10 @@ EN_RELATIVE: list[tuple[str, dict | None]] = [
     ("in 6 days", {"day": "2026-12-30"}),
     ("in three months", {"day": "2027-03-24"}),
     ("remind me in 7 days to water the plants", {"day": "2026-12-31"}),
-    pytest.param(
-        "two weeks from now",
-        {"day": "2027-01-07"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "a fortnight from Friday",
-        {"day": "2027-01-08"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "three days from now",
-        {"day": "2026-12-27"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "a week from tomorrow",
-        {"day": "2027-01-01"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("two weeks from now", {"day": "2027-01-07"}),
+    ("a fortnight from Friday", {"day": "2027-01-08"}),
+    ("three days from now", {"day": "2026-12-27"}),
+    ("a week from tomorrow", {"day": "2027-01-01"}),
 ]
 
 # en: Weekdays with modifiers
@@ -950,11 +680,7 @@ EN_DATES: list[tuple[str, dict | None]] = [
     ("December 24", {"day": "2026-12-24"}),
     ("January 1st", {"day": "2027-01-01"}),
     ("February 15th, 2027", {"day": "2027-02-15"}),
-    pytest.param(
-        "the 2nd of January 2027",
-        {"day": "2027-01-02"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("the 2nd of January 2027", {"day": "2027-01-02"}),
     ("28 February 2027", {"day": "2027-02-28"}),
     ("29 February 2028", {"day": "2028-02-29"}),
     ("2027-03-30", {"day": "2027-03-30"}),
@@ -963,73 +689,29 @@ EN_DATES: list[tuple[str, dict | None]] = [
     ("March 3rd", {"day": "2027-03-03"}),
     ("10 December 2026", {"day": "2026-12-10", "ask": "past"}),
     ("1 January 2026", {"day": "2026-01-01", "ask": "past"}),
-    pytest.param(
-        "15th of March",
-        {"day": "2027-03-15"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("15th of March", {"day": "2027-03-15"}),
 ]
 
 # en: Times of day and clock expressions
 EN_TIMES: list[tuple[str, dict | None]] = [
-    pytest.param(
-        "half past four",
-        {"time": "04:30", "ask": "hour"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("half past four", {"time": "04:30", "ask": "hour"}),
     pytest.param(
         "half past six",
         {"time": "06:30"},
         marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
     ),
-    pytest.param(
-        "half past nine",
-        {"time": "09:30"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "half past eleven",
-        {"time": "11:30"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "quarter to six",
-        {"time": "05:45", "ask": "hour"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "quarter past seven",
-        {"time": "07:15"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "9 in the morning",
-        {"time": "09:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "8 in the evening",
-        {"time": "20:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("half past nine", {"time": "09:30"}),
+    ("half past eleven", {"time": "11:30"}),
+    ("quarter to six", {"time": "05:45", "ask": "hour"}),
+    ("quarter past seven", {"time": "07:15"}),
+    ("9 in the morning", {"time": "09:00"}),
+    ("8 in the evening", {"time": "20:00"}),
     ("7 am", {"time": "07:00"}),
     ("10 pm", {"time": "22:00"}),
     ("6 pm", {"time": "18:00"}),
-    pytest.param(
-        "11 at night",
-        {"time": "23:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "12 at night",
-        {"time": "00:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
-    pytest.param(
-        "at midnight",
-        {"time": "00:00"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("11 at night", {"time": "23:00"}),
+    ("12 at night", {"time": "00:00"}),
+    ("at midnight", {"time": "00:00"}),
     ("12 noon", {"time": "12:00"}),
     ("at 15:45", {"time": "15:45"}),
     ("at 6 o'clock", {"time": "06:00", "ask": "hour"}),
@@ -1039,16 +721,8 @@ EN_TIMES: list[tuple[str, dict | None]] = [
     ("at 04:00", {"time": "04:00"}),
     ("at 20:15", {"time": "20:15"}),
     ("in 45 minutes", {"minutes": 45}),
-    pytest.param(
-        "in an hour and a half",
-        {"minutes": 90},
-        marks=pytest.mark.xfail(strict=True, reason="wrong duration: the half hour is dropped"),
-    ),
-    pytest.param(
-        "in half an hour",
-        {"minutes": 30},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("in an hour and a half", {"minutes": 90}),
+    ("in half an hour", {"minutes": 30}),
     ("in an hour", {"minutes": 60}),
     ("in 2 hours", {"minutes": 120}),
     ("in 10 minutes", {"minutes": 10}),
@@ -1124,13 +798,7 @@ EN_NEGATIVE: list[tuple[str, dict | None]] = [
     ("hello, how are you?", None),
     ("please tell me a short joke", None),
     ("May is a nice month", None),
-    pytest.param(
-        "on Sunday I did the shopping",
-        None,
-        marks=pytest.mark.xfail(
-            strict=True, reason="wrong date: a phrase that must be left to the model gets a day"
-        ),
-    ),
+    ("on Sunday I did the shopping", None),
 ]
 
 

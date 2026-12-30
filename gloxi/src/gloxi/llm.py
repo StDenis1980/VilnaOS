@@ -216,6 +216,8 @@ class ChatClient:
         (``--jinja``, the default in current builds).
         """
         payload = self._payload(messages, True, tools)
+        if self.endpoint.max_tokens is not None:
+            payload["max_tokens"] = self.endpoint.max_tokens
         deadline = time.monotonic() + LOADING_WAIT
         try:
             while True:
@@ -263,13 +265,26 @@ def _post_waiting(client: httpx.Client, path: str, **kwargs: Any) -> httpx.Respo
         time.sleep(LOADING_STEP)
 
 
+class ContextFull(ModelError):
+    """llama-server refused a request that does not fit its window."""
+
+    def __init__(self, message: str, over: int) -> None:
+        super().__init__(message)
+        self.over = over  # tokens above the window
+
+
 def _raise_for_status(response: httpx.Response) -> None:
     if response.status_code < 400:
         return
     detail = response.text[:200]
     with contextlib.suppress(ValueError, KeyError, TypeError):
         detail = response.json()["error"]["message"]
-    raise ModelError(f"model endpoint returned HTTP {response.status_code}: {detail}")
+    text = f"model endpoint returned HTTP {response.status_code}: {detail}"
+    with contextlib.suppress(ValueError, KeyError, TypeError):
+        error = response.json()["error"]
+        if error["type"] == "exceed_context_size_error":
+            raise ContextFull(text, int(error["n_prompt_tokens"]) - int(error["n_ctx"]))
+    raise ModelError(text)
 
 
 MAX_STREAM_CALLS = 64  # tool calls kept from one answer

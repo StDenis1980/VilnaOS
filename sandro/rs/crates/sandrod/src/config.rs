@@ -44,9 +44,55 @@ impl Config {
         self.state_dir.join("folders.json")
     }
 
-    /// `allowed_roots` and the folders added later, each once.
+    /// Where the person's Documents are, as their session last told it.
+    fn documents_path(&self) -> PathBuf {
+        self.state_dir.join("documents.path")
+    }
+
+    /// First the current one, then the old `~/Documents` while it is there.
+    pub fn documents(&self) -> Vec<PathBuf> {
+        // Only `set_documents` writes it, and only paths that lead inside the
+        // home: which may itself be a link, so no comparison with `home` here.
+        let text = std::fs::read_to_string(self.documents_path()).unwrap_or_default();
+        text.lines()
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+            .collect()
+    }
+
+    /// Keep them, or forget them when empty; `true` when something changed.
+    pub fn set_documents(&self, paths: &[PathBuf]) -> Result<bool, String> {
+        let file = self.documents_path();
+        let failed = |e: std::io::Error| format!("{}: {e}", file.display());
+        if paths.is_empty() {
+            return match std::fs::remove_file(&file) {
+                Ok(()) => Ok(true),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+                Err(e) => Err(failed(e)),
+            };
+        }
+        let lines: Option<Vec<&str>> = paths.iter().map(|p| p.to_str()).collect();
+        let Some(lines) = lines else {
+            return Ok(false);
+        };
+        std::fs::create_dir_all(&self.state_dir)
+            .and_then(|()| std::fs::write(&file, lines.join("\n")))
+            .map_err(failed)?;
+        Ok(true)
+    }
+
+    /// `allowed_roots` and the folders added later, each once. `~/Documents`
+    /// there means the person's Documents, whatever their language calls it,
+    /// and the old folder of that name while it still exists.
     pub fn all_roots(&self) -> Vec<PathBuf> {
         let mut roots = self.allowed_roots.clone();
+        let documents = self.documents();
+        let usual = self.home.join("Documents");
+        if let Some(at) = roots.iter().position(|r| *r == usual) {
+            if !documents.is_empty() {
+                roots.splice(at..=at, documents);
+            }
+        }
         for folder in crate::folders::FolderStore::new(&self.folders_path()).folders() {
             if !roots.contains(&folder) {
                 roots.push(folder);

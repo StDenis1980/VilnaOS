@@ -92,6 +92,9 @@ def test_an_off_program_is_not_listed_and_its_actions_are_refused(env: Env):
         "enabled": False,
         "running": True,
         "hidden": [],
+        "operations": [
+            {"name": "read", "summary": "Read a note", "description": "", "changed": False}
+        ],
     }
 
 

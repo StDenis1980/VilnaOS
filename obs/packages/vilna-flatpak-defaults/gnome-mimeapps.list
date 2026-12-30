@@ -14,6 +14,8 @@ application/rtf=io.github.stdenis1980.tintatexto.desktop
 text/rtf=io.github.stdenis1980.tintatexto.desktop
 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=io.github.stdenis1980.tintacalculo.desktop
 application/vnd.ms-excel.sheet.macroEnabled.12=io.github.stdenis1980.tintacalculo.desktop
+# Calculo reads old .xls workbooks, but its desktop file does not say so.
+application/vnd.ms-excel=io.github.stdenis1980.tintacalculo.desktop
 application/vnd.oasis.opendocument.spreadsheet=io.github.stdenis1980.tintacalculo.desktop
 text/csv=io.github.stdenis1980.tintacalculo.desktop
 application/vnd.openxmlformats-officedocument.presentationml.presentation=io.github.stdenis1980.tintapresenta.desktop
@@ -47,3 +49,29 @@ image/heif=org.gnome.Loupe.desktop
 image/heic=org.gnome.Loupe.desktop
 image/x-icon=org.gnome.Loupe.desktop
 image/x-tga=org.gnome.Loupe.desktop
+
+# Video opens in Video Player (Showtime), sound in Audio Player (Decibels),
+# not in Firefox, which also claims some of these types.
+video/mp4=org.gnome.Showtime.desktop
+video/quicktime=org.gnome.Showtime.desktop
+video/x-matroska=org.gnome.Showtime.desktop
+video/webm=org.gnome.Showtime.desktop
+video/x-msvideo=org.gnome.Showtime.desktop
+video/mpeg=org.gnome.Showtime.desktop
+video/3gpp=org.gnome.Showtime.desktop
+video/x-ms-wmv=org.gnome.Showtime.desktop
+video/ogg=org.gnome.Showtime.desktop
+video/x-m4v=org.gnome.Showtime.desktop
+video/mp2t=org.gnome.Showtime.desktop
+video/x-flv=org.gnome.Showtime.desktop
+audio/mpeg=org.gnome.Decibels.desktop
+audio/mp4=org.gnome.Decibels.desktop
+audio/x-m4a=org.gnome.Decibels.desktop
+audio/aac=org.gnome.Decibels.desktop
+audio/flac=org.gnome.Decibels.desktop
+audio/x-flac=org.gnome.Decibels.desktop
+audio/wav=org.gnome.Decibels.desktop
+audio/x-wav=org.gnome.Decibels.desktop
+audio/ogg=org.gnome.Decibels.desktop
+audio/x-vorbis+ogg=org.gnome.Decibels.desktop
+audio/x-opus+ogg=org.gnome.Decibels.desktop

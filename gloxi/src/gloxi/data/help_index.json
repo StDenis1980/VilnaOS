@@ -391,10 +391,34 @@
       "text": "Abra la ventana de Gloxi y pulse el botón «Búsqueda web» de arriba (el icono del globo). Active «Permitir que Gloxi busque en la web» (desactivado por defecto; se aplica la próxima vez que arranque Gloxi). Los probadores eligen «Un servidor SearXNG», dejan la dirección https://search.vilnaos.com y escriben el nombre y la contraseña que recibieron; un servidor SearXNG propio se escribe igual. La otra opción es Brave Search con su propia clave, que se obtiene en Brave según sus condiciones. Pulse «Guardar». La contraseña y la clave se guardan en el anillo de claves de GNOME. El servicio elegido recibe lo que usted busca. «Quitar» borra lo guardado."
     },
     {
+      "heading": "¿Cómo agrando el texto y el puntero: el interruptor «Grande y sencillo»?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Abra «Grande y sencillo» en la lista de programas y active el interruptor. El texto y el puntero se ven más grandes, hay más tiempo para el doble clic, una tecla mantenida se repite más tarde y más despacio, las barras de desplazamiento se ven siempre y los iconos de Archivos son más grandes. Al desactivarlo vuelven sus ajustes anteriores. Lo que usted cambie después de activarlo se queda así. El contraste alto, el magnificador y el lector de pantalla se activan aparte en los ajustes de accesibilidad."
+    },
+    {
       "heading": "¿Cómo borro todo antes de vender o regalar el ordenador?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
-      "text": "Abra «Borrar todo», lea qué se borrará y qué se conservará, escriba el nombre del equipo y la contraseña de administrador. El equipo se apaga y los datos ya no se pueden abrir ni con la contraseña ni con la clave de recuperación. No se puede deshacer, así que copie antes lo que necesite. Las copias de seguridad y los archivos en la nube se conservan. Un disco sin cifrar no se puede borrar así. Gloxi no puede hacerlo por usted."
+      "text": "Abra «Borrar todo» en la lista de programas. La ventana muestra qué se borrará: todas las cuentas, archivos, programas, ajustes y contraseñas de este equipo, y enumera las cuentas que se borrarán. También indica los discos y particiones que se quedan como están, por ejemplo Windows u otros discos, y pueden contener sus archivos. Las copias de seguridad y los archivos en la nube se conservan, y debe quitar usted este equipo de sus cuentas en línea.\n\nPara confirmar, escriba el nombre de este equipo: el botón «Borrar todo» solo se activa cuando el nombre coincide. Después el sistema pide la contraseña de administrador; si cierra esa ventana de contraseña, no se borra nada. Puede hacer lo mismo en un terminal: `vilna-erase status` muestra qué se borrará y qué se conservará, y `vilna-erase now` borra después de escribir el nombre del equipo y la contraseña de administrador."
+    },
+    {
+      "heading": "¿Cómo borro todo antes de vender o regalar el ordenador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Después del borrado, el equipo se apaga y los datos ya no se pueden abrir ni con la contraseña ni con la clave de recuperación. No se puede deshacer, así que copie antes lo que necesite. Luego habrá que instalar Vilna de nuevo. Si el borrado no ha terminado, el equipo no se apaga y avisa de que no lo entregue todavía. Un disco sin cifrar no se puede borrar así. Gloxi no puede hacerlo por usted."
+    },
+    {
+      "heading": "¿Cómo dicto un texto con la voz?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Para dictar texto para otro programa, abra «Dictar texto», que está en el menú del icono de Gloxi en la lista de programas. Si aceptó la tecla que propuso GNOME, puede pulsar Super+Shift+D. La orden `gloxi-gtk --dictate` hace lo mismo. Se abre una ventana «Dictado» y empieza a escuchar. Cuando termine de hablar, pulse «Terminar» o la misma tecla otra vez. Si esa ventana está activa, el texto pasa solo al portapapeles: cierre la ventana y pulse Ctrl+V donde necesite el texto, o Ctrl+Mayús+V en un terminal. Si ya ha pasado a otra ventana, pulse «Copiar». «Cancelar» o Esc cierra la ventana, y la frase no se reconoce. «Dictar de nuevo» empieza otra frase.\n\nCuando todavía no están los modelos de reconocimiento, Gloxi pregunta primero si debe descargarlos, y no descarga nada sin su consentimiento. Si el idioma del sistema es catalán, gallego o vasco, la ventana avisa de que el reconocimiento de voz todavía no conoce su idioma."
+    },
+    {
+      "heading": "¿Cómo dicto un texto con la voz?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Puede dictar en la ventana de Gloxi o para cualquier otro programa. La voz se reconoce en este equipo, sin internet. El sonido de su voz no sale del equipo y no se guarda.\n\nEn la ventana de Gloxi, pulse el botón del micrófono junto al campo de escritura, o Ctrl+M, y diga una frase. Gloxi deja de escuchar cuando usted se calla, cuando pulsa el botón otra vez o al cabo de un minuto. El texto aparece en el campo de escritura, y lo envía usted. Si activa «Enviar el texto dictado al momento» en el menú «Tamaño y aspecto del panel», el texto se envía enseguida; de forma predeterminada está desactivado. Esc, mientras Gloxi escucha, descarta la frase."
     },
     {
       "heading": "¿Cómo entro y firmo en España: Cl@ve, certificado digital FNMT, AutoFirma, DNIe?",
@@ -739,10 +763,28 @@
       "text": "Open the Gloxi window and press the \"What Gloxi remembers about you\" button at the top, then \"Bring memory from another assistant\". Ask your old assistant to write out what it remembers about you and the instructions you gave it (the \"Copy the request\" button copies such a request), and paste the answer. Or press \"Choose a file…\" and choose a .md or .txt file, or a ZIP archive with such files. Gloxi does not bring over a whole chat history. Everything stays on this computer. The same works on the command line with `gloxi memory import`: a file, or `-` for pasted text.\n\nPress \"Show entries\": Gloxi shows the entries it found, and none of them is ticked in advance. Only the ones you tick yourself and save with \"Save ticked\" are stored. On the command line, `gloxi memory import` without `--keep` only shows the numbered entries and saves nothing; to save, run it again with `--keep` and the numbers, for example `--keep 1,3-5`."
     },
     {
+      "heading": "How do I dictate text by voice?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "To dictate text for another program, open \"Dictate text\", which is in the menu of the Gloxi icon in the list of programs. If you agreed to the key that GNOME suggested, you can press Super+Shift+D. The command `gloxi-gtk --dictate` does the same. A \"Dictation\" window opens and starts listening. When you have finished speaking, press \"Finish\" or the same key again. If this window is active, the text goes to the clipboard by itself: close the window and press Ctrl+V where you need the text, or Ctrl+Shift+V in a terminal. If you have already moved to another window, press \"Copy\". \"Cancel\" or Esc closes the window, and the phrase is not recognised. \"Dictate again\" starts a new phrase.\n\nWhen the recognition models are not there yet, Gloxi first asks whether to download them, and downloads nothing without your consent. If the system language is Catalan, Galician or Basque, the window warns that speech recognition does not know your language yet."
+    },
+    {
+      "heading": "How do I dictate text by voice?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "You can dictate in the Gloxi window, or for any other program. Speech is recognised on this computer, without the internet. The sound of your voice does not leave the computer and is not saved.\n\nIn the Gloxi window, press the microphone button next to the input field, or Ctrl+M, and say one phrase. Gloxi stops listening when you stop speaking, when you press the button again, or after one minute. The text appears in the input field, and you send it yourself. If you turn on \"Send dictated text at once\" in the \"Panel size and look\" menu, the text is sent straight away; this is off by default. Esc, while Gloxi is listening, drops the phrase."
+    },
+    {
       "heading": "How do I erase everything before I sell or give away the computer?",
       "lang": "en",
       "path": "docs/help-vilna.md",
-      "text": "Open \"Erase everything\", read what will be erased and what stays, type the name of the computer and the administrator password. The computer switches off, and the data can no longer be opened, neither with the password nor with the recovery key. This cannot be undone, so copy what you need first. Backups and files in clouds stay. A disk that is not encrypted cannot be erased this way. Gloxi cannot do it for you."
+      "text": "After erasing, the computer switches off, and the data can no longer be opened, neither with the password nor with the recovery key. This cannot be undone, so copy what you need first. Vilna will then have to be installed again. If erasing did not finish, the computer does not switch off and says not to give it away yet. A disk that is not encrypted cannot be erased this way. Gloxi cannot do it for you."
+    },
+    {
+      "heading": "How do I erase everything before I sell or give away the computer?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Open \"Erase everything\" in the list of programs. The window shows what will be erased: every account, file, program, setting and password on this computer, and lists the accounts that will be erased. It also names the disks and partitions that stay as they are, for example Windows or other disks, and they may hold your files. Backups and files in clouds stay, and you have to remove this computer from your online accounts yourself.\n\nTo confirm, type the name of this computer: the \"Erase everything\" button becomes available only when the name matches. Then the system asks for the administrator password; if you close that password window, nothing is erased. You can do the same in a terminal: `vilna-erase status` shows what will be erased and what stays, and `vilna-erase now` erases after you type the name of the computer and the administrator password."
     },
     {
       "heading": "How do I install a program from a .deb file?",
@@ -761,6 +803,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "For logging in the simplest is Cl@ve: Cl@ve Móvil (a QR code and the Cl@ve app on your phone) or Cl@ve Permanente, where the site accepts them. It works in the browser with no certificate on the computer. An FNMT certificate can be a .p12 or .pfx file, for example a copy from the FNMT mobile app, added to Firefox: Settings, \"Privacy & Security\", \"View Certificates\", \"Your Certificates\", \"Import\". That is enough for logging in, according to the Agencia Tributaria instructions for Firefox on Linux. Signing with AutoFirma and a DNIe card in a reader are not tested on Vilna: we do not promise that they work. AutoFirma for Linux has a known error with a certificate from the Firefox store; choosing the .p12 file itself sometimes helps. If you have to sign urgently, have a fallback. Never send anyone your certificate file or its password, Gloxi included."
+    },
+    {
+      "heading": "How do I make the text and the pointer bigger: the \"Big and simple\" switch?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Open \"Big and simple\" in the list of programs and turn the switch on. Text and pointer get bigger, a double click gets more time, a held key repeats later and more slowly, scrollbars are always visible and the icons in Files get bigger. Turning it off puts your earlier settings back. What you changed yourself after turning it on stays. High contrast, screen magnifier and screen reader are turned on separately in the accessibility settings."
     },
     {
       "heading": "How do I roll back the system if a Vilna update went wrong?",
@@ -1063,6 +1111,12 @@
       "text": "Відкрийте «Вітання» у списку програм. Це чотири короткі картки: де програми й файли, як повернути систему та де шукати допомогу. Пропущені картки самі більше не з'являються."
     },
     {
+      "heading": "Як зробити текст і вказівник більшими: перемикач «Великий і простий»?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Відкрийте «Великий і простий» у списку програм і ввімкніть перемикач. Текст і вказівник стануть більшими, подвійному клацанню буде більше часу, затиснута клавіша повторюватиметься пізніше й повільніше, смуги прокрутки буде видно завжди, а значки у «Файлах» стануть більшими. Вимкнення повертає ваші попередні налаштування. Те, що ви самі змінили після ввімкнення, лишається. Високий контраст, збільшення екрана й читач екрана вмикаються окремо в налаштуваннях доступності."
+    },
+    {
       "heading": "Як користуватися інтернет-банком і кодами підтвердження з телефона у Vilna?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -1111,6 +1165,18 @@
       "text": "Gloxi може знайти, поставити, оновити і видалити програму Flatpak. Він шукає спершу в добірці «Рекомендовано Vilna», потім на Flathub. Сам Gloxi нічого не встановлює: кожен раз Sandro питає вашого підтвердження і показує назву, розробника, чи програма підтверджена на Flathub, розмір, ліцензію і дозволи, яких вона просить. Для програми не з добірки діалог прямо каже, що Vilna її не перевіряла. Видалення програми теж потребує підтвердження; дані програми при цьому лишаються."
     },
     {
+      "heading": "Як продиктувати текст голосом?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Продиктувати можна у вікні Gloxi або для будь-якої іншої програми. Мовлення розпізнається на цьому комп'ютері, без інтернету. Звук вашого голосу не покидає комп'ютер і не зберігається.\n\nУ вікні Gloxi натисніть кнопку мікрофона біля поля введення або Ctrl+M і скажіть одну фразу. Gloxi перестає слухати, коли ви замовкаєте, коли натиснете кнопку ще раз або коли мине хвилина. Текст з'являється в полі введення, а надсилаєте його ви самі. Якщо в меню «Розмір і вигляд панелі» увімкнути «Надсилати продиктований текст одразу», текст піде одразу; типово це вимкнено. Esc, поки Gloxi слухає, скидає фразу."
+    },
+    {
+      "heading": "Як продиктувати текст голосом?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Щоб продиктувати текст для іншої програми, відкрийте «Диктувати текст»: цей пункт є в меню значка Gloxi у списку програм. Якщо ви погодилися на клавішу, яку запропонував GNOME, можна натиснути Super+Shift+D. Те саме робить команда `gloxi-gtk --dictate`. Відкриється вікно «Диктування» і почне слухати. Коли закінчите говорити, натисніть «Завершити» або ту саму клавішу ще раз. Якщо це вікно активне, текст сам потрапляє в буфер обміну: закрийте вікно і натисніть Ctrl+V там, де потрібен текст, а в терміналі Ctrl+Shift+V. Якщо ви вже перейшли в інше вікно, натисніть «Копіювати». «Скасувати» або Esc закриває вікно, і фраза не розпізнається. «Диктувати ще» починає нову фразу.\n\nКоли моделей для розпізнавання ще немає, Gloxi спершу питає, чи завантажити їх, і без вашої згоди нічого не завантажує. Якщо мова системи каталонська, галісійська або баскська, вікно попереджає, що розпізнавання мовлення поки не знає вашої мови."
+    },
+    {
       "heading": "Як підписати документ в Україні електронним підписом: Дія.Підпис, КЕП, файловий ключ?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -1120,7 +1186,7 @@
       "heading": "Як стерти все перед продажем чи передачею комп'ютера?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
-      "text": "Відкрийте «Стерти все», прочитайте, що буде стерто й що залишиться, введіть назву комп'ютера й пароль адміністратора. Комп'ютер вимкнеться, і дані вже не відкрити ні паролем, ні ключем відновлення. Скасувати це не можна, тому спершу скопіюйте потрібне. Копії та файли в хмарах залишаються. Незашифрований диск так стерти не можна. Gloxi не може зробити це за вас."
+      "text": "Відкрийте «Стерти все» у списку програм. Вікно покаже, що буде стерто: усі облікові записи, файли, програми, налаштування й паролі на цьому комп'ютері, і перелічить облікові записи, які буде стерто. Воно також назве диски й розділи, які залишаться без змін, наприклад Windows чи інші диски, і там можуть бути ваші файли. Копії та файли в хмарах залишаються, а цей комп'ютер зі своїх облікових записів в інтернеті треба прибрати самостійно.\n\nЩоб підтвердити, введіть назву цього комп'ютера: кнопка «Стерти все» стає доступною, лише коли назва збігається. Потім система попросить пароль адміністратора; якщо закрити це вікно пароля, нічого не стирається. Те саме можна зробити в терміналі: `vilna-erase status` показує, що буде стерто й що залишиться, а `vilna-erase now` стирає після введення назви комп'ютера й пароля адміністратора.\n\nПісля стирання комп'ютер вимикається, і дані вже не відкрити ні паролем, ні ключем відновлення. Скасувати це не можна, тому спершу скопіюйте потрібне. Потім Vilna треба буде встановити заново. Якщо стирання не завершилося, комп'ютер не вимикається і каже поки його не віддавати. Незашифрований диск так стерти не можна. Gloxi не може зробити це за вас."
     },
     {
       "heading": "Як увійти на сайти держави й підписати документ в Іспанії: Cl@ve, сертифікат FNMT, AutoFirma, DNIe?",

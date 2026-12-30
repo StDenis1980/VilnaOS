@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Wed Dec 30 11:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- "Big and simple": one switch for bigger text and pointer and a calmer
+  mouse and keyboard; turning it off puts the earlier settings back
+  (VilnaOS #1079).
+
+-------------------------------------------------------------------
 Tue Dec 29 18:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - A shorter name that fits the app grid, and a new icon that does not

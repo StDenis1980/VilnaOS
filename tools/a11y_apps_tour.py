@@ -16,6 +16,7 @@ A new window or dialog gets a screen here (``test_a11y_windows.py`` asks).
 from __future__ import annotations
 
 import json
+import os
 import select
 import subprocess
 import sys
@@ -421,8 +422,42 @@ def welcome(tour: Tour) -> None:
         tour.record(f"card {number + 1}")
 
 
+def comfort(tour: Tour) -> None:
+    from vilna_welcome import comfort as settings
+    from vilna_welcome import comfort_gui
+
+    class Memory:  # never the settings of the computer
+        def __init__(self) -> None:
+            self.own: dict = {}
+
+        def get(self, schema, key):
+            value = next(
+                k.value for k in settings.KEYS if (k.schema, k.key) == (schema, key)
+            )
+            start = "" if isinstance(value, str) else type(value)(0)
+            return self.own.get((schema, key), start)
+
+        def user(self, schema, key):
+            return self.own.get((schema, key))
+
+        def set(self, schema, key, value):
+            self.own[(schema, key)] = value
+
+        def reset(self, schema, key):
+            self.own.pop((schema, key), None)
+
+    os.environ["XDG_STATE_HOME"] = str(tour.tmp / "state")
+    app = application()
+    win = comfort_gui.Window(app, Memory())
+    win.present()
+    tour.record("off")
+    win.switch.set_active(True)
+    tour.record("on")
+
+
 TOURS = {
-    f.__name__: f for f in (gloxi, backup, cloudfolders, feedback, debapps, erase, welcome)
+    f.__name__: f
+    for f in (gloxi, backup, cloudfolders, feedback, debapps, erase, welcome, comfort)
 }
 
 

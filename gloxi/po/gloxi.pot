@@ -1581,7 +1581,7 @@ msgid "Folders Gloxi may use"
 msgstr ""
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it. Say the program's name in your message so that Gloxi finds its actions."
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1731,6 +1731,10 @@ msgid "Small"
 msgstr ""
 
 #: src/gloxi/gui/window.py
+msgid "Some actions changed since you allowed them."
+msgstr ""
+
+#: src/gloxi/gui/window.py
 msgid "Speak instead of typing (Ctrl+M)"
 msgstr ""
 
@@ -1785,6 +1789,10 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Wake with “Hey Gloxi”"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "What it can do"
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1982,6 +1990,14 @@ msgstr ""
 
 #: src/gloxi/origin.py
 msgid "web search"
+msgstr ""
+
+#: src/gloxi/programs.py
+msgid "Changed since you allowed it: Gloxi does not read what the program says about it until you allow it again."
+msgstr ""
+
+#: src/gloxi/programs.py
+msgid "Gloxi cannot offer this action to its model."
 msgstr ""
 
 #: src/gloxi/programs.py
@@ -2412,18 +2428,15 @@ msgid "The answer could not be read aloud: {why}"
 msgstr ""
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The microphone could not be opened: {why}"
+msgid "The microphone could not be opened. Check that it is connected, then try again."
 msgstr ""
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The microphone stopped: {why}"
+msgid "The microphone stopped. Check that it is connected, then try again."
 msgstr ""
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "The speech was not recognised: {why}"
+msgid "The speech was not recognised. Try again."
 msgstr ""
 
 #: src/gloxi/voice/session.py
@@ -2439,8 +2452,7 @@ msgid "Voice"
 msgstr ""
 
 #: src/gloxi/voice/session.py
-#, python-brace-format
-msgid "Voice could not be started: {why}"
+msgid "Voice could not be started. Try again."
 msgstr ""
 
 #: src/gloxi/voice/session.py

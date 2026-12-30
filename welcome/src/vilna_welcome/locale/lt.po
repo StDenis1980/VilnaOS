@@ -63,3 +63,60 @@ msgstr "Gloxi veikia jūsų kompiuteryje ir prieš rizikingą pakeitimą paklaus
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Norėdami šias korteles pamatyti vėl, programų sąraše atverkite „Sveiki“."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Jei norite didesnio teksto ir žymeklio, programų sąraše atverkite „Didelis ir paprastas“."
+
+msgid "Big and simple"
+msgstr "Didelis ir paprastas"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Viskas truputį didesnis ir ramesnis. Išjunkite, kad grįžtų jūsų nuostatos."
+
+msgid "What changes"
+msgstr "Kas pasikeičia"
+
+msgid "Bigger text"
+msgstr "Didesnis tekstas"
+
+msgid "Bigger pointer"
+msgstr "Didesnis žymeklis"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "Kairysis Vald (Ctrl) klavišas parodo, kur žymeklis"
+
+msgid "More time for a double click"
+msgstr "Daugiau laiko dvigubam spustelėjimui"
+
+msgid "A held key repeats later and more slowly"
+msgstr "Laikomas klavišas kartojasi vėliau ir lėčiau"
+
+msgid "Scrollbars are always visible"
+msgstr "Slankjuostės visada matomos"
+
+msgid "Bigger icons in Files"
+msgstr "Didesnės piktogramos programoje „Failai“"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "Pritaikymo neįgaliesiems meniu yra viršutinėje juostoje"
+
+msgid "The clock shows the day of the week"
+msgstr "Laikrodis rodo savaitės dieną"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "Didelis kontrastas, ekrano didintuvas ir ekrano skaitytuvas lieka, kaip buvo. Juos galima įjungti pritaikymo neįgaliesiems nuostatose."
+
+msgid "Accessibility settings"
+msgstr "Pritaikymo neįgaliesiems nuostatos"
+
+msgid "Big and simple is on."
+msgstr "„Didelis ir paprastas“ įjungtas."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "„Didelis ir paprastas“ išjungtas. Ankstesnės nuostatos grąžintos."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Šias nuostatas pakeitėte patys, todėl jos lieka, kaip yra: {names}."
+
+msgid "The settings could not be changed."
+msgstr "Nepavyko pakeisti nuostatų."
