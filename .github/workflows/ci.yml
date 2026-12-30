@@ -550,6 +550,7 @@ jobs:
           uv run pytest ../tools/test_help_d334.py
           uv run pytest ../tools/test_oom_report.py
           uv run pytest ../tools/test_print_report_d355.py
+          uv run pytest ../tools/test_metered_update_d352.py
           uv run pytest ../tools/test_orphan_state.py
           uv run pytest ../tools/test_settings_words_d336.py
           uv run pytest ../tools/test_check_cra_docs.py
