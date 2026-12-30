@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- ~/Documents in allowed_roots means the person's Documents folder,
+  whatever their language calls it (VilnaOS #1052).
+
+-------------------------------------------------------------------
 Tue Dec 29 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Sandro tells Gloxi what the person's Downloads folder is called

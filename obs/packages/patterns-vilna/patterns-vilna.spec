@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.36
+Version:        0.37
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -102,6 +102,10 @@ Requires:       gtk4-lang
 Requires:       gtk3-lang
 Requires:       libadwaita-lang
 Requires:       glib2-lang
+# The names of the folders in the home («Документи», «Завантаження») and the
+# question about renaming them.
+Requires:       xdg-user-dirs-lang
+Requires:       xdg-user-dirs-gtk-lang
 Requires:       vilna-software-picks
 # Office documents from Windows keep their page layout (issue #776):
 # Caladea and Liberation have the metrics of Cambria, Arial, Times New

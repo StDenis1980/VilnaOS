@@ -1,0 +1,181 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Read the file a message asks about before the model answers (#947).
+
+Asked to read ``/home/…/old-note.txt``, the local model sometimes made no call
+and wrote a content of its own, although ``files_read`` was offered (VM check,
+30.12.2026). So for a full path the person asks about, Gloxi makes the call
+itself, through Sandro as any call, and the model answers from the result.
+When the file cannot be read, fixed words say so and the model is not asked.
+
+``gloxi.unread_file`` stays for the case with no function that reads.
+"""
+
+from __future__ import annotations
+
+import re
+
+from gloxi import file_change, lang_hint, request_guard
+
+MAX_FILES = 3
+
+# A full or home path with an extension, bare or in quotes (then spaces are allowed).
+_QUOTED = re.compile(r"""["«“„'`]((?:~/|/)[^"«»“”„'`\n]*?\.[A-Za-z0-9]{1,5})["»”“'`]""")
+_BARE = re.compile(r"(?<![\w/:.])(?:~/|/)(?:[\w.+-]+/)*[\w.+-]*\w\.[A-Za-z0-9]{1,5}\b")
+
+# Words that ask what is in a file, in the 15 languages. Stems: matched at the
+# start of a word. A request that only deletes, moves or sends has none of them.
+_ASKS = re.compile(
+    r"^\W*le\b|"  # Galician "read"; elsewhere "le" is an article
+    r"(?<!\w)(?:"
+    r"read\b|show\b|what(?:'s| is) (?:in|inside|written)|what does|contents?\b|summari[sz]|translat"
+    r"|прочита|покажи|що (?:в|у|всередині|там|написано)|зміст|вміст|перекаж|підсумуй|переклад"
+    r"|lee\b|leer|léeme|muestra|enseña|qué (?:hay|dice|pone|contiene)|contenido|resum|traduc"
+    r"|przeczytaj|odczytaj|pokaż|co (?:jest|zawiera|w)\b|zawartość|streść|przetłumacz"
+    r"|lies\b|lese|vorlesen|zeig|was steht|inhalt|fass\w* .*zusammen|übersetz"
+    r"|lis\b|lisez|lire|montre|que contient|qu'y a|contenu|résume|tradui"
+    r"|leggi|mostra|cosa (?:c'è|dice|contiene)|contenuto|riassum|traduci"
+    r"|citește|citeste|arată|ce (?:scrie|conține|este în)|conținut|rezum"
+    r"|přečti|ukaž|co (?:je|obsahuje|stojí)|obsah|shrň|přelož"
+    r"|perskaityk|parodyk|kas (?:yra|parašyta)|turin|santrauk|išversk"
+    r"|llegeix|ensenya|què (?:hi ha|diu|conté)|contingut|tradueix"
+    r"|amosa|que (?:di|hai|contén)\b|contido"
+    r"|irakurr|erakutsi|zer (?:dago|dio|jartzen)|edukia|laburtu|itzuli"
+    r"|lê|leia|ler\b|o que (?:diz|há|tem|contém)|conteúdo"
+    r")",
+    re.IGNORECASE,
+)
+
+# Only files with text are read first: a photo, a film or an archive is shown, measured
+# or unpacked, and a failed read would swallow that request.
+_TEXT_TYPES = frozenset(
+    {
+        "txt",
+        "md",
+        "markdown",
+        "csv",
+        "tsv",
+        "log",
+        "json",
+        "xml",
+        "yaml",
+        "yml",
+        "toml",
+        "ini",
+        "conf",
+        "cfg",
+        "html",
+        "htm",
+        "pdf",
+        "odt",
+        "ods",
+        "odp",
+        "docx",
+        "xlsx",
+        "pptx",
+        "rtf",
+        "tex",
+        "py",
+        "sh",
+        "js",
+        "rs",
+        "c",
+        "h",
+    }
+)
+
+# The path is then where something goes, or the file is handed on: nothing to read
+# first, and it may not exist yet ("summarise this and save it to ~/summary.txt").
+_WRITES = re.compile(
+    r"(?<!\w)(?:"
+    r"save\b|write\b|create\b|make\b|send\b|attach|e-?mail\b|put\b|add\b|append|copy\b|move\b"
+    r"|rename|print\b|delete|remove\b|compress|unzip|zip\b|стисни|розпакуй"
+    r"|запиш|збереж|зберег|створ|надішл|відправ|прикріп|додай|допиш|напиш|скопіюй|перемісти|видал"
+    r"|guárd|guarda|escribe\b|escríbe|crea\b|créa|envía|envia|adjunt|añade|copia\b|mueve|borra"
+    r"|zapisz|utwórz|stwórz|wyślij|załącz|dodaj|skopiuj|przenieś|usuń|napisz"
+    r"|speicher|schreibe?\b|erstelle|sende\b|schick|füge|lösch"
+    r"|enregistre|écris\b|crée|envoie|envoyer|joins\b|ajoute|supprime"
+    r"|salva|scrivi|invia|allega|aggiungi|elimina"
+    r"|salvează|creează|trimite|atașează|adaugă|șterge|scrie[- ](?:în|l)"
+    r"|ulož|zapiš|napiš|vytvoř|pošli|přilož|přidej|smaž"
+    r"|išsaugok|įrašyk|parašyk|sukurk|(?:nu)?siųsk|pridėk|ištrink"
+    r"|desa\b|desa-|escriu|afegeix|esborra"
+    r"|garda\b|gárda|engade|gorde|idatzi|sortu|bidali|erantsi|gehitu|ezabatu"
+    r"|grava\b|escreve\b|cria\b|anexa|adiciona|apaga"
+    r")",
+    re.IGNORECASE,
+)
+
+# A path quoted out of an error message is what the person asks to have explained.
+_ERROR = re.compile(
+    r"(?<!\w)(?:error|помилк|błąd|fehler|erreur|errore|eroare|chyba|klaida|errorea|erro\b)",
+    re.IGNORECASE,
+)
+
+# The words that ask about the content stand this close to the path.
+_NEAR = 60
+
+_UNREAD = {
+    "uk": "Я не прочитала файл {path}, тому не можу сказати, що в ньому. Перевірте назву та "
+    "чи лежить він у дозволеній теці.",
+    "en": "I have not read {path}, so I cannot say what is in it. Check the name and that it "
+    "is in a folder I may read.",
+    "es": "No he leído {path}, así que no puedo decir qué contiene. Compruebe el nombre y que "
+    "esté en una carpeta que pueda leer.",
+    "pl": "Nie przeczytałam pliku {path}, więc nie powiem, co w nim jest. Sprawdź nazwę i czy "
+    "leży w dozwolonym folderze.",
+    "de": "Ich habe {path} nicht gelesen und kann deshalb nicht sagen, was darin steht. "
+    "Prüfen Sie den Namen und ob die Datei in einem freigegebenen Ordner liegt.",
+    "fr": "Je n'ai pas lu {path}, je ne peux donc pas dire ce qu'il contient. Vérifiez le nom "
+    "et qu'il se trouve dans un dossier autorisé.",
+    "it": "Non ho letto {path}, quindi non posso dire cosa contiene. Controlla il nome e che "
+    "si trovi in una cartella consentita.",
+    "ro": "Nu am citit {path}, așa că nu pot spune ce conține. Verificați numele și dacă se "
+    "află într-un dosar permis.",
+    "cs": "Soubor {path} jsem nepřečetla, takže nemohu říct, co v něm je. Zkontrolujte název "
+    "a zda leží v povolené složce.",
+    "lt": "Failo {path} neperskaičiau, todėl negaliu pasakyti, kas jame. Patikrinkite "
+    "pavadinimą ir ar jis yra leidžiamame aplanke.",
+    "ca": "No he llegit {path}, així que no puc dir què conté. Comproveu el nom i que sigui en "
+    "una carpeta permesa.",
+    "gl": "Non lin {path}, así que non podo dicir que contén. Comprobe o nome e que estea nun "
+    "cartafol permitido.",
+    "eu": "Ez dut {path} irakurri, beraz ezin dut esan zer duen. Egiaztatu izena eta baimendutako "
+    "karpeta batean dagoela.",
+    "pt": "Não li {path}, por isso não posso dizer o que contém. Verifique o nome e se está "
+    "numa pasta permitida.",
+}
+_UNREAD["ca@valencia"] = _UNREAD["ca"]
+
+
+def wanted(text: str) -> tuple[str, ...]:
+    """The paths to read before answering ``text``; empty for any other message."""
+    said = lang_hint.prose(text).replace("’", "'")
+    spans = sorted(
+        [(m.start(), m.end(), m.group(1)) for m in _QUOTED.finditer(said)]
+        + [(m.start(), m.end(), m.group()) for m in _BARE.finditer(said)]
+    )
+    found, words, end = [], [], 0
+    for start, stop, path in spans:
+        if start < end:
+            continue  # the bare form of a path already taken in quotes
+        words.append(said[end:start])
+        if path.rsplit(".", 1)[-1].lower() in _TEXT_TYPES:
+            found.append(path)
+        end = stop
+    if not found:
+        return ()
+    words.append(said[end:])
+    rest = " ".join(words)
+    near = " ".join(
+        part[:_NEAR] + " " + part[-_NEAR:] if len(part) > 2 * _NEAR else part for part in words
+    )
+    if not _ASKS.search(near) or _WRITES.search(rest) or _ERROR.search(rest):
+        return ()
+    if request_guard.negated(rest) or request_guard.asks_how(rest) or file_change.wants(text):
+        return ()
+    return tuple(dict.fromkeys(found))[:MAX_FILES]
+
+
+def unread(path: str, lang: str | None) -> str:
+    """The fixed words for a file that could not be read."""
+    return _UNREAD.get(lang or "", _UNREAD["en"]).format(path=path)

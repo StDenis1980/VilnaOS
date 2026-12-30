@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 29 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.37: the folders in the home are named in the person's language
+  (xdg-user-dirs-lang, xdg-user-dirs-gtk-lang; VilnaOS #1052).
+
+-------------------------------------------------------------------
 Tue Dec 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.36: require vilna-welcome: the cards of the first login (VilnaOS #1008)
