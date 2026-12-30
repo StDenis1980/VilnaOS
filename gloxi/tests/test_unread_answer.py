@@ -72,3 +72,7 @@ def test_a_request_that_does_not_ask_about_content_keeps_the_answer():
 )
 def test_a_read_the_person_did_not_ask_about_keeps_the_answer(question: str):
     assert INVENTED in _said(FAILED, question)
+
+
+def test_a_short_name_with_its_extension_names_the_file():
+    assert INVENTED not in _said(FAILED, "What is in a.txt?")

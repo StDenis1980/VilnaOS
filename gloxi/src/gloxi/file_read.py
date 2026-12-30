@@ -231,7 +231,9 @@ def asks(text: str, path: str) -> bool:
         return False
     name = path.rstrip("/").rsplit("/", 1)[-1]
     stem = name.rsplit(".", 1)[0] or name
-    named = len(stem) >= 3 and re.search(rf"(?<!\w){re.escape(stem)}(?!\w)", text, re.IGNORECASE)
+    # A short stem ("a.txt") counts only with its extension.
+    names = [name, stem] if len(stem) >= 3 else [name]
+    named = any(re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text, re.IGNORECASE) for n in names)
     return bool(named or _FILEWORD.search(said))
 
 
