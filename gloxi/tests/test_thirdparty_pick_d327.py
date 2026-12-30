@@ -19,6 +19,19 @@ import pytest
 from gloxi.bench import pick
 from gloxi.bench import thirdparty_pick_d327 as m
 
+
+def _has_catalogue() -> bool:
+    try:
+        pick.manifests_dir()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+needs_catalogue = pytest.mark.skipif(
+    not _has_catalogue(), reason="the package build runs without Sandro's manifests"
+)
+
 REPO = Path(__file__).resolve().parents[2]
 CASES = m.cases_path()
 
@@ -225,6 +238,7 @@ def test_app_functions_are_named_after_the_app():
     assert len(names) == 8
 
 
+@needs_catalogue
 def test_reached_means_the_needed_tool_is_offered():
     listed = _listed()
     data = _dataset()
@@ -242,6 +256,7 @@ def test_reached_means_the_needed_tool_is_offered():
             assert any(name.startswith("marigoldnotes_") for name in o.offered)
 
 
+@needs_catalogue
 def test_named_requests_bring_some_tool_of_the_app():
     listed = _listed()
     data = _dataset()
@@ -250,6 +265,7 @@ def test_named_requests_bring_some_tool_of_the_app():
             assert o.app_reached
 
 
+@needs_catalogue
 def test_isolated_conversations_start_fresh():
     listed = _listed()
     data = _dataset()
@@ -260,6 +276,7 @@ def test_isolated_conversations_start_fresh():
     assert all(backward[o.request.id] == o.offered for o in forward)
 
 
+@needs_catalogue
 def test_summary_counts_match_outcomes():
     listed = _listed()
     data = _dataset()
@@ -273,6 +290,7 @@ def test_summary_counts_match_outcomes():
     assert named["named"]["total"] + named["not_named"]["total"] == 200
 
 
+@needs_catalogue
 def test_measure_is_deterministic_and_json_serialisable():
     listed = _listed()
     data = _dataset()
@@ -284,6 +302,7 @@ def test_measure_is_deterministic_and_json_serialisable():
     assert "Misses" in m.markdown(first)
 
 
+@needs_catalogue
 def test_cli_json_output():
     _needs_manifests()
     out = io.StringIO()
@@ -293,6 +312,7 @@ def test_cli_json_output():
     assert data["picker"] == "bm25"
 
 
+@needs_catalogue
 def test_isolated_reach_rate_does_not_drop_below_the_measured_floor():
     listed = _listed()
     data = _dataset()
