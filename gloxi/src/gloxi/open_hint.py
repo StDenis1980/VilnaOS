@@ -59,6 +59,16 @@ def only_open(text: str) -> bool:
     return any(w in _VERBS for w in words) and all(w in _VERBS or w in _BESIDE for w in words)
 
 
+def names_program(text: str) -> bool:
+    """Whether ``text`` names the program that opens documents."""
+    return _PROGRAM.search(text) is not None
+
+
+def asks_to_open(text: str) -> bool:
+    """Whether ``text`` has a word for "open"."""
+    return any(w.casefold() in _VERBS for w in _WORD.findall(text))
+
+
 def note(function: str, offered: Collection[str], said: str) -> str | None:
     """What to add to the result of ``function`` called for the message ``said``, or None."""
     if not function.endswith(_OPEN) or only_open(said):

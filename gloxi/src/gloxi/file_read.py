@@ -19,7 +19,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from gloxi import file_change, lang_hint, request_guard
+from gloxi import file_change, lang_hint, open_hint, request_guard
 
 # The functions whose result is the content of a file.
 READS = frozenset({"files_read", "files_read_document"})
@@ -35,20 +35,21 @@ _BARE = re.compile(r"(?<![\w/:.])(?:~/|/)(?:[\w.+-]+/)*[\w.+-]*\w\.[A-Za-z0-9]{1
 _ASKS = re.compile(
     r"^\W*le\b|"  # Galician "read"; elsewhere "le" is an article
     r"(?<!\w)(?:"
-    r"read\b|show\b|what(?:'s| is) (?:in|inside|written)|what does|contents?\b|summari[sz]|translat"
-    r"|прочита|покажи|що (?:в|у|всередині|там|написано)|зміст|вміст|перекаж|підсумуй|переклад"
-    r"|lee\b|leer|léeme|muestra|enseña|qué (?:hay|dice|pone|contiene)|contenido|resum|traduc"
+    r"read\b|show\b|what(?:'s| is) (?:in|inside|written)\b|what does"
+    r"|contents?\b|summari[sz]|translat"
+    r"|прочита|покажи|що (?:в|у|всередині|там|написано)\b|зміст|вміст|перекаж|підсумуй|переклад"
+    r"|lee\b|leer|léeme|muestra|enseña|qué (?:hay|dice|pone|contiene)\b|contenido|resum|traduc"
     r"|przeczytaj|odczytaj|pokaż|co (?:jest|zawiera|w)\b|zawartość|streść|przetłumacz"
     r"|lies\b|lese|vorlesen|zeig|was steht|inhalt|fass\w* .*zusammen|übersetz"
     r"|lis\b|lisez|lire|montre|que contient|qu'y a|contenu|résume|tradui"
-    r"|leggi|mostra|cosa (?:c'è|dice|contiene)|contenuto|riassum|traduci"
-    r"|citește|citeste|arată|ce (?:scrie|conține|este în)|conținut|rezum"
-    r"|přečti|ukaž|co (?:je|obsahuje|stojí)|obsah|shrň|přelož"
-    r"|perskaityk|parodyk|kas (?:yra|parašyta)|turin|santrauk|išversk"
-    r"|llegeix|ensenya|què (?:hi ha|diu|conté)|contingut|tradueix"
+    r"|leggi|mostra|cosa (?:c'è|dice|contiene)\b|contenuto|riassum|traduci"
+    r"|citește|citeste|arată|ce (?:scrie|conține|este în)\b|conținut|rezum"
+    r"|přečti|ukaž|co (?:je|obsahuje|stojí)\b|obsah|shrň|přelož"
+    r"|perskaityk|parodyk|kas (?:yra|parašyta)\b|turin|santrauk|išversk"
+    r"|llegeix|ensenya|què (?:hi ha|diu|conté)\b|contingut|tradueix"
     r"|amosa|que (?:di|hai|contén)\b|contido"
-    r"|irakurr|erakutsi|zer (?:dago|dio|jartzen)|edukia|laburtu|itzuli"
-    r"|lê|leia|ler\b|o que (?:diz|há|tem|contém)|conteúdo"
+    r"|irakurr|erakutsi|zer (?:dago|dio|jartzen)\b|edukia|laburtu|itzuli"
+    r"|lê|leia|ler\b|o que (?:diz|há|tem|contém)\b|conteúdo"
     r")",
     re.IGNORECASE,
 )
@@ -174,6 +175,11 @@ _EMPTY = {
 _EMPTY["ca@valencia"] = _EMPTY["ca"]
 
 
+def _opens_in_a_program(text: str) -> bool:
+    """ "Open it in Tinta Texto and say what it is about": the program opens and reads."""
+    return open_hint.names_program(text) and open_hint.asks_to_open(text)
+
+
 def wanted(text: str) -> tuple[str, ...]:
     """The paths to read before answering ``text``; empty for any other message."""
     said = lang_hint.prose(text).replace("’", "'")
@@ -189,7 +195,7 @@ def wanted(text: str) -> tuple[str, ...]:
         if path.rsplit(".", 1)[-1].lower() in _TEXT_TYPES:
             found.append(path)
         end = stop
-    if not found:
+    if not found or _opens_in_a_program(text):
         return ()
     words.append(said[end:])
     rest = " ".join(words)
