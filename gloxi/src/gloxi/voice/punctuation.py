@@ -177,8 +177,11 @@ def apply(text: str, languages: Iterable[str]) -> str:
         return text
     out = ""
     capital: bool | None = None  # what the next word starts with, if we decide it
-    for words, after in clauses:
+    for i, (words, after) in enumerate(clauses):
         mark = commands.get(_key(words))
+        # "Coma, por favor." opens with a word, not with a comma.
+        if not out and mark in (",", ".", ";", ":") and any(w for w, _ in clauses[i + 1 :]):
+            mark = None
         if mark in (LINE, PARAGRAPH):
             out = out.rstrip(" ,;:") + mark
             capital = True

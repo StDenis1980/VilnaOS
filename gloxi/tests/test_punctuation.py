@@ -33,6 +33,7 @@ def test_a_command_said_on_its_own_becomes_a_mark(lang, heard, written):
     [
         ("uk", "Він лежав у комі цілий тиждень."),
         ("uk", "На екрані з'явилася крапка."),
+        ("es", "Coma, por favor."),
         ("en", "We launched a new line of products."),
         ("en", "The trial period ends in May, at 3.5 percent."),
         ("es", "Desde mi punto de vista, quiero que coma más fruta."),
