@@ -576,12 +576,35 @@ class Client:
             return check_coords(found[0], found[1])
         if not isinstance(place, str) or not place.strip() or len(place) > MAX_PLACE:
             raise WeatherError("place must be a short text")
+        checked = self._checked_place(place.strip())
+        if checked is not None:
+            return checked
         found = self.resolver.resolve(place.strip())
         if found is None:
             return unavailable("place_unresolved", PLACE_UNRESOLVED)
         if not (isinstance(found, tuple) and len(found) == 2):
             return unavailable("place_unresolved", PLACE_UNRESOLVED)
         return check_coords(found[0], found[1])
+
+    def _checked_place(self, place: str) -> Coords | dict[str, Any] | None:
+        """With GLOXI_WEATHER_PLACE_CHECK on: the checked place, or a distinct error.
+
+        None means the check does not apply (flag off, or no geocoder), and the
+        place is resolved as before.
+        """
+        from vilna_mcp_weather import request_place
+
+        if not request_place.enabled():
+            return None
+        lookup = getattr(self.resolver, "lookup", None)
+        if not callable(lookup) or not callable(getattr(self.resolver, "resolve", None)):
+            return None
+        checked = request_place.resolve_server_place(self.resolver, place)
+        if checked.unchanged:
+            return None
+        if checked.coords is not None:
+            return check_coords(checked.coords[0], checked.coords[1])
+        return unavailable(checked.reason or "place_unknown", checked.message)
 
     def weather_now(
         self,
