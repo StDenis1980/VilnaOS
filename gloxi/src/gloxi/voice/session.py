@@ -317,46 +317,81 @@ class VoiceController:
     def _listen(self) -> None:
         try:
             dictation = Dictation(self.detector(self.base))
-        except (RecognitionError, ImportError, RuntimeError) as exc:
+        except (RecognitionError, ImportError, RuntimeError, OSError, ValueError) as exc:
             self.view.show_error(_("Voice could not be started: {why}").format(why=exc))
             self.resume_wake()
             return
         mic = self.microphone(self._on_samples, on_error=self._on_mic_error)
         with self._lock:
+            if self._mic is not None:  # another press got here first
+                return
             self._dictation, self._mic, self._finishing = dictation, mic, False
         try:
             mic.start()
-        except audio.AudioError as exc:
+        except Exception as exc:  # whatever it is, nothing may stay open or kept
+            self._close(mic)
             with self._lock:
-                self._dictation, self._mic = None, None
+                if self._mic is mic:
+                    self._dictation = self._mic = None
             dictation.wipe()
             self.view.show_error(_("The microphone could not be opened: {why}").format(why=exc))
             self.resume_wake()
+            return
+        with self._lock:
+            ours = self._mic is mic
+        if not ours:  # cancelled or finished while it was still opening
+            self._close(mic)
             return
         self.view.set_listening(True)
         # Load the model while the person speaks, so the text comes sooner.
         self.runner(self._preload)
 
     def _preload(self) -> None:
-        with contextlib.suppress(RecognitionError):  # reported by _finish
+        with contextlib.suppress(Exception):  # reported by _finish
             self.recognizer.load()
 
     def _on_samples(self, samples) -> None:
         with self._lock:
-            dictation = self._dictation
-        if dictation is not None and dictation.feed(samples):
+            dictation, mic = self._dictation, self._mic
+        if dictation is None:
+            return
+        try:
+            ended = dictation.feed(samples)
+        except Exception as exc:  # the detector or the sound itself is broken
+            with self._lock:
+                if self._dictation is dictation:
+                    self._dictation = None  # later pieces are not collected
+            dictation.wipe()
+            why = str(exc)
+            # This is the sound system's thread: it must not close its own microphone.
+            self.runner(lambda: self._fail(mic, why))
+            return
+        if ended:
             self.runner(self._finish)
 
-    def _on_mic_error(self, why: str) -> None:
+    def _fail(self, mic: audio.Microphone, why: str) -> None:
+        with self._lock:
+            if self._mic is not mic:  # already stopped by the person
+                return
         self._stop_listening()
         self.view.show_error(_("The microphone stopped: {why}").format(why=why))
+
+    def _on_mic_error(self, why: str) -> None:
+        dictation = self._stop_listening()
+        if dictation is not None:
+            dictation.wipe()
+        self.view.show_error(_("The microphone stopped: {why}").format(why=why))
+
+    def _close(self, mic: audio.Microphone) -> None:
+        with contextlib.suppress(Exception):  # the sound is wiped even if this fails
+            mic.stop()
 
     def _stop_listening(self) -> Dictation | None:
         with self._lock:
             mic, dictation = self._mic, self._dictation
             self._mic = self._dictation = None
         if mic is not None:
-            mic.stop()
+            self._close(mic)
             self.view.set_listening(False)
         self.resume_wake()
         return dictation
@@ -372,7 +407,7 @@ class VoiceController:
         self.view.show_voice_progress(_("Recognising…"), None)
         try:
             text = dictation.finish(self.recognizer)
-        except (RecognitionError, RuntimeError) as exc:
+        except Exception as exc:  # the window must not stay on "Recognising…"
             self.view.show_error(_("The speech was not recognised: {why}").format(why=exc))
             return
         finally:
