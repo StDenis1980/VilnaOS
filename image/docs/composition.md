@@ -216,7 +216,7 @@ sudo ss -tulpn | grep -vE '127\.0\.0\.|\[::1\]'        # назовні: лиш�
 | Браузер | Firefox. За замовчуванням без спонсорованого вмісту, досліджень, рекомендацій і ШІ-панелі; переклад сторінок лишається (політики, issue #834) | — |
 | Офіс | **Tinta Office** (рішення 2.11.2026, [ADR 0011](../../docs/adr/0011-default-office-suite.md)): Tinta Texto, Tinta Calculo, Tinta Presenta, Tinta PDF. Замість LibreOffice і Papers | Файли DOCX/XLSX/PPTX/ODT, з якими працює інструмент «файли»; Tinta має вбудований MCP-сервер, яким Gloxi може керувати через Sandro |
 | Пошта, календар, контакти | **Tinta Correo** (частина Tinta Office). Замість Thunderbird, GNOME Calendar і GNOME Contacts | Та сама скринька IMAP і ті самі календарі CalDAV, що й у MCP-серверів «пошта» і «календар»: події, які створює Gloxi, видно в Tinta Correo |
-| Базові | Text Editor, Loupe (зображення), Calculator, Clocks, Weather, Maps | — |
+| Базові | Text Editor, Loupe (зображення), Showtime (відео), Decibels (аудіо), Calculator, Clocks, Weather, Maps | — |
 | Менеджер паролів | **KeePassXC** (рішення 2.11.2026): офлайн, відкритий формат KDBX, інтеграція з браузером. Синхронізація — пізніше через зашифровану хмару компанії (файл бази в її папці). Розглянути після бети: підтримка браузера в GNOME Secrets для рідного вигляду GNOME | Sandro забороняє читати паролі; має бути зрозуміле місце для них |
 
 ## 7. Репозиторії й збірка
