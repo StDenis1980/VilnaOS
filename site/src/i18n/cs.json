@@ -31,7 +31,7 @@
   "gloxi_need_h": "Co potřebujete",
   "gloxi_need_os": "Linux s GNOME a Flatpakem (Aeon Desktop, Fedora Workstation, Ubuntu s Flatpakem a další).",
   "gloxi_need_cpu": "64bitový procesor Intel nebo AMD; grafická karta není nutná.",
-  "gloxi_need_ram": "Alespoň 8 GB paměti RAM, lépe 16 GB; asi 3 GB volného místa pro model.",
+  "gloxi_need_ram": "Model má asi 2,5 GB a stahuje se zvlášť. Požadavky na paměť a disk zveřejníme, až je změříme.",
   "gloxi_install_h": "Instalace",
   "gloxi_install_soon": "Gloxi 0.2.0 preview vyšlo 13. prosince 2026. Je to testovací verze.",
   "gloxi_cra": "Testovací verze: zatím nesplňuje požadavky unijního aktu o kybernetické odolnosti (CRA) a je dostupná pouze k testování.",

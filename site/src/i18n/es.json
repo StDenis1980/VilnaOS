@@ -31,7 +31,7 @@
   "gloxi_need_h": "Qué necesitas",
   "gloxi_need_os": "Linux con GNOME y Flatpak (Aeon Desktop, Fedora Workstation, Ubuntu con Flatpak, etc.).",
   "gloxi_need_cpu": "Un procesador Intel o AMD de 64 bits; la tarjeta gráfica es opcional.",
-  "gloxi_need_ram": "Al menos 8 GB de RAM, mejor 16 GB; unos 3 GB de espacio libre para el modelo.",
+  "gloxi_need_ram": "El modelo ocupa unos 2,5 GB y se descarga aparte. Publicaremos los requisitos de memoria y disco después de medirlos.",
   "gloxi_install_h": "Instalación",
   "gloxi_install_soon": "Gloxi 0.2.0 preview se publicó el 13 de diciembre de 2026. Es una versión de prueba.",
   "gloxi_cra": "Versión de prueba: todavía no cumple el Reglamento de Ciberresiliencia de la UE (CRA) y solo está disponible para pruebas.",
