@@ -66,7 +66,10 @@ def _p(name, *said, categories=(), text=""):
     return Purpose(name, groups, cats, text)
 
 
-_VIDEO = "відео vide filmy filmik film$ filmu filmów filme clip wideo vídeo bideo vaizdo"
+_VIDEO = (
+    "відео ролик фільм movie vide filmy filmik film$ filmu filmów filme clip wideo vídeo bideo "
+    "vaizdo"
+)
 _PHOTO = (
     "фото photo$ photos foto fotos fotografi zdjec zdjęć bild$ bilder imagen imagenes image "
     "images zobrazen obraz$ obrazk obrázk nuotrauk imatge imaxe argazki irudi imagem imagens "
@@ -76,7 +79,17 @@ _EDIT = (
     "редаг монтаж монтув обробк оброб edit retouch retoc recort editar edicion edición "
     "montar montaje edycj edyt montaz montaż obróbk bearbeit *bearbeit *schnitt *schneid "
     "montage monter retouch modif montaggio editare uprav stříh strih redagav "
-    "redag montaż editatu editor"
+    "redag montaż editatu editor "
+    # Cut, trim, join: "чим обрізати відео".
+    "обріза виріза склеї склеїт скороти вкороти cut$ cuts$ cutting$ trim crop$ cropping$ merge$ "
+    "join$ recort cortar przyci przytn wyci sklei skleja zusammenfüg *zuschneid couper$ découper "
+    "rogner taglia ritaglia tăia$ taiat$ decupa ořez oříz sestřih apkirp iškirp karpy retall "
+    "tallar moztu ebaki aparar"
+)
+_CONVERT = (
+    "перетвор конверт стисн стискат convert compress convertir comprimir konwert skompres kompres "
+    "umwandel konvertier komprimier convertire comprimi converti comprima převést prevest převod "
+    "konvertuo suspaus suglaud bihurtu trinkotu converter"
 )
 _WATCH = (
     "дивит перегляд програвач плеєр відтвор watch play player ver$ reproduc odtwarz ogląd "
@@ -111,6 +124,25 @@ PURPOSES: tuple[Purpose, ...] = (
         _WATCH,
         categories=("Player+Video",),
         text=r"(video|media) player",
+    ),  # fmt: skip
+    _p(
+        "video conversion",
+        _VIDEO,
+        _CONVERT,
+        text=r"(video|media) (converter|transcoder|compressor)|(convert|compress)(ing)? "
+        r"(your )?(videos?|video files|media files)|transcod",
+    ),  # fmt: skip
+    _p(
+        "photo viewing",
+        _PHOTO,
+        _WATCH,
+        categories=("Viewer+Graphics",),
+        text=r"(image|photo|picture) (viewer|manager|organi[sz]er)",
+    ),  # fmt: skip
+    _p(
+        "djvu",
+        "djvu$ djv$",
+        text=r"\bdjvu\b",
     ),  # fmt: skip
     _p(
         "photo editing",
@@ -352,7 +384,10 @@ _BROAD = frozenset({"games", "documents"})
 
 def narrowest(found: list[Purpose]) -> list[Purpose]:
     """Without the broad purposes, when a narrower one is named beside them."""
-    return [p for p in found if p.name not in _BROAD] or found
+    drop = set(_BROAD)
+    if any(p.name == "video conversion" for p in found):
+        drop.add("archives")  # "compress a video" is no zip archive
+    return [p for p in found if p.name not in drop] or found
 
 
 def serves(component: Component, purpose: Purpose) -> bool:

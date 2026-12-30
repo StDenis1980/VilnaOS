@@ -24,7 +24,7 @@
 description = "Install an app for everybody on this computer; the person confirms it."
 
 ['org.vilna.mcp.apps'.operations.search]
-description = "Look for apps on Flathub and in Vilna's repository. Suggest «Recommended by Vilna» ones first."
+description = "Find apps on Flathub and Vilna's repository; «Recommended by Vilna» first. Never say close ones fit."
 
 ['org.vilna.mcp.atspi']
 

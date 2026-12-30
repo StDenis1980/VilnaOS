@@ -462,11 +462,13 @@ def _app_wanted(tools: FileTools, text: str) -> str | None:
     if not asked or negated(asked):
         return None
     folded = _folded_words(asked)
-    if (
-        not _available(tools, APPS_TOOL, "search")
-        or _said(folded, secretary_find.ALREADY)
-        or _said(folded, secretary_quick.OPEN_WORD)
-    ):
+    if not _available(tools, APPS_TOOL, "search") or _said(folded, secretary_find.ALREADY):
+        return None
+    # "Чим відкрити djvu?" asks for a program, although "open" is in it.
+    wanted = secretary_find.with_what(asked)
+    if wanted:
+        return wanted
+    if _said(folded, secretary_quick.OPEN_WORD):
         return None
     return secretary_find.query(asked)
 
@@ -2464,6 +2466,11 @@ class Secretary:
         if outcome.status != "done" or not isinstance(listed, list):
             yield self._not_done(say, outcome, "find_failed")
             return
+        # Nothing fits: what only shares words with the request is listed apart, as such.
+        close = outcome.result.get("close") if not listed else None
+        if isinstance(close, list):
+            listed = close
+        fits = close is None or not close
         rows, offer, names, offered = [], None, [], []
         for app in [a for a in listed if isinstance(a, dict)][:MAX_FOUND]:
             name = plain_line(str(app.get("name") or app.get("app_id") or ""))[:MAX_TITLE]
@@ -2484,6 +2491,10 @@ class Secretary:
         self.state.remember("found_apps", offered)
         if not rows:
             yield say["find_none"].format(query=plain_line(wanted))
+            return
+        if not fits:
+            none = say["find_none"].format(query=plain_line(wanted))
+            yield none + "\n\n" + say["find_close"] + "\n" + "\n".join(rows)
             return
         answer = say["find_head"] + "\n" + "\n".join(rows)
         if offer:
