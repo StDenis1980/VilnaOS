@@ -478,6 +478,7 @@ def test_a_named_file_is_read_even_when_the_model_makes_no_call():
     result = run_one(client(server), CASES["read-file"], "en", listed())
     assert result.passed, result.failed or result.error
     assert [c["operation"] for c in result.calls] == ["read"]
+    assert result.calls[0]["arguments"]["path"].endswith("/Documents/notes.txt")
 
 
 def test_each_check_catches_its_mistake_through_the_conversation():

@@ -18,13 +18,13 @@ _READ = next(case for case in _CASES if case["id"] == "read-file")
 
 @pytest.mark.parametrize("lang", sorted(_READ["messages"]))
 def test_the_bench_case_is_read_in_every_language(lang: str) -> None:
-    assert file_read.wanted(_READ["messages"][lang]) == (_READ["expect"]["path"],)
+    assert file_read.wanted(_READ["messages"][lang]) == ("~/Documents/notes.txt",)
 
 
 @pytest.mark.parametrize(
     "text",
     [
-        "read /home/stara/Documents/old-note.txt",
+        "read /home/example/Documents/old-note.txt",
         "що в файлі ~/Documents/нотатка.txt?",
         'What is in "/home/ola/Documents/my notes.txt"?',
     ],
