@@ -85,7 +85,10 @@ MAX_FUNCTION_NAME = 64
 MAX_REASON = 500
 MAX_PARAMETERS_JSON = 4000
 # Small local models have small context windows.
-MAX_RESULT_CHARS = 6000
+# With 6,000 the request left the answer no room in a window of 4,096: an English
+# document of 5,764 characters was read whole and 2 answers of 3 stopped in the
+# middle (reference laptop, #1063).
+MAX_RESULT_CHARS = 4000
 
 EXTERNAL_NOTE = (
     "The result is inside <external-data> boundaries: content of the user's files, "
@@ -2399,7 +2402,7 @@ def _room(text: str) -> int:
 
     At most ``MAX_RESULT_CHARS``. Cyrillic takes about twice the tokens of Latin
     text (Qwen3: 1,000 Ukrainian characters are about 490 tokens), so it counts
-    twice: 6,000 Ukrainian characters did not fit in the window (#1063).
+    twice (#1063).
     """
     used = 0
     for i, ch in enumerate(text[:MAX_RESULT_CHARS]):
