@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
+import os
 import shutil
 import socket
+import stat
 import subprocess
 
 import pytest
@@ -24,8 +26,15 @@ class Runner:
 PLAN = Plan(erase=(Volume("/dev/x2", 1),))
 
 
-def helper(run, plan=PLAN, args=("pc",), uid=0):
-    return wipe.main(args, run=run, plan=lambda: plan, hostname=lambda: "pc", euid=lambda: uid)
+def as_named(path):
+    """For made-up devices and image files: the real check wants a disk in /dev."""
+    return path
+
+
+def helper(run, plan=PLAN, args=("pc",), uid=0, target=as_named):
+    return wipe.main(
+        args, run=run, plan=lambda: plan, hostname=lambda: "pc", euid=lambda: uid, target=target
+    )
 
 
 def test_erases_then_switches_off():
@@ -50,6 +59,26 @@ def test_refusals_touch_nothing(kwargs):
 def test_a_failed_erase_keeps_the_computer_on(run):
     assert helper(run) == wipe.FAILED
     assert ("systemctl", "poweroff", "--force") not in run.calls
+
+
+@pytest.mark.parametrize("path", ["image", "/dev/null", "/dev/no-such-disk", "/dev/.."])
+def test_only_a_disk_in_dev_is_erased(tmp_path, path):
+    if path == "image":
+        (tmp_path / path).write_bytes(b"x")
+        path = str(tmp_path / path)
+    run = Runner()
+    assert helper(run, Plan(erase=(Volume(path, 1),)), target=wipe.block_device) == wipe.FAILED
+    assert run.calls == []
+
+
+def test_a_link_to_a_disk_is_followed_and_the_disk_itself_is_erased(monkeypatch):
+    # /dev/mapper/… (LUKS on LVM) is a link to /dev/dm-N.
+    monkeypatch.setattr(wipe.os.path, "realpath", lambda _p: "/dev/dm-3")
+    monkeypatch.setattr(wipe.os, "stat", lambda _p: os.stat_result((stat.S_IFBLK, *[0] * 9)))
+    run = Runner()
+    plan = Plan(erase=(Volume("/dev/mapper/vg-data", 1),))
+    assert helper(run, plan, target=wipe.block_device) == wipe.OK
+    assert run.calls[0][-1] == run.calls[1][-1] == "/dev/dm-3"
 
 
 def test_wrong_name_never_reaches_pkexec():
@@ -78,5 +107,6 @@ def test_real_luks2_volume_cannot_be_opened_afterwards(tmp_path):
     def run(cmd, **kwargs):
         return subprocess.run([*cmd, "--disable-locks"], **kwargs)
 
-    assert wipe.erase(Plan(erase=(Volume(str(image), 0),)), run) == []
+    plan = Plan(erase=(Volume(str(image), 0),))
+    assert wipe.erase(plan, run, target=as_named) == []
     assert subprocess.run([*opens, str(image)], capture_output=True).returncode != 0

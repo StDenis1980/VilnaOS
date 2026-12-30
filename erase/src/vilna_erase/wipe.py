@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import socket
+import stat
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
@@ -24,6 +25,21 @@ from vilna_erase.plan import Plan, PlanError, read_plan
 
 OK, FAILED, REFUSED = 0, 1, 2
 Run = Callable[..., Any]
+Target = Callable[[str], str]
+
+
+def block_device(path: str) -> str:
+    """The device node behind ``path``; ValueError unless it is a disk in /dev.
+
+    ``lsblk`` names a LUKS volume on LVM as /dev/mapper/…, which is a link, so
+    links are followed. What they lead to is checked, and only that is erased.
+    """
+    real = os.path.realpath(path)
+    if not (path.startswith("/dev/") and real.startswith("/dev/")):
+        raise ValueError(f"not a disk: {path}")
+    if not stat.S_ISBLK(os.stat(real).st_mode):
+        raise ValueError(f"not a disk: {path}")
+    return real
 
 
 def _no_keys_left(path: str, run: Run) -> bool:
@@ -37,13 +53,14 @@ def _no_keys_left(path: str, run: Run) -> bool:
     return json.loads(out.stdout).get("keyslots") == {}
 
 
-def erase(plan: Plan, run: Run = subprocess.run) -> list[str]:
+def erase(plan: Plan, run: Run = subprocess.run, target: Target = block_device) -> list[str]:
     """Destroy the keys of every volume of the plan; the paths that failed."""
     failed = []
     for volume in plan.erase:
         try:
-            run(("cryptsetup", "erase", "--batch-mode", volume.path), timeout=600, check=True)
-            if not _no_keys_left(volume.path, run):
+            device = target(volume.path)
+            run(("cryptsetup", "erase", "--batch-mode", device), timeout=600, check=True)
+            if not _no_keys_left(device, run):
                 failed.append(volume.path)
         except (OSError, subprocess.SubprocessError, ValueError):
             failed.append(volume.path)
@@ -57,6 +74,7 @@ def main(
     plan: Callable[[], Plan] = read_plan,
     hostname: Callable[[], str] = socket.gethostname,
     euid: Callable[[], int] = os.geteuid,
+    target: Target = block_device,
 ) -> int:
     args = sys.argv[1:] if argv is None else list(argv)
     if euid() != 0:
@@ -73,7 +91,7 @@ def main(
     if todo.blockers or not todo.erase:
         print(f"erase-computer: {' '.join(todo.blockers) or 'nothing to erase'}", file=sys.stderr)
         return REFUSED
-    failed = erase(todo, run)
+    failed = erase(todo, run, target)
     if failed:
         # Stay on: the person can still copy files and try again.
         print(f"erase-computer: not erased: {', '.join(failed)}", file=sys.stderr)
