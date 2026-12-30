@@ -1170,5 +1170,5 @@ msgstr "Anulează o modificare anterioară"
 msgid "What will change:"
 msgstr "Ce se va schimba:"
 
-msgid "The earlier version was brought back"
-msgstr "A fost readusă versiunea anterioară"
+msgid "The change was undone"
+msgstr "Modificarea a fost anulată"

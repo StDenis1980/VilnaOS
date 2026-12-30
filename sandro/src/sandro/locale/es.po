@@ -1170,5 +1170,5 @@ msgstr "Deshacer un cambio anterior"
 msgid "What will change:"
 msgstr "Qué cambiará:"
 
-msgid "The earlier version was brought back"
-msgstr "Se recuperó la versión anterior"
+msgid "The change was undone"
+msgstr "Se deshizo el cambio"

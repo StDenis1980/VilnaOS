@@ -1170,5 +1170,5 @@ msgstr "Скасувати попередню зміну"
 msgid "What will change:"
 msgstr "Що зміниться:"
 
-msgid "The earlier version was brought back"
-msgstr "Повернуто попередню версію"
+msgid "The change was undone"
+msgstr "Зміну скасовано"

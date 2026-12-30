@@ -1170,5 +1170,5 @@ msgstr "Vrátit dřívější změnu"
 msgid "What will change:"
 msgstr "Co se změní:"
 
-msgid "The earlier version was brought back"
-msgstr "Byla obnovena dřívější verze"
+msgid "The change was undone"
+msgstr "Změna byla vrácena zpět"

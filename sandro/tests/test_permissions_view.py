@@ -135,7 +135,7 @@ def test_an_undo_from_snapshots_marks_the_action_undone(ukrainian):
     acts = {a.action_id: a for a in view.actions([*change("a1", "zvit.odt"), *undo])}
     assert acts["a1"].undone_by == "u1"
     assert acts["u1"].can_undo(NOW)
-    assert view.title(acts["u1"]) == "Повернуто попередню версію: zvit.odt"
+    assert view.title(acts["u1"]) == "Зміну скасовано: zvit.odt"
 
 
 def test_plain_language(ukrainian):

@@ -1170,5 +1170,5 @@ msgstr "Annuler une modification antérieure"
 msgid "What will change:"
 msgstr "Ce qui va changer :"
 
-msgid "The earlier version was brought back"
-msgstr "La version antérieure a été rétablie"
+msgid "The change was undone"
+msgstr "La modification a été annulée"

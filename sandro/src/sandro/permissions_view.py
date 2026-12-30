@@ -272,7 +272,7 @@ def title(action: Action, registry: ManifestRegistry | None = None) -> str:
             text = what
     else:
         # An undo is often the person's own press of «Undo», not Gloxi's doing.
-        text = _("The earlier version was brought back") if action.undo_of else _(done)
+        text = _("The change was undone") if action.undo_of else _(done)
     name = object_name(action)
     return f"{text}: {name}" if name else text
 

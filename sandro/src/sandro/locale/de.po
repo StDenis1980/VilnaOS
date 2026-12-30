@@ -1170,5 +1170,5 @@ msgstr "Eine frühere Änderung rückgängig machen"
 msgid "What will change:"
 msgstr "Was sich ändert:"
 
-msgid "The earlier version was brought back"
-msgstr "Die frühere Version wurde wiederhergestellt"
+msgid "The change was undone"
+msgstr "Die Änderung wurde rückgängig gemacht"

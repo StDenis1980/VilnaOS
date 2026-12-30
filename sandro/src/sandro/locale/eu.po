@@ -1171,5 +1171,5 @@ msgstr "Desegin lehenagoko aldaketa bat"
 msgid "What will change:"
 msgstr "Zer aldatuko den:"
 
-msgid "The earlier version was brought back"
-msgstr "Aurreko bertsioa berreskuratu da"
+msgid "The change was undone"
+msgstr "Aldaketa desegin da"

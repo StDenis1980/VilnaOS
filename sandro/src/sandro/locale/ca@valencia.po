@@ -1171,5 +1171,5 @@ msgstr "Desfés un canvi anterior"
 msgid "What will change:"
 msgstr "Què canviarà:"
 
-msgid "The earlier version was brought back"
-msgstr "S'ha recuperat la versió anterior"
+msgid "The change was undone"
+msgstr "S'ha desfet el canvi"

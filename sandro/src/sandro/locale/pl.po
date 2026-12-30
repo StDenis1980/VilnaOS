@@ -1170,5 +1170,5 @@ msgstr "Cofnij wcześniejszą zmianę"
 msgid "What will change:"
 msgstr "Co się zmieni:"
 
-msgid "The earlier version was brought back"
-msgstr "Przywrócono wcześniejszą wersję"
+msgid "The change was undone"
+msgstr "Cofnięto zmianę"

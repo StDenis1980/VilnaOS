@@ -1170,5 +1170,5 @@ msgstr "Atšaukti ankstesnį pakeitimą"
 msgid "What will change:"
 msgstr "Kas pasikeis:"
 
-msgid "The earlier version was brought back"
-msgstr "Grąžinta ankstesnė versija"
+msgid "The change was undone"
+msgstr "Pakeitimas atšauktas"
