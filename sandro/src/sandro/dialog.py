@@ -384,7 +384,7 @@ def main() -> int:
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gdk, Gtk, Pango
+    from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
     from sandro import style, virtual_input
     from sandro.risk_chip import risk_chip
@@ -573,6 +573,10 @@ def main() -> int:
             not_real.set_label(_(NOT_VIRTUAL).format(names=names))
             not_real.set_visible(True)
 
+        def say_why_not(label: Gtk.Label) -> bool:
+            label.announce(label.get_label(), Gtk.AccessibleAnnouncementPriority.HIGH)
+            return False  # once
+
         def allow(button: Gtk.Button, choice: str) -> None:
             # Too soon to have been read: nothing happens, the next press counts.
             if gate.was_early(button):
@@ -586,10 +590,10 @@ def main() -> int:
                 elif not virtual:
                     not_real.set_label(_(NOT_REAL))
                 not_real.set_visible(True)
-                # From the button: the label is not in the accessibility tree
-                # yet when it has just been shown, and Orca said nothing.
-                if hasattr(button, "announce"):  # GTK 4.14+
-                    button.announce(not_real.get_label(), Gtk.AccessibleAnnouncementPriority.HIGH)
+                if hasattr(not_real, "announce"):  # GTK 4.14+
+                    # A moment later: the label has just been shown and is not
+                    # in the accessibility tree yet, and Orca said nothing.
+                    GLib.timeout_add(200, say_why_not, not_real)
 
         default = deny = Gtk.Button(label=_("Deny"))
         if needs_acknowledgement(question):
