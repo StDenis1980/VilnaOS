@@ -396,5 +396,9 @@
   "gloxi_try": "Wypróbuj Gloxi",
   "card_settings_shot_alt": "Okno Sandro: Gloxi prosi o zgodę na przełączenie jasnego lub ciemnego motywu.",
   "card_settings_shot_cap": "Gloxi 0.2.0 prosi o zgodę przed zmianą motywu.",
-  "card_settings_say": "„Włącz ciemny motyw”."
+  "card_settings_say": "„Włącz ciemny motyw”.",
+  "preinstall_h": "Sprawdź przed zainstalowaniem Vilna",
+  "preinstall_erase": "Sprawdź, który dysk wybierasz. Jeśli wybierzesz wymazanie całego dysku, wszystko na nim zostanie usunięte.",
+  "preinstall_backup": "Najpierw skopiuj wszystko, czego potrzebujesz, na inny dysk lub pendrive.",
+  "preinstall_bitlocker": "Jeśli zachowujesz Windows zaszyfrowany funkcją BitLocker, najpierw zapisz klucz odzyskiwania BitLocker: Windows może o niego poprosić po zainstalowaniu Vilna. Klucz jest zwykle na Twoim koncie Microsoft; na komputerze służbowym zapytaj administratora."
 }

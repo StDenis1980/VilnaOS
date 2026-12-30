@@ -396,5 +396,9 @@
   "gloxi_try": "Încearcă Gloxi",
   "card_settings_shot_alt": "Fereastra Sandro: Gloxi cere permisiunea de a comuta tema luminoasă sau întunecată.",
   "card_settings_shot_cap": "Gloxi 0.2.0 cere permisiunea înainte de a schimba tema.",
-  "card_settings_say": "„Activează tema întunecată.”"
+  "card_settings_say": "„Activează tema întunecată.”",
+  "preinstall_h": "Verificați înainte de a instala Vilna",
+  "preinstall_erase": "Verificați ce disc alegeți. Dacă alegeți să ștergeți întregul disc, tot ce se află pe el va fi șters.",
+  "preinstall_backup": "Copiați mai întâi tot ce vă trebuie pe un alt disc sau pe un stick USB.",
+  "preinstall_bitlocker": "Dacă păstrați Windows și acesta este criptat cu BitLocker, salvați mai întâi cheia de recuperare BitLocker: Windows o poate cere după instalarea Vilna. Cheia se află de obicei în contul dvs. Microsoft; pe un computer de serviciu, întrebați administratorul."
 }

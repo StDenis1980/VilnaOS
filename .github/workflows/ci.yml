@@ -542,6 +542,7 @@ jobs:
           uv run pytest ../tools/test_net_diagnose_d307.py
           uv run pytest ../tools/test_check_crisis_lines.py
           uv run pytest ../tools/test_check_site_numbers.py
+          uv run pytest ../tools/test_site_preinstall_d356.py
           uv run pytest ../tools/test_help_d315.py
           uv run pytest ../tools/test_check_mime_defaults.py
           uv run pytest ../tools/test_check_unit_packages.py

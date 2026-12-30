@@ -396,5 +396,9 @@
   "gloxi_try": "Gloxi ausprobieren",
   "card_settings_shot_alt": "Das Sandro-Fenster: Gloxi bittet um Erlaubnis, das helle oder dunkle Design umzuschalten.",
   "card_settings_shot_cap": "Gloxi 0.2.0 bittet um Erlaubnis, bevor es das Design ändert.",
-  "card_settings_say": "„Schalte den dunklen Stil ein.“"
+  "card_settings_say": "„Schalte den dunklen Stil ein.“",
+  "preinstall_h": "Vor der Installation von Vilna prüfen",
+  "preinstall_erase": "Prüfen Sie, welche Festplatte Sie auswählen. Wenn Sie die gesamte Festplatte löschen, wird alles darauf gelöscht.",
+  "preinstall_backup": "Kopieren Sie zuerst alles, was Sie brauchen, auf eine andere Festplatte oder einen USB-Stick.",
+  "preinstall_bitlocker": "Wenn Sie Windows behalten und es mit BitLocker verschlüsselt ist, sichern Sie zuerst den BitLocker-Wiederherstellungsschlüssel: Windows fragt möglicherweise danach, nachdem Vilna installiert wurde. Der Schlüssel befindet sich meist in Ihrem Microsoft-Konto; wenden Sie sich bei einem Arbeitscomputer an Ihre Administration."
 }

@@ -396,5 +396,9 @@
   "gloxi_try": "Išbandyti Gloxi",
   "card_settings_shot_alt": "Sandro langas: Gloxi prašo leidimo perjungti šviesią ar tamsią temą.",
   "card_settings_shot_cap": "Gloxi 0.2.0 prašo leidimo prieš keisdamas temą.",
-  "card_settings_say": "„Įjunk tamsią temą.“"
+  "card_settings_say": "„Įjunk tamsią temą.“",
+  "preinstall_h": "Patikrinkite prieš įdiegdami Vilna",
+  "preinstall_erase": "Patikrinkite, kurį diską pasirenkate. Jei pasirinksite ištrinti visą diską, bus ištrinta viskas, kas jame yra.",
+  "preinstall_backup": "Pirmiausia nukopijuokite viską, ko reikia, į kitą diską arba USB atmintinę.",
+  "preinstall_bitlocker": "Jei paliekate Windows, užšifruotą naudojant BitLocker, pirmiausia išsaugokite BitLocker atkūrimo raktą: įdiegus Vilna, Windows gali jo paprašyti. Raktas paprastai yra jūsų Microsoft paskyroje; jei kompiuteris darbo, kreipkitės į administratorių."
 }
