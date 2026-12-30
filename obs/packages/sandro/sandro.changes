@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Wed Dec 30 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The permission window names the question for a screen reader, says what to
+  do when Enter does not count, and Escape denies (VilnaOS #1096)
+
+-------------------------------------------------------------------
 Wed Dec 30 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The permission window takes no "allow" in its first 0.6 s or while the

@@ -1095,3 +1095,6 @@ msgstr "O Gloxi deixará de trabalhar em {folder} sem perguntar. Nada é apagado
 
 msgid "Access removed."
 msgstr "Acesso removido."
+
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Prima primeiro Tab e depois Enter, ou clique no botão com o rato."

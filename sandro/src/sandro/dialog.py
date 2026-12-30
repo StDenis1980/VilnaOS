@@ -150,6 +150,9 @@ NOT_REAL = (
     "from other programs."
 )
 
+# Enter or space on a button the window itself focused (ADR 0029).
+TAB_FIRST = "Press Tab first, then Enter, or click the button with the mouse."
+
 # R4 only: a program that made its own keyboard or mouse can press for the
 # person, and the window cannot tell (docs/adr/0029).
 NOT_VIRTUAL = (
@@ -330,6 +333,21 @@ class SettledInput(real_input.RealInput):
         super().__init__(settle.clock)
         self.settle = settle
         self._early: set[int] = set()
+        self._unfocused: set[int] = set()
+
+    def key_pressed(self, target: object, keyname: str | None) -> None:
+        if keyname in real_input.PRESS_KEYS and not self._focus_ours.get(id(target), False):
+            self._unfocused.add(id(target))
+        else:
+            self._unfocused.discard(id(target))
+        super().key_pressed(target, keyname)
+
+    def needs_tab(self, target: object) -> bool:
+        """Was it the person's Enter on a focus they did not move? Asked once."""
+        if id(target) in self._unfocused:
+            self._unfocused.discard(id(target))
+            return True
+        return False
 
     def pointer_pressed(self, target: object) -> None:
         if self.settle.ready():
@@ -345,6 +363,11 @@ class SettledInput(real_input.RealInput):
             self._early.discard(id(target))
             return True
         return False
+
+
+def spoken_question(title: str, lines: list[str]) -> str:
+    """What a screen reader says of the window: the question, then the facts."""
+    return ". ".join(part.strip().rstrip(".") for part in (title, *lines) if part.strip()) + "."
 
 
 def main() -> int:
@@ -398,11 +421,22 @@ def main() -> int:
         level = risk_level(question)
         # A dialog to the screen reader: Orca reads the question when the window
         # opens, not only the button that has the focus.
+        own = own_question(str(question.get("tool", "")))
+        agent = not own and asked_by_agent(str(question.get("summary", "")), question.get("agent"))
+        asked = (
+            own_text(str(question.get("summary", "")))
+            if own
+            else agent_text(str(question.get("summary", "")))
+            if agent
+            else title_text(question)
+        )
+        # The question is in the window's name, which a screen reader says
+        # when the window gets the focus.
         win = Adw.Window(
             application=app,
-            title=_("Sandro: permission"),
+            title=f"{_('Sandro: permission')}. {asked}",
             modal=True,
-            accessible_role=Gtk.AccessibleRole.DIALOG,
+            accessible_role=Gtk.AccessibleRole.ALERT_DIALOG,
         )
         win.set_default_size(480, -1)
         win.connect("close-request", lambda *_: finish("deny") or False)
@@ -417,6 +451,16 @@ def main() -> int:
         win.connect("map", lambda *_: settle.restart())
         win.connect("notify::is-active", lambda w, _p: w.is_active() and settle.restart())
         real_input.watch_window(win, gate)
+
+        def escape(_c, keyval, _code, _state) -> bool:
+            if Gdk.keyval_name(keyval) != "Escape":
+                return False
+            finish("deny")  # "no", like closing the window
+            return True
+
+        no_keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        no_keys.connect("key-pressed", escape)
+        win.add_controller(no_keys)
         virtual = virtual_input.devices() if level == "R4" else []
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -433,8 +477,6 @@ def main() -> int:
         mark.set_pixel_size(16)
         mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
         who.append(mark)
-        own = own_question(str(question.get("tool", "")))
-        agent = not own and asked_by_agent(str(question.get("summary", "")), question.get("agent"))
         who.append(
             text(
                 _("Sandro asks for your permission")
@@ -445,14 +487,7 @@ def main() -> int:
         )
         inner.append(who)
         head = Gtk.Box(spacing=10)
-        title = text(
-            own_text(str(question.get("summary", "")))
-            if own
-            else agent_text(str(question.get("summary", "")))
-            if agent
-            else title_text(question),
-            "title-3",
-        )
+        title = text(asked, "title-3")
         title.set_hexpand(True)
         head.append(title)
         chip = risk_chip(level, risk_label(question))
@@ -461,19 +496,15 @@ def main() -> int:
         inner.append(head)
 
         # 3. Why: the model's words, shown as such.
-        inner.append(
-            narrow(
-                text(
-                    agent_reason(question.get("reason", ""))
-                    if agent
-                    else (_("Reason: ") if own else _("Gloxi's reason: "))
-                    + shown_reason(
-                        _(str(question.get("reason", ""))) if own else question.get("reason", "")
-                    ),
-                    selectable=True,
-                )
+        why = (
+            agent_reason(question.get("reason", ""))
+            if agent
+            else (_("Reason: ") if own else _("Gloxi's reason: "))
+            + shown_reason(
+                _(str(question.get("reason", ""))) if own else question.get("reason", "")
             )
         )
+        inner.append(narrow(text(why, selectable=True)))
 
         # 4. What changes and whether it can be undone.
         facts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -490,6 +521,14 @@ def main() -> int:
         if asks_folder(question):
             notes.insert(0, _(FOLDER_KEPT))
         facts.append(text("\n".join(notes), "dim-label"))
+        win.update_property(
+            [Gtk.AccessibleProperty.DESCRIPTION],
+            [
+                spoken_question(
+                    asked, [why, *(readable_resource(str(r)) for r in resources[:10]), *notes]
+                )
+            ],
+        )
         content = content_text(question)
         if content is not None:
             facts.append(text(_("Exactly this will be done:"), "heading"))
@@ -536,6 +575,10 @@ def main() -> int:
             if not virtual and gate.allows(button):
                 finish(choice)
             else:
+                if not virtual and gate.needs_tab(button):
+                    not_real.set_label(_(TAB_FIRST))
+                elif not virtual:
+                    not_real.set_label(_(NOT_REAL))
                 not_real.set_visible(True)
                 if hasattr(not_real, "announce"):  # GTK 4.14+
                     not_real.announce(

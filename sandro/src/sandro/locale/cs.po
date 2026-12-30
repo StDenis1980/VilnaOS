@@ -1094,3 +1094,6 @@ msgstr "Gloxi už nebude ve složce {folder} pracovat bez zeptání. Nic se v n�
 
 msgid "Access removed."
 msgstr "Přístup odebrán."
+
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Nejprve stiskněte Tab a potom Enter, nebo na tlačítko klikněte myší."
