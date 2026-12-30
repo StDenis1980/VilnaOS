@@ -17,7 +17,7 @@ _NOTES = {
         "Note: my answer was cut off, it did not fit. Ask about a smaller part.",
     ),
     "uk": (
-        "Зауважте: текст від програми задовгий, тому я прочитав лише його початок.",
+        "Зауважте: текст від програми задовгий, тому прочитано лише його початок.",
         "Зауважте: відповідь обірвано, вона не вмістилася. Запитайте про меншу частину.",
     ),
     "es": (
@@ -25,7 +25,7 @@ _NOTES = {
         "Nota: mi respuesta se ha cortado, no cabía. Pregunta por una parte más pequeña.",
     ),
     "pl": (
-        "Uwaga: tekst z programu jest za długi, więc przeczytałem tylko jego początek.",
+        "Uwaga: tekst z programu jest za długi, więc przeczytany został tylko jego początek.",
         "Uwaga: odpowiedź została ucięta, nie zmieściła się. Zapytaj o mniejszą część.",
     ),
     "de": (
@@ -46,7 +46,7 @@ _NOTES = {
         "Notă: răspunsul meu a fost tăiat, nu a încăput. Întreabă despre o parte mai mică.",
     ),
     "cs": (
-        "Poznámka: text od programu je příliš dlouhý, přečetl jsem jen jeho začátek.",
+        "Poznámka: text od programu je příliš dlouhý, takže byl přečten jen jeho začátek.",
         "Poznámka: moje odpověď byla useknuta, nevešla se. Zeptejte se na menší část.",
     ),
     "lt": (

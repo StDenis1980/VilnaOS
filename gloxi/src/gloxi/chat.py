@@ -1164,6 +1164,7 @@ class Conversation:
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             calls: list[ToolCall] = []
             said: list[str] = []
+            cut_off = False  # only the last round is the person's answer
             # After a search the model's words lose any address it writes (#774). An
             # address it was given (the help, the question) is not its own invention.
             numbered = listed_sources or earlier_sources
