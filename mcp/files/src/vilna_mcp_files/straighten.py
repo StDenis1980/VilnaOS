@@ -64,7 +64,7 @@ def _largest_region(mask: np.ndarray) -> np.ndarray:
     for y, row in enumerate(mask):
         edges = np.flatnonzero(np.diff(np.concatenate(([0], row.view(np.int8), [0]))))
         here = []
-        for start, end in zip(edges[::2].tolist(), edges[1::2].tolist(), strict=True):
+        for start, end in edges.reshape(-1, 2).tolist():
             n = len(runs)
             runs.append((y, start, end))
             parent.append(n)
