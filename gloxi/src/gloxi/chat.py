@@ -172,7 +172,8 @@ HOW_NOTE = (
     "change nothing now."
 )
 HOW_NOT_DONE = (
-    "the person asked how to do it: nothing was changed; explain the steps and offer to do it"
+    "the person asked how to do it: nothing was changed; explain the steps in plain words, "
+    "without function names, and offer to do it"
 )
 # For a request ("list the files in my Documents folder") the person wants the
 # thing done: only the language line, or the model explains instead of acting (VM 9.12).

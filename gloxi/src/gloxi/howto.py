@@ -37,13 +37,16 @@ def is_howto(text: str) -> bool:
 
 # "And how do I …?", "Gloxi, як …?": the question word comes after these.
 _BEFORE = re.compile(
-    r"^\W*(?:(?:а|і|and|so|y|e|i|et|und|hey|gloxi|підкажи|скажи)\W+)+", re.IGNORECASE
+    r"^\W*(?:(?:а|і|and|so|y|e|i|et|und|hey|gloxi|підкажи|підкажіть|скажи|скажіть|будь ласка"
+    r"|please tell me|tell me|proszę|por favor|bitte|dime|powiedz)\W+)+",
+    re.IGNORECASE,
 )
 # "How do I …?" in the 15 languages, on folded text. Narrower than ``is_howto``: "what is in
 # a.txt?" and "why …?" may need a function that acts, and so may "як тільки буде 18:00,
 # нагадай" or "how about dark mode?".
 _HOW = re.compile(
-    r"^\W*(?!як тільки|як буде|як щодо|як на рахунок|how about|como no |jak tylko)"
+    r"^\W*(?!як тільки|як буде|як щодо|як на рахунок|як можна (?:швидше|скоріше)|як найшвидше"
+    r"|how about|como no |jak tylko|jak naj|wie gesagt|come on\b)"
     r"(?:як|how|como|com|jak|wie|comment|come|cum|kaip|nola)\b"
 )
 

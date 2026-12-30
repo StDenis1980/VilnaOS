@@ -6,6 +6,7 @@ from __future__ import annotations
 import pytest
 
 from gloxi import secretary
+from gloxi.howto import asks_how_to
 
 
 class Everything:
@@ -50,3 +51,25 @@ def test_asking_about_the_last_copy_still_reads_it() -> None:
 
 def test_asking_how_loud_it_is_still_reads_it() -> None:
     assert secretary.detect(Everything(), "Як там звук?") == "volume"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Підкажіть, будь ласка, як увімкнути темну тему",
+        "Proszę, jak włączyć ciemny motyw?",
+        "Please tell me how to turn on the dark theme",
+        "Por favor, ¿cómo activo el tema oscuro?",
+    ],
+)
+def test_a_polite_how_question_is_still_a_question(text: str) -> None:
+    assert asks_how_to(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Як можна швидше видали a.txt", "Jak najszybciej usuń a.txt", "Wie gesagt, lösche a.txt",
+     "Come on, delete a.txt"],
+)  # fmt: skip
+def test_an_order_that_opens_with_a_how_word_is_an_order(text: str) -> None:
+    assert not asks_how_to(text)
