@@ -1138,7 +1138,8 @@ class ChatWindow(Adw.ApplicationWindow):
         self._programs_group = Adw.PreferencesGroup(
             description=_(
                 "Gloxi can use only the programs you turn on here. Sandro asks you "
-                "before turning one on, and every action still goes through it."
+                "before turning one on, and every action still goes through it. Say the "
+                "program's name in your message so that Gloxi finds its actions."
             )
         )
         self._hidden_group = Adw.PreferencesGroup(
@@ -1178,12 +1179,31 @@ class ChatWindow(Adw.ApplicationWindow):
             row.connect("notify::active", self._on_program_switch, program)
             self._programs_group.add(row)
             self._program_rows.append((self._programs_group, row))
+            if program.actions:
+                actions = self._actions_row(program)
+                self._programs_group.add(actions)
+                self._program_rows.append((self._programs_group, actions))
             for hidden in program.hidden:
                 why = "; ".join(hidden.why)
                 h = Adw.ActionRow(title=f"{program.title}: {hidden.operation}", subtitle=why)
                 self._hidden_group.add(h)
                 self._program_rows.append((self._hidden_group, h))
         self._hidden_group.set_visible(any(p.hidden for p in listed))
+
+    def _actions_row(self, program: Program) -> Adw.ExpanderRow:
+        """What the program can do, in its own words where Sandro lets them through."""
+        changed = any(a.changed for a in program.actions)
+        # Text of a program is never markup.
+        row = Adw.ExpanderRow(
+            use_markup=False,
+            title=_("What it can do"),
+            subtitle=_("Some actions changed since you allowed them.") if changed else "",
+        )
+        for action in program.actions:
+            row.add_row(
+                Adw.ActionRow(use_markup=False, title=action.summary, subtitle=action.details())
+            )
+        return row
 
     def _on_program_switch(self, row, _pspec, program: Program) -> None:
         on = row.get_active()

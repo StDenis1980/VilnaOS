@@ -829,7 +829,11 @@ def test_a_changed_operation_is_asked_once_in_full_by_the_system_gate(serve, tmp
     out = rig.handle(req("read", {"path": "/a"}, resources=[rig.docs / "a"]))
     assert out.allowed and out.level == Level.R3
     (question,) = rig.confirmer.questions
-    assert question.choices == (Answer.ONCE,) and question.content == {"path": "/a"}
+    assert question.choices == (Answer.ONCE,)
+    assert question.content == {
+        "path": "/a",
+        "How the program describes this action now": "changed",
+    }
     assert rig.grants.all() == []  # "always" was not even on offer, so nothing was kept
     again = rig.handle(req("read", resources=[rig.docs / "a"]))
     assert again.level == Level.R1  # allowed once, so trusted as it is now

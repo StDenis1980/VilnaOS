@@ -1590,8 +1590,8 @@ msgid "Folders Gloxi may use"
 msgstr "Cartafoles que Gloxi pode usar"
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
-msgstr "Gloxi só pode usar os programas que actives aquí. Sandro pregúntache antes de activar un, e cada acción segue a pasar por Sandro."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it. Say the program's name in your message so that Gloxi finds its actions."
+msgstr "Gloxi só pode usar os programas que actives aquí. Sandro pregúntache antes de activar un, e cada acción segue a pasar por Sandro. Nomea o programa na túa mensaxe para que Gloxi atope as súas accións."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
@@ -1740,6 +1740,10 @@ msgid "Small"
 msgstr "Pequeno"
 
 #: src/gloxi/gui/window.py
+msgid "Some actions changed since you allowed them."
+msgstr "Algunhas accións cambiaron desde que as permitiches."
+
+#: src/gloxi/gui/window.py
 msgid "Speak instead of typing (Ctrl+M)"
 msgstr "Fala en lugar de escribir (Ctrl+M)"
 
@@ -1795,6 +1799,10 @@ msgstr "Translúcido"
 #: src/gloxi/gui/window.py
 msgid "Wake with “Hey Gloxi”"
 msgstr "Espertar con «Hey Gloxi»"
+
+#: src/gloxi/gui/window.py
+msgid "What it can do"
+msgstr "Que sabe facer"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
@@ -1992,6 +2000,14 @@ msgstr "o tempo (Open-Meteo)"
 #: src/gloxi/origin.py
 msgid "web search"
 msgstr "busca na web"
+
+#: src/gloxi/programs.py
+msgid "Changed since you allowed it: Gloxi does not read what the program says about it until you allow it again."
+msgstr "Cambiou desde que a permitiches: Gloxi non le o que di o programa sobre ela ata que a volvas permitir."
+
+#: src/gloxi/programs.py
+msgid "Gloxi cannot offer this action to its model."
+msgstr "Gloxi non pode ofrecer esta acción ao seu modelo."
 
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"

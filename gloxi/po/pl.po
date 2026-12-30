@@ -1589,8 +1589,8 @@ msgid "Folders Gloxi may use"
 msgstr "Foldery, których Gloxi może używać"
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
-msgstr "Gloxi może używać tylko programów, które tu włączysz. Sandro pyta cię przed włączeniem każdego z nich, a każde działanie i tak przechodzi przez Sandro."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it. Say the program's name in your message so that Gloxi finds its actions."
+msgstr "Gloxi może używać tylko programów, które tu włączysz. Sandro pyta cię przed włączeniem każdego z nich, a każde działanie i tak przechodzi przez Sandro. Podaj w wiadomości nazwę programu, aby Gloxi znalazł jego działania."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
@@ -1739,6 +1739,10 @@ msgid "Small"
 msgstr "Mały"
 
 #: src/gloxi/gui/window.py
+msgid "Some actions changed since you allowed them."
+msgstr "Niektóre działania zmieniły się od czasu udzielenia zgody."
+
+#: src/gloxi/gui/window.py
 msgid "Speak instead of typing (Ctrl+M)"
 msgstr "Mów zamiast pisać (Ctrl+M)"
 
@@ -1794,6 +1798,10 @@ msgstr "Półprzezroczysty"
 #: src/gloxi/gui/window.py
 msgid "Wake with “Hey Gloxi”"
 msgstr "Budź słowem „Hey Gloxi”"
+
+#: src/gloxi/gui/window.py
+msgid "What it can do"
+msgstr "Co potrafi"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
@@ -1991,6 +1999,14 @@ msgstr "pogoda (Open-Meteo)"
 #: src/gloxi/origin.py
 msgid "web search"
 msgstr "wyszukiwanie w sieci"
+
+#: src/gloxi/programs.py
+msgid "Changed since you allowed it: Gloxi does not read what the program says about it until you allow it again."
+msgstr "Zmienione od czasu, gdy na to pozwolono: Gloxi nie czyta, co program o tym mówi, dopóki nie pozwolisz ponownie."
+
+#: src/gloxi/programs.py
+msgid "Gloxi cannot offer this action to its model."
+msgstr "Gloxi nie może zaproponować tego działania swojemu modelowi."
 
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"

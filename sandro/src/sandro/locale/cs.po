@@ -804,6 +804,9 @@ msgstr "Prvek"
 msgid "Text now"
 msgstr "Aktuální text"
 
+msgid "How the program describes this action now"
+msgstr "Jak program nyní tuto akci popisuje"
+
 msgid "Turn one event sound on or off"
 msgstr "Zapnout nebo vypnout jeden zvuk události"
 

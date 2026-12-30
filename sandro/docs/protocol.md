@@ -134,20 +134,25 @@
 ```json
 {"programs": [{"tool": "org.example.notes", "description": "Notes",
                "enabled": true, "running": true,
+               "operations": [{"name": "read", "summary": "Read a note",
+                               "description": "Read a note by its id", "changed": false}],
                "hidden": [{"operation": "erase",
                            "why": ["asks the assistant to ignore its instructions"]}]}]}
 ```
 
 - `enabled` — чи ввімкнула людина програму; `running` — чи Sandro її запустив.
 - `hidden` — операції, які `sandro.tools` не показує, з причинами (як `hidden` у `sandro.tools`). Їх бачить лише людина.
+- `operations` — дії маніфесту, які Gloxi могло б запропонувати (не `forbidden`, рівень не вищий за `max_level`): `summary` з маніфесту, `description` — що програма каже сама (лише для ввімкненої й запущеної, перевірене Keros, до 400 символів; інакше порожнє), `changed` — змінилося з того часу, як Sandro це запам'ятав. Їх читає людина.
 - Вбудовані інструменти (`files`, `backup`) тут не з'являються: вони ввімкнені завжди.
+
+**Зміна після оновлення програми.** Відбиток `tools/list` Sandro запам'ятовує, щойно вперше бачить список (у `sandro.tools`, `sandro.programs` чи під час виклику), а не лише з першим викликом. Для зміненої дії `sandro.tools` віддає порожній `server_description`, а з `input_schema` прибирає `description`, `title`, `examples`, `default` і `$comment`, доки людина не дозволить дію знову. Питання про неї показує, як програма описує її тепер.
 
 ### `sandro.set_program`
 
 Параметри: `{"tool": "org.example.notes", "enabled": true, "reason": "…"}` (`reason` необов'язковий, до 500 символів, людина бачить його як слова Gloxi). Відповідь: `{"tool": "…", "enabled": true, "code": "done", "restart_needed": false}`.
 
 - Програма з каталогу вимкнена, доки людина її не ввімкне. Вимкнену Sandro не запускає, не показує в `sandro.tools`, а її дії відхиляє з `denied_no_tool`.
-- Увімкнення Sandro спершу підтверджує у власному вікні (рівень R2, лише «один раз»). Якщо людина відмовить, відповідь `{"enabled": false, "code": "denied_user"}`. Вимкнення діє одразу, без питання.
+- Увімкнення Sandro спершу підтверджує у власному вікні (рівень R2, лише «один раз») і показує в ньому дії програми. Якщо людина відмовить, відповідь `{"enabled": false, "code": "denied_user"}`. Вимкнення діє одразу, без питання.
 - Обидві зміни пишуться в журнал (`kind: "program"`) і в `programs.json` у теці стану Sandro. Системний `sandrod` тримає цей файл у власній теці стану людини, куди Gloxi писати не може.
 - Увімкнена програма запускається, коли Sandro наступного разу запускає інструменти: тоді `restart_needed` дорівнює `true`. Sandro-lite у Flatpak Gloxi перезапускає сам.
 - `INVALID_PARAMS` (-32602), якщо `tool` не програма з каталогу або параметри не того типу.
