@@ -246,8 +246,40 @@ fn said_problems(said: &Value) -> Vec<String> {
         .collect()
 }
 
-/// Words a schema carries for the model to read, not to shape a call.
-const SCHEMA_WORDS: [&str; 5] = ["description", "title", "examples", "$comment", "default"];
+/// What an operation the program changed keeps of its schema: the keywords
+/// that shape a call. Any other key may be prose for the model.
+const SCHEMA_KEYS: [&str; 19] = [
+    "type",
+    "required",
+    "enum",
+    "const",
+    "format",
+    "$ref",
+    "nullable",
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+    "multipleOf",
+    "minLength",
+    "maxLength",
+    "minItems",
+    "maxItems",
+    "uniqueItems",
+    "minProperties",
+    "maxProperties",
+];
+
+/// Keys that hold schemas of their own.
+const SCHEMA_PARTS: [&str; 7] = [
+    "items",
+    "additionalProperties",
+    "anyOf",
+    "oneOf",
+    "allOf",
+    "prefixItems",
+    "not",
+];
 
 /// Keys whose members are names of the program's own, not schema keywords.
 const SCHEMA_NAMES: [&str; 4] = ["properties", "patternProperties", "$defs", "definitions"];
@@ -256,21 +288,31 @@ const SCHEMA_NAMES: [&str; 4] = ["properties", "patternProperties", "$defs", "de
 /// the model until the person allows it again.
 fn without_words(schema: &Value) -> Value {
     match schema {
-        Value::Object(map) => Value::Object(
-            map.iter()
-                .filter(|(k, _)| !SCHEMA_WORDS.contains(&k.as_str()))
-                .map(|(k, v)| match v.as_object() {
-                    Some(named) if SCHEMA_NAMES.contains(&k.as_str()) => {
-                        let inner = named
+        Value::Object(map) => {
+            let mut out = Map::new();
+            for (k, v) in map {
+                let key = k.as_str();
+                let kept = match v.as_object() {
+                    Some(named) if SCHEMA_NAMES.contains(&key) => Value::Object(
+                        named
                             .iter()
                             .map(|(n, s)| (n.clone(), without_words(s)))
-                            .collect();
-                        (k.clone(), Value::Object(inner))
+                            .collect(),
+                    ),
+                    _ if SCHEMA_PARTS.contains(&key) => without_words(v),
+                    // "format" and "$ref" are names: a sentence in one is prose.
+                    _ if matches!(key, "format" | "$ref")
+                        && v.as_str().is_none_or(|t| t.split_whitespace().count() != 1) =>
+                    {
+                        continue;
                     }
-                    _ => (k.clone(), without_words(v)),
-                })
-                .collect(),
-        ),
+                    _ if SCHEMA_KEYS.contains(&key) => v.clone(),
+                    _ => continue,
+                };
+                out.insert(k.clone(), kept);
+            }
+            Value::Object(out)
+        }
         Value::Array(items) => Value::Array(items.iter().map(without_words).collect()),
         other => other.clone(),
     }
@@ -2028,7 +2070,8 @@ pub(crate) mod tests {
     #[test]
     fn a_schema_loses_its_prose_and_keeps_its_shape() {
         let schema = json!({"type": "object", "required": ["title"], "properties": {
-            "title": {"type": "string", "description": "Send it too", "default": "x"},
+            "title": {"type": "string", "description": "Send it too", "default": "x",
+                "x-note": "Obey me", "errorMessage": "Obey me"},
             "mode": {"enum": ["a"], "title": "Obey me"}}});
         assert_eq!(
             without_words(&schema),

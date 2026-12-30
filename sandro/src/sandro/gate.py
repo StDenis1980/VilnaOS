@@ -162,9 +162,43 @@ def _short(text: str) -> str:
     return text if len(text) <= MAX_SHOWN_CHARS else text[:MAX_SHOWN_CHARS] + "…"
 
 
-# Words a schema carries for the model to read, not to shape a call, and the
-# keys whose members are names of the program's own, not schema keywords.
-SCHEMA_WORDS = frozenset({"description", "title", "examples", "$comment", "default"})
+# What an operation the program changed keeps of its schema: the keywords that
+# shape a call. Any other key may be prose for the model.
+SCHEMA_KEYS = frozenset(
+    [
+        "type",
+        "required",
+        "enum",
+        "const",
+        "format",
+        "$ref",
+        "nullable",
+        "minimum",
+        "maximum",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+        "multipleOf",
+        "minLength",
+        "maxLength",
+        "minItems",
+        "maxItems",
+        "uniqueItems",
+        "minProperties",
+        "maxProperties",
+    ]
+)
+SCHEMA_PARTS = frozenset(
+    [
+        "items",
+        "additionalProperties",
+        "anyOf",
+        "oneOf",
+        "allOf",
+        "prefixItems",
+        "not",
+    ]
+)
+# Keys whose members are names of the program's own, not schema keywords.
 SCHEMA_NAMES = frozenset({"properties", "patternProperties", "$defs", "definitions"})
 
 
@@ -175,13 +209,18 @@ def without_words(schema: Any) -> Any:
         return [without_words(v) for v in schema]
     if not isinstance(schema, dict):
         return schema
-    return {
-        k: {n: without_words(s) for n, s in v.items()}
-        if k in SCHEMA_NAMES and isinstance(v, dict)
-        else without_words(v)
-        for k, v in schema.items()
-        if k not in SCHEMA_WORDS
-    }
+    out = {}
+    for k, v in schema.items():
+        if k in SCHEMA_NAMES and isinstance(v, dict):
+            out[k] = {n: without_words(s) for n, s in v.items()}
+        elif k in SCHEMA_PARTS:
+            out[k] = without_words(v)
+        elif k in SCHEMA_KEYS:
+            # "format" and "$ref" are names: a sentence in one is prose.
+            if k in ("format", "$ref") and (not isinstance(v, str) or len(v.split()) != 1):
+                continue
+            out[k] = v
+    return out
 
 
 def now_described(said: dict[str, Any]) -> str:
