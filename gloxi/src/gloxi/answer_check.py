@@ -480,6 +480,8 @@ def check(
     read = _as_read(shown)
     for issue in _claims_done(read, events):
         issues.append(issue)
+    if not any(i.kind == CLAIMS_DONE for i in issues):
+        issues.extend(_file_change_claims(read, events, asked))
     for issue in _made_up_ids(read, events, asked):
         issues.append(issue)
     if events and number_check.enabled():
@@ -821,6 +823,75 @@ def _denied(claim: re.Match[str]) -> bool:
     for cut in _CLAUSE_RE.finditer(claim.string, 0, claim.start()):
         start = cut.end()
     return bool(_NEGATION_RE.search(claim.string, start, claim.end()))
+
+
+# A reply to a request to change a file, when no function wrote anything, that
+# promises the change or says it is done (#952: "I will change it, please wait").
+# Only then: the same words in another conversation are not checked here.
+_FILE_CHANGE_CLAIM = re.compile(
+    r"(?is)(?<![\w'’-])(?:"
+    # en: future promises, completed changes, passive, bare "done"
+    r"i(?:['’]ll|\s+will|\s+am\s+going\s+to|['’]m\s+going\s+to)\s+(?:now\s+)?"
+    r"(?:change|update|replace|edit|correct|fix|modify|rewrite|set)\b"
+    r"|i(?:['’]ve|\s+have)?\s+(?:updated|replaced|edited|corrected|fixed|modified|rewritten|set)\b"
+    r"|(?:has|have|had)\s+been\s+(?:changed|updated|replaced|corrected|fixed|modified|rewritten)\b"
+    r"|(?:is|are)\s+(?:now\s+)?(?:changed|updated|replaced|corrected|fixed|modified)\b"
+    r"|^\W*(?:done|all\s+done)\W*$"
+    # uk
+    r"|(?:я\s+)?(?:зміню|заміню|оновлю|виправлю|відредагую|перепишу|поміняю)(?![\w'’-])"
+    r"|я\s+(?:змінила|замінив|замінила|оновив|оновила|виправив|виправила|переписав|переписала"
+    r"|відредагував|відредагувала|поміняв|поміняла)(?![\w'’-])"
+    r"|(?:змінено|замінено|оновлено|виправлено|переписано|відредаговано)(?![\w'’-])"
+    r"|^\W*(?:готово|зроблено|виконано)\W*$"
+    # es
+    r"|(?:cambiaré|cambiare|actualizaré|sustituiré|reemplazaré|corregiré|modificaré)(?![\w'’-])"
+    r"|(?:cambié|cambie\s+la|actualicé|sustituí|reemplacé|corregí|modifiqué)(?![\w'’-])"
+    r"|he\s+(?:actualizado|sustituido|reemplazado|corregido|modificado|editado)(?![\w'’-])"
+    r"|(?:ha\s+sido|quedó|está)\s+(?:cambiad|actualizad|sustituid|corregid|modificad)[oa](?![\w'’-])"
+    r"|^\W*(?:hecho|listo)\W*$"
+    # ca
+    r"|(?:canviaré|actualitzaré|substituiré|corregiré|modificaré)(?![\w'’-])"
+    r"|he\s+(?:actualitzat|substituït|corregit|modificat|editat)(?![\w'’-])"
+    r"|(?:s'ha|ha\s+estat|queda)\s+(?:canviat|actualitzat|substituït|corregit|modificat)(?![\w'’-])"
+    r"|^\W*(?:fet|llest)\W*$"
+    r")"
+)
+
+
+# A refusal or a denial before the verb: "No cambiaré", "Nothing has been changed".
+_FILE_CHANGE_NOT = re.compile(
+    r"(?is)(?<![\w'’-])(?:no|nothing|none|nunca|mai|res|ningún|ningun|cap)(?![\w'’-])"
+    r"|n['’]t(?![\w])"
+)
+
+
+_BARE_DONE = re.compile(
+    r"(?is)\W*(?:done|all\s+done|готово|зроблено|виконано|hecho|listo|fet|llest)\W*"
+)
+
+
+def _file_change_claims(text: str, events: Sequence[ToolOutcome], asked: str) -> list[Issue]:
+    """Promises or claims of a file change when the request asked for one and nothing wrote."""
+    from gloxi import file_change
+
+    if not asked or not file_change.wants(asked):
+        return []
+    if any(e.status == "done" and not _is_read(e.operation) for e in events):
+        return []
+    issues: list[Issue] = []
+    for _start, _end, body in _sentences(text):
+        m = _FILE_CHANGE_CLAIM.search(body)
+        # A bare "Done." counts only when it is the whole answer.
+        if (
+            m
+            and _BARE_DONE.fullmatch(m.group(0).strip())
+            and not _BARE_DONE.fullmatch(text.strip())
+        ):
+            continue
+        if not m or _denied(m) or _FILE_CHANGE_NOT.search(body[: m.end()]):
+            continue
+        issues.append(Issue(CLAIMS_DONE, re.sub(r"\s+", " ", m.group(0).strip())))
+    return issues
 
 
 def _claims_done(text: str, events: Sequence[ToolOutcome]) -> list[Issue]:
