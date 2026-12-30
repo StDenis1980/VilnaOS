@@ -74,7 +74,7 @@ def excerpt(text: str, question: str, keep: int) -> str:
         spread.extend(range(step, last, max(1, step * 2)))
     chosen: set[int] = set()
     used = 0
-    for i in [0, *best, *spread]:
+    for i in [0, *best, *spread, *range(1, last + 1)]:
         cost = len(pieces[i]) + len(GAP)
         if i not in chosen and used + cost <= keep:
             chosen.add(i)

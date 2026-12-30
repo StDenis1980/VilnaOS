@@ -52,8 +52,14 @@ def _question(request: list[Message]) -> str:
     return ""
 
 
-def _cut(request: list[Message], at: int, question: str, tokens: int, least: int) -> bool:
-    """Cut message ``at`` by about ``tokens`` tokens, not below ``least`` characters."""
+def _cut(
+    request: list[Message], at: int, question: str, tokens: int, least: int, per_token: float = 0
+) -> bool:
+    """Cut message ``at`` by about ``tokens`` tokens, not below ``least`` characters.
+
+    ``per_token``: the characters of this text in one token, when the model has
+    counted them; else they are estimated.
+    """
     content = str(request[at].get("content") or "")
     closing = content.rfind(_CLOSING)
     tail = content[closing:] if closing >= 0 else ""
@@ -61,7 +67,7 @@ def _cut(request: list[Message], at: int, question: str, tokens: int, least: int
     opened = _OPENING.search(body)
     head = body[: opened.end()] if opened else ""
     body = body[len(head) :]
-    per_token = len(body) / max(1, estimate_tokens(body))
+    per_token = per_token or len(body) / max(1, estimate_tokens(body))
     keep = max(len(body) - int(tokens * per_token), least)
     if keep >= len(body) - len(GAP):
         return False
@@ -69,13 +75,19 @@ def _cut(request: list[Message], at: int, question: str, tokens: int, least: int
     return True
 
 
-def shorten(request: list[Message], tokens: int, least: int = LEAST_CHARS) -> bool:
-    """Cut the longest function result in ``request`` by about ``tokens`` tokens."""
+def _longest_result(request: list[Message]) -> int | None:
     results = [i for i, m in enumerate(request) if m.get("role") == "tool"]
-    if not results:
+    return max(results, key=lambda i: len(str(request[i].get("content") or "")), default=None)
+
+
+def shorten(
+    request: list[Message], tokens: int, least: int = LEAST_CHARS, per_token: float = 0
+) -> bool:
+    """Cut the longest function result in ``request`` by about ``tokens`` tokens."""
+    at = _longest_result(request)
+    if at is None:
         return False
-    at = max(results, key=lambda i: len(str(request[i].get("content") or "")))
-    return _cut(request, at, _question(request), tokens, least)
+    return _cut(request, at, _question(request), tokens, least, per_token)
 
 
 def forget(request: list[Message]) -> bool:
@@ -114,11 +126,19 @@ def fit(router: Any, request: list[Message], route: Any, offered: Sequence[dict]
         if over <= 0:
             break
         must = count + ANSWER_ROOM - window
-        if shorten(request, over, RESERVE_LEAST_CHARS):
+        per_token = 0.0
+        if (at := _longest_result(request)) is not None:
+            empty = [*request[:at], {**request[at], "content": ""}, *request[at + 1 :]]
+            without = count_room(empty, route, offered)
+            if without and count > without[0]:
+                per_token = len(str(request[at].get("content") or "")) / (count - without[0])
+        if shorten(request, over, RESERVE_LEAST_CHARS, per_token):
             cut = True
         elif forget(request):
             continue
-        elif must > 0 and (shorten(request, must) or shorten_message(request, over)):
+        elif must > 0 and (
+            shorten(request, must, per_token=per_token) or shorten_message(request, over)
+        ):
             cut = True
         else:
             break
