@@ -574,7 +574,11 @@ def main() -> int:
             not_real.set_visible(True)
 
         def say_why_not(label: Gtk.Label) -> bool:
-            label.announce(label.get_label(), Gtk.AccessibleAnnouncementPriority.HIGH)
+            # From the window: a label's own announce() reached no screen reader.
+            # Without a session bus GTK segfaults here, and there is no reader.
+            if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+                priority = Gtk.AccessibleAnnouncementPriority.HIGH
+                label.get_root().announce(label.get_label(), priority)
             return False  # once
 
         def allow(button: Gtk.Button, choice: str) -> None:
