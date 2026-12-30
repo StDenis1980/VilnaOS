@@ -286,7 +286,7 @@ SIZE = {
     "en": (
         "Show size",
         "Checking the size",
-        "This also uses a little of your data.",
+        "This also uses data: some tens of megabytes.",
         "Update: about {size}",
         "It takes effect after a restart. If it stops halfway, what is already downloaded is kept.",
         "Your system is up to date",
@@ -296,7 +296,7 @@ SIZE = {
     "uk": (
         "Показати обсяг",
         "Перевіряємо обсяг",
-        "Це теж забирає трохи трафіку.",
+        "Це теж забирає трафік: кілька десятків мегабайтів.",
         "Оновлення: приблизно {size}",
         "Воно запрацює після перезапуску. Якщо завантаження обірветься, вже отримане збережеться.",
         "Система вже оновлена",
@@ -306,7 +306,7 @@ SIZE = {
     "es": (
         "Ver tamaño",
         "Comprobando el tamaño",
-        "Esto también gasta algo de datos.",
+        "Esto también gasta datos: unas decenas de megabytes.",
         "Actualización: unos {size}",
         "Se aplicará al reiniciar. Si se corta, lo ya descargado se conserva.",
         "El sistema está al día",
@@ -316,7 +316,7 @@ SIZE = {
     "pl": (
         "Pokaż rozmiar",
         "Sprawdzanie rozmiaru",
-        "To także zużywa trochę danych.",
+        "To także zużywa dane: kilkadziesiąt megabajtów.",
         "Aktualizacja: około {size}",
         "Zacznie działać po ponownym uruchomieniu. Po przerwaniu to, co już pobrane, zostaje.",
         "System jest aktualny",
@@ -326,7 +326,7 @@ SIZE = {
     "de": (
         "Größe anzeigen",
         "Größe wird geprüft",
-        "Auch das verbraucht etwas Datenvolumen.",
+        "Auch das verbraucht Datenvolumen: einige Dutzend Megabyte.",
         "Update: etwa {size}",
         "Es wird nach einem Neustart wirksam. Bei einem Abbruch bleibt das schon Geladene erhalten.",
         "Das System ist aktuell",
@@ -336,7 +336,7 @@ SIZE = {
     "fr": (
         "Voir la taille",
         "Vérification de la taille",
-        "Cela consomme aussi un peu de données.",
+        "Cela consomme aussi des données : quelques dizaines de Mo.",
         "Mise à jour : environ {size}",
         "Elle prendra effet après un redémarrage. En cas de coupure, ce qui est déjà téléchargé est conservé.",
         "Le système est à jour",
@@ -346,7 +346,7 @@ SIZE = {
     "it": (
         "Mostra peso",
         "Controllo delle dimensioni",
-        "Anche questo consuma un po’ di dati.",
+        "Anche questo consuma dati: alcune decine di megabyte.",
         "Aggiornamento: circa {size}",
         "Avrà effetto dopo il riavvio. Se si interrompe, ciò che è già scaricato resta.",
         "Il sistema è aggiornato",
@@ -356,7 +356,7 @@ SIZE = {
     "ro": (
         "Vezi mărimea",
         "Se verifică mărimea",
-        "Și aceasta consumă puține date.",
+        "Și aceasta consumă date: câteva zeci de megaocteți.",
         "Actualizare: circa {size}",
         "Va fi aplicată după repornire. Dacă se întrerupe, ce s-a descărcat deja rămâne.",
         "Sistemul este la zi",
@@ -366,7 +366,7 @@ SIZE = {
     "cs": (
         "Zjistit velikost",
         "Zjišťuje se velikost",
-        "I to spotřebuje trochu dat.",
+        "I to spotřebuje data: několik desítek megabajtů.",
         "Aktualizace: asi {size}",
         "Projeví se po restartu. Když se přeruší, již stažené zůstane.",
         "Systém je aktuální",
@@ -376,7 +376,7 @@ SIZE = {
     "lt": (
         "Rodyti dydį",
         "Tikrinamas dydis",
-        "Tai taip pat sunaudoja šiek tiek duomenų.",
+        "Tai taip pat naudoja duomenis: kelias dešimtis megabaitų.",
         "Atnaujinimas: apie {size}",
         "Jis įsigalios paleidus iš naujo. Nutrūkus, tai, kas jau atsiųsta, išlieka.",
         "Sistema atnaujinta",
@@ -386,7 +386,7 @@ SIZE = {
     "ca": (
         "Mostra la mida",
         "S’està comprovant la mida",
-        "Això també gasta una mica de dades.",
+        "Això també gasta dades: unes desenes de megaoctets.",
         "Actualització: uns {size}",
         "S’aplicarà en reiniciar. Si s’interromp, el que ja s’ha baixat es conserva.",
         "El sistema està al dia",
@@ -396,7 +396,7 @@ SIZE = {
     "ca@valencia": (
         "Mostra la mida",
         "S’està comprovant la mida",
-        "Açò també gasta un poc de dades.",
+        "Açò també gasta dades: unes desenes de megaoctets.",
         "Actualització: uns {size}",
         "S’aplicarà en reiniciar. Si s’interromp, el que ja s’ha baixat es conserva.",
         "El sistema està al dia",
@@ -406,7 +406,7 @@ SIZE = {
     "gl": (
         "Ver tamaño",
         "Comprobando o tamaño",
-        "Isto tamén gasta algúns datos.",
+        "Isto tamén gasta datos: unhas decenas de megabytes.",
         "Actualización: uns {size}",
         "Aplicarase ao reiniciar. Se se corta, o xa descargado consérvase.",
         "O sistema está ao día",
@@ -416,7 +416,7 @@ SIZE = {
     "eu": (
         "Ikusi tamaina",
         "Tamaina egiaztatzen",
-        "Honek ere datu apur bat gastatzen du.",
+        "Honek ere datuak gastatzen ditu: hamarnaka megabyte batzuk.",
         "Eguneratzea: {size} inguru",
         "Berrabiarazi ondoren aplikatuko da. Eten bada, deskargatutakoa gordetzen da.",
         "Sistema eguneratuta dago",
@@ -426,7 +426,7 @@ SIZE = {
     "pt": (
         "Ver tamanho",
         "A verificar o tamanho",
-        "Isto também gasta alguns dados.",
+        "Isto também gasta dados: algumas dezenas de megabytes.",
         "Atualização: cerca de {size}",
         "Será aplicada depois de reiniciar. Se for interrompida, o que já foi transferido fica guardado.",
         "O sistema está atualizado",
@@ -554,6 +554,8 @@ def main() -> int:
     shown = 0
     waiting = 0
     checking = False
+    # The last notice with a button: title, body and actions.
+    offered: tuple[str, str, list[str]] = ("", "", [])
     state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
     said = Path(state) / "vilna-update-deferred-said"
     last_said = stored_time(said)
@@ -581,6 +583,12 @@ def main() -> int:
             return 0
         return reply.unpack()[0]
 
+    def offer(replaces: int, title: str, body: str, actions: list[str]) -> int:
+        nonlocal waiting, offered
+        offered = (title, body, actions)
+        waiting = notify(replaces, "software-update-urgent-symbolic", title, body, actions)
+        return waiting
+
     def check_deferred() -> bool:
         nonlocal waiting, last_said
         since = stored_time(DEFERRED_MARK)
@@ -589,8 +597,7 @@ def main() -> int:
         if since and deferred_due(since, last_said, now) and metered(system, Gio, GLib):
             title, body, _, _, _ = DEFERRED[lang()]
             actions = ["size", SIZE[lang()][0], "later", TEXT[lang()][3]]
-            waiting = notify(waiting, "software-update-urgent-symbolic", title, body, actions)
-            if waiting:
+            if offer(waiting, title, body, actions):
                 last_said = now
                 try:
                     said.parent.mkdir(parents=True, exist_ok=True)
@@ -615,6 +622,10 @@ def main() -> int:
             )
         except GLib.Error as error:
             print(f"vilna-update-notice: {error.message}", file=sys.stderr)
+            # Cancelled, or the password took longer than systemd waits for
+            # polkit (about 25 s): the click has removed the notice, so put
+            # it back. A password accepted late is remembered for a while.
+            offer(0, *offered)
             return False
         return True
 
@@ -633,7 +644,7 @@ def main() -> int:
         number = notify(0, "software-update-available-symbolic", title, body, [])
 
         def answered() -> bool:
-            nonlocal checking, waiting
+            nonlocal checking
             try:
                 new = SIZE_FILE.stat().st_mtime >= asked - 1
                 text = SIZE_FILE.read_text(encoding="ascii") if new else ""
@@ -644,11 +655,14 @@ def main() -> int:
                     return True  # look again
                 text = "error"
             checking = False
-            title, body, offer = size_answer(text, lang())
+            title, body, can_update = size_answer(text, lang())
             actions = []
-            if offer:
+            if can_update:
                 actions = ["update", DEFERRED[lang()][2], "later", TEXT[lang()][3]]
-            waiting = notify(number, "software-update-available-symbolic", title, body, actions)
+            if actions:
+                offer(number, title, body, actions)
+            else:
+                notify(number, "software-update-available-symbolic", title, body, [])
             return False
 
         GLib.timeout_add_seconds(2, answered)
