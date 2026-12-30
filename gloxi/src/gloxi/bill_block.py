@@ -213,6 +213,23 @@ UNREAD = {
     "ca@valencia": "pàgines sense llegir", "gl": "páxinas sen ler",
     "eu": "irakurri gabeko orriak", "pt": "páginas não lidas",
 }  # fmt: skip
+UNCLEAR = {
+    "uk": "Фото нечітке, цифри можуть бути хибні: краще перезніміть",
+    "en": "The photo is blurred and the figures may be wrong: better take it again",
+    "es": "La foto está borrosa y las cifras pueden estar mal: mejor repítala",
+    "pl": "Zdjęcie jest nieostre i liczby mogą być błędne: lepiej zrób je ponownie",
+    "de": "Das Foto ist unscharf, die Zahlen können falsch sein: besser neu aufnehmen",
+    "fr": "La photo est floue et les chiffres peuvent être faux : mieux vaut la refaire",
+    "it": "La foto è sfocata e le cifre possono essere errate: meglio rifarla",
+    "ro": "Fotografia este neclară și cifrele pot fi greșite: mai bine refaceți-o",
+    "cs": "Fotka je neostrá a čísla mohou být chybná: raději ji vyfoťte znovu",
+    "lt": "Nuotrauka neryški, skaičiai gali būti klaidingi: geriau nufotografuokite iš naujo",
+    "ca": "La foto està borrosa i les xifres poden ser errònies: millor torneu-la a fer",
+    "ca@valencia": "La foto està borrosa i les xifres poden ser errònies: millor torneu-la a fer",
+    "gl": "A foto está borrosa e as cifras poden estar mal: mellor repítaa",
+    "eu": "Argazkia lausoa da eta zifrak oker egon daitezke: hobe berriro ateratzea",
+    "pt": "A fotografia está desfocada e os números podem estar errados: é melhor repeti-la",
+}  # fmt: skip
 
 # For the model, after the document: English, as the rest of the tool text.
 ASK_SHORT = (
@@ -230,6 +247,7 @@ class Bill:
     sender: str = ""
     subject: str = ""
     unread: int = 0  # scanned pages nobody read: the sum may be on one of them
+    unclear: bool = False  # a blurred photo: the figures may be wrong
 
 
 # The words of "explain this bill" in Ukrainian, and of the request Gloxi puts in
@@ -531,8 +549,12 @@ def find(result: object) -> Bill | None:
         return None
     text = result.get("text")
     bill = from_text(text) if isinstance(text, str) else None
+    if bill is None:
+        return None
     unread = result.get("unread_pages")
-    return replace(bill, unread=unread) if bill and isinstance(unread, int) else bill
+    if isinstance(unread, int):
+        bill = replace(bill, unread=unread)
+    return replace(bill, unclear=True) if result.get("unclear") is True else bill
 
 
 # A bare "Разом" or "Razem" is the whole label of its line; "Разом без ПДВ" is not.
@@ -708,4 +730,6 @@ def block(bills: list[Bill], lang: str = "en") -> str:
         ]
         if bill.unread:
             lines.append(f"{UNREAD.get(lang, UNREAD['en'])}: {bill.unread}")
+        if bill.unclear:
+            lines.append(UNCLEAR.get(lang, UNCLEAR["en"]))
     return "\n\n" + "\n".join([*lines, check])

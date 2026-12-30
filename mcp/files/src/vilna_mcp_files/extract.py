@@ -32,6 +32,12 @@ MAX_OCR_PAGES = 5
 PAGE_PIXELS = 2500
 # Sandro waits 60 seconds for a tool (mcp_client.CALL_TIMEOUT).
 TIME_BUDGET = 45.0
+# Straightening a photo takes a second or two; it may not eat the OCR's time.
+STRAIGHTEN_SECONDS = 10.0
+# Tesseract's mean confidence in its words, out of 100. Invented receipts it read
+# right scored 84 and more; blurred and tiny ones with wrong figures 34 to 72 (G213).
+UNREADABLE = 60.0
+DOUBTFUL = 85.0
 # Gloxi shows the model 6000 characters of a result (tools.MAX_RESULT_CHARS).
 MAX_TEXT_CHARS = 5500
 # A page with fewer letters and digits than this is a picture of a page.
@@ -43,6 +49,15 @@ MIN_SCRIPT_CONFIDENCE = 2.0
 OCR_NOTE = (
     "This text was recognised from a picture and can contain mistakes. Tell the user to "
     "check amounts, dates and account numbers against the original."
+)
+RETAKE_NOTE = (
+    "This photo is not sharp enough: amounts and dates in the text may well be wrong. "
+    "Tell the user not to rely on them and to take the photo again."
+)
+RETAKE = (
+    "no text can be read reliably in this picture, so no amounts or dates are given. If it "
+    "is a receipt or a bill, ask the person to take the photo again: close up, straight "
+    "from above, in good light, holding still"
 )
 
 # The locale's language code -> Tesseract's.
@@ -87,6 +102,7 @@ def extract(data: bytes, what: str, max_chars: int = MAX_TEXT_CHARS) -> dict:
         raise ExtractError("HEIC and AVIF photos are not supported yet; save the photo as JPEG")
     notes: list[str] = []
     unread = 0
+    unclear = False
     if what in ("docx", "odt"):
         text = _office(data, what)
     else:
@@ -96,13 +112,20 @@ def extract(data: bytes, what: str, max_chars: int = MAX_TEXT_CHARS) -> dict:
                 text, unread = _pdf(data, tmp, deadline, notes)
             else:
                 try:
-                    text = _Ocr(tmp, deadline).read(data)
+                    text, sureness, blurred = _photo(_Ocr(tmp, deadline), data)
                 except (SlowPage, subprocess.TimeoutExpired):
                     # A picture is one page: nothing was read before it.
                     raise ExtractError(
                         "recognising this picture takes too long: OCR read 0 of 1 pages"
                     ) from None
+                if sureness is not None and sureness < UNREADABLE:
+                    # Words this unsure come with invented figures: give none of them.
+                    raise ExtractError(RETAKE)
                 notes.append(OCR_NOTE)
+                # Blurred figures can be read wrong with Tesseract quite sure of them.
+                unclear = blurred or (sureness is not None and sureness < DOUBTFUL)
+                if unclear:
+                    notes.append(RETAKE_NOTE)
     text = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]{3,}", "  ", text)).strip()
     if not text:
         raise ExtractError("no text was found in this document")
@@ -112,6 +135,8 @@ def extract(data: bytes, what: str, max_chars: int = MAX_TEXT_CHARS) -> dict:
         result["note"] = " ".join(notes)
     if unread:
         result["unread_pages"] = unread
+    if unclear:
+        result["unclear"] = True
     result["truncated"] = len(text) > max_chars
     result["text"] = text[:max_chars]
     return result
@@ -128,7 +153,14 @@ def _program(name: str, package: str) -> str:
     return os.path.realpath(found)
 
 
-def _run(command: list[str], tmp: str, deadline: float, stdin: bytes = b"") -> str:
+def _run(
+    command: list[str],
+    tmp: str,
+    deadline: float,
+    stdin: bytes = b"",
+    confined: bool = True,
+) -> str:
+    """The output of ``command``; ``confined=False`` for one that confines itself."""
     left = deadline - time.monotonic()
     if left <= 0:
         raise subprocess.TimeoutExpired(command, TIME_BUDGET)
@@ -141,6 +173,8 @@ def _run(command: list[str], tmp: str, deadline: float, stdin: bytes = b"") -> s
         # One thread: the model needs the processor, and libgomp then leaves
         # the scheduler alone (the unit's system call filter).
         "OMP_THREAD_LIMIT": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
         "PYTHONPATH": str(Path(__file__).resolve().parents[1]),
     }
     if "TESSDATA_PREFIX" in os.environ:
@@ -148,7 +182,9 @@ def _run(command: list[str], tmp: str, deadline: float, stdin: bytes = b"") -> s
     with out.open("wb") as handle:
         try:
             done = subprocess.run(
-                [sys.executable, "-m", "vilna_mcp_files.confine", tmp, *command],
+                [sys.executable, "-m", "vilna_mcp_files.confine", tmp, *command]
+                if confined
+                else command,
                 input=stdin,
                 stdout=handle,
                 stderr=subprocess.DEVNULL,
@@ -167,6 +203,25 @@ def _run(command: list[str], tmp: str, deadline: float, stdin: bytes = b"") -> s
         raise ExtractError("the document is damaged or cannot be opened (a password?)")
     with out.open("rb") as handle:
         return handle.read(1024 * 1024).decode("utf-8", errors="replace")
+
+
+def _photo(ocr: _Ocr, data: bytes) -> tuple[str, float | None, bool]:
+    """The text of a photo, straightened first when it needs it, how sure OCR is of
+    it, and whether the photo is blurred."""
+    straight = ocr.straighten(data) if hasattr(ocr, "straighten") else None
+    text = ocr.read(straight or data)
+    sureness = ocr.sureness() if hasattr(ocr, "sureness") else None
+    blurred = getattr(ocr, "blurred", False)
+    if straight and sureness is not None and sureness < DOUBTFUL:
+        # Straightening guesses too: if the photo as taken reads better, use that.
+        try:
+            again = ocr.read(data)
+            other = ocr.sureness()
+        except (SlowPage, subprocess.TimeoutExpired):
+            return text, sureness, blurred
+        if other is not None and other > sureness:
+            return again, other, blurred
+    return text, sureness, blurred
 
 
 def _letters(text: str) -> int:
@@ -266,6 +321,8 @@ def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> tuple[str,
 class _Ocr:
     """Tesseract with the models that are installed."""
 
+    blurred = False
+
     def __init__(self, tmp: str, deadline: float) -> None:
         self.tmp, self.deadline = tmp, deadline
         self.program = _program("tesseract", "tesseract-ocr")
@@ -274,13 +331,39 @@ class _Ocr:
         if not self.installed - {"osd"}:
             raise ExtractError("reading pictures needs Tesseract language data")
 
+    def straighten(self, image: bytes) -> bytes | None:
+        """The photo with its sheet and lines made straight, or ``None`` as it is."""
+        out = Path(self.tmp, "straight.png")
+        out.unlink(missing_ok=True)
+        command = [sys.executable, "-m", "vilna_mcp_files.straighten", self.tmp, str(out)]
+        deadline = min(self.deadline, time.monotonic() + STRAIGHTEN_SECONDS)
+        self.blurred = False
+        try:
+            seen = _run(command, self.tmp, deadline, image, confined=False)
+            self.blurred = "blurred" in seen
+            return out.read_bytes()
+        except (ExtractError, subprocess.TimeoutExpired, OSError):
+            # Nothing to change, no NumPy here, or a picture it cannot open.
+            return None
+
+    def sureness(self) -> float | None:
+        """How sure Tesseract was of the words of the last ``read``; ``None`` if unknown."""
+        image, langs = self.seen
+        try:
+            tsv = self._tsv(image, langs)
+        except (ExtractError, subprocess.TimeoutExpired):
+            return None
+        return _sureness(tsv)
+
     def read(self, image: bytes) -> str:
         osd = "osd" in self.installed
         script, turned = self._look(image) if osd else (None, False)
         try:
             if script == "Unsure":
                 return self._better(image, turned)
-            return self._text(image, languages(self.installed, script), turned)
+            langs = languages(self.installed, script)
+            self.seen = (image, langs)
+            return self._text(image, langs, turned)
         except subprocess.TimeoutExpired:
             raise SlowPage("recognising this picture takes too long") from None
 
@@ -306,6 +389,7 @@ class _Ocr:
         """
         both = [languages(self.installed, script) for script in ("Latin", "Cyrillic")]
         best = max(dict.fromkeys(both), key=lambda langs: _sureness(self._tsv(image, langs)))
+        self.seen = (image, best)
         return self._text(image, best, turned)
 
     def _look(self, image: bytes) -> tuple[str | None, bool]:

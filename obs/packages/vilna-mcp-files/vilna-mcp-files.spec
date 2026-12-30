@@ -17,6 +17,8 @@ URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  %{python_module base >= 3.11}
 BuildRequires:  %{python_module hatchling >= 1.26}
+BuildRequires:  %{python_module Pillow}
+BuildRequires:  %{python_module numpy}
 BuildRequires:  %{python_module pip}
 BuildRequires:  %{python_module pytest >= 8}
 BuildRequires:  %{python_module wheel}
@@ -26,6 +28,9 @@ Requires:       python3 >= 3.11
 # files.read on a PDF, a photo or a scan: poppler gives the text of a PDF,
 # Tesseract recognises pictures, both on this computer. The language data is
 # for Gloxi's 15 languages; script-latin covers every Latin alphabet.
+# A photo of a receipt is straightened before it is recognised.
+Requires:       python3-Pillow
+Requires:       python3-numpy
 Requires:       poppler-tools
 Requires:       tesseract-ocr
 Requires:       tesseract-ocr-traineddata-osd
