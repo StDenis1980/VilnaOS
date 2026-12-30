@@ -63,3 +63,60 @@ msgstr "Gloxi funciona en tu equipo y pregunta antes de un cambio arriesgado."
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Para ver estas tarjetas otra vez, abre «Bienvenida» en la lista de programas."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Para ver más grandes el texto y el puntero, abra «Grande y sencillo» en la lista de aplicaciones."
+
+msgid "Big and simple"
+msgstr "Grande y sencillo"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Todo un poco más grande y tranquilo. Desactívelo para recuperar sus ajustes."
+
+msgid "What changes"
+msgstr "Qué cambia"
+
+msgid "Bigger text"
+msgstr "Texto más grande"
+
+msgid "Bigger pointer"
+msgstr "Puntero más grande"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "La tecla Ctrl izquierda muestra dónde está el puntero"
+
+msgid "More time for a double click"
+msgstr "Más tiempo para el doble clic"
+
+msgid "A held key repeats later and more slowly"
+msgstr "Una tecla mantenida se repite más tarde y más despacio"
+
+msgid "Scrollbars are always visible"
+msgstr "Las barras de desplazamiento se ven siempre"
+
+msgid "Bigger icons in Files"
+msgstr "Iconos más grandes en Archivos"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "El menú de accesibilidad está en la barra superior"
+
+msgid "The clock shows the day of the week"
+msgstr "El reloj muestra el día de la semana"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "El contraste alto, el magnificador y el lector de pantalla se quedan como están. Puede activarlos en los ajustes de accesibilidad."
+
+msgid "Accessibility settings"
+msgstr "Ajustes de accesibilidad"
+
+msgid "Big and simple is on."
+msgstr "«Grande y sencillo» está activado."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "«Grande y sencillo» está desactivado. Han vuelto sus ajustes anteriores."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Estos los cambió usted, así que se quedan como están: {names}."
+
+msgid "The settings could not be changed."
+msgstr "No se han podido cambiar los ajustes."

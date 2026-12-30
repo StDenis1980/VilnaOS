@@ -63,3 +63,60 @@ msgstr "Gloxi працює на вашому комп'ютері й питає �
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Щоб побачити ці картки знову, відкрийте «Вітання» у списку програм."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Щоб зробити більшими текст і вказівник, відкрийте «Великий і простий» у списку програм."
+
+msgid "Big and simple"
+msgstr "Великий і простий"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Усе трохи більше й спокійніше. Вимкніть, щоб повернути свої налаштування."
+
+msgid "What changes"
+msgstr "Що змінюється"
+
+msgid "Bigger text"
+msgstr "Більший текст"
+
+msgid "Bigger pointer"
+msgstr "Більший вказівник"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "Лівий Ctrl показує, де вказівник"
+
+msgid "More time for a double click"
+msgstr "Більше часу на подвійне клацання"
+
+msgid "A held key repeats later and more slowly"
+msgstr "Затиснута клавіша повторюється пізніше й повільніше"
+
+msgid "Scrollbars are always visible"
+msgstr "Смуги прокрутки видно завжди"
+
+msgid "Bigger icons in Files"
+msgstr "Більші значки у «Файлах»"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "Меню доступності є на верхній панелі"
+
+msgid "The clock shows the day of the week"
+msgstr "Годинник показує день тижня"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "Високий контраст, збільшення екрана й читач екрана лишаються як були. Увімкнути їх можна в налаштуваннях доступності."
+
+msgid "Accessibility settings"
+msgstr "Налаштування доступності"
+
+msgid "Big and simple is on."
+msgstr "«Великий і простий» увімкнено."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "«Великий і простий» вимкнено. Ваші попередні налаштування повернуто."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Ці налаштування ви змінили самі, тому вони лишаються як є: {names}."
+
+msgid "The settings could not be changed."
+msgstr "Не вдалося змінити налаштування."
