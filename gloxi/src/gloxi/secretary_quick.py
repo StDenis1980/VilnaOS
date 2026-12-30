@@ -353,4 +353,8 @@ def hinted_language(text: str) -> str | None:
     scores = {lang: len(words & known) for lang, known in HINTS.items()}
     best = max(scores.values(), default=0)
     leaders = [lang for lang, score in scores.items() if score == best]
-    return leaders[0] if best and len(leaders) == 1 else None
+    if not best or len(leaders) != 1:
+        return None
+    # One-letter words only break ties: "a" alone made "Make a copy of Documents"
+    # Galician (#1058).
+    return leaders[0] if any(len(w) > 1 for w in words & HINTS[leaders[0]]) else None
