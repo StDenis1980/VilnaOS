@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # vilna-pdf-search (issue #1122)
 msgid ""
-msgstr "Content-Type: text/plain; charset=UTF-8\n"
+msgstr "Language: cs\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\nX-Vilna-Review: not reviewed by a native speaker\n"
 
 msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
 msgstr "Tento soubor není PDF ani obrázek JPEG, PNG nebo TIFF."
