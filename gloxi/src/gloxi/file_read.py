@@ -45,6 +45,37 @@ _ASKS = re.compile(
     re.IGNORECASE,
 )
 
+# The path is then where something goes, or the file is handed on: nothing to read
+# first, and it may not exist yet ("summarise this and save it to ~/summary.txt").
+_WRITES = re.compile(
+    r"(?<!\w)(?:"
+    r"save\b|write\b|create\b|make\b|send\b|attach|e-?mail\b|put\b|add\b|append|copy\b|move\b"
+    r"|rename|print\b|delete|remove\b"
+    r"|запиш|збереж|зберег|створ|надішл|відправ|прикріп|додай|допиш|напиш|скопіюй|перемісти|видал"
+    r"|guárd|guarda|escribe\b|escríbe|crea\b|créa|envía|envia|adjunt|añade|copia\b|mueve|borra"
+    r"|zapisz|utwórz|stwórz|wyślij|załącz|dodaj|skopiuj|przenieś|usuń|napisz"
+    r"|speicher|schreibe?\b|erstelle|sende\b|schick|füge|lösch"
+    r"|enregistre|écris\b|crée|envoie|envoyer|joins\b|ajoute|supprime"
+    r"|salva|scrivi|invia|allega|aggiungi|elimina"
+    r"|salvează|creează|trimite|atașează|adaugă|șterge|scrie[- ](?:în|l)"
+    r"|ulož|zapiš|napiš|vytvoř|pošli|přilož|přidej|smaž"
+    r"|išsaugok|įrašyk|parašyk|sukurk|(?:nu)?siųsk|pridėk|ištrink"
+    r"|desa\b|desa-|escriu|afegeix|esborra"
+    r"|garda\b|gárda|engade|gorde|idatzi|sortu|bidali|erantsi|gehitu|ezabatu"
+    r"|grava\b|escreve\b|cria\b|anexa|adiciona|apaga"
+    r")",
+    re.IGNORECASE,
+)
+
+# A path quoted out of an error message is what the person asks to have explained.
+_ERROR = re.compile(
+    r"(?<!\w)(?:error|помилк|błąd|fehler|erreur|errore|eroare|chyba|klaida|errorea|erro\b)",
+    re.IGNORECASE,
+)
+
+# The words that ask about the content stand this close to the path.
+_NEAR = 60
+
 _UNREAD = {
     "uk": "Я не прочитала файл {path}, тому не можу сказати, що в ньому. Перевірте назву та "
     "чи лежить він у дозволеній теці.",
@@ -80,16 +111,28 @@ _UNREAD["ca@valencia"] = _UNREAD["ca"]
 
 def wanted(text: str) -> tuple[str, ...]:
     """The paths to read before answering ``text``; empty for any other message."""
-    said = lang_hint.prose(text)
-    found = [m.group(1) for m in _QUOTED.finditer(said)]
-    rest = _QUOTED.sub(" ", said)
-    found += [m.group() for m in _BARE.finditer(rest)]
+    said = lang_hint.prose(text).replace("’", "'")
+    spans = sorted(
+        [(m.start(), m.end(), m.group(1)) for m in _QUOTED.finditer(said)]
+        + [(m.start(), m.end(), m.group()) for m in _BARE.finditer(said)]
+    )
+    found, words, end = [], [], 0
+    for start, stop, path in spans:
+        if start < end:
+            continue  # the bare form of a path already taken in quotes
+        words.append(said[end:start])
+        found.append(path)
+        end = stop
     if not found:
         return ()
-    words = _BARE.sub(" ", rest).replace("’", "'")
-    if not _ASKS.search(words) or request_guard.negated(words) or request_guard.asks_how(words):
+    words.append(said[end:])
+    rest = " ".join(words)
+    near = " ".join(
+        part[:_NEAR] + " " + part[-_NEAR:] if len(part) > 2 * _NEAR else part for part in words
+    )
+    if not _ASKS.search(near) or _WRITES.search(rest) or _ERROR.search(rest):
         return ()
-    if file_change.wants(text):
+    if request_guard.negated(rest) or request_guard.asks_how(rest) or file_change.wants(text):
         return ()
     return tuple(dict.fromkeys(found))[:MAX_FILES]
 
