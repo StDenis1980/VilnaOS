@@ -96,8 +96,12 @@ def marked(marks: Path | None = None) -> list[int]:
 
 def write_mark(uid: int, gloxi: bool, marks: Path | None = None) -> None:
     folder = marks or MARKS
+    # Every level made here must be readable by everybody: under root's umask
+    # 077 a closed /etc/vilna would turn Gloxi off in all accounts.
+    made = [p for p in (folder, *folder.parents) if not p.exists()]
     folder.mkdir(parents=True, exist_ok=True)
-    os.chmod(folder, 0o755)
+    for path in (folder, *made):
+        os.chmod(path, 0o755)
     fd, tmp = tempfile.mkstemp(prefix=".mark.", dir=folder)
     try:
         with os.fdopen(fd, "w", encoding="ascii") as f:

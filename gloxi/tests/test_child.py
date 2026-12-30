@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from gloxi import child, network, people
@@ -42,6 +44,17 @@ def sync(tmp_path, passwd=PASSWD):
 def test_no_mark_is_an_adult(marks):
     assert child.mark_of(1001) is None
     assert not child.blocked(1001)
+
+
+def test_a_strict_umask_leaves_every_new_folder_readable(tmp_path):
+    folder = tmp_path / "vilna" / "child-accounts"
+    old = os.umask(0o077)
+    try:
+        child.write_mark(1001, False, folder)
+    finally:
+        os.umask(old)
+    for path in (folder.parent, folder):
+        assert path.stat().st_mode & 0o055 == 0o055
 
 
 def test_only_an_exact_on_turns_gloxi_on(marks):
