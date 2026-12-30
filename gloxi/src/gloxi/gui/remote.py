@@ -24,7 +24,7 @@ from gettext import gettext as _
 from pathlib import Path
 from typing import Any
 
-from gloxi import ai_notice
+from gloxi import ai_notice, saved_place
 from gloxi.gui.controller import (
     ChatView,
     ModelChoice,
@@ -384,7 +384,12 @@ class RemoteController:
     def submit(self, raw: str) -> bool:
         if not raw.strip() or self.busy:
             return False
-        result = self._try("chat.submit", {"text": raw})
+        params: dict[str, Any] = {"text": raw}
+        # The picked weather place is in the person's settings, which gloxid
+        # cannot read (ProtectHome=yes): the window reads it here and hands it on.
+        place = saved_place.read_settings()
+        params["weather_place"] = list(place) if place is not None else None
+        result = self._try("chat.submit", params)
         return bool(result and result.get("accepted"))
 
     def reset(self) -> None:

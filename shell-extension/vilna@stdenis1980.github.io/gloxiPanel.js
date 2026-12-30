@@ -29,6 +29,28 @@ import {verticalBox} from './vbox.js';
 import {answerCard} from './weatherCard.js';
 
 const GLOXI_DESKTOP = 'io.github.stdenis1980.Gloxi.desktop';
+const VILNA_SCHEMA = 'org.gnome.shell.extensions.vilna';
+
+// The place picked for the weather widget, which gloxid cannot read itself
+// (ProtectHome=yes, its own HOME): [name, latitude, longitude], or null when
+// none is picked or the schema is not installed (#967).
+function pickedWeatherPlace() {
+    try {
+        const source = Gio.SettingsSchemaSource.get_default();
+        const schema = source ? source.lookup(VILNA_SCHEMA, true) : null;
+        if (!schema || !schema.has_key('weather-location'))
+            return null;
+        const [name, lat, lon] = new Gio.Settings({schema_id: VILNA_SCHEMA})
+            .get_value('weather-location').deepUnpack();
+        if (typeof name !== 'string' || !name.trim() || !Number.isFinite(lat) || !Number.isFinite(lon))
+            return null;
+        if (Math.abs(lat) > 90 || Math.abs(lon) > 180)
+            return null;
+        return [name, lat, lon];
+    } catch {
+        return null;
+    }
+}
 const CALL_SECONDS = 15;
 
 /**
@@ -428,7 +450,7 @@ export class PanelView {
             return;
         this._chat.asking();
         try {
-            const result = await this._client.call('chat.submit', {text});
+            const result = await this._client.call('chat.submit', {text, weather_place: pickedWeatherPlace()});
             if (result.accepted)
                 this._entry.set_text('');
             else

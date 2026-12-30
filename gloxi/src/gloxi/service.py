@@ -361,6 +361,13 @@ class Service:
             raise RequestError("bad_params", "text must be a string")
         if len(text) > MAX_LINE // 2:
             raise RequestError("bad_params", "text is too long")
+        # The place picked for the weather widget is in the person's settings,
+        # which this service cannot read (ProtectHome=yes, its own HOME): the
+        # person's window or panel hands it on, as with the installer's VPN choice.
+        if "weather_place" in params:
+            from gloxi import saved_place
+
+            saved_place.hand(params["weather_place"])
         with self._submit_lock:
             return {"accepted": self.controller.submit(text)}
 
