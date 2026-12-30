@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """«Tidy up Downloads» as fixed steps (gloxi.tidy_flow): all folders and files are invented."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -244,6 +245,37 @@ def test_the_downloads_folder_is_asked_for_by_its_own_name(unallowed):
     (home / "Завантаження").mkdir()
     run(t)
     assert [path for path, _ in sandro.asked_folders] == [str(home / "Завантаження")]
+
+
+def test_documents_follow_the_name_sandro_knows(tmp_path):
+    # ~/Documents is «Документи» for this person, and only Sandro can tell (#1052).
+    sandro = Scripted(tmp_path)
+    new, old = tmp_path / "Документи", tmp_path / "Documents"
+    sandro.documents_dirs = lambda: [str(new), str(old)]
+    t = FileTools(Connector(sandro), [tmp_path / "Documents"], home=tmp_path)
+    t.offered()
+    assert t.roots == (new, old)
+
+
+def test_a_file_left_in_the_old_documents_is_found(tmp_path):
+    # «Update names» at login leaves the files in Documents (#1052).
+    new, old = tmp_path / "Документи", tmp_path / "Documents"
+
+    class Renamed(Scripted):
+        def documents_dirs(self):
+            return [str(new), str(old)]
+
+        def request_action(self, **kw):
+            if str(old) in kw["arguments"]["path"]:
+                return {"decision": "allowed", "code": "allowed", "result": {"text": "minutes"}}
+            return {"decision": "allowed", "code": "tool_error", "message": "no such file"}
+
+    t = FileTools(
+        Connector(Renamed(tmp_path, ops=("read",))), [tmp_path / "Documents"], home=tmp_path
+    )
+    t.offered()
+    outcome = t.call("files_read", json.dumps({"path": "note.txt"}), user_turn=1)
+    assert outcome.status == "done" and outcome.path == str(old / "note.txt")
 
 
 def test_in_a_sandbox_the_person_picks_the_folder_first(unallowed):

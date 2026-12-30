@@ -125,6 +125,17 @@ class SandroClient:
         path = answer.get("path") if isinstance(answer, dict) else None
         return path if isinstance(path, str) and path else None
 
+    def documents_dirs(self) -> list[str]:
+        """The person's Documents folders as the system Sandro knows them.
+
+        The current one first, then the old ``~/Documents`` while it is there.
+        """
+        answer = self._call("sandro.documents_dir", {})
+        if not isinstance(answer, dict):
+            return []
+        paths = (answer.get("path"), answer.get("old"))
+        return [p for p in paths if isinstance(p, str) and p]
+
     def release_folder(self, path: str) -> dict[str, Any]:
         """Forget a folder and take the documents portal's access back (best effort)."""
         answer = self._call("sandro.release_folder", {"path": path})
