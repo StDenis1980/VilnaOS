@@ -10,6 +10,7 @@ the longest result is cut by that much and the request is sent again.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -17,15 +18,16 @@ from typing import Any
 from gloxi.context_budget import estimate_tokens
 from gloxi.llm import ContextFull, Message
 
-# Tokens left for the answer after the cut.
-ANSWER_ROOM = 600
-# The estimate of tokens from characters is rough: cut a quarter more.
-MARGIN = 1.25
+# Tokens left for the answer after the cut. More, or a margin on top, left 0-145
+# characters of a Ukrainian document with 1,000 tokens of the window empty.
+ANSWER_ROOM = 400
 TRIES = 3
 # Never cut a result below this: there would be nothing left to answer from.
 LEAST_CHARS = 300
 CUT_MARK = " … [the rest of the text was left out] "
-# The end of the boundary around content from outside stays (sandro.keros).
+# The boundary around content from outside (sandro.keros): its end stays, and
+# the least that is kept is counted inside it.
+_OPENING = re.compile(r"<external-data[^>]*>\n?")
 _CLOSING = "</external"
 
 
@@ -45,8 +47,9 @@ def shorten(request: list[Message], over: int) -> bool:
     tail = content[closing:] if closing >= 0 else ""
     body = content[: len(content) - len(tail)].removesuffix(CUT_MARK)
     per_token = len(body) / max(1, estimate_tokens(body))
-    keep = len(body) - int((over + ANSWER_ROOM) * per_token * MARGIN)
-    keep = max(keep, LEAST_CHARS)
+    opened = _OPENING.search(body)
+    least = (opened.end() if opened else 0) + LEAST_CHARS
+    keep = max(len(body) - int((over + ANSWER_ROOM) * per_token), least)
     if keep >= len(body):
         return False
     request[at] = {**request[at], "content": body[:keep] + CUT_MARK + tail}
