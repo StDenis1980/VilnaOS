@@ -55,7 +55,7 @@ msgid "Language of the document"
 msgstr "Limba documentului"
 
 msgid "Cancel"
-msgstr "Anulează"
+msgstr "Anulare"
 
 msgid "Recognising the text. This may take a few minutes."
 msgstr "Se recunoaște textul. Poate dura câteva minute."

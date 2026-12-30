@@ -55,7 +55,7 @@ msgid "Language of the document"
 msgstr "Dokumento kalba"
 
 msgid "Cancel"
-msgstr "Atsisakyti"
+msgstr "Atšaukti"
 
 msgid "Recognising the text. This may take a few minutes."
 msgstr "Atpažįstamas tekstas. Tai gali užtrukti kelias minutes."
@@ -67,7 +67,7 @@ msgid "Done. The originals were not changed."
 msgstr "Atlikta. Originalai nepakeisti."
 
 msgid "Open"
-msgstr "Atverti"
+msgstr "Atidaryti"
 
 msgid "Show in folder"
 msgstr "Rodyti aplanke"

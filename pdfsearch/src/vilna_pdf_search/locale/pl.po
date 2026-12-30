@@ -70,4 +70,4 @@ msgid "Open"
 msgstr "Otwórz"
 
 msgid "Show in folder"
-msgstr "Pokaż w katalogu"
+msgstr "Pokaż w folderze"

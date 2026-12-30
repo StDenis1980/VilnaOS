@@ -70,4 +70,4 @@ msgid "Open"
 msgstr "Abrir"
 
 msgid "Show in folder"
-msgstr "Amosar no cartafol"
+msgstr "Mostrar no cartafol"

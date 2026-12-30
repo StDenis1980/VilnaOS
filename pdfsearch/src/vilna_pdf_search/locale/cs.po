@@ -70,4 +70,4 @@ msgid "Open"
 msgstr "Otevřít"
 
 msgid "Show in folder"
-msgstr "Ukázat ve složce"
+msgstr "Zobrazit ve složce"

@@ -67,7 +67,7 @@ msgid "Done. The originals were not changed."
 msgstr "Fet. Els originals no s’han modificat."
 
 msgid "Open"
-msgstr "Obre"
+msgstr "Obri"
 
 msgid "Show in folder"
 msgstr "Mostra a la carpeta"
