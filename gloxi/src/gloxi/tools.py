@@ -354,6 +354,16 @@ def person_reason(reason: str, title: str) -> str:
     return (operation_title(title) or reason) if english else reason
 
 
+def _found_nothing(operation: str, outcome: ToolOutcome) -> bool:
+    """Whether a read-only files call may have looked in the wrong folder."""
+    if operation in ("read", "list"):
+        return outcome.status == "error"
+    if operation != "search" or outcome.status != "done":
+        return False
+    result = outcome.result
+    return isinstance(result, dict) and not result.get("matches")
+
+
 def found_files(result: Any) -> list[str]:
     """Absolute paths of the first files a search found: the card offers to open them."""
     matches = result.get("matches") if isinstance(result, dict) else None
@@ -466,6 +476,8 @@ class FileTools:
     ) -> None:
         self._connect = connect
         self.roots = tuple(roots)
+        # Documents under its current name and the old one, when both are there.
+        self._documents: tuple[Path, ...] = ()
         # Files the person dropped on Gloxi: Sandro lets the model only read them.
         self.read_files: tuple[Path, ...] = ()
         # Whose ``~`` the model means: gloxid's own HOME is /var/lib/gloxi/<uid>,
@@ -560,6 +572,7 @@ class FileTools:
         try:
             if self._client is None:
                 self._client = self._connect()
+                self._follow_documents(self._client)
             listed: list[dict[str, Any]] | None = self._client.tools()
         except SandroUnavailable:
             if self._client is not None:
@@ -621,6 +634,33 @@ class FileTools:
                 if client is not None:
                     client.close()
         return download_dir(self.home)
+
+    def _follow_documents(self, client: Any) -> None:
+        """gloxid's ``~/Documents`` is the person's Documents, whatever it is called.
+
+        Only Sandro knows the name («Документи»): it can ask the person's session.
+        """
+        if self.home is None or self.home / "Documents" not in self.roots:
+            return
+        try:
+            found = client.documents_dirs()
+        except Exception:  # noqa: BLE001 - an older Sandro, or none
+            return
+        folders = [Path(f) for f in found if Path(f).is_absolute()]
+        self._documents = tuple(folders[:2])
+        if folders:
+            at = self.roots.index(self.home / "Documents")
+            self.roots = (*self.roots[:at], *folders, *self.roots[at + 1 :])
+
+    def _in_old_documents(self, path: Path) -> Path | None:
+        """The same place in the folder Documents had before it was renamed.
+
+        Gloxi cannot see homes, so it cannot tell which of the two has a file:
+        it looks in the current one first.
+        """
+        if len(self._documents) != 2 or not path.is_relative_to(self._documents[0]):
+            return None
+        return self._documents[1] / path.relative_to(self._documents[0])
 
     def ask_folder(self, folder: Path, reason: str, *, name: str | None = None) -> FolderAnswer:
         """Ask the person to let Gloxi work in ``folder`` (``sandro.allow_folder``).
@@ -1102,6 +1142,12 @@ class FileTools:
         title = FILE_TITLES[op.name]
         reason = person_reason(reason, title)
         outcome = self._request(op, path, arguments, reason[:MAX_REASON], user_turn)
+        older = self._in_old_documents(path)
+        if older is not None and _found_nothing(op.name, outcome):
+            arguments = {**arguments, "path": str(older)}
+            again = self._request(op, older, arguments, reason[:MAX_REASON], user_turn)
+            if again.status == "done" and not _found_nothing(op.name, again):
+                outcome = again
         return replace(outcome, title=title)
 
     def flow_ready(self, *names: str) -> bool:
