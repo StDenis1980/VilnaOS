@@ -41,3 +41,6 @@ MemoryMax=2G
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
+# NumPy (straightening a photo) asks where to place its memory when it loads: that is
+# refused with an error it ignores, where the line above would kill the process.
+SystemCallFilter=~mbind:EPERM
