@@ -93,7 +93,7 @@ _INTL_PHONE = re.compile(r"\+\d[\d\s()-]{6,20}\d")
 _IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?:[ -]?[A-Z0-9]{4}){2,7}(?:[ -]?[A-Z0-9]{1,4})?\b")
 # File-like endings that are not domains.
 _NOT_TLD = frozenset(
-    {"pdf", "txt", "doc", "docx", "jpg", "png", "zip", "odt", "xls", "xlsx"}
+    {"pdf", "txt", "doc", "docx", "jpg", "png", "zip", "odt", "xls", "xlsx", "exe"}
 )
 
 
