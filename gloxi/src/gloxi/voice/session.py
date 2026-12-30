@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 import os
 import tempfile
 import threading
@@ -34,9 +35,18 @@ from gloxi.i18n import N_
 from gloxi.voice import audio, speech, store
 from gloxi.voice.language import detect, interface_language
 from gloxi.voice.models import PARAKEET, SILERO_VAD, Pack, packs_for
-from gloxi.voice.stt import IDLE_UNLOAD, Dictation, RecognitionError, Recognizer, SpeechDetector
+from gloxi.voice.stt import (
+    IDLE_UNLOAD,
+    Dictation,
+    RecognitionError,
+    Recognizer,
+    SpeechDetector,
+    clean,
+)
 from gloxi.voice.tts import SpeechError, Synthesizer
 from gloxi.voice.wake import WAKE_THREADS, WakeWatcher, match
+
+log = logging.getLogger(__name__)
 
 Runner = Callable[[Callable[[], None]], None]
 
@@ -143,6 +153,11 @@ def _load_wake_net():
 
 
 # -- the controller ---------------------------------------------------------------
+
+
+def _log(what: str, error: object) -> None:
+    # Only the kind of the error: its text may hold the person's words.
+    log.warning("%s: %s", what, type(error).__name__)
 
 
 class VoiceView(Protocol):
@@ -318,7 +333,8 @@ class VoiceController:
         try:
             dictation = Dictation(self.detector(self.base))
         except (RecognitionError, ImportError, RuntimeError, OSError, ValueError) as exc:
-            self.view.show_error(_("Voice could not be started: {why}").format(why=exc))
+            _log("voice start", exc)
+            self.view.show_error(_("Voice could not be started. Try again."))
             self.resume_wake()
             return
         mic = self.microphone(self._on_samples, on_error=self._on_mic_error)
@@ -334,7 +350,10 @@ class VoiceController:
                 if self._mic is mic:
                     self._dictation = self._mic = None
             dictation.wipe()
-            self.view.show_error(_("The microphone could not be opened: {why}").format(why=exc))
+            _log("microphone open", exc)
+            self.view.show_error(
+                _("The microphone could not be opened. Check that it is connected, then try again.")
+            )
             self.resume_wake()
             return
         with self._lock:
@@ -362,25 +381,31 @@ class VoiceController:
                 if self._dictation is dictation:
                     self._dictation = None  # later pieces are not collected
             dictation.wipe()
-            why = str(exc)
+            _log("listening", exc)
             # This is the sound system's thread: it must not close its own microphone.
-            self.runner(lambda: self._fail(mic, why))
+            self.runner(lambda: self._fail(mic))
             return
         if ended:
             self.runner(self._finish)
 
-    def _fail(self, mic: audio.Microphone, why: str) -> None:
+    def _fail(self, mic: audio.Microphone) -> None:
         with self._lock:
             if self._mic is not mic:  # already stopped by the person
                 return
         self._stop_listening()
-        self.view.show_error(_("The microphone stopped: {why}").format(why=why))
+        self._show_mic_stopped()
+
+    def _show_mic_stopped(self) -> None:
+        self.view.show_error(
+            _("The microphone stopped. Check that it is connected, then try again.")
+        )
 
     def _on_mic_error(self, why: str) -> None:
         dictation = self._stop_listening()
         if dictation is not None:
             dictation.wipe()
-        self.view.show_error(_("The microphone stopped: {why}").format(why=why))
+        _log("microphone", why)
+        self._show_mic_stopped()
 
     def _close(self, mic: audio.Microphone) -> None:
         with contextlib.suppress(Exception):  # the sound is wiped even if this fails
@@ -408,7 +433,8 @@ class VoiceController:
         try:
             text = dictation.finish(self.recognizer)
         except Exception as exc:  # the window must not stay on "Recognising…"
-            self.view.show_error(_("The speech was not recognised: {why}").format(why=exc))
+            _log("recognition", exc)
+            self.view.show_error(_("The speech was not recognised. Try again."))
             return
         finally:
             self.view.hide_voice_progress()
@@ -467,13 +493,17 @@ class VoiceController:
                 self._net = self.wake_net()
             watcher = WakeWatcher(self.detector(self.base), self._judge_wake)
         except (RecognitionError, ImportError, RuntimeError, OSError, ValueError) as exc:
-            self.view.show_error(_("Voice could not be started: {why}").format(why=exc))
+            _log("voice start", exc)
+            self.view.show_error(_("Voice could not be started. Try again."))
             return
         mic = self.microphone(watcher.feed, on_error=self._on_wake_error)
         try:
             mic.start()
         except audio.AudioError as exc:
-            self.view.show_error(_("The microphone could not be opened: {why}").format(why=exc))
+            _log("microphone open", exc)
+            self.view.show_error(
+                _("The microphone could not be opened. Check that it is connected, then try again.")
+            )
             return
         with self._lock:
             self._wake, self._wake_mic = watcher, mic
@@ -493,7 +523,8 @@ class VoiceController:
 
     def _on_wake_error(self, why: str) -> None:
         self._stop_wake()
-        self.view.show_error(_("The microphone stopped: {why}").format(why=why))
+        _log("microphone", why)
+        self._show_mic_stopped()
 
     def _judge_wake(self, sound) -> None:
         """One short phrase was heard: is it "Hey Gloxi"? (the sound is wiped after this)"""
@@ -501,7 +532,7 @@ class VoiceController:
             if self._net is not None:
                 rest = "" if self._net.heard(sound) else None
             else:
-                rest = match(self.recognizer.transcribe(sound, 16_000))
+                rest = match(clean(self.recognizer.transcribe(sound, 16_000)))
         except (RecognitionError, RuntimeError, ValueError):
             return  # not worth interrupting anyone; the next phrase is tried again
         if rest is None:

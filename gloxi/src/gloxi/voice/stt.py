@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import threading
 import time
+import unicodedata
 from array import array
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -33,6 +34,20 @@ IDLE_UNLOAD = 300.0
 
 class RecognitionError(Exception):
     """The model is missing or failed; the message is for logs."""
+
+
+def clean(text: str) -> str:
+    """Recognised text without control and invisible direction characters.
+
+    It goes to a window, the input field and the clipboard, possibly on to a
+    terminal: nothing in it may act rather than be read.
+    """
+    kept = (
+        " " if c.isspace() else c
+        for c in text
+        if c.isspace() or unicodedata.category(c) not in ("Cc", "Cf", "Cs")
+    )
+    return "".join(kept).strip()
 
 
 class Recognizer:
@@ -177,7 +192,7 @@ class Dictation:
         try:
             if not self.heard_speech:
                 return ""
-            return recognizer.transcribe(self.sound, self.rate)
+            return clean(recognizer.transcribe(self.sound, self.rate))
         finally:
             self.wipe()
 

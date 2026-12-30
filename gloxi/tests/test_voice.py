@@ -837,7 +837,7 @@ def test_a_lost_microphone_keeps_no_sound(tmp_path):
 def test_any_recognition_failure_is_shown(tmp_path, error):
     class Broken(FakeRecognizer):
         def transcribe(self, samples, rate):
-            raise error("broken")
+            raise error("secret words")
 
     view = View()
     ctl = _listening(tmp_path, view, recognizer=Broken())
@@ -845,6 +845,15 @@ def test_any_recognition_failure_is_shown(tmp_path, error):
     ctl.press_microphone()
     assert not FakeMic.made[0].running and len(dictation.sound) == 0
     assert view.kinds()[-2:] == ["error", "hide"]
+    assert "secret words" not in view.events[-2][1]
+
+
+def test_recognised_text_cannot_carry_control_characters(tmp_path):
+    view = View()
+    ctl = _listening(tmp_path, view, recognizer=FakeRecognizer("ls\x00 \x1b[2J\u202eгаразд\r\nтак"))
+    ctl.press_microphone()
+    (text,) = [e[1] for e in view.events if e[0] == "dictation"]
+    assert text.isprintable() and "гаразд" in text and "так" in text
 
 
 @pytest.mark.parametrize("error", [PermissionError, OSError])
