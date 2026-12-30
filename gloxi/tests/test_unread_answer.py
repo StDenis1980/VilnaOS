@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The model's words about a file it got nothing from are not shown (G199, #1076)."""
 
+import pytest
 from fake_server import ScriptedLlamaServer
 from helpers import ask
 from test_tools import Connector, FakeSandro, conversation, tools
@@ -19,7 +20,7 @@ def _allowed(result: dict) -> dict:
     }
 
 
-def _said(answer: dict, question: str = "What is in a.txt?") -> str:
+def _said(answer: dict, question: str = "What is in the file a.txt?") -> str:
     server = ScriptedLlamaServer(READ, INVENTED)
     return ask(conversation(server, tools(Connector(FakeSandro(answer)))), question)
 
@@ -58,3 +59,16 @@ def test_a_part_given_by_the_server_is_said_to_be_a_part():
 
 def test_a_request_that_does_not_ask_about_content_keeps_the_answer():
     assert INVENTED in _said(FAILED, "Add tea to a.txt")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What does sudo do?",
+        "Show me how to set up a VPN",
+        'I get the error "cannot open /var/log/app.log", what does it mean?',
+        "What does a lawyer do?",
+    ],
+)
+def test_a_read_the_person_did_not_ask_about_keeps_the_answer(question: str):
+    assert INVENTED in _said(FAILED, question)

@@ -208,10 +208,31 @@ def unread(path: str, lang: str | None) -> str:
     return _UNREAD.get(lang or "", _UNREAD["en"]).format(path=path)
 
 
-def asks(text: str) -> bool:
-    """Whether ``text`` asks what is in something, not to change it."""
+# A file or a document said in so many words, without its name.
+_FILEWORD = re.compile(
+    r"(?<!\w)(?:"
+    r"files?\b|file'|document|файл|документ|archivo|fichero|plik|datei|dokument|fichier"
+    r"|fișier|fisier|soubor|fail(?:as|ą|e|o|ai|ų)\b|fitxer|arxiu|ficheiro|fitxategi|arquivo"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def asks(text: str, path: str) -> bool:
+    """Whether ``text`` asks what is in the file at ``path``.
+
+    The model may also try a read on its own, for "what does sudo do?": then
+    its answer is not about that file and must stay.
+    """
     said = lang_hint.prose(text).replace("’", "'")
-    return bool(_ASKS.search(said)) and not _WRITES.search(said) and not file_change.wants(text)
+    if not _ASKS.search(said) or _WRITES.search(said) or _ERROR.search(said):
+        return False
+    if request_guard.negated(said) or request_guard.asks_how(said) or file_change.wants(text):
+        return False
+    name = path.rstrip("/").rsplit("/", 1)[-1]
+    stem = name.rsplit(".", 1)[0] or name
+    named = len(stem) >= 3 and re.search(rf"(?<!\w){re.escape(stem)}(?!\w)", text, re.IGNORECASE)
+    return bool(named or _FILEWORD.search(said))
 
 
 def nothing(path: str, result: Any, lang: str | None) -> str | None:

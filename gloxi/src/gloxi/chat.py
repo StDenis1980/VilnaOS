@@ -1373,7 +1373,11 @@ class Conversation:
                             self.refusals.remember(call.name, call.arguments, self.user_turn, text)
                     if outcome.status == "done" and tools.reads_outside(call.name):
                         read = call.name
-                    if call.name in file_read.READS and outcome.path and file_read.asks(text):
+                    if (
+                        call.name in file_read.READS
+                        and outcome.path
+                        and file_read.asks(text, outcome.path)
+                    ):
                         path = outcome.path
                         lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
                         if outcome.status != "done":
