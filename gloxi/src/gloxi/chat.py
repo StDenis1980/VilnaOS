@@ -236,6 +236,28 @@ def is_code_request(text: str) -> bool:
     return bool(_CODE_REQUEST.search(text) or lang_hint.ERROR_NAME.search(text))
 
 
+# A file the person names by its path or name, or the word processor it is in.
+_DOCUMENT = re.compile(
+    r"\.(?:docx?|odt|rtf|pdf|txt|md|tex|csv|xlsx?|ods|pptx?|odp|html?|json|log|png|jpe?g)"
+    r"(?![\w.])|\btinta\s*(?:texto|writer)\b",
+    re.IGNORECASE,
+)
+_PATH_WORD = re.compile(r"\S*[/\\.]\S+")
+
+
+def is_document_request(text: str) -> bool:
+    """A request about a named document, not a question about Vilna (#1063).
+
+    «Відкрий у Tinta Texto файл … і скажи, про що він» scored as a question
+    about Vilna on its common words, and the two help passages took about
+    1,000 of the 4,096 tokens: the answer was then cut off.
+    """
+    if not _DOCUMENT.search(text) or is_howto(text) or help_inject.is_capability_question(text):
+        return False
+    # "vilna" in a folder or file name is not a question about Vilna.
+    return not help_inject.names_vilna(_PATH_WORD.sub(" ", text))
+
+
 def is_howto(text: str) -> bool:
     """A question that asks how or why, as opposed to a request to do something."""
     return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
@@ -283,7 +305,10 @@ def extras(
     guessed = helpdocs.guess_language(lang_hint.own_words(text)) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
     if help_mode == "inline" and not (
-        is_polite_request(text) or is_plain_order(text, lang) or is_code_request(text)
+        is_polite_request(text)
+        or is_plain_order(text, lang)
+        or is_code_request(text)
+        or is_document_request(text)
     ):
         found = help_inject.for_message(text, lang)
         if found:

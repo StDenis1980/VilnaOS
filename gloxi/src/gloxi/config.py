@@ -164,6 +164,14 @@ class ModelEndpoint:
     # llama-server only (``repeat_penalty``). Its default is 1, off, and on
     # long answers the 4B model looped, repeating one sentence (Build15.6).
     repeat_penalty: float | None = None
+    # The longest answer of the local model, in tokens; None: until it stops.
+    max_tokens: int | None = None
+
+
+# About 3,000 Ukrainian characters. Without a limit an answer that looped ran
+# until the window was full, 12 minutes on the reference laptop (#1063). One
+# that reaches it is said to be cut off (gloxi.cut_note).
+MAX_ANSWER_TOKENS = 1536
 
 
 ROUTER_MODES = ("auto", "local", "cloud")
@@ -322,6 +330,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         repeat_penalty=_penalty(
             _get(env, "GLOXI_LOCAL_REPEAT_PENALTY", local, "repeat_penalty", 1.1)
         ),
+        max_tokens=MAX_ANSWER_TOKENS,
     )
 
     cloud_endpoint = None

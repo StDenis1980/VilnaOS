@@ -216,6 +216,8 @@ class ChatClient:
         (``--jinja``, the default in current builds).
         """
         payload = self._payload(messages, True, tools)
+        if self.endpoint.max_tokens is not None:
+            payload["max_tokens"] = self.endpoint.max_tokens
         deadline = time.monotonic() + LOADING_WAIT
         try:
             while True:
