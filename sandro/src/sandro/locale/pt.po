@@ -1098,3 +1098,69 @@ msgstr "Acesso removido."
 
 msgid "Press Tab first, then Enter, or click the button with the mouse."
 msgstr "Prima primeiro Tab e depois Enter, ou clique no botão com o rato."
+
+msgid "File"
+msgstr "Ficheiro"
+
+msgid "Folder"
+msgstr "Pasta"
+
+msgid "File size"
+msgstr "Tamanho"
+
+msgid "Starts with"
+msgstr "Começa assim"
+
+msgid "Please note"
+msgstr "Nota"
+
+msgid "Places changed"
+msgstr "Locais alterados"
+
+msgid "Words added"
+msgstr "Palavras adicionadas"
+
+msgid "Words removed"
+msgstr "Palavras removidas"
+
+msgid "Changes not shown"
+msgstr "Alterações não mostradas"
+
+msgid "To undo"
+msgstr "Para anular"
+
+msgid "Change {n}, was"
+msgstr "Alteração {n}, antes"
+
+msgid "Change {n}, will be"
+msgstr "Alteração {n}, depois"
+
+msgid "Change {n}, added"
+msgstr "Alteração {n}, adicionado"
+
+msgid "Change {n}, removed"
+msgstr "Alteração {n}, removido"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "o ficheiro não é texto simples, por isso não se pode comparar o antigo com o novo"
+
+msgid "the file is too large to compare line by line"
+msgstr "o ficheiro é demasiado grande para comparar linha a linha"
+
+msgid "the file already has exactly this text"
+msgstr "o ficheiro já tem exatamente este texto"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "já existe um ficheiro com este nome, por isso nada será alterado"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "a terminação do nome do ficheiro muda, por isso outro programa pode abri-lo"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "só mudam quebras de linha ou espaços no fim das linhas"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "o estado anterior é guardado durante {days} dias; anule-o em «Permissões»"
+
+msgid "Say what a change to a file would do"
+msgstr "Dizer o que uma alteração faria a um ficheiro"

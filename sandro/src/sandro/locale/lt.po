@@ -1097,3 +1097,69 @@ msgstr "Prieiga panaikinta."
 
 msgid "Press Tab first, then Enter, or click the button with the mouse."
 msgstr "Pirmiausia paspauskite Tab, tada Enter arba spustelėkite mygtuką pele."
+
+msgid "File"
+msgstr "Failas"
+
+msgid "Folder"
+msgstr "Aplankas"
+
+msgid "File size"
+msgstr "Failo dydis"
+
+msgid "Starts with"
+msgstr "Prasideda taip"
+
+msgid "Please note"
+msgstr "Pastaba"
+
+msgid "Places changed"
+msgstr "Pakeistos vietos"
+
+msgid "Words added"
+msgstr "Pridėti žodžiai"
+
+msgid "Words removed"
+msgstr "Pašalinti žodžiai"
+
+msgid "Changes not shown"
+msgstr "Neparodyti pakeitimai"
+
+msgid "To undo"
+msgstr "Kaip atšaukti"
+
+msgid "Change {n}, was"
+msgstr "Pakeitimas {n}, buvo"
+
+msgid "Change {n}, will be"
+msgstr "Pakeitimas {n}, bus"
+
+msgid "Change {n}, added"
+msgstr "Pakeitimas {n}, pridėta"
+
+msgid "Change {n}, removed"
+msgstr "Pakeitimas {n}, pašalinta"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "failas nėra grynasis tekstas, todėl seno ir naujo palyginti negalima"
+
+msgid "the file is too large to compare line by line"
+msgstr "failas per didelis, kad būtų palygintas eilutė po eilutės"
+
+msgid "the file already has exactly this text"
+msgstr "faile jau yra būtent šis tekstas"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "failas tokiu pavadinimu jau yra, todėl niekas nebus pakeista"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "keičiasi failo pavadinimo galūnė, todėl jį gali atverti kita programa"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "keičiasi tik eilučių lūžiai arba tarpai eilučių gale"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "ankstesnė būsena saugoma {days} d.; atšaukite lange „Leidimai“"
+
+msgid "Say what a change to a file would do"
+msgstr "Pasakyti, ką padarytų failo pakeitimas"

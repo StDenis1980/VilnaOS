@@ -1098,3 +1098,69 @@ msgstr "S’ha llevat l’accés."
 
 msgid "Press Tab first, then Enter, or click the button with the mouse."
 msgstr "Premeu primer Tab i després Retorn, o feu clic al botó amb el ratolí."
+
+msgid "File"
+msgstr "Fitxer"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "File size"
+msgstr "Mida del fitxer"
+
+msgid "Starts with"
+msgstr "Comença així"
+
+msgid "Please note"
+msgstr "Nota"
+
+msgid "Places changed"
+msgstr "Llocs canviats"
+
+msgid "Words added"
+msgstr "Paraules afegides"
+
+msgid "Words removed"
+msgstr "Paraules suprimides"
+
+msgid "Changes not shown"
+msgstr "Canvis no mostrats"
+
+msgid "To undo"
+msgstr "Desfer-ho"
+
+msgid "Change {n}, was"
+msgstr "Canvi {n}, abans"
+
+msgid "Change {n}, will be"
+msgstr "Canvi {n}, després"
+
+msgid "Change {n}, added"
+msgstr "Canvi {n}, afegit"
+
+msgid "Change {n}, removed"
+msgstr "Canvi {n}, suprimit"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "el fitxer no és text pla, així que no es pot comparar l'anterior amb el nou"
+
+msgid "the file is too large to compare line by line"
+msgstr "el fitxer és massa gran per a comparar-lo línia per línia"
+
+msgid "the file already has exactly this text"
+msgstr "el fitxer ja té exactament este text"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "ja hi ha un fitxer amb este nom, així que no es canviarà res"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "canvia la terminació del nom del fitxer, així que el pot obrir un altre programa"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "només canvien salts de línia o espais al final de les línies"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "l'estat anterior es conserva {days} dies; desfeu-ho en «Permisos»"
+
+msgid "Say what a change to a file would do"
+msgstr "Dir què faria un canvi en un fitxer"
