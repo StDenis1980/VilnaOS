@@ -67,6 +67,7 @@ from gloxi import (
     usage_log as usage,
 )
 from gloxi.actionlog import ActionLog
+from gloxi.howto import is_howto
 from gloxi.llm import CutOff, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
@@ -171,29 +172,6 @@ HELP_NOTE = (
 # Spanish plain orders get no help block at all (is_plain_order).
 HELP_NOTE_ACT = "\nAnswer in the language of the question."
 
-# The start of a "how", "what is" or "why" question in the 15 languages, after
-# folding (no accents, lower case). Only such a question gets HELP_NOTE.
-_HOWTO_START = re.compile(
-    r"^\W*(?:"
-    r"як|що таке|що це|чому|навіщо|"
-    r"how|what is|what are|what's|why|"
-    r"como|com|que es|qué es|por que|"
-    r"jak|co to|co jest|dlaczego|czemu|"
-    r"wie|was ist|was sind|warum|"
-    r"comment|qu'est|qu est|pourquoi|"
-    r"come|cos'e|cos e|che cos|perche|"
-    r"cum|ce este|ce e|de ce|"
-    r"co je|proc|"
-    r"kaip|kas yra|kodel|"
-    r"que es|per que|què és|"
-    r"que e|por que|"
-    r"nola|zer da|zergatik|"
-    r"o que e|o que é"
-    r")\b",
-    re.IGNORECASE,
-)
-
-
 # A polite request ("can you switch to the dark theme?"): with the help in the prompt the
 # model answers "yes, I can" and does nothing (KLX 10.12: 12/12 done without help, 0-1 of 3
 # with). So no help block for these in English and Spanish; capability questions such as
@@ -258,11 +236,6 @@ def is_document_request(text: str) -> bool:
         return False
     # "vilna" in a folder or file name is not a question about Vilna.
     return not help_inject.names_vilna(_PATH_WORD.sub(" ", text))
-
-
-def is_howto(text: str) -> bool:
-    """A question that asks how or why, as opposed to a request to do something."""
-    return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
 
 
 def extras(
