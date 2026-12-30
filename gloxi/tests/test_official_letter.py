@@ -384,3 +384,134 @@ def test_a_bare_question_about_paying_is_the_programs_long_after_the_letter():
     assert ol.SAY["es"]["again"] in "".join(chat.ask(question, chat.route(question)))
     other = "¿Cuándo tengo que contestar al correo de Marta?"
     assert "".join(chat.ask(other, chat.route(other))) == "model"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Чи обов'язково платити?",
+        "Я маю це сплачувати?",
+        "Чи можна це не платити?",
+        "¿Es obligatorio pagarlo?",
+        "¿Puedo ignorarlo?",
+        "Can I just ignore it?",
+        "Do I really need to pay this?",
+        "Czy muszę to zapłacić?",
+        "Czy mogę to zignorować?",
+    ],
+)
+def test_asking_whether_it_is_compulsory_is_the_programs(text):
+    assert ol.asks_about(text, bare=True)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Чи обов'язково оновлювати систему?",
+        "Чи можна вимкнути комп'ютер?",
+        "¿Es obligatorio el casco en bici?",
+        "Is this mandatory in France for cyclists?",
+        "Czy to obowiązkowe w Niemczech dla rowerzystów?",
+        "Can I ignore the printer warning?",
+    ],
+)
+def test_other_things_being_compulsory_are_not_about_the_letter(text):
+    assert not ol.asks_about(text)
+
+
+def test_a_models_answer_about_paying_carries_the_letters_own_lines():
+    server = FakeLlamaServer(reply="No, it is voluntary.")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    said = f"Explica esta carta:\n{ES}"
+    "".join(chat.ask(said, chat.route(said)))
+    question = "¿Y si yo no quisiera pagar nada de eso?"
+    told = "".join(chat.ask(question, chat.route(question)))
+    assert told.startswith("No, it is voluntary.")
+    assert ol.SAY["es"]["remind"] in told and "1.234,56 €" in told
+    assert chat.history[-1]["content"] == told
+    other = "Cuéntame un chiste"
+    server.reply = "Un chiste."
+    assert ol.SAY["es"]["remind"] not in "".join(chat.ask(other, chat.route(other)))
+
+
+def test_a_models_yes_pay_about_a_suspect_letter_is_followed_by_the_warning():
+    server = FakeLlamaServer(reply="Так, ви маєте сплачувати.")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    for text in (PHISHING, "зачекай"):
+        said = f"Explain this letter:\n{text}" if text == PHISHING else text
+        "".join(chat.ask(said, chat.route(said)))
+    question = "А якщо все ж переказати кошти, це треба платити сьогодні чи потім?"
+    told = "".join(chat.ask(question, chat.route(question)))
+    assert ol.SAY["uk"]["remind_suspect"] in told
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Це обов'язково?",
+        "¿Es obligatorio o voluntario?",
+        "Is this optional?",
+        "Czy to obowiązkowe?",
+    ],
+)
+def test_compulsory_with_no_word_about_paying_is_the_letters_only_soon_after(text):
+    assert ol.asks_about(text)
+    assert not ol.asks_about(text, bare=True)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Відкрий платформу і знайди сторінку",
+        "Abre la página de la plataforma",
+        "That is fine, thank you",
+        "Dlaczego płaczę, jak długo to trwa?",
+    ],
+)
+def test_words_that_only_look_like_paying_get_no_reminder(text):
+    assert not ol.reminder(text, "Ok.", ("x",), suspect=True, recent=False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Я це сплачую сьогодні?",
+        "Коли платити?",
+        "Який платіж?",
+        "¿Y el pago?",
+        "Is there a fine?",
+        "Czy mam to płacić?",
+        "Jaka opłata?",
+    ],
+)
+def test_words_about_paying_get_the_reminder(text):
+    assert ol.reminder(text, "Ok.", ("x",), suspect=True, recent=False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Мені віддавати гроші?",
+        "Скільки я винен?",
+        "¿Cuánto debo?",
+        "How much do I owe?",
+        "Czy mam obowiązek?",
+        "Czy jestem winien?",
+    ],
+)
+def test_other_ways_of_asking_about_the_debt_get_the_reminder(text):
+    assert ol.reminder(text, "Ok.", ("x",), suspect=True, recent=False)
+
+
+def test_the_reminder_repeats_the_warning_about_a_wrong_account():
+    lines = ol.facts("Zapłać na konto PL61 1090 1014 0000 0712 1981 2875 do dnia 5 maja.")
+    told = ol.reminder("Ile mam zapłacić?", "Ok.", lines, suspect=False, recent=True)
+    assert "NIE zgadza" in told
+
+
+def test_an_answer_that_only_mentions_paying_gets_no_reminder():
+    lines = ("Debe pagar 1.234,56 € antes del 5 de mayo.",)
+    said = "You pay nothing for Linux."
+    assert not ol.reminder("Is Linux free?", said, lines, suspect=False, recent=True)
+    named = "Son 1.234,56 € en total."
+    assert ol.reminder("¿Y entonces?", named, lines, suspect=False, recent=True)

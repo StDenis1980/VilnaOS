@@ -243,6 +243,35 @@ _BARE_PATTERNS = (
     r"^[^\w]*((so|and) )?(do|must|should) i (have to |need to )?pay"
     r"( it| this| anything| now)?[^\w]*$",
     r"^[^\w]*((a|to) )?(czy )?(mam|trzeba|musze)( to)?( za)? ?płacic( teraz| coś)?[^\w]*$",
+    # The same asked as "is it compulsory?" or "can I ignore it?": the model said a
+    # tax demand was voluntary (KLX, #807).
+    r"^[^\w]*((а|і|то|тобто|чи|це|мені|я|отже) )*(не )?(обов.язково|добровільно)"
+    r"( (це|її|його))? (платити|сплатити|сплачувати|заплатити)( (це|чи ні))*[^\w]*$",
+    r"^[^\w]*((а|і|то|тобто|чи|це|мені|я|отже) )*"
+    r"(маю|треба|потрібно|мушу|повинен|повинна|можу|можна)"
+    r"( (чи|я|це|все|таки|взагалі|її|його|не))*"
+    r" (платити|сплатити|сплачувати|заплатити|оплатити|оплачувати|ігнорувати|проігнорувати)"
+    r"( (це|її|його|чи ні|обов.язково))*[^\w]*$",
+    r"^[^\w]*((entonces|y) )?((es|esto es) )?(obligatorio|voluntario|opcional)"
+    r"( o (obligatorio|voluntario))?( pagar(lo|la)?| el pago)[^\w]*$",
+    r"^[^\w]*((entonces|y) )?(tengo que|debo|hay que|puedo|se puede) (no )?"
+    r"(pagarl[oa]|ignorarl[oa]|pagar|ignorar)( esto| la carta)?[^\w]*$",
+    r"^[^\w]*((so|and) )?(is (it|this|that|payment|paying) )"
+    r"(mandatory|compulsory|optional|voluntary|obligatory) to pay[^\w]*$",
+    r"^[^\w]*((so|and) )?((do|must|should) i (really )?(have to |need to )?pay|"
+    r"can i (just )?(ignore|not pay|skip))( (it|this|that))?( (or not|really))?[^\w]*$",
+    r"^[^\w]*((a|to|więc) )?(czy )?"
+    r"(musze|trzeba|mam|moge)( to)?( (za)?płacic| zignorowac| nie płacic)( to)?[^\w]*$",
+)
+# The same with no word about paying: the letter's only for a few messages, since
+# later it may be about an update or anything else.
+_COMPULSORY = (
+    r"^[^\w]*((а|і|то|тобто|чи|це|мені|отже) )*(не )?(обов.язково|добровільно)( це)?[^\w]*$",
+    r"^[^\w]*((entonces|y) )?((es|esto es|el pago es) )?(obligatorio|voluntario|opcional)"
+    r"( o (obligatorio|voluntario))?[^\w]*$",
+    r"^[^\w]*((so|and) )?is (it|this|that|payment|paying) "
+    r"(mandatory|compulsory|optional|voluntary|obligatory)[^\w]*$",
+    r"^[^\w]*((a|to|więc) )?(czy )?(to )?(jest )?(obowiązkowe|dobrowolne)( to)?[^\w]*$",
 )
 _BARE = re.compile("|".join(_fold(p) for p in _BARE_PATTERNS))
 _ABOUT = re.compile(
@@ -268,11 +297,28 @@ _ABOUT = re.compile(
             r"(?: now| with (it|this|the letter))?[?.!]*$",
             r"^[^\w]*до (якого|коли)( числа| дня)?[?.!]*$",
             r"^[^\w]*(hasta cuando|do kiedy|by when)[?.!]*$",
+            *_COMPULSORY,
             *_BARE_PATTERNS,
         )
     )
 )
 MAX_FACTS = 8
+# Words about money and obligation. Broad on purpose: they only add the line below.
+_DUTY = _rx(
+    r"\b(за|с|о|ви|пере|до)?(плат(и|ит|іж|іжу|ежі|ять|у|а|і|ити|ите|ив|или)\b|плач(у|увати|ую|увала|ував)\b)",
+    r"обов.язк|добровільн|\bборг(у|и|ів)?\b|\bштраф",
+    r"\bpag(ar|arlo|arla|o|os|a|as|an|ue|uen|ado)\b|obligatori|voluntari|opcional",
+    r"\bdeudas?\b|\bmultas?\b",
+    r"\bpay(s|ing|ment|ments|able)?\b|\bpaid\b|mandatory|compulsory|optional",
+    r"voluntary|obligatory|\bdebts?\b|\b(a|the) fines?\b",
+    r"\b(za|o|wy|do)?płac(ic|i|e|isz|a|icie|imy|ony|one)?\b|płatno|\bopłat",
+    r"obowiąz|dobrowoln|\bdług(u|i|ów)?\b",
+    # Other ways of asking the same, missed on KLX.
+    r"\bгрош|\bкошти\b|\bвинен\b|\bвинна\b|зобов.язан|\bзабити на\b",
+    r"\bdebo\b|\babonar|\bpasar de\b|obligad|obligacion",
+    r"\bowe[sd]?\b|\bobliged\b|\bobligation|\bbin (this|the|that) letter",
+    r"\bodda(c|je)\b|\bwinien\b|\bwinna\b|\bwyrzucic\b",
+)
 _MONEY = re.compile(
     r"(?i)(?:(?:€|£|\$)\s?\d[\d .,]{0,20}"
     r"|\d[\d \u00a0.,]{0,20}\s?(?:€|£|(?:грн|гривень|zł|PLN|EUR|UAH|USD)(?![^\W\d_])))"
@@ -545,6 +591,45 @@ def asks_about(text: str, *, bare: bool = False) -> bool:
     return bool((_BARE if bare else _ABOUT).search(folded))
 
 
+def _bad_ibans(lines: tuple[str, ...], say: dict[str, str]) -> list[str]:
+    """A warning for each account number in ``lines`` that cannot be right."""
+    return [
+        "- " + say["iban_bad"].format(iban=f"`{plain_line(i.shown)}`")
+        for i in ibans("\n".join(lines))
+        if not i.ok
+    ]
+
+
+def reminder(
+    question: str,
+    answer: str,
+    lines: tuple[str, ...],
+    ui_lang: str | None = None,
+    *,
+    suspect: bool,
+    recent: bool,
+) -> str:
+    """The program's fixed words under a model's answer that touches paying, or "".
+
+    A model once called a tax demand voluntary and told the owner of a phishing
+    letter to pay (KLX, #807); a list of questions cannot foresee every wording,
+    so this does not depend on how it was asked. ``recent``: the letter was a few
+    messages ago, so an answer that names one of its sums counts too.
+    """
+    asked = _DUTY.search(_fold(question[:MAX_TEXT]))
+    sums = [m.group() for line in lines for m in _MONEY.finditer(line)]
+    named = recent and any(x.strip() in answer for x in sums)
+    if not asked and not named:
+        return ""
+    say = SAY[language(question, ui_lang)]
+    if suspect:
+        return say["remind_suspect"]
+    if not lines:
+        return ""
+    shown = lines[:3]
+    return "\n".join([say["remind"], *(f"- {line}" for line in shown), *_bad_ibans(shown, say)])
+
+
 def follow_up(
     text: str, lines: tuple[str, ...], ui_lang: str | None = None, *, suspect: bool = False
 ) -> str:
@@ -555,11 +640,7 @@ def follow_up(
         # The demands of a possible scam are not repeated back as the answer.
         return "\n".join([say["signs"], scam_check.SAY[lang]["advice"], "", say["check_other"]])
     found = [f"- {line}" for line in lines] or [say["nothing"]]
-    found += [
-        "- " + say["iban_bad"].format(iban=f"`{plain_line(i.shown)}`")
-        for i in ibans("\n".join(lines))
-        if not i.ok
-    ]
+    found += _bad_ibans(lines, say)
     return "\n".join([say["again"], *found, "", say["count"], say["advice"]])
 
 
@@ -573,17 +654,32 @@ def language(text: str, fallback: str | None) -> str:
         _fold(r"\b(wyjaśnij|wytłumacz|co to za|nie rozumiem|pismo|o co chodzi|piśmie)\b"), question
     ):
         return "pl"
-    if re.search(r"\b(explica|explicame|carta|que|entiendo|cuanto|cuando|plazo|pagar)\b", question):
+    if re.search(_fold(r"\b(obowiązkowe|dobrowolne|muszę|mogę|trzeba)\b"), question):
+        return "pl"
+    if re.search(
+        r"\b(explica|explicame|carta|que|entiendo|cuanto|cuando|plazo|pagar(lo|la)?|"
+        r"obligatorio|voluntario|opcional|puedo|ignorar(lo|la)?)\b",
+        question,
+    ):
         return "es"
     if re.search(r"\b(ile|kiedy|termin|zapłacic|płacic)\b", question):
         return "pl"
-    if re.search(r"\b(explain|what|letter|notice|understand|how|when|pay|deadline)\b", question):
+    if re.search(
+        r"\b(explain|what|letter|notice|understand|how|when|pay|deadline|mandatory|"
+        r"compulsory|optional|voluntary|obligatory|ignore)\b",
+        question,
+    ):
         return "en"
     return fallback if fallback in LANGS else "en"
 
 
 SAY: dict[str, dict[str, str]] = {
     "uk": {
+        "remind": "Про лист, який ми розбирали: ось що в ньому самому. Це вимога з "
+        "листа, не порада; якщо відповідь вище каже інакше, не покладайся "
+        "на неї й уточни у відправника:",
+        "remind_suspect": "Нагадую: той лист має ознаки шахрайства. Не плати за ним, не "
+        "відкривай посилань із нього, не давай номер картки чи коди.",
         "paste": "Встав сюди текст листа разом із запитанням — я розберу його.",
         "again": "Переказувати не буду, щоб не помилитися. Ось що сказано в самому листі:",
         "what": "Що це за лист",
@@ -620,6 +716,11 @@ SAY: dict[str, dict[str, str]] = {
         "список питань.",
     },
     "en": {
+        "remind": "About the letter we went through, this is what it says itself. It "
+        "is the letter's demand, not advice; if the answer above says "
+        "otherwise, do not rely on it and ask the sender:",
+        "remind_suspect": "Remember: that letter shows signs of a scam. Do not pay, do not "
+        "open its links, do not give card numbers or codes.",
         "paste": "Paste the text of the letter here with your question and I will go through it.",
         "again": "I will not retell it, to avoid mistakes. This is what the letter itself says:",
         "what": "What this letter is",
@@ -655,6 +756,11 @@ SAY: dict[str, dict[str, str]] = {
         "your questions.",
     },
     "es": {
+        "remind": "Sobre la carta que vimos, esto es lo que dice ella misma. Es lo "
+        "que exige la carta, no un consejo; si la respuesta de arriba dice "
+        "otra cosa, no te fíes y consulta al remitente:",
+        "remind_suspect": "Recuerda: esa carta tiene señales de estafa. No pagues, no abras "
+        "sus enlaces ni des números de tarjeta o códigos.",
         "paste": "Pega aquí el texto de la carta junto con tu pregunta y la reviso.",
         "again": "No lo resumo para no equivocarme. Esto es lo que dice la propia carta:",
         "what": "Qué es esta carta",
@@ -691,6 +797,11 @@ SAY: dict[str, dict[str, str]] = {
         "puedo prepararte las preguntas.",
     },
     "pl": {
+        "remind": "O piśmie, które omawialiśmy: oto co samo w nim jest napisane. To "
+        "żądanie z pisma, nie rada; jeśli odpowiedź wyżej mówi inaczej, nie"
+        " polegaj na niej i zapytaj nadawcę:",
+        "remind_suspect": "Przypominam: tamto pismo ma cechy oszustwa. Nie płać, nie otwieraj"
+        " linków z niego, nie podawaj numeru karty ani kodów.",
         "paste": "Wklej tu treść pisma razem z pytaniem, a je przejrzę.",
         "again": "Nie streszczam, by się nie pomylić. Oto co mówi samo pismo:",
         "what": "Co to za pismo",
