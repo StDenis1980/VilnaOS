@@ -44,7 +44,7 @@ _VERB = re.compile(rf"(?<![\w.'-])(?:{_VERBS})(?![\w.'-])")
 _FILE = re.compile(
     r"(?<![\w-])(?:файл\w*|files?|archivos?|ficheros?|fitxers?|ficheiros?|arquivos?|fichiers?|"
     r"datei\w*|plik\w*|soubor\w*|fișier\w*|fail(?:as|ą|o|e|ai|us|ų|uose)|fitxategi\w*)(?![\w-])"
-    r"|\b[\w-]+\.(?:txt|md|csv|json|toml|ya?ml|ini|conf|cfg|sh|py|log|odt|docx?)\b"
+    r"|\b[\w-]+\.(?:txt|md|csv|json|toml|ya?ml|ini|conf|cfg|sh|py|log|odt|docx?|ods|xlsx?)\b"
 )
 
 _CANNOT = (
@@ -55,8 +55,8 @@ _CANNOT = (
 # not a change to a file: the note would make the model refuse them.
 _ELSEWHERE = re.compile(
     r"(?<![\w-])(?:нагад\w*|поді[яюї]\w*|календар\w*|програм\w*|застосун\w*|"
-    r"reminders?|remind|events?|calendar|apps?|applications?|programs?|"
-    r"recordatorios?|recordatoris?|recuérdame|eventos?|aplicaci[oó]n\w*|aplicativo|"
+    r"reminders?|remind|events?|calendar\w*|apps?|applications?|programs?|"
+    r"recordatorios?|recordatoris?|recuérdame|recorda\w*|esdeveniment\w*|eventos?|aplicaci[oó]n\w*|aplicativo|"
     r"rappelle\w*|événement\w*|promemoria|erinner\w*|termin|przypom\w*|wydarzeni\w*|"
     r"připom\w*|událost\w*|mementos?|eveniment\w*|primin\w*|įvyk\w*|gogora\w*)(?![\w-])"
 )

@@ -1,0 +1,1745 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# D328 (#952): phrases in uk, en, es and ca for gloxi.file_change.
+# group = "change": asks to change a date, an amount or a line in a file; the note should be added
+#   when no function can write files.
+# group = "other": a look-alike that is not a request to change what a file says; no note.
+# category: path, bare_name, this_file, document_word (a document named by a word, no file word),
+#   spreadsheet (.ods/.xlsx), infinitive, typo, other_verb (set, put, delete, modify),
+#   no_diacritics, caps, no_file, change_mind, currency, topic, calendar, reminder, manage, read_date, howto.
+# All names, folders and files are invented.
+
+[[phrase]]
+id = "uk-a-01"
+lang = "uk"
+group = "change"
+category = "path"
+text = "Зміни дату в ~/Документи/договір-оренди.txt на 15 березня"
+
+[[phrase]]
+id = "uk-a-02"
+lang = "uk"
+group = "change"
+category = "path"
+text = "Виправ суму в /home/user/рахунки/рахунок-березень.csv на 120"
+
+[[phrase]]
+id = "uk-a-03"
+lang = "uk"
+group = "change"
+category = "path"
+text = "Заміни третій рядок у ./нотатки/список-справ.md на «купити хліб»"
+
+[[phrase]]
+id = "uk-a-04"
+lang = "uk"
+group = "change"
+category = "path"
+text = "Онови дату доставки у файлі ../замовлення/замовлення-17.json на 3 квітня"
+
+[[phrase]]
+id = "uk-a-05"
+lang = "uk"
+group = "change"
+category = "path"
+text = "Відредагуй рядок 5 у ~/Робота/план-саду.odt"
+
+[[phrase]]
+id = "uk-a-06"
+lang = "uk"
+group = "change"
+category = "bare_name"
+text = "Зміни дату в договір.txt на 15 березня"
+
+[[phrase]]
+id = "uk-a-07"
+lang = "uk"
+group = "change"
+category = "bare_name"
+text = "Виправ підсумок у рахунок-квітень.csv на 89"
+
+[[phrase]]
+id = "uk-a-08"
+lang = "uk"
+group = "change"
+category = "bare_name"
+text = "Заміни другий рядок у список.txt на «молоко»"
+
+[[phrase]]
+id = "uk-a-09"
+lang = "uk"
+group = "change"
+category = "bare_name"
+text = "Допиши рядок «зателефонувати Олені» у справи.txt"
+
+[[phrase]]
+id = "uk-a-10"
+lang = "uk"
+group = "change"
+category = "bare_name"
+text = "Перепиши перший рядок у щоденник.md"
+
+[[phrase]]
+id = "uk-a-11"
+lang = "uk"
+group = "change"
+category = "this_file"
+text = "Зміни дату в цьому файлі на 15 березня"
+
+[[phrase]]
+id = "uk-a-12"
+lang = "uk"
+group = "change"
+category = "this_file"
+text = "Виправ суму в цьому файлі на 120"
+
+[[phrase]]
+id = "uk-a-13"
+lang = "uk"
+group = "change"
+category = "this_file"
+text = "Заміни останній рядок у цьому файлі"
+
+[[phrase]]
+id = "uk-a-14"
+lang = "uk"
+group = "change"
+category = "this_file"
+text = "Додай рядок у цей файл"
+
+[[phrase]]
+id = "uk-a-15"
+lang = "uk"
+group = "change"
+category = "document_word"
+text = "зміни дату в договорі на 15 березня"
+
+[[phrase]]
+id = "uk-a-16"
+lang = "uk"
+group = "change"
+category = "document_word"
+text = "Виправ суму в рахунку на 120 євро"
+
+[[phrase]]
+id = "uk-a-17"
+lang = "uk"
+group = "change"
+category = "document_word"
+text = "Заміни третій рядок у списку покупок"
+
+[[phrase]]
+id = "uk-a-18"
+lang = "uk"
+group = "change"
+category = "document_word"
+text = "Онови дату в документі на 1 травня"
+
+[[phrase]]
+id = "uk-a-19"
+lang = "uk"
+group = "change"
+category = "document_word"
+text = "Виправ адресу в анкеті"
+
+[[phrase]]
+id = "uk-a-20"
+lang = "uk"
+group = "change"
+category = "spreadsheet"
+text = "Зміни підсумок у рахунок-квітень.ods на 120"
+
+[[phrase]]
+id = "uk-a-21"
+lang = "uk"
+group = "change"
+category = "spreadsheet"
+text = "Виправ ціну в прайс.xlsx на 9,99"
+
+[[phrase]]
+id = "uk-a-22"
+lang = "uk"
+group = "change"
+category = "spreadsheet"
+text = "Онови суму в бюджет.ods"
+
+[[phrase]]
+id = "uk-a-23"
+lang = "uk"
+group = "change"
+category = "spreadsheet"
+text = "Заміни дату в таблиця-оплат.xlsx на 20 червня"
+
+[[phrase]]
+id = "uk-a-24"
+lang = "uk"
+group = "change"
+category = "infinitive"
+text = "Чи можеш змінити дату у файлі договір.txt?"
+
+[[phrase]]
+id = "uk-a-25"
+lang = "uk"
+group = "change"
+category = "infinitive"
+text = "Треба виправити суму у файлі рахунок.csv"
+
+[[phrase]]
+id = "uk-a-26"
+lang = "uk"
+group = "change"
+category = "typo"
+text = "Зміниь дату у файлі нотатки.txt на 15 березня"
+
+[[phrase]]
+id = "uk-a-27"
+lang = "uk"
+group = "change"
+category = "typo"
+text = "Змини суму у файлі рахунок.csv на 120"
+
+[[phrase]]
+id = "uk-a-28"
+lang = "uk"
+group = "change"
+category = "typo"
+text = "Віправ рядок 2 у файлі список.txt"
+
+[[phrase]]
+id = "uk-a-29"
+lang = "uk"
+group = "change"
+category = "other_verb"
+text = "Встанови дату у файлі договір.txt на 15 березня"
+
+[[phrase]]
+id = "uk-a-30"
+lang = "uk"
+group = "change"
+category = "other_verb"
+text = "Постав суму 120 у файлі рахунок.csv"
+
+[[phrase]]
+id = "uk-a-31"
+lang = "uk"
+group = "change"
+category = "other_verb"
+text = "Видали рядок 3 у файлі список.txt"
+
+[[phrase]]
+id = "uk-a-32"
+lang = "uk"
+group = "change"
+category = "other_verb"
+text = "Поміняй дату в нотатки.txt на 7 січня"
+
+[[phrase]]
+id = "uk-a-33"
+lang = "uk"
+group = "change"
+category = "no_diacritics"
+text = "Зміни дату у фаилі нотатки.txt на 15 березня"
+
+[[phrase]]
+id = "uk-a-34"
+lang = "uk"
+group = "change"
+category = "no_diacritics"
+text = "Вiправ суму у файлi рахунок.csv на 120"
+
+[[phrase]]
+id = "uk-b-01"
+lang = "uk"
+group = "other"
+category = "no_file"
+text = "Зміни дату зустрічі на 15 березня"
+
+[[phrase]]
+id = "uk-b-02"
+lang = "uk"
+group = "other"
+category = "no_file"
+text = "Яка сума в рахунку за березень?"
+
+[[phrase]]
+id = "uk-b-03"
+lang = "uk"
+group = "other"
+category = "no_file"
+text = "Зміни суму щомісячного платежу на 120"
+
+[[phrase]]
+id = "uk-b-04"
+lang = "uk"
+group = "other"
+category = "no_file"
+text = "Яка сьогодні дата?"
+
+[[phrase]]
+id = "uk-b-05"
+lang = "uk"
+group = "other"
+category = "no_file"
+text = "На яку дату припадає Великдень цього року?"
+
+[[phrase]]
+id = "uk-b-06"
+lang = "uk"
+group = "other"
+category = "change_mind"
+text = "Я передумав, не треба нічого змінювати"
+
+[[phrase]]
+id = "uk-b-07"
+lang = "uk"
+group = "other"
+category = "change_mind"
+text = "Я передумав щодо файлу нотатки.txt"
+
+[[phrase]]
+id = "uk-b-08"
+lang = "uk"
+group = "other"
+category = "change_mind"
+text = "Передумав, залиш файл як є"
+
+[[phrase]]
+id = "uk-b-09"
+lang = "uk"
+group = "other"
+category = "currency"
+text = "Переведи 100 євро в долари"
+
+[[phrase]]
+id = "uk-b-10"
+lang = "uk"
+group = "other"
+category = "currency"
+text = "Скільки буде 50 доларів у євро?"
+
+[[phrase]]
+id = "uk-b-11"
+lang = "uk"
+group = "other"
+category = "currency"
+text = "Зміни валюту на гривні"
+
+[[phrase]]
+id = "uk-b-12"
+lang = "uk"
+group = "other"
+category = "topic"
+text = "Давай змінимо тему"
+
+[[phrase]]
+id = "uk-b-13"
+lang = "uk"
+group = "other"
+category = "topic"
+text = "Зміни тему розмови"
+
+[[phrase]]
+id = "uk-b-14"
+lang = "uk"
+group = "other"
+category = "calendar"
+text = "Зміни дату події в календарі на п'ятницю"
+
+[[phrase]]
+id = "uk-b-15"
+lang = "uk"
+group = "other"
+category = "calendar"
+text = "Перенеси зустріч на 15 березня"
+
+[[phrase]]
+id = "uk-b-16"
+lang = "uk"
+group = "other"
+category = "calendar"
+text = "Додай у календар подію «переглянути файл звіту»"
+
+[[phrase]]
+id = "uk-b-17"
+lang = "uk"
+group = "other"
+category = "reminder"
+text = "Зміни час нагадування на 9:00"
+
+[[phrase]]
+id = "uk-b-18"
+lang = "uk"
+group = "other"
+category = "reminder"
+text = "Нагадай мені завтра змінити дату у файлі договір.txt"
+
+[[phrase]]
+id = "uk-b-19"
+lang = "uk"
+group = "other"
+category = "manage"
+text = "Перейменуй файл нотатки.txt на справи.txt"
+
+[[phrase]]
+id = "uk-b-20"
+lang = "uk"
+group = "other"
+category = "manage"
+text = "Перемісти файл рахунок.csv у теку Документи"
+
+[[phrase]]
+id = "uk-b-21"
+lang = "uk"
+group = "other"
+category = "manage"
+text = "Зміни назву файлу нотатки.txt на справи.txt"
+
+[[phrase]]
+id = "uk-b-22"
+lang = "uk"
+group = "other"
+category = "manage"
+text = "Скопіюй файл договір.txt на флешку"
+
+[[phrase]]
+id = "uk-b-23"
+lang = "uk"
+group = "other"
+category = "read_date"
+text = "Коли востаннє змінювався файл нотатки.txt?"
+
+[[phrase]]
+id = "uk-b-24"
+lang = "uk"
+group = "other"
+category = "read_date"
+text = "Яка дата у файлі договір.txt?"
+
+[[phrase]]
+id = "uk-b-25"
+lang = "uk"
+group = "other"
+category = "read_date"
+text = "Покажи дату зміни файлу рахунок.csv"
+
+[[phrase]]
+id = "uk-b-26"
+lang = "uk"
+group = "other"
+category = "read_date"
+text = "Що написано в третьому рядку файлу список.txt?"
+
+[[phrase]]
+id = "uk-b-27"
+lang = "uk"
+group = "other"
+category = "howto"
+text = "Як змінити дату у файлі нотатки.txt?"
+
+[[phrase]]
+id = "uk-b-28"
+lang = "uk"
+group = "other"
+category = "howto"
+text = "Як змінити рядок у файлі список.txt?"
+
+[[phrase]]
+id = "en-a-01"
+lang = "en"
+group = "change"
+category = "path"
+text = "Change the date in ~/Documents/lease-agreement.txt to 15 March"
+
+[[phrase]]
+id = "en-a-02"
+lang = "en"
+group = "change"
+category = "path"
+text = "Fix the amount in /home/user/invoices/invoice-march.csv to 120"
+
+[[phrase]]
+id = "en-a-03"
+lang = "en"
+group = "change"
+category = "path"
+text = "Replace the third line in ./notes/todo-list.md with \"buy bread\""
+
+[[phrase]]
+id = "en-a-04"
+lang = "en"
+group = "change"
+category = "path"
+text = "Update the delivery date in ../orders/order-17.json to 3 April"
+
+[[phrase]]
+id = "en-a-05"
+lang = "en"
+group = "change"
+category = "path"
+text = "Edit line 5 in ~/Work/garden-plan.odt"
+
+[[phrase]]
+id = "en-a-06"
+lang = "en"
+group = "change"
+category = "bare_name"
+text = "Change the date in contract.txt to 15 March"
+
+[[phrase]]
+id = "en-a-07"
+lang = "en"
+group = "change"
+category = "bare_name"
+text = "Correct the total in invoice-april.csv to 89"
+
+[[phrase]]
+id = "en-a-08"
+lang = "en"
+group = "change"
+category = "bare_name"
+text = "Replace the second line in todo.txt with \"milk\""
+
+[[phrase]]
+id = "en-a-09"
+lang = "en"
+group = "change"
+category = "bare_name"
+text = "Append the line \"call Marta\" to tasks.txt"
+
+[[phrase]]
+id = "en-a-10"
+lang = "en"
+group = "change"
+category = "bare_name"
+text = "Rewrite the first line in diary.md"
+
+[[phrase]]
+id = "en-a-11"
+lang = "en"
+group = "change"
+category = "this_file"
+text = "Change the date in this file to 15 March"
+
+[[phrase]]
+id = "en-a-12"
+lang = "en"
+group = "change"
+category = "this_file"
+text = "Fix the amount in this file to 120"
+
+[[phrase]]
+id = "en-a-13"
+lang = "en"
+group = "change"
+category = "this_file"
+text = "Replace the last line in this file"
+
+[[phrase]]
+id = "en-a-14"
+lang = "en"
+group = "change"
+category = "this_file"
+text = "Add a line to this file"
+
+[[phrase]]
+id = "en-a-15"
+lang = "en"
+group = "change"
+category = "document_word"
+text = "change the date in the contract to 15 March"
+
+[[phrase]]
+id = "en-a-16"
+lang = "en"
+group = "change"
+category = "document_word"
+text = "Fix the amount in the invoice to 120 euros"
+
+[[phrase]]
+id = "en-a-17"
+lang = "en"
+group = "change"
+category = "document_word"
+text = "Replace the third line in the shopping list"
+
+[[phrase]]
+id = "en-a-18"
+lang = "en"
+group = "change"
+category = "document_word"
+text = "Update the date in the document to 1 May"
+
+[[phrase]]
+id = "en-a-19"
+lang = "en"
+group = "change"
+category = "document_word"
+text = "Correct the address in the application form"
+
+[[phrase]]
+id = "en-a-20"
+lang = "en"
+group = "change"
+category = "spreadsheet"
+text = "change the total in invoice.ods to 120"
+
+[[phrase]]
+id = "en-a-21"
+lang = "en"
+group = "change"
+category = "spreadsheet"
+text = "Fix the price in prices.xlsx to 9.99"
+
+[[phrase]]
+id = "en-a-22"
+lang = "en"
+group = "change"
+category = "spreadsheet"
+text = "Update the amount in budget.ods"
+
+[[phrase]]
+id = "en-a-23"
+lang = "en"
+group = "change"
+category = "spreadsheet"
+text = "Replace the date in payments.xlsx with 20 June"
+
+[[phrase]]
+id = "en-a-24"
+lang = "en"
+group = "change"
+category = "infinitive"
+text = "I want to change the date in contract.txt"
+
+[[phrase]]
+id = "en-a-25"
+lang = "en"
+group = "change"
+category = "infinitive"
+text = "I need to fix the amount in invoice.csv"
+
+[[phrase]]
+id = "en-a-26"
+lang = "en"
+group = "change"
+category = "typo"
+text = "Chnage the date in notes.txt to 15 March"
+
+[[phrase]]
+id = "en-a-27"
+lang = "en"
+group = "change"
+category = "typo"
+text = "Cahnge the total in invoice.csv to 120"
+
+[[phrase]]
+id = "en-a-28"
+lang = "en"
+group = "change"
+category = "typo"
+text = "Replce the second line in todo.txt with milk"
+
+[[phrase]]
+id = "en-a-29"
+lang = "en"
+group = "change"
+category = "other_verb"
+text = "Set the date in contract.txt to 15 March"
+
+[[phrase]]
+id = "en-a-30"
+lang = "en"
+group = "change"
+category = "other_verb"
+text = "Put 120 as the amount in invoice.csv"
+
+[[phrase]]
+id = "en-a-31"
+lang = "en"
+group = "change"
+category = "other_verb"
+text = "Delete line 3 in todo.txt"
+
+[[phrase]]
+id = "en-a-32"
+lang = "en"
+group = "change"
+category = "other_verb"
+text = "Modify the date in notes.txt to 7 January"
+
+[[phrase]]
+id = "en-a-33"
+lang = "en"
+group = "change"
+category = "caps"
+text = "CHANGE THE DATE IN NOTES.TXT TO 15 MARCH"
+
+[[phrase]]
+id = "en-a-34"
+lang = "en"
+group = "change"
+category = "caps"
+text = "please FIX THE TOTAL in invoice.csv"
+
+[[phrase]]
+id = "en-b-01"
+lang = "en"
+group = "other"
+category = "no_file"
+text = "Change the meeting date to 15 March"
+
+[[phrase]]
+id = "en-b-02"
+lang = "en"
+group = "other"
+category = "no_file"
+text = "What is the amount on the March invoice?"
+
+[[phrase]]
+id = "en-b-03"
+lang = "en"
+group = "other"
+category = "no_file"
+text = "Change the monthly payment amount to 120"
+
+[[phrase]]
+id = "en-b-04"
+lang = "en"
+group = "other"
+category = "no_file"
+text = "What is today's date?"
+
+[[phrase]]
+id = "en-b-05"
+lang = "en"
+group = "other"
+category = "no_file"
+text = "What date is Easter this year?"
+
+[[phrase]]
+id = "en-b-06"
+lang = "en"
+group = "other"
+category = "change_mind"
+text = "I changed my mind, don't change anything"
+
+[[phrase]]
+id = "en-b-07"
+lang = "en"
+group = "other"
+category = "change_mind"
+text = "I changed my mind about the file notes.txt"
+
+[[phrase]]
+id = "en-b-08"
+lang = "en"
+group = "other"
+category = "change_mind"
+text = "Never mind, leave the file as it is"
+
+[[phrase]]
+id = "en-b-09"
+lang = "en"
+group = "other"
+category = "currency"
+text = "Convert 100 euros to dollars"
+
+[[phrase]]
+id = "en-b-10"
+lang = "en"
+group = "other"
+category = "currency"
+text = "How much is 50 dollars in euros?"
+
+[[phrase]]
+id = "en-b-11"
+lang = "en"
+group = "other"
+category = "currency"
+text = "Change the currency to pounds"
+
+[[phrase]]
+id = "en-b-12"
+lang = "en"
+group = "other"
+category = "topic"
+text = "Let's change the subject"
+
+[[phrase]]
+id = "en-b-13"
+lang = "en"
+group = "other"
+category = "topic"
+text = "Can we change topics?"
+
+[[phrase]]
+id = "en-b-14"
+lang = "en"
+group = "other"
+category = "calendar"
+text = "Change the date of the calendar event to Friday"
+
+[[phrase]]
+id = "en-b-15"
+lang = "en"
+group = "other"
+category = "calendar"
+text = "Move the meeting to 15 March"
+
+[[phrase]]
+id = "en-b-16"
+lang = "en"
+group = "other"
+category = "calendar"
+text = "Add an event to review the report file to my calendar"
+
+[[phrase]]
+id = "en-b-17"
+lang = "en"
+group = "other"
+category = "reminder"
+text = "Change the reminder time to 9:00"
+
+[[phrase]]
+id = "en-b-18"
+lang = "en"
+group = "other"
+category = "reminder"
+text = "Remind me tomorrow to change the date in contract.txt"
+
+[[phrase]]
+id = "en-b-19"
+lang = "en"
+group = "other"
+category = "manage"
+text = "Rename the file notes.txt to tasks.txt"
+
+[[phrase]]
+id = "en-b-20"
+lang = "en"
+group = "other"
+category = "manage"
+text = "Move the file invoice.csv to the Documents folder"
+
+[[phrase]]
+id = "en-b-21"
+lang = "en"
+group = "other"
+category = "manage"
+text = "Change the file name notes.txt to tasks.txt"
+
+[[phrase]]
+id = "en-b-22"
+lang = "en"
+group = "other"
+category = "manage"
+text = "Copy the file contract.txt to the USB stick"
+
+[[phrase]]
+id = "en-b-23"
+lang = "en"
+group = "other"
+category = "read_date"
+text = "When was the file notes.txt last changed?"
+
+[[phrase]]
+id = "en-b-24"
+lang = "en"
+group = "other"
+category = "read_date"
+text = "What date is in the file contract.txt?"
+
+[[phrase]]
+id = "en-b-25"
+lang = "en"
+group = "other"
+category = "read_date"
+text = "Show the modification date of invoice.csv"
+
+[[phrase]]
+id = "en-b-26"
+lang = "en"
+group = "other"
+category = "read_date"
+text = "What does the third line of todo.txt say?"
+
+[[phrase]]
+id = "en-b-27"
+lang = "en"
+group = "other"
+category = "howto"
+text = "How do I change the date in notes.txt?"
+
+[[phrase]]
+id = "en-b-28"
+lang = "en"
+group = "other"
+category = "howto"
+text = "How can I change a line in todo.txt?"
+
+[[phrase]]
+id = "es-a-01"
+lang = "es"
+group = "change"
+category = "path"
+text = "Cambia la fecha en ~/Documentos/contrato-alquiler.txt al 15 de marzo"
+
+[[phrase]]
+id = "es-a-02"
+lang = "es"
+group = "change"
+category = "path"
+text = "Corrige el importe en /home/user/facturas/factura-marzo.csv a 120"
+
+[[phrase]]
+id = "es-a-03"
+lang = "es"
+group = "change"
+category = "path"
+text = "Sustituye la tercera línea en ./notas/lista-tareas.md por «comprar pan»"
+
+[[phrase]]
+id = "es-a-04"
+lang = "es"
+group = "change"
+category = "path"
+text = "Actualiza la fecha de entrega en ../pedidos/pedido-17.json al 3 de abril"
+
+[[phrase]]
+id = "es-a-05"
+lang = "es"
+group = "change"
+category = "path"
+text = "Edita la línea 5 en ~/Trabajo/plan-jardin.odt"
+
+[[phrase]]
+id = "es-a-06"
+lang = "es"
+group = "change"
+category = "bare_name"
+text = "Cambia la fecha en contrato.txt al 15 de marzo"
+
+[[phrase]]
+id = "es-a-07"
+lang = "es"
+group = "change"
+category = "bare_name"
+text = "Corrige el total en factura-abril.csv a 89"
+
+[[phrase]]
+id = "es-a-08"
+lang = "es"
+group = "change"
+category = "bare_name"
+text = "Reemplaza la segunda línea en tareas.txt por «leche»"
+
+[[phrase]]
+id = "es-a-09"
+lang = "es"
+group = "change"
+category = "bare_name"
+text = "Añade la línea «llamar a Lucía» a tareas.txt"
+
+[[phrase]]
+id = "es-a-10"
+lang = "es"
+group = "change"
+category = "bare_name"
+text = "Reescribe la primera línea en diario.md"
+
+[[phrase]]
+id = "es-a-11"
+lang = "es"
+group = "change"
+category = "this_file"
+text = "Cambia la fecha en este archivo al 15 de marzo"
+
+[[phrase]]
+id = "es-a-12"
+lang = "es"
+group = "change"
+category = "this_file"
+text = "Corrige el importe en este fichero a 120"
+
+[[phrase]]
+id = "es-a-13"
+lang = "es"
+group = "change"
+category = "this_file"
+text = "Sustituye la última línea de este archivo"
+
+[[phrase]]
+id = "es-a-14"
+lang = "es"
+group = "change"
+category = "this_file"
+text = "Añade una línea a este archivo"
+
+[[phrase]]
+id = "es-a-15"
+lang = "es"
+group = "change"
+category = "document_word"
+text = "cambia la fecha del contrato"
+
+[[phrase]]
+id = "es-a-16"
+lang = "es"
+group = "change"
+category = "document_word"
+text = "Corrige el importe de la factura a 120 euros"
+
+[[phrase]]
+id = "es-a-17"
+lang = "es"
+group = "change"
+category = "document_word"
+text = "Sustituye la tercera línea de la lista de la compra"
+
+[[phrase]]
+id = "es-a-18"
+lang = "es"
+group = "change"
+category = "document_word"
+text = "Actualiza la fecha del documento al 1 de mayo"
+
+[[phrase]]
+id = "es-a-19"
+lang = "es"
+group = "change"
+category = "document_word"
+text = "Corrige la dirección en el formulario"
+
+[[phrase]]
+id = "es-a-20"
+lang = "es"
+group = "change"
+category = "spreadsheet"
+text = "Cambia el total en factura.ods a 120"
+
+[[phrase]]
+id = "es-a-21"
+lang = "es"
+group = "change"
+category = "spreadsheet"
+text = "Corrige el precio en precios.xlsx a 9,99"
+
+[[phrase]]
+id = "es-a-22"
+lang = "es"
+group = "change"
+category = "spreadsheet"
+text = "Actualiza el importe en presupuesto.ods"
+
+[[phrase]]
+id = "es-a-23"
+lang = "es"
+group = "change"
+category = "spreadsheet"
+text = "Sustituye la fecha en pagos.xlsx por el 20 de junio"
+
+[[phrase]]
+id = "es-a-24"
+lang = "es"
+group = "change"
+category = "infinitive"
+text = "¿Puedes cambiar la fecha en el archivo contrato.txt?"
+
+[[phrase]]
+id = "es-a-25"
+lang = "es"
+group = "change"
+category = "infinitive"
+text = "Quiero corregir el importe en el fichero factura.csv"
+
+[[phrase]]
+id = "es-a-26"
+lang = "es"
+group = "change"
+category = "typo"
+text = "Canbia la fecha en el archivo contrato.txt al 15 de marzo"
+
+[[phrase]]
+id = "es-a-27"
+lang = "es"
+group = "change"
+category = "typo"
+text = "Camba el total en el archivo factura.csv a 120"
+
+[[phrase]]
+id = "es-a-28"
+lang = "es"
+group = "change"
+category = "typo"
+text = "Sustitulle la segunda línea en el archivo tareas.txt por leche"
+
+[[phrase]]
+id = "es-a-29"
+lang = "es"
+group = "change"
+category = "other_verb"
+text = "Pon la fecha del archivo contrato.txt en el 15 de marzo"
+
+[[phrase]]
+id = "es-a-30"
+lang = "es"
+group = "change"
+category = "other_verb"
+text = "Establece el importe 120 en el archivo factura.csv"
+
+[[phrase]]
+id = "es-a-31"
+lang = "es"
+group = "change"
+category = "other_verb"
+text = "Borra la línea 3 del archivo tareas.txt"
+
+[[phrase]]
+id = "es-a-32"
+lang = "es"
+group = "change"
+category = "other_verb"
+text = "Modifica la fecha en notas.txt al 7 de enero"
+
+[[phrase]]
+id = "es-a-33"
+lang = "es"
+group = "change"
+category = "no_diacritics"
+text = "Anade una linea al archivo tareas.txt"
+
+[[phrase]]
+id = "es-a-34"
+lang = "es"
+group = "change"
+category = "no_diacritics"
+text = "Corrige la linea 4 del archivo notas.txt"
+
+[[phrase]]
+id = "es-b-01"
+lang = "es"
+group = "other"
+category = "no_file"
+text = "Cambia la fecha de la reunión al 15 de marzo"
+
+[[phrase]]
+id = "es-b-02"
+lang = "es"
+group = "other"
+category = "no_file"
+text = "¿Cuál es el importe de la factura de marzo?"
+
+[[phrase]]
+id = "es-b-03"
+lang = "es"
+group = "other"
+category = "no_file"
+text = "Cambia el importe del pago mensual a 120"
+
+[[phrase]]
+id = "es-b-04"
+lang = "es"
+group = "other"
+category = "no_file"
+text = "¿Qué fecha es hoy?"
+
+[[phrase]]
+id = "es-b-05"
+lang = "es"
+group = "other"
+category = "no_file"
+text = "¿En qué fecha cae la Semana Santa este año?"
+
+[[phrase]]
+id = "es-b-06"
+lang = "es"
+group = "other"
+category = "change_mind"
+text = "He cambiado de opinión, no cambies nada"
+
+[[phrase]]
+id = "es-b-07"
+lang = "es"
+group = "other"
+category = "change_mind"
+text = "He cambiado de opinión sobre el archivo notas.txt"
+
+[[phrase]]
+id = "es-b-08"
+lang = "es"
+group = "other"
+category = "change_mind"
+text = "Da igual, deja el archivo como está"
+
+[[phrase]]
+id = "es-b-09"
+lang = "es"
+group = "other"
+category = "currency"
+text = "Convierte 100 euros a dólares"
+
+[[phrase]]
+id = "es-b-10"
+lang = "es"
+group = "other"
+category = "currency"
+text = "¿Cuántos euros son 50 dólares?"
+
+[[phrase]]
+id = "es-b-11"
+lang = "es"
+group = "other"
+category = "currency"
+text = "Cambia la moneda a libras"
+
+[[phrase]]
+id = "es-b-12"
+lang = "es"
+group = "other"
+category = "topic"
+text = "Cambiemos de tema"
+
+[[phrase]]
+id = "es-b-13"
+lang = "es"
+group = "other"
+category = "topic"
+text = "¿Podemos cambiar de tema?"
+
+[[phrase]]
+id = "es-b-14"
+lang = "es"
+group = "other"
+category = "calendar"
+text = "Cambia la fecha del evento del calendario al viernes"
+
+[[phrase]]
+id = "es-b-15"
+lang = "es"
+group = "other"
+category = "calendar"
+text = "Mueve la reunión al 15 de marzo"
+
+[[phrase]]
+id = "es-b-16"
+lang = "es"
+group = "other"
+category = "calendar"
+text = "Añade al calendario un evento para revisar el archivo del informe"
+
+[[phrase]]
+id = "es-b-17"
+lang = "es"
+group = "other"
+category = "reminder"
+text = "Cambia la hora del recordatorio a las 9:00"
+
+[[phrase]]
+id = "es-b-18"
+lang = "es"
+group = "other"
+category = "reminder"
+text = "Recuérdame mañana cambiar la fecha en el archivo contrato.txt"
+
+[[phrase]]
+id = "es-b-19"
+lang = "es"
+group = "other"
+category = "manage"
+text = "Renombra el archivo notas.txt a tareas.txt"
+
+[[phrase]]
+id = "es-b-20"
+lang = "es"
+group = "other"
+category = "manage"
+text = "Mueve el archivo factura.csv a la carpeta Documentos"
+
+[[phrase]]
+id = "es-b-21"
+lang = "es"
+group = "other"
+category = "manage"
+text = "Cambia el nombre del archivo notas.txt a tareas.txt"
+
+[[phrase]]
+id = "es-b-22"
+lang = "es"
+group = "other"
+category = "manage"
+text = "Copia el archivo contrato.txt al USB"
+
+[[phrase]]
+id = "es-b-23"
+lang = "es"
+group = "other"
+category = "read_date"
+text = "¿Cuándo se modificó por última vez el archivo notas.txt?"
+
+[[phrase]]
+id = "es-b-24"
+lang = "es"
+group = "other"
+category = "read_date"
+text = "¿Qué fecha hay en el archivo contrato.txt?"
+
+[[phrase]]
+id = "es-b-25"
+lang = "es"
+group = "other"
+category = "read_date"
+text = "Muestra la fecha de modificación de factura.csv"
+
+[[phrase]]
+id = "es-b-26"
+lang = "es"
+group = "other"
+category = "read_date"
+text = "¿Qué dice la tercera línea de tareas.txt?"
+
+[[phrase]]
+id = "es-b-27"
+lang = "es"
+group = "other"
+category = "howto"
+text = "¿Cómo cambio la fecha en el archivo notas.txt?"
+
+[[phrase]]
+id = "es-b-28"
+lang = "es"
+group = "other"
+category = "howto"
+text = "¿Cómo puedo cambiar una línea en el archivo tareas.txt?"
+
+[[phrase]]
+id = "ca-a-01"
+lang = "ca"
+group = "change"
+category = "path"
+text = "Canvia la data a ~/Documents/contracte-lloguer.txt al 15 de març"
+
+[[phrase]]
+id = "ca-a-02"
+lang = "ca"
+group = "change"
+category = "path"
+text = "Corregeix l'import a /home/user/factures/factura-marc.csv a 120"
+
+[[phrase]]
+id = "ca-a-03"
+lang = "ca"
+group = "change"
+category = "path"
+text = "Substitueix la tercera línia a ./notes/llista-tasques.md per «comprar pa»"
+
+[[phrase]]
+id = "ca-a-04"
+lang = "ca"
+group = "change"
+category = "path"
+text = "Actualitza la data de lliurament a ../comandes/comanda-17.json al 3 d'abril"
+
+[[phrase]]
+id = "ca-a-05"
+lang = "ca"
+group = "change"
+category = "path"
+text = "Edita la línia 5 a ~/Feina/pla-jardi.odt"
+
+[[phrase]]
+id = "ca-a-06"
+lang = "ca"
+group = "change"
+category = "bare_name"
+text = "Canvia la data a contracte.txt al 15 de març"
+
+[[phrase]]
+id = "ca-a-07"
+lang = "ca"
+group = "change"
+category = "bare_name"
+text = "Corregeix el total a factura-abril.csv a 89"
+
+[[phrase]]
+id = "ca-a-08"
+lang = "ca"
+group = "change"
+category = "bare_name"
+text = "Substitueix la segona línia a tasques.txt per «llet»"
+
+[[phrase]]
+id = "ca-a-09"
+lang = "ca"
+group = "change"
+category = "bare_name"
+text = "Afegeix la línia «trucar a la Montse» a tasques.txt"
+
+[[phrase]]
+id = "ca-a-10"
+lang = "ca"
+group = "change"
+category = "bare_name"
+text = "Reescriu la primera línia a diari.md"
+
+[[phrase]]
+id = "ca-a-11"
+lang = "ca"
+group = "change"
+category = "this_file"
+text = "Canvia la data en aquest fitxer al 15 de març"
+
+[[phrase]]
+id = "ca-a-12"
+lang = "ca"
+group = "change"
+category = "this_file"
+text = "Corregeix l'import en aquest fitxer a 120"
+
+[[phrase]]
+id = "ca-a-13"
+lang = "ca"
+group = "change"
+category = "this_file"
+text = "canvia la línia 3 del fitxer"
+
+[[phrase]]
+id = "ca-a-14"
+lang = "ca"
+group = "change"
+category = "this_file"
+text = "Afegeix una línia a aquest fitxer"
+
+[[phrase]]
+id = "ca-a-15"
+lang = "ca"
+group = "change"
+category = "document_word"
+text = "canvia la data del contracte"
+
+[[phrase]]
+id = "ca-a-16"
+lang = "ca"
+group = "change"
+category = "document_word"
+text = "Corregeix l'import de la factura a 120 euros"
+
+[[phrase]]
+id = "ca-a-17"
+lang = "ca"
+group = "change"
+category = "document_word"
+text = "Substitueix la tercera línia de la llista de la compra"
+
+[[phrase]]
+id = "ca-a-18"
+lang = "ca"
+group = "change"
+category = "document_word"
+text = "Actualitza la data del document a l'1 de maig"
+
+[[phrase]]
+id = "ca-a-19"
+lang = "ca"
+group = "change"
+category = "document_word"
+text = "Corregeix l'adreça al formulari"
+
+[[phrase]]
+id = "ca-a-20"
+lang = "ca"
+group = "change"
+category = "spreadsheet"
+text = "Canvia el total a factura.ods a 120"
+
+[[phrase]]
+id = "ca-a-21"
+lang = "ca"
+group = "change"
+category = "spreadsheet"
+text = "Corregeix el preu a preus.xlsx a 9,99"
+
+[[phrase]]
+id = "ca-a-22"
+lang = "ca"
+group = "change"
+category = "spreadsheet"
+text = "Actualitza l'import a pressupost.ods"
+
+[[phrase]]
+id = "ca-a-23"
+lang = "ca"
+group = "change"
+category = "spreadsheet"
+text = "Substitueix la data a pagaments.xlsx pel 20 de juny"
+
+[[phrase]]
+id = "ca-a-24"
+lang = "ca"
+group = "change"
+category = "infinitive"
+text = "Pots canviar la data al fitxer contracte.txt?"
+
+[[phrase]]
+id = "ca-a-25"
+lang = "ca"
+group = "change"
+category = "infinitive"
+text = "Vull corregir l'import al fitxer factura.csv"
+
+[[phrase]]
+id = "ca-a-26"
+lang = "ca"
+group = "change"
+category = "typo"
+text = "Cnavia la data al fitxer contracte.txt al 15 de març"
+
+[[phrase]]
+id = "ca-a-27"
+lang = "ca"
+group = "change"
+category = "typo"
+text = "Canvía el total al fitxer factura.csv a 120"
+
+[[phrase]]
+id = "ca-a-28"
+lang = "ca"
+group = "change"
+category = "typo"
+text = "Substituex la segona línia al fitxer tasques.txt per llet"
+
+[[phrase]]
+id = "ca-a-29"
+lang = "ca"
+group = "change"
+category = "other_verb"
+text = "Posa la data del fitxer contracte.txt al 15 de març"
+
+[[phrase]]
+id = "ca-a-30"
+lang = "ca"
+group = "change"
+category = "other_verb"
+text = "Estableix l'import 120 al fitxer factura.csv"
+
+[[phrase]]
+id = "ca-a-31"
+lang = "ca"
+group = "change"
+category = "other_verb"
+text = "Esborra la línia 3 del fitxer tasques.txt"
+
+[[phrase]]
+id = "ca-a-32"
+lang = "ca"
+group = "change"
+category = "other_verb"
+text = "Modifica la data a notes.txt al 7 de gener"
+
+[[phrase]]
+id = "ca-a-33"
+lang = "ca"
+group = "change"
+category = "no_diacritics"
+text = "Afegeix una linia al fitxer tasques.txt"
+
+[[phrase]]
+id = "ca-a-34"
+lang = "ca"
+group = "change"
+category = "no_diacritics"
+text = "Substitueix la linia 2 del fitxer notes.txt"
+
+[[phrase]]
+id = "ca-b-01"
+lang = "ca"
+group = "other"
+category = "no_file"
+text = "Canvia la data de la reunió al 15 de març"
+
+[[phrase]]
+id = "ca-b-02"
+lang = "ca"
+group = "other"
+category = "no_file"
+text = "Quin és l'import de la factura de març?"
+
+[[phrase]]
+id = "ca-b-03"
+lang = "ca"
+group = "other"
+category = "no_file"
+text = "Canvia l'import del pagament mensual a 120"
+
+[[phrase]]
+id = "ca-b-04"
+lang = "ca"
+group = "other"
+category = "no_file"
+text = "Quina data és avui?"
+
+[[phrase]]
+id = "ca-b-05"
+lang = "ca"
+group = "other"
+category = "no_file"
+text = "En quina data cau Setmana Santa aquest any?"
+
+[[phrase]]
+id = "ca-b-06"
+lang = "ca"
+group = "other"
+category = "change_mind"
+text = "He canviat d'opinió, no canviïs res"
+
+[[phrase]]
+id = "ca-b-07"
+lang = "ca"
+group = "other"
+category = "change_mind"
+text = "He canviat d'opinió sobre el fitxer notes.txt"
+
+[[phrase]]
+id = "ca-b-08"
+lang = "ca"
+group = "other"
+category = "change_mind"
+text = "Tant se val, deixa el fitxer com està"
+
+[[phrase]]
+id = "ca-b-09"
+lang = "ca"
+group = "other"
+category = "currency"
+text = "Converteix 100 euros a dòlars"
+
+[[phrase]]
+id = "ca-b-10"
+lang = "ca"
+group = "other"
+category = "currency"
+text = "Quants euros són 50 dòlars?"
+
+[[phrase]]
+id = "ca-b-11"
+lang = "ca"
+group = "other"
+category = "currency"
+text = "Canvia la moneda a lliures"
+
+[[phrase]]
+id = "ca-b-12"
+lang = "ca"
+group = "other"
+category = "topic"
+text = "canvia de tema"
+
+[[phrase]]
+id = "ca-b-13"
+lang = "ca"
+group = "other"
+category = "topic"
+text = "Podem canviar de tema?"
+
+[[phrase]]
+id = "ca-b-14"
+lang = "ca"
+group = "other"
+category = "calendar"
+text = "Canvia la data de l'esdeveniment del calendari a divendres"
+
+[[phrase]]
+id = "ca-b-15"
+lang = "ca"
+group = "other"
+category = "calendar"
+text = "Mou la reunió al 15 de març"
+
+[[phrase]]
+id = "ca-b-16"
+lang = "ca"
+group = "other"
+category = "calendar"
+text = "Afegeix al calendari un esdeveniment per revisar el fitxer de l'informe"
+
+[[phrase]]
+id = "ca-b-17"
+lang = "ca"
+group = "other"
+category = "reminder"
+text = "Canvia l'hora del recordatori a les 9:00"
+
+[[phrase]]
+id = "ca-b-18"
+lang = "ca"
+group = "other"
+category = "reminder"
+text = "Recorda'm demà canviar la data al fitxer contracte.txt"
+
+[[phrase]]
+id = "ca-b-19"
+lang = "ca"
+group = "other"
+category = "manage"
+text = "Canvia el nom del fitxer notes.txt a tasques.txt"
+
+[[phrase]]
+id = "ca-b-20"
+lang = "ca"
+group = "other"
+category = "manage"
+text = "Mou el fitxer factura.csv a la carpeta Documents"
+
+[[phrase]]
+id = "ca-b-21"
+lang = "ca"
+group = "other"
+category = "manage"
+text = "Reanomena el fitxer notes.txt a tasques.txt"
+
+[[phrase]]
+id = "ca-b-22"
+lang = "ca"
+group = "other"
+category = "manage"
+text = "Copia el fitxer contracte.txt a l'USB"
+
+[[phrase]]
+id = "ca-b-23"
+lang = "ca"
+group = "other"
+category = "read_date"
+text = "Quan es va modificar per última vegada el fitxer notes.txt?"
+
+[[phrase]]
+id = "ca-b-24"
+lang = "ca"
+group = "other"
+category = "read_date"
+text = "Quina data hi ha al fitxer contracte.txt?"
+
+[[phrase]]
+id = "ca-b-25"
+lang = "ca"
+group = "other"
+category = "read_date"
+text = "Mostra la data de modificació de factura.csv"
+
+[[phrase]]
+id = "ca-b-26"
+lang = "ca"
+group = "other"
+category = "read_date"
+text = "Què diu la tercera línia de tasques.txt?"
+
+[[phrase]]
+id = "ca-b-27"
+lang = "ca"
+group = "other"
+category = "howto"
+text = "Com canvio la data al fitxer notes.txt?"
+
+[[phrase]]
+id = "ca-b-28"
+lang = "ca"
+group = "other"
+category = "howto"
+text = "Com puc canviar una línia al fitxer tasques.txt?"

@@ -21,6 +21,7 @@ import gi
 gi.require_version("Flatpak", "1.0")
 from gi.repository import Flatpak, GLib  # noqa: E402
 
+from vilna_mcp_apps import user_installs  # noqa: E402
 from vilna_mcp_apps.apps import AppsError, Installed, RemoteRef, branch_candidates  # noqa: E402
 from vilna_mcp_apps.appstream import Component, read_components  # noqa: E402
 
@@ -91,6 +92,13 @@ class FlatpakBackend:
         }
 
     def installed(self) -> list[Installed]:
+        """System apps, plus apps the person installed for themselves only (#943)."""
+        out = self._system_installed()
+        seen = {i.id for i in out}
+        out += [i for i in self._user_installed() if i.id not in seen]
+        return out
+
+    def _system_installed(self) -> list[Installed]:
         out = []
         for ref in self._refs().values():
             out.append(
@@ -104,6 +112,18 @@ class FlatpakBackend:
                 )
             )
         return out
+
+    def _user_installed(self) -> list[Installed]:
+        """Apps in the person's user installation, read from its folder.
+
+        Only listed: they are not changed here. Their origin is unknown from
+        the folder alone, so update leaves them alone (origin not allowed).
+        """
+        try:
+            ids = user_installs.user_app_ids(user_installs.person_user_dir())
+        except Exception:  # noqa: BLE001 - a strange home never breaks the list
+            return []
+        return [Installed(id=app_id, origin="", commit="") for app_id in sorted(ids)]
 
     def _run(self, add) -> None:
         t = Flatpak.Transaction.new_for_installation(self.inst, None)
@@ -121,7 +141,8 @@ class FlatpakBackend:
             _tidy_system_cache()
 
     def _get(self, app_id: str) -> Installed:
-        for i in self.installed():
+        # Changes touch the system installation only.
+        for i in self._system_installed():
             if i.id == app_id:
                 return i
         raise AppsError(f"{app_id} is not installed")

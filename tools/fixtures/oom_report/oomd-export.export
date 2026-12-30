@@ -1,0 +1,22 @@
+__CURSOR=s=0000;i=1
+__REALTIME_TIMESTAMP=1798545600000000
+_TRANSPORT=journal
+_COMM=systemd-oomd
+SYSLOG_IDENTIFIER=systemd-oomd
+MESSAGE_ID=d989611b15e44c9dbf31e3c81256e4ed
+MESSAGE=Killed /user.slice/user-4242.slice/user@4242.service/app.slice/app-flatpak-org.mozilla.firefox-3120.scope due to swap used (91.50%) being more than 90.00%
+USER_UNIT=app-flatpak-org.mozilla.firefox-3120.scope
+_HOSTNAME=canaryhost
+
+__CURSOR=s=0000;i=2
+__REALTIME_TIMESTAMP=1798545660000000
+_COMM=systemd-oomd
+MESSAGE=Killed 2 processes in unit app-gnome-org.gnome.TextEditor-2210.scope.
+USER_UNIT=app-gnome-org.gnome.TextEditor-2210.scope
+
+__CURSOR=s=0000;i=3
+__REALTIME_TIMESTAMP=1798545720000000
+_COMM=systemd
+MESSAGE=vilna-reminders.service: Failed with result 'oom-kill'.
+_SYSTEMD_UNIT=vilna-reminders.service
+
