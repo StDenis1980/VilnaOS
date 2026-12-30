@@ -48,8 +48,39 @@ _ASKS = re.compile(
 # Only files with text are read first: a photo, a film or an archive is shown, measured
 # or unpacked, and a failed read would swallow that request.
 _TEXT_TYPES = frozenset(
-    "txt md markdown csv tsv log json xml yaml yml toml ini conf cfg html htm pdf odt ods "
-    "odp docx xlsx pptx rtf tex py sh js rs c h".split()
+    {
+        "txt",
+        "md",
+        "markdown",
+        "csv",
+        "tsv",
+        "log",
+        "json",
+        "xml",
+        "yaml",
+        "yml",
+        "toml",
+        "ini",
+        "conf",
+        "cfg",
+        "html",
+        "htm",
+        "pdf",
+        "odt",
+        "ods",
+        "odp",
+        "docx",
+        "xlsx",
+        "pptx",
+        "rtf",
+        "tex",
+        "py",
+        "sh",
+        "js",
+        "rs",
+        "c",
+        "h",
+    }
 )
 
 # The path is then where something goes, or the file is handed on: nothing to read
