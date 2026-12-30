@@ -191,8 +191,10 @@ system_traces() {
         loginctl terminate-user "$uid" 2>/dev/null || :
     fi
     if command -v cancel >/dev/null 2>&1; then
-        # Their print jobs, the finished ones and the files included.
-        timeout 10 cancel -a -x -u "$SUBJECT" >/dev/null 2>&1 || :
+        # Their print jobs, the finished ones and the files included. The
+        # order matters: with -u after -a, cupsd goes by who asks (root) and
+        # leaves the person's jobs, yet cancel still succeeds.
+        timeout 10 cancel -u "$SUBJECT" -a -x >/dev/null 2>&1 || :
     fi
 
     for path in \
@@ -224,11 +226,17 @@ system_traces() {
     [ -d "$var_root/spool/atjobs" ] &&
         find "$var_root/spool/atjobs" -xdev -type f -user "$uid" -delete
 
+    # Theirs, and what their rootless containers made under subordinate uids.
+    owners="$uid+1 $(awk -F: -v n="$SUBJECT" -v u="$uid" '$1 == n || $1 == u { print $2 "+" $3 }' "$subuid" 2>/dev/null)"
     for dir in $tmp_dirs; do
         [ -d "$dir" ] || continue
-        find "$dir" -xdev -mindepth 1 -maxdepth 1 -user "$uid" \
-            -exec rm -rf --one-file-system -- {} + ||
-            echo "vilna-userdel-home: cannot clear their files in $dir" >&2
+        for range in $owners; do
+            first=${range%+*}
+            find "$dir" -xdev -mindepth 1 -maxdepth 1 \
+                -uid "+$((first - 1))" -uid "-$((first + ${range#*+}))" \
+                -exec rm -rf --one-file-system -- {} + ||
+                echo "vilna-userdel-home: cannot clear their files in $dir" >&2
+        done
     done
 
     # The active journal file is closed first, so that it can go as well.

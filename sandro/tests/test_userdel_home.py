@@ -239,7 +239,7 @@ def test_nothing_is_left_for_the_next_holder_of_the_name_or_uid(machine, flags) 
     assert result.returncode == 0, result.stderr
     assert [p for p in mine if p.exists()] == []
     assert all(p.exists() for p in others)
-    assert "-u olena" in (stubs / "cancel.log").read_text()
+    assert (stubs / "cancel.log").read_text() == "-u olena -a -x\n"
     assert f"terminate-user {uid}" in (stubs / "loginctl.log").read_text()
 
 
@@ -276,3 +276,17 @@ def test_settings_may_write_where_the_traces_are() -> None:
         if "AccountsService" not in pattern:
             where = "/var/" + pattern
             assert any(where.startswith(p.lstrip("-") + "/") for p in opened), pattern
+
+
+@pytest.mark.skipif(os.getuid() != 0, reason="needs chown to a subordinate uid")
+def test_temporary_files_of_their_containers_go_too(machine) -> None:
+    stubs, _, _, _, userdel = machine
+    scratch = stubs.parent / "tmpdir"
+    scratch.mkdir()
+    theirs, next_range = scratch / "container", scratch / "neighbour"
+    for path, owner in ((theirs, 100999), (next_range, 100000 + 65536)):
+        path.write_text("x")
+        os.chown(path, owner, owner)
+    assert userdel("-f").returncode == 0
+    assert not theirs.exists()
+    assert next_range.exists()
