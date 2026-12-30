@@ -4,6 +4,7 @@
 Needs GTK 4, libadwaita and a display (Xvfb is enough); skipped without them.
 """
 
+import functools
 import os
 import time
 
@@ -48,9 +49,27 @@ def plan_path(tmp_path):
     return path
 
 
-def window(plan_path, kind="empty"):
+@functools.cache
+def application():
+    """One for all the tests: a second one cannot register on the same bus."""
     app = Adw.Application()
     app.register(None)
+    return app
+
+
+def settle():
+    """Wait for the idle calls already queued (the page takes the focus in one of them).
+
+    On a busy machine it ran after the test's first Tab and moved the focus once more,
+    so one choice seemed to be skipped (#1048).
+    """
+    done = []
+    GLib.idle_add(lambda: done.append(True))  # idle calls run in the order they were added
+    assert spin(lambda: done)
+
+
+def window(plan_path, kind="empty"):
+    app = application()
     return wizard_window.WizardWindow(app, plan_path, DemoMachine(kind), demo=kind)
 
 
@@ -293,6 +312,7 @@ def test_tab_reaches_every_choice_after_one_is_made(plan_path):
     win.present()
     assert spin(lambda: win.get_mapped())
     spin(lambda: False, 0.3)
+    settle()
     checks = [c for c in _all(win, Gtk.CheckButton) if c.get_mapped()]
     assert len(checks) == 4
     first = next(c for c in checks if c.get_active())
@@ -314,6 +334,7 @@ def test_tab_goes_past_the_keyboard_layout_hint(plan_path):
     win.present()
     assert spin(lambda: win.get_mapped())
     spin(lambda: False, 0.3)
+    settle()
     checks = [c for c in _all(win, Gtk.CheckButton) if c.get_mapped()]
     chosen = next(c for c in checks if c.get_active())
     last = checks[-1]
