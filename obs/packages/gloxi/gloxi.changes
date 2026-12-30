@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Wed Dec 30 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A request about a named document no longer carries Vilna's help, the
+  local model's answer has a length limit, and a document too long for the
+  model is shortened and answered instead of failing (VilnaOS #1063).
+
+-------------------------------------------------------------------
 Wed Dec 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Gloxi says when an answer was cut off or only the beginning of a long

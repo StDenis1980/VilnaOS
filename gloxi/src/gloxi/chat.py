@@ -24,6 +24,7 @@ from gloxi import (
     delete_guard,
     dose_guard,
     file_change,
+    fit_result,
     freelance,
     general_question,
     help_inject,
@@ -1246,8 +1247,11 @@ class Conversation:
             if approved is not None and offered:
                 events: Iterable = [approved]  # the call the person said yes to, as it was
             else:
-                events = self.router.stream_events(request, route, offered)
+                events = fit_result.events(self.router, request, route, offered)
             for event in events:
+                if isinstance(event, fit_result.Shortened):
+                    read_part = True
+                    continue
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
                         self.on_status(status_line(event.name))
