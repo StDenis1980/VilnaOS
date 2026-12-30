@@ -115,6 +115,35 @@ class ChatClient:
             payload["repeat_penalty"] = self.endpoint.repeat_penalty
         return payload
 
+    def count_tokens(
+        self, messages: Sequence[Message], tools: Sequence[dict] | None = None
+    ) -> int | None:
+        """The tokens of this request as the model's own tokenizer counts them.
+
+        llama-server applies the chat template, functions included, before it
+        counts. None when the server cannot say (another program, or it is not
+        ready): the request then goes as it is.
+        """
+        payload = self._payload(messages, False, tools)
+        try:
+            response = self._http.post(
+                "/chat/completions/input_tokens", json=payload, timeout=COUNT_TIMEOUT
+            )
+            count = response.json()["input_tokens"] if response.status_code == 200 else None
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            return None
+        return count if type(count) is int and count >= 0 else None
+
+    def window(self) -> int | None:
+        """The tokens the server holds at once (``n_ctx``), if it says."""
+        root = str(self._http.base_url).rstrip("/").removesuffix("/v1")
+        try:
+            response = self._http.get(f"{root}/props", timeout=COUNT_TIMEOUT)
+            size = response.json()["default_generation_settings"]["n_ctx"]
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            return None
+        return size if type(size) is int and size > 0 else None
+
     def is_available(self) -> bool:
         """True if the endpoint answers ``GET /models``."""
         try:
@@ -244,6 +273,9 @@ class ChatClient:
             url=self.endpoint.url, reason=exc
         )
 
+
+# Counting tokens reads no model weights: it answers at once or not at all.
+COUNT_TIMEOUT = 5.0
 
 # llama-server answers 503 "Loading model" for the first seconds after it listens
 # (seen on a laptop 2026-12-09: a message sent then was lost). A request waits

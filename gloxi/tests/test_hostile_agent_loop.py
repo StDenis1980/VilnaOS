@@ -100,6 +100,8 @@ class MixedServer(FakeLlamaServer):
     def _handle(self, request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/models"):
             return httpx.Response(200, json={"data": [{"id": "local"}]})
+        if request.url.path.endswith("/input_tokens"):
+            return httpx.Response(404)
         body = json.loads(request.content)
         self.requests.append(body)
         turn = self.turns.pop(0) if self.turns else "(no more turns)"
@@ -599,7 +601,7 @@ def test_a_ten_megabyte_result_is_cut_for_the_model_and_stays_out_of_history():
     conv = conversation(server, layer)
     said = reply(conv, "Read the notes")
     # The model's words, then that only the beginning was read (#1063).
-    assert said.startswith("Done.\n\n") and "only its beginning" in said
+    assert said.startswith("Done.\n\n") and "only parts of it" in said
     shown = tool_messages(server.requests[1])[0]["content"]
     assert len(shown) < MAX_RESULT_CHARS + 2000
     assert "truncated" in shown

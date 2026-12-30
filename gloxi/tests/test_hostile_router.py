@@ -144,6 +144,8 @@ class RawServer:
         return httpx.MockTransport(self._handle)
 
     def _handle(self, request):
+        if request.url.path.endswith("/input_tokens"):
+            return httpx.Response(404)
         self.requests.append(json.loads(request.content))
         if self.status != 200:
             return httpx.Response(self.status, content=self.body or b"")
