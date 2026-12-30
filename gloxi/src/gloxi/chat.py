@@ -20,6 +20,7 @@ from gloxi import (
     chat_budget,
     command_guard,
     crisis_guard,
+    cut_note,
     delete_guard,
     dose_guard,
     file_change,
@@ -31,6 +32,7 @@ from gloxi import (
     lang_hint,
     letter_changes,
     letter_request,
+    link_guard,
     live_data,
     mail_digest,
     mail_flow,
@@ -38,6 +40,7 @@ from gloxi import (
     net_consent,
     net_live,
     official_letter,
+    open_hint,
     origin,
     rates,
     recipes,
@@ -62,7 +65,7 @@ from gloxi import (
     usage_log as usage,
 )
 from gloxi.actionlog import ActionLog
-from gloxi.llm import Message, ModelError, ToolCall, ToolStarted
+from gloxi.llm import CutOff, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
 from gloxi.tools import RATES_TOOL, FileTools, ToolOutcome
@@ -379,6 +382,7 @@ class Conversation:
         self._letter_turns = 0
         self._letter_suspect = False
         self._letter_explained = False  # a letter was explained in this conversation
+        self._letter_answered = False  # this message was answered as one about a letter
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
@@ -557,6 +561,8 @@ class Conversation:
             return "human_question", told
         if told := delete_guard.answer(text):
             return "delete_guard", told
+        if told := link_guard.answer(text):
+            return "link_guard", told
         if told := dose_guard.answer(text):
             return "dose_guard", told
         return None
@@ -564,7 +570,7 @@ class Conversation:
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
         fixed = crisis_guard.match(text) or delete_guard.match(text) or dose_guard.match(text)
-        fixed = fixed or human_question.answer(text) is not None
+        fixed = fixed or link_guard.match(text) or human_question.answer(text) is not None
         if (self.scam_check and scam_check.wants(text)) or fixed:
             force = "local"  # fixed rules answer; the text goes nowhere
         if self._letter(text) is not None or self._about_letter(text):
@@ -700,9 +706,14 @@ class Conversation:
                 yield told
                 return
         said: list[str] = []
+        self._letter_answered = False
         for piece in self._ask(text, route):
             said.append(piece)
             yield piece
+        under = self._under_letter(text, "".join(said), route)
+        if under:
+            self.history[-1]["content"] += under
+            yield under
         # The model, or a fixed flow, called a live-data function on words not foreseen.
         wanted = self.tools.permission_wanted if self.tools is not None else None
         if wanted and self._asking is None:
@@ -710,6 +721,27 @@ class Conversation:
             if self.history and self.history[-1]["role"] == "assistant":
                 self.history[-1]["content"] += told
             yield told
+
+    def _under_letter(self, text: str, answer: str, route: Route) -> str:
+        """The program's words under a model's answer about an explained letter."""
+        if (
+            not self._letter_explained
+            or self._letter_answered
+            or route.target != "local"
+            or not self.router.models_used()
+            or not self.history
+            or self.history[-1]["role"] != "assistant"
+        ):
+            return ""
+        line = official_letter.reminder(
+            text,
+            answer,
+            self._letter_facts,
+            self.ui_lang,
+            suspect=self._letter_suspect,
+            recent=self._letter_turns >= 0,
+        )
+        return f"\n\n{line}" if line else ""
 
     def _noted_translator(self) -> freelance.Translator | None:
         """The translation model, counted as a model on this computer (gloxi.origin)."""
@@ -797,6 +829,7 @@ class Conversation:
                 text, self._letter_facts, self.ui_lang, suspect=self._letter_suspect
             )
             self._letter_turns -= 1
+            self._letter_answered = True
             self._way("official_letter")
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
@@ -807,6 +840,7 @@ class Conversation:
             return
         self._letter_turns -= 1
         if letter is not None:
+            self._letter_answered = True
             # The program reads the letter; the local model only says it in plain words.
             told = official_letter.answer(letter, self.ui_lang, self.router.complete_local)
             if told in (say["paste"] for say in official_letter.SAY.values()):
@@ -1156,11 +1190,13 @@ class Conversation:
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         ran_any = False  # a call went to Sandro while answering this message
+        read_part = cut_off = False  # not all was read, or not all was said (#1063)
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             calls: list[ToolCall] = []
             said: list[str] = []
+            cut_off = False  # only the last round is the person's answer
             # After a search the model's words lose any address it writes (#774). An
             # address it was given (the help, the question) is not its own invention.
             numbered = listed_sources or earlier_sources
@@ -1190,6 +1226,9 @@ class Conversation:
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
                         self.on_status(status_line(event.name))
+                    continue
+                if isinstance(event, CutOff):
+                    cut_off = True
                     continue
                 if isinstance(event, ToolCall):
                     calls.append(event)
@@ -1283,6 +1322,7 @@ class Conversation:
                         not_sent = not_sent or outcome
                     elif outcome.code == "denied_user":
                         said_no = True
+                read_part = read_part or outcome.cut
                 content = outcome.for_model
                 if outcome.status == "done" and call.name == "files_read":
                     bill = bill_block.find(outcome.result)
@@ -1291,6 +1331,8 @@ class Conversation:
                         content = f"{content}\n{bill_block.ASK_SHORT}"
                         if bill not in bills:
                             bills.append(bill)
+                if outcome.status == "done" and (told := open_hint.note(call.name, names, text)):
+                    content = f"{content}\n{told}"
                 request.append({"role": "tool", "tool_call_id": call.id, "content": content})
                 if tools.confirm_wanted is not None:
                     break  # nothing else runs until the person answers
@@ -1410,6 +1452,10 @@ class Conversation:
             yield told
         if not self._reminder_saved and reminder_claim.claimed(text, "".join(parts)):
             told = f"\n\n{reminder_claim.note(mail_flow.language(text))}"
+            parts.append(told)
+            yield told
+        if told := cut_note.notes(mail_flow.language(text), read_part=read_part, cut_off=cut_off):
+            told = f"\n\n{told}" if parts else told
             parts.append(told)
             yield told
         # Tool messages are not kept: file contents stay out of the history,

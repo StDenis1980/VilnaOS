@@ -43,6 +43,11 @@ class ToolStarted:
 
 
 @dataclass(frozen=True)
+class CutOff:
+    """The answer stopped because it no longer fitted (``finish_reason`` "length")."""
+
+
+@dataclass(frozen=True)
 class ToolCall:
     """A function call the model asked for; ``arguments`` is raw JSON text."""
 
@@ -204,7 +209,7 @@ class ChatClient:
 
     def stream_events(
         self, messages: Sequence[Message], tools: Sequence[dict] | None = None
-    ) -> Iterator[str | ToolStarted | ToolCall]:
+    ) -> Iterator[str | ToolStarted | ToolCall | CutOff]:
         """Like ``stream``, offering ``tools``: text pieces first, then any tool calls.
 
         For a local model, llama-server needs a chat template that knows tools
@@ -276,9 +281,10 @@ def _list(value: object) -> list:
     return value if isinstance(value, list) else []
 
 
-def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall]:
+def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | CutOff]:
     # Tool calls arrive in fragments keyed by index; hand them out whole at the end.
     calls: dict[int, dict[str, str]] = {}
+    cut = False
     for line in lines:
         if not line.startswith("data:"):
             continue
@@ -294,6 +300,8 @@ def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall]:
         if "error" in chunk:
             raise ModelError(str(chunk["error"])[:500])
         for choice in _list(chunk.get("choices")):
+            if isinstance(choice, dict) and choice.get("finish_reason") == "length":
+                cut = True  # the last chunk: its delta is empty or missing
             delta = choice.get("delta") if isinstance(choice, dict) else None
             if not isinstance(delta, dict):
                 continue
@@ -322,3 +330,5 @@ def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall]:
     for index in sorted(calls):
         slot = calls[index]
         yield ToolCall(slot["id"] or f"call_{index}", slot["name"], slot["args"] or "{}")
+    if cut:
+        yield CutOff()

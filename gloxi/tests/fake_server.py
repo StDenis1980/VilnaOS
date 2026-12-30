@@ -40,6 +40,10 @@ class FakeLlamaServer:
         )
 
 
+class Cut(str):
+    """An answer that stopped because the window was full."""
+
+
 class ScriptedLlamaServer(FakeLlamaServer):
     """Answers each request with the next turn: text, or tool calls.
 
@@ -66,6 +70,8 @@ class ScriptedLlamaServer(FakeLlamaServer):
         events = [{"choices": [{"delta": {"role": "assistant"}}]}]
         if isinstance(turn, str):
             events += [{"choices": [{"delta": {"content": turn}}]}]
+            if isinstance(turn, Cut):
+                events.append({"choices": [{"delta": {}, "finish_reason": "length"}]})
         else:
             for index, (name, args) in enumerate(turn):
                 head = {"index": index, "id": f"c{index}", "type": "function"}
