@@ -9,8 +9,8 @@ same for every sender: do not open the link, ask the bank yourself.
 
 ``gloxi.scam_check`` reads a pasted message and is off until measured. This one
 is narrower and always on: the person only describes the message. It needs all
-of: a message that was received, a link, something to give away or a threat,
-and a question. A miss goes to the model as before.
+of: a message that was received, a link, a password, code or fee that is asked
+for or a threat to an account or card, and a question. A miss goes to the model as before.
 
 Ukrainian, English, Spanish and Catalan.
 """
@@ -57,8 +57,8 @@ _SAYS = {
 }
 
 
-def _rx(pattern: str) -> re.Pattern[str]:
-    return re.compile(pattern, re.IGNORECASE)
+def _rx(*patterns: str) -> re.Pattern[str]:
+    return re.compile("|".join(patterns), re.IGNORECASE)
 
 
 _MESSAGE = _rx(
@@ -77,12 +77,27 @@ _RECEIVED = _rx(
     r" (?:від|from|de|del)(?!\w)"
 )
 _LINK = _rx(r"(?<!\w)(?:посилан\w*|лінк\w*|link|enlace|enlla[cç])(?!\w)|https?://")
+# The word "code", "card" or "pin" alone says nothing ("a link to the code on GitHub",
+# "pin it"): something must be asked for, a fee named, or an account threatened.
+_SECRET = (
+    r"(?:password|pin|code|cvv|card (?:number|details)|clave|contraseña|código"
+    r"|datos de (?:la|mi) tarjeta|пароль|пароля|паролі|пін(?:-?код\w{0,2})?|код\w{0,2}"
+    r"|дані (?:моєї )?картки|номер картки|clau|contrasenya|codi|dades de la targeta)(?!\w)"
+)
+_ASKED = (
+    r"(?<!\w)(?:enter|type|send|give|confirm|verify|asks? for|asking for|wants"
+    r"|poner|ponga|introducir|introduzca|escribir|enviar|confirmar|dar|pide|piden|pidiendo"
+    r"|ввести|введіть|вписати|вказати|надіслати|назвати|підтвердити|просять|просить"
+    r"|posar|introduir|escriure|demana|demanen)(?!\w)"
+)
 _AT_STAKE = _rx(
-    r"(?<!\w)(?:пароль|паролі|пароля|пін\w*|код\w{0,2}|картк\w*|карти|заблок\w*|блокуван\w*"
-    r"|оплат\w*|сплат\w*|заплат\w*"
-    r"|password|pin|code|card|cvv|blocked|suspended|locked|pay|payment|fee"
-    r"|clave|contraseña|código|tarjeta|bloquead\w*|bloqueado|pagar|pago|tasa|multa"
-    r"|clau|contrasenya|codi|targeta|bloquejat|bloquejada|taxa)(?!\w)"
+    _ASKED + r"[^.?!]{0,30}?(?<!\w)" + _SECRET,
+    r"(?<!\w)(?:pay|pagar|оплатити|сплатити|заплатити)(?!\w)[^.?!]{0,30}?(?<!\w)"
+    r"(?:fee|fine|tasa|multa|taxa|мито|штраф|збір)(?!\w)",
+    r"(?<!\w)(?:account|card|cuenta|tarjeta|compte|targeta|рахунок|картк\w|акаунт)(?!\w)"
+    r"[^.?!]{0,30}?(?<!\w)(?:blocked|suspended|locked|bloquead\w|bloquejad?\w*|заблок\w+)",
+    r"(?<!\w)(?:blocked|suspended|locked|bloquead\w|заблок\w+|bloquejat)(?!\w)"
+    r"[^.?!]{0,15}?(?<!\w)(?:account|card|cuenta|tarjeta|compte|targeta|рахунок|картк\w|акаунт)",
 )
 
 _LETTERS = {
