@@ -32,7 +32,6 @@ from sandro.confirm import (
     agent_reason,
     agent_text,
     asked_by_agent,
-    asks_undo,
     content_heading,
     content_lines,
     own_question,
@@ -436,11 +435,7 @@ def main() -> int:
         mark.set_pixel_size(16)
         mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
         who.append(mark)
-        own = own_question(str(question.get("tool", ""))) or asks_undo(
-            str(question.get("tool", "")),
-            str(question.get("operation", "")),
-            question.get("reason", ""),
-        )
+        own = own_question(str(question.get("tool", ""))) or question.get("own_undo") is True
         agent = not own and asked_by_agent(str(question.get("summary", "")), question.get("agent"))
         who.append(
             text(

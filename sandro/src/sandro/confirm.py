@@ -58,6 +58,8 @@ class Question:
     content: dict | None = None
     # The outside agent that asks (ADR 0038); only sandrod sets it.
     agent: str = ""
+    # An undo Sandro itself started, not a request of Gloxi's (#1102).
+    own_undo: bool = False
 
 
 def choices_for(level: Level, in_bounds: bool) -> tuple[Answer, ...]:
@@ -278,16 +280,6 @@ OWN_QUESTIONS = (
 _UNDO_ASK = re.compile(r"Undo action [A-Za-z0-9_-]{1,64}")
 
 
-def asks_undo(tool: str, operation: str, reason: object) -> bool:
-    """An undo of an earlier change: the person pressed «Undo» or asked Gloxi to, so
-    the window must not say that the idea or the reason is Gloxi's (#1102)."""
-    return (
-        tool == "org.vilna.mcp.files"
-        and operation in ("restore", "restore_snapshot")
-        and bool(_UNDO_ASK.fullmatch(str(reason)))
-    )
-
-
 def undo_note(level: str, undoable: object) -> list[str]:
     """The line about undoing; reading changes nothing, so there is none (#1103)."""
     if level in ("R0", "R1"):
@@ -390,9 +382,7 @@ def own_question(tool: str) -> bool:
 
 
 def render(question: Question) -> str:
-    own = own_question(question.tool) or asks_undo(
-        question.tool, question.operation, question.reason
-    )
+    own = own_question(question.tool) or question.own_undo
     agent = not own and asked_by_agent(question.summary, question.agent)
     summary = (
         own_text(question.summary)
@@ -500,6 +490,7 @@ def question_to_json(question: Question) -> dict:
         "taint_sources": list(question.taint_sources),
         "choices": [c.value for c in question.choices],
         "content": question.content,
+        "own_undo": question.own_undo,
     }
 
 

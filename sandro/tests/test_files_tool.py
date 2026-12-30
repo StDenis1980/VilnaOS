@@ -180,3 +180,26 @@ def test_an_undo_shows_what_will_come_back(setup):
     assert "2 листопада" in question.content["Change 1: was"]
     assert "1 листопада" in question.content["Change 1: will be"]
     assert report.read_text() == "дата: 1 листопада"
+
+
+def test_gloxi_cannot_pass_its_own_request_off_as_sandros_undo(setup):
+    gate, docs, _config = setup
+    report = docs / "zvit.txt"
+    report.write_text("дата: 1 листопада")
+    session = SessionState()
+    done = call(gate, "write", report, session=session, text="дата: 2 листопада")
+    assert gate.undo(done.action_id, session).code == "allowed"
+    assert gate.confirmer.questions[-1].own_undo
+    gate.handle(
+        parse_request(
+            {
+                "tool": TOOL,
+                "operation": "write",
+                "resources": [report.as_uri()],
+                "reason": f"Undo action {done.action_id}",
+                "arguments": {"path": str(report), "text": "x"},
+            }
+        ),
+        session,
+    )
+    assert not gate.confirmer.questions[-1].own_undo
