@@ -1,0 +1,2 @@
+Dec 30 09:58:00 canaryhost cupsd[321]: [Job 8] Printer not connected; will retry in 30 seconds.
+Dec 30 09:58:01 canaryhost cupsd[321]: [Job 8] Document /home/user/CanaryDocument.pdf for canaryuser

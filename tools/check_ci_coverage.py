@@ -83,6 +83,9 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/oom_report.py": (
         "explains a person's own journal after an out-of-memory stop, which a CI runner does not have; tools/test_oom_report.py tests it in ci.yml"
     ),
+    "tools/print_report.py": (
+        "a report on printing problems, run by hand; its tests run in ci.yml"
+    ),
     "tools/orphan_state.py": (
         "looks for leftovers of removed accounts on an installed computer; tools/test_orphan_state.py tests it in ci.yml"
     ),
