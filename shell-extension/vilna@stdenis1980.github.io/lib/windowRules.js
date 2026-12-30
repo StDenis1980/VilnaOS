@@ -28,6 +28,18 @@ export function windowRole(ids) {
     return null;
 }
 
+// Input this recent means the person is busy at the keyboard or the mouse.
+export const TYPING_MS = 1000;
+
+/**
+ * Whether the Sandro dialog must leave the keyboard where it was: the person
+ * is busy in some other program. In Gloxi the question is what they are
+ * waiting for, so the dialog may take the keyboard there.
+ */
+export function leavesKeyboard(previousRole, idleMs) {
+    return previousRole === null && idleMs < TYPING_MS;
+}
+
 /**
  * Whether a window should be kept above all others.
  * The Sandro dialog always is: Gloxi above everything must never hide the

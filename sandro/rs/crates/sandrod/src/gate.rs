@@ -99,7 +99,8 @@ impl Answer {
 pub fn choices_for(level: Level, in_bounds: bool) -> Vec<Answer> {
     if level >= Level::R4 {
         vec![Answer::Once]
-    } else if level == Level::R3 || !in_bounds {
+    } else if level >= Level::R2 || !in_bounds {
+        // "Always" only up to R1, reading (G197): a change asks again each session.
         vec![Answer::Once, Answer::Session]
     } else {
         vec![Answer::Once, Answer::Session, Answer::Always]
