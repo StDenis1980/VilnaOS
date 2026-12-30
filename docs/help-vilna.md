@@ -19,6 +19,10 @@ Vilna keeps system states before updates. To go back, ask Gloxi: it shows the sa
 
 Open "Erase everything", read what will be erased and what stays, type the name of the computer and the administrator password. The computer switches off, and the data can no longer be opened, neither with the password nor with the recovery key. This cannot be undone, so copy what you need first. Backups and files in clouds stay. A disk that is not encrypted cannot be erased this way. Gloxi cannot do it for you.
 
+## How do I remove a person from this computer, and what happens to their data?
+
+An administrator removes a person in Settings, under Users, and chooses whether to delete their files. Copy what is needed first, for example to a USB drive: deleted files cannot be brought back. Fingerprints, what Gloxi and Sandro kept about the person, their journal and temporary files are removed with the account either way; kept files can then be opened only by an administrator. Copies can remain: earlier system states still list the account, and rolling back to one can bring the account back. Backups, other disks, USB drives and clouds are not touched.
+
 ## How do I install a program from a .deb file?
 
 Double-click the `.deb` file: the `vilna-deb` window opens. It shows the name, version, author, size and checksum, and warns that the program runs outside the sandbox and sees your home folder; the first time Vilna downloads about 300 MB for a separate Debian container. For known programs the window first offers the store version (Flatpak). Installing needs you to press the "Install" button. To remove the program, right-click it or use `vilna-deb remove`.

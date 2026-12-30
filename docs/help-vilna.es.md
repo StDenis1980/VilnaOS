@@ -19,6 +19,10 @@ Vilna guarda estados del sistema antes de las actualizaciones. Para volver, píd
 
 Abra «Borrar todo», lea qué se borrará y qué se conservará, escriba el nombre del equipo y la contraseña de administrador. El equipo se apaga y los datos ya no se pueden abrir ni con la contraseña ni con la clave de recuperación. No se puede deshacer, así que copie antes lo que necesite. Las copias de seguridad y los archivos en la nube se conservan. Un disco sin cifrar no se puede borrar así. Gloxi no puede hacerlo por usted.
 
+## ¿Cómo elimino a una persona de este equipo y qué pasa con sus datos?
+
+Un administrador elimina a la persona en Configuración, en Usuarios, y elige si borrar sus archivos. Copie antes lo necesario, por ejemplo en una memoria USB: los archivos borrados no se pueden recuperar. Las huellas dactilares, lo que Gloxi y Sandro guardaban sobre la persona, su registro y sus archivos temporales desaparecen con la cuenta en cualquier caso; los archivos conservados solo los podrá abrir un administrador. Pueden quedar copias: los estados anteriores del sistema aún incluyen la cuenta, y volver a uno puede recuperarla. Las copias de seguridad, otros discos, memorias USB y nubes no se tocan.
+
 ## ¿Cómo instalo un programa desde un archivo .deb?
 
 Haz doble clic en el archivo `.deb`: se abre la ventana `vilna-deb`. Muestra nombre, versión, autor, tamaño y suma de comprobación, y avisa de que el programa se ejecuta fuera del entorno aislado y ve tu carpeta personal; la primera vez Vilna descarga unos 300 MB para un contenedor Debian aparte. Para programas conocidos la ventana ofrece antes la versión de la tienda (Flatpak). Instalar requiere que pulses el botón «Instalar». Para quitarlo, clic derecho o `vilna-deb remove`.

@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Wed Dec 30 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Removing a person also removes what the system kept about them by
+  name or uid: fingerprints, lingering, timed and print jobs, the login
+  screen entry, temporary files, journal and crash dumps (VilnaOS).
+
+-------------------------------------------------------------------
 Tue Dec 29 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - ~/Documents in allowed_roots means the person's Documents folder,

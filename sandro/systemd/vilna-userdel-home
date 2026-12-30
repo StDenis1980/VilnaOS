@@ -14,6 +14,8 @@
 # read it, and one with the same name gets a home of their own.
 # The person's snapper config is removed with them in any case. What Vilna
 # keeps about them under /var/lib goes the same way as the home (below).
+# What the system keeps about them by name or uid outside the home goes too
+# (system_traces): a new person may be given either one again.
 #
 # A failure here stops userdel, so the person is not removed while their
 # files stay behind. sandro.cil runs this file outside useradd_t.
@@ -28,6 +30,8 @@ snapper_sysconfig=${VILNA_SNAPPER_SYSCONFIG:-/etc/sysconfig/snapper}
 subuid=${VILNA_SUBUID:-/etc/subuid}
 proc=${VILNA_PROC:-/proc}
 state_root=${VILNA_STATE_ROOT:-/var/lib}
+var_root=${VILNA_VAR_ROOT:-/var}
+tmp_dirs=${VILNA_TMP_DIRS:-/tmp /var/tmp /dev/shm}
 
 [ "${ACTION:-}" = userdel ] && [ -n "${SUBJECT:-}" ] || exit 0
 
@@ -156,7 +160,6 @@ state_files() {
         systemctl stop "gloxi@$uid.socket" "gloxi@$uid.service" \
             "vilna-mcp-calendar@$uid.service" "vilna-mcp-reminders@$uid.service" 2>/dev/null || :
     fi
-    stamp=$(date +%Y%m%d-%H%M%S)
     for service in gloxi sandro vilna-mcp-calendar vilna-mcp-reminders; do
         dir=$state_root/$service/$uid
         [ -d "$dir" ] && [ ! -L "$dir" ] || continue
@@ -174,6 +177,74 @@ state_files() {
     done
 }
 
+# What the system keeps about this person outside their home. By name, so it
+# would greet a new person of the same name: fingerprints, lingering, timed
+# jobs, print jobs, the login screen's entry, mail. By uid, so it would be
+# readable to the next holder of the uid: temporary files, the journal and
+# crash dumps. Neither kind is part of the files that "keep files" keeps,
+# except the mail, which is set aside. A failure does not stop userdel.
+system_traces() {
+    case $SUBJECT in */* | . | .. | -*) return 0 ;; esac
+
+    # With userdel -f their processes may still run, lingering ones included.
+    if [ "$force" = yes ] && command -v loginctl >/dev/null 2>&1; then
+        loginctl terminate-user "$uid" 2>/dev/null || :
+    fi
+    if command -v cancel >/dev/null 2>&1; then
+        # Their print jobs, the finished ones and the files included.
+        timeout 10 cancel -a -x -u "$SUBJECT" >/dev/null 2>&1 || :
+    fi
+
+    for path in \
+        "$var_root/lib/systemd/linger/$SUBJECT" \
+        "$var_root/lib/fprint/$SUBJECT" \
+        "$var_root/lib/AccountsService/users/$SUBJECT" \
+        "$var_root/lib/AccountsService/icons/$SUBJECT" \
+        "$var_root/spool/cron/tabs/$SUBJECT"; do
+        [ -e "$path" ] || [ -L "$path" ] || continue
+        rm -rf --one-file-system -- "$path" || echo "vilna-userdel-home: cannot remove $path" >&2
+    done
+
+    # userdel -r removes the mailbox itself.
+    mail=$var_root/mail/$SUBJECT
+    if [ "$remove" = no ] && [ -f "$mail" ] && [ ! -L "$mail" ]; then
+        kept="$mail.removed-$stamp"
+        if [ ! -e "$kept" ] && chown -- root:root "$mail" && chmod -- 0600 "$mail" &&
+            mv -- "$mail" "$kept"; then
+            echo "vilna-userdel-home: kept $kept, for the administrator" >&2
+        else
+            echo "vilna-userdel-home: cannot set aside $mail" >&2
+        fi
+    fi
+
+    # The rest goes by uid: not while another account shares it.
+    [ "$(awk -F: -v u="$uid" '$3 == u' "$passwd" | wc -l)" -eq 1 ] || return 0
+
+    # at jobs are named by their number; the owner says whose they are.
+    [ -d "$var_root/spool/atjobs" ] &&
+        find "$var_root/spool/atjobs" -xdev -type f -user "$uid" -delete
+
+    for dir in $tmp_dirs; do
+        [ -d "$dir" ] || continue
+        find "$dir" -xdev -mindepth 1 -maxdepth 1 -user "$uid" \
+            -exec rm -rf --one-file-system -- {} + ||
+            echo "vilna-userdel-home: cannot clear their files in $dir" >&2
+    done
+
+    # The active journal file is closed first, so that it can go as well.
+    if command -v journalctl >/dev/null 2>&1; then
+        journalctl --rotate 2>/dev/null || :
+    fi
+    for file in "$var_root"/log/journal/*/user-"$uid".journal* \
+        "$var_root"/log/journal/*/user-"$uid"@* \
+        "$var_root"/lib/systemd/coredump/core.*."$uid".????????????????????????????????.*; do
+        [ -f "$file" ] || continue
+        rm -f -- "$file" || echo "vilna-userdel-home: cannot remove $file" >&2
+    done
+}
+
 home_files || exit 1
+stamp=$(date +%Y%m%d-%H%M%S)
 state_files
+system_traces
 exit 0
