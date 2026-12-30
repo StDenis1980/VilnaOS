@@ -7,14 +7,22 @@ and wrote a content of its own, although ``files_read`` was offered (VM check,
 itself, through Sandro as any call, and the model answers from the result.
 When the file cannot be read, fixed words say so and the model is not asked.
 
+The same holds for a read the model makes itself (G199): with nothing read, its
+words about the content are replaced by the fixed ones, and a file the server
+gave only in part is said to be read in part.
+
 ``gloxi.unread_file`` stays for the case with no function that reads.
 """
 
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from gloxi import file_change, lang_hint, request_guard
+
+# The functions whose result is the content of a file.
+READS = frozenset({"files_read", "files_read_document"})
 
 MAX_FILES = 3
 
@@ -147,6 +155,25 @@ _UNREAD = {
 _UNREAD["ca@valencia"] = _UNREAD["ca"]
 
 
+_EMPTY = {
+    "uk": "Файл {path} порожній: у ньому немає тексту.",
+    "en": "{path} is empty: there is no text in it.",
+    "es": "{path} está vacío: no tiene texto.",
+    "pl": "Plik {path} jest pusty: nie ma w nim tekstu.",
+    "de": "{path} ist leer: Die Datei enthält keinen Text.",
+    "fr": "{path} est vide : il ne contient aucun texte.",
+    "it": "{path} è vuoto: non contiene testo.",
+    "ro": "{path} este gol: nu conține text.",
+    "cs": "Soubor {path} je prázdný: není v něm žádný text.",
+    "lt": "Failas {path} tuščias: jame nėra teksto.",
+    "ca": "{path} és buit: no conté cap text.",
+    "gl": "{path} está baleiro: non ten texto.",
+    "eu": "{path} hutsik dago: ez du testurik.",
+    "pt": "{path} está vazio: não tem texto.",
+}
+_EMPTY["ca@valencia"] = _EMPTY["ca"]
+
+
 def wanted(text: str) -> tuple[str, ...]:
     """The paths to read before answering ``text``; empty for any other message."""
     said = lang_hint.prose(text).replace("’", "'")
@@ -179,3 +206,30 @@ def wanted(text: str) -> tuple[str, ...]:
 def unread(path: str, lang: str | None) -> str:
     """The fixed words for a file that could not be read."""
     return _UNREAD.get(lang or "", _UNREAD["en"]).format(path=path)
+
+
+def asks(text: str) -> bool:
+    """Whether ``text`` asks what is in something, not to change it."""
+    said = lang_hint.prose(text).replace("’", "'")
+    return bool(_ASKS.search(said)) and not _WRITES.search(said) and not file_change.wants(text)
+
+
+def nothing(path: str, result: Any, lang: str | None) -> str | None:
+    """The fixed words for a read that gave no text to speak of, else None."""
+    if not isinstance(result, dict):
+        return None
+    found = result.get("text")
+    if not isinstance(found, str):
+        return None
+    if "\x00" in found:  # a binary file, or UTF-16: valid UTF-8, but not text
+        return unread(path, lang)
+    if found.strip() or result.get("truncated"):
+        return None
+    return _EMPTY.get(lang or "", _EMPTY["en"]).format(path=path)
+
+
+def partial(result: Any) -> bool:
+    """Whether the files server gave only a part of the file."""
+    if not isinstance(result, dict):
+        return False
+    return bool(result.get("truncated") or result.get("unread_pages"))
