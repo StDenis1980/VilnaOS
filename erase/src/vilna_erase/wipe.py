@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 import stat
 import subprocess
@@ -42,15 +43,24 @@ def block_device(path: str) -> str:
     return real
 
 
-def _no_keys_left(path: str, run: Run) -> bool:
+def _dump(path: str, run: Run, *options: str) -> str:
     out = run(
-        ("cryptsetup", "luksDump", "--dump-json-metadata", path),
+        ("cryptsetup", "luksDump", *options, path),
         capture_output=True,
         text=True,
         timeout=60,
         check=True,
     )
-    return json.loads(out.stdout).get("keyslots") == {}
+    return out.stdout
+
+
+def _no_keys_left(path: str, run: Run) -> bool:
+    try:
+        return json.loads(_dump(path, run, "--dump-json-metadata")).get("keyslots") == {}
+    except subprocess.CalledProcessError:
+        # LUKS1 has no JSON metadata: all of its eight slots must read as empty.
+        empty = re.findall(r"^Key Slot [0-7]: DISABLED$", _dump(path, run), re.MULTILINE)
+        return len(empty) == 8
 
 
 def erase(plan: Plan, run: Run = subprocess.run, target: Target = block_device) -> list[str]:

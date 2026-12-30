@@ -81,6 +81,17 @@ def test_a_link_to_a_disk_is_followed_and_the_disk_itself_is_erased(monkeypatch)
     assert run.calls[0][-1] == run.calls[1][-1] == "/dev/dm-3"
 
 
+@pytest.mark.parametrize("slot", ["ENABLED", "DISABLED"])
+def test_luks1_is_reported_erased_only_with_every_slot_empty(slot):
+    def run(cmd, **_kwargs):
+        if "--dump-json-metadata" in cmd:
+            raise subprocess.CalledProcessError(1, cmd)
+        slots = [f"Key Slot {n}: DISABLED" for n in range(7)] + [f"Key Slot 7: {slot}"]
+        return subprocess.CompletedProcess(cmd, 0, "\n".join(slots), "")
+
+    assert wipe.erase(PLAN, run, target=as_named) == ([] if slot == "DISABLED" else ["/dev/x2"])
+
+
 def test_wrong_name_never_reaches_pkexec():
     run = Runner()
     assert messages.run_helper(socket.gethostname() + "x", run) == messages.MISMATCH
@@ -88,7 +99,8 @@ def test_wrong_name_never_reaches_pkexec():
 
 
 @pytest.mark.skipif(not shutil.which("cryptsetup"), reason="needs cryptsetup")
-def test_real_luks2_volume_cannot_be_opened_afterwards(tmp_path):
+@pytest.mark.parametrize("version", ["luks1", "luks2"])
+def test_real_volume_cannot_be_opened_afterwards(tmp_path, version):
     """On a file, without root: the password worked before and nothing works after."""
     image = tmp_path / "disk.img"
     with image.open("wb") as f:
@@ -98,7 +110,7 @@ def test_real_luks2_volume_cannot_be_opened_afterwards(tmp_path):
     cheap = ["--pbkdf", "pbkdf2", "--pbkdf-force-iterations", "1000"]
     quiet = ["--batch-mode", "--disable-locks"]
     subprocess.run(
-        ["cryptsetup", "luksFormat", "--type", "luks2", *cheap, *quiet, str(image), str(key)],
+        ["cryptsetup", "luksFormat", "--type", version, *cheap, *quiet, str(image), str(key)],
         check=True,
     )
     opens = ["cryptsetup", "open", "--test-passphrase", "--disable-locks", "--key-file", str(key)]
