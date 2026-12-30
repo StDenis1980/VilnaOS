@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import io
 import json
+import time
 import zipfile
 
 import pytest
@@ -423,3 +424,18 @@ def test_describe_is_bound_to_the_allowed_folders(files, tmp_path):
     secret.write_text("secret")
     with pytest.raises(FilesError):
         files.describe(str(secret))
+
+
+@pytest.mark.parametrize(
+    "old, new",
+    [
+        ("a b " * 20_000, "b a a " * 13_000),  # one long line
+        ("a\nb\n" * 2400, "b\na\na\n" * 1600),  # many lines
+    ],
+)
+def test_describe_of_repeated_words_answers_at_once(files, old, new):
+    f = docs(files) / "repeated.txt"
+    files.create(str(f), old)
+    started = time.monotonic()
+    assert files.describe(str(f), new)["facts"]
+    assert time.monotonic() - started < 10  # a word by word alignment took minutes

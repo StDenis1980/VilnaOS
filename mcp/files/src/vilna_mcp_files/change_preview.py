@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import difflib
 import os
+from collections import Counter
 from pathlib import Path
 
 # Larger files are not compared line by line: the comparison is quadratic.
@@ -65,16 +66,13 @@ def _around(old: str, new: str) -> tuple[str, str]:
 
 
 def _words(old: list[str], new: list[str]) -> tuple[int, int]:
-    """Words added and removed between two groups of lines."""
-    a, b = " ".join(old).split(), " ".join(new).split()
-    if len(a) > 20_000 or len(b) > 20_000:
-        return len(b), len(a)
-    added = removed = 0
-    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if tag != "equal":
-            removed += i2 - i1
-            added += j2 - j1
-    return added, removed
+    """Words added and removed between two groups of lines.
+
+    Counted, not aligned: aligning words is quadratic, and on repeated words the
+    person's question would not appear for minutes. A word only moved is not counted.
+    """
+    a, b = Counter(" ".join(old).split()), Counter(" ".join(new).split())
+    return (b - a).total(), (a - b).total()
 
 
 def compare(old: str, new: str) -> dict:
