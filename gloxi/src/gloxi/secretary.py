@@ -442,7 +442,7 @@ _CHANGES = frozenset({
 
 # The recipes that act: a question about how to do something starts none of them (#1074).
 _ACTS = _CHANGES | {
-    "volume", "mute", "apps_open", "windows_press", "reminder", "event_add", "event_change",
+    "mute", "apps_open", "windows_press", "reminder", "event_add", "event_change",
     "mail_reply",
 }  # fmt: skip
 # "And how do I …?", "Gloxi, як …?": the question word comes after these.
@@ -456,7 +456,12 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
     recipe = _detect_asked(tools, text, state)
     if recipe is None or not is_howto(_BEFORE_HOW.sub("", text)):
         return recipe
-    if recipe in _ACTS or (recipe == "backup" and _runs_backup(tools, _folded_words(text))):
+    folded = _folded_words(text)
+    if (
+        recipe in _ACTS
+        or (recipe == "backup" and _runs_backup(tools, folded))
+        or (recipe == "volume" and _sets_volume(text, folded))
+    ):
         return None  # the model explains it and offers to do it
     return recipe
 
@@ -468,6 +473,12 @@ def _runs_backup(tools: FileTools, folded: set[str]) -> bool:
         and not _said(folded, _stems(BACKUP_TOOL, "status"))
         and bool(tools.function_for(BACKUP_TOOL, "run_now"))
     )
+
+
+def _sets_volume(text: str, folded: set[str]) -> bool:
+    """Whether the volume recipe would change the volume rather than tell it."""
+    q = secretary_quick
+    return _said(folded, q.QUIETER) or _said(folded, q.LOUDER) or "%" in text
 
 
 def _detect_asked(tools: FileTools, text: str, state: State | None) -> str | None:

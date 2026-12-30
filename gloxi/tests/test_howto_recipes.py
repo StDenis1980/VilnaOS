@@ -32,6 +32,7 @@ PAIRS = [
     ("Active le thème sombre", "Comment activer le thème sombre ?"),
     ("Attiva il tema scuro", "Come attivo il tema scuro?"),
     ("Ativa o tema escuro", "Como ativo o tema escuro?"),
+    ("Зроби звук тихіше", "Як зробити звук тихіше?"),
     ("Зроби резервну копію", "Як зробити резервну копію?"),
     ("Зроби резервну копію", "Підкажи, як зробити резервну копію"),
 ]
@@ -45,3 +46,7 @@ def test_how_explains_and_the_order_still_acts(order: str, question: str) -> Non
 
 def test_asking_about_the_last_copy_still_reads_it() -> None:
     assert secretary.detect(Everything(), "Як там резервна копія?") == "backup"
+
+
+def test_asking_how_loud_it_is_still_reads_it() -> None:
+    assert secretary.detect(Everything(), "Як там звук?") == "volume"
