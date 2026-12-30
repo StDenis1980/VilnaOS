@@ -414,7 +414,7 @@
   "faq_net_q": "Ar reikia interneto ir galingo kompiuterio?",
   "faq_net_a": "Atsisiuntus modelį (apie 2,5 GB), Gloxi atsako be interneto. Reikia 64 bitų Intel arba AMD procesoriaus; vaizdo plokštė nebūtina. Atminties ir disko reikalavimus paskelbsime juos išmatavę.",
   "faq_data_q": "Kur patenka mano duomenys?",
-  "faq_data_a": "Tai, ką rašote Gloxi, lieka jūsų kompiuteryje. Į debesį jis kreipiasi tik tada, kai patys jį įjungiate su savo raktu, o asmens duomenis pirmiausia užmaskuoja. <a href=\"{{ai_url}}\">Kaip veikia DI sistemoje Vilna</a> · <a href=\"{{privacy_url}}\">Privatumas</a>",
+  "faq_data_a": "Tai, ką rašote Gloxi, lieka jūsų kompiuteryje. Į debesį jis kreipiasi tik tada, kai patys jį įjungiate su savo raktu, o asmens duomenis pirmiausia užmaskuoja. Gyvi duomenys, pavyzdžiui, orai vėlesnėse versijose, iš tinklo imami tik jums leidus. <a href=\"{{ai_url}}\">Kaip veikia DI sistemoje Vilna</a> · <a href=\"{{privacy_url}}\">Privatumas</a>",
   "faq_lang_q": "Kokiomis kalbomis?",
   "faq_lang_a": "Šiandien 10 kalbų, netrukus 15.",
   "faq_who_q": "Kas tai kuria ir kodėl pasitikėti?",

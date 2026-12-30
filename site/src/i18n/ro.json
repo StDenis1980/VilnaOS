@@ -414,7 +414,7 @@
   "faq_net_q": "Îmi trebuie internet și un calculator puternic?",
   "faq_net_a": "După descărcarea modelului (circa 2,5 GB), Gloxi răspunde fără internet. Îi trebuie un procesor Intel sau AMD pe 64 de biți; placa video nu este necesară. Vom publica cerințele de memorie și disc după ce le măsurăm.",
   "faq_data_q": "Unde ajung datele mele?",
-  "faq_data_a": "Ce îi scrii lui Gloxi rămâne pe calculatorul tău. Apelează la cloud doar dacă îl activezi tu cu cheia ta, iar datele personale le maschează mai întâi. <a href=\"{{ai_url}}\">Cum funcționează IA în Vilna</a> · <a href=\"{{privacy_url}}\">Confidențialitate</a>",
+  "faq_data_a": "Ce îi scrii lui Gloxi rămâne pe calculatorul tău. Apelează la cloud doar dacă îl activezi tu cu cheia ta, iar datele personale le maschează mai întâi. Datele în timp real, cum ar fi vremea în versiunile următoare, sunt luate de pe internet doar cu permisiunea ta. <a href=\"{{ai_url}}\">Cum funcționează IA în Vilna</a> · <a href=\"{{privacy_url}}\">Confidențialitate</a>",
   "faq_lang_q": "În ce limbi?",
   "faq_lang_a": "Astăzi 10 limbi, în curând 15.",
   "faq_who_q": "Cine îl face și de ce să ai încredere?",

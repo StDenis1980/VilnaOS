@@ -414,7 +414,7 @@
   "faq_net_q": "Potřebuji internet a výkonný počítač?",
   "faq_net_a": "Po stažení modelu (asi 2,5 GB) odpovídá Gloxi bez internetu. Potřebuje 64bitový procesor Intel nebo AMD; grafická karta není nutná. Požadavky na paměť a disk zveřejníme, až je změříme.",
   "faq_data_q": "Kam putují moje data?",
-  "faq_data_a": "Co napíšete Gloxi, zůstává na vašem počítači. Cloud použije, jen když ho sami zapnete se svým klíčem, a osobní údaje nejprve skryje. <a href=\"{{ai_url}}\">Jak funguje AI ve Vilna</a> · <a href=\"{{privacy_url}}\">Soukromí</a>",
+  "faq_data_a": "Co napíšete Gloxi, zůstává na vašem počítači. Cloud použije, jen když ho sami zapnete se svým klíčem, a osobní údaje nejprve skryje. Živá data, například počasí v příštích verzích, se ze sítě stahují jen s vaším svolením. <a href=\"{{ai_url}}\">Jak funguje AI ve Vilna</a> · <a href=\"{{privacy_url}}\">Soukromí</a>",
   "faq_lang_q": "V jakých jazycích?",
   "faq_lang_a": "Dnes 10 jazyků, brzy 15.",
   "faq_who_q": "Kdo to dělá a proč mu věřit?",

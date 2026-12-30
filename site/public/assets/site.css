@@ -86,7 +86,7 @@ h3 { font-size: 18px; margin: 24px 0 8px; }
   border-radius: 10px; padding: 12px 20px; margin: 8px 12px 8px 0;
 }
 .button:hover { background: #17439f; color: #fff; }
-.button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.button.secondary { background: transparent; color: var(--text); border: 1px solid #8a8370; }
 .button.secondary:hover { border-color: var(--link); }
 
 pre {

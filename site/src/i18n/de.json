@@ -414,7 +414,7 @@
   "faq_net_q": "Brauche ich Internet und einen starken Computer?",
   "faq_net_a": "Ist das Modell heruntergeladen (etwa 2,5 GB), antwortet Gloxi ohne Internet. Nötig ist ein 64-Bit-Prozessor von Intel oder AMD; eine Grafikkarte ist nicht erforderlich. Die Anforderungen an Arbeitsspeicher und Festplatte veröffentlichen wir nach den Messungen.",
   "faq_data_q": "Wohin gehen meine Daten?",
-  "faq_data_a": "Was Sie Gloxi schreiben, bleibt auf Ihrem Computer. Die Cloud nutzt es nur, wenn Sie sie selbst mit Ihrem eigenen Schlüssel einschalten, und persönliche Angaben maskiert es vorher. <a href=\"{{ai_url}}\">So arbeitet KI in Vilna</a> · <a href=\"{{privacy_url}}\">Datenschutz</a>",
+  "faq_data_a": "Was Sie Gloxi schreiben, bleibt auf Ihrem Computer. Die Cloud nutzt es nur, wenn Sie sie selbst mit Ihrem eigenen Schlüssel einschalten, und persönliche Angaben maskiert es vorher. Aktuelle Daten, etwa das Wetter in späteren Versionen, werden nur mit Ihrer Erlaubnis aus dem Netz geholt. <a href=\"{{ai_url}}\">So arbeitet KI in Vilna</a> · <a href=\"{{privacy_url}}\">Datenschutz</a>",
   "faq_lang_q": "In welchen Sprachen?",
   "faq_lang_a": "Heute 10 Sprachen, bald 15.",
   "faq_who_q": "Wer macht das, und warum vertrauen?",

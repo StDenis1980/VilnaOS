@@ -414,7 +414,7 @@
   "faq_net_q": "Servono internet e un computer potente?",
   "faq_net_a": "Una volta scaricato il modello (circa 2,5 GB), Gloxi risponde senza internet. Serve un processore Intel o AMD a 64 bit; la scheda grafica non è necessaria. Pubblicheremo i requisiti di memoria e disco dopo averli misurati.",
   "faq_data_q": "Dove finiscono i miei dati?",
-  "faq_data_a": "Ciò che scrivi a Gloxi resta sul tuo computer. Ricorre al cloud solo se lo attivi tu con la tua chiave, e prima maschera i dati personali. <a href=\"{{ai_url}}\">Come funziona l'IA in Vilna</a> · <a href=\"{{privacy_url}}\">Privacy</a>",
+  "faq_data_a": "Ciò che scrivi a Gloxi resta sul tuo computer. Ricorre al cloud solo se lo attivi tu con la tua chiave, e prima maschera i dati personali. I dati in tempo reale, come il meteo nelle prossime versioni, vengono presi dalla rete solo con il tuo permesso. <a href=\"{{ai_url}}\">Come funziona l'IA in Vilna</a> · <a href=\"{{privacy_url}}\">Privacy</a>",
   "faq_lang_q": "In quali lingue?",
   "faq_lang_a": "Oggi 10 lingue, presto 15.",
   "faq_who_q": "Chi lo fa e perché fidarsi?",
