@@ -797,8 +797,9 @@ class CommandLine(Tmp):
         off = subprocess.run([sys.executable, str(TOOL), "matrix", str(folder)], env=env,
                              capture_output=True, text=True, timeout=60)
         self.assertEqual(off.returncode, 2)
-        on = subprocess.run([sys.executable, str(TOOL), "matrix", str(folder)],
-                            env={**env, **ON}, capture_output=True, text=True, timeout=60)
+        # A fixed day: the fixture would turn stale 14 days after its date.
+        on = subprocess.run([sys.executable, str(TOOL), "matrix", str(folder),
+                             "--today", "2026-12-16"], env={**env, **ON}, capture_output=True, text=True, timeout=60)
         self.assertEqual(on.returncode, 0, on.stderr)
         self.assertIn("| Cursor 1.7.0 | pass |", on.stdout)
 
@@ -845,7 +846,7 @@ class CommandLine(Tmp):
         folder = self.folder()
         self.put(folder, rec())
         self.raw(folder, b"{", "bad.json")
-        code, out, _ = self.run_cli("matrix", str(folder))
+        code, out, _ = self.run_cli("matrix", str(folder), "--today", "2026-12-16")
         self.assertEqual(code, 1)
         self.assertIn("| Cursor 1.7.0 | pass |", out)
         self.assertIn("bad.json: not valid JSON", out)
