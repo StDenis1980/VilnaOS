@@ -43,6 +43,7 @@ from gloxi import (
     recipes,
     saved_place,
     secretary_find,
+    secretary_mute,
     secretary_quick,
     secretary_settings,
     secretary_toggles,
@@ -504,6 +505,8 @@ def _detect(tools: FileTools, text: str, state: State | None) -> str | None:
         and _available(tools, MAIL_TOOL, "read_message", "save_draft")
     ):
         return "mail_reply"  # "reply to her that I agree", right after a search
+    if secretary_mute.language(text) and _available(tools, SETTINGS_TOOL, "set_mute"):
+        return "mute"
     if _app_wanted(tools, text) is not None:
         return "apps_find"  # before mail and weather: "an app for the weather" is an app
     if tuple(re.findall(r"\w+", _fold(text))) in _TODAY_STARTERS and _available(
@@ -1550,6 +1553,11 @@ WHY["settings_state"] = {
     "en": "Look at how the setting is now",
     "es": "Ver cómo está ahora el ajuste",
 }
+WHY["mute"] = {
+    "uk": "Вимкнути звук, як ти просиш",
+    "en": "Mute the sound as you asked",
+    "es": "Silenciar el sonido como has pedido",
+}
 WHY["dnd"] = {
     "uk": "Увімкнути чи вимкнути «Не турбувати», як ти просиш",
     "en": "Turn Do Not Disturb on or off as you asked",
@@ -1632,6 +1640,8 @@ class Secretary:
             return
         self.recipe = recipe
         hinted = secretary_quick.hinted_language(text) if recipe in QUICK | FOLLOW_UPS else None
+        if recipe == "mute":
+            hinted = secretary_mute.language(text)  # the whole phrase names its language
         self.lang = hinted or language(text, self.ui_lang, self.state.recent("lang"))
         self.state.remember("lang", self.lang)
         say = {
@@ -1640,6 +1650,7 @@ class Secretary:
             **secretary_settings.SAY[self.lang],
             **secretary_toggles.SAY[self.lang],
             **secretary_find.SAY[self.lang],
+            **secretary_mute.SAY[self.lang],
         }
         yield from getattr(self, f"_{recipe}")(text, say)
 
@@ -2413,6 +2424,14 @@ class Secretary:
         self.state.remember("volume", target)
         self._remember_undo(outcome)
         yield say["volume_set"].format(percent=target)
+
+    def _mute(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        outcome = self._call(SETTINGS_TOOL, "set_mute", {"muted": True})
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "quick_failed")
+            return
+        self._remember_undo(outcome)
+        yield say["muted"]
 
     def _apps_list(self, text: str, say: dict[str, str]) -> Iterator[str]:
         outcome = self._call(APPS_TOOL, "list_installed", {})
