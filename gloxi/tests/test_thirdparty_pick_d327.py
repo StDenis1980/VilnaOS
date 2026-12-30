@@ -19,21 +19,16 @@ import pytest
 from gloxi.bench import pick
 from gloxi.bench import thirdparty_pick_d327 as m
 
-
-def _has_catalogue() -> bool:
-    try:
-        pick.manifests_dir()
-    except FileNotFoundError:
-        return False
-    return True
-
-
-needs_catalogue = pytest.mark.skipif(
-    not _has_catalogue(), reason="the package build runs without Sandro's manifests"
-)
-
 REPO = Path(__file__).resolve().parents[2]
 CASES = m.cases_path()
+
+# The tests read the manifests under REPO. The package build unpacks Gloxi inside
+# the checkout, so a search that walks up from the installed module would find
+# them there although REPO itself has none.
+needs_catalogue = pytest.mark.skipif(
+    not (REPO / "sandro" / "src" / "sandro" / "manifests").is_dir(),
+    reason="the package build runs without Sandro's manifests",
+)
 
 # Measured on origin/main 0c303ae9 with the bm25 picker, isolated conversations.
 # A regression floor, not a goal: 17 of 200 requests reached the model.
