@@ -20,6 +20,7 @@ from gloxi import (
     chat_budget,
     command_guard,
     crisis_guard,
+    cut_note,
     delete_guard,
     dose_guard,
     file_change,
@@ -63,7 +64,7 @@ from gloxi import (
     usage_log as usage,
 )
 from gloxi.actionlog import ActionLog
-from gloxi.llm import Message, ModelError, ToolCall, ToolStarted
+from gloxi.llm import CutOff, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
 from gloxi.tools import RATES_TOOL, FileTools, ToolOutcome
@@ -1157,6 +1158,7 @@ class Conversation:
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         ran_any = False  # a call went to Sandro while answering this message
+        read_part = cut_off = False  # not all was read, or not all was said (#1063)
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
@@ -1191,6 +1193,9 @@ class Conversation:
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
                         self.on_status(status_line(event.name))
+                    continue
+                if isinstance(event, CutOff):
+                    cut_off = True
                     continue
                 if isinstance(event, ToolCall):
                     calls.append(event)
@@ -1284,6 +1289,7 @@ class Conversation:
                         not_sent = not_sent or outcome
                     elif outcome.code == "denied_user":
                         said_no = True
+                read_part = read_part or outcome.cut
                 content = outcome.for_model
                 if outcome.status == "done" and call.name == "files_read":
                     bill = bill_block.find(outcome.result)
@@ -1413,6 +1419,10 @@ class Conversation:
             yield told
         if not self._reminder_saved and reminder_claim.claimed(text, "".join(parts)):
             told = f"\n\n{reminder_claim.note(mail_flow.language(text))}"
+            parts.append(told)
+            yield told
+        if told := cut_note.notes(mail_flow.language(text), read_part=read_part, cut_off=cut_off):
+            told = f"\n\n{told}" if parts else told
             parts.append(told)
             yield told
         # Tool messages are not kept: file contents stay out of the history,
