@@ -75,7 +75,7 @@ test('a Gloxi opened while Sandro asks stays under the question', () => {
     assert.equal(gloxi.is_above(), true);
 });
 
-function startWithFocus(focused, idleMs, clock = () => 0) {
+function startWithFocus(focused, idleMs, clock = () => 0, screenReader = () => false) {
     const handlers = {};
     let time = 0;
     globalThis.display = {
@@ -89,7 +89,7 @@ function startWithFocus(focused, idleMs, clock = () => 0) {
     const activated = [];
     focused.activate = () => { activated.push(focused); display.focus_window = focused; };
     const keep = new KeepAbove(
-        {get_boolean: () => true, connect: () => 9, disconnect: () => {}}, clock);
+        {get_boolean: () => true, connect: () => 9, disconnect: () => {}}, clock, screenReader);
     keep.enable();
     const appear = window => {
         handlers['window-created'](null, window);
@@ -132,5 +132,12 @@ test('a later turn to a question that did not get the keyboard is the person\'s'
     appear(dialog);
     now = 5000;
     turnTo(dialog);
+    assert.equal(activated.length, 0);
+});
+
+test('with a screen reader the question takes the keyboard, or it goes unannounced', () => {
+    const {appear, activated} = startWithFocus(
+        fakeWindow('org.gnome.TextEditor'), 100, () => 0, () => true);
+    appear(fakeWindow(SANDRO));
     assert.equal(activated.length, 0);
 });

@@ -9,7 +9,8 @@
 // it is. The Sandro confirmation dialog is always kept above, and while one
 // is open Gloxi is not, so Gloxi never hides the question. A dialog that
 // appears while the person is busy in another program does not take the
-// keyboard from it: it waits on top until they turn to it.
+// keyboard from it: it waits on top until they turn to it (not with a screen
+// reader on, which would then not announce it).
 
 import {TYPING_MS, leavesKeyboard, wantsAbove, windowRole} from './lib/windowRules.js';
 
@@ -18,9 +19,10 @@ export function roleOf(window) {
 }
 
 export class KeepAbove {
-    constructor(settings, clock = Date.now) {
+    constructor(settings, clock = Date.now, screenReader = () => false) {
         this._settings = settings;
         this._clock = clock;
+        this._screenReader = screenReader;
         this._signals = [];
         // Windows we made "above", so we only ever undo our own change.
         this._raised = new Set();
@@ -97,6 +99,10 @@ export class KeepAbove {
     }
 
     _leaveKeyboard(dialog) {
+        // A screen reader says nothing about a window that has no focus: the
+        // person would not know they are asked.
+        if (this._screenReader())
+            return;
         const previous = this._before.get(dialog);
         if (!previous || previous === dialog)
             return;
