@@ -2007,6 +2007,10 @@ pub(crate) mod tests {
             })
         }
         fn execute(&self, request: &ActionRequest) -> Result<Value, String> {
+            // The files tool's preview with nothing to tell.
+            if request.tool == "org.vilna.mcp.files" && request.operation == "describe" {
+                return Ok(json!({"facts": {}}));
+            }
             if request.tool == APPS {
                 let app = request
                     .arguments

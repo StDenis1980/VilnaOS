@@ -28,7 +28,7 @@ from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
 
-from vilna_mcp_files import tidy
+from vilna_mcp_files import change_preview, tidy
 
 MAX_READ_BYTES = 1024 * 1024
 MAX_DOCUMENT_CHARS = 60_000
@@ -372,6 +372,68 @@ class Files:
         finally:
             os.close(dir_fd)
         return {"path": str(f), "backup_id": backup}
+
+    # -- telling what a change will do -------------------------------------
+
+    def describe(
+        self,
+        path: str | None = None,
+        text: str | None = None,
+        folder: str | None = None,
+        sources: list[str] | None = None,
+        destinations: list[str] | None = None,
+    ) -> dict:
+        """What ``write``, ``create``, ``delete`` (by ``path``) or ``move`` (by
+        ``folder``) would do, for Sandro to show before it asks. Changes nothing."""
+        undo = change_preview.UNDO.format(days=f"{self.keep_seconds / 86400:g}")
+        if folder is not None:
+            if not sources or not destinations or len(sources) != len(destinations):
+                raise FilesError("sources and destinations must be lists of the same length")
+            root = self.resolve(folder)
+            return {
+                "facts": change_preview.moves(
+                    root,
+                    [self.resolve(s) for s in sources],
+                    [self.resolve(d) for d in destinations],
+                    undo,
+                )
+            }
+        if path is None:
+            raise FilesError("path or folder is required")
+        f = self.resolve(path)
+        self._own(path)
+        facts: dict = {
+            "File": change_preview.clean(f.name),
+            "Folder": change_preview.clean(str(f.parent)),
+        }
+        if not f.is_file():
+            if text is None:
+                raise FilesError(f"{path} is not a file")
+            _encode(text)
+            facts |= change_preview.compare("", text)
+            facts.pop("Places changed", None)
+            facts.pop("Words removed", None)
+            facts["To undo"] = undo
+            return {"facts": facts}
+        with os.fdopen(self._open_file(f), "rb") as handle:
+            size = os.fstat(handle.fileno()).st_size
+            data = handle.read(change_preview.MAX_COMPARE_BYTES + 1)
+        facts["File size"] = f"{size} B" if size < 1000 else f"{size / 1000:.1f} kB"
+        too_large = len(data) > change_preview.MAX_COMPARE_BYTES
+        old = None if too_large else _plain_text(data)
+        if text is None:
+            if old:
+                facts["Starts with"] = change_preview.clean(old[: change_preview.MAX_SIDE])
+        else:
+            new = _encode(text).decode("utf-8")
+            if too_large or len(new) > change_preview.MAX_COMPARE_BYTES:
+                facts["Please note"] = change_preview.TOO_LARGE
+            elif old is None:
+                facts["Please note"] = change_preview.NOT_TEXT
+            else:
+                facts |= change_preview.compare(old, new)
+        facts["To undo"] = undo
+        return {"facts": facts}
 
     # -- tidying -----------------------------------------------------------
 
@@ -955,6 +1017,16 @@ def _encode(text: str) -> bytes:
     if len(data) > MAX_WRITE_BYTES:
         raise FilesError("text is too large")
     return data
+
+
+def _plain_text(data: bytes) -> str | None:
+    """The text of a plain UTF-8 file, ``None`` for anything else."""
+    if b"\x00" in data:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
 
 
 def _temp_name() -> str:

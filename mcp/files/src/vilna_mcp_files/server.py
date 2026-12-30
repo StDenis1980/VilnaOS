@@ -120,6 +120,19 @@ TOOLS = [
         destructiveHint=False,
     ),
     _tool(
+        "describe",
+        "What a change to a file would do, before it is allowed: for Sandro's question",
+        {
+            "path": _PATH,
+            "text": _TEXT,
+            "folder": _PATH,
+            "sources": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
+            "destinations": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
+        },
+        [],
+        readOnlyHint=True,
+    ),
+    _tool(
         "restore",
         "Undo a change: put a file back as it was before",
         {"path": _PATH, "backup_id": {"type": "string"}},
@@ -204,6 +217,7 @@ class Server:
             "search_content": files.search_content,
             "read": files.read,
             "read_document": files.read_document,
+            "describe": files.describe,
             "tidy_plan": files.tidy_plan,
             "move": files.move,
             "create": files.create,

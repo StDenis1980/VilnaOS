@@ -166,8 +166,12 @@ fn assert_holds_limits(m: &Manifest) {
             );
         }
         if let Some(p) = &op.preview {
-            let level = m.operations.get(p).and_then(|o| o.level);
-            assert_eq!(level, Some(Level::R0), "{name}: preview {p:?}");
+            // R0, or "forbidden" (no level): an operation only Sandro runs.
+            let level = m.operations.get(p).map(|o| o.level);
+            assert!(
+                matches!(level, Some(None | Some(Level::R0))),
+                "{name}: preview {p:?}"
+            );
         }
         assert!(op.resource_args.iter().all(|a| !a.is_empty()));
     }
@@ -1273,13 +1277,9 @@ fn cross_field_rules_hold() {
     rejects("[operations.read]\nlevel = \"R1\"\n");
     let base = "tool = \"t.x\"\n[operations.look]\nlevel = \"R0\"\n\
                 [operations.gone]\nlevel = \"forbidden\"\n[operations.put]\nlevel = \"R3\"\n";
-    for preview in [
-        "\"put\"",
-        "\"gone\"",
-        "\"missing\"",
-        "\"Look\"",
-        "\"look \"",
-    ] {
+    // A "forbidden" operation may be a preview: only Sandro runs it (G198).
+    accepts(&format!("{base}preview = \"gone\"\n"));
+    for preview in ["\"put\"", "\"missing\"", "\"Look\"", "\"look \""] {
         rejects(&format!("{base}preview = {preview}\n"));
     }
     let m = accepts(&format!("{base}preview = \"look\"\n"));

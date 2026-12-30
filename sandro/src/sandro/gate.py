@@ -156,6 +156,8 @@ def said_problems(said: dict[str, Any]) -> list[str]:
 # (a msgid of Sandro's catalogs, ``PREVIEW_LABELS`` in ``confirm.py``).
 NOW_DESCRIBED = "How the program describes this action now"
 MAX_SHOWN_CHARS = 400
+# At most this many lines of a preview (gate.rs).
+MAX_PREVIEW_LINES = 16
 
 
 def _short(text: str) -> str:
@@ -643,7 +645,8 @@ class Gate:
             now = now_described(
                 server_said(getattr(executor, "entry", lambda _n: None)(a.operation.name))
             )
-        outcome = self._ask(action_id, request, session, a, exact=exact, now=now)
+        facts = self._preview(request, a.operation.preview, executor)
+        outcome = self._ask(action_id, request, session, a, exact=exact, now=now, facts=facts)
         if outcome.allowed and fingerprint is not None:
             self.pins.pin(request.tool, request.operation, fingerprint)
         return outcome
@@ -658,6 +661,27 @@ class Gate:
         if not self.pins.changed(request.tool, request.operation, current):
             return None
         return current[request.operation]
+
+    def _preview(self, request: ActionRequest, name: str | None, executor: object) -> dict:
+        """What the operation's ``preview`` says it will do (G198), for the person
+        only, never for Gloxi. The same limits as in the system service (gate.rs);
+        a preview that fails says so and the person decides without it."""
+        if name is None:
+            return {}
+        entry = getattr(executor, "entry", lambda _n: None)(name)
+        takes = (entry or {}).get("inputSchema", {}).get("properties")
+        arguments = {k: v for k, v in request.arguments.items() if takes is None or k in takes}
+        try:
+            said = executor.execute(replace(request, operation=name, arguments=arguments))
+        except Exception as e:  # noqa: BLE001 - any failure only loses the preview
+            return {"preview": _short(f"not available: {e}")}
+        facts = said.get("facts") if isinstance(said, dict) else None
+        if not isinstance(facts, dict):
+            return {}
+        return {
+            _short(str(k)): _short(v) if isinstance(v, str) else v
+            for k, v in list(facts.items())[:MAX_PREVIEW_LINES]
+        }
 
     def _exact_only(self, a: Assessment) -> bool:
         """One level above the limit only because the conversation is tainted.
@@ -686,9 +710,12 @@ class Gate:
         *,
         exact: bool = False,
         now: str = "",
+        facts: dict | None = None,
     ) -> Outcome:
         assert a.level is not None and a.operation is not None
-        content = dict(request.arguments) if exact or a.operation.show_arguments else None
+        shown = exact or a.operation.show_arguments
+        content = {**(facts or {}), **(request.arguments if shown else {})}
+        content = content if shown or content else None
         if content is not None and now:
             content[NOW_DESCRIBED] = _short(now)
         question = Question(
