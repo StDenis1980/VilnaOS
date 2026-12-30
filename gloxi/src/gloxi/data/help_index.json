@@ -391,6 +391,12 @@
       "text": "Abra la ventana de Gloxi y pulse el botón «Búsqueda web» de arriba (el icono del globo). Active «Permitir que Gloxi busque en la web» (desactivado por defecto; se aplica la próxima vez que arranque Gloxi). Los probadores eligen «Un servidor SearXNG», dejan la dirección https://search.vilnaos.com y escriben el nombre y la contraseña que recibieron; un servidor SearXNG propio se escribe igual. La otra opción es Brave Search con su propia clave, que se obtiene en Brave según sus condiciones. Pulse «Guardar». La contraseña y la clave se guardan en el anillo de claves de GNOME. El servicio elegido recibe lo que usted busca. «Quitar» borra lo guardado."
     },
     {
+      "heading": "¿Cómo agrando el texto y el puntero: el interruptor «Grande y sencillo»?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Abra «Grande y sencillo» en la lista de programas y active el interruptor. El texto y el puntero se ven más grandes, hay más tiempo para el doble clic, una tecla mantenida se repite más tarde y más despacio, las barras de desplazamiento se ven siempre y los iconos de Archivos son más grandes. Al desactivarlo vuelven sus ajustes anteriores. Lo que usted cambie después de activarlo se queda así. El contraste alto, el magnificador y el lector de pantalla se activan aparte en los ajustes de accesibilidad."
+    },
+    {
       "heading": "¿Cómo borro todo antes de vender o regalar el ordenador?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -763,6 +769,12 @@
       "text": "For logging in the simplest is Cl@ve: Cl@ve Móvil (a QR code and the Cl@ve app on your phone) or Cl@ve Permanente, where the site accepts them. It works in the browser with no certificate on the computer. An FNMT certificate can be a .p12 or .pfx file, for example a copy from the FNMT mobile app, added to Firefox: Settings, \"Privacy & Security\", \"View Certificates\", \"Your Certificates\", \"Import\". That is enough for logging in, according to the Agencia Tributaria instructions for Firefox on Linux. Signing with AutoFirma and a DNIe card in a reader are not tested on Vilna: we do not promise that they work. AutoFirma for Linux has a known error with a certificate from the Firefox store; choosing the .p12 file itself sometimes helps. If you have to sign urgently, have a fallback. Never send anyone your certificate file or its password, Gloxi included."
     },
     {
+      "heading": "How do I make the text and the pointer bigger: the \"Big and simple\" switch?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Open \"Big and simple\" in the list of programs and turn the switch on. Text and pointer get bigger, a double click gets more time, a held key repeats later and more slowly, scrollbars are always visible and the icons in Files get bigger. Turning it off puts your earlier settings back. What you changed yourself after turning it on stays. High contrast, screen magnifier and screen reader are turned on separately in the accessibility settings."
+    },
+    {
       "heading": "How do I roll back the system if a Vilna update went wrong?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -1061,6 +1073,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Відкрийте «Вітання» у списку програм. Це чотири короткі картки: де програми й файли, як повернути систему та де шукати допомогу. Пропущені картки самі більше не з'являються."
+    },
+    {
+      "heading": "Як зробити текст і вказівник більшими: перемикач «Великий і простий»?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Відкрийте «Великий і простий» у списку програм і ввімкніть перемикач. Текст і вказівник стануть більшими, подвійному клацанню буде більше часу, затиснута клавіша повторюватиметься пізніше й повільніше, смуги прокрутки буде видно завжди, а значки у «Файлах» стануть більшими. Вимкнення повертає ваші попередні налаштування. Те, що ви самі змінили після ввімкнення, лишається. Високий контраст, збільшення екрана й читач екрана вмикаються окремо в налаштуваннях доступності."
     },
     {
       "heading": "Як користуватися інтернет-банком і кодами підтвердження з телефона у Vilna?",

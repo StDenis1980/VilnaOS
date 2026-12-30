@@ -186,3 +186,7 @@ It is an app with which a person in the EU will be able to prove who they are an
 ## How do I see the welcome cards from the first login again?
 
 Open "Welcome" in the list of programs. These are four short cards: where programs and files are, how the system can be taken back and where to ask for help. Skipped cards do not open by themselves again.
+
+## How do I make the text and the pointer bigger: the "Big and simple" switch?
+
+Open "Big and simple" in the list of programs and turn the switch on. Text and pointer get bigger, a double click gets more time, a held key repeats later and more slowly, scrollbars are always visible and the icons in Files get bigger. Turning it off puts your earlier settings back. What you changed yourself after turning it on stays. High contrast, screen magnifier and screen reader are turned on separately in the accessibility settings.

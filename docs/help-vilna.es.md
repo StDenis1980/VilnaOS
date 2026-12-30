@@ -186,3 +186,7 @@ Es una app con la que una persona en la UE podrá identificarse y mostrar docume
 ## ¿Cómo veo otra vez las tarjetas de bienvenida del primer arranque?
 
 Abra «Bienvenida» en la lista de programas. Son cuatro tarjetas cortas: dónde están los programas y archivos, cómo volver a un estado anterior del sistema y dónde pedir ayuda. Si las omitió, no vuelven a abrirse solas.
+
+## ¿Cómo agrando el texto y el puntero: el interruptor «Grande y sencillo»?
+
+Abra «Grande y sencillo» en la lista de programas y active el interruptor. El texto y el puntero se ven más grandes, hay más tiempo para el doble clic, una tecla mantenida se repite más tarde y más despacio, las barras de desplazamiento se ven siempre y los iconos de Archivos son más grandes. Al desactivarlo vuelven sus ajustes anteriores. Lo que usted cambie después de activarlo se queda así. El contraste alto, el magnificador y el lector de pantalla se activan aparte en los ajustes de accesibilidad.

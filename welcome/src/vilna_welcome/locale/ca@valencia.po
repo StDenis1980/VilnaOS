@@ -63,3 +63,60 @@ msgstr "Gloxi funciona en el teu ordinador i pregunta abans d’un canvi arrisca
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Per a tornar a veure estes targetes, obri «Benvinguda» en la llista de programes."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Per a tindre el text i el punter més grans, obriu «Gran i senzill» en la llista d’aplicacions."
+
+msgid "Big and simple"
+msgstr "Gran i senzill"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Tot un poc més gran i tranquil. Desactiveu-ho per a recuperar els vostres paràmetres."
+
+msgid "What changes"
+msgstr "Què canvia"
+
+msgid "Bigger text"
+msgstr "Text més gran"
+
+msgid "Bigger pointer"
+msgstr "Punter més gran"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "La tecla Ctrl esquerra mostra on està el punter"
+
+msgid "More time for a double click"
+msgstr "Més temps per al doble clic"
+
+msgid "A held key repeats later and more slowly"
+msgstr "Una tecla mantinguda es repetix més tard i més a poc a poc"
+
+msgid "Scrollbars are always visible"
+msgstr "Les barres de desplaçament sempre es veuen"
+
+msgid "Bigger icons in Files"
+msgstr "Icones més grans en Fitxers"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "El menú d’accessibilitat està en la barra superior"
+
+msgid "The clock shows the day of the week"
+msgstr "El rellotge mostra el dia de la setmana"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "El contrast alt, la lupa i el lector de pantalla es queden com estan. Els podeu activar en els paràmetres d’accessibilitat."
+
+msgid "Accessibility settings"
+msgstr "Paràmetres d’accessibilitat"
+
+msgid "Big and simple is on."
+msgstr "«Gran i senzill» està activat."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "«Gran i senzill» està desactivat. Han tornat els paràmetres anteriors."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Estos els heu canviat vosaltres, així que es queden com estan: {names}."
+
+msgid "The settings could not be changed."
+msgstr "No s’han pogut canviar els paràmetres."

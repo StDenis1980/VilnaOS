@@ -63,3 +63,60 @@ msgstr "Gloxi rulează pe calculatorul dumneavoastră și întreabă înainte de
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Ca să revedeți aceste fișe, deschideți „Bun venit” în lista de programe."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Pentru text și indicator mai mari, deschideți „Mare și simplu” în lista de programe."
+
+msgid "Big and simple"
+msgstr "Mare și simplu"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Totul puțin mai mare și mai liniștit. Dezactivați pentru a reveni la setările dvs."
+
+msgid "What changes"
+msgstr "Ce se schimbă"
+
+msgid "Bigger text"
+msgstr "Text mai mare"
+
+msgid "Bigger pointer"
+msgstr "Indicator mai mare"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "Tasta Ctrl din stânga arată unde este indicatorul"
+
+msgid "More time for a double click"
+msgstr "Mai mult timp pentru dublu clic"
+
+msgid "A held key repeats later and more slowly"
+msgstr "O tastă ținută apăsată se repetă mai târziu și mai rar"
+
+msgid "Scrollbars are always visible"
+msgstr "Barele de derulare sunt mereu vizibile"
+
+msgid "Bigger icons in Files"
+msgstr "Pictograme mai mari în Fișiere"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "Meniul de accesibilitate este în bara de sus"
+
+msgid "The clock shows the day of the week"
+msgstr "Ceasul arată ziua săptămânii"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "Contrastul ridicat, lupa și cititorul de ecran rămân cum sunt. Le puteți activa în setările de accesibilitate."
+
+msgid "Accessibility settings"
+msgstr "Setări de accesibilitate"
+
+msgid "Big and simple is on."
+msgstr "„Mare și simplu” este activat."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "„Mare și simplu” este dezactivat. Setările dvs. anterioare au revenit."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Pe acestea le-ați schimbat dvs., așa că rămân cum sunt: {names}."
+
+msgid "The settings could not be changed."
+msgstr "Setările nu au putut fi schimbate."

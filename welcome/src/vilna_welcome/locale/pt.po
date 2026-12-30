@@ -63,3 +63,60 @@ msgstr "O Gloxi funciona no seu computador e pergunta antes de uma alteração a
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Para voltar a ver estes cartões, abra «Boas-vindas» na lista de programas."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Para ter o texto e o ponteiro maiores, abra «Grande e simples» na lista de aplicações."
+
+msgid "Big and simple"
+msgstr "Grande e simples"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Tudo um pouco maior e mais calmo. Desligue para recuperar as suas definições."
+
+msgid "What changes"
+msgstr "O que muda"
+
+msgid "Bigger text"
+msgstr "Texto maior"
+
+msgid "Bigger pointer"
+msgstr "Ponteiro maior"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "A tecla Ctrl esquerda mostra onde está o ponteiro"
+
+msgid "More time for a double click"
+msgstr "Mais tempo para o duplo clique"
+
+msgid "A held key repeats later and more slowly"
+msgstr "Uma tecla mantida repete-se mais tarde e mais devagar"
+
+msgid "Scrollbars are always visible"
+msgstr "As barras de deslocamento estão sempre visíveis"
+
+msgid "Bigger icons in Files"
+msgstr "Ícones maiores em Ficheiros"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "O menu de acessibilidade está na barra superior"
+
+msgid "The clock shows the day of the week"
+msgstr "O relógio mostra o dia da semana"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "O alto contraste, a lupa e o leitor de ecrã ficam como estão. Pode ativá-los nas definições de acessibilidade."
+
+msgid "Accessibility settings"
+msgstr "Definições de acessibilidade"
+
+msgid "Big and simple is on."
+msgstr "«Grande e simples» está ligado."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "«Grande e simples» está desligado. As definições anteriores voltaram."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Estas foram alteradas por si, por isso ficam como estão: {names}."
+
+msgid "The settings could not be changed."
+msgstr "Não foi possível alterar as definições."

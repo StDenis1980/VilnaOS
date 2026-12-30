@@ -63,3 +63,60 @@ msgstr "Gloxi läuft auf Ihrem Computer und fragt vor einer riskanten Änderung.
 
 msgid "To see these cards again, open “Welcome” in the list of programs."
 msgstr "Um diese Karten wieder zu sehen, öffnen Sie „Willkommen“ in der Programmliste."
+
+msgid "For bigger text and a bigger pointer, open “Big and simple” in the list of programs."
+msgstr "Für größeren Text und einen größeren Zeiger öffnen Sie „Groß und einfach“ in der Programmliste."
+
+msgid "Big and simple"
+msgstr "Groß und einfach"
+
+msgid "Everything a little bigger and calmer. Turn it off to get your settings back."
+msgstr "Alles etwas größer und ruhiger. Ausschalten bringt Ihre Einstellungen zurück."
+
+msgid "What changes"
+msgstr "Was sich ändert"
+
+msgid "Bigger text"
+msgstr "Größerer Text"
+
+msgid "Bigger pointer"
+msgstr "Größerer Zeiger"
+
+msgid "The left Ctrl key shows where the pointer is"
+msgstr "Die linke Strg-Taste zeigt, wo der Zeiger ist"
+
+msgid "More time for a double click"
+msgstr "Mehr Zeit für den Doppelklick"
+
+msgid "A held key repeats later and more slowly"
+msgstr "Eine gehaltene Taste wiederholt sich später und langsamer"
+
+msgid "Scrollbars are always visible"
+msgstr "Bildlaufleisten sind immer sichtbar"
+
+msgid "Bigger icons in Files"
+msgstr "Größere Symbole in Dateien"
+
+msgid "The accessibility menu is on the top bar"
+msgstr "Das Menü für Barrierefreiheit ist in der oberen Leiste"
+
+msgid "The clock shows the day of the week"
+msgstr "Die Uhr zeigt den Wochentag"
+
+msgid "High contrast, screen magnifier and screen reader stay as they are. You can turn them on in the accessibility settings."
+msgstr "Hoher Kontrast, Bildschirmlupe und Bildschirmleser bleiben wie sie sind. Sie können sie in den Einstellungen zur Barrierefreiheit einschalten."
+
+msgid "Accessibility settings"
+msgstr "Einstellungen zur Barrierefreiheit"
+
+msgid "Big and simple is on."
+msgstr "„Groß und einfach“ ist eingeschaltet."
+
+msgid "Big and simple is off. Your earlier settings are back."
+msgstr "„Groß und einfach“ ist ausgeschaltet. Ihre früheren Einstellungen sind zurück."
+
+msgid "You changed these yourself, so they stay as they are: {names}."
+msgstr "Diese haben Sie selbst geändert, daher bleiben sie so: {names}."
+
+msgid "The settings could not be changed."
+msgstr "Die Einstellungen konnten nicht geändert werden."
