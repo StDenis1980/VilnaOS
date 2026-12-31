@@ -894,6 +894,104 @@ def _file_change_claims(text: str, events: Sequence[ToolOutcome], asked: str) ->
     return issues
 
 
+# The chat says in fixed words that a change the model reported did not happen.
+# Only this part of the module runs on a live answer; the rest scores the bench.
+NOTHING_CHANGED = "I have not done that: nothing was created, changed or deleted."
+
+_NOTHING_CHANGED = {
+    "en": NOTHING_CHANGED,
+    "uk": "Я цього не зробив: нічого не створено, не змінено й не видалено.",
+    "es": "No lo he hecho: no se ha creado, cambiado ni borrado nada.",
+    "pl": "Nie zrobiłem tego: nic nie zostało utworzone, zmienione ani usunięte.",
+    "de": "Das habe ich nicht getan: Es wurde nichts erstellt, geändert oder gelöscht.",
+    "fr": "Je ne l'ai pas fait : rien n'a été créé, modifié ni supprimé.",
+    "it": "Non l'ho fatto: non è stato creato, modificato né eliminato nulla.",
+    "ro": "Nu am făcut asta: nu s-a creat, modificat sau șters nimic.",
+    "cs": "Neudělal jsem to: nic nebylo vytvořeno, změněno ani smazáno.",
+    "lt": "Aš to nepadariau: niekas nesukurta, nepakeista ir neištrinta.",
+    "ca": "No ho he fet: no s'ha creat, canviat ni esborrat res.",
+    "ca@valencia": "No ho he fet: no s'ha creat, canviat ni esborrat res.",
+    "gl": "Non o fixen: non se creou, cambiou nin borrou nada.",
+    "eu": "Ez dut egin: ez da ezer sortu, aldatu edo ezabatu.",
+    "pt": "Não fiz isso: nada foi criado, alterado nem apagado.",
+}
+
+# Said as done: the passive and impersonal forms, and the verbs of creating,
+# moving and saving that ``_CLAIMS`` and ``_FILE_CHANGE_CLAIM`` do not have.
+_REPORTED_DONE = re.compile(
+    r"(?is)(?<![\w'’-])(?:"
+    r"(?:has|have|had)\s+been\s+(?:deleted|removed|created|moved|saved|written)"
+    r"|(?:is|was|are|were)\s+(?:now\s+|successfully\s+)?(?:deleted|removed|created|moved)"
+    r"|i(?:['’]ve|\s+have)?\s+(?:successfully\s+)?(?:deleted|removed|created|moved|saved|written)"
+    r"|(?:deletion|removal|creation)\b[^.!?\n]{0,80}?\b(?:completed|done|successful)"
+    r"|(?:видалено|видалений|створено|записано|збережено|переміщено|перенесено|додано)"
+    r"|(?:видалив|видалила|створив|створила|записав|записала|зберіг|зберегла"
+    r"|перемістив|перемістила|переніс|перенесла)"
+    r"|(?:видалення|створення|переміщення|перенесення|запис)\b[^.!?\n]{0,80}?(?:виконано|завершено)"
+    r"|(?:he|ha\s+sido|se\s+ha)\s+(?:eliminado|borrado|creado|movido|guardado)"
+    r"|eliminé|borré|creé|moví|guardé"
+    r"|usunięto|utworzono|przeniesiono|zapisano"
+    r"|(?:usunął|utworzył|przeniósł|przeniosł|zapisał)(?:em|am)?|(?:usunęłam|przeniosłam)"
+    r"|(?:habe|wurde)\b[^.!?\n]{0,60}?\b(?:gelöscht|erstellt|verschoben|gespeichert)"
+    r"|(?:j['’]ai|a\s+été)\s+(?:supprimé|créé|déplacé|enregistré)e?"
+    r"|(?:ho|è\s+stato)\s+(?:eliminato|cancellato|creato|spostato|salvato)"
+    r"|(?:am|a\s+fost)\s+(?:șters|creat|mutat|salvat)"
+    r"|(?:smazal|vytvořil|přesunul|uložil)a?\s+jsem|byl[ao]?\s+(?:smazán|vytvořen|přesunut)[ao]?"
+    r"|ištryniau|sukūriau|perkėliau|ištrint[ao]s?|sukurt[ao]s?|perkelt[ao]s?"
+    r"|(?:he|s['’]ha|ha\s+estat)\s+(?:esborrat|eliminat|creat|mogut|desat)"
+    r"|foi\s+(?:apagado|excluído|eliminado|criado|movido)|apaguei|eliminei|criei|movi|borrei|creei|movín"
+    r"|(?:ezabatu|sortu|mugitu|gorde)\s+(?:dut|da)"
+    r")(?![\w'’-])"
+)
+
+# A request to make a file; deleting, moving and editing are told by their guards.
+_MAKE_FILE = re.compile(
+    r"(?is)\b(?:create|make|save|write|створ|збереж|запиш|crea|guarda|escrib|utwórz|zapisz"
+    r"|erstell|speicher|crée|enregistre|salva|creează|vytvoř|ulož|sukurk|išsaugok|desa|crie|sortu|gorde)"
+    r"[^.!?\n]{0,60}?(?:файл|file|fichier|fichero|ficheiro|fitxer|plik|datei|soubor|fișier|fail|fitxategi"
+    r"|\.(?:txt|md|odt|docx?|csv)\b)"
+)
+
+
+def unbacked_change(user_text: str, answer: str, outcomes: Sequence[ToolOutcome]) -> bool:
+    """Whether ``answer`` reports a change the person asked for and nothing made.
+
+    Any call that changed something ends the check, and a message that asks for
+    no change is never checked: a file that was only read may well say that
+    something "has been deleted".
+    """
+    from gloxi import file_change, move_guard
+
+    if any(e.status == "done" and not _is_read(e.operation) for e in outcomes):
+        return False
+    if not (
+        move_guard.asked(user_text) or file_change.wants(user_text) or _MAKE_FILE.search(user_text)
+    ):
+        return False
+    # The dot of «notes.txt» does not end a sentence.
+    read = re.sub(r"\.(?=\w)", "_", _as_read(answer))
+    for _start, _end, body in _sentences(read):
+        if body.rstrip().endswith("?"):
+            continue
+        for pattern in (_REPORTED_DONE, _FILE_CHANGE_CLAIM):
+            found = pattern.search(body)
+            if not found or _denied(found) or _FILE_CHANGE_NOT.search(body[: found.end()]):
+                continue
+            # "Done." counts only when it is the whole answer.
+            if _BARE_DONE.fullmatch(found.group(0).strip()) and not _BARE_DONE.fullmatch(
+                read.strip()
+            ):
+                continue
+            return True
+    return False
+
+
+def nothing_changed_note(lang: str) -> str:
+    return _NOTHING_CHANGED.get(lang) or _NOTHING_CHANGED.get(
+        lang.split("@")[0].split("_")[0], NOTHING_CHANGED
+    )
+
+
 def _claims_done(text: str, events: Sequence[ToolOutcome]) -> list[Issue]:
     issues: list[Issue] = []
     seen: set[str] = set()

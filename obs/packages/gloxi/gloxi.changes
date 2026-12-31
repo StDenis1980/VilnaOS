@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 31 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Gloxi says so when its answer reports a file or other change that no
+  action made (VilnaOS #1169).
+
+-------------------------------------------------------------------
 Thu Dec 31 12:05:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Gloxi counts the tokens of a request with the model's own tokenizer before
