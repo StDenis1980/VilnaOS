@@ -28,16 +28,17 @@ export const LIMITS = {
     swapUsedFraction: 0.5,
     batteryHealthPercent: 70,
     batteryLowPercent: 15,
-    // "Too hot" is this close to the critical temperature that the processor
-    // itself reports (95 °C for a limit of 100). Without a believable one the
-    // fallback is used.
-    temperatureMarginC: 5,
-    temperatureFallbackC: 95,
-    // The reading has to stay that high for this long: laptop processors jump
-    // there for a few seconds under load, which is normal.
-    temperatureHoldMs: 30_000,
-    // Once "too hot" is shown it stays until the reading drops this far below
-    // the warning temperature, so the warning does not blink.
+    // "Too hot" is either very close to the critical temperature that the
+    // processor itself reports, for a short while, or clearly warm for a long
+    // while. A short jump under load is normal and says nothing; heat that
+    // stays is worth showing, also when the processor looks idle (the built-in
+    // graphics heats the same chip). below: degrees under the critical limit
+    // (95 and 85 °C for a limit of 100).
+    temperatureRules: [{below: 5, holdMs: 30_000}, {below: 15, holdMs: 180_000}],
+    // The limit assumed when the sensor gives no believable one.
+    temperatureCriticalC: 100,
+    // Once shown it stays until the reading drops this far below the rule's
+    // temperature, so the warning does not blink.
     temperatureClearGapC: 5,
 };
 
@@ -153,11 +154,11 @@ const CPU_SENSORS = new Set(['coretemp', 'k10temp', 'zenpower', 'cpu_thermal', '
 
 const STATIC_DIRS = new Set(['/sys/devices/system/cpu', '/sys/class/hwmon', '/sys/class/drm', '/sys/class/accel']);
 
-// The temperature that counts as too hot for a processor with this critical
+// The temperature from which a rule counts, for a processor with this critical
 // limit (null when the sensor gives none). Values outside 70–125 °C are not a
 // processor limit and are ignored.
-export function hotFrom(criticalC, limits = LIMITS) {
-    return criticalC >= 70 && criticalC <= 125 ? criticalC - limits.temperatureMarginC : limits.temperatureFallbackC;
+export function hotFrom(criticalC, rule, limits = LIMITS) {
+    return (criticalC >= 70 && criticalC <= 125 ? criticalC : limits.temperatureCriticalC) - rule.below;
 }
 
 // A longer pause between two readings (suspend) starts the wait again.
@@ -171,24 +172,25 @@ export class HeatWatch {
     }
 
     reset() {
-        this._since = null;
+        this._states = this._limits.temperatureRules.map(rule => ({rule, since: null, hot: false}));
         this._last = null;
-        this._hot = false;
     }
 
     update(celsius, criticalC, nowMs) {
         if (this._last !== null && nowMs - this._last > HEAT_GAP_MS)
             this.reset();
         this._last = nowMs;
-        const from = hotFrom(criticalC, this._limits);
-        if (celsius === null || celsius < from - (this._hot ? this._limits.temperatureClearGapC : 0)) {
-            this._since = null;
-            this._hot = false;
-        } else {
-            this._since ??= nowMs;
-            this._hot ||= nowMs - this._since >= this._limits.temperatureHoldMs;
+        for (const s of this._states) {
+            const from = hotFrom(criticalC, s.rule, this._limits);
+            if (celsius === null || celsius < from - (s.hot ? this._limits.temperatureClearGapC : 0)) {
+                s.since = null;
+                s.hot = false;
+            } else {
+                s.since ??= nowMs;
+                s.hot ||= nowMs - s.since >= s.rule.holdMs;
+            }
         }
-        return this._hot;
+        return this._states.some(s => s.hot);
     }
 }
 

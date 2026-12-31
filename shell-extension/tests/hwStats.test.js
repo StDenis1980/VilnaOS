@@ -166,34 +166,46 @@ test('attention names only what is wrong, with the same limits as Gloxi', () => 
     assert.deepEqual(attention({}), []);
 });
 
-test('too hot only after the processor stays near its own limit', () => {
-    const watch = new HeatWatch();
-    // A short jump under load says nothing.
-    assert.equal(watch.update(97, 100, 0), false);
-    assert.equal(watch.update(80, 100, 5_000), false);
-    let t = 10_000;
-    const run = (celsius, critical, ms) => {
+// Feeds the watch one reading every 2 s and returns what it says at the end.
+function feeder(watch) {
+    let t = 0;
+    const run = (celsius, ms, critical = 100) => {
         let hot = false;
         for (const end = t + ms; t <= end; t += 2_000)
             hot = watch.update(celsius, critical, t);
         return hot;
     };
-    assert.equal(run(96, 100, 20_000), false);
-    assert.equal(run(96, 100, 20_000), true);
-    // Stays shown a little below the warning temperature, then goes away.
-    assert.equal(run(92, 100, 2_000), true);
-    assert.equal(run(89, 100, 2_000), false);
-    // The wait starts again after a long pause.
-    assert.equal(run(96, 100, 20_000), false);
-    t += 3_600_000;
-    assert.equal(run(96, 100, 2_000), false);
+    run.pause = ms => {
+        t += ms;
+    };
+    return run;
+}
+
+test('a short jump says nothing, heat near the limit warns soon', () => {
+    const run = feeder(new HeatWatch());
+    assert.equal(run(97, 10_000), false);
+    assert.equal(run(60, 10_000), false);
+    assert.equal(run(96, 20_000), false);
+    assert.equal(run(96, 20_000), true);
+    // Stays shown a little below, then goes away.
+    assert.equal(run(92, 2_000), true);
+    assert.equal(run(75, 2_000), false);
 });
 
-test('the warning temperature follows the sensor limit, with a fallback', () => {
-    assert.ok(hotFrom(110) > hotFrom(100));
-    assert.ok(hotFrom(100) < 100);
+test('lasting heat below the limit warns after some minutes, also after a pause', () => {
+    const run = feeder(new HeatWatch());
+    assert.equal(run(90, 120_000), false);
+    assert.equal(run(90, 120_000), true);
+    run.pause(3_600_000);
+    assert.equal(run(90, 2_000), false);
+});
+
+test('the warning temperatures follow the sensor limit, with a fallback', () => {
+    const [near] = LIMITS.temperatureRules;
+    assert.ok(hotFrom(110, near) > hotFrom(100, near));
+    assert.ok(hotFrom(100, near) < 100);
     for (const bogus of [null, 0, 65261])
-        assert.equal(hotFrom(bogus), LIMITS.temperatureFallbackC);
+        assert.equal(hotFrom(bogus, near), hotFrom(LIMITS.temperatureCriticalC, near));
 });
 
 test('the sampler reads the critical temperature and warns after it holds', () => {
