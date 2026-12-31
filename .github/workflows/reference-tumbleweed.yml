@@ -32,7 +32,7 @@ jobs:
           docker run -d --name tw --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
             --tmpfs /run -v "$PWD:/src:ro" reference-tw
           docker exec tw sh -c 'for i in $(seq 60); do systemctl is-system-running 2>/dev/null | grep -qE "running|degraded" && exit 0; sleep 1; done; systemctl --failed; exit 1'
-          docker exec tw rpm -q kiwix-tools systemd python3
+          docker exec tw sh -c "rpm -q kiwix-tools systemd && python3 --version"
       - name: Install the tool and its unit
         run: |
           docker exec tw sh -ec '
