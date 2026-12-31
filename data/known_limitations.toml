@@ -3,7 +3,7 @@
 # Read by tools/known_limitations.py to generate docs/known-limitations{,.uk,.es}.md.
 #
 # Rules:
-# - Only public issues and public facts from docs/alpha-tester-guide.md and docs/alpha-freeze.md.
+# - Only public issues and public facts from the repository (docs, code on main).
 # - Every limitation must have uk, en and es text for title, summary and workaround.
 # - Open limitations cannot be hidden (hidden = true is rejected for open and mitigated items).
 
@@ -27,9 +27,9 @@ uk = "Secure Boot поки не підтримується в альфі"
 es = "Secure Boot aún no es compatible en la versión alfa"
 
 [limitation.summary]
-en = "The alpha image does not yet boot with UEFI Secure Boot enabled. Support for Secure Boot with install, update and rollback is still in progress."
-uk = "Образ альфи ще не завантажується з увімкненим UEFI Secure Boot. Підтримка Secure Boot для встановлення, оновлень і відкату ще доробляється."
-es = "La imagen alfa todavía no arranca con UEFI Secure Boot activado. El soporte de Secure Boot para instalación, actualizaciones y reversión sigue en desarrollo."
+en = "Installation, updates and rollback with UEFI Secure Boot enabled have not yet passed our checks on real hardware."
+uk = "Встановлення, оновлення й відкат з увімкненим UEFI Secure Boot ще не пройшли нашу перевірку на справжньому комп'ютері."
+es = "La instalación, las actualizaciones y la reversión con UEFI Secure Boot activado todavía no han superado nuestras pruebas en equipos reales."
 
 [limitation.workaround]
 en = "Disable Secure Boot in your computer's UEFI firmware settings before installing the alpha."
@@ -68,14 +68,14 @@ area = "gloxi"
 since = "2026-12-15"
 
 [limitation.title]
-en = "First Gloxi answer can be slow on 8 GB of RAM"
-uk = "Перша відповідь Gloxi може бути повільною на 8 ГБ пам'яті"
-es = "La primera respuesta de Gloxi puede ser lenta con 8 GB de memoria"
+en = "Gloxi is slow to start on 8 GB of RAM"
+uk = "Gloxi повільно стартує на 8 ГБ пам'яті"
+es = "Gloxi tarda en arrancar con 8 GB de memoria"
 
 [limitation.summary]
-en = "On computers with 8 GB of memory, loading the local model for the first Gloxi answer can take tens of seconds. Real-hardware measurements on 8 GB are still ongoing."
-uk = "На комп'ютерах із 8 ГБ оперативної пам'яті завантаження локальної моделі для першої відповіді Gloxi може тривати десятки секунд. Заміри на реальному обладнанні з 8 ГБ ще тривають."
-es = "En equipos con 8 GB de memoria, cargar el modelo local para la primera respuesta de Gloxi puede tardar decenas de segundos. Las mediciones en equipos reales de 8 GB continúan."
+en = "On computers with 8 GB of memory, loading the local model for the first Gloxi answer can take tens of seconds. With many heavy browser tabs open, the system may close a tab to stay responsive. Real-hardware measurements on 8 GB are still ongoing."
+uk = "На комп'ютерах із 8 ГБ оперативної пам'яті завантаження локальної моделі для першої відповіді Gloxi може тривати десятки секунд. Коли відкрито багато важких вкладок браузера, система може закрити вкладку, щоб не зависнути. Заміри на реальному обладнанні з 8 ГБ ще тривають."
+es = "En equipos con 8 GB de memoria, cargar el modelo local para la primera respuesta de Gloxi puede tardar decenas de segundos. Con muchas pestañas pesadas abiertas, el sistema puede cerrar una pestaña para seguir respondiendo. Las mediciones en equipos reales de 8 GB continúan."
 
 [limitation.workaround]
 en = "Wait for the initial model load to complete, close memory-heavy apps first, or test on a computer with 16 GB of RAM if available."
@@ -106,7 +106,7 @@ uk = "Входьте за паролем облікового запису та 
 es = "Inicie sesión con la contraseña de su cuenta y comparta la salida anonimizada de vilna-hw-report si desea que registremos el modelo de su sensor."
 
 [[limitation]]
-id = "gloxi-no-weather-search"
+id = "gloxi-no-web-search"
 issue = "#506"
 status = "open"
 severity = "low"
@@ -114,19 +114,19 @@ area = "gloxi"
 since = "2026-12-15"
 
 [limitation.title]
-en = "Gloxi 0.2 does not include live weather or web search"
-uk = "Gloxi 0.2 поки не має погоди й вебпошуку"
-es = "Gloxi 0.2 aún no incluye el tiempo ni búsqueda web"
+en = "Gloxi does not search the web by default"
+uk = "Gloxi за замовчуванням не шукає в інтернеті"
+es = "Gloxi no busca en la web de forma predeterminada"
 
 [limitation.summary]
-en = "The preview version Gloxi 0.2 included in the alpha works offline by default and does not fetch live weather forecasts or web search results inside chat."
-uk = "Попередня версія Gloxi 0.2 в альфі працює локально за замовчуванням і ще не отримує живі прогнози погоди чи результати вебпошуку в чаті."
-es = "La versión preliminar Gloxi 0.2 incluida en la alfa funciona sin conexión de forma predeterminada y todavía no consulta el tiempo ni búsquedas web en el chat."
+en = "Web search, news and exchange rates are switched off in the alpha. Weather works: it needs an internet connection, and Gloxi asks for permission first."
+uk = "Вебпошук, новини й курси валют в альфі вимкнені. Погода працює: потрібен інтернет, і Gloxi спершу питає дозволу."
+es = "La búsqueda web, las noticias y los tipos de cambio están desactivados en la alfa. El tiempo sí funciona: necesita conexión a Internet y Gloxi pide permiso antes."
 
 [limitation.workaround]
-en = "Use the built-in Weather app for forecasts and Firefox for web searches."
-uk = "Користуйтеся вбудованою програмою «Погода» для прогнозів і Firefox для пошуку в мережі."
-es = "Utilice la aplicación integrada Meteorología para el pronóstico y Firefox para búsquedas en la web."
+en = "Use Firefox for web searches, news and exchange rates."
+uk = "Для пошуку, новин і курсів валют користуйтеся Firefox."
+es = "Utilice Firefox para buscar en la web y consultar noticias y tipos de cambio."
 
 [[limitation]]
 id = "translation-without-madlad"
@@ -219,3 +219,95 @@ es = "Una partición personal separada se cifra junto con el sistema. Al instala
 en = "Copy your files to another disk or a backup before you reinstall, and restore them afterwards."
 uk = "Перед перевстановленням скопіюйте файли на інший диск чи в копію, а потім поверніть їх."
 es = "Copie sus archivos a otro disco o a una copia de seguridad antes de reinstalar y restáurelos después."
+
+[[limitation]]
+id = "gloxi-can-be-wrong"
+issue = "#1169"
+status = "open"
+severity = "medium"
+area = "gloxi"
+since = "2026-12-31"
+
+[limitation.title]
+en = "Gloxi can be wrong about what it has done"
+uk = "Gloxi може помилятися щодо того, що зробила"
+es = "Gloxi puede equivocarse sobre lo que ha hecho"
+
+[limitation.summary]
+en = "The local model can give wrong answers, and sometimes says it has changed or deleted a file when no action actually ran."
+uk = "Локальна модель може відповідати неправильно, а іноді каже, що змінила чи видалила файл, хоча жодна дія не виконувалась."
+es = "El modelo local puede dar respuestas erróneas y a veces dice que ha cambiado o borrado un archivo cuando no se ha ejecutado ninguna acción."
+
+[limitation.workaround]
+en = "Check the file yourself before relying on the answer, and report such cases."
+uk = "Перевіряйте файл самі, перш ніж покладатися на відповідь, і повідомляйте нам про такі випадки."
+es = "Compruebe el archivo antes de fiarse de la respuesta e infórmenos de estos casos."
+
+[[limitation]]
+id = "gloxi-panel-keyboard"
+issue = "#1175"
+status = "open"
+severity = "medium"
+area = "gloxi"
+since = "2026-12-31"
+
+[limitation.title]
+en = "Gloxi side panel: keyboard problems"
+uk = "Бічна панель Gloxi: вади з клавіатурою"
+es = "Panel lateral de Gloxi: problemas con el teclado"
+
+[limitation.summary]
+en = "With a non-Latin keyboard layout, such as Ukrainian, Ctrl+V and Ctrl+A do not work in the side panel. Its buttons cannot be reached from the input field with the keyboard."
+uk = "З нелатинською розкладкою, зокрема українською, у бічній панелі не працюють Ctrl+V і Ctrl+A. До її кнопок не можна дійти клавіатурою з поля вводу."
+es = "Con una distribución de teclado no latina, como la ucraniana, Ctrl+V y Ctrl+A no funcionan en el panel lateral. No se puede llegar a sus botones con el teclado desde el campo de texto."
+
+[limitation.workaround]
+en = "Switch to the English layout for these shortcuts, click the buttons with the mouse, or use the Gloxi window."
+uk = "Для цих скорочень перемкніть розкладку на англійську, натискайте кнопки мишею або користуйтеся вікном Gloxi."
+es = "Cambie a la distribución inglesa para estos atajos, pulse los botones con el ratón o use la ventana de Gloxi."
+
+[[limitation]]
+id = "gloxi-long-texts"
+issue = "#1063"
+status = "open"
+severity = "low"
+area = "gloxi"
+since = "2026-12-31"
+
+[limitation.title]
+en = "Gloxi reads long texts only in excerpts"
+uk = "Довгі тексти Gloxi читає лише уривками"
+es = "Gloxi solo lee fragmentos de los textos largos"
+
+[limitation.summary]
+en = "The local model has a small context. From a long text or file Gloxi takes the passages that match your question, so it can miss details elsewhere."
+uk = "У локальної моделі малий контекст. З довгого тексту чи файлу Gloxi бере уривки, що відповідають запитанню, тож може пропустити подробиці з інших місць."
+es = "El modelo local tiene un contexto pequeño. De un texto o archivo largo, Gloxi toma los fragmentos relacionados con su pregunta, por lo que puede omitir detalles de otras partes."
+
+[limitation.workaround]
+en = "Ask about one specific thing at a time, or split the text into parts."
+uk = "Питайте про одну конкретну річ за раз або діліть текст на частини."
+es = "Pregunte por una cosa concreta cada vez o divida el texto en partes."
+
+[[limitation]]
+id = "nvidia-untested"
+issue = "#506"
+status = "open"
+severity = "medium"
+area = "hardware"
+since = "2026-12-31"
+
+[limitation.title]
+en = "NVIDIA graphics have not been tested"
+uk = "Графіку NVIDIA ще не перевірено"
+es = "Las gráficas NVIDIA no se han probado"
+
+[limitation.summary]
+en = "The image contains only the open NVIDIA driver and has not been tried on such cards. On cards older than the RTX 20 series Gloxi runs on the processor and is slower."
+uk = "В образі є лише відкритий драйвер NVIDIA, і на таких картах його ще не пробували. На картах, старіших за серію RTX 20, Gloxi працює на процесорі й повільніше."
+es = "La imagen solo incluye el controlador abierto de NVIDIA y no se ha probado en estas tarjetas. En tarjetas anteriores a la serie RTX 20, Gloxi funciona en el procesador y es más lento."
+
+[limitation.workaround]
+en = "Tell us your graphics card model and how it behaved, with the vilna-hw-report output."
+uk = "Напишіть нам модель відеокарти й як вона себе поводила, з виводом vilna-hw-report."
+es = "Indíquenos el modelo de su tarjeta y cómo se comportó, con la salida de vilna-hw-report."

@@ -8,17 +8,21 @@ Release: **Vilna Blavet Alpha** · Updated: **2026-12-31** · Tracking issue: [#
 
 Every open limitation is listed below. Open limitations are never hidden from this page.
 
-## Open limitations (9)
+## Open limitations (13)
 
 | ID | Limitation | Area | Severity | Issue | Since |
 | --- | --- | --- | --- | --- | --- |
 | `secure-boot-alpha` | Secure Boot is not yet supported in the alpha | Boot & updates | High | [#492](https://github.com/StDenis1980/VilnaOS/issues/492) | 2026-12-15 |
 | `encrypted-home-not-kept-on-reinstall` | An encrypted home partition cannot be kept when you reinstall | Installer | Medium | [#1194](https://github.com/StDenis1980/VilnaOS/issues/1194) | 2026-12-31 |
-| `gloxi-8gb-first-answer` | First Gloxi answer can be slow on 8 GB of RAM | Gloxi | Medium | [#496](https://github.com/StDenis1980/VilnaOS/issues/496) | 2026-12-15 |
+| `gloxi-8gb-first-answer` | Gloxi is slow to start on 8 GB of RAM | Gloxi | Medium | [#496](https://github.com/StDenis1980/VilnaOS/issues/496) | 2026-12-15 |
+| `gloxi-can-be-wrong` | Gloxi can be wrong about what it has done | Gloxi | Medium | [#1169](https://github.com/StDenis1980/VilnaOS/issues/1169) | 2026-12-31 |
+| `gloxi-panel-keyboard` | Gloxi side panel: keyboard problems | Gloxi | Medium | [#1175](https://github.com/StDenis1980/VilnaOS/issues/1175) | 2026-12-31 |
+| `nvidia-untested` | NVIDIA graphics have not been tested | Hardware | Medium | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-31 |
 | `suspend-and-lid-close` | Suspend and lid-close are unreliable on some laptops | Hardware | Medium | [#486](https://github.com/StDenis1980/VilnaOS/issues/486) | 2026-12-15 |
 | `call-recording-deferred-to-beta` | Call recording is deferred to beta | Gloxi | Low | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
 | `fingerprint-closed-module` | Fingerprint readers with proprietary modules may not work | Hardware | Low | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
-| `gloxi-no-weather-search` | Gloxi 0.2 does not include live weather or web search | Gloxi | Low | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
+| `gloxi-long-texts` | Gloxi reads long texts only in excerpts | Gloxi | Low | [#1063](https://github.com/StDenis1980/VilnaOS/issues/1063) | 2026-12-31 |
+| `gloxi-no-web-search` | Gloxi does not search the web by default | Gloxi | Low | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
 | `top-bar-island-deferred-to-beta` | Top bar status island is deferred to beta | Desktop | Low | [#199](https://github.com/StDenis1980/VilnaOS/issues/199) | 2026-12-15 |
 | `translation-without-madlad` | Offline translation quality is limited without MADLAD | Gloxi | Low | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
 
@@ -32,7 +36,7 @@ Every open limitation is listed below. Open limitations are never hidden from th
 - **Public issue:** [#492](https://github.com/StDenis1980/VilnaOS/issues/492)
 - **Recorded:** 2026-12-15
 
-The alpha image does not yet boot with UEFI Secure Boot enabled. Support for Secure Boot with install, update and rollback is still in progress.
+Installation, updates and rollback with UEFI Secure Boot enabled have not yet passed our checks on real hardware.
 
 **Workaround:** Disable Secure Boot in your computer's UEFI firmware settings before installing the alpha.
 
@@ -48,7 +52,7 @@ A separate home partition is encrypted together with the system. When you instal
 
 **Workaround:** Copy your files to another disk or a backup before you reinstall, and restore them afterwards.
 
-### First Gloxi answer can be slow on 8 GB of RAM (`gloxi-8gb-first-answer`)
+### Gloxi is slow to start on 8 GB of RAM (`gloxi-8gb-first-answer`)
 
 - **Status:** Open
 - **Area:** Gloxi
@@ -56,9 +60,45 @@ A separate home partition is encrypted together with the system. When you instal
 - **Public issue:** [#496](https://github.com/StDenis1980/VilnaOS/issues/496)
 - **Recorded:** 2026-12-15
 
-On computers with 8 GB of memory, loading the local model for the first Gloxi answer can take tens of seconds. Real-hardware measurements on 8 GB are still ongoing.
+On computers with 8 GB of memory, loading the local model for the first Gloxi answer can take tens of seconds. With many heavy browser tabs open, the system may close a tab to stay responsive. Real-hardware measurements on 8 GB are still ongoing.
 
 **Workaround:** Wait for the initial model load to complete, close memory-heavy apps first, or test on a computer with 16 GB of RAM if available.
+
+### Gloxi can be wrong about what it has done (`gloxi-can-be-wrong`)
+
+- **Status:** Open
+- **Area:** Gloxi
+- **Severity:** Medium
+- **Public issue:** [#1169](https://github.com/StDenis1980/VilnaOS/issues/1169)
+- **Recorded:** 2026-12-31
+
+The local model can give wrong answers, and sometimes says it has changed or deleted a file when no action actually ran.
+
+**Workaround:** Check the file yourself before relying on the answer, and report such cases.
+
+### Gloxi side panel: keyboard problems (`gloxi-panel-keyboard`)
+
+- **Status:** Open
+- **Area:** Gloxi
+- **Severity:** Medium
+- **Public issue:** [#1175](https://github.com/StDenis1980/VilnaOS/issues/1175)
+- **Recorded:** 2026-12-31
+
+With a non-Latin keyboard layout, such as Ukrainian, Ctrl+V and Ctrl+A do not work in the side panel. Its buttons cannot be reached from the input field with the keyboard.
+
+**Workaround:** Switch to the English layout for these shortcuts, click the buttons with the mouse, or use the Gloxi window.
+
+### NVIDIA graphics have not been tested (`nvidia-untested`)
+
+- **Status:** Open
+- **Area:** Hardware
+- **Severity:** Medium
+- **Public issue:** [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
+- **Recorded:** 2026-12-31
+
+The image contains only the open NVIDIA driver and has not been tried on such cards. On cards older than the RTX 20 series Gloxi runs on the processor and is slower.
+
+**Workaround:** Tell us your graphics card model and how it behaved, with the vilna-hw-report output.
 
 ### Suspend and lid-close are unreliable on some laptops (`suspend-and-lid-close`)
 
@@ -96,7 +136,19 @@ Fingerprint sensors that require proprietary vendor firmware or drivers are not 
 
 **Workaround:** Sign in with your account password and share the anonymised vilna-hw-report output if you want your sensor model recorded.
 
-### Gloxi 0.2 does not include live weather or web search (`gloxi-no-weather-search`)
+### Gloxi reads long texts only in excerpts (`gloxi-long-texts`)
+
+- **Status:** Open
+- **Area:** Gloxi
+- **Severity:** Low
+- **Public issue:** [#1063](https://github.com/StDenis1980/VilnaOS/issues/1063)
+- **Recorded:** 2026-12-31
+
+The local model has a small context. From a long text or file Gloxi takes the passages that match your question, so it can miss details elsewhere.
+
+**Workaround:** Ask about one specific thing at a time, or split the text into parts.
+
+### Gloxi does not search the web by default (`gloxi-no-web-search`)
 
 - **Status:** Open
 - **Area:** Gloxi
@@ -104,9 +156,9 @@ Fingerprint sensors that require proprietary vendor firmware or drivers are not 
 - **Public issue:** [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
 - **Recorded:** 2026-12-15
 
-The preview version Gloxi 0.2 included in the alpha works offline by default and does not fetch live weather forecasts or web search results inside chat.
+Web search, news and exchange rates are switched off in the alpha. Weather works: it needs an internet connection, and Gloxi asks for permission first.
 
-**Workaround:** Use the built-in Weather app for forecasts and Firefox for web searches.
+**Workaround:** Use Firefox for web searches, news and exchange rates.
 
 ### Top bar status island is deferred to beta (`top-bar-island-deferred-to-beta`)
 
