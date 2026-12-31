@@ -194,7 +194,7 @@ dl.facts dd { margin: 0; }
 @media (max-width: 760px) { .feature { grid-template-columns: 1fr; } }
 .illus { position: relative; margin: 0; container-type: inline-size; }
 .illus img { width: 100%; height: auto; display: block; }
-.illus .ov { position: absolute; font-weight: 700; line-height: 1; white-space: nowrap; color: #eef2f8; }
+.illus .ov { position: absolute; font-weight: 700; line-height: 1; white-space: nowrap; color: #172033; }
 .illus .ov-title { left: 58.33%; top: 45.4%; font-size: 2.6cqw; }
 .illus .ov-refuse, .illus .ov-allow { top: 72.5%; height: 7%; display: flex; align-items: center; justify-content: center; font-size: 1.7cqw; }
 .illus .ov-refuse { left: 58.33%; width: 15.5%; }
@@ -204,11 +204,11 @@ dl.facts dd { margin: 0; }
 .sandro-badge { position: relative; width: 320px; max-width: 100%; margin: 0 0 32px; container-type: inline-size; }
 .sandro-badge img { width: 100%; height: auto; display: block; }
 .sandro-badge .bt { position: absolute; left: 36.56%; white-space: nowrap; line-height: 1; }
-.sandro-badge .bt1 { top: 52.9%; font-size: 4.06cqw; font-weight: 700; color: #eef2f8; }
-.sandro-badge .bt2 { top: 69.6%; font-size: 3.75cqw; color: #a9b6cc; }
+.sandro-badge .bt1 { top: 52.9%; font-size: 4.06cqw; font-weight: 700; color: #172033; }
+.sandro-badge .bt2 { top: 69.6%; font-size: 3.75cqw; color: #4f5a75; }
 
 /* The Gloxi and Blavet marks have a cream ring drawn for a dark ground. */
-.hero img[src="/assets/gloxi.svg"], .hero img[src="/assets/blavet.svg"] { background: var(--ink); border-radius: 50%; padding: 12px; }
+.hero img[src="/assets/gloxi.svg"] { background: var(--surface); border: 1px solid var(--line); border-radius: 50%; padding: 12px; }
 
 nav.site { align-items: center; }
 nav.site a.cta { background: var(--blue); color: #fff; font-weight: 700; border-radius: 10px; padding: 5px 14px; }
