@@ -1096,6 +1096,9 @@ msgstr "Gloxi ja no treballarà en {folder} sense preguntar. No s’hi suprimix 
 msgid "Access removed."
 msgstr "S’ha llevat l’accés."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Premeu primer Tab i després Retorn, o feu clic al botó amb el ratolí."
+
 msgid "File"
 msgstr "Fitxer"
 

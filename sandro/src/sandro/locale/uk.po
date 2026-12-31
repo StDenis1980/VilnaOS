@@ -1095,6 +1095,9 @@ msgstr "Gloxi більше не працюватиме в теці {folder} бе
 msgid "Access removed."
 msgstr "Доступ забрано."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Спершу натисніть Tab, а потім Enter, або клацніть кнопку мишею."
+
 msgid "File"
 msgstr "Файл"
 
