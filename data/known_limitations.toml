@@ -10,7 +10,7 @@
 version = 1
 release = "Vilna Blavet Alpha"
 issue = "#506"
-updated = "2026-12-22"
+updated = "2026-12-31"
 repo_url = "https://github.com/StDenis1980/VilnaOS"
 
 [[limitation]]
@@ -196,3 +196,26 @@ es = "La isla de estado personalizada en la barra superior no forma parte de la 
 en = "Use the standard GNOME top bar indicators and notification tray."
 uk = "Користуйтеся стандартними індикаторами верхньої панелі GNOME і панеллю сповіщень."
 es = "Utilice los indicadores estándar de la barra superior de GNOME y la bandeja de notificaciones."
+
+[[limitation]]
+id = "encrypted-home-not-kept-on-reinstall"
+issue = "#1194"
+status = "open"
+severity = "medium"
+area = "installer"
+since = "2026-12-31"
+
+[limitation.title]
+en = "An encrypted home partition cannot be kept when you reinstall"
+uk = "Зашифрований розділ домашніх тек не можна залишити при перевстановленні"
+es = "No se puede conservar una partición personal cifrada al reinstalar"
+
+[limitation.summary]
+en = "A separate home partition is encrypted together with the system. When you install Vilna again, the partition editor can only format it; only an unencrypted Linux partition can keep its files."
+uk = "Окремий розділ домашніх тек шифрується разом із системою. При повторному встановленні Вільна редактор розділів може його лише відформатувати; зберегти файли можна тільки на незашифрованому розділі Linux."
+es = "Una partición personal separada se cifra junto con el sistema. Al instalar Vilna de nuevo, el editor de particiones solo puede formatearla; solo una partición Linux sin cifrar conserva sus archivos."
+
+[limitation.workaround]
+en = "Copy your files to another disk or a backup before you reinstall, and restore them afterwards."
+uk = "Перед перевстановленням скопіюйте файли на інший диск чи в копію, а потім поверніть їх."
+es = "Copie sus archivos a otro disco o a una copia de seguridad antes de reinstalar y restáurelos después."

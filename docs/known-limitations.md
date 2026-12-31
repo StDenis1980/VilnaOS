@@ -4,15 +4,16 @@
 
 **English** · [Українська](known-limitations.uk.md) · [Español](known-limitations.es.md)
 
-Release: **Vilna Blavet Alpha** · Updated: **2026-12-22** · Tracking issue: [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
+Release: **Vilna Blavet Alpha** · Updated: **2026-12-31** · Tracking issue: [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
 
 Every open limitation is listed below. Open limitations are never hidden from this page.
 
-## Open limitations (8)
+## Open limitations (9)
 
 | ID | Limitation | Area | Severity | Issue | Since |
 | --- | --- | --- | --- | --- | --- |
 | `secure-boot-alpha` | Secure Boot is not yet supported in the alpha | Boot & updates | High | [#492](https://github.com/StDenis1980/VilnaOS/issues/492) | 2026-12-15 |
+| `encrypted-home-not-kept-on-reinstall` | An encrypted home partition cannot be kept when you reinstall | Installer | Medium | [#1194](https://github.com/StDenis1980/VilnaOS/issues/1194) | 2026-12-31 |
 | `gloxi-8gb-first-answer` | First Gloxi answer can be slow on 8 GB of RAM | Gloxi | Medium | [#496](https://github.com/StDenis1980/VilnaOS/issues/496) | 2026-12-15 |
 | `suspend-and-lid-close` | Suspend and lid-close are unreliable on some laptops | Hardware | Medium | [#486](https://github.com/StDenis1980/VilnaOS/issues/486) | 2026-12-15 |
 | `call-recording-deferred-to-beta` | Call recording is deferred to beta | Gloxi | Low | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
@@ -34,6 +35,18 @@ Every open limitation is listed below. Open limitations are never hidden from th
 The alpha image does not yet boot with UEFI Secure Boot enabled. Support for Secure Boot with install, update and rollback is still in progress.
 
 **Workaround:** Disable Secure Boot in your computer's UEFI firmware settings before installing the alpha.
+
+### An encrypted home partition cannot be kept when you reinstall (`encrypted-home-not-kept-on-reinstall`)
+
+- **Status:** Open
+- **Area:** Installer
+- **Severity:** Medium
+- **Public issue:** [#1194](https://github.com/StDenis1980/VilnaOS/issues/1194)
+- **Recorded:** 2026-12-31
+
+A separate home partition is encrypted together with the system. When you install Vilna again, the partition editor can only format it; only an unencrypted Linux partition can keep its files.
+
+**Workaround:** Copy your files to another disk or a backup before you reinstall, and restore them afterwards.
 
 ### First Gloxi answer can be slow on 8 GB of RAM (`gloxi-8gb-first-answer`)
 

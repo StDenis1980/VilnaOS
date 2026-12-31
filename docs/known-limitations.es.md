@@ -4,15 +4,16 @@
 
 [English](known-limitations.md) · [Українська](known-limitations.uk.md) · **Español**
 
-Versión: **Vilna Blavet Alpha** · Actualizado: **2026-12-22** · Incidencia: [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
+Versión: **Vilna Blavet Alpha** · Actualizado: **2026-12-31** · Incidencia: [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
 
 Todas las limitaciones abiertas se muestran a continuación. Las limitaciones abiertas nunca se ocultan de esta página.
 
-## Limitaciones abiertas (8)
+## Limitaciones abiertas (9)
 
 | ID | Limitación | Área | Gravedad | Incidencia | Desde |
 | --- | --- | --- | --- | --- | --- |
 | `secure-boot-alpha` | Secure Boot aún no es compatible en la versión alfa | Arranque y actualizaciones | Alta | [#492](https://github.com/StDenis1980/VilnaOS/issues/492) | 2026-12-15 |
+| `encrypted-home-not-kept-on-reinstall` | No se puede conservar una partición personal cifrada al reinstalar | Instalador | Media | [#1194](https://github.com/StDenis1980/VilnaOS/issues/1194) | 2026-12-31 |
 | `gloxi-8gb-first-answer` | La primera respuesta de Gloxi puede ser lenta con 8 GB de memoria | Gloxi | Media | [#496](https://github.com/StDenis1980/VilnaOS/issues/496) | 2026-12-15 |
 | `suspend-and-lid-close` | La suspensión y el cierre de la tapa no son fiables en algunos portátiles | Hardware | Media | [#486](https://github.com/StDenis1980/VilnaOS/issues/486) | 2026-12-15 |
 | `call-recording-deferred-to-beta` | La grabación de llamadas se pospone a la beta | Gloxi | Baja | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
@@ -34,6 +35,18 @@ Todas las limitaciones abiertas se muestran a continuación. Las limitaciones ab
 La imagen alfa todavía no arranca con UEFI Secure Boot activado. El soporte de Secure Boot para instalación, actualizaciones y reversión sigue en desarrollo.
 
 **Solución temporal:** Desactive Secure Boot en la configuración del firmware UEFI antes de instalar la versión alfa.
+
+### No se puede conservar una partición personal cifrada al reinstalar (`encrypted-home-not-kept-on-reinstall`)
+
+- **Estado:** Abierta
+- **Área:** Instalador
+- **Gravedad:** Media
+- **Incidencia pública:** [#1194](https://github.com/StDenis1980/VilnaOS/issues/1194)
+- **Registrada:** 2026-12-31
+
+Una partición personal separada se cifra junto con el sistema. Al instalar Vilna de nuevo, el editor de particiones solo puede formatearla; solo una partición Linux sin cifrar conserva sus archivos.
+
+**Solución temporal:** Copie sus archivos a otro disco o a una copia de seguridad antes de reinstalar y restáurelos después.
 
 ### La primera respuesta de Gloxi puede ser lenta con 8 GB de memoria (`gloxi-8gb-first-answer`)
 
