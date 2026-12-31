@@ -26,6 +26,7 @@ import os
 import pwd
 import re
 import stat
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -36,6 +37,10 @@ _UNIT = re.compile(r"(?:^|/)vilna-mcp-apps@([0-9]{1,10})\.service(?:/|$)")
 # Tests and callers outside the unit may name the folder directly.
 USER_DIR_ENV = "VILNA_APPS_USER_FLATPAK"
 SERVICE_HOME = "/var/cache/vilna-mcp-apps"
+# The list the person's own unit wrote for the tool (vilna-mcp-apps-mine@.service):
+# the tool itself sees no home folders.
+USER_LIST_ENV = "VILNA_APPS_USER_LIST"
+MAX_USER_LIST_BYTES = 256 * 1024
 
 MAX_DIR_ENTRIES = 10_000
 MAX_LIST_BYTES = 8 * 1024 * 1024
@@ -101,6 +106,52 @@ def user_app_ids(user_dir: Path | str | None) -> set[str]:
     except OSError:
         return set()
     return found
+
+
+def write_user_list(path: Path | str, user_dir: Path | str | None) -> None:
+    """Write the ids of the apps in ``user_dir``, one a line, for the tool to read.
+
+    Runs as the person. The file appears whole or not at all.
+    """
+    target = Path(path)
+    ids = sorted(user_app_ids(user_dir))
+    fd, name = tempfile.mkstemp(dir=target.parent, prefix=".apps-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write("".join(f"{i}\n" for i in ids))
+            # The unit's group is the tool's (vilna-apps): it reads, others do not.
+            os.fchmod(f.fileno(), 0o640)
+        os.replace(name, target)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
+
+
+def read_user_list(path: Path | str) -> set[str]:
+    """App ids from the file of ``write_user_list``; empty when it cannot be read.
+
+    The person owns the file, so it is read as untrusted: a regular file only,
+    no symbolic link, no more than ``MAX_USER_LIST_BYTES``, app ids only.
+    """
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as f:
+            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+                return set()
+            data = f.read(MAX_USER_LIST_BYTES)
+    except OSError:
+        return set()
+    lines = data.decode("utf-8", "replace").split("\n")
+    return {line for line in lines if is_app_id(line) and not is_runtime_id(line)}
+
+
+def person_app_ids(environ: dict[str, str] | None = None) -> set[str]:
+    """The person's own apps: from the list file when one is named, else the folder."""
+    env = os.environ if environ is None else environ
+    named = env.get(USER_LIST_ENV)
+    if named:
+        return read_user_list(named)
+    return user_app_ids(person_user_dir(environ=env))
 
 
 def person_uid_from_cgroup(text: str) -> int | None:

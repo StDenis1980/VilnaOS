@@ -17,7 +17,7 @@ import sys
 from collections.abc import Callable
 from typing import Any, TextIO
 
-from vilna_mcp_apps import __version__
+from vilna_mcp_apps import __version__, user_installs
 from vilna_mcp_apps.apps import (
     ALLOWED_REMOTES,
     MAX_QUERY_CHARS,
@@ -355,7 +355,16 @@ def demo_apps() -> Apps:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vilna-mcp-apps")
     p.add_argument("--memory", action="store_true", help="a small catalogue in memory (tests)")
+    p.add_argument(
+        "--write-user-apps",
+        metavar="FILE",
+        help="write the apps installed for the person only to FILE and stop",
+    )
     args = p.parse_args(argv)
+    if args.write_user_apps:
+        # Runs as the person (vilna-mcp-apps-mine@.service): no libflatpak needed.
+        user_installs.write_user_list(args.write_user_apps, user_installs.person_user_dir())
+        return 0
     if args.memory:
         apps = demo_apps()
     else:

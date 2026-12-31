@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The apps the person with uid %i installed for themselves only (flatpak
+# --user, VilnaOS #943). The "programs" tool (vilna-mcp-apps@) runs as
+# vilna-apps and sees no home folders, so this unit, which runs as the person,
+# writes the ids of those apps to /run for it before it starts. Nothing else:
+# ids only, readable by the person and the group vilna-apps.
+[Unit]
+Description=List of the own apps of uid %i for the programs tool of Sandro
+
+[Service]
+Type=oneshot
+User=%i
+Group=vilna-apps
+RuntimeDirectory=vilna-mcp-apps-mine/%i
+RuntimeDirectoryMode=0750
+# The list stays for the tool after this unit has finished.
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/vilna-mcp-apps --write-user-apps /run/vilna-mcp-apps-mine/%i/apps
+TimeoutStartSec=20
+
+# Reads the person's home, writes only its folder in /run; no network.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+InaccessiblePaths=-/run/dbus
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
