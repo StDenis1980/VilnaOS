@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The offline reference on the system Vilna is built from (#939): download the
+# Ukrainian set from Kiwix as a person does (SHA-256 checked), then start the
+# real unit under systemd and ask it, with Tumbleweed's own kiwix-serve.
+name: Reference on Tumbleweed
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "mcp/reference/**"
+      - "sandro/systemd/vilna-mcp-reference@.service"
+      - ".github/scripts/reference-unit.py"
+      - ".github/workflows/reference-tumbleweed.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: A Tumbleweed with systemd and kiwix-tools
+        run: |
+          printf '%s\n' \
+            'FROM opensuse/tumbleweed' \
+            'RUN for i in 1 2 3 4 5; do zypper -n --gpg-auto-import-keys install --no-recommends systemd kiwix-tools python3 shadow util-linux && exit 0; sleep $((i * 60)); zypper -n clean --metadata; done; exit 1' \
+            'CMD ["/usr/lib/systemd/systemd"]' | docker build -t reference-tw -
+          docker run -d --name tw --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            --tmpfs /run -v "$PWD:/src:ro" reference-tw
+          docker exec tw sh -c 'for i in $(seq 60); do systemctl is-system-running 2>/dev/null | grep -qE "running|degraded" && exit 0; sleep 1; done; systemctl --failed; exit 1'
+          docker exec tw rpm -q kiwix-tools systemd python3
+      - name: Install the tool and its unit
+        run: |
+          docker exec tw sh -ec '
+            useradd -m -u 1000 person
+            cp -r /src/mcp/reference/src/vilna_mcp_reference /usr/local/lib/
+            for tool in "vilna-mcp-reference server" "vilna-reference download"; do
+              set -- $tool
+              printf "#!/bin/sh\nPYTHONPATH=/usr/local/lib exec python3 -m vilna_mcp_reference.%s \"\$@\"\n" "$2" > "/usr/bin/$1"
+              chmod 755 "/usr/bin/$1"
+            done
+            cp "/src/sandro/systemd/vilna-mcp-reference@.service" /usr/lib/systemd/system/
+            systemctl daemon-reload'
+      - name: Download the Ukrainian set from Kiwix, after "yes"
+        run: >
+          docker exec tw su - person -c
+          "printf 'y\n' | script -qec 'vilna-reference get uk' /dev/null && vilna-reference list"
+      - name: Ask the unit
+        run: >
+          docker exec tw python3 /src/.github/scripts/reference-unit.py 1000
+          "Київ" "що таке фотосинтез" "хто такий Іван Франко" "значення слова веселка"
