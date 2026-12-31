@@ -458,7 +458,7 @@
   "tm_other_h": "Kitų ženklai",
   "tm_other_p": "Vilna OS kuriama iš openSUSE Tumbleweed paketų ir Aeon Desktop pagrindu, tačiau nėra oficialus openSUSE, SUSE, Aeon, GNOME Foundation ar Mozilla produktas ir jų neremiama. openSUSE yra SUSE LLC prekės ženklas. Linux yra registruotasis Linus Torvalds prekės ženklas.",
   "tm_req_h": "Prašymai",
-  "tm_req_p": "Norėdami paprašyti leidimo, parašykite mums per atsiliepimų formą ir nurodykite, kaip jums atsakyti.",
+  "tm_req_p": "Norėdami paprašyti leidimo, parašykite mums adresu <a href=\"mailto:hello@vilnaos.com\">hello@vilnaos.com</a>.",
   "tm_req_btn": "Parašykite mums",
   "tm_source_p": "Struktūra iš dalies remiasi <a href=\"https://www.modeltrademarkguidelines.org\">Model Trademark Guidelines</a> (CC BY 4.0)."
 }

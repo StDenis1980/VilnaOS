@@ -458,7 +458,7 @@
   "tm_other_h": "Cizí známky",
   "tm_other_p": "Vilna OS se sestavuje z balíčků openSUSE Tumbleweed a na základě Aeon Desktop, ale není oficiálním produktem openSUSE, SUSE, Aeon, GNOME Foundation ani Mozilly a nemá jejich podporu. openSUSE je ochranná známka společnosti SUSE LLC. Linux je registrovaná ochranná známka Linuse Torvaldse.",
   "tm_req_h": "Žádosti",
-  "tm_req_p": "Chcete-li požádat o svolení, napište nám přes formulář zpětné vazby a uveďte, jak vám odpovědět.",
+  "tm_req_p": "Chcete-li požádat o svolení, napište nám na <a href=\"mailto:hello@vilnaos.com\">hello@vilnaos.com</a>.",
   "tm_req_btn": "Napište nám",
   "tm_source_p": "Struktura se částečně opírá o <a href=\"https://www.modeltrademarkguidelines.org\">Model Trademark Guidelines</a> (CC BY 4.0)."
 }

@@ -458,7 +458,7 @@
   "tm_other_h": "Marques de tiers",
   "tm_other_p": "Vilna OS est construit à partir de paquets openSUSE Tumbleweed et sur la base d’Aeon Desktop, mais n’est pas un produit officiel d’openSUSE, de SUSE, d’Aeon, de la GNOME Foundation ou de Mozilla et n’est pas approuvé par eux. openSUSE est une marque de SUSE LLC. Linux est une marque déposée de Linus Torvalds.",
   "tm_req_h": "Demandes",
-  "tm_req_p": "Pour demander une permission, écrivez-nous via le formulaire d’avis et indiquez comment vous répondre.",
+  "tm_req_p": "Pour demander une permission, écrivez-nous à <a href=\"mailto:hello@vilnaos.com\">hello@vilnaos.com</a>.",
   "tm_req_btn": "Écrivez-nous",
   "tm_source_p": "La structure s’appuie en partie sur les <a href=\"https://www.modeltrademarkguidelines.org\">Model Trademark Guidelines</a> (CC BY 4.0)."
 }
