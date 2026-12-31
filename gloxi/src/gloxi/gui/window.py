@@ -1792,6 +1792,7 @@ class GloxiApp(Adw.Application):
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
             freelance_recipes=settings.tools_freelance,
+            compound_requests=settings.tools_compound,
             translator=freelance.madlad_translator(settings.translate_engine)
             if settings.tools_freelance
             else None,

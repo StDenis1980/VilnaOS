@@ -125,6 +125,8 @@ pub struct Question {
     /// The outside agent that asks (ADR 0038), by Sandro's own record; `None`: Gloxi
     /// or Sandro itself. Only sandrod sets it.
     pub agent: Option<String>,
+    /// An undo Sandro itself started, not a request of Gloxi's (#1102).
+    pub own_undo: bool,
 }
 
 impl Question {
@@ -145,6 +147,7 @@ impl Question {
             "choices": self.choices.iter().map(|c| c.name()).collect::<Vec<_>>(),
             "content": self.content,
             "agent": self.agent,
+            "own_undo": self.own_undo,
         })
     }
 }
@@ -804,6 +807,7 @@ impl Gate {
                         .collect(),
                 )),
                 agent: None,
+                own_undo: false,
             };
             let answer = {
                 let _one = self
@@ -875,6 +879,7 @@ impl Gate {
             choices: vec![Answer::Once],
             content: None,
             agent: None,
+            own_undo: false,
         };
         let answer = {
             let _one = self
@@ -1513,6 +1518,7 @@ impl Gate {
             },
             content,
             agent: None,
+            own_undo: request.own_undo,
         };
         let answer = {
             // A poisoned lock still serialises; a broken dialog is a "no".
@@ -1873,7 +1879,10 @@ impl Gate {
             "arguments": arguments,
         });
         match parse_request(&params) {
-            Ok(request) => self.handle(&request, session),
+            Ok(mut request) => {
+                request.own_undo = true;
+                self.handle(&request, session)
+            }
             Err(_) => nothing(),
         }
     }
@@ -1945,7 +1954,10 @@ impl Gate {
             "arguments": arguments,
         });
         match parse_request(&params) {
-            Ok(request) => self.handle(&request, session),
+            Ok(mut request) => {
+                request.own_undo = true;
+                self.handle(&request, session)
+            }
             Err(e) => refuse("denied_error", format!("cannot undo: {e}")),
         }
     }

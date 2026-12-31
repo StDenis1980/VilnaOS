@@ -1082,6 +1082,7 @@ mod tests {
             choices,
             content: None,
             agent: None,
+            own_undo: false,
         }
     }
 

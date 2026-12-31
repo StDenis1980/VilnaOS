@@ -898,9 +898,6 @@ msgstr "Gloxi ha collegato una VPN"
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi ha scollegato una VPN"
 
-msgid "Undo action {action_id}"
-msgstr "Annulla l'azione {action_id}"
-
 # Other AI agents (ADR 0038)
 msgid "Agent revoked."
 msgstr "Agente revocato."
@@ -1095,6 +1092,9 @@ msgstr "Gloxi non lavorerà più in {folder} senza chiedere. Nulla viene elimina
 msgid "Access removed."
 msgstr "Accesso rimosso."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Premi prima Tab e poi Invio, oppure fai clic sul pulsante con il mouse."
+
 msgid "File"
 msgstr "File"
 
@@ -1160,3 +1160,18 @@ msgstr "lo stato precedente è conservato per {days} giorni; annulla in «Permes
 
 msgid "Say what a change to a file would do"
 msgstr "Dire che cosa farebbe una modifica a un file"
+
+msgid "this file was created by that change, so it will be removed"
+msgstr "questo file è stato creato da quella modifica, quindi verrà rimosso"
+
+msgid "the file is not there now and will come back"
+msgstr "il file ora non c'è e tornerà"
+
+msgid "Undo an earlier change"
+msgstr "Annulla una modifica precedente"
+
+msgid "What will change:"
+msgstr "Cosa cambierà:"
+
+msgid "The change was undone"
+msgstr "La modifica è stata annullata"

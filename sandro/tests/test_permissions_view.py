@@ -135,7 +135,7 @@ def test_an_undo_from_snapshots_marks_the_action_undone(ukrainian):
     acts = {a.action_id: a for a in view.actions([*change("a1", "zvit.odt"), *undo])}
     assert acts["a1"].undone_by == "u1"
     assert acts["u1"].can_undo(NOW)
-    assert view.title(acts["u1"]) == "Gloxi повернув файли зі знімка: zvit.odt"
+    assert view.title(acts["u1"]) == "Зміну скасовано: zvit.odt"
 
 
 def test_plain_language(ukrainian):
@@ -347,3 +347,25 @@ def test_an_allowed_folder_is_listed_and_can_be_taken_back(tmp_path: Path) -> No
     assert lite.folders() == [str(tmp_path / "Photos")]
     assert lite.release_folder(str(tmp_path / "Photos")) is True
     assert lite.folders() == []
+
+
+def test_an_action_is_not_done_before_its_result_and_a_move_names_files(ukrainian):
+    asked = [
+        rec(
+            "request",
+            "m1",
+            {
+                "tool": FILES,
+                "operation": "move",
+                "resources": [
+                    f"file:///home/ola/Documents{p}"
+                    for p in ("", "/a.txt", "/b.txt", "/x/a.txt", "/x/b.txt")
+                ],
+                "reason": "tidy",
+            },
+        )
+    ]
+    a = view.actions(asked)[0]
+    title = view.title(a, ManifestRegistry.builtin())
+    assert not title.startswith("Gloxi перемістив")
+    assert title.endswith(": a.txt і ще 1")

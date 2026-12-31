@@ -90,6 +90,8 @@ pub struct ActionRequest {
     pub user_turn: Option<u64>,
     /// Passed through to the tool, never interpreted here.
     pub arguments: Map<String, Value>,
+    /// Set only by Sandro's own undo, never read from a request (#1102).
+    pub own_undo: bool,
 }
 
 /// `^[a-z0-9][a-z0-9_.-]{0,127}$`
@@ -171,6 +173,7 @@ pub fn parse_request(params: &Value) -> Result<ActionRequest, RequestError> {
     };
 
     Ok(ActionRequest {
+        own_undo: false,
         tool,
         operation,
         resources,

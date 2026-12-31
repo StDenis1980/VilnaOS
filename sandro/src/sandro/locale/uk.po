@@ -898,9 +898,6 @@ msgstr "Gloxi підключив VPN"
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi відключив VPN"
 
-msgid "Undo action {action_id}"
-msgstr "Скасувати дію {action_id}"
-
 # Other AI agents (ADR 0038)
 msgid "Agent revoked."
 msgstr "Агента відкликано."
@@ -1095,6 +1092,9 @@ msgstr "Gloxi більше не працюватиме в теці {folder} бе
 msgid "Access removed."
 msgstr "Доступ забрано."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Спершу натисніть Tab, а потім Enter, або клацніть кнопку мишею."
+
 msgid "File"
 msgstr "Файл"
 
@@ -1160,3 +1160,18 @@ msgstr "попередній стан зберігається {days} днів; 
 
 msgid "Say what a change to a file would do"
 msgstr "Сказати, що змінить дія з файлом"
+
+msgid "this file was created by that change, so it will be removed"
+msgstr "цей файл створила та зміна, тому його буде вилучено"
+
+msgid "the file is not there now and will come back"
+msgstr "зараз файла немає, і він повернеться"
+
+msgid "Undo an earlier change"
+msgstr "Скасувати попередню зміну"
+
+msgid "What will change:"
+msgstr "Що зміниться:"
+
+msgid "The change was undone"
+msgstr "Зміну скасовано"

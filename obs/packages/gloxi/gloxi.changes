@@ -1,9 +1,22 @@
 -------------------------------------------------------------------
-Thu Dec 31 01:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Thu Dec 31 03:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Gloxi is off in an account marked as a child's (vilna-child-account)
   until an administrator turns it on, and then works without the cloud and
   programs of other makers (VilnaOS #796, ADR 0042).
+
+-------------------------------------------------------------------
+Thu Dec 31 02:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A question about how to do something ("how do I ...?") is answered
+  instead of done (VilnaOS #1074).
+
+-------------------------------------------------------------------
+Wed Dec 30 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- "Find report.pdf and tell me what it is about" (uk, en, es, pl): Gloxi
+  finds the file, reads it and answers, and asks which one when several
+  match. Off by default ([tools] compound).
 
 -------------------------------------------------------------------
 Wed Dec 30 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

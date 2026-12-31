@@ -719,6 +719,7 @@ class Gate:
         if content is not None and now:
             content[NOW_DESCRIBED] = _short(now)
         question = Question(
+            own_undo=request.own_undo,
             summary=_(a.operation.summary),
             reason=request.reason,
             tool=request.tool,
@@ -909,7 +910,7 @@ class Gate:
             )
         except RequestError:
             return Outcome(new_action_id(), False, None, "denied_unknown", "nothing to undo")
-        return self.handle(request, session)
+        return self.handle(replace(request, own_undo=True), session)
 
     @staticmethod
     def _describe(request: ActionRequest, session: SessionState) -> dict[str, Any]:

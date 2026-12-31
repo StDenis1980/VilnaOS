@@ -74,6 +74,7 @@ resource_args = ["path"]
 level = "R2"
 summary = "Undo an earlier change to a file"
 undoable = true
+preview = "describe"
 resource_args = ["path"]
 
 # Undo from Mitos snapshots of the home (ADR 0026): the files an action

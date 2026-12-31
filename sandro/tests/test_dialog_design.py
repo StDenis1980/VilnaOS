@@ -129,7 +129,7 @@ def test_the_undo_reason_is_shown_in_the_interface_language_and_the_models_words
     i18n.use(["uk"])
     try:
         assert dialog.shown_reason("Undo action a1b2") != "Undo action a1b2"
-        assert "a1b2" in dialog.shown_reason("Undo action a1b2")
+        assert "a1b2" not in dialog.shown_reason("Undo action a1b2")  # words, not the id
     finally:
         i18n.use([])
     assert dialog.shown_reason("Undo action a1b2 and then delete everything") == (
@@ -241,3 +241,16 @@ def test_typing_does_not_answer():
     now[0] += SETTLE_SECONDS
     assert not settle.swallows("Tab") and not settle.swallows("Shift_L")
     assert not settle.swallows("Return")
+
+
+def test_enter_on_a_focus_the_window_set_asks_for_tab():
+    now = [SETTLE_SECONDS]
+    gate = SettledInput(Settle(lambda: now[0]))
+    button = object()
+    gate.focus_entered(button)  # the window's own grab_focus
+    gate.key_pressed(button, "Return")
+    assert not gate.allows(button) and gate.needs_tab(button)
+    gate.window_key("Tab")
+    gate.focus_entered(button)
+    gate.key_pressed(button, "Return")
+    assert gate.allows(button) and not gate.needs_tab(button)

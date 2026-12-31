@@ -128,6 +128,7 @@ TOOLS = [
             "folder": _PATH,
             "sources": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
             "destinations": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
+            "backup_id": {"type": "string"},
         },
         [],
         readOnlyHint=True,

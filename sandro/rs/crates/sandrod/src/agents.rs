@@ -501,6 +501,7 @@ fn pairing_question(identity: &Identity) -> Question {
         choices: vec![Answer::Once, Answer::Always],
         content: None,
         agent: None,
+        own_undo: false,
     }
 }
 
@@ -724,6 +725,7 @@ pub fn person_method(
                     choices: vec![Answer::Once],
                     content: None,
                     agent: None,
+                    own_undo: false,
                 };
                 let answer = system.agents.ask(uid, &q, 120.0);
                 if answer != Answer::Once {

@@ -898,9 +898,6 @@ msgstr "Gloxi hat ein VPN verbunden"
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi hat ein VPN getrennt"
 
-msgid "Undo action {action_id}"
-msgstr "Aktion {action_id} rückgängig machen"
-
 # Other AI agents (ADR 0038)
 msgid "Agent revoked."
 msgstr "Agent widerrufen."
@@ -1095,6 +1092,9 @@ msgstr "Gloxi arbeitet nicht mehr ohne Rückfrage in {folder}. Darin wird nichts
 msgid "Access removed."
 msgstr "Zugriff entzogen."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Drücken Sie zuerst Tab und dann die Eingabetaste, oder klicken Sie die Schaltfläche mit der Maus an."
+
 msgid "File"
 msgstr "Datei"
 
@@ -1160,3 +1160,18 @@ msgstr "der vorherige Stand wird {days} Tage aufbewahrt; rückgängig machen unt
 
 msgid "Say what a change to a file would do"
 msgstr "Sagen, was eine Änderung an einer Datei bewirken würde"
+
+msgid "this file was created by that change, so it will be removed"
+msgstr "diese Datei wurde durch jene Änderung erstellt und wird daher entfernt"
+
+msgid "the file is not there now and will come back"
+msgstr "die Datei ist zurzeit nicht da und kommt zurück"
+
+msgid "Undo an earlier change"
+msgstr "Eine frühere Änderung rückgängig machen"
+
+msgid "What will change:"
+msgstr "Was sich ändert:"
+
+msgid "The change was undone"
+msgstr "Die Änderung wurde rückgängig gemacht"
