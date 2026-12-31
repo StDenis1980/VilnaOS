@@ -509,7 +509,8 @@ fn run(args: &[String]) -> Result<(), String> {
                 let value: Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
                 let rules: Vec<String> = sandro_core::keros::scan(&value)
                     .into_iter()
-                    .map(|f| f.rule)
+                    // "?": only quoted, the model may clear it.
+                    .map(|f| if f.quoted { f.rule + "?" } else { f.rule })
                     .collect();
                 println!("{}", serde_json::json!(rules));
             }
