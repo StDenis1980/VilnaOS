@@ -716,7 +716,7 @@ stems = ["13 grudnia 2026", "zamknięty test"]
 
 [[source]]
 id = "vilna-pl-hardware"
-path = "site/src/i18n/pl.json"
+path = "docs/help-hardware.pl.md"
 heading = "Co najmniej 8 GB RAM"
 stems = ["8 GB RAM", "16 GB", "karta graficzna nie jest wymagana", "64-bitowy"]
 
@@ -788,7 +788,7 @@ stems = ["gruodžio 13", "uždaras bandymas"]
 
 [[source]]
 id = "vilna-lt-hardware"
-path = "site/src/i18n/lt.json"
+path = "docs/help-hardware.lt.md"
 heading = "Bent 8 GB operatyviosios atminties"
 stems = ["8 GB", "16 GB", "vaizdo plokštė nebūtina", "64 bitų"]
 
