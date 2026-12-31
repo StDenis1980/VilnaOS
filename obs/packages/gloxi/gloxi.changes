@@ -1,14 +1,21 @@
 -------------------------------------------------------------------
-Thu Dec 31 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Thu Dec 31 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - New gloxi-gtk --window and desktop action: open the Gloxi window
   also with the side panel on (VilnaOS #1160).
 
 -------------------------------------------------------------------
-Thu Dec 31 17:59:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Thu Dec 31 19:59:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Gloxi says so when its answer reports a file or other change that no
   action made (VilnaOS #1169).
+
+-------------------------------------------------------------------
+Thu Dec 31 13:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A long pasted text with a question about it no longer fails when Gloxi
+  adds Vilna's help to the message: the pasted text is cut to excerpts
+  (VilnaOS #1063).
 
 -------------------------------------------------------------------
 Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
