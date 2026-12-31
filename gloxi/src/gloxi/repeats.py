@@ -7,8 +7,10 @@ gloxi-bench, 2026-12-30). ``repeat_penalty`` does not stop it, because it looks
 only at the last few words. So the end of the answer is checked as it grows: the
 same passage several times in a row, to the letter, means it will not end.
 
-Only exact copies count; the numbers of a numbered list do not. A passage that
-merely says the same in other words is not caught.
+Only exact copies count; the numbers of a numbered list do not. A second look
+takes words said twice in a row as said once, for lines that each grow by the
+same words ("of the family of the family", #1162). A passage that merely says the
+same in other words is not caught.
 """
 
 from __future__ import annotations
@@ -28,6 +30,8 @@ TAIL = MIN_COPIES * MAX_PERIOD
 STEP = 100
 
 _LIST_NUMBER = re.compile(r"(?m)^([ \t]*)\d{1,4}(?=[.)] )")
+# Up to six words and their copies right after them, on one line.
+_ECHO = re.compile(r"((?: [^ \n]{1,20}){1,6}?)\1+(?![^ \n])")
 
 
 def repeating(text: str, min_chars: int = MIN_CHARS, *, words_only: bool = False) -> bool:
@@ -35,7 +39,11 @@ def repeating(text: str, min_chars: int = MIN_CHARS, *, words_only: bool = False
 
     ``words_only``: a passage without a single letter never counts.
     """
-    return _period(_LIST_NUMBER.sub(r"\1#", text[-TAIL:]), min_chars, words_only) is not None
+    plain = _LIST_NUMBER.sub(r"\1#", text[-TAIL:])
+    if _period(plain, min_chars, words_only) is not None:
+        return True
+    less = _ECHO.sub(r"\1", plain)
+    return less != plain and _period(less, min_chars, True) is not None
 
 
 def trimmed(text: str) -> str:
@@ -46,7 +54,12 @@ def trimmed(text: str) -> str:
     plain = _LIST_NUMBER.sub(r"\1#", text)
     period = _period(plain[-TAIL:], MIN_CHARS, False)
     if period is None:
-        return text
+        # Lines that grow: the echoes go first, then the copies of the lines.
+        less = _ECHO.sub(r"\1", plain)
+        period = _period(less[-TAIL:], MIN_CHARS, True)
+        if period is None:
+            return text
+        text, plain = _ECHO.sub(r"\1", text), less
     start = len(plain) - period
     while start and plain[start - 1] == plain[start - 1 + period]:
         start -= 1

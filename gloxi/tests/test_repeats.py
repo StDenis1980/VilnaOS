@@ -58,6 +58,16 @@ def test_the_person_is_told_why_the_answer_stopped():
     assert "не вмістилася" not in said
 
 
+def test_lines_that_grow_by_the_same_words_are_a_loop():
+    lines, tail = [], ""
+    for _ in range(30):
+        lines.append(f"- Verificar la clau de la casa{tail}  \n")
+        tail += " de la família"
+    events = _events("".join(lines))
+    assert isinstance(events[-1], Looped)
+    assert trimmed("".join(events[:-1])).count("Verificar") < 3
+
+
 def test_the_next_message_does_not_carry_the_loop():
     server = ScriptedLlamaServer("Ось порада. " + SENTENCE * 40, "Добре.")
     conv = conversation(server, None)
