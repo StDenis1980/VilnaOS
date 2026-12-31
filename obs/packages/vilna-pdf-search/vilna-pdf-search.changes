@@ -1,0 +1,5 @@
+-------------------------------------------------------------------
+Wed Dec 30 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package, 0.1.0~dev0: "Make a searchable PDF" from scans and
+  photos (OCRmyPDF and Tesseract; VilnaOS #1122)

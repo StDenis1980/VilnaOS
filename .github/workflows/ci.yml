@@ -978,6 +978,28 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
 
+  pdfsearch:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: pdfsearch
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd ghostscript
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # A missing program is then a failure, not a skip.
+      - run: VILNA_OCR_REQUIRED=1 uv run pytest
+
   mcp-settings:
     runs-on: ubuntu-latest
     timeout-minutes: 60
