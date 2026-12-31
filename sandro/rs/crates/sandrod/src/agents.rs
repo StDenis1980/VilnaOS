@@ -59,6 +59,9 @@ const MAX_AGENTS: usize = 64;
 const MAX_NAME: usize = 64;
 /// A longer key is cut and ends with a digest of the whole of it.
 const MAX_KEY: usize = 600;
+/// A command line this long or longer names nobody: a key made from a part of
+/// it would be shared with every other that starts the same way.
+const MAX_CMDLINE: u64 = 1 << 20;
 const MAX_FILE_BYTES: u64 = 256 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -124,12 +127,13 @@ fn file_name(path: &str) -> &str {
 
 /// Programs that run whatever their arguments say.
 fn is_interpreter(program: &str) -> bool {
-    program.starts_with("python")
-        || [
-            "node", "bun", "deno", "npx", "uv", "uvx", "sh", "bash", "zsh", "env", "ruby", "perl",
-            "java",
-        ]
-        .contains(&program)
+    // `python3.13`, `node22`, `ruby3.4`.
+    let base = program.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.' || c == '-');
+    [
+        "python", "node", "nodejs", "bun", "deno", "npx", "uv", "uvx", "sh", "bash", "zsh", "dash",
+        "fish", "env", "ruby", "perl", "php", "lua", "luajit", "java",
+    ]
+    .contains(&base)
 }
 
 /// The program chooses its own name, so it is shown as one short plain line
@@ -179,6 +183,9 @@ fn flatpak_app(cgroup: &str) -> Option<String> {
 /// (`/proc/<pid>/cmdline`), or all of them for an interpreter, where a later
 /// word may be the one that says what runs.
 fn command_words(cmdline: &[u8]) -> Option<String> {
+    if cmdline.len() as u64 >= MAX_CMDLINE {
+        return None;
+    }
     let mut words = cmdline
         .split(|b| *b == 0)
         .filter(|w| !w.is_empty())
@@ -192,7 +199,8 @@ fn command_words(cmdline: &[u8]) -> Option<String> {
     for word in words.take(if all { usize::MAX } else { 2 }) {
         key.push(' ');
         if all {
-            key.push_str(&word);
+            // `"a b"` is one word, `a` `b` are two.
+            key.push_str(&word.replace('\\', "\\\\").replace(' ', "\\ "));
         } else {
             key.extend(word.chars().take(200));
         }
@@ -230,12 +238,12 @@ pub fn identity_from(bridge_cgroup: &str, parent_cmdline: &[u8]) -> Option<Ident
     })
 }
 
-fn read_limited(path: &str) -> Option<Vec<u8>> {
+fn read_limited(path: &str, limit: u64) -> Option<Vec<u8>> {
     use std::io::Read;
     let mut out = Vec::new();
     fs::File::open(path)
         .ok()?
-        .take(8192)
+        .take(limit)
         .read_to_end(&mut out)
         .ok()?;
     Some(out)
@@ -244,9 +252,9 @@ fn read_limited(path: &str) -> Option<Vec<u8>> {
 /// The identity of the agent that started this process (the bridge).
 pub fn identify(pid: i32) -> Option<Identity> {
     let cgroup =
-        String::from_utf8_lossy(&read_limited(&format!("/proc/{pid}/cgroup"))?).into_owned();
+        String::from_utf8_lossy(&read_limited(&format!("/proc/{pid}/cgroup"), 8192)?).into_owned();
     let status =
-        String::from_utf8_lossy(&read_limited(&format!("/proc/{pid}/status"))?).into_owned();
+        String::from_utf8_lossy(&read_limited(&format!("/proc/{pid}/status"), 8192)?).into_owned();
     let parent: i32 = status
         .lines()
         .find_map(|l| l.strip_prefix("PPid:"))?
@@ -256,7 +264,7 @@ pub fn identify(pid: i32) -> Option<Identity> {
     if parent <= 1 {
         return None;
     }
-    let cmdline = read_limited(&format!("/proc/{parent}/cmdline")).unwrap_or_default();
+    let cmdline = read_limited(&format!("/proc/{parent}/cmdline"), MAX_CMDLINE).unwrap_or_default();
     identity_from(&cgroup, &cmdline)
 }
 
@@ -665,7 +673,8 @@ pub(crate) fn admit(
     let (record, asked) = match known {
         Some(r) if r.remember => (r.clone(), false),
         _ => {
-            if known.is_none() && state.agents.len() >= MAX_AGENTS {
+            // Only agents the person chose to remember keep their place.
+            if known.is_none() && state.agents.iter().filter(|a| a.remember).count() >= MAX_AGENTS {
                 return Err((NOT_PAIRED, "too many paired agents".to_owned()));
             }
             let timeout = system.agents.pair_timeout_ms.load(Ordering::Relaxed) as f64 / 1000.0;
@@ -716,11 +725,28 @@ pub(crate) fn admit(
                     ..record.clone()
                 };
             }
-            None => next.agents.push(record.clone()),
+            None => {
+                make_room(&mut next.agents);
+                next.agents.push(record.clone());
+            }
         }
         store.save(&next).map_err(|e| (rpc::INTERNAL_ERROR, e))?;
     }
     Ok((gate, record))
+}
+
+/// A full list gives up its oldest one-connection record for a new agent.
+fn make_room(agents: &mut Vec<Record>) {
+    while agents.len() >= MAX_AGENTS {
+        let oldest = agents
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| !a.remember)
+            .min_by_key(|(_, a)| a.paired)
+            .map(|(i, _)| i);
+        let Some(i) = oldest else { return };
+        agents.remove(i);
+    }
 }
 
 /// What to tell the person when turning the door on did not go through: a
@@ -1020,6 +1046,44 @@ mod tests {
             id(&["/usr/bin/goose", "session", "--x", "--id=1"]),
             id(&["/usr/bin/goose", "session", "--x", "--id=2"])
         );
+    }
+
+    #[test]
+    fn a_command_line_is_never_known_by_a_part_of_it() {
+        let cg = format!("{USER}vte-spawn-1.scope\n");
+        let id = |cmdline: &[u8]| identity_from(&cg, cmdline).map(|i| i.id());
+        let start = format!("/usr/bin/bash\0-c\0{}", "a".repeat(9000));
+        assert_ne!(
+            id(format!("{start}\0one").as_bytes()),
+            id(format!("{start}\0two").as_bytes())
+        );
+        let endless = format!("/usr/bin/bash\0-c\0{}", "a".repeat(MAX_CMDLINE as usize));
+        assert_eq!(id(endless.as_bytes()), None);
+        assert_ne!(
+            id(b"/usr/bin/bash\0-c\0a b"),
+            id(b"/usr/bin/bash\0-c\0a\0b")
+        );
+        for program in ["node22", "ruby3.4", "php", "lua5.4", "fish"] {
+            let run = |script: &str| id(format!("/usr/bin/{program}\0-x\0-y\0{script}").as_bytes());
+            assert_ne!(run("a"), run("b"), "{program}");
+        }
+    }
+
+    #[test]
+    fn one_connection_records_do_not_fill_the_list_for_good() {
+        let mut agents: Vec<Record> = (0..MAX_AGENTS as u64)
+            .map(|n| Record {
+                id: n.to_string(),
+                remember: n == 0,
+                paired: n,
+                ..record()
+            })
+            .collect();
+        make_room(&mut agents);
+        assert!(agents.len() < MAX_AGENTS);
+        // The remembered one stays, the oldest of the others goes.
+        assert!(agents.iter().any(|a| a.id == "0"));
+        assert!(!agents.iter().any(|a| a.id == "1"));
     }
 
     fn record() -> Record {
