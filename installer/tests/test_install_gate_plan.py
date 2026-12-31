@@ -14,6 +14,9 @@ from vilna_mcp_installer import plan as plans
 from vilna_installer import confirm, engine
 
 SCRIPT = Path(__file__).resolve().parents[2] / "image" / "tests" / "install_plan.py"
+# The rpm builds the installer alone, without image/.
+if not SCRIPT.is_file():
+    pytest.skip("not in the repository", allow_module_level=True)
 spec = importlib.util.spec_from_file_location("install_plan", SCRIPT)
 install_plan = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(install_plan)
