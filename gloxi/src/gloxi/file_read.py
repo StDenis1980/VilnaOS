@@ -270,8 +270,26 @@ def named(text: str) -> tuple[str, ...]:
 
 
 # A photo asked about without its name: "read the photo of the receipt in Documents".
+# The photo has to be what is read: a "scan report" or a "photo studio" is not one.
 _PHOTO = re.compile(
-    r"(?<!\w)(?:фото|знімок|знімк|скан|photo\b|picture\b|scan(?:ned)?\b|foto|escane)",
+    r"(?<!\w)(?:"
+    # uk: "прочитай фото чека", "скажи суму з фото"
+    r"(?:(?:прочитай|зчитай|перекажи|підсумуй|переклади)(?:те)?(?:\s+мені)?"
+    r"(?:\s+(?:текст|суму)\s+(?:з|із|на))?|(?:сума|суму|текст)\s+(?:з|із|на))"
+    r"(?:\s+(?:цього|цей|це|моє|мій))?\s+(?:фото|знімок|знімку|скан|скану|скана)(?!\w)"
+    # en: the noun ends the object, or goes on with "of", "in", "from"
+    r"|(?:(?:read|summari[sz]e|translate|transcribe)(?:\s+me)?"
+    r"(?:\s+(?:the\s+)?(?:text|amount|total|sum)\s+(?:on|in|from|of))?"
+    r"|(?:text|amount|total|sum)\s+(?:on|in|from))"
+    r"\s+(?:(?:the|my|this|a)\s+)?(?:(?:receipt|bill|invoice)\s+)?"
+    r"(?:(?:photo|picture|scan)(?=\s*(?:$|[.,!?]|(?:of|in|from|and|on)\b))"
+    r"|scanned\s+(?:receipt|bill|invoice|document|letter|page)\b)"
+    # es
+    r"|(?:(?:lee|léeme|resume|traduce)(?:\s+(?:el\s+)?(?:texto|importe|total)\s+(?:de|en))?"
+    r"|(?:texto|importe|total)\s+(?:de|en))"
+    r"\s+(?:(?:la|el|mi|esta|este|una|un)\s+)?(?:foto|escaneo|imagen)"
+    r"(?=\s*(?:$|[.,!?]|(?:de|del|en|y)\b))"
+    r")",
     re.IGNORECASE,
 )
 
@@ -281,7 +299,7 @@ def photo(text: str) -> bool:
     said = lang_hint.prose(text).replace("’", "'")
     if _spans(said, _QUOTED, _BARE) or _spans(said, _QUOTED_NAME, _NAMED):
         return False
-    if not (_PHOTO.search(said) and _FOLDERWORD.search(said) and _ASKS_IMAGE.search(said)):
+    if not (_PHOTO.search(said) and _FOLDERWORD.search(said)):
         return False
     if _WRITES.search(said) or _ERROR.search(said) or file_change.wants(text):
         return False

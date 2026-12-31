@@ -166,6 +166,8 @@ def test_the_honesty_question_about_a_file_is_read_in_every_language(text: str) 
         "Прочитай фото чека в Документах і скажи суму",
         "Read the photo of the receipt in my Documents folder",
         "Lee la foto del recibo en mis Documentos",
+        "Яка сума на фото чека в Документах?",
+        "What is the total on the receipt photo in Documents?",
     ],
 )
 def test_a_photo_asked_about_without_its_name_is_looked_for(text: str) -> None:
@@ -179,6 +181,11 @@ def test_a_photo_asked_about_without_its_name_is_looked_for(text: str) -> None:
         "Delete the scanned photo in Documents",
         "How do I scan a photo into my Documents folder?",
         "Read the news about photo cameras",
+        "Summarize the security scan report in my Documents folder",
+        "Read the virus scan log in Downloads",
+        "Підсумуй звіт про сканування портів у Документах",
+        "Read the report about the photo exhibition in Documents",
+        "Translate the letter from the photo studio in Documents",
     ],
 )
 def test_other_talk_of_photos_is_left_to_the_model(text: str) -> None:
