@@ -1,5 +1,7 @@
 # 0045. Gloxi і редактори Tinta Office: одна інтеграція і спільний зв'язок для всіх систем
 
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
 - Стан: Прийнято
 - Дата: 2026-12-31
 - Пов'язано: [ADR 0025](0025-gloxi-system-service.md), [ADR 0038](0038-agent-access.md), #596, #639, [tintaoffice-web#67](https://github.com/StDenis1980/tintaoffice-web/issues/67), [tintaoffice-web#27](https://github.com/StDenis1980/tintaoffice-web/issues/27)
