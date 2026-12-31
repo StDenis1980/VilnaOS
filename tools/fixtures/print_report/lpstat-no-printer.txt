@@ -1,0 +1,3 @@
+scheduler is running
+no system default destination
+lpstat: No destinations added.

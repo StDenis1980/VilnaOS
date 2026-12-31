@@ -100,6 +100,55 @@ def _is_name(word: str) -> bool:
     return any(SequenceMatcher(None, word, name).ratio() >= NAME_SIMILAR for name in NAMES)
 
 
+def _word_spans(text: str) -> list[tuple[int, int]]:
+    """Words with their combining marks, so decomposed accents do not split a word."""
+    pattern = re.compile(r"[\w'-]+")
+    spans: list[tuple[int, int]] = []
+    position = 0
+    while (found := pattern.search(text, position)) is not None:
+        start, end = found.span()
+        while end < len(text) and unicodedata.combining(text[end]):
+            end += 1
+            following = pattern.match(text, end)
+            if following is not None:
+                end = following.end()
+        spans.append((start, end))
+        position = end
+    return spans
+
+
+def _command_tail(text: str, end: int) -> str:
+    """What follows the name, without the punctuation that ends or closes the call."""
+    rest = text[end:]
+    if all(c.isspace() or (c != "_" and unicodedata.category(c).startswith("P")) for c in rest):
+        return ""
+    prefix = text[:end]
+    # A straight double quote closes the call only if the call itself opened one.
+    close_quote = prefix.count('"') % 2 == 1
+    # German uses the low quote first; some languages reverse the angle quotes.
+    close_special = ""
+    if "\u201e" in prefix:
+        close_special += "\u201c"
+    if "\u00bb" in prefix:
+        close_special += "\u00ab"
+    separators = (
+        ",.!?:;\u2026\u2025\u3002\u3001\u061f\u060c\u061b\uff0c\uff0e\uff01\uff1f\uff1a\uff1b"
+    )
+    i = 0
+    while i < len(rest):
+        c = rest[i]
+        if c == '"':
+            if not close_quote:
+                break
+            close_quote = False
+        elif c in close_special:
+            close_special = close_special.replace(c, "")
+        elif not (c.isspace() or unicodedata.category(c) in ("Pd", "Pe", "Pf") or c in separators):
+            break
+        i += 1
+    return rest[i:].strip()
+
+
 def match(text: str) -> str | None:
     """None if ``text`` does not start with "Hey Gloxi"; else what follows the name.
 
@@ -108,15 +157,22 @@ def match(text: str) -> str | None:
     before the name it must be one of the greetings. Words after the name are
     returned, so "Hey Gloxi, what's the weather" is understood in one breath.
     """
-    spans = list(re.finditer(r"[\w'-]+", text))
-    words = [_plain(m.group())[0] if _plain(m.group()) else "" for m in spans]
+    spans = _word_spans(text)
+    words = []
+    for start, end in spans:
+        plain = _plain(text[start:end])
+        words.append(plain[0] if plain else "")
     for position in range(min(len(words), 3)):
         if not _is_name(words[position]):
             continue
         before = words[:position]
         if before and not (len(before) == 1 and before[0] in GREETINGS):
             return None
-        return text[spans[position].end() :].lstrip(" ,;:.!-–—").strip()
+        tail = _command_tail(text, spans[position][1])
+        if not before and tail:
+            # Without a greeting, a name followed by other content is ordinary speech.
+            return None
+        return tail
     return None
 
 

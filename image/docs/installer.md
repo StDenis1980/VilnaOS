@@ -181,7 +181,7 @@ confirmed_by_user: false                            # ставить лише е
 
 1. Рушій створює випадковий ключ-файл (1 КіБ, у `/run`, лише для root) і кладе його в keyring ядра як `cryptenroll`.
 2. `systemd-repart` розмічає диск: ESP 512 МіБ і розділ системи LUKS2 з цим ключ-файлом у слоті 0 (`Encrypt=key-file`). Перевірено на файлі-образі: LUKS2, aes-xts-plain64.
-3. У змонтованій новій системі: `/etc/crypttab` (`cr_root … x-initrd.attach`), `root=UUID=…` у `/etc/kernel/cmdline`, `sdbootutil install`, ключ відновлення (той, що людина бачила на екрані Sandro) через keyring як `sdbootutil` і `sdbootutil --method=recovery-key enroll`.
+3. У змонтованій новій системі: `/etc/crypttab` (`cr_root … x-initrd.attach`), `root=UUID=…` у `/etc/kernel/cmdline`, `sdbootutil install`, ключ відновлення (той, що людина бачила на екрані Sandro) через keyring як `sdbootutil-key` (і як `sdbootutil`, застарілу назву для старіших sdbootutil) і `sdbootutil --method=recovery-key enroll`.
 4. **TPM2**: `FDE_SEAL_PCR_LIST=4,5,7,9` (завантажувач, таблиця розділів, стан Secure Boot, initrd; не 0–3, бо прошивка й підключене залізо змінюються надто часто) і `sdbootutil --method=tpm2 enroll`. **TPM2 + PIN**: те саме, але перше завантаження запечатує ключ через `sdbootutil enroll --method=tpm2+pin`: PIN лежить до того в обліковому даному `sdbootutil-enroll.tpm2+pin`, зашифрованому для цього TPM (`systemd-creds --with-key=tpm2`), і стирається разом з іншими. Лише цифри, бо PIN вводять до того, як завантажено розкладку клавіатури. **Фраза**: `cryptsetup luksAddKey` з фразою на stdin і `sdbootutil mkinitrd`.
 5. Слот 0 стирається (`systemd-cryptenroll --wipe-slot=0`), ключ-файл перезаписується й видаляється, записи keyring — теж.
 

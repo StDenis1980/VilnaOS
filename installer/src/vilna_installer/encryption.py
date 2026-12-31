@@ -14,7 +14,8 @@ guide), so that updates seal the key again the same way:
    kernel command line and the PCR list, installs systemd-boot with
    ``sdbootutil``, and adds the keys that stay: the **recovery key** (the one
    the person saw and typed back on the Sandro screen, through the keyring as
-   ``sdbootutil``) and either the **TPM2** seal or the **passphrase**.
+   ``sdbootutil-key`` and, for older sdbootutil, as ``sdbootutil``) and either
+   the **TPM2** seal or the **passphrase**.
 4. Slot 0 is wiped, the key file overwritten and removed, the keyring entries
    dropped.
 
@@ -79,7 +80,11 @@ ENCRYPTED = ("tpm2", "tpm2-pin", "passphrase")
 # The disk opens with the TPM: by itself (tpm2), or with a PIN at every start.
 WITH_TPM = ("tpm2", "tpm2-pin")
 # Keyring entries the engine and sdbootutil create; dropped whatever happens.
-KEYRING_ENTRIES = ("cryptenroll", "sdbootutil", "sdbootutil-recovery-pin")
+# "sdbootutil-key" is the current name of the recovery key (sdbootutil since
+# 1+git20260827.786f9a8); "sdbootutil" is its deprecated name, the only one
+# older sdbootutil reads. The key goes under both (#879).
+KEYRING_ENTRIES = ("cryptenroll", "sdbootutil", "sdbootutil-key", "sdbootutil-recovery-pin")
+RECOVERY_KEYRING_NAMES = ("sdbootutil-key", "sdbootutil")
 # The first boot's enrollment (sdbootutil-enroll.service, ImportCredential=).
 ENROLL_SERVICE = "sdbootutil-enroll.service"
 ENROLL_CREDENTIALS = (
@@ -340,13 +345,18 @@ def steps(
         ),
     ]
     if encrypted:
-        out.append(
+        # Both names, the current one first: sdbootutil since
+        # 1+git20260827.786f9a8 prefers %user:sdbootutil-key and reads
+        # %user:sdbootutil last, as deprecated; older sdbootutil reads only
+        # %user:sdbootutil (#879).
+        out += [
             Step(
-                "the recovery key for sdbootutil",
-                ("keyctl", "padd", "user", "sdbootutil", "@u"),
+                f"the recovery key for sdbootutil, as {name}",
+                ("keyctl", "padd", "user", name, "@u"),
                 stdin="recovery_key",
             )
-        )
+            for name in RECOVERY_KEYRING_NAMES
+        ]
     # --secure-boot: sdbootutil puts the shim on the ESP only when asked, and
     # without it the installed system does not start with Secure Boot on. It
     # keeps the shim on later updates, and works with Secure Boot off too.

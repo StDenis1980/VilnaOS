@@ -319,11 +319,7 @@ ES_TIMES: list[tuple[str, dict | None]] = [
     ("a las cuatro y media", {"time": "04:30", "ask": "hour"}),
     ("a las seis y media", {"time": "06:30"}),
     ("a las nueve y media", {"time": "09:30"}),
-    pytest.param(
-        "a las once y media",
-        {"time": "11:30"},
-        marks=pytest.mark.xfail(strict=True, reason="miss: the phrase is not read"),
-    ),
+    ("a las once y media", {"time": "11:30"}),
     ("a las seis menos cuarto", {"time": "05:45", "ask": "hour"}),
     ("a las siete y cuarto", {"time": "07:15"}),
     ("a las nueve de la mañana", {"time": "09:00"}),

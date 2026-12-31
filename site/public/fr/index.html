@@ -91,7 +91,7 @@
 <header class="site"><div class="wrap">
   <a class="brand" href="/fr/"><img src="/assets/vilna-icon.svg" alt="" width="36" height="36">Vilna OS</a>
   <div class="menus">
-  <nav class="site" aria-label="Rubriques"><a href="/fr/" aria-current="page">Accueil</a> <a href="/fr/gloxi/">Gloxi</a> <a href="/fr/features/">Ce qu’il sait faire</a> <a href="/fr/sandro/">Couche de sécurité</a> <a href="/fr/local-ai/">IA dans Vilna</a> <a href="/fr/feedback/">Avis</a> <a href="https://github.com/StDenis1980/VilnaOS">Code</a></nav>
+  <nav class="site" aria-label="Rubriques"><a href="/fr/features/">Ce qu’il sait faire</a> <a href="/fr/gloxi/">Assistant Gloxi</a> <a href="/fr/sandro/">Vie privée et sécurité</a> <a href="/fr/#faq">Questions</a> <a class="cta" href="/fr/alpha/">Devenir testeur</a></nav>
   <details class="langs">
     <summary aria-label="Langue: Français">Français</summary>
     <ul>
@@ -111,41 +111,78 @@
 </div></header>
 
 <main id="main"><div class="wrap">
-  <section class="hero">
+  <section class="hero home-hero">
     <div>
-      <h1>Votre ordinateur. Votre assistant.</h1>
-      <p class="lead">Vilna OS est un système libre basé sur Linux, avec un assistant IA intégré, Gloxi. Il réfléchit sur votre ordinateur et n'agit qu'avec votre permission.</p>
+      <p class="status">Le système est encore en construction. L'assistant Gloxi peut déjà être essayé</p>
+      <h1>Un ordinateur qui demande avant d'agir</h1>
+      <p class="lead">Vilna OS est un système gratuit à utiliser à la place de Windows, avec Gloxi, un assistant qui travaille sur votre ordinateur et non dans le cloud d'un autre.</p>
+      <p><a class="button" href="/fr/alpha/">Devenir testeur</a> <a class="button secondary" href="/fr/gloxi/#install">Essayer Gloxi sous Linux</a></p>
+      <p class="note">Vous êtes sous Windows ? <a href="/fr/alpha/">Laissez votre e-mail</a> : nous invitons des testeurs de la liste quand des places se libèrent.</p>
     </div>
-    <img src="/assets/vilna-logo.svg" alt="Logo de Vilna : une hirondelle s'envole d'un cercle tracé au pinceau" width="140" height="140">
+    <img class="home-shot" src="/assets/gloxi/window-fr.jpg" alt="Fenêtre de Gloxi : la chouette, la question « Comment puis-je aider ? », trois demandes suggérées et une zone de message." width="730" height="1300">
   </section>
 
-  <div class="cards four">
-    <div class="card">
-      <h3>Il réfléchit sur votre ordinateur</h3>
-      <p>Gloxi utilise un petit modèle directement sur votre ordinateur, et vos mots n'en sortent pas. Il ne fait appel au cloud que si vous l'activez et l'acceptez, et avant tout envoi, les données sensibles sont masquées sur votre ordinateur.</p>
-    </div>
-    <div class="card">
-      <h3>Rien sans votre permission</h3>
-      <p>Une couche de sécurité se tient entre Gloxi et votre ordinateur. Une action risquée attend que vous disiez oui. Vous voyez ce qui s'est passé et pouvez revenir en arrière si vous changez d'avis.</p>
-    </div>
-    <div class="card">
-      <h3>Une mise à jour a échoué ? On revient en arrière</h3>
-      <p>Une mise à jour s'applique entièrement ou pas du tout. Si quelque chose tourne mal, vous pouvez remettre l'ordinateur dans l'état d'avant, comme si vous retrouviez la veille.</p>
-    </div>
-    <div class="card">
-      <h3>L'étudier, le modifier, le partager</h3>
-      <p>Vilna OS et Gloxi, couche de sécurité comprise, sont des logiciels libres (GPL-3.0-or-later) : vous pouvez voir comment ils sont faits, les modifier et les partager. Le système est livré avec les programmes de bureautique Tinta Office.</p>
-    </div>
+  <h2>Ça vous parle ?</h2>
+  <div class="cards two">
+    <div class="card"><h3>Je ne veux pas de mes données dans le cloud d’un autre</h3><p>Gloxi répond avec un modèle installé sur votre ordinateur. Il ne passe par un cloud que si vous l’activez avec votre propre clé, et les données personnelles sont d’abord masquées.</p><span class="state state-now">À essayer</span></div>
+    <div class="card"><h3>Et si l’assistant abîmait quelque chose ?</h3><p>Gloxi ne travaille que dans les dossiers que vous choisissez. Avant une modification, Sandro montre ce que Gloxi veut faire et avec quel fichier et attend votre « oui ». Dans la préversion, la protection est plus faible que celle de Vilna OS.</p><span class="state state-now">À essayer</span></div>
+    <div class="card"><h3>Une mise à jour a tout cassé</h3><p>Une mise à jour est installée dans un instantané séparé du système et prend effet au redémarrage. Si le système ne démarre pas correctement, Vilna revient d’elle-même à l’instantané précédent ; vous pouvez aussi le choisir dans le menu de démarrage.</p><span class="state state-code">Écrite, pas publiée</span></div>
+    <div class="card"><h3>J’ai peur de ne pas réussir l’installation</h3><p>L’installateur de Vilna peut être une conversation avec Gloxi ou un assistant classique, sans IA. Avant d’effacer un disque, il montre chaque changement avec des mots simples et attend votre confirmation.</p><span class="state state-code">Écrite, pas publiée</span></div>
   </div>
+  <p><a href="/fr/features/">Ce qu’il sait faire →</a></p>
 
-  <p><a href="/fr/features/">Voir ce que Vilna sait faire, situation par situation</a></p>
-
-  <h2>Pour qui</h2>
-  <p>Pour celles et ceux qui veulent un assistant sur leur ordinateur sans céder le contrôle. Vilna OS est basé sur Linux (Aeon Desktop) : un système pour l'ordinateur qui joue le même rôle que Windows ou macOS, sauf que vous pouvez l'étudier et le modifier. Tout le monde peut l'utiliser, depuis n'importe quel pays. Les serveurs du projet sont en Europe. Aujourd'hui en 10 langues, bientôt en 15.</p>
+  <div class="cards two fit">
+    <div class="card"><h3>Essayez dès maintenant si</h3><ul><li>vous avez un ordinateur avec Linux et GNOME ;</li><li>une version d'essai avec des bogues ne vous gêne pas ;</li><li>vous voulez avoir votre mot à dire sur l'assistant.</li></ul></div>
+    <div class="card"><h3>Mieux vaut attendre si</h3><ul><li>vous n'avez qu'un ordinateur et tout l'important s'y trouve ;</li><li>vous cherchez aujourd'hui un remplaçant abouti de Windows ;</li><li>vous ne voulez pas utiliser le terminal.</li></ul></div>
+  </div>
 
   <h2>Premiers pas</h2>
   <p>La première étape est <strong>Gloxi 0.2 preview</strong> : l’assistant sous forme d’application pour tout Linux avec GNOME. Le paquet pour les testeurs est disponible depuis le 13 décembre 2026. Vilna OS suivra en 2027, d’abord en essai fermé avec un petit groupe.</p>
-  <p><a class="button" href="/fr/gloxi/">Gloxi 0.2 pour les testeurs</a></p>
+  <ol class="timeline">
+    <li class="now"><strong>Maintenant</strong> Gloxi 0.2 preview pour Linux</li>
+    <li><strong>D'ici mars 2027</strong> Gloxi 0.3 avec des testeurs</li>
+    <li><strong>2027</strong> Premières images du système</li>
+    <li><strong>D'ici janvier 2028</strong> Alpha de Vilna « Blavet » avec un petit groupe</li>
+  </ol>
+
+  <h2 id="faq">Questions fréquentes</h2>
+  <details class="faq">
+    <summary>Combien ça coûte ?</summary>
+    <p>Rien : Vilna OS et Gloxi ne se paient pas.</p>
+  </details>
+  <details class="faq">
+    <summary>L'étudier, le modifier, le partager</summary>
+    <p>Vilna OS et Gloxi, couche de sécurité comprise, sont des logiciels libres (GPL-3.0-or-later) : vous pouvez voir comment ils sont faits, les modifier et les partager. Le système est livré avec les programmes de bureautique Tinta Office.</p>
+  </details>
+  <details class="faq">
+    <summary>Pour qui</summary>
+    <p>Pour celles et ceux qui veulent un assistant sur leur ordinateur sans céder le contrôle. Vilna OS est basé sur Linux (Aeon Desktop) : un système pour l'ordinateur qui joue le même rôle que Windows ou macOS, sauf que vous pouvez l'étudier et le modifier. Tout le monde peut l'utiliser, depuis n'importe quel pays. Les serveurs du projet sont en Europe. Aujourd'hui en 10 langues, bientôt en 15.</p>
+  </details>
+  <details class="faq">
+    <summary>Puis-je garder Windows à côté ?</summary>
+    <p>La voie la plus simple de l'installateur efface tout le disque. On peut garder Windows en partitionnant le disque à la main. L'installateur n'est pas encore publié : copiez vos fichiers en lieu sûr avant toute manipulation.</p>
+  </details>
+  <details class="faq">
+    <summary>Une mise à jour a échoué ? On revient en arrière</summary>
+    <p>Une mise à jour s'applique entièrement ou pas du tout. Si quelque chose tourne mal, vous pouvez remettre l'ordinateur dans l'état d'avant, comme si vous retrouviez la veille.</p>
+    <p><span class="state state-code">Écrite, pas publiée</span></p>
+  </details>
+  <details class="faq">
+    <summary>Faut-il internet et un ordinateur puissant ?</summary>
+    <p>Une fois le modèle téléchargé (environ 2,5 GB), Gloxi répond sans internet. Il faut un processeur Intel ou AMD 64 bits ; la carte graphique n'est pas nécessaire. Le modèle pèse environ 2,5 GB et se télécharge à part. Nous publierons la mémoire et l'espace disque requis après les avoir mesurés.</p>
+  </details>
+  <details class="faq">
+    <summary>Où vont mes données ?</summary>
+    <p>Ce que vous écrivez à Gloxi reste sur votre ordinateur. Il ne passe par le cloud que si vous l'activez vous-même avec votre clé, et il masque d'abord les données personnelles. Les données en direct, comme la météo dans les prochaines versions, ne sont cherchées sur le réseau qu'avec votre accord. <a href="/fr/local-ai/">Comment fonctionne l'IA dans Vilna</a> · <a href="/fr/privacy/">Vie privée</a></p>
+  </details>
+  <details class="faq">
+    <summary>Rien sans votre permission</summary>
+    <p>Une couche de sécurité se tient entre Gloxi et votre ordinateur. Une action risquée attend que vous disiez oui. Vous voyez ce qui s'est passé et pouvez revenir en arrière si vous changez d'avis.</p>
+  </details>
+  <details class="faq">
+    <summary>Pourquoi faire confiance à Vilna ?</summary>
+    <p>Ne nous croyez pas sur parole, vérifiez. Tout le <a href="https://github.com/StDenis1980/VilnaOS">code est ouvert sur GitHub</a>, le système repose sur openSUSE et les serveurs du projet sont en Europe. Nous publions des <a href="/fr/measurements/">mesures de Gloxi</a>, résultats faibles compris, et disons clairement ce qui n'est pas encore prêt.</p>
+  </details>
 </div></main>
 
 <footer class="site"><div class="wrap">

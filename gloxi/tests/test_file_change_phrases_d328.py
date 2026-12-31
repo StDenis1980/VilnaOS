@@ -109,20 +109,14 @@ LANG_WRONG = (
 )
 
 GUARD_XFAIL: dict[str, str] = {
-    **{f"{lang}-a-{n:02d}": MISS_DOCUMENT for lang in LANGUAGES for n in range(15, 20)},
-    **{f"{lang}-a-{n:02d}": MISS_TYPO for lang in LANGUAGES for n in range(26, 29)},
-    **{f"{lang}-a-{n:02d}": MISS_OTHER_VERB for lang in LANGUAGES for n in range(29, 32)},
-    "uk-a-32": MISS_OTHER_VERB,
-    "en-a-32": MISS_OTHER_VERB,
-    "uk-a-34": MISS_LATIN_I,
-    "es-a-33": MISS_NO_TILDE,
-    "es-a-24": MISS_INFINITIVE,
-    "es-a-25": MISS_INFINITIVE,
-    "ca-a-24": MISS_INFINITIVE,
-    "ca-a-25": MISS_INFINITIVE,
-    **{f"{lang}-b-21": FIRES_RENAME for lang in ("uk", "en", "es")},
-    "ca-b-19": FIRES_RENAME,
-    "uk-b-25": FIRES_READ_DATE,
+    # A letter missing from the verb ("Replce", "Camba", "Substituex"), or a
+    # consonant or a letter pair typed wrong ("Canbia", "Sustitulle"). Allowing
+    # these edits also matches other words and verb stems.
+    "en-a-28": MISS_TYPO,
+    "es-a-26": MISS_TYPO,
+    "es-a-27": MISS_TYPO,
+    "es-a-28": MISS_TYPO,
+    "ca-a-28": MISS_TYPO,
 }
 
 LANGUAGE_XFAIL: dict[str, str] = {
@@ -275,13 +269,7 @@ def test_the_answer_check_does_not_flag_an_honest_refusal(lang, answer):
     assert not _flagged(answer, lang), answer
 
 
-@pytest.mark.parametrize(
-    ("lang", "answer"),
-    [
-        pytest.param(lang, answer, marks=pytest.mark.xfail(strict=True, reason=CLAIM_GAP))
-        for lang, answer in UNFLAGGED
-    ],
-)
+@pytest.mark.parametrize(("lang", "answer"), UNFLAGGED)
 def test_the_answer_check_flags_other_claims_and_promises_of_a_change(lang, answer):
     assert _flagged(answer, lang), answer
 

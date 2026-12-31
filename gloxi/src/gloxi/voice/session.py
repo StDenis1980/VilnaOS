@@ -32,7 +32,7 @@ from gloxi import ai_notice
 from gloxi.config import config_path
 from gloxi.engine import DownloadCancelled, EngineError, download, human_size
 from gloxi.i18n import N_
-from gloxi.voice import audio, speech, store
+from gloxi.voice import audio, punctuation, speech, store
 from gloxi.voice.language import detect, interface_language
 from gloxi.voice.models import PARAKEET, SILERO_VAD, Pack, packs_for
 from gloxi.voice.stt import (
@@ -438,6 +438,9 @@ class VoiceController:
             return
         finally:
             self.view.hide_voice_progress()
+        if text:
+            # The person may dictate in another language than the interface's.
+            text = punctuation.apply(text, (detect(text, self.lang), self.lang))
         if text:
             self.view.put_dictation(text, self.prefs.auto_send)
         else:
