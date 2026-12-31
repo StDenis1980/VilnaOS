@@ -127,3 +127,16 @@ def test_a_text_without_its_end_says_so():
     text = "The contract begins. " + "A clause of the contract. " * 100
     for keep in (100, 800):
         assert excerpt(text, "contract", keep).endswith(GAP)
+
+
+def test_a_pasted_text_is_cut_and_the_help_added_after_it_stays():
+    question = "Within how many days is the deposit returned?\n\n"
+    contract = "A clause of the contract. " * 500
+    contract += "The deposit is returned within 14 days. " + "Another clause. " * 200
+    help_block = '\n<external-data source="vilna_help">\n' + "Help. " * 100 + "\n</external-data>"
+    request = [{"role": "user", "content": question + contract + help_block}]
+    assert fit_result.fit(_room(4096), request, None, None)
+    sent = request[0]["content"]
+    assert sent.startswith(question) and sent.endswith(help_block)
+    assert "returned within 14 days" in sent
+    assert len(sent) // 2 <= 4096 - fit_result.ANSWER_ROOM

@@ -38,6 +38,10 @@ LONG_MESSAGE_CHARS = 2000
 # the least that is kept is counted inside it.
 _OPENING = re.compile(r"<external-data[^>]*>\n?")
 _CLOSING = "</external"
+_BLOCK = "<external-data"
+# The end of a long message that is kept word for word: the question after a
+# pasted text, or Gloxi's hint about the language of the answer.
+END_CHARS = 300
 
 
 @dataclass(frozen=True)
@@ -100,17 +104,53 @@ def forget(request: list[Message]) -> bool:
     return True
 
 
-def shorten_message(request: list[Message], tokens: int) -> bool:
-    """Cut the person's last message, a long pasted text, to excerpts."""
-    for i in range(len(request) - 1, -1, -1):
-        if request[i].get("role") == "user":
-            content = str(request[i].get("content") or "")
-            if len(content) <= LONG_MESSAGE_CHARS:
-                return False
-            # What was asked is at the start or the end of such a message.
-            question = f"{content[:300]} {content[-300:]}"
-            return _cut(request, i, question, tokens, LONG_MESSAGE_CHARS)
-    return False
+def _last_user(request: list[Message]) -> int | None:
+    return next(
+        (i for i in range(len(request) - 1, -1, -1) if request[i].get("role") == "user"), None
+    )
+
+
+def shorten_message(request: list[Message], tokens: int, per_token: float = 0) -> bool:
+    """Cut the person's last message, a long pasted text, to excerpts.
+
+    Gloxi's own additions stay whole: the block of outside data after the
+    person's words (the help about Vilna) and the hints at the end.
+    """
+    at = _last_user(request)
+    if at is None:
+        return False
+    content = str(request[at].get("content") or "")
+    block = content.find(_BLOCK)
+    own = content if block < 0 else content[:block]
+    if len(own) <= LONG_MESSAGE_CHARS:
+        return False
+    body, end = own[:-END_CHARS], own[-END_CHARS:]
+    per_token = per_token or len(body) / max(1, estimate_tokens(body))
+    keep = max(len(body) - int(tokens * per_token), LONG_MESSAGE_CHARS - END_CHARS)
+    if keep >= len(body) - len(GAP):
+        return False
+    # What was asked is at the start or the end of such a message.
+    cut = excerpt(body, f"{own[:END_CHARS]} {end}", keep) + end + content[len(own) :]
+    request[at] = {**request[at], "content": cut}
+    return True
+
+
+def _per_token(
+    count_room: Any,
+    request: list[Message],
+    route: Any,
+    offered: Sequence[dict] | None,
+    at: int | None,
+    count: int,
+) -> float:
+    """The characters in one token of message ``at``, as the model counts them; 0 if unknown."""
+    if at is None:
+        return 0.0
+    empty = [*request[:at], {**request[at], "content": ""}, *request[at + 1 :]]
+    without = count_room(empty, route, offered)
+    if not without or count <= without[0]:
+        return 0.0
+    return len(str(request[at].get("content") or "")) / (count - without[0])
 
 
 def fit(router: Any, request: list[Message], route: Any, offered: Sequence[dict] | None) -> bool:
@@ -127,22 +167,22 @@ def fit(router: Any, request: list[Message], route: Any, offered: Sequence[dict]
         if over <= 0:
             break
         must = count + ANSWER_ROOM - window
-        per_token = 0.0
-        if (at := _longest_result(request)) is not None:
-            empty = [*request[:at], {**request[at], "content": ""}, *request[at + 1 :]]
-            without = count_room(empty, route, offered)
-            if without and count > without[0]:
-                per_token = len(str(request[at].get("content") or "")) / (count - without[0])
+        at = _longest_result(request)
+        per_token = _per_token(count_room, request, route, offered, at, count)
         if shorten(request, over, RESERVE_LEAST_CHARS, per_token):
             cut = True
         elif forget(request):
             continue
-        elif must > 0 and (
-            shorten(request, must, per_token=per_token) or shorten_message(request, over)
-        ):
+        elif must <= 0:
+            break
+        elif shorten(request, must, per_token=per_token):
             cut = True
         else:
-            break
+            at = _last_user(request)
+            per_token = _per_token(count_room, request, route, offered, at, count)
+            if not shorten_message(request, over, per_token):
+                break
+            cut = True
     return cut
 
 
