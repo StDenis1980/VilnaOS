@@ -130,6 +130,67 @@ _DAYS = tuple(
         "неділ|sunday|domingo|niedziel|sonntag|dimanche|domenica|diumenge",
     )
 )
+# The words such a request is made of, nine languages. A message with any other
+# word (a name, "meeting", "this weekend", "how many", "write to") is about
+# something else and goes on to the rest of Gloxi: these rules stand before the
+# mail and the secretary, so they take only a plain order about Gloxi's own
+# telling. Folded at import; "don't" and "cancel·la" are two words each.
+_WORDS = frozenset(
+    _fold(
+        """
+    gloxi глоксі будь ласка please por favor bitte proszę prosze
+    s il te plaît vous per favore si us plau
+
+    тихі тихих години годин з зі із до о об від і а та у в на по не без більше мене мені
+    турбуй турбувати сповіщай сповіщати сповіщень сповіщення надсилай надсилати показуй
+    показувати дайджест вимкни увімкни скасуй прибери припини перестань також теж знову
+    вихідні вихідних вихідними ранку вечора ночі щодня щоночі кожного кожен кожної день ніч
+    щотижня щотижневу щотижнева щотижневий щотижневої перевірку перевірка перевіряй
+    перевіряти перевір диск диска диску диски й копії копій копію резервні резервних
+    щопонеділка щовівторка щосереди щочетверга щоп ятниці щосуботи щонеділі
+
+    quiet hours from to till until at on and the a my me do not don t no any notify notification
+    notifications disturb send show digest turn off on enable disable stop cancel remove again
+    too as well also every day night daily each weekly week weekend weekends am pm in morning
+    evening check backup backups disk disks monday tuesday wednesday thursday friday saturday
+    sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays of
+
+    horas de silencio tranquilas del el la las los a y no me molestes moleste molestar
+    avisa avisame avises envies notificaciones fin fines semana tambien cada dia noche
+    desactiva quita cancela revisa revisar comprueba revisión copias copia disco lunes martes
+    miércoles jueves viernes sábado domingo semanal
+
+    ciche cichych godziny godzin od do w we i oraz nie przeszkadzaj mi mnie powiadamiaj
+    powiadomień powiadomienia wysyłaj weekend weekendy też codziennie noc wyłącz włącz anuluj
+    sprawdź sprawdzaj sprawdzanie cotygodniowe co tydzień dysk kopie kopii zapasowe każdy
+    każdą każda poniedziałek wtorek środę czwartek piątek sobotę niedzielę
+
+    ruhezeit ruhige stunden von bis um uhr und am im nicht stören störe mich kein keine
+    benachrichtigungen benachrichtigen wochenende auch ausschalten aus abbestellen
+    deaktivieren jeden jede woche wöchentlich wöchentliche prüfung prüfe prüfen festplatte
+    sicherung sicherungen montag dienstag mittwoch donnerstag freitag samstag sonntag
+
+    heures calmes silence de à h et ne pas me dérange déranger envoie notifications le la les
+    week end préviens moi aussi désactive arrête annule chaque semaine hebdomadaire vérifie
+    vérification disque sauvegarde sauvegardes lundi mardi mercredi jeudi vendredi samedi
+    dimanche
+
+    ore di silenzio dalle alle e non disturbare disturbarmi disturbami niente nessuna notifiche
+    mandare mandarmi avvisami anche nel fine settimana disattiva annulla ogni controlla
+    controllo settimanale il i dei del disco backup lunedì martedì mercoledì giovedì venerdì
+    sabato domenica
+
+    das às ao e não incomodes incomodar sem notificações fim semana avisa também desativa
+    cancela todas as semanas verifica verificação semanal o cópias segunda terça quarta quinta
+    sexta feira
+
+    hores silenci els les no em molestis molestar sense notificacions cap setmana avisa també
+    desactiva cada comprova comprovació setmanal disc còpies cancel m dilluns dimarts dimecres
+    dijous divendres dissabte diumenge
+    """
+    ).split()
+)
+_EVERY_DAY = _rx(r"щодня|щоночі|кожн|every|daily|cada|codziennie|jede|chaque|ogni|todos|todas")
 _CHECK_AT = time(10, 0)  # a weekly check asked for without a day or a time: Monday, 10:00
 
 SAY: dict[str, dict[str, str]] = {
@@ -507,6 +568,11 @@ def _range(text: str) -> tuple[time, time] | None:
     return (ends[0], ends[1]) if ends[0] != ends[1] else None
 
 
+def _plain_order(folded: set[str]) -> bool:
+    """Whether every word belongs to a request about the schedule (hours aside)."""
+    return all(word in _WORDS or re.fullmatch(r"\d+(h|h\d+|am|pm)?", word) for word in folded)
+
+
 def _parse_quiet(text: str, flat: str) -> Request | None:
     named = bool(_HOURS_NAMED.search(flat))
     if not named and not _DISTURB.search(flat):
@@ -515,6 +581,10 @@ def _parse_quiet(text: str, flat: str) -> Request | None:
         return Request("quiet_off")
     hours = _range(text)
     if hours is None or _ONCE.search(flat):
+        return None
+    # "Do not disturb from 14 to 15" is this afternoon, not every day: without
+    # the name "quiet hours" it takes a night or "every day".
+    if not named and hours[0] < hours[1] and not _EVERY_DAY.search(flat):
         return None
     return Request("quiet", *hours)
 
@@ -550,15 +620,16 @@ def parse(text: str) -> Request | None:
     folded = _folded_words(text)
     if not folded or len(folded) > MAX_WORDS:
         return None
-    if not text.rstrip().endswith("?"):
-        flat = _fold(text)
+    flat = _fold(text)
+    if not text.rstrip().endswith("?") and _plain_order(folded):
         other = _parse_quiet(text, flat) or _parse_weekend(flat, folded) or _parse_check(text, flat)
         if other:
             return other
     if not _wants_digest(folded):
         return None
     if any(_has(folded, s) for s in _OFF):
-        return Request("off")
+        # "Not this weekend" must not forget the digest of every day.
+        return None if _WEEKEND.search(flat) else Request("off")
     if not any(_has(folded, s) for s in _EVERY):
         return None
     at = _clock(text)

@@ -92,6 +92,18 @@ def test_a_weekly_check_is_read(text, number, at):
         "Роби копії щотижня",
         "Check the disk",
         "Every Monday at 10 check the mail",
+        # Orders to the mail and the secretary, one-off wishes and questions (review of #1155).
+        "I have no plans for the weekend, notify Ann",
+        "на вихідних не буду вдома, напиши Олі що не турбувати",
+        "не турбуй мене в ці вихідні",
+        "Do not notify me this weekend",
+        "Не надсилай сповіщень наступні вихідні",
+        "не показуй дайджест у ці вихідні",
+        "скільки сповіщень не прийшло на вихідних",
+        "the meeting is from 10 to 12, do not disturb",
+        "Do not disturb me from 14 to 15",
+        "Tell Ann quiet hours are from 22 to 7",
+        "Напиши Олі, що я щопонеділка перевіряю диск і копії",
     ],
 )
 def test_other_messages_are_left_to_the_rest(text):
