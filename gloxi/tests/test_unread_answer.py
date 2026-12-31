@@ -53,8 +53,8 @@ def test_bytes_that_are_not_text_are_not_described():
 
 def test_a_part_given_by_the_server_is_said_to_be_a_part():
     said = _said(_allowed({"format": "pdf", "truncated": True, "text": "Tea."}))
-    assert "only its beginning" in said
-    assert "only its beginning" not in _said(_allowed({"text": "Tea.", "truncated": False}))
+    assert "only parts of it" in said
+    assert "only parts of it" not in _said(_allowed({"text": "Tea.", "truncated": False}))
 
 
 def test_a_request_that_does_not_ask_about_content_keeps_the_answer():
