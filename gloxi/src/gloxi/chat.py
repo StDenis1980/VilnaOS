@@ -50,6 +50,7 @@ from gloxi import (
     recipes,
     refusals,
     reminder_claim,
+    repeats,
     scam_check,
     search_confirm,
     secretary,
@@ -844,9 +845,9 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        content = outcome.for_model
+        content = compound.after_file(asked, outcome.for_model)
         if (bill := bill_block.find(outcome.result)) is not None:
-            content = f"{content}\n{bill_block.ASK_SHORT}"
+            content = f"{content}\n{bill_block.ASK_SHORT}"  # last: no sums or dates
         if pending["content"] != asked.text:
             # The message was only the number: the model answers the question before it.
             request[-1] = {"role": "user", "content": asked.text}
@@ -869,6 +870,8 @@ class Conversation:
         if rest := commands.flush():
             parts.append(rest)
             yield rest
+        if looped:
+            parts[:] = [repeats.trimmed("".join(parts))]  # shown; not kept in history
         for told in (
             commands.notes(),
             bill_block.block([bill], asked.lang).strip() if bill else "",
@@ -1680,10 +1683,12 @@ class Conversation:
                 break
             if owed is not None and not ran:
                 break  # nothing else to tell: the fixed words follow
+        if looped:
+            parts[:] = [repeats.trimmed("".join(parts))]  # shown; not kept in history
         if moved:
             # The folder is the one the file went to, whatever the model wrote.
             told = move_guard.moved(moved, mail_flow.language(text))
-            told = f"\n\n{told}" if parts else told
+            told = f"\n\n{told}" if "".join(parts) else told
             parts.append(told)
             yield told
         if noted := commands.notes():

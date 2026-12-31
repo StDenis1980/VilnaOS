@@ -72,6 +72,7 @@ PAGES = {
     # The reports server sends the tester form here.
     "alpha-thanks": ("alpha-thanks.html", "alpha/thanks/index.html", NOINDEX),
     "security": ("security.html", "security/index.html", NOINDEX),
+    "trademarks": ("trademarks.html", "trademarks/index.html", NOINDEX),
     "feedback": ("feedback.html", "feedback/index.html", NOINDEX),
     # The reports server sends the site form here (reports/server/src/app.rs).
     "feedback-thanks": ("feedback-thanks.html", "feedback/thanks/index.html", NOINDEX),
@@ -419,6 +420,7 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
             measurements_url=page_url(lang, PAGES["measurements"][1]),
             feedback_url=page_url(lang, PAGES["feedback"][1]),
             security_url=page_url(lang, PAGES["security"][1]),
+            trademarks_url=page_url(lang, PAGES["trademarks"][1]),
             feedback_action=FEEDBACK_ACTION,
             tester_action=TESTER_ACTION,
             tester_languages="\n".join(
@@ -440,6 +442,7 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
             ai_current=' aria-current="page"' if page == "ai" else "",
             features_current=' aria-current="page"' if page == "features" else "",
             security_current=' aria-current="page"' if page == "security" else "",
+            trademarks_current=' aria-current="page"' if page == "trademarks" else "",
             feedback_current=' aria-current="page"' if page == "feedback" else "",
         )
         # The page body may set the title, footer and navigation of the layout.

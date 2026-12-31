@@ -48,7 +48,7 @@ _ASKS = re.compile(
     r"|citește|citeste|arată|ce (?:scriu|scrie|conțin|conține|este în)\b|conținut|rezum"
     r"|přečti|ukaž|co (?:je|obsahuje|obsahují|stojí)\b|obsah|shrň|přelož"
     r"|perskaityk|parodyk|kas (?:yra|parašyta|parašytas)\b|turin|santrauk|išversk"
-    r"|llegeix|ensenya|què (?:hi ha|diuen?|conté|contenen)\b|contingut|tradueix"
+    r"|llegeix|llig\b|ensenya|què (?:hi ha|diuen?|conté|contenen)\b|contingut|tradueix"
     r"|amosa|que (?:din?|hai|contén|conteñen)\b|contido"
     r"|irakurr|erakutsi|zer (?:dago(?:en)?|daude|dio(?:en|te)?|jartzen)\b|edukia|laburtu|itzuli"
     r"|lê|leia|ler\b|o que (?:diz(?:em)?|há|tem|têm|contém|contêm)\b|conteúdo"
@@ -138,7 +138,7 @@ _ASKS_IMAGE = re.compile(
     r"|citește|citeste|suma|rezum"
     r"|přečti|částk|shrň|přelož"
     r"|perskaityk|tekst[ąa]|sum[aą]\b|santrauk|išversk"
-    r"|llegeix|import\b|tradueix"
+    r"|llegeix|llig\b|import\b|tradueix"
     r"|irakurr|testua|zenbateko|laburtu|itzuli"
     r"|lê|leia|ler\b|valor"
     r")",
