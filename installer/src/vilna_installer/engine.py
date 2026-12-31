@@ -350,7 +350,7 @@ def partitions(run: Run, device: str) -> list[dict[str, Any]]:
     """The partitions of ``device`` (a disk or a loop device), from lsblk."""
     text = output(
         run, "lsblk", "--json", "--paths", "-o",
-        "NAME,TYPE,PARTTYPE,PARTLABEL,PARTUUID,FSTYPE,UUID", device,
+        "NAME,TYPE,PARTTYPE,PARTLABEL,PARTUUID,FSTYPE,UUID,PTTYPE", device,
     )  # fmt: skip
     try:
         tree = json.loads(text)
@@ -796,6 +796,11 @@ class Engine:
         now = partitions(self.run, self.disk)
         by_name = {p.get("name"): p for p in now}
         self.partuuids_before = {p["partuuid"].lower() for p in now if p.get("partuuid")}
+        # repart writes GPT only: found before anything is deleted, not after.
+        if any(p.get("pttype") not in (None, "gpt") for p in now):
+            raise EngineError(
+                "the disk has an old kind of partition table (MBR); erase the whole disk instead"
+            )
         chosen: dict[str, dict[str, Any]] = {}
         for item in layout.items(plan):
             use = item.get("use")
@@ -909,7 +914,9 @@ class Engine:
                 Step("wait for the disk", ("udevadm", "settle")),
             ]
         # A manual layout keeps the partition table and everything not chosen.
-        empty = "refuse" if manual else "force"
+        # A disk with no partition at all (a new one) has no table yet either:
+        # "allow" makes one. With partitions the table must be there.
+        empty = "force" if not manual else "refuse" if self.target.partitions else "allow"
         if method != "none":
             self.key_file = encryption.make_key_file(self.work / "keys")
             todo += encryption.before_layout()

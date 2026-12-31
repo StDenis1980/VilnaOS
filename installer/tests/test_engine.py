@@ -961,3 +961,39 @@ def test_an_unfinished_new_home_on_the_disk_stops_before_anything_is_written(set
     with pytest.raises(eng.EngineError, match="unfinished installation") as e:
         engine.install()
     assert not e.value.touched and written(system) == []
+
+
+def test_a_manual_layout_on_a_new_disk_makes_its_partition_table(setup):
+    class Blank(BesideWindows):
+        def __init__(self):
+            super().__init__()
+            next(d for d in self._disks if d.path == DISK).partitions.clear()
+
+    items = [{"use": "efi", "size": 512 * MIB}, {"use": "system", "size": 50 * GIB}]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setitem(globals(), "BesideWindows", Blank)
+        engine, system, *_ = manual_setup(setup, items)
+    real = system.__call__
+
+    def blank(argv, input=None, text=False, **kw):
+        done = real(argv, input=input, text=text, **kw)
+        if argv[0] == "lsblk" and argv[-1] == DISK:
+            made = any(a[0] == "systemd-repart" for a in system.argvs())
+            parts = [{"name": DISK + "p1", "type": "part", "partlabel": "ESP", "uuid": "C0DE-1"},
+                     {"name": DISK + "p2", "type": "part", "partlabel": "vilna",
+                      "uuid": "0b0e8c5a-1111-4222-8333-944455556666"}]  # fmt: skip
+            out = lsblk(DISK, parts if made else [])
+            done = subprocess.CompletedProcess(argv, 0, out if text else out.encode(), "")
+        return done
+
+    engine.run = blank
+    engine.install()
+    assert "--empty=allow" in system.argvs()[system.first("systemd-repart")]
+
+
+def test_a_manual_layout_on_an_mbr_disk_touches_nothing(setup):
+    old = {"name": DISK + "p9", "type": "part", "pttype": "dos", "partuuid": "aaaa0009"}
+    engine, system, *_ = manual_setup(setup, EFI_AND_SYSTEM, [old])
+    with pytest.raises(eng.EngineError, match="MBR") as e:
+        engine.install()
+    assert not e.value.touched and written(system) == []
