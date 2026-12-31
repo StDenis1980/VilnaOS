@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.37
+Version:        0.38
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -77,6 +77,8 @@ Requires:       vilna-deb
 Requires:       vilna-windisk
 # "Erase everything" before the computer is sold or given away (ADR 0044).
 Requires:       vilna-erase
+# "Make a searchable PDF" from scans and photos, with the OCR data (#1122).
+Requires:       vilna-pdf-search
 Requires:       gnome-shell-extension-vilna
 # The dock (docs/design/desktop/README.md), set up in vilna-branding.
 Requires:       gnome-shell-extension-dash-to-dock

@@ -54,7 +54,9 @@ Slice=gloxi.slice
 # Measured in a VM, 8 GB, artificial load (iapc, 10.12.2026).
 MemoryMax=60%
 MemorySwapMax=0
-OOMScoreAdjust=300
+# Below a browser tab (200): with 300 the kernel killed gloxid first, which
+# frees ~40 MB (VM, 8 GB, VilnaOS #1094). MemoryMax above still stops a runaway.
+OOMScoreAdjust=100
 
 # Hardening (permissions.md 9.1).
 NoNewPrivileges=yes
