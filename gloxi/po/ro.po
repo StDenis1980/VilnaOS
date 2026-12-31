@@ -499,6 +499,10 @@ msgstr "Acest calculator este destul de rapid pentru modelul mai mare, {name}."
 msgid "To paste into the feedback form:"
 msgstr "De lipit în formularul de feedback:"
 
+#: src/gloxi/child.py
+msgid "Gloxi is turned off in this account, because it is a child's account. An adult with administrator rights can turn it on."
+msgstr "Gloxi este dezactivat în acest cont, deoarece este contul unui copil. Un adult cu drepturi de administrator îl poate activa."
+
 #: src/gloxi/cli.py
 msgid "(interrupted)"
 msgstr "(întrerupt)"

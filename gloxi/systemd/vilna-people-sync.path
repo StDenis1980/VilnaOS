@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # A person added or removed (installer, GNOME Settings, useradd): run
-# vilna-people-sync again.
+# vilna-people-sync again. The same when a child mark changes.
 [Unit]
 Description=Watch /etc/passwd for people to give a Gloxi
 
 [Path]
 PathChanged=/etc/passwd
+# The child marks (vilna-child-account, ADR 0042).
+PathChanged=/etc/vilna/child-accounts
 
 [Install]
 WantedBy=paths.target
