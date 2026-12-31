@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 31 14:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The news come from the sources the person asked Gloxi to remember, for
+  example "remember that my news comes from BBC" (VilnaOS #700).
+
+-------------------------------------------------------------------
 Thu Dec 31 12:05:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Gloxi counts the tokens of a request with the model's own tokenizer before
