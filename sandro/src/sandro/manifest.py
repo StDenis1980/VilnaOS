@@ -324,10 +324,11 @@ def parse_manifest(data: Mapping[str, Any], source: str = "<manifest>") -> Manif
     for op in operations.values():
         if op.preview is not None:
             target = operations.get(op.preview)
-            if target is None or target.level != Level.R0:
+            # "forbidden" (no level): only Sandro runs it, never Gloxi.
+            if target is None or target.level not in (None, Level.R0):
                 raise ManifestError(
-                    f"{source}: operations.{op.name}: 'preview' must name an R0 operation "
-                    "of this tool"
+                    f"{source}: operations.{op.name}: 'preview' must name an R0 or forbidden "
+                    "operation of this tool"
                 )
     launch = _parse_launch(data.get("launch"), source) if "launch" in data else None
     commands = _parse_commands(data["commands"], source) if "commands" in data else {}

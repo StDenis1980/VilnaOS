@@ -74,3 +74,70 @@ test('a Gloxi opened while Sandro asks stays under the question', () => {
     dialog.handlers.unmanaged();
     assert.equal(gloxi.is_above(), true);
 });
+
+function startWithFocus(focused, idleMs, clock = () => 0, screenReader = () => false) {
+    const handlers = {};
+    let time = 0;
+    globalThis.display = {
+        focus_window: focused,
+        connect: (name, fn) => { handlers[name] = fn; return name; },
+        disconnect: name => { delete handlers[name]; },
+    };
+    globalThis.get_window_actors = () => [{meta_window: focused}];
+    globalThis.backend = {get_core_idle_monitor: () => ({get_idletime: () => idleMs})};
+    globalThis.get_current_time = () => ++time;
+    const activated = [];
+    focused.activate = () => { activated.push(focused); display.focus_window = focused; };
+    const keep = new KeepAbove(
+        {get_boolean: () => true, connect: () => 9, disconnect: () => {}}, clock, screenReader);
+    keep.enable();
+    const appear = window => {
+        handlers['window-created'](null, window);
+        if (window.focusOnAppear !== false)
+            display.focus_window = window;
+        handlers['notify::focus-window']?.();
+    };
+    const turnTo = window => {
+        display.focus_window = window;
+        handlers['notify::focus-window']?.();
+    };
+    return {appear, turnTo, activated};
+}
+
+test('the question does not take the keyboard from a person busy elsewhere', () => {
+    const editor = fakeWindow('org.gnome.TextEditor');
+    const {appear, turnTo, activated} = startWithFocus(editor, 100);
+    const dialog = fakeWindow(SANDRO);
+    appear(dialog);
+    assert.equal(activated.length, 1);
+    assert.equal(dialog.is_above(), true);
+    turnTo(dialog);
+    assert.equal(activated.length, 1, 'their own turn to the dialog stays');
+});
+
+test('the question takes the keyboard after a pause, and over Gloxi', () => {
+    for (const [id, idle] of [['org.gnome.TextEditor', 5000], [GLOXI, 100]]) {
+        const {appear, activated} = startWithFocus(fakeWindow(id), idle);
+        appear(fakeWindow(SANDRO));
+        assert.equal(activated.length, 0, id);
+    }
+});
+
+test('a later turn to a question that did not get the keyboard is the person\'s', () => {
+    let now = 0;
+    const editor = fakeWindow('org.gnome.TextEditor');
+    const {appear, turnTo, activated} = startWithFocus(editor, 100, () => now);
+    const dialog = fakeWindow(SANDRO);
+    dialog.focusOnAppear = false;
+    appear(dialog);
+    now = 5000;
+    turnTo(dialog);
+    assert.equal(activated.length, 0);
+});
+
+test('with a screen reader the question takes the keyboard, or it goes unannounced', () => {
+    const {appear, activated} = startWithFocus(
+        fakeWindow('org.gnome.TextEditor'), 100, () => 0, () => true);
+    appear(fakeWindow(SANDRO));
+    assert.equal(activated.length, 0);
+});

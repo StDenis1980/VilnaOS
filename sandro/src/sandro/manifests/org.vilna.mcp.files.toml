@@ -42,22 +42,32 @@ summary = "Read a file"
 returns_external = true
 resource_args = ["path"]
 
+# What the change will do, worked out from the file and the arguments (G198).
+# Sandro runs it before it asks and shows the answer to the person only; Gloxi
+# cannot call it ("forbidden"), or it would read files without a question.
+[operations.describe]
+level = "forbidden"
+summary = "Say what a change to a file would do"
+
 [operations.create]
 level = "R2"
 summary = "Create a file"
 undoable = true
+preview = "describe"
 resource_args = ["path"]
 
 [operations.write]
 level = "R2"
 summary = "Change a file"
 undoable = true
+preview = "describe"
 resource_args = ["path"]
 
 [operations.delete]
 level = "R3"
 summary = "Delete a file"
 undoable = true
+preview = "describe"
 resource_args = ["path"]
 
 [operations.restore]
@@ -88,6 +98,7 @@ resource_args = ["path"]
 
 [operations.move]
 level = "R2"
+preview = "describe"
 summary = "Move files into subfolders of the same folder"
 undoable = true
 resource_args = ["folder", "sources", "destinations"]

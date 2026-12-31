@@ -128,6 +128,15 @@ def make_plan(lsblk: dict[str, Any]) -> Plan:
         luks = containers(node)
         return node.path in targets or (luks is not None and luks <= targets.keys())
 
+    def gone(node: _Node) -> bool:
+        """Erased, or a part of LVM or RAID that holds only volumes that are."""
+        if erased(node):
+            return True
+        if node.fstype not in ("LVM2_member", "linux_raid_member"):
+            return False
+        inside = [n for n in nodes.values() if node.path in n.parents]
+        return bool(inside) and all(gone(n) for n in inside)
+
     keep = tuple(
         Volume(n.path, n.size, n.fstype)
         for n in nodes.values()
@@ -135,7 +144,7 @@ def make_plan(lsblk: dict[str, Any]) -> Plan:
         # A swap partition outside LUKS may hold pieces of files, so it is listed.
         if n.fstype not in ("", "squashfs", "iso9660")
         and not set(n.mounts) & {"/boot/efi", "/efi"}
-        and not erased(n)
+        and not gone(n)
         and not n.path.startswith(("/dev/zram", "/dev/loop"))
     )
     return Plan(erase=erase, keep=keep)

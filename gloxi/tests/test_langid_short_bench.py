@@ -142,10 +142,6 @@ def test_spanish_inverted_punctuation_scores_spanish(text: str):
     assert det.lang == "es"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F6: _TOKEN splits on middle dot · so LETTERS['ca'] and PIECES['ca'] 'l·l' never match",
-)
 @pytest.mark.parametrize("text", ["instal·lar", "col·laborar"])
 def test_catalan_ela_geminada_scores_catalan(text: str):
     det = langid.details(text)
@@ -153,10 +149,6 @@ def test_catalan_ela_geminada_scores_catalan(text: str):
     assert det.lang == "ca"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=("F1/F2: unshared eu/de pieces beat shared Iberian articles and bypass _CONFUSABLE"),
-)
 @pytest.mark.parametrize(
     ("text", "ui_lang"),
     [

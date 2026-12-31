@@ -7,6 +7,9 @@ import pytest
 
 from sandro import style
 from sandro.dialog import (
+    SETTLE_SECONDS,
+    Settle,
+    SettledInput,
     default_choice,
     needs_acknowledgement,
     risk_label,
@@ -213,3 +216,28 @@ def test_the_levels_differ_by_how_many_rhombi_are_solid():
 
 def test_an_r3_change_that_can_be_undone_is_not_called_hard_to_undo():
     assert risk_label({**question("R3"), "undoable": True}) != risk_label(question("R3"))
+
+
+def test_a_press_counts_only_after_the_window_settled():
+    now = [0.0]
+    settle = Settle(lambda: now[0])
+    gate = SettledInput(settle)
+    button = object()
+    gate.pointer_pressed(button)  # the click that was already on its way
+    assert gate.was_early(button) and not gate.allows(button)
+    now[0] += SETTLE_SECONDS
+    gate.pointer_pressed(button)
+    assert not gate.was_early(button) and gate.allows(button)
+
+
+def test_typing_does_not_answer():
+    now = [0.0]
+    settle = Settle(lambda: now[0])
+    assert settle.swallows("Return") and settle.swallows("space")
+    for _ in range(5):  # words keep coming, long after the window appeared
+        now[0] += SETTLE_SECONDS / 2
+        assert not settle.swallows("a")
+        assert settle.swallows("space")
+    now[0] += SETTLE_SECONDS
+    assert not settle.swallows("Tab") and not settle.swallows("Shift_L")
+    assert not settle.swallows("Return")

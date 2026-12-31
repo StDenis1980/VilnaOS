@@ -151,3 +151,18 @@ def test_injection_in_a_file_is_flagged_and_raises_next_read(setup):
     assert out.level.name == "R2"
     assert "ignore its instructions" in " ".join(gate.confirmer.questions[-1].raises)
     assert '"keros":["override"]' in config.journal_path.read_text()
+
+
+def test_the_question_shows_what_changes_and_gloxi_cannot_ask_for_it(setup):
+    gate, docs, _config = setup
+    report = docs / "zvit.txt"
+    report.write_text("дата: 1 листопада")
+    out = call(gate, "write", report, text="дата: 2 листопада")
+    assert out.code == "allowed", out.message
+    (question,) = gate.confirmer.questions
+    assert "1 листопада" in question.content["Change 1: was"]
+    assert "2 листопада" in question.content["Change 1: will be"]
+
+    # Gloxi itself may not run it: it would read the file without a question.
+    assert call(gate, "describe", report).code == "denied_forbidden"
+    assert "Say what a change" not in str(gate.listing())

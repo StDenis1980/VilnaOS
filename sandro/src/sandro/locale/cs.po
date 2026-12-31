@@ -1094,3 +1094,69 @@ msgstr "Gloxi už nebude ve složce {folder} pracovat bez zeptání. Nic se v n�
 
 msgid "Access removed."
 msgstr "Přístup odebrán."
+
+msgid "File"
+msgstr "Soubor"
+
+msgid "Folder"
+msgstr "Složka"
+
+msgid "File size"
+msgstr "Velikost souboru"
+
+msgid "Starts with"
+msgstr "Začíná takto"
+
+msgid "Please note"
+msgstr "Poznámka"
+
+msgid "Places changed"
+msgstr "Změněná místa"
+
+msgid "Words added"
+msgstr "Přidaná slova"
+
+msgid "Words removed"
+msgstr "Odebraná slova"
+
+msgid "Changes not shown"
+msgstr "Nezobrazené změny"
+
+msgid "To undo"
+msgstr "Jak vrátit"
+
+msgid "Change {n}, was"
+msgstr "Změna {n}, bylo"
+
+msgid "Change {n}, will be"
+msgstr "Změna {n}, bude"
+
+msgid "Change {n}, added"
+msgstr "Změna {n}, přidáno"
+
+msgid "Change {n}, removed"
+msgstr "Změna {n}, odebráno"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "soubor není prostý text, takže starý a nový obsah nelze porovnat"
+
+msgid "the file is too large to compare line by line"
+msgstr "soubor je příliš velký na porovnání po řádcích"
+
+msgid "the file already has exactly this text"
+msgstr "soubor už má přesně tento text"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "soubor s tímto názvem už existuje, takže se nic nezmění"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "mění se přípona názvu souboru, takže ho může otevírat jiný program"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "mění se jen zalomení řádků nebo mezery na koncích řádků"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "předchozí stav se uchovává {days} dní; vrátit ho lze v okně „Oprávnění“"
+
+msgid "Say what a change to a file would do"
+msgstr "Říct, co udělá změna souboru"

@@ -5,8 +5,8 @@ The 21 phrases that ``test_dates_d312.py`` marks as strict xfails with a "wrong 
 reason are checked again here, as they are and inside a reminder request. The other
 cases guard the neighbourhood of the fix: forms close to the fixed ones must either be
 read correctly or left to the model (None), never given a wrong day, time or length.
-Some misses of D312 (left for D319) are checked to be still unread, so that they stay
-strict xfails.
+All misses of D312 that were left for D319/D349 are now read (including Spanish
+"a las once y media").
 
 The reference moment is Thursday 2026-12-24, 10:00, as in ``data/when_phrases.json``.
 All phrases are invented.
@@ -85,7 +85,7 @@ NEARBY: list[tuple[str, str, object]] = [
     ("es", "a las 18:30 y media", ({"time": "18:30"}, None)),
     ("es", "seis y media", (None, {"time": "06:30"})),
     ("es", "a las diez de la noche", {"time": "22:00"}),
-    ("es", "a las once y media", (None, {"time": "11:30"})),
+    ("es", "a las once y media", {"time": "11:30"}),
     ("es", "en media hora", (None, {"minutes": 30})),
     # "and a half" after a length of time
     ("es", "dentro de una hora y media", {"minutes": 90}),
@@ -147,11 +147,6 @@ NEARBY: list[tuple[str, str, object]] = [
     ("uk", "в середу це зробити", {"day": "2026-12-30"}),
 ]
 
-# Misses of D312 that D319 deals with: the phrase is still not read at all.
-MISSES: list[tuple[str, str]] = [
-    ("es", "a las once y media"),
-]
-
 
 def _seen(found: when_words.When | None) -> dict | None:
     if found is None:
@@ -199,12 +194,6 @@ def test_a_neighbour_is_right_or_left_to_the_model(lang, phrase, expect):
     for form in _forms(lang, phrase):
         got = _seen(when_words.read(form, NOW, lang))
         assert any(_matches(option, got) for option in options), (form, got)
-
-
-@pytest.mark.parametrize(("lang", "phrase"), MISSES, ids=[f"{c[0]}-{c[1]}" for c in MISSES])
-def test_a_miss_of_d312_is_still_a_miss(lang, phrase):
-    """Not a check of the right value: only that the rules still do not read the phrase."""
-    assert when_words.read(phrase, NOW, lang) is None
 
 
 @pytest.mark.parametrize(

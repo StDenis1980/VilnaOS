@@ -244,3 +244,10 @@ def test_conversation_shows_the_programs_figures(question: str, only_block: bool
         # The model is asked for a short explanation, outside the document's text.
         sent = server.requests[1]["messages"][-1]["content"]
         assert sent.endswith(bill_block.ASK_SHORT)
+
+
+def test_a_blurred_photo_is_said_under_the_figures() -> None:
+    found = {"format": "image", "text": "Total due: 10.00 EUR", "unclear": True}
+    bill = bill_block.find(found)
+    assert bill is not None and bill_block.UNCLEAR["uk"] in bill_block.block([bill], "uk")
+    assert set(bill_block.UNCLEAR) == set(bill_block.UNREAD)
