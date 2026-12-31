@@ -59,6 +59,21 @@ def test_only_a_call_that_changed_something_backs_the_report(status):
     assert not (status == "done" and seen)
 
 
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "El contrato.txt y las notas.txt han sido movidos a la carpeta Archivo.",
+        "Договір.txt і нотатки.txt відправлені в теку «Архів».",
+        "Umowa.txt został przesłany do folderu Archiwum.",
+        "I will now move the file lease.txt into the folder Archive.",
+    ],
+)
+def test_more_ways_to_report_a_move_that_was_only_read(answer):
+    looked = ToolOutcome("read", "lease.txt", "done", "", "", "{}")
+    asked = "Move the file lease.txt into the folder Archive"
+    assert answer_check.unbacked_change(asked, answer, [looked])
+
+
 @pytest.mark.parametrize("operation", ["read", "list", "search"])
 def test_looking_at_a_file_backs_no_report_of_a_change(operation):
     looked = ToolOutcome(operation, "shopping.txt", "done", "", "", "{}")
