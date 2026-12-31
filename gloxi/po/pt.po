@@ -500,6 +500,10 @@ msgstr "Este computador é suficientemente rápido para o modelo maior, {name}."
 msgid "To paste into the feedback form:"
 msgstr "Para colar no formulário de opinião:"
 
+#: src/gloxi/child.py
+msgid "Gloxi is turned off in this account, because it is a child's account. An adult with administrator rights can turn it on."
+msgstr "O Gloxi está desativado nesta conta porque é a conta de uma criança. Um adulto com direitos de administrador pode ativá-lo."
+
 #: src/gloxi/cli.py
 msgid "(interrupted)"
 msgstr "(interrompido)"

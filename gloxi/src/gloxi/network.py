@@ -29,6 +29,7 @@ from collections.abc import Callable
 from gettext import gettext as _
 from typing import Any, TextIO
 
+from gloxi import child
 from gloxi.router import NetworkRefused
 
 TOOL = "org.vilna.gloxi.network"
@@ -82,6 +83,7 @@ class Network:
     def __init__(self, uid: int, runner: Runner = _run) -> None:
         if type(uid) is not int or not FIRST_UID <= uid <= LAST_UID:
             raise ValueError(f"not a person's uid: {uid}")
+        self.uid = uid
         self.unit = f"gloxi@{uid}.service"
         self.run = runner
 
@@ -102,6 +104,8 @@ class Network:
         return {"cloud": "0.0.0.0/0" in allowed.split()}
 
     def allow_cloud(self) -> dict:
+        if child.mark_of(self.uid) is not None:
+            raise NetworkError("this is a child's account: no cloud model (ADR 0042)")
         self._systemctl("set-property", self.unit, "IPAddressAllow=any")
         return self.status()
 

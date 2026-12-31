@@ -499,6 +499,10 @@ msgstr "Tento počítač je dost rychlý pro větší model, {name}."
 msgid "To paste into the feedback form:"
 msgstr "K vložení do formuláře zpětné vazby:"
 
+#: src/gloxi/child.py
+msgid "Gloxi is turned off in this account, because it is a child's account. An adult with administrator rights can turn it on."
+msgstr "Gloxi je v tomto účtu vypnutý, protože jde o účet dítěte. Zapnout ho může dospělý s právy správce."
+
 #: src/gloxi/cli.py
 msgid "(interrupted)"
 msgstr "(přerušeno)"

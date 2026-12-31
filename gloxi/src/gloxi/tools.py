@@ -525,6 +525,8 @@ class FileTools:
         self._flow: frozenset[str] = frozenset()
         # Other programs' operations Sandro lists, by function name.
         self._programs: dict[str, ProgramOperation] = {}
+        # A child's Gloxi offers no programs of other makers (ADR 0042).
+        self.vilna_programs_only = False
         # The program functions offered last, in the order sent (``programs``),
         # and when each was last asked for.
         self._chosen: list[str] = []
@@ -618,6 +620,8 @@ class FileTools:
             }
         self._offer = tuple(n for n in OPERATIONS if n in names)
         self._flow = frozenset(n for n in FLOW_OPERATIONS if listed is not None and n in names)
+        if self.vilna_programs_only:
+            listed = [t for t in listed or [] if isinstance(t, dict) and _own_tool(t.get("tool"))]
         self._programs = _program_operations(listed or [])
         self._chosen, self._asked = [], {}
         self._previous = ""
