@@ -125,6 +125,7 @@
   journalctl -b | grep 'dropped from the policy'
   ```
 
-- **AVC `sdbootutil_t` з `permissive=1`**: домен `sdbootutil_t` у політиці openSUSE дозвільний і нічого не блокує. Якщо openSUSE зробить його примусовим, спершу перевірити, що прогнози TPM досі оновлюються.
-- **6 AVC `useradd_t` на новій домашній теці** (`unlabeled_t`): `useradd` створює домашню теку підтомом btrfs, а корінь нового підтому ще не має мітки. Мітки, власника й вміст зі `/etc/skel` одразу виправляє `vilna-home-setup` (ADR 0026). Дозволяти `useradd_t` писати в `unlabeled_t` ми не стали: це ширший доступ заради тиші в журналі.
+- **AVC `sdbootutil_t` з `permissive=1`** (з 31.12.2026 прибирає `sandro-selinux`): домен у політиці openSUSE дозвільний і нічого не блокує, але бракує правил для того, що `sdbootutil` і `systemd-cryptenroll` роблять під час реєстрації TPM2 і прогнозів. `sandro.cil` дає ці правила (`allow`, а не `dontaudit`: якщо openSUSE зробить домен примусовим, прихована відмова залишила б диск із запитом пароля).
+- **AVC `useradd_t` на новій домашній теці** (`read`, `setattr` на `unlabeled_t`): `useradd` створює домашню теку підтомом btrfs, а корінь нового підтому ще не має мітки. Мітки, власника й вміст зі `/etc/skel` виправляє `vilna-home-setup` (ADR 0026). `sandro.cil` лише не записує ці відмови (`dontaudit`), доступу не додає.
 
+Перевірка на образі з Secure Boot і без нього ще попереду (#770).

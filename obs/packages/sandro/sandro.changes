@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Thu Dec 31 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- sandro-selinux: the expected refusals of useradd on a new home
+  (unlabeled_t, finished by vilna-home-setup) are no longer logged, with
+  no access granted; rules for what sdbootutil does when it enrolls and
+  predicts TPM2, whose domain openSUSE leaves permissive (VilnaOS #770)
+
+-------------------------------------------------------------------
 Thu Dec 31 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - A change of a file that is not there fails without asking the person
