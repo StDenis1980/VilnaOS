@@ -955,6 +955,13 @@ def _check_manual(disk: dict[str, Any], target: dict[str, Any], r: _Report) -> N
         else:
             r.changes.append({"action": "use", "use": item["use"], **line})
     erased = {pid for pid, item in used.items() if item.get("format") is True}
+    encrypted = (disk.get("encryption") or {}).get("method") not in (None, "none")
+    if encrypted and any(i["use"] == "home" and pid not in erased for pid, i in used.items()):
+        r.warn(
+            "home_not_encrypted",
+            "disk.partitions",
+            "the home partition keeps its files and stays unencrypted; format it to encrypt it",
+        )
     if any(
         p.get("encrypted") == "bitlocker" and p["id"] not in erased
         for p in target.get("partitions", [])

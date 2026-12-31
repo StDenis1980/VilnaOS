@@ -214,13 +214,14 @@ USE_TEXT = {
 }
 
 # What this version's engine cannot write yet (``layout.problems``).
-HOME_SWAP_LATER = (
-    "This version installs only the EFI and the system partition. Leave home folders and "
-    "swap unused for now."
-)
 NEW_EFI_BESIDE_EFI = (
     "The disk has an EFI system partition already. Choose it (formatted or not) instead "
     "of a new one."
+)
+
+HOME_NOT_ENCRYPTED = (
+    "The home partition keeps its files and stays unencrypted: anyone who takes the disk out "
+    "can read them. Format it to encrypt it."
 )
 
 # The validator's codes (vilna_mcp_installer.plan) in words for the person.
@@ -256,7 +257,7 @@ PROBLEM_TEXT = {
     "partition_twice": "A partition is chosen twice.",
     "one_home": "Choose at most one partition for home folders.",
     "one_swap": "Choose at most one swap partition.",
-    layout.LATER_HOME_SWAP: HOME_SWAP_LATER,
+    "home_not_encrypted": HOME_NOT_ENCRYPTED,
     layout.NEW_EFI_BESIDE_EFI: NEW_EFI_BESIDE_EFI,
     "later_stage": "This comes in a later version of Vilna.",
     "bitlocker_recovery_key": BITLOCKER_KEY,
