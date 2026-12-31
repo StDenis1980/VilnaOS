@@ -7,6 +7,13 @@ Thu Dec 31 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   predicts TPM2, whose domain openSUSE leaves permissive (VilnaOS #770)
 
 -------------------------------------------------------------------
+Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- New vilna-mcp-apps-mine@.socket and .service: as the person, it lists the
+  apps they installed for themselves only, so that the programs tool, which sees no
+  home folders, knows them (VilnaOS #943).
+
+-------------------------------------------------------------------
 Thu Dec 31 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - A change of a file that is not there fails without asking the person

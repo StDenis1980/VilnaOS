@@ -49,6 +49,7 @@ from gloxi import (
     recipes,
     refusals,
     reminder_claim,
+    repeats,
     scam_check,
     search_confirm,
     secretary,
@@ -69,7 +70,7 @@ from gloxi import (
 )
 from gloxi.actionlog import ActionLog
 from gloxi.howto import asks_how_to, is_howto
-from gloxi.llm import CutOff, Message, ModelError, ToolCall, ToolStarted
+from gloxi.llm import CutOff, Looped, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FILES_TOOL, RATES_TOOL, FileTools, ToolOutcome
@@ -810,14 +811,16 @@ class Conversation:
                 self._tool_done(outcome)
                 if outcome.status != "done":
                     told = file_read.unread(path, asked.lang)
+                else:
+                    told = file_read.nothing(path, outcome.result, asked.lang)
         if told is not None:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        content = outcome.for_model
+        content = compound.after_file(asked, outcome.for_model)
         if (bill := bill_block.find(outcome.result)) is not None:
-            content = f"{content}\n{bill_block.ASK_SHORT}"
+            content = f"{content}\n{bill_block.ASK_SHORT}"  # last: no sums or dates
         if pending["content"] != asked.text:
             # The message was only the number: the model answers the question before it.
             request[-1] = {"role": "user", "content": asked.text}
@@ -826,24 +829,26 @@ class Conversation:
             {"role": "tool", "tool_call_id": call.id, "content": content},
         ]
         parts: list[str] = []
-        read_part, cut_off = outcome.cut, False
+        read_part, cut_off, looped = outcome.cut, False, False
         commands = command_guard.Filter(asked.lang)
         # No function is offered: what is in the file cannot start an action.
         for event in fit_result.events(self.router, request, route, None):
             if isinstance(event, fit_result.Shortened):
                 read_part = True
             elif isinstance(event, CutOff):
-                cut_off = True
+                cut_off, looped = True, isinstance(event, Looped)
             elif isinstance(event, str) and (shown := commands.feed(event)):
                 parts.append(shown)
                 yield shown
         if rest := commands.flush():
             parts.append(rest)
             yield rest
+        if looped:
+            parts[:] = [repeats.trimmed("".join(parts))]  # shown; not kept in history
         for told in (
             commands.notes(),
             bill_block.block([bill], asked.lang).strip() if bill else "",
-            cut_note.notes(asked.lang, read_part=read_part, cut_off=cut_off),
+            cut_note.notes(asked.lang, read_part=read_part, cut_off=cut_off, looped=looped),
         ):
             if told:
                 told = f"\n\n{told}" if parts else told
@@ -852,8 +857,13 @@ class Conversation:
         self.history.append(pending)
         self.history.append({"role": "assistant", "content": "".join(parts)})
 
-    def _compound_find(self, asked: compound.Request) -> tuple[str | None, str | None]:
-        """(the one file of that name, None), or (None, what to tell the person)."""
+    def _compound_find(
+        self, asked: compound.Request, *, leave_failed: bool = False
+    ) -> tuple[str | None, str | None]:
+        """(the one file of that name, None), or (None, what to tell the person).
+
+        With ``leave_failed``, a search that did not run gives (None, None).
+        """
         search = recipes.function_for(self.tools, FILES_TOOL, "search")
         results: list[object] = []
         for root in self.tools.roots[: compound.MAX_ROOTS] if search else ():
@@ -864,8 +874,8 @@ class Conversation:
                 results.append(outcome.result)
             elif outcome.status == "denied":
                 return None, compound.says(asked, "failed")
-        if not results:
-            return None, compound.says(asked, "failed")
+        if not any(isinstance(r, dict) and isinstance(r.get("matches"), list) for r in results):
+            return None, None if leave_failed else compound.says(asked, "failed")
         path, choices = compound.pick(asked, results)
         if path is not None:
             return path, None
@@ -1116,14 +1126,21 @@ class Conversation:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
         choosing, self._choosing = self._choosing, None
-        if tools and self.compound_requests and tools.can_read():
-            picked = choosing.picked(text) if choosing else None
+        picked = choosing.picked(text) if choosing and tools and tools.can_read() else None
+        if picked or (tools and self.compound_requests and tools.can_read()):
             asked = choosing.request if picked else compound.wanted(text)
             if asked is not None:
                 self._way("compound")
                 yield from self._compound(asked, picked, pending, request, route)
                 return
-        if self.live_data == "honest" and not material:
+        # A message about a file's content is not for the fixed flows below: a word of
+        # the file's name ("meeting.docx") would start one of them (#1111).
+        paths = file_read.wanted(text) if tools else ()
+        bare = () if paths or not tools else file_read.named(text)
+        if (paths or bare) and not tools.can_read():
+            paths = bare = ()
+        flows = None if paths or bare else tools
+        if self.live_data == "honest" and not material and not (paths or bare):
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
             offered_now, hidden_now = self._visible_tools(text), self._hidden_tools(text)
@@ -1144,7 +1161,7 @@ class Conversation:
                 self._way("no_live_data")
                 yield told
                 return
-        gate = self._gate() if tools else None
+        gate = self._gate() if flows else None
         if gate is not None:
             wanted = live_data.kind(text)
             scope = wanted if wanted in (live_data.WEATHER, live_data.NEWS) else None
@@ -1158,7 +1175,7 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
-        if tools and self.freelance_recipes and freelance.wants(tools, text):
+        if flows and self.freelance_recipes and freelance.wants(tools, text):
             # Before the tidy flow: "collect the receipts in Downloads for the accountant".
             self._way("freelance")
             for piece in freelance.Freelance(
@@ -1175,7 +1192,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if tools and tidy_flow.wants(tools, text):
+        if flows and tidy_flow.wants(tools, text):
             # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
             self._way("tidy")
             flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
@@ -1185,7 +1202,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if tools and mail_digest.wants(tools, text):
+        if flows and mail_digest.wants(tools, text):
             # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
             self._way("mail_digest")
             digest = mail_digest.MailDigest(
@@ -1202,7 +1219,7 @@ class Conversation:
             told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
             self.history.append({"role": "assistant", "content": told})
             return
-        if tools and self.action_log:
+        if flows and self.action_log:
             if tools.actions is None:
                 tools.actions = ActionLog()
             if actions_flow.wants(tools, text):
@@ -1215,7 +1232,7 @@ class Conversation:
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": "".join(parts)})
                 return
-        if self.schedule and schedule_mod.wants(text):
+        if self.schedule and not (paths or bare) and schedule_mod.wants(text):
             told = schedule_mod.handle(
                 self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
             )
@@ -1226,7 +1243,7 @@ class Conversation:
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 return
-        if tools and self.morning_digest and morning_digest.wants(tools, text):
+        if flows and self.morning_digest and morning_digest.wants(tools, text):
             self._way("morning_digest")
             for piece in morning_digest.MorningDigest(
                 tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
@@ -1236,7 +1253,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if tools and self.why_flow and why_flow.wants(tools, text):
+        if flows and self.why_flow and why_flow.wants(tools, text):
             self._way("why")
             for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
@@ -1248,7 +1265,7 @@ class Conversation:
             return
         if self.recipes:
             self.secretary_state.next_turn()
-        if tools and self.recipes and recipes.wants(tools, text):
+        if flows and self.recipes and recipes.wants(tools, text):
             # Rollback, copy and install as fixed steps: the model only reads and writes.
             self._way("recipe")
             for piece in recipes.RecipeEngine(
@@ -1264,7 +1281,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if tools and self.recipes and secretary.wants(tools, text, self.secretary_state):
+        if flows and self.recipes and secretary.wants(tools, text, self.secretary_state):
             self._way("secretary")
             for piece in secretary.Secretary(
                 tools,
@@ -1281,7 +1298,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if tools and mail_flow.wants(tools, text):
+        if flows and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             self._way("mail")
             flow = mail_flow.MailFlow(
@@ -1301,10 +1318,23 @@ class Conversation:
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         ran_any = False  # a call went to Sandro while answering this message
         read_part = cut_off = False  # not all was read, or not all was said (#1063)
+        looped = False  # why it was not all said (gloxi.repeats)
         # G199: with no content read, the model's words about it are not shown.
         missing: str | None = None  # the fixed words instead of them
         got_content = False
-        if tools and (paths := file_read.wanted(text)) and tools.can_read():
+        if len(bare) == 1:
+            lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+            asked = compound.Request(bare[0], lang, text)
+            path, told = self._compound_find(asked, leave_failed=True)
+            if path is not None:
+                paths = (path,)
+            elif told is not None:
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
+                self._way("unread_file")
+                yield told
+                return
+        if paths:
             # Gloxi reads the file itself: asked, the model sometimes did not call and
             # made the content up (#947).
             calls = [
@@ -1382,7 +1412,7 @@ class Conversation:
                         self.on_status(status_line(event.name))
                     continue
                 if isinstance(event, CutOff):
-                    cut_off = True
+                    cut_off, looped = True, isinstance(event, Looped)
                     continue
                 if isinstance(event, ToolCall):
                     calls.append(event)
@@ -1608,6 +1638,8 @@ class Conversation:
                 break
             if owed is not None and not ran:
                 break  # nothing else to tell: the fixed words follow
+        if looped:
+            parts[:] = [repeats.trimmed("".join(parts))]  # shown; not kept in history
         if noted := commands.notes():
             noted = f"\n\n{noted}" if parts else noted
             parts.append(noted)
@@ -1644,7 +1676,9 @@ class Conversation:
             told = f"\n\n{reminder_claim.note(mail_flow.language(text))}"
             parts.append(told)
             yield told
-        if told := cut_note.notes(mail_flow.language(text), read_part=read_part, cut_off=cut_off):
+        if told := cut_note.notes(
+            mail_flow.language(text), read_part=read_part, cut_off=cut_off, looped=looped
+        ):
             told = f"\n\n{told}" if parts else told
             parts.append(told)
             yield told
