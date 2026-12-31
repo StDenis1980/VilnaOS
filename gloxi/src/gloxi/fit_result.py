@@ -136,6 +136,26 @@ def shorten_message(request: list[Message], tokens: int, per_token: float = 0) -
     return True
 
 
+def drop_help(request: list[Message]) -> bool:
+    """Take the appended help out of the person's last message.
+
+    For a request that does not fit even with the pasted text cut as far as it
+    goes: in Ukrainian the help alone takes about a quarter of the window.
+    """
+    at = _last_user(request)
+    if at is None:
+        return False
+    content = str(request[at].get("content") or "")
+    start = content.rfind(_BLOCK)
+    end = content.find(_CLOSING, start)
+    if start < 0 or end < 0:
+        return False
+    after = content.find(">", end) + 1
+    rest = content[after:] if after else ""
+    request[at] = {**request[at], "content": content[:start].rstrip() + rest}
+    return True
+
+
 def _per_token(
     count_room: Any,
     request: list[Message],
@@ -181,9 +201,10 @@ def fit(router: Any, request: list[Message], route: Any, offered: Sequence[dict]
         else:
             at = _last_user(request)
             per_token = _per_token(count_room, request, route, offered, at, count)
-            if not shorten_message(request, over, per_token):
+            if shorten_message(request, over, per_token):
+                cut = True
+            elif not drop_help(request):
                 break
-            cut = True
     return cut
 
 
