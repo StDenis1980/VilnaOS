@@ -33,6 +33,8 @@ ACME_ROOT = "/var/www/acme-challenge"
 ACME_PATH = "/.well-known/acme-challenge/"
 ACME_HOST = "acme.vilnaos.com"
 ZONE = "vilnaos.com"
+# Config files of the main host; never served (statichost: forced 404 rules).
+HIDDEN = ("/_headers", "/_redirects")
 
 
 def header_blocks(public: Path) -> list[tuple[str, list[tuple[str, str]]]]:
@@ -70,6 +72,8 @@ def redirects(public: Path) -> tuple[list[tuple[str, str]], list[str]]:
         src, dst, code = parts
         if src == ACME_PATH + "*" and dst == f"http://{ACME_HOST}{ACME_PATH}:splat":
             continue  # served by the handle in render()
+        if src in HIDDEN and dst == "/404.html" and code == "404!":
+            continue  # update.sh leaves both files out of the served copy
         if code == "301" and src.endswith("/*") and dst.endswith("/:splat"):
             moves.append((src[:-1], dst[: -len(":splat")]))
         elif code == "404" and (m := re.fullmatch(r"/([a-z]{2})/\*", src)):
@@ -141,7 +145,14 @@ def render(public: Path = PUBLIC) -> str:
         "",
         f"www.{ZONE} {{",
         f"\ttls {CERT} {KEY}",
-        "\theader -Server",
+        "\theader {",
+        "\t\t-Server",
+        *[
+            f"\t\t{name} {quote(value)}"
+            for name, value in headers(public)
+            if name == "Strict-Transport-Security"
+        ],
+        "\t}",
         f"\tredir https://{ZONE}{{uri}} 301",
         "}",
         "",
