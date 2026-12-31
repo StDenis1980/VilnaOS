@@ -8,11 +8,17 @@ license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+# Straightening a photo before OCR; without them the photo is read as it is.
+photos = ["numpy>=1.26", "pillow>=10"]
+
 [project.scripts]
 vilna-mcp-files = "vilna_mcp_files.server:main"
 
 [dependency-groups]
 dev = [
+    "numpy>=1.26",
+    "pillow>=10",
     "pytest>=8",
     "ruff>=0.6",
 ]

@@ -67,6 +67,7 @@ from gloxi.starters import with_material  # noqa: E402
 from gloxi.tidy_flow import KEPT_ACCESS_NOTE  # noqa: E402
 from gloxi.tools import file_tools, unexport_command  # noqa: E402
 from gloxi.usage_log import UsageLog  # noqa: E402
+from gloxi.voice import punctuation  # noqa: E402
 from gloxi.voice import session as voice_session  # noqa: E402
 from gloxi.vpn_intro import DESKTOP_IDS, LAUNCHABLE, VpnIntro, vpn_intro  # noqa: E402
 
@@ -757,8 +758,7 @@ class ChatWindow(Adw.ApplicationWindow):
 
     @_idle
     def put_dictation(self, text: str, send: bool) -> None:
-        current = self.entry.get_text().rstrip()
-        self.entry.set_text(f"{current} {text}" if current else text)
+        self.entry.set_text(punctuation.join(self.entry.get_text(), text))
         self.entry.grab_focus_without_selecting()
         self.entry.set_position(-1)
         if send:

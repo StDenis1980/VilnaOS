@@ -203,7 +203,9 @@ _FENCE = re.compile(r"```.*?(?:```|\Z)", re.S)
 _INLINE_CODE = re.compile(r"`[^`\n]*`")
 _APOSTROPHES = str.maketrans({"’": "'", "ʼ": "'", "‘": "'", "´": "'"})
 _CODE_CHARS = set("_/\\@#$%^&*=<>{}[]|~+")  # and any digit
-_TOKEN = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*'?|'[^\W\d_]+", re.UNICODE)
+# The Catalan middle dot of "l·l" stays inside its word, so the word keeps
+# the Catalan letter "·" and the piece "l·l".
+_TOKEN = re.compile(r"[^\W\d_]+(?:[·'][^\W\d_]+)*'?|'[^\W\d_]+", re.UNICODE)
 _SENTENCE_BREAK = re.compile(r"[.!?¿¡«»\"“”„:;\n]")
 _QUOTES = re.compile(r"«[^«»]*»|“[^“”]*”|„[^„“”]*[“”]")
 
@@ -345,9 +347,26 @@ def ui_language(env: dict[str, str] | None = None) -> str | None:
     return None
 
 
+# Basque and German share almost no frequent words with the Iberian languages,
+# but some of their word pieces ("ra#", "ich") occur in Iberian words. When such
+# pieces alone put eu or de ahead of languages that have frequent words or
+# letters of their own, and the lead is small, the piece-only guess gives way.
+PIECE_ONLY_YIELDS = frozenset({"eu", "de"})
+PIECE_ONLY_MARGIN = 0.1
+
+
 def _score(tokens: list[_Token]) -> tuple[dict[str, float], bool]:
     """Scores per language, and whether any word or letter (not only pieces) counted."""
+    scores, solid, _strong = _score_parts(tokens)
+    return scores, solid
+
+
+def _score_parts(
+    tokens: list[_Token],
+) -> tuple[dict[str, float], bool, dict[str, float]]:
+    """`_score`, plus the part of each score that comes from frequent words and letters."""
     scores = dict.fromkeys(TEXT_LANGUAGES, 0.0)
+    strong = dict.fromkeys(TEXT_LANGUAGES, 0.0)
     solid = False
     for token in tokens:
         word = token.text
@@ -359,6 +378,7 @@ def _score(tokens: list[_Token]) -> tuple[dict[str, float], bool]:
             share = WORD_WEIGHT * token.weight / _WORD_SHARE[word]
             for lang in owners:
                 scores[lang] += share
+                strong[lang] += share
         for ch in word:
             letter_owners = _LETTER_OWNERS.get(ch)
             if letter_owners:
@@ -366,6 +386,7 @@ def _score(tokens: list[_Token]) -> tuple[dict[str, float], bool]:
                 share = LETTER_WEIGHT * token.weight / len(letter_owners)
                 for lang in letter_owners:
                     scores[lang] += share
+                    strong[lang] += share
         if owners:
             continue
         marked = word.strip("'") + "#"
@@ -375,7 +396,29 @@ def _score(tokens: list[_Token]) -> tuple[dict[str, float], bool]:
                 share = PIECE_WEIGHT * token.weight * count / len(piece_owners)
                 for lang in piece_owners:
                     scores[lang] += share
-    return {lang: round(score, 6) for lang, score in scores.items()}, solid
+    return (
+        {lang: round(score, 6) for lang, score in scores.items()},
+        solid,
+        {lang: round(score, 6) for lang, score in strong.items()},
+    )
+
+
+def _yield_piece_only(scores: dict[str, float], strong: dict[str, float]) -> dict[str, float]:
+    """Lower a eu or de score that comes from word pieces alone below close word evidence."""
+    best = max(scores, key=lambda lang: scores[lang])
+    if (
+        best in PIECE_ONLY_YIELDS
+        and strong[best] == 0
+        and scores[best] > 0
+        and sum(1 for value in scores.values() if value == scores[best]) == 1
+    ):
+        worded = [lang for lang in scores if strong[lang] > 0]
+        if worded:
+            top = max(worded, key=lambda lang: scores[lang])
+            if scores[best] - scores[top] <= PIECE_ONLY_MARGIN:
+                scores = dict(scores)
+                scores[best] = round(max(0.0, scores[top] - 0.001), 6)
+    return scores
 
 
 def _cyrillic_side(tokens: list[_Token], raw: str) -> str | None:
@@ -431,11 +474,13 @@ def details(text: object, *, previous: object = None, ui_lang: object = None) ->
         lang = ui if ui and ui != "uk" else "uk"
         return Detection(lang, 0.5, "russian", words)
 
-    scores, solid = _score(tokens)
+    scores, solid, strong = _score_parts(tokens)
     # ¿ and ¡ are not part of any word; only Spanish writes them.
     if "¿" in raw or "¡" in raw:
         scores["es"] += LETTER_WEIGHT
+        strong["es"] += LETTER_WEIGHT
         solid = True
+    scores = _yield_piece_only(scores, strong)
     if not solid and max(scores.values()) < PIECES_ALONE:
         # A few word pieces alone ("Gloxi" has the Galician "xi") are no evidence.
         scores = dict.fromkeys(scores, 0.0)

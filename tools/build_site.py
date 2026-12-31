@@ -288,11 +288,31 @@ def load_features() -> dict:
     return data
 
 
+def state_mark(state: str) -> str:
+    return f'<span class="state state-{state}">{{{{st_{state}}}}}</span>'
+
+
+def site_nav(lang: str, page: str) -> str:
+    """The header menu: the same on every page that has one."""
+    links = (
+        ("features", page_url(lang, PAGES["features"][1]), "{{nav_features}}"),
+        ("gloxi", page_url(lang, PAGES["gloxi"][1]), "{{nav_assistant}}"),
+        ("sandro", page_url(lang, PAGES["sandro"][1]), "{{nav_safety}}"),
+        ("faq", lang_root(lang) + "#faq", "{{nav_faq}}"),
+    )
+    items = [
+        f'<a href="{href}"{" aria-current=" + chr(34) + "page" + chr(34) if page == key else ""}>{text}</a>'
+        for key, href, text in links
+    ]
+    current = ' aria-current="page"' if page == "alpha" else ""
+    items.append(
+        f'<a class="cta" href="{page_url(lang, PAGES["alpha"][1])}"{current}>{{{{footer_alpha}}}}</a>'
+    )
+    return f'<nav class="site" aria-label="{{{{sections}}}}">{" ".join(items)}</nav>'
+
+
 def features_html(data: dict) -> dict[str, str]:
     """The legends, cards and tables of /features/ and /gloxi/; texts stay {{fields}}."""
-
-    def mark(state: str) -> str:
-        return f'<span class="state state-{state}">{{{{st_{state}}}}}</span>'
 
     out = {}
     for page, prefix in (("os", "features"), ("gloxi", "gloxi_features")):
@@ -300,7 +320,7 @@ def features_html(data: dict) -> dict[str, str]:
         groups = [g for g in data["group"] if g.get("page", "os") == page]
         used = {c["state"] for c in own} | {r["state"] for g in groups for r in g["rows"]}
         legend = [
-            f"    <dt>{mark(s)}</dt><dd>{{{{st_{s}_d}}}}</dd>"
+            f"    <dt>{state_mark(s)}</dt><dd>{{{{st_{s}_d}}}}</dd>"
             for s in STATES
             if s in used
         ]
@@ -312,7 +332,7 @@ def features_html(data: dict) -> dict[str, str]:
                 say = f'    <p class="say">{{{{features_say}}}} <strong>{{{{{key}_say}}}}</strong></p>\n'
             cards.append(
                 f'  <details class="card situation">\n'
-                f"    <summary><span>{{{{{key}_h}}}}</span> {mark(card['state'])}</summary>\n"
+                f"    <summary><span>{{{{{key}_h}}}}</span> {state_mark(card['state'])}</summary>\n"
                 f"{say}"
                 f"    <p>{{{{{key}_p}}}}</p>\n"
                 + (f"{{{{shot_{card['id']}}}}}" if "shot" in card else "")
@@ -321,7 +341,7 @@ def features_html(data: dict) -> dict[str, str]:
         tables = []
         for group in groups:
             rows = "\n".join(
-                f'      <tr><th scope="row">{{{{row_{row["id"]}}}}}</th><td>{mark(row["state"])}</td></tr>'
+                f'      <tr><th scope="row">{{{{row_{row["id"]}}}}}</th><td>{state_mark(row["state"])}</td></tr>'
                 for row in group["rows"]
             )
             tables.append(
@@ -381,6 +401,13 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
         body = (SRC / "pages" / source).read_text(encoding="utf-8")
         values = dict(strings)
         values.update(features)
+        values["site_nav"] = site_nav(lang, page)
+        values.update(
+            {
+                f"mark_{card['id']}": state_mark(card["state"])
+                for card in data["card"]
+            }
+        )
         values.update(
             lang=lang,
             home_url=lang_root(lang),

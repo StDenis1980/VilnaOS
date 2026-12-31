@@ -1,0 +1,1 @@
+{"MESSAGE":"[Job 8] Unable to connect to printer ipp://canaryprinter.example.org/ipp/print: Connection refused","SYSLOG_IDENTIFIER":"cupsd","_HOSTNAME":"canaryhost"}

@@ -35,6 +35,7 @@ from typing import Any
 
 from gloxi import translate_avoid as avoid
 from gloxi.engine import ModelFile, download
+from gloxi.numbers import added_brace_markers
 
 # A fixed revision of the repository, so the files cannot change under the
 # hashes. The weights are Google's google/madlad400-3b-mt (Apache-2.0),
@@ -286,6 +287,8 @@ class Madlad:
         answer = " ".join(done)
         if not numbers_kept(text, answer):
             raise ValueError("the translation changed a number")
+        if added_brace_markers(text, answer):
+            raise ValueError("the translation added a marker")
         if invented(text, answer):
             raise ValueError("the translation repeats or adds text")
         return answer
