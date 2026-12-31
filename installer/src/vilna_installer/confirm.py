@@ -186,7 +186,7 @@ TEXTS = (
 
 def tick_label(s: summary.Summary, _: summary.Texts) -> str:
     """What the person ticks before anything is erased."""
-    if not any(c.action == "manual" for c in s.changes):
+    if not s.manual:
         return _(UNDERSTAND).format(disk=s.disk) if s.disk else _(UNDERSTAND_NO_DISK)
     erased = "; ".join(c.what for c in s.changes if c.loses_data)
     kept = "; ".join(c.what for c in s.changes if c.what and not c.loses_data)

@@ -189,6 +189,8 @@ class Summary:
     disk: str | None = None
     # True when the plan erases something (the screen asks for a tick then).
     erases: bool = False
+    # The person chose the partitions: the disk is never erased as a whole.
+    manual: bool = False
     # What the computer is like (precheck.Item), filled by the Sandro screen.
     computer: list[Any] = field(default_factory=list)
 
@@ -426,4 +428,5 @@ def summarize(
         warnings=warnings,
         disk=disk_name(target, _),
         erases=any(c.loses_data for c in changes),
+        manual=(plan.get("disk") or {}).get("layout") == "manual",
     )

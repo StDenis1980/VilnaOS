@@ -543,16 +543,27 @@ def test_a_data_disk_with_ntfs_is_not_called_a_windows_installation():
     assert any("could not tell whether Windows" in text for text in texts)
 
 
-def test_a_manual_layout_tick_names_what_is_erased_and_what_stays():
-    disk = summary.Change("manual", "Your own layout")
-    gone = summary.Change("erase", "Erased: sda2", loses_data=True, what="sda2")
-    stays = summary.Change("keep", "Kept: sda3", what="sda3")
-    s = summary.Summary(lines=[], changes=[gone, disk, stays], problems=[], disk="Disk sda")
-    said = confirm.tick_label(s, str)
-    erased, kept = said.split("stay")
-    assert "sda2" in erased and "sda3" not in erased and "sda3" in kept
-    assert "Disk sda" not in said
-    s.changes = [gone, disk]
-    assert "stay" not in confirm.tick_label(s, str)
-    s.changes = [gone]
-    assert "everything on Disk sda" in confirm.tick_label(s, str)
+def test_a_manual_layout_tick_names_what_is_erased_and_what_stays(tmp_path):
+    plan = full_plan(tmp_path / "plan.json")
+    survey = machines.survey(machines.DemoMachine("windows").disks())
+    disk = next(d for d in survey["disks"] if d["id"] == plan["disk"]["target"])
+    esp, *others = disk["partitions"]
+    plans.set_disk(plan, disk["id"], "manual", survey)
+    plans.set_partitions(
+        plan,
+        survey,
+        [
+            {"use": "efi", "partition": esp["id"], "format": False},
+            {"use": "system", "partition": others[1]["id"], "format": True},
+        ],
+    )
+    s = summary.summarize(plan, plans.validate(plan, survey), survey, EN)
+    erased, kept = confirm.tick_label(s, str).split("stay")
+    assert others[1]["name"] in erased
+    for left in (esp, others[0], *others[2:]):
+        assert left["name"] in kept and left["name"] not in erased
+    assert "everything" not in erased
+
+    plans.set_disk(plan, disk["id"], "replace", survey)
+    s = summary.summarize(plan, plans.validate(plan, survey), survey, EN)
+    assert "everything on" in confirm.tick_label(s, str)
