@@ -785,6 +785,23 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
     await sleep(200);
     await press(Clutter.KEY_space);
     check('side panel: focused by the panel, the field takes the typing', reopened.entry.get_text(), ' ');
+    // Sandro's question appears while the person is typing there (#1095):
+    // the field keeps the keyboard.
+    const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.NONE});
+    launcher.setenv('WAYLAND_DISPLAY', 'wayland-0', true);
+    launcher.setenv('GDK_BACKEND', 'wayland', true);
+    launcher.setenv('GSK_RENDERER', 'cairo', true);
+    const asking = launcher.spawnv(['gjs', '-m', `${GLib.getenv('VILNA_TEST_HERE')}/window.js`, SANDRO, 'plain']);
+    for (let n = 0; n < 40 && !findWindow(SANDRO); n++)
+        await press(Clutter.KEY_space);
+    const typed = reopened.entry.get_text().length;
+    await press(Clutter.KEY_space);
+    check('side panel: Sandro asks while typing, the field keeps the keyboard',
+        [Boolean(findWindow(SANDRO)), panelFocused(), reopened.entry.get_text().length],
+        [true, true, typed + 1]);
+    findWindow(SANDRO)?.delete(global.get_current_time());
+    asking.force_exit();
+    await waitFor(() => !findWindow(SANDRO), 3000);
     reopened.entry.set_text('');
 
     // A second monitor: the panel opens where the focused window is, and

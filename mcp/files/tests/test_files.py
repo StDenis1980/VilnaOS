@@ -457,3 +457,21 @@ def test_describe_tells_what_an_undo_would_do(files):
     deleted = files.delete(str(f))
     comes = files.describe(str(f), backup_id=deleted["backup_id"])["facts"]
     assert "come back" in comes["Please note"] and not f.exists()
+
+
+@pytest.mark.parametrize("change", ["write", "delete"])
+def test_describe_says_when_there_is_no_file_to_change(files, tmp_path, change):
+    missing = docs(files) / "nothing.txt"
+    said = files.describe(str(missing), "text" if change == "write" else None, change=change)
+    assert set(said) == {"impossible"}
+
+
+def test_describe_outside_the_folders_does_not_tell_what_is_there(files, tmp_path):
+    there = tmp_path / "secret.txt"
+    there.write_text("x")
+    answers = []
+    for path in (there, tmp_path / "nothing.txt"):
+        with pytest.raises(FilesError) as e:
+            files.describe(str(path), "text", change="write")
+        answers.append(str(e.value).replace(str(path), "?"))
+    assert answers[0] == answers[1]

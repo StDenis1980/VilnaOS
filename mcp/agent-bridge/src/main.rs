@@ -155,11 +155,19 @@ impl Sandro for Socket {
 
 use std::io::Read;
 
-/// A name MCP clients accept: `[a-zA-Z0-9_-]{1,64}`.
+/// A name MCP clients accept: `[a-zA-Z0-9_-]{1,64}`. An operation that already
+/// starts with the server's name (`weather_now` of `weather`) is not prefixed again.
 fn function_name(tool: &str, operation: &str) -> String {
     let short = tool.strip_prefix("org.vilna.mcp.").unwrap_or(tool);
-    format!("{short}_{operation}")
-        .chars()
+    let prefixed = operation
+        .strip_prefix(short)
+        .is_some_and(|rest| rest.starts_with('_'));
+    let name = if prefixed {
+        operation.to_owned()
+    } else {
+        format!("{short}_{operation}")
+    };
+    name.chars()
         .map(|c| {
             if c.is_ascii_alphanumeric() || c == '-' {
                 c
@@ -580,6 +588,18 @@ mod tests {
     fn ask(b: &mut Bridge<Fake>, method: &str, params: Value) -> Value {
         b.handle(&json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}))
             .expect("answer")
+    }
+
+    #[test]
+    fn the_server_name_is_not_repeated_in_a_tool_name() {
+        let mut b = bridge(json!({"code": "allowed", "result": {}}));
+        b.catalog = Some(json!({"tools": [{"tool": "org.vilna.mcp.weather",
+            "operations": [{"name": "weather_now", "level": "R1"}]}]}));
+        let r = ask(&mut b, "tools/list", json!({}));
+        assert_eq!(r["result"]["tools"][0]["name"], "weather_now");
+        // The call by the short name still reaches the same operation.
+        ask(&mut b, "tools/call", json!({"name": "weather_now"}));
+        assert_eq!(b.sandro.fake().calls[0].1["operation"], "weather_now");
     }
 
     #[test]

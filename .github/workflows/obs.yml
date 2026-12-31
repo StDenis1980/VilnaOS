@@ -6,9 +6,9 @@ name: OBS packages
 on:
   push:
     branches: [main]
-    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "erase/**", "pdfsearch/**", "welcome/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
+    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "erase/**", "pdfsearch/**", "welcome/**", "image/**", "docs/design/icons/**", "docs/design/plymouth/**", "docs/design/logo/**", "cloudfolders/**", "debapps/**", "reports/**", "sounds/**", "LICENSE", "LICENSES/**", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
   pull_request:
-    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "erase/**", "pdfsearch/**", "welcome/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
+    paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "erase/**", "pdfsearch/**", "welcome/**", "image/**", "docs/design/icons/**", "docs/design/plymouth/**", "docs/design/logo/**", "cloudfolders/**", "debapps/**", "reports/**", "sounds/**", "LICENSE", "LICENSES/**", ".github/workflows/obs.yml", ".github/scripts/tumbleweed-repos.sh"]
   workflow_dispatch:
     inputs:
       snapshot:
@@ -95,7 +95,7 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            git diff --name-only --no-renames HEAD^1 HEAD \
+            git -c core.quotepath=off diff --name-only --no-renames HEAD^1 HEAD \
               | python3 obs/tools/changed_packages.py | tee -a "$GITHUB_ENV"
           else
             python3 obs/tools/changed_packages.py --all | tee -a "$GITHUB_ENV"

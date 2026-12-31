@@ -17,7 +17,7 @@ from typing import Any, Literal, NotRequired, TypedDict
 
 import httpx
 
-from gloxi import localkey
+from gloxi import localkey, repeats
 from gloxi.config import ModelEndpoint
 
 Role = Literal["system", "user", "assistant", "tool"]
@@ -45,6 +45,11 @@ class ToolStarted:
 @dataclass(frozen=True)
 class CutOff:
     """The answer stopped because it no longer fitted (``finish_reason`` "length")."""
+
+
+@dataclass(frozen=True)
+class Looped(CutOff):
+    """The answer began to repeat itself and was stopped here (gloxi.repeats)."""
 
 
 @dataclass(frozen=True)
@@ -114,6 +119,35 @@ class ChatClient:
         if self.endpoint.repeat_penalty is not None:
             payload["repeat_penalty"] = self.endpoint.repeat_penalty
         return payload
+
+    def count_tokens(
+        self, messages: Sequence[Message], tools: Sequence[dict] | None = None
+    ) -> int | None:
+        """The tokens of this request as the model's own tokenizer counts them.
+
+        llama-server applies the chat template, functions included, before it
+        counts. None when the server cannot say (another program, or it is not
+        ready): the request then goes as it is.
+        """
+        payload = self._payload(messages, False, tools)
+        try:
+            response = self._http.post(
+                "/chat/completions/input_tokens", json=payload, timeout=COUNT_TIMEOUT
+            )
+            count = response.json()["input_tokens"] if response.status_code == 200 else None
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            return None
+        return count if type(count) is int and count >= 0 else None
+
+    def window(self) -> int | None:
+        """The tokens the server holds at once (``n_ctx``), if it says."""
+        root = str(self._http.base_url).rstrip("/").removesuffix("/v1")
+        try:
+            response = self._http.get(f"{root}/props", timeout=COUNT_TIMEOUT)
+            size = response.json()["default_generation_settings"]["n_ctx"]
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            return None
+        return size if type(size) is int and size > 0 else None
 
     def is_available(self) -> bool:
         """True if the endpoint answers ``GET /models``."""
@@ -245,6 +279,9 @@ class ChatClient:
         )
 
 
+# Counting tokens reads no model weights: it answers at once or not at all.
+COUNT_TIMEOUT = 5.0
+
 # llama-server answers 503 "Loading model" for the first seconds after it listens
 # (seen on a laptop 2026-12-09: a message sent then was lost). A request waits
 # for it instead of failing.
@@ -302,10 +339,18 @@ def _list(value: object) -> list:
     return value if isinstance(value, list) else []
 
 
+# A file the model is asked to write may repeat itself on purpose, so the arguments
+# of a function are stopped much later than words to the person, and never for a
+# run of signs or numbers alone (that is data).
+ARGUMENTS_MIN_CHARS = 2000
+
+
 def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | CutOff]:
     # Tool calls arrive in fragments keyed by index; hand them out whole at the end.
     calls: dict[int, dict[str, str]] = {}
     cut = False
+    said = repeats.Watch()
+    written = repeats.Watch(ARGUMENTS_MIN_CHARS, words_only=True)
     for line in lines:
         if not line.startswith("data:"):
             continue
@@ -329,6 +374,11 @@ def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | 
             piece = delta.get("content")
             if isinstance(piece, str) and piece:
                 yield piece
+                if said.add(piece):
+                    # Returning closes the connection: llama-server stops writing.
+                    # A call that was still coming is not whole, so none is made.
+                    yield Looped()
+                    return
             for part in _list(delta.get("tool_calls")):
                 if not isinstance(part, dict):
                     continue
@@ -344,6 +394,9 @@ def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | 
                     slot["name"] += fn["name"]
                 if isinstance(fn.get("arguments"), str):
                     slot["args"] += fn["arguments"]
+                    if written.add(fn["arguments"]):
+                        yield Looped()
+                        return
                     # The name is whole by the time the arguments start.
                     if fn["arguments"].strip() and not slot.get("told") and slot["name"].strip():
                         slot["told"] = "1"

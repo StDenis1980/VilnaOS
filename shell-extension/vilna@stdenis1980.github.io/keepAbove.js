@@ -10,19 +10,23 @@
 // is open Gloxi is not, so Gloxi never hides the question. A dialog that
 // appears while the person is busy in another program does not take the
 // keyboard from it: it waits on top until they turn to it (not with a screen
-// reader on, which would then not announce it).
+// reader on, which would then not announce it). The same for somebody typing
+// in a field of the Shell itself, such as the Gloxi side panel.
 
-import {TYPING_MS, leavesKeyboard, wantsAbove, windowRole} from './lib/windowRules.js';
+import {
+    TYPING_MS, leavesKeyboard, returnsToShellField, wantsAbove, windowRole,
+} from './lib/windowRules.js';
 
 export function roleOf(window) {
     return windowRole([window.get_wm_class(), window.get_gtk_application_id()]);
 }
 
 export class KeepAbove {
-    constructor(settings, clock = Date.now, screenReader = () => false) {
+    constructor(settings, clock = Date.now, screenReader = () => false, later = run => run()) {
         this._settings = settings;
         this._clock = clock;
         this._screenReader = screenReader;
+        this._later = later;
         this._signals = [];
         // Windows we made "above", so we only ever undo our own change.
         this._raised = new Set();
@@ -34,12 +38,17 @@ export class KeepAbove {
         // Who had the keyboard when each window appeared, and the waits for a
         // dialog to take it.
         this._before = new Map();
+        // The Shell's own text field that had it, if any.
+        this._fields = new Map();
         this._focusWaits = new Map();
     }
 
     enable() {
         this._connect(global.display, 'window-created', (_d, window) => {
             this._before.set(window, global.display.focus_window ?? null);
+            const field = global.stage?.get_key_focus() ?? null;
+            if (typeof field?.get_text === 'function')
+                this._fields.set(window, field);
             this._track(window);
         });
         this._connect(this._settings, 'changed::gloxi-keep-above', () => this._applyAll());
@@ -59,6 +68,7 @@ export class KeepAbove {
         for (const window of this._focusWaits.keys())
             this._stopWaiting(window);
         this._before.clear();
+        this._fields.clear();
         this._dialogs.clear();
         this._restore();
         for (const window of this._raised) {
@@ -90,6 +100,7 @@ export class KeepAbove {
         this._windowSignals.delete(window);
         this._stopWaiting(window);
         this._before.delete(window);
+        this._fields.delete(window);
         this._raised.delete(window);
         this._lowered.delete(window);
         if (this._dialogs.delete(window) && this._dialogs.size === 0) {
@@ -103,14 +114,11 @@ export class KeepAbove {
         // person would not know they are asked.
         if (this._screenReader())
             return;
-        const previous = this._before.get(dialog);
-        if (!previous || previous === dialog)
-            return;
-        const idle = global.backend.get_core_idle_monitor().get_idletime();
-        if (!leavesKeyboard(roleOf(previous), idle))
+        const giveBack = this._wayBack(dialog);
+        if (!giveBack)
             return;
         const appeared = this._clock();
-        const giveBack = () => {
+        const onFocus = () => {
             // Mutter did not focus it on appearing: a later focus is theirs.
             if (this._clock() - appeared >= TYPING_MS) {
                 this._stopWaiting(dialog);
@@ -120,12 +128,34 @@ export class KeepAbove {
                 return;
             // Once only: a later turn to the dialog is the person's own.
             this._stopWaiting(dialog);
+            giveBack();
+        };
+        this._focusWaits.set(dialog,
+            global.display.connect('notify::focus-window', onFocus));
+        onFocus();
+    }
+
+    // How to return the keyboard to where the person is typing, or null if the
+    // dialog may have it.
+    _wayBack(dialog) {
+        const idle = () => global.backend.get_core_idle_monitor().get_idletime();
+        const field = this._fields.get(dialog);
+        if (field) {
+            return returnsToShellField(field.get_text(), idle())
+                // Later: the Shell takes the stage's focus away from the
+                // field for the new window after this signal.
+                ? () => this._later(() => {
+                    if (this._windowSignals.has(dialog))
+                        field.grab_key_focus();
+                }) : null;
+        }
+        const previous = this._before.get(dialog);
+        if (!previous || previous === dialog || !leavesKeyboard(roleOf(previous), idle()))
+            return null;
+        return () => {
             if (this._windowSignals.has(previous))
                 previous.activate(global.get_current_time());
         };
-        this._focusWaits.set(dialog,
-            global.display.connect('notify::focus-window', giveBack));
-        giveBack();
     }
 
     _stopWaiting(window) {

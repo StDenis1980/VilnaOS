@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from gloxi import bill_block
@@ -251,3 +253,19 @@ def test_a_blurred_photo_is_said_under_the_figures() -> None:
     bill = bill_block.find(found)
     assert bill is not None and bill_block.UNCLEAR["uk"] in bill_block.block([bill], "uk")
     assert set(bill_block.UNCLEAR) == set(bill_block.UNREAD)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "один два три чотири п'ять шість сім вісім\n" * 500,
+        "1 " * 10_000,
+        "brutto " * 3_000,
+        "x" + " " * 20_000 + "y",
+    ],
+    ids=["words", "digits", "repeated", "gap"],
+)
+def test_a_large_document_is_read_quickly(text: str) -> None:
+    start = time.process_time()
+    bill_block.from_text(text)
+    assert time.process_time() - start < 10
