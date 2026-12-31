@@ -17,7 +17,7 @@ from typing import Any, Literal, NotRequired, TypedDict
 
 import httpx
 
-from gloxi import localkey
+from gloxi import localkey, repeats
 from gloxi.config import ModelEndpoint
 
 Role = Literal["system", "user", "assistant", "tool"]
@@ -45,6 +45,11 @@ class ToolStarted:
 @dataclass(frozen=True)
 class CutOff:
     """The answer stopped because it no longer fitted (``finish_reason`` "length")."""
+
+
+@dataclass(frozen=True)
+class Looped(CutOff):
+    """The answer began to repeat itself and was stopped here (gloxi.repeats)."""
 
 
 @dataclass(frozen=True)
@@ -296,10 +301,18 @@ def _list(value: object) -> list:
     return value if isinstance(value, list) else []
 
 
+# A file the model is asked to write may repeat itself on purpose, so the arguments
+# of a function are stopped much later than words to the person, and never for a
+# run of signs or numbers alone (that is data).
+ARGUMENTS_MIN_CHARS = 2000
+
+
 def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | CutOff]:
     # Tool calls arrive in fragments keyed by index; hand them out whole at the end.
     calls: dict[int, dict[str, str]] = {}
     cut = False
+    said = repeats.Watch()
+    written = repeats.Watch(ARGUMENTS_MIN_CHARS, words_only=True)
     for line in lines:
         if not line.startswith("data:"):
             continue
@@ -323,6 +336,11 @@ def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | 
             piece = delta.get("content")
             if isinstance(piece, str) and piece:
                 yield piece
+                if said.add(piece):
+                    # Returning closes the connection: llama-server stops writing.
+                    # A call that was still coming is not whole, so none is made.
+                    yield Looped()
+                    return
             for part in _list(delta.get("tool_calls")):
                 if not isinstance(part, dict):
                     continue
@@ -338,6 +356,9 @@ def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | 
                     slot["name"] += fn["name"]
                 if isinstance(fn.get("arguments"), str):
                     slot["args"] += fn["arguments"]
+                    if written.add(fn["arguments"]):
+                        yield Looped()
+                        return
                     # The name is whole by the time the arguments start.
                     if fn["arguments"].strip() and not slot.get("told") and slot["name"].strip():
                         slot["told"] = "1"
