@@ -908,6 +908,10 @@ def test_new_home_and_swap_are_encrypted_and_nothing_waits_for_them_at_boot(setu
         assert "x-initrd.attach" not in crypttab[name]
     assert (engine.root / encryption.DRACUT_NO_RESUME).is_file()
     assert engine.home_key is None and not list((engine.work / "keys").iterdir())
+    # A mapping still mounted cannot be closed: home is in the new system.
+    calls = system.argvs()
+    unmounted = system.first("umount", "--recursive")
+    assert calls.index(["cryptsetup", "close", encryption.HOME_MAPPER]) > unmounted
 
 
 def test_a_kept_home_is_not_formatted_and_the_account_takes_its_files(setup):

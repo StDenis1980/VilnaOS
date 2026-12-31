@@ -1097,7 +1097,10 @@ class Engine:
                     )])  # fmt: skip
                     self._cmd("open the home partition", "cryptsetup", "open", key, dev,
                               encryption.HOME_MAPPER)  # fmt: skip
-                    self._undo.append(["cryptsetup", "close", encryption.HOME_MAPPER])
+                    # Closed after the new system is unmounted: home is mounted in it.
+                    mounted = ["umount", "--recursive", "--lazy", str(self.root)]
+                    self._undo.insert(self._undo.index(mounted),
+                                      ["cryptsetup", "close", encryption.HOME_MAPPER])  # fmt: skip
                     target = f"/dev/mapper/{encryption.HOME_MAPPER}"
                 self._cmd("make the home filesystem", "mkfs.btrfs", "--force", "--label", "home",
                           target)  # fmt: skip
