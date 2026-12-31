@@ -1,13 +1,13 @@
 # Назви й схеми MCP-інструментів: звірка з SUSE Agama MCP
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-Issue [#606](https://github.com/StDenis1980/VilnaOS/issues/606), звірено 31.12.2026. Назви в коді цим документом не змінені.
+Issue [#606](https://github.com/StDenis1980/VilnaOS/issues/606), звірено 31.12.2026. Назви під Agama не змінювали; подвоєні префікси, які показала звірка, прибрано в [#1150](https://github.com/StDenis1980/VilnaOS/issues/1150).
 
 ## Висновок
 
 - **Збігів назв немає.** Жодна з 11 назв Agama не повторює назву інструмента Вільної, тож агент, підключений до обох, їх не сплутає.
 - **Перейменовувати під Agama не треба.** Agama керує встановленням на порожній комп'ютер, а агент ззовні у Вільній читає вже встановлену систему.
-- **Варто виправити власну ваду**, яку показала звірка: подвоєні префікси (`hardware_hardware_report`, `weather_weather_now`). Див. «Порада».
+- **Власну ваду виправлено** ([#1150](https://github.com/StDenis1980/VilnaOS/issues/1150)): міст подвоював префікс (`hardware_hardware_report`, `weather_weather_now`). Gloxi так не робив.
 
 ## Звідки дані
 
@@ -40,15 +40,15 @@ Issue [#606](https://github.com/StDenis1980/VilnaOS/issues/606), звірено 
 
 ## Вільна: що бачить агент ззовні
 
-Міст складає назву як `<сервер>_<операція>`. Профіль «Спостерігач» дає лише читання (R0–R1); список нижче — максимум, бо вимкнені функції Sandro не показує.
+Міст складає назву як `<сервер>_<операція>`; якщо операція вже починається з назви сервера, префікс не повторюється. Профіль «Спостерігач» дає лише читання (R0–R1); список нижче — максимум, бо вимкнені функції Sandro не показує.
 
 | Сервер | Назви |
 | --- | --- |
 | files | `files_list`, `files_search`, `files_search_content`, `files_read`, `files_read_document`, `files_tidy_plan` |
-| hardware | `hardware_hardware_report`, `hardware_hardware_network`, `hardware_hardware_health`, `hardware_hardware_now`, `hardware_hardware_services`, `hardware_hardware_doctor` |
+| hardware | `hardware_report`, `hardware_network`, `hardware_health`, `hardware_now`, `hardware_services`, `hardware_doctor` |
 | settings | `settings_get` |
 | calendar | `calendar_list_calendars`, `calendar_list_events`, `calendar_search_events` |
-| weather | `weather_weather_now`, `weather_weather_forecast` |
+| weather | `weather_now`, `weather_forecast` |
 | apps | `apps_search`, `apps_describe`, `apps_list_installed` |
 
 ## Найближчі відповідники: установник
@@ -84,18 +84,18 @@ README Agama пише про транспорт SSE, а код і DESIGN.md — 
 
 ## Інший MCP-сервер openSUSE: systemd-mcp
 
-Для встановленої системи ближчий не Agama, а [openSUSE/systemd-mcp](https://github.com/openSUSE/systemd-mcp) (коміт `af392d3` від 27.11.2026): `list_loaded_units`, `list_unit_files`, `change_unit_state`, `check_restart_reload`, `set_host`, `list_log`, `get_file`, `get_man_page`. Збігів назв із нашими теж немає. За змістом перетинаються `get_file` і `files_read`, а також `list_loaded_units` (фільтр `failed`) і `hardware_hardware_services`. Схем його аргументів тут не звіряли.
+Для встановленої системи ближчий не Agama, а [openSUSE/systemd-mcp](https://github.com/openSUSE/systemd-mcp) (коміт `af392d3` від 27.11.2026): `list_loaded_units`, `list_unit_files`, `change_unit_state`, `check_restart_reload`, `set_host`, `list_log`, `get_file`, `get_man_page`. Збігів назв із нашими теж немає. За змістом перетинаються `get_file` і `files_read`, а також `list_loaded_units` (фільтр `failed`) і `hardware_services`. Схем його аргументів тут не звіряли.
 
 ## Порада
 
-1. **Прибрати подвоєння** (окрема задача, до етапу 1 з ADR 0038): коли операція вже починається з назви сервера, міст не додає префікс.
+1. **Подвоєння прибрано** ([#1150](https://github.com/StDenis1980/VilnaOS/issues/1150)). Змінено лише `function_name` у мості:
 
-   | Зараз | Стане |
+   | Було | Стало |
    | --- | --- |
    | `hardware_hardware_report`, `…_network`, `…_health`, `…_now`, `…_services`, `…_doctor` | `hardware_report`, `hardware_network`, `hardware_health`, `hardware_now`, `hardware_services`, `hardware_doctor` |
    | `weather_weather_now`, `weather_weather_forecast` | `weather_now`, `weather_forecast` |
 
-   Досить змінити `function_name` у мості: маніфести, операції й дозволи Sandro лишаються. Програма-агент, яка запам'ятала у себе дозвіл на стару назву, може спитати людину ще раз (не перевіряли).
+   Маніфести, операції й дозволи Sandro (прив'язані до пари «інструмент, операція») лишаються. Програма-агент, яка запам'ятала у себе дозвіл на стару назву, може спитати людину ще раз (не перевіряли).
 2. **Не переходити на порядок «дієслово спереду».** Префікс сервера тримає разом інструменти однієї теми й захищає від збігів із чужими `get_*`.
 3. **Не брати назви Agama для установника.** Наші кроки `plan_set_*` навмисно не замінюють увесь план одним викликом, тому однакова назва `set_config` обіцяла б іншу поведінку.
 4. **Переглянути**, якщо установник Вільної відкриють агентам ззовні або перейдуть на Agama, а також коли вийде Agama 26: назви там ще можуть змінитися.
