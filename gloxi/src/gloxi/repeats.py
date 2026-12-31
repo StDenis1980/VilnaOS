@@ -32,6 +32,18 @@ STEP = 100
 _LIST_NUMBER = re.compile(r"(?m)^([ \t]*)\d{1,4}(?=[.)] )")
 # Up to six words and their copies right after them, on one line.
 _ECHO = re.compile(r"((?: [^ \n]{1,20}){1,6}?)\1+(?![^ \n])")
+# "40 times", in the 15 languages of Vilna. Below 4 the answer is never stopped anyway.
+_TIMES = re.compile(
+    r"\b(?:[4-9]|[1-9]\d{1,3})[ -]?"
+    r"(?:times|раз(?:и|ів)?|veces|razy|mal|fois|volte|(?:de )?ori|krát|kart(?:us|ai|ų)"
+    r"|vegades|cops|aldiz|vezes)\b",
+    re.IGNORECASE,
+)
+
+
+def asked_for(request: str) -> bool:
+    """True if the person asked for the same thing many times over: let it repeat."""
+    return _TIMES.search(request) is not None
 
 
 def repeating(text: str, min_chars: int = MIN_CHARS, *, words_only: bool = False) -> bool:

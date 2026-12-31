@@ -86,6 +86,22 @@ def test_a_numbered_loop_is_trimmed_to_one_item():
     assert trimmed(SENTENCE * 2) == SENTENCE * 2
 
 
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "Write the sentence I will be on time 40 times",
+        "Напиши це речення 40 разів",
+        "Escribe la frase 40 veces",
+    ],
+)
+def test_a_repetition_the_person_asked_for_is_not_stopped(request_text):
+    server = FakeLlamaServer(SENTENCE * 40)
+    endpoint = ModelEndpoint(url="http://localhost:1/v1", model="local")
+    with ChatClient(endpoint, transport=server.transport()) as client:
+        events = list(client.stream_events([{"role": "user", "content": request_text}]))
+    assert "".join(events) == SENTENCE * 40
+
+
 def test_a_call_whose_arguments_loop_is_not_made():
     events = _call('{"text": "' + "ha " * 2000)
     assert isinstance(events[-1], Looped)

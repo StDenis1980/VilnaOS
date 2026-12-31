@@ -5,6 +5,8 @@ Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   the next answer does not go on with it (VilnaOS #1156).
 - A loop whose lines grow by the same words is stopped as well
   (VilnaOS #1162).
+- A repetition the person asked for ("write it 40 times") is not stopped
+  (VilnaOS #1147).
 
 -------------------------------------------------------------------
 Thu Dec 31 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
