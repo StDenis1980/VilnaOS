@@ -9,6 +9,12 @@ on:
     # As the nightly image check: Sunday to Thursday, nothing on Shabbat.
     - cron: "47 19 * * 0-4"
   workflow_dispatch:
+    inputs:
+      channel:
+        description: Which image to install
+        type: choice
+        options: [test, stable]
+        default: test
   pull_request:
     paths: [".github/workflows/install-gate.yml", "image/tools/install_gate.py", "image/tests/install-guest.sh", "image/tests/install_plan.py"]
 
@@ -24,7 +30,9 @@ defaults:
     shell: bash
 
 env:
-  IMAGES_URL: https://download.opensuse.org/repositories/home:/StDenis1980:/vilna/images
+  # The test channel unless "stable" is asked for by hand: a broken image is
+  # then seen before it is promoted.
+  IMAGES_URL: https://download.opensuse.org/repositories/home:/StDenis1980:/vilna${{ inputs.channel != 'stable' && ':/test' || '' }}/images
 
 jobs:
   install-secure-boot:
@@ -44,6 +52,7 @@ jobs:
           sudo chmod 0666 /dev/kvm || echo "::warning::no /dev/kvm"
       - name: Download the newest ISO
         run: |
+          echo "images from $IMAGES_URL"
           curl -fL --retry 5 -o vilna-live.iso "$IMAGES_URL/iso/Vilna-Live.x86_64.iso"
           sum=$(curl -fsSL --retry 5 "$IMAGES_URL/iso/Vilna-Live.x86_64.iso.sha256" | awk '{print $1}')
           echo "$sum  vilna-live.iso" | sha256sum -c -
