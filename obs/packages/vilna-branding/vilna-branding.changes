@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Thu Dec 31 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.49
+- gnome-branding-Vilna: the computer no longer stands still when memory runs
+  short (multi-gen LRU with min_ttl_ms), and GNOME Shell keeps its memory
+  (VilnaOS #1094)
+
+-------------------------------------------------------------------
 Wed Dec 30 21:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.48

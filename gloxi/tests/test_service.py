@@ -560,6 +560,25 @@ def test_the_local_model_keeps_its_weights_in_memory():
     assert "\nMemoryLow=65%\n" in unit.read_text()
 
 
+SHELL_CHAIN = (
+    "50-vilna-shell-user.slice.conf",
+    "50-vilna-shell-user-uid.slice.conf",
+    "50-vilna-shell-user-service.conf",
+    "50-vilna-shell-session.slice.conf",
+    "50-vilna-shell.conf",
+)
+
+
+@pytest.mark.skipif(not GLOXI_SPEC.is_file(), reason="needs the repository's obs/")
+def test_every_level_above_gnome_shell_protects_its_memory():
+    # cgroup v2: one level without MemoryLow leaves the shell unprotected.
+    branding = GLOXI_SPEC.parents[1] / "vilna-branding"
+    spec = (branding / "vilna-branding.spec").read_text()
+    for name in SHELL_CHAIN:
+        assert "\nMemoryLow=" in (branding / name).read_text(), name
+        assert name in spec, name
+
+
 def test_system_slice_lets_the_model_keep_its_protection():
     # cgroup v2 protects a unit only up to its parent slice, and system.slice
     # has memory.low=0: without this drop-in MemoryLow of vilna-llm did
