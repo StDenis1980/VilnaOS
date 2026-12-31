@@ -59,6 +59,14 @@ def test_only_a_call_that_changed_something_backs_the_report(status):
     assert not (status == "done" and seen)
 
 
+@pytest.mark.parametrize("operation", ["read", "list", "search"])
+def test_looking_at_a_file_backs_no_report_of_a_change(operation):
+    looked = ToolOutcome(operation, "shopping.txt", "done", "", "", "{}")
+    answer = 'The file contains "moloko". I will replace "moloko" with "voda".'
+    asked = "Replace milk with water in the file Documents/shopping.txt"
+    assert answer_check.unbacked_change(asked, answer, [looked])
+
+
 def test_the_answer_gets_the_note():
     chat = make_conversation(FakeLlamaServer("Файл видалено."))
     note = answer_check.nothing_changed_note("uk")

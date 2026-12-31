@@ -620,6 +620,16 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
         [panelFocused(), heard.at(-1)?.[0], away.acknowledged], [false, 'Нагадування: Обід о 13:00', true]);
     listAccessible.disconnect(hearing);
 
+    // The panel's button raises a Gloxi window that is already there, also a
+    // minimised one with the keyboard in another window (#1160).
+    const own = findWindow(GLOXI);
+    own.minimize();
+    findWindow(OTHER).activate(global.get_current_time());
+    await sleep(500);
+    view._openWindow();
+    check('side panel: the button brings the Gloxi window forward',
+        await waitFor(() => !own.minimized && global.display.focus_window === own, 3000), true);
+
     settings.set_string('gloxi-dock-size', 'one-third');
     await sleep(800);
     check('strip: one third', dockPanel(), [1280, top, 640, mh - top]);

@@ -246,7 +246,9 @@ _READ_PREFIXES = (
     "lookup_",
     "stat_",
 )
-_READ_NAMES = frozenset({"status", "overview", "available", "help", "version"})
+_READ_NAMES = frozenset(
+    {"status", "overview", "available", "help", "version", "read", "list", "search", "tidy_plan"}
+)
 
 # First-person or completed claims. Checked per sentence, after negation.
 # ``programs`` empty: any successful mutating call is enough.
