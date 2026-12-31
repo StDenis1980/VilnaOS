@@ -994,7 +994,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python }}
-      - run: python3 ../../tools/ci_apt.py tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd ghostscript
+      - run: python3 ../tools/ci_apt.py tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd ghostscript
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
