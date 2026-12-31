@@ -1,9 +1,16 @@
 -------------------------------------------------------------------
-Thu Dec 31 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Thu Dec 31 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - After a move Gloxi names the folder the file really went to (VilnaOS #1158).
 - A request made again after "no" in the Sandro window reaches the window
   again (VilnaOS #1159).
+
+-------------------------------------------------------------------
+Thu Dec 31 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- After a file Gloxi reads before answering, your request is repeated in your
+  language, so that the file's text is less likely to take the answer's place
+  (VilnaOS #1151).
 
 -------------------------------------------------------------------
 Thu Dec 31 13:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

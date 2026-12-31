@@ -209,6 +209,15 @@ msgstr "„Wi-Fi“ tinklai"
 msgid "Look for networks again"
 msgstr "Ieškoti tinklų dar kartą"
 
+msgid "Look for disks again"
+msgstr "Ieškoti diskų dar kartą"
+
+msgid "Disks found: {count}"
+msgstr "Rasta diskų: {count}"
+
+msgid "No disks found."
+msgstr "Diskų nerasta."
+
 msgid "No Wi-Fi networks found."
 msgstr "„Wi-Fi“ tinklų nerasta."
 

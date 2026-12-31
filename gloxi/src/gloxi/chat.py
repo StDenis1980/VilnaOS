@@ -845,7 +845,7 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        content = compound.after_file(asked, outcome.for_model)
+        content = file_read.after(outcome.for_model, asked.text, asked.lang)
         if (bill := bill_block.find(outcome.result)) is not None:
             content = f"{content}\n{bill_block.ASK_SHORT}"  # last: no sums or dates
         if pending["content"] != asked.text:
@@ -1435,6 +1435,8 @@ class Conversation:
                 got_content = True
                 read_part = read_part or outcome.cut or file_read.partial(outcome.result)
                 content = outcome.for_model
+                if call is calls[-1]:  # once, after the last file (#1151)
+                    content = file_read.after(content, text, lang)
                 if (bill := bill_block.find(outcome.result)) is not None:
                     content = f"{content}\n{bill_block.ASK_SHORT}"
                     bills.append(bill)
