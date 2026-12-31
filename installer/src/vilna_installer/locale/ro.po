@@ -209,6 +209,15 @@ msgstr "Rețele Wi-Fi"
 msgid "Look for networks again"
 msgstr "Căutați din nou rețele"
 
+msgid "Look for disks again"
+msgstr "Caută din nou discurile"
+
+msgid "Disks found: {count}"
+msgstr "Discuri găsite: {count}"
+
+msgid "No disks found."
+msgstr "Nu s-a găsit niciun disc."
+
 msgid "No Wi-Fi networks found."
 msgstr "Nu s-a găsit nicio rețea Wi-Fi."
 

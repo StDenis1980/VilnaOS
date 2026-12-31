@@ -525,7 +525,9 @@ jobs:
         run: uv run python tools/check_program_words.py
       - name: The packaged Vilna help index matches the documents
         run: uv run python ../tools/build_help_index.py --check
-      - run: uv run pytest
+      # One process per core: the tests take 14 minutes in one, and every pull
+      # request and every merge waited for them.
+      - run: uv run --with pytest-xdist pytest -n auto
       - name: Bench tools in tools/ (they import gloxi and pytest)
         run: |
           uv run python ../tools/test_everyday_coverage.py

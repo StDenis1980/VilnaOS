@@ -31,7 +31,8 @@ def _nothing(reason: str, message: str) -> dict:
 # The index wants every word of a query to be in the article, so the words of
 # the question itself are taken off: "хто такий Іван Франко" asks for "Іван Франко".
 _QUESTION = re.compile(
-    r"^(?:(?:що (?:таке|означає)|(?:хто|що) так(?:ий|а|е|і)|хто|значення)(?: слова| слово)?"
+    r"^(?:(?:а|і|й|ну|and|so|y) )?"  # "а хто така …" goes on from the answer before
+    r"(?:(?:що (?:таке|означає)|(?:хто|що) так(?:ий|а|е|і)|хто|значення)(?: слова| слово)?"
     r"|(?:what|who) (?:is|are|was|were)(?: an?| the)?|what does|define|meaning of"
     r"|(?:qu[eé]|qui[eé]n) (?:es|son|fue|significa)(?: una?| el| la)?)\s+",
     re.IGNORECASE,

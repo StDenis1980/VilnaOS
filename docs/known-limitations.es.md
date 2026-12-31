@@ -4,20 +4,24 @@
 
 [English](known-limitations.md) · [Українська](known-limitations.uk.md) · **Español**
 
-Versión: **Vilna Blavet Alpha** · Actualizado: **2026-12-22** · Incidencia: [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
+Versión: **Vilna Blavet Alpha** · Actualizado: **2026-12-31** · Incidencia: [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
 
 Todas las limitaciones abiertas se muestran a continuación. Las limitaciones abiertas nunca se ocultan de esta página.
 
-## Limitaciones abiertas (8)
+## Limitaciones abiertas (12)
 
 | ID | Limitación | Área | Gravedad | Incidencia | Desde |
 | --- | --- | --- | --- | --- | --- |
 | `secure-boot-alpha` | Secure Boot aún no es compatible en la versión alfa | Arranque y actualizaciones | Alta | [#492](https://github.com/StDenis1980/VilnaOS/issues/492) | 2026-12-15 |
-| `gloxi-8gb-first-answer` | La primera respuesta de Gloxi puede ser lenta con 8 GB de memoria | Gloxi | Media | [#496](https://github.com/StDenis1980/VilnaOS/issues/496) | 2026-12-15 |
+| `gloxi-8gb-first-answer` | Gloxi tarda en arrancar con 8 GB de memoria | Gloxi | Media | [#496](https://github.com/StDenis1980/VilnaOS/issues/496) | 2026-12-15 |
+| `gloxi-can-be-wrong` | Gloxi puede equivocarse sobre lo que ha hecho | Gloxi | Media | [#1169](https://github.com/StDenis1980/VilnaOS/issues/1169) | 2026-12-31 |
+| `gloxi-panel-keyboard` | Panel lateral de Gloxi: problemas con el teclado | Gloxi | Media | [#1175](https://github.com/StDenis1980/VilnaOS/issues/1175) | 2026-12-31 |
+| `nvidia-untested` | Las gráficas NVIDIA no se han probado | Hardware | Media | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-31 |
 | `suspend-and-lid-close` | La suspensión y el cierre de la tapa no son fiables en algunos portátiles | Hardware | Media | [#486](https://github.com/StDenis1980/VilnaOS/issues/486) | 2026-12-15 |
 | `call-recording-deferred-to-beta` | La grabación de llamadas se pospone a la beta | Gloxi | Baja | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
 | `fingerprint-closed-module` | Los lectores de huellas con módulos propietarios pueden no funcionar | Hardware | Baja | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
-| `gloxi-no-weather-search` | Gloxi 0.2 aún no incluye el tiempo ni búsqueda web | Gloxi | Baja | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
+| `gloxi-long-texts` | Gloxi solo lee fragmentos de los textos largos | Gloxi | Baja | [#1063](https://github.com/StDenis1980/VilnaOS/issues/1063) | 2026-12-31 |
+| `gloxi-no-web-search` | Gloxi no busca en la web de forma predeterminada | Gloxi | Baja | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
 | `top-bar-island-deferred-to-beta` | La isla de estado en la barra superior se pospone a la beta | Escritorio | Baja | [#199](https://github.com/StDenis1980/VilnaOS/issues/199) | 2026-12-15 |
 | `translation-without-madlad` | La calidad de la traducción sin conexión es limitada sin MADLAD | Gloxi | Baja | [#506](https://github.com/StDenis1980/VilnaOS/issues/506) | 2026-12-15 |
 
@@ -31,11 +35,11 @@ Todas las limitaciones abiertas se muestran a continuación. Las limitaciones ab
 - **Incidencia pública:** [#492](https://github.com/StDenis1980/VilnaOS/issues/492)
 - **Registrada:** 2026-12-15
 
-La imagen alfa todavía no arranca con UEFI Secure Boot activado. El soporte de Secure Boot para instalación, actualizaciones y reversión sigue en desarrollo.
+La instalación, las actualizaciones y la reversión con UEFI Secure Boot activado todavía no han superado nuestras pruebas en equipos reales.
 
 **Solución temporal:** Desactive Secure Boot en la configuración del firmware UEFI antes de instalar la versión alfa.
 
-### La primera respuesta de Gloxi puede ser lenta con 8 GB de memoria (`gloxi-8gb-first-answer`)
+### Gloxi tarda en arrancar con 8 GB de memoria (`gloxi-8gb-first-answer`)
 
 - **Estado:** Abierta
 - **Área:** Gloxi
@@ -43,9 +47,45 @@ La imagen alfa todavía no arranca con UEFI Secure Boot activado. El soporte de 
 - **Incidencia pública:** [#496](https://github.com/StDenis1980/VilnaOS/issues/496)
 - **Registrada:** 2026-12-15
 
-En equipos con 8 GB de memoria, cargar el modelo local para la primera respuesta de Gloxi puede tardar decenas de segundos. Las mediciones en equipos reales de 8 GB continúan.
+En equipos con 8 GB de memoria, cargar el modelo local para la primera respuesta de Gloxi puede tardar decenas de segundos. Con muchas pestañas pesadas abiertas, el sistema puede cerrar una pestaña para seguir respondiendo. Las mediciones en equipos reales de 8 GB continúan.
 
 **Solución temporal:** Espere a que termine la carga inicial del modelo, cierre primero aplicaciones que consuman mucha memoria o pruebe en un equipo con 16 GB si dispone de uno.
+
+### Gloxi puede equivocarse sobre lo que ha hecho (`gloxi-can-be-wrong`)
+
+- **Estado:** Abierta
+- **Área:** Gloxi
+- **Gravedad:** Media
+- **Incidencia pública:** [#1169](https://github.com/StDenis1980/VilnaOS/issues/1169)
+- **Registrada:** 2026-12-31
+
+El modelo local puede dar respuestas erróneas y a veces dice que ha cambiado o borrado un archivo cuando no se ha ejecutado ninguna acción.
+
+**Solución temporal:** Compruebe el archivo antes de fiarse de la respuesta e infórmenos de estos casos.
+
+### Panel lateral de Gloxi: problemas con el teclado (`gloxi-panel-keyboard`)
+
+- **Estado:** Abierta
+- **Área:** Gloxi
+- **Gravedad:** Media
+- **Incidencia pública:** [#1175](https://github.com/StDenis1980/VilnaOS/issues/1175)
+- **Registrada:** 2026-12-31
+
+Con una distribución de teclado no latina, como la ucraniana, Ctrl+V y Ctrl+A no funcionan en el panel lateral. No se puede llegar a sus botones con el teclado desde el campo de texto.
+
+**Solución temporal:** Cambie a la distribución inglesa para estos atajos, pulse los botones con el ratón o use la ventana de Gloxi.
+
+### Las gráficas NVIDIA no se han probado (`nvidia-untested`)
+
+- **Estado:** Abierta
+- **Área:** Hardware
+- **Gravedad:** Media
+- **Incidencia pública:** [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
+- **Registrada:** 2026-12-31
+
+La imagen solo incluye el controlador abierto de NVIDIA y no se ha probado en estas tarjetas. En tarjetas anteriores a la serie RTX 20, Gloxi funciona en el procesador y es más lento.
+
+**Solución temporal:** Indíquenos el modelo de su tarjeta y cómo se comportó, con la salida de vilna-hw-report.
 
 ### La suspensión y el cierre de la tapa no son fiables en algunos portátiles (`suspend-and-lid-close`)
 
@@ -83,7 +123,19 @@ Los sensores de huellas que requieren controladores o firmware propietario del f
 
 **Solución temporal:** Inicie sesión con la contraseña de su cuenta y comparta la salida anonimizada de vilna-hw-report si desea que registremos el modelo de su sensor.
 
-### Gloxi 0.2 aún no incluye el tiempo ni búsqueda web (`gloxi-no-weather-search`)
+### Gloxi solo lee fragmentos de los textos largos (`gloxi-long-texts`)
+
+- **Estado:** Abierta
+- **Área:** Gloxi
+- **Gravedad:** Baja
+- **Incidencia pública:** [#1063](https://github.com/StDenis1980/VilnaOS/issues/1063)
+- **Registrada:** 2026-12-31
+
+El modelo local tiene un contexto pequeño. De un texto o archivo largo, Gloxi toma los fragmentos relacionados con su pregunta, por lo que puede omitir detalles de otras partes.
+
+**Solución temporal:** Pregunte por una cosa concreta cada vez o divida el texto en partes.
+
+### Gloxi no busca en la web de forma predeterminada (`gloxi-no-web-search`)
 
 - **Estado:** Abierta
 - **Área:** Gloxi
@@ -91,9 +143,9 @@ Los sensores de huellas que requieren controladores o firmware propietario del f
 - **Incidencia pública:** [#506](https://github.com/StDenis1980/VilnaOS/issues/506)
 - **Registrada:** 2026-12-15
 
-La versión preliminar Gloxi 0.2 incluida en la alfa funciona sin conexión de forma predeterminada y todavía no consulta el tiempo ni búsquedas web en el chat.
+La búsqueda web, las noticias y los tipos de cambio están desactivados en la alfa. El tiempo sí funciona: necesita conexión a Internet y Gloxi pide permiso antes.
 
-**Solución temporal:** Utilice la aplicación integrada Meteorología para el pronóstico y Firefox para búsquedas en la web.
+**Solución temporal:** Utilice Firefox para buscar en la web y consultar noticias y tipos de cambio.
 
 ### La isla de estado en la barra superior se pospone a la beta (`top-bar-island-deferred-to-beta`)
 

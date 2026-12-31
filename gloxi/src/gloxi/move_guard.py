@@ -16,10 +16,12 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from pathlib import PurePath
 
 from gloxi import request_guard
 
 MOVE = "move"
+MAX_NAME = 120
 DELETE = "delete"
 
 
@@ -127,3 +129,48 @@ def asked(text: str) -> str | None:
     if deletes or any(_MOVE.match(w) for w in words):
         return MOVE  # "do not delete it" refuses the delete too
     return None
+
+
+# -- where the file went (#1158) --------------------------------------------------
+
+# The program's words after a move: the folder is read from the call that ran.
+_MOVED = {
+    "uk": "Переміщено: «{name}» тепер у теці «{folder}».",
+    "en": "Moved: “{name}” is now in the folder “{folder}”.",
+    "es": "Movido: «{name}» está ahora en la carpeta «{folder}».",
+    "pl": "Przeniesiono: „{name}” jest teraz w folderze „{folder}”.",
+    "de": "Verschoben: „{name}“ ist jetzt im Ordner „{folder}“.",
+    "fr": "Déplacé : « {name} » est maintenant dans le dossier « {folder} ».",
+    "it": "Spostato: «{name}» ora è nella cartella «{folder}».",
+    "ro": "Mutat: „{name}” este acum în dosarul „{folder}”.",
+    "cs": "Přesunuto: „{name}“ je teď ve složce „{folder}“.",
+    "lt": "Perkelta: „{name}“ dabar yra aplanke „{folder}“.",
+    "ca": "Mogut: «{name}» ara és a la carpeta «{folder}».",
+    "ca@valencia": "Mogut: «{name}» ara està en la carpeta «{folder}».",
+    "gl": "Movido: «{name}» está agora no cartafol «{folder}».",
+    "eu": "Lekuz aldatuta: «{name}» orain «{folder}» karpetan dago.",
+    "pt": "Movido: «{name}» está agora na pasta «{folder}».",
+}
+
+
+def destination(outcome: object) -> tuple[str, str] | None:
+    """(file, folder) of a move that ran, or None."""
+    if getattr(outcome, "operation", "") != "move" or getattr(outcome, "status", "") != "done":
+        return None
+    arguments = getattr(outcome, "arguments", None) or {}
+    targets = arguments.get("destinations")
+    if not isinstance(targets, list) or len(targets) != 1:
+        return None
+    target = PurePath(str(targets[0]))
+    return _plain(target.name), _plain(target.parent.name)
+
+
+def _plain(name: str) -> str:
+    """A file name on one line, with nothing that hides or reorders text."""
+    return "".join(c for c in name if unicodedata.category(c)[0] != "C")[:MAX_NAME]
+
+
+def moved(places: list[tuple[str, str]], lang: str | None) -> str:
+    """One line for each file moved, in the person's language."""
+    line = _MOVED.get(lang or "en", _MOVED["en"])
+    return "\n".join(line.format(name=name, folder=folder) for name, folder in places)

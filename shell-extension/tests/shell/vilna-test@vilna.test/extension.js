@@ -496,7 +496,55 @@ async function panelFiles(view, press, click) {
     await useLayout('us');
     await press(Clutter.KEY_Control_L, Clutter.KEY_v);
     check('side panel: pasted words are still words', view.entry.get_text(), 'words');
+    // #1175: with a Ukrainian layout words paste, and A, C, X work too.
     view.entry.set_text('');
+    await useLayout('ua');
+    clipboard.set_text(St.ClipboardType.CLIPBOARD, 'words');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_em);
+    check('side panel: words paste with a Ukrainian layout',
+        await waitFor(() => view.entry.get_text() !== '', 3000) && view.entry.get_text(), 'words');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_ef);
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_che);
+    check('side panel: Ctrl+A and Ctrl+X empty the field', view.entry.get_text(), '');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_em);
+    check('side panel: and the cut words paste back',
+        await waitFor(() => view.entry.get_text() !== '', 3000) && view.entry.get_text(), 'words');
+    await useLayout('us');
+    // #1176: the keyboard reaches the buttons from the field.
+    const focused = () => global.stage.get_key_focus()?.accessible_name ?? null;
+    view.entry.set_text('ab');
+    view.focus();
+    await press(Clutter.KEY_Tab);
+    check('side panel: Tab goes from the field to Send', focused(), view._t.send);
+    view.focus();
+    await press(Clutter.KEY_Shift_L, Clutter.KEY_Tab);
+    check('side panel: Shift+Tab goes from the field to the file button', focused(), view._t.attach);
+    view.focus();
+    view.entry.clutter_text.set_selection(0, 0);
+    await press(Clutter.KEY_Left);
+    check('side panel: Left at the start of the text leaves the field', focused(), view._t.attach);
+    // From a button the focus goes on, round the panel and back to the field.
+    view.entry.set_text('ab');
+    view.focus();
+    const seen = [];
+    for (let i = 0; i < 5; i++) {
+        await press(Clutter.KEY_Tab);
+        seen.push(focused() ?? 'field');
+    }
+    check('side panel: Tab goes round all controls', seen.join(),
+        [view._t.send, view._t.openWindow, view._t.close, view._t.attach, 'field'].join());
+    view.focus();
+    view.entry.clutter_text.set_cursor_position(0);
+    view.entry.clutter_text.set_selection(0, 0);
+    await press(Clutter.KEY_Left);
+    await press(Clutter.KEY_Left);
+    check('side panel: arrows go on from a button', focused(), view._t.close);
+    view.focus();
+    view.entry.clutter_text.set_selection(2, 2);
+    await press(Clutter.KEY_Right);
+    check('side panel: Right at the end of the text leaves the field', focused(), view._t.send);
+    view.entry.set_text('');
+    view.focus();
     Gio.bus_unown_name(own);
     portal.unexport();
     await sleep(300);
@@ -1196,12 +1244,20 @@ async function widgets() {
     const softwareOnly = !St.Settings.get().enable_animations;
     if (softwareOnly)
         St.Settings.get().uninhibit_animations();
+    // Every height the card passes through, not one sample after a fixed
+    // time: on a busy machine the sleep outlasted the animation (#1188). Ten
+    // times slower, so that late frames still fall inside it.
+    const slowDown = St.Settings.get().slow_down_factor;
+    St.Settings.get().slow_down_factor = 10;
+    const card = widget('vilnaWeatherWidget');
+    const heights = [];
+    const watch = card.connect('notify::height', () => heights.push(card.height));
     expand().emit('clicked', 1);
-    await sleep(60);
-    const midway = height();
-    await sleep(600);
+    await waitFor(() => !card.get_transition('height') && height() > small, 15000);
+    card.disconnect(watch);
+    St.Settings.get().slow_down_factor = slowDown;
     check('widgets: «Expand» grows the card, not in one step',
-        midway > small && midway < height() || [small, midway, height()], true);
+        heights.some(h => h > small && h < height()) || [small, heights, height()], true);
     if (softwareOnly)
         St.Settings.get().inhibit_animations();
     check('widgets: «Expand» shows the values and the button to the forecast',

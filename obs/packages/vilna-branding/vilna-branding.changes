@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Thu Dec 31 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.50
+- gnome-branding-Vilna: when memory runs out, only the process the kernel
+  killed dies, such as one browser tab, not the whole program
+  (VilnaOS #1094)
+
+-------------------------------------------------------------------
 Thu Dec 31 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.49
