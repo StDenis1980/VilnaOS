@@ -346,8 +346,8 @@ def output(run: Run, *argv: str) -> str:
     return done.stdout or ""
 
 
-def partitions(run: Run, device: str) -> list[dict[str, Any]]:
-    """The partitions of ``device`` (a disk or a loop device), from lsblk."""
+def block_devices(run: Run, device: str) -> list[dict[str, Any]]:
+    """``device`` with its partitions as ``children``, from lsblk."""
     text = output(
         run, "lsblk", "--json", "--paths", "-o",
         "NAME,TYPE,PARTTYPE,PARTLABEL,PARTUUID,FSTYPE,UUID,PTTYPE", device,
@@ -356,8 +356,13 @@ def partitions(run: Run, device: str) -> list[dict[str, Any]]:
         tree = json.loads(text)
     except ValueError as e:
         raise EngineError(f"lsblk {device}: not JSON") from e
+    return tree.get("blockdevices", [])
+
+
+def partitions(run: Run, device: str) -> list[dict[str, Any]]:
+    """The partitions of ``device``."""
     out = []
-    for dev in tree.get("blockdevices", []):
+    for dev in block_devices(run, device):
         for child in dev.get("children") or []:
             if child.get("type") == "part":
                 out.append(child)
@@ -801,6 +806,15 @@ class Engine:
             raise EngineError(
                 "the disk has an old kind of partition table (MBR); erase the whole disk instead"
             )
+        # A file system straight on the disk has no partitions to show in the
+        # editor, and repart, allowed to make a table, would write over it.
+        if not now:
+            for dev in block_devices(self.run, self.disk):
+                if dev.get("fstype") or dev.get("pttype") not in (None, "gpt"):
+                    raise EngineError(
+                        "the disk holds data without a partition the editor can show; "
+                        "erase the whole disk instead"
+                    )
         chosen: dict[str, dict[str, Any]] = {}
         for item in layout.items(plan):
             use = item.get("use")

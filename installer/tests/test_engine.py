@@ -997,3 +997,30 @@ def test_a_manual_layout_on_an_mbr_disk_touches_nothing(setup):
     with pytest.raises(eng.EngineError, match="MBR") as e:
         engine.install()
     assert not e.value.touched and written(system) == []
+
+
+@pytest.mark.parametrize("signature", [{"fstype": "ext4"}, {"pttype": "dos"}])
+def test_a_manual_layout_keeps_data_written_straight_on_a_disk(setup, signature):
+    class Blank(BesideWindows):
+        def __init__(self):
+            super().__init__()
+            next(d for d in self._disks if d.path == DISK).partitions.clear()
+
+    items = [{"use": "efi", "size": 512 * MIB}, {"use": "system", "size": 50 * GIB}]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setitem(globals(), "BesideWindows", Blank)
+        engine, system, *_ = manual_setup(setup, items)
+    real = system.__call__
+
+    def whole(argv, input=None, text=False, **kw):
+        done = real(argv, input=input, text=text, **kw)
+        if argv[0] == "lsblk" and argv[-1] == DISK:
+            disk = {"name": DISK, "type": "disk", **signature}
+            out = json.dumps({"blockdevices": [disk]})
+            done = subprocess.CompletedProcess(argv, 0, out if text else out.encode(), "")
+        return done
+
+    engine.run = whole
+    with pytest.raises(eng.EngineError, match="erase the whole disk") as e:
+        engine.install()
+    assert not e.value.touched and written(system) == []
