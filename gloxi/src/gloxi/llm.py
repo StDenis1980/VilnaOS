@@ -266,7 +266,7 @@ class ChatClient:
                             _raise_for_status(response)
                             wait = False
                     else:
-                        yield from _parse_sse(response.iter_lines())
+                        yield from _parse_sse(response.iter_lines(), _wants_repeats(messages))
                         return
                 if wait:
                     time.sleep(LOADING_STEP)
@@ -345,7 +345,17 @@ def _list(value: object) -> list:
 ARGUMENTS_MIN_CHARS = 2000
 
 
-def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | CutOff]:
+def _wants_repeats(messages: Sequence[Message]) -> bool:
+    """Whether the person's last message asks for the same words many times."""
+    for message in reversed(messages):
+        if message.get("role") == "user":
+            return repeats.asked_for(str(message.get("content") or ""))
+    return False
+
+
+def _parse_sse(
+    lines: Iterator[str], wanted: bool = False
+) -> Iterator[str | ToolStarted | ToolCall | CutOff]:
     # Tool calls arrive in fragments keyed by index; hand them out whole at the end.
     calls: dict[int, dict[str, str]] = {}
     cut = False
@@ -374,7 +384,7 @@ def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | 
             piece = delta.get("content")
             if isinstance(piece, str) and piece:
                 yield piece
-                if said.add(piece):
+                if not wanted and said.add(piece):
                     # Returning closes the connection: llama-server stops writing.
                     # A call that was still coming is not whole, so none is made.
                     yield Looped()
@@ -394,7 +404,7 @@ def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall | 
                     slot["name"] += fn["name"]
                 if isinstance(fn.get("arguments"), str):
                     slot["args"] += fn["arguments"]
-                    if written.add(fn["arguments"]):
+                    if not wanted and written.add(fn["arguments"]):
                         yield Looped()
                         return
                     # The name is whole by the time the arguments start.

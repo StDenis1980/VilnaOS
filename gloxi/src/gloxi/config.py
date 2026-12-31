@@ -41,7 +41,7 @@ environment variables. The config file lives at
                                  # on in test builds (before 1.0), local only
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
-    schedule = false             # "every morning at 8 the digest", told daily; off
+    schedule = false             # digest and weekly check at set times, quiet hours; off
     why_flow = false             # "why does it not work": services, health, backups; off
     scam_check = false           # "is this a scam?" about a pasted message; off
     official_letter = false      # "explain this letter": kind, IBAN, deadline, scam signs; off
@@ -260,7 +260,7 @@ class Settings:
     tools_speedtest: bool = False
     # A morning digest from calendar, backup and health (gloxi.morning_digest). Off until measured.
     tools_morning_digest: bool = False
-    # A daily morning digest at a time the person asked for (gloxi.schedule). Off until measured.
+    # Digest, weekly check and quiet time the person asked for (gloxi.schedule). Off until measured.
     tools_schedule: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False

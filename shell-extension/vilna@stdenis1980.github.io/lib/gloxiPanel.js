@@ -16,6 +16,8 @@ export const MAX_INPUT = 4000;
 const MAX_TEXT = 20000;
 const MAX_FIELD = 300;
 const PLACES = ['local', 'masked', 'cloud'];
+// Gloxi reads at most this many named files before it answers (file_read.py).
+export const MAX_FILES = 3;
 
 // The owl's states as Dmytro Sizmin drew them (docs/design/owl-states/):
 // the panel's state → the picture.
@@ -62,6 +64,48 @@ export function helloLanguage(languageNames) {
 /** A link the panel may open (as the window: https and mailto only). */
 export function safeUri(url) {
     return typeof url === 'string' && /^(https:\/\/|mailto:)/i.test(url) && !/\s/.test(url);
+}
+
+/**
+ * The local paths in a text/uri-list (a file copied in Files, or picked in the
+ * file chooser). Anything that is not a file on this computer is left out, as
+ * is a name with a control character, which would break the request line.
+ */
+export function filePaths(uriList) {
+    const paths = [];
+    for (const line of String(uriList ?? '').split(/\r?\n/)) {
+        const match = /^file:\/\/(?:localhost)?(\/.+)$/i.exec(line.trim());
+        if (!match)
+            continue;
+        let path;
+        try {
+            path = decodeURIComponent(match[1]);
+        } catch {
+            continue;
+        }
+        // eslint-disable-next-line no-control-regex
+        if (!/[\u0000-\u001f\u007f]/.test(path) && !paths.includes(path))
+            paths.push(path);
+    }
+    return paths;
+}
+
+/**
+ * What goes into the field for chosen or pasted files. An empty field gets a
+ * whole request, as after a drop on the Gloxi window; with the person's own
+ * words there, only the quoted paths are added. The person sends it or changes
+ * it: the panel reads nothing itself, gloxid reads through Sandro.
+ */
+export function fileWords(t, paths, fieldEmpty) {
+    const taken = paths.slice(0, MAX_FILES);
+    if (!taken.length)
+        return '';
+    const [open, close] = t.quotes;
+    if (!fieldEmpty)
+        return taken.map(p => `${open}${p}${close}`).join(', ');
+    if (taken.length === 1)
+        return t.readFile.replace('{path}', () => taken[0]);
+    return t.readFiles.replace('{paths}', () => taken.map(p => `${open}${p}${close}`).join(', '));
 }
 
 /**
@@ -238,7 +282,8 @@ export class PanelChat {
 // The panel's words. English is the key; the rest are Vilna's languages
 // (ADR 0009). A missing language shows English.
 const KEYS = ['indicator', 'ready', 'thinking', 'answering', 'error', 'offline', 'hint', 'send', 'openWindow',
-    'close', 'you', 'empty', 'replaced', 'done', 'denied', 'failed', 'suspicious', 'messages', 'aiNotice'];
+    'close', 'you', 'empty', 'replaced', 'done', 'denied', 'failed', 'suspicious', 'messages', 'aiNotice',
+    'attach', 'readFile', 'readFiles', 'notLocal', 'noChooser', 'quotes'];
 
 // The table's key for a GLib language name: "uk_UA.UTF-8" → "uk", and
 // Valencian, "ca_ES.UTF-8@valencia" → "ca@valencia" (ADR 0009).
@@ -253,87 +298,177 @@ const TEXT = {
         'Gloxi is not running here. Open the Gloxi window.', 'Write to Gloxi…', 'Send', 'Open the Gloxi window',
         'Close the panel', 'You', 'How can I help?', 'Gloxi is open in another panel.', 'Done', 'Denied', 'Failed',
         'Suspicious content: see the Gloxi window', 'Conversation with Gloxi',
-        'I am Gloxi, an AI assistant: a language model writes my answers, and they can be wrong.'],
+        'I am Gloxi, an AI assistant: a language model writes my answers, and they can be wrong.',
+        'Choose a file',
+        'Read the file “{path}” and tell me briefly what it is about.',
+        'Read the files {paths} and tell me briefly what each is about.',
+        'Only a file on this computer can be taken.',
+        'The file chooser did not open.',
+        '“”'],
     uk: ['Бічна панель Gloxi', 'Gloxi готовий', 'Gloxi думає', 'Gloxi відповідає', 'Щось пішло не так',
         'Gloxi тут не запущено. Відкрийте вікно Gloxi.', 'Напишіть Gloxi…', 'Надіслати', 'Відкрити вікно Gloxi',
         'Закрити панель', 'Ви', 'Чим допомогти?', 'Gloxi відкрито на іншій панелі.', 'Готово', 'Відхилено',
         'Не вдалося', 'Підозрілий вміст: подробиці у вікні Gloxi', 'Розмова з Gloxi',
-        'Я Gloxi, ШІ-помічник: мої відповіді пише мовна модель, і вони можуть бути хибними.'],
+        'Я Gloxi, ШІ-помічник: мої відповіді пише мовна модель, і вони можуть бути хибними.',
+        'Вибрати файл',
+        'Прочитай файл «{path}» і коротко скажи, про що він.',
+        'Прочитай файли {paths} і коротко скажи, про що кожен.',
+        'Узяти можна лише файл на цьому комп\'ютері.',
+        'Вікно вибору файлу не відкрилося.',
+        '«»'],
     es: ['Panel lateral de Gloxi', 'Gloxi está listo', 'Gloxi está pensando', 'Gloxi está respondiendo',
         'Algo ha salido mal', 'Gloxi no se está ejecutando aquí. Abra la ventana de Gloxi.', 'Escriba a Gloxi…',
         'Enviar', 'Abrir la ventana de Gloxi', 'Cerrar el panel', 'Usted', '¿En qué puedo ayudar?',
         'Gloxi está abierto en otro panel.', 'Hecho', 'Denegado', 'Falló',
         'Contenido sospechoso: vea la ventana de Gloxi', 'Conversación con Gloxi',
-        'Soy Gloxi, un asistente de IA: mis respuestas las escribe un modelo de lenguaje y pueden contener errores.'],
+        'Soy Gloxi, un asistente de IA: mis respuestas las escribe un modelo de lenguaje y pueden contener errores.',
+        'Elegir un archivo',
+        'Lee el archivo «{path}» y dime brevemente de qué trata.',
+        'Lee los archivos {paths} y dime brevemente de qué trata cada uno.',
+        'Solo se puede tomar un archivo de este equipo.',
+        'No se abrió el selector de archivos.',
+        '«»'],
     pl: ['Panel boczny Gloxi', 'Gloxi jest gotowy', 'Gloxi myśli', 'Gloxi odpowiada', 'Coś poszło nie tak',
         'Gloxi nie działa tutaj. Otwórz okno Gloxi.', 'Napisz do Gloxi…', 'Wyślij', 'Otwórz okno Gloxi',
         'Zamknij panel', 'Ty', 'W czym mogę pomóc?', 'Gloxi jest otwarty w innym panelu.', 'Gotowe', 'Odmówiono',
         'Nie udało się', 'Podejrzana treść: szczegóły w oknie Gloxi', 'Rozmowa z Gloxi',
-        'Jestem Gloxi, asystent AI: moje odpowiedzi pisze model językowy i mogą zawierać błędy.'],
+        'Jestem Gloxi, asystent AI: moje odpowiedzi pisze model językowy i mogą zawierać błędy.',
+        'Wybierz plik',
+        'Przeczytaj plik „{path}” i powiedz krótko, o czym jest.',
+        'Przeczytaj pliki {paths} i powiedz krótko, o czym jest każdy z nich.',
+        'Można wziąć tylko plik z tego komputera.',
+        'Okno wyboru pliku się nie otworzyło.',
+        '„”'],
     de: ['Gloxi-Seitenleiste', 'Gloxi ist bereit', 'Gloxi denkt nach', 'Gloxi antwortet', 'Etwas ist schiefgelaufen',
         'Gloxi läuft hier nicht. Öffnen Sie das Gloxi-Fenster.', 'An Gloxi schreiben…', 'Senden',
         'Gloxi-Fenster öffnen', 'Seitenleiste schließen', 'Sie', 'Wie kann ich helfen?',
         'Gloxi ist in einer anderen Seitenleiste geöffnet.', 'Erledigt', 'Abgelehnt', 'Fehlgeschlagen',
         'Verdächtiger Inhalt: siehe Gloxi-Fenster', 'Gespräch mit Gloxi',
-        'Ich bin Gloxi, ein KI-Assistent: Meine Antworten schreibt ein Sprachmodell, und sie können falsch sein.'],
+        'Ich bin Gloxi, ein KI-Assistent: Meine Antworten schreibt ein Sprachmodell, und sie können falsch sein.',
+        'Datei auswählen',
+        'Lies die Datei „{path}“ und sag mir kurz, worum es geht.',
+        'Lies die Dateien {paths} und sag mir kurz, worum es in jeder geht.',
+        'Nur eine Datei auf diesem Computer kann genommen werden.',
+        'Die Dateiauswahl ließ sich nicht öffnen.',
+        '„“'],
     fr: ['Panneau latéral de Gloxi', 'Gloxi est prêt', 'Gloxi réfléchit', 'Gloxi répond', 'Un problème est survenu',
         'Gloxi ne fonctionne pas ici. Ouvrez la fenêtre de Gloxi.', 'Écrire à Gloxi…', 'Envoyer',
         'Ouvrir la fenêtre de Gloxi', 'Fermer le panneau', 'Vous', 'Comment puis-je aider ?',
         'Gloxi est ouvert dans un autre panneau.', 'Fait', 'Refusé', 'Échec',
         'Contenu suspect : voir la fenêtre de Gloxi', 'Conversation avec Gloxi',
-        'Je suis Gloxi, un assistant IA : mes réponses sont rédigées par un modèle de langage et peuvent être erronées.'],
+        'Je suis Gloxi, un assistant IA : mes réponses sont rédigées par un modèle de langage et peuvent être erronées.',
+        'Choisir un fichier',
+        'Lis le fichier «{path}» et dis-moi brièvement de quoi il parle.',
+        'Lis les fichiers {paths} et dis-moi brièvement de quoi parle chacun.',
+        'Seul un fichier de cet ordinateur peut être pris.',
+        'Le sélecteur de fichiers ne s’est pas ouvert.',
+        '«»'],
     it: ['Pannello laterale di Gloxi', 'Gloxi è pronto', 'Gloxi sta pensando', 'Gloxi sta rispondendo',
         'Qualcosa è andato storto', 'Gloxi non è in esecuzione qui. Apri la finestra di Gloxi.', 'Scrivi a Gloxi…',
         'Invia', 'Apri la finestra di Gloxi', 'Chiudi il pannello', 'Tu', 'Come posso aiutarti?',
         'Gloxi è aperto in un altro pannello.', 'Fatto', 'Negato', 'Non riuscito',
         'Contenuto sospetto: vedi la finestra di Gloxi', 'Conversazione con Gloxi',
-        'Sono Gloxi, un assistente IA: le mie risposte sono scritte da un modello linguistico e possono essere sbagliate.'],
+        'Sono Gloxi, un assistente IA: le mie risposte sono scritte da un modello linguistico e possono essere sbagliate.',
+        'Scegli un file',
+        'Leggi il file «{path}» e dimmi in breve di cosa parla.',
+        'Leggi i file {paths} e dimmi in breve di cosa parla ciascuno.',
+        'Si può prendere solo un file di questo computer.',
+        'Il selettore dei file non si è aperto.',
+        '«»'],
     ro: ['Panoul lateral Gloxi', 'Gloxi este gata', 'Gloxi se gândește', 'Gloxi răspunde', 'Ceva nu a mers bine',
         'Gloxi nu rulează aici. Deschideți fereastra Gloxi.', 'Scrieți-i lui Gloxi…', 'Trimite',
         'Deschide fereastra Gloxi', 'Închide panoul', 'Dvs.', 'Cu ce vă pot ajuta?',
         'Gloxi este deschis în alt panou.', 'Gata', 'Refuzat', 'Nu a reușit',
         'Conținut suspect: vedeți fereastra Gloxi', 'Conversație cu Gloxi',
-        'Sunt Gloxi, un asistent AI: răspunsurile mele sunt scrise de un model lingvistic și pot fi greșite.'],
+        'Sunt Gloxi, un asistent AI: răspunsurile mele sunt scrise de un model lingvistic și pot fi greșite.',
+        'Alegeți un fișier',
+        'Citește fișierul „{path}” și spune-mi pe scurt despre ce este.',
+        'Citește fișierele {paths} și spune-mi pe scurt despre ce este fiecare.',
+        'Se poate lua doar un fișier de pe acest calculator.',
+        'Selectorul de fișiere nu s-a deschis.',
+        '„”'],
     cs: ['Boční panel Gloxi', 'Gloxi je připraven', 'Gloxi přemýšlí', 'Gloxi odpovídá', 'Něco se pokazilo',
         'Gloxi zde neběží. Otevřete okno Gloxi.', 'Napište Gloxi…', 'Odeslat', 'Otevřít okno Gloxi',
         'Zavřít panel', 'Vy', 'S čím mohu pomoci?', 'Gloxi je otevřen v jiném panelu.', 'Hotovo', 'Zamítnuto',
         'Nezdařilo se', 'Podezřelý obsah: podrobnosti v okně Gloxi', 'Rozhovor s Gloxi',
-        'Jsem Gloxi, asistent AI: mé odpovědi píše jazykový model a mohou být chybné.'],
+        'Jsem Gloxi, asistent AI: mé odpovědi píše jazykový model a mohou být chybné.',
+        'Vybrat soubor',
+        'Přečti soubor „{path}“ a stručně mi řekni, o čem je.',
+        'Přečti soubory {paths} a stručně mi řekni, o čem je každý z nich.',
+        'Vzít lze jen soubor z tohoto počítače.',
+        'Okno pro výběr souboru se neotevřelo.',
+        '„“'],
     lt: ['Gloxi šoninis skydelis', 'Gloxi pasiruošęs', 'Gloxi galvoja', 'Gloxi atsako', 'Kažkas nepavyko',
         'Gloxi čia neveikia. Atverkite Gloxi langą.', 'Parašykite Gloxi…', 'Siųsti', 'Atverti Gloxi langą',
         'Uždaryti skydelį', 'Jūs', 'Kuo galiu padėti?', 'Gloxi atvertas kitame skydelyje.', 'Atlikta', 'Atmesta',
         'Nepavyko', 'Įtartinas turinys: žr. Gloxi langą', 'Pokalbis su Gloxi',
-        'Esu Gloxi, dirbtinio intelekto asistentas: mano atsakymus rašo kalbos modelis, ir jie gali būti klaidingi.'],
+        'Esu Gloxi, dirbtinio intelekto asistentas: mano atsakymus rašo kalbos modelis, ir jie gali būti klaidingi.',
+        'Pasirinkti failą',
+        'Perskaityk failą „{path}“ ir trumpai pasakyk, apie ką jis.',
+        'Perskaityk failus {paths} ir trumpai pasakyk, apie ką kiekvienas.',
+        'Galima paimti tik šio kompiuterio failą.',
+        'Failų parinkiklis neatsivėrė.',
+        '„“'],
     ca: ['Plafó lateral de Gloxi', 'Gloxi està a punt', 'Gloxi està pensant', 'Gloxi està responent',
         'Alguna cosa ha anat malament', 'Gloxi no s’està executant aquí. Obre la finestra de Gloxi.',
         'Escriu a Gloxi…', 'Envia', 'Obre la finestra de Gloxi', 'Tanca el plafó', 'Tu', 'En què et puc ajudar?',
         'Gloxi està obert en un altre plafó.', 'Fet', 'Denegat', 'Ha fallat',
         'Contingut sospitós: mira la finestra de Gloxi', 'Conversa amb Gloxi',
-        'Soc Gloxi, un assistent d\'IA: les meves respostes les escriu un model de llenguatge i poden ser errònies.'],
+        'Soc Gloxi, un assistent d\'IA: les meves respostes les escriu un model de llenguatge i poden ser errònies.',
+        'Tria un fitxer',
+        'Llegeix el fitxer «{path}» i digues-me breument de què tracta.',
+        'Llegeix els fitxers {paths} i digues-me breument de què tracta cadascun.',
+        'Només es pot agafar un fitxer d’aquest ordinador.',
+        'El selector de fitxers no s’ha obert.',
+        '«»'],
     'ca@valencia': ['Plafó lateral de Gloxi', 'Gloxi està a punt', 'Gloxi està pensant', 'Gloxi està responent',
         'Alguna cosa ha anat malament', 'Gloxi no s’està executant ací. Obre la finestra de Gloxi.',
         'Escriu a Gloxi…', 'Envia', 'Obre la finestra de Gloxi', 'Tanca el plafó', 'Tu', 'En què et puc ajudar?',
         'Gloxi està obert en un altre plafó.', 'Fet', 'Denegat', 'Ha fallat',
         'Contingut sospitós: mira la finestra de Gloxi', 'Conversa amb Gloxi',
-        'Soc Gloxi, un assistent d\'IA: les meues respostes les escriu un model de llenguatge i poden ser errònies.'],
+        'Soc Gloxi, un assistent d\'IA: les meues respostes les escriu un model de llenguatge i poden ser errònies.',
+        'Tria un fitxer',
+        'Llig el fitxer «{path}» i digues-me breument de què tracta.',
+        'Llig els fitxers {paths} i digues-me breument de què tracta cadascun.',
+        'Només es pot agafar un fitxer d’este ordinador.',
+        'El selector de fitxers no s’ha obert.',
+        '«»'],
     gl: ['Panel lateral de Gloxi', 'Gloxi está listo', 'Gloxi está a pensar', 'Gloxi está a responder',
         'Algo saíu mal', 'Gloxi non se está a executar aquí. Abre a xanela de Gloxi.', 'Escríbelle a Gloxi…',
         'Enviar', 'Abrir a xanela de Gloxi', 'Pechar o panel', 'Ti', 'En que che podo axudar?',
         'Gloxi está aberto noutro panel.', 'Feito', 'Denegado', 'Fallou',
         'Contido sospeitoso: mira a xanela de Gloxi', 'Conversa con Gloxi',
-        'Son Gloxi, un asistente de IA: as miñas respostas escríbeas un modelo de linguaxe e poden ser erróneas.'],
+        'Son Gloxi, un asistente de IA: as miñas respostas escríbeas un modelo de linguaxe e poden ser erróneas.',
+        'Escoller un ficheiro',
+        'Le o ficheiro «{path}» e dime brevemente de que trata.',
+        'Le os ficheiros {paths} e dime brevemente de que trata cada un.',
+        'Só se pode coller un ficheiro deste computador.',
+        'Non se abriu o selector de ficheiros.',
+        '«»'],
     eu: ['Gloxiren alboko panela', 'Gloxi prest dago', 'Gloxi pentsatzen ari da', 'Gloxi erantzuten ari da',
         'Zerbaitek huts egin du', 'Gloxi ez dabil hemen. Ireki Gloxiren leihoa.', 'Idatzi Gloxiri…', 'Bidali',
         'Ireki Gloxiren leihoa', 'Itxi panela', 'Zu', 'Zertan lagun zaitzaket?',
         'Gloxi beste panel batean irekita dago.', 'Eginda', 'Ukatuta', 'Huts egin du',
         'Eduki susmagarria: ikusi Gloxiren leihoa', 'Elkarrizketa Gloxirekin',
-        'Gloxi naiz, AA laguntzailea: hizkuntza-eredu batek idazten ditu nire erantzunak, eta okerrak izan daitezke.'],
+        'Gloxi naiz, AA laguntzailea: hizkuntza-eredu batek idazten ditu nire erantzunak, eta okerrak izan daitezke.',
+        'Aukeratu fitxategi bat',
+        'Irakurri «{path}» fitxategia eta esan laburki zertaz den.',
+        'Irakurri {paths} fitxategiak eta esan laburki bakoitza zertaz den.',
+        'Ordenagailu honetako fitxategiak bakarrik har daitezke.',
+        'Fitxategi-hautatzailea ez da ireki.',
+        '«»'],
     pt: ['Painel lateral do Gloxi', 'O Gloxi está pronto', 'O Gloxi está a pensar', 'O Gloxi está a responder',
         'Algo correu mal', 'O Gloxi não está a ser executado aqui. Abra a janela do Gloxi.', 'Escreva ao Gloxi…',
         'Enviar', 'Abrir a janela do Gloxi', 'Fechar o painel', 'Você', 'Em que posso ajudar?',
         'O Gloxi está aberto noutro painel.', 'Feito', 'Recusado', 'Falhou',
         'Conteúdo suspeito: veja a janela do Gloxi', 'Conversa com o Gloxi',
-        'Sou o Gloxi, um assistente de IA: as minhas respostas são escritas por um modelo de linguagem e podem estar erradas.'],
+        'Sou o Gloxi, um assistente de IA: as minhas respostas são escritas por um modelo de linguagem e podem estar erradas.',
+        'Escolher um ficheiro',
+        'Lê o ficheiro «{path}» e diz-me brevemente de que trata.',
+        'Lê os ficheiros {paths} e diz-me brevemente de que trata cada um.',
+        'Só se pode usar um ficheiro deste computador.',
+        'O seletor de ficheiros não abriu.',
+        '«»'],
 };
 
 export const LANGUAGES = Object.keys(TEXT);

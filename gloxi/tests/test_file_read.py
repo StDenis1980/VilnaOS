@@ -7,6 +7,9 @@ import tomllib
 from importlib import resources
 
 import pytest
+from fake_server import ScriptedLlamaServer
+from helpers import ask
+from test_tools import Connector, FakeSandro, conversation, tools
 
 from gloxi import file_read
 
@@ -106,3 +109,89 @@ def test_a_longer_word_is_not_a_question_about_the_content(text: str) -> None:
 )
 def test_a_plural_or_longer_form_still_asks_about_the_content(words: str) -> None:
     assert file_read.wanted(f"{words} ~/a.txt") == ("~/a.txt",)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What is in the file zakupy.txt in my Documents?",
+        "Що у файлі meeting.docx у Документах?",
+        "¿Qué dice el archivo notas.txt?",
+        'Read the file "my notes.txt"',
+    ],
+)
+def test_a_file_named_without_its_folder_is_found(text: str) -> None:
+    assert len(file_read.named(text)) == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What does package.json do?",
+        "Delete the file zakupy.txt in my Documents",
+        "What is in the file ~/Documents/zakupy.txt?",
+        "Show the photo file cat.jpg",
+    ],
+)
+def test_other_names_are_not_looked_for(text: str) -> None:
+    assert file_read.named(text) == ()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Прочитай чек ~/Documents/check.jpg",
+        "What is the amount on ~/Documents/receipt.png?",
+        "Lee el texto de ~/Documents/recibo.jpeg",
+    ],
+)
+def test_a_photo_is_read_when_its_text_is_asked_for(text: str) -> None:
+    assert len(file_read.wanted(text)) == 1
+
+
+class _Folder(FakeSandro):
+    """Answers a search with ``found`` and a read with ``text``."""
+
+    def __init__(self, found: list[str], text: str = "milk") -> None:
+        super().__init__()
+        self.found, self.text = found, text
+
+    def request_action(self, **kwargs):
+        super().request_action(**kwargs)
+        if kwargs["operation"] == "search":
+            result = {"matches": [{"path": p, "match": "name"} for p in self.found]}
+        else:
+            result = {"path": kwargs["arguments"]["path"], "text": self.text, "truncated": False}
+        return {**self.answer, "result": result}
+
+
+ASK = "What is in the file zakupy.txt in my Documents?"
+
+
+def _asked(sandro: FakeSandro):
+    server = ScriptedLlamaServer("It lists milk.")
+    conv = conversation(server, tools(Connector(sandro)))
+    return conv, server, ask(conv, ASK)
+
+
+def test_a_file_named_without_its_folder_is_read_before_the_model_answers() -> None:
+    sandro = _Folder(["/home/u/Documents/zakupy.txt"])
+    _, server, said = _asked(sandro)
+    assert said == "It lists milk."
+    assert [c["operation"] for c in sandro.calls][-1] == "read"
+    assert server.requests[0]["messages"][-1]["role"] == "tool"
+
+
+def test_a_name_no_file_has_is_said_without_asking_the_model() -> None:
+    _, server, said = _asked(_Folder([]))
+    assert "zakupy.txt" in said
+    assert server.requests == []
+
+
+def test_two_files_of_one_name_are_asked_about_and_the_picked_one_is_read() -> None:
+    paths = ["/home/u/Documents/zakupy.txt", "/home/u/Documents/old/zakupy.txt"]
+    sandro = _Folder(paths)
+    conv, _, said = _asked(sandro)
+    assert paths[1] in said
+    assert ask(conv, "2") == "It lists milk."
+    assert sandro.calls[-1]["arguments"]["path"] == paths[1]
