@@ -1034,3 +1034,45 @@ def test_a_search_card_offers_the_first_found_files_and_nothing_else():
     shown = card_view({"status": "done", "files": ["/a/b.txt", "rel", 3, "/c\x00"]})
     assert shown.files == ("/a/b.txt",)
     assert card_view({"status": "denied", "files": ["/a/b.txt"]}).files == ()
+
+
+def test_the_answer_names_the_folder_the_file_went_to(real_sandro):
+    # #1158: the model moved into "Archive" and then said "Архів".
+    from sandro.confirm import Answer
+
+    docs, path, confirmer, _ = real_sandro
+    confirmer._answer = Answer.ONCE
+    file_tools = FileTools(lambda: sandro_client.SandroClient.connect(path, timeout=10), [docs])
+    move = args(path=str(docs / "plan.txt"), to_folder="Archive", reason="Перенести")
+    server = ScriptedLlamaServer([("files_move", move)], "Переміщено в теку Архів.")
+    try:
+        said = ask(conversation(server, file_tools), "Перемісти plan.txt у теку Архів")
+    finally:
+        file_tools.close()
+    assert "«Archive»" in said and "Архів" not in said
+
+
+def test_a_refused_move_asked_again_reaches_the_window_again(real_sandro):
+    # #1159: shown its own "you did not allow this", the model called nothing.
+    from sandro.confirm import Answer
+
+    docs, path, confirmer, _ = real_sandro
+    confirmer._answer = Answer.DENY
+    file_tools = FileTools(lambda: sandro_client.SandroClient.connect(path, timeout=10), [docs])
+    move = args(path=str(docs / "plan.txt"), to_folder="Архів", reason="Перенести")
+    server = ScriptedLlamaServer(
+        [("files_move", move)], "Не переміщено.", "Бо ти відмовив.", "Не переміщено."
+    )
+    conv = conversation(server, file_tools)
+    request = "Перемісти plan.txt у теку Архів"
+    try:
+        ask(conv, request)
+        ask(conv, "Чому не вийшло?")
+        follow_up = json.dumps(server.requests[-1]["messages"], ensure_ascii=False)
+        ask(conv, f"{request}, будь ласка")
+        again = json.dumps(server.requests[-1]["messages"], ensure_ascii=False)
+    finally:
+        file_tools.close()
+    # A question about it still sees the refusal; the request made again does not.
+    assert "Не переміщено." in follow_up
+    assert "Не переміщено." not in again and "Бо ти відмовив." in again

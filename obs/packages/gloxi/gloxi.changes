@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Thu Dec 31 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- After a move Gloxi names the folder the file really went to (VilnaOS #1158).
+- A request made again after "no" in the Sandro window reaches the window
+  again (VilnaOS #1159).
+
+-------------------------------------------------------------------
 Thu Dec 31 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - While the local model is loading or not ready, Gloxi says so in plain
