@@ -21,7 +21,7 @@ class UpdateNoticeTest(unittest.TestCase):
         jargon = ("btrfs", "snapshot", "snapper", "transactional", "rollback", "знімок", "знімк")
         for code, texts in notice.TEXT.items():
             self.assertEqual(len(texts), 6, code)
-            for text in texts:
+            for text in texts + notice.DEFERRED[code] + notice.SIZE[code]:
                 self.assertTrue(text.strip(), code)
                 self.assertFalse([w for w in jargon if w in text.lower()], f"{code}: {text}")
 
@@ -57,6 +57,28 @@ class UpdateNoticeTest(unittest.TestCase):
         for code, texts in notice.DEFERRED.items():
             self.assertEqual(len(texts), 5, code)
             self.assertTrue(all(text.strip() for text in texts), code)
+
+    def test_the_size_has_words_in_all_languages(self):
+        self.assertEqual(sorted(notice.SIZE), sorted(LANGUAGES))
+        for code, texts in notice.SIZE.items():
+            self.assertEqual(len(texts), 8, code)
+            self.assertTrue(all(text.strip() for text in texts), code)
+            self.assertIn("{size}", texts[3], code)
+
+    def test_the_size_is_told_and_the_update_offered(self):
+        title, _, offer = notice.size_answer("1234000000 512\n", "uk")
+        self.assertIn("1,2 ГБ", title)
+        self.assertTrue(offer)
+        self.assertIn("35 MB", notice.size_answer("34100000 3", "de")[0])
+
+    def test_nothing_to_update_offers_nothing(self):
+        self.assertFalse(notice.size_answer("0 0", "en")[2])
+
+    def test_a_failed_check_still_offers_the_update(self):
+        for text in ("error", "", "12"):
+            title, _, offer = notice.size_answer(text, "en")
+            self.assertEqual(title, notice.SIZE["en"][6], text)
+            self.assertTrue(offer, text)
 
 
 if __name__ == "__main__":
