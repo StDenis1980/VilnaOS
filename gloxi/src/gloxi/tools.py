@@ -28,9 +28,11 @@ import os
 import re
 import shlex
 import sys
+import threading
 import tomllib
 import unicodedata
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from difflib import SequenceMatcher
 from email.utils import getaddresses, parseaddr
@@ -522,6 +524,8 @@ class FileTools:
         self.approved_query: str | None = None
         # Set once a connection that may carry taint is lost; cleared by reset().
         self._lost = False
+        # Set by ``unasked`` for the thread that runs a schedule.
+        self._quiet = threading.local()
         # The operations Sandro lists for this connection (sandro.tools).
         self._offer: tuple[str, ...] | None = None
         # Of FLOW_OPERATIONS, those Sandro lists.
@@ -1296,6 +1300,17 @@ class FileTools:
         where = str(paths[0]) if paths else None
         return self._request(op, paths, args, reason[:MAX_REASON], user_turn, where)
 
+    @contextmanager
+    def unasked(self) -> Iterator[None]:
+        """While this runs (a schedule, nobody there), this thread's calls tell
+        Sandro not to open a window: what needs one is refused at once."""
+        before = getattr(self._quiet, "on", False)
+        self._quiet.on = True
+        try:
+            yield
+        finally:
+            self._quiet.on = before
+
     def _request(
         self,
         op: Operation | ProgramOperation,
@@ -1337,6 +1352,7 @@ class FileTools:
                 resources=[_file_uri(p) for p in paths],
                 arguments=arguments,
                 user_turn=max(0, user_turn),
+                **({"ask": False} if getattr(self._quiet, "on", False) else {}),
             )
         except SandroUnavailable as exc:
             if self._client is not None:

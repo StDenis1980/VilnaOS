@@ -4,6 +4,9 @@ Thu Dec 31 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
 - The scheduled digest tells the weather and the reminders coming due. A
   weekly offer to tidy Downloads moves nothing by itself. Off by default
   ([tools] schedule) (VilnaOS #594).
+- A scheduled run never opens a permission window: what would need one is
+  left out, with one line saying how to allow it. Quoted words or a letter
+  no longer turn the daily digest on or off.
 
 -------------------------------------------------------------------
 Thu Dec 31 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

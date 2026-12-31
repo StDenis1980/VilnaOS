@@ -34,6 +34,8 @@ from pathlib import Path
 
 from gloxi import morning_digest, tidy_flow
 from gloxi.tools import (
+    CALENDAR_TOOL,
+    MAIL_TOOL,
     REMINDERS_TOOL,
     WEATHER_TOOL,
     _fold,
@@ -50,7 +52,8 @@ MAX_WORDS = 16
 
 # Folded stems; "$" = the whole word.
 _EVERY = (
-    "щоранк", "щодня", "кожн", "every", "daily", "each", "cada", "todos$", "todas$", "codzien",
+    "щоранк", "щодня", "кожн", "every", "daily", "each", "cada", "todos$", "todas$", "toda$",
+    "codzien",
     "jeden$", "jede$", "taglich", "chaque", "tous$", "ogni", "tutti$", "tutte$", "cada$",
 )  # fmt: skip
 _OFF = (
@@ -214,6 +217,27 @@ _WORDS = frozenset(
     transferências transferencia sugere sugerir propõe organizar organiza limpeza arrumar pasta
 
     baixades proposa proposar suggereix endreçar endreça neteja carpeta
+
+    щоранку зранку вранці ранковий ранковим щоденний щоденного щоденну дайджесту брифінг зведення
+    підсумок огляд дня роби зроби готуй приготуй давай присилай розказуй розповідай сьогодні що
+
+    morning briefing summary overview give tell make prepare what is today s schedule
+
+    mañana mañanas resumen diario día hoy dame muéstrame enséñame envíame cuéntame haz prepara
+
+    rano poranne poranny codzienne podsumowanie dnia zestawienie pokazuj pokaż przysyłaj dawaj mów
+    przygotuj rób dziś
+
+    morgen morgens übersicht tagesübersicht zusammenfassung tägliche zeig zeige mir sende schick
+    gib mach des tages heute
+
+    matin bilan résumé quotidien jour du donne montre envoie fais aujourd hui
+
+    mattina riepilogo giornaliero giorno dammi mostra mandami inviami fammi prepara oggi
+
+    manhã manhãs resumo diário dia dá envia faz prepara hoje
+
+    matí matins resum diari dona mostra envia fes prepara avui
     """
     ).split()
 )
@@ -544,6 +568,10 @@ _CARD: dict[str, dict[str, str]] = {
             "У «Завантаженнях» є що розкласти по теках (файлів: {n}). Нічого не "
             "переміщено. Щоб зробити це, напиши «розбери завантаження»."
         ),
+        "tidy_permission": (
+            "Щоб пропонувати прибирання, мені потрібен твій дозвіл: напиши «розбери "
+            "завантаження» й у вікні Sandro вибери «Дозволяти завжди»."
+        ),
         "tidy_access": (
             "Щоб пропонувати прибирання, мені потрібен доступ до «Завантажень»: напиши "
             "«розбери завантаження»."
@@ -564,6 +592,10 @@ _CARD: dict[str, dict[str, str]] = {
             "There are files in Downloads I can sort into folders ({n}). Nothing was "
             'moved. To do it, say "tidy up Downloads".'
         ),
+        "tidy_permission": (
+            'To offer a tidy-up I need your permission: say "tidy up Downloads" and choose '
+            '"Always allow" in the Sandro window.'
+        ),
         "tidy_access": ('To offer a tidy-up I need access to Downloads: say "tidy up Downloads".'),
     },
     "es": {
@@ -581,6 +613,10 @@ _CARD: dict[str, dict[str, str]] = {
         "tidy_offer": (
             "En Descargas hay archivos que puedo ordenar en carpetas ({n}). No se ha "
             "movido nada. Para hacerlo, di «ordena las descargas»."
+        ),
+        "tidy_permission": (
+            "Para proponerte la limpieza necesito tu permiso: di «ordena las descargas» y "
+            "elige «Permitir siempre» en la ventana de Sandro."
         ),
         "tidy_access": (
             "Para proponerte la limpieza necesito acceso a Descargas: di «ordena las descargas»."
@@ -602,6 +638,10 @@ _CARD: dict[str, dict[str, str]] = {
             "W Pobranych są pliki do ułożenia w folderach ({n}). Nic nie przeniesiono. "
             "Aby to zrobić, napisz „posprzątaj pobrane”."
         ),
+        "tidy_permission": (
+            "Aby proponować porządki, potrzebuję twojej zgody: napisz „posprzątaj pobrane” i "
+            "w oknie Sandro wybierz „Zezwalaj zawsze”."
+        ),
         "tidy_access": (
             "Aby proponować porządki, potrzebuję dostępu do Pobranych: napisz „posprzątaj pobrane”."
         ),
@@ -621,6 +661,10 @@ _CARD: dict[str, dict[str, str]] = {
         "tidy_offer": (
             "In Downloads liegen Dateien, die ich in Ordner sortieren kann ({n}). Nichts "
             "wurde verschoben. Dafür sage „Downloads aufräumen“."
+        ),
+        "tidy_permission": (
+            "Um das Aufräumen anzubieten, brauche ich deine Erlaubnis: schreib „Downloads "
+            "aufräumen“ und wähle im Sandro-Fenster „Immer erlauben“."
         ),
         "tidy_access": (
             "Um das Aufräumen anzubieten, brauche ich Zugriff auf Downloads: sage "
@@ -643,6 +687,10 @@ _CARD: dict[str, dict[str, str]] = {
             "Il y a des fichiers à ranger dans Téléchargements ({n}). Rien n'a été "
             "déplacé. Pour le faire, dis « range les téléchargements »."
         ),
+        "tidy_permission": (
+            "Pour proposer le rangement, il me faut ton autorisation : écris « range les "
+            "téléchargements » et choisis « Toujours autoriser » dans la fenêtre Sandro."
+        ),
         "tidy_access": (
             "Pour proposer le rangement, il me faut l'accès à Téléchargements : dis « "
             "range les téléchargements »."
@@ -664,6 +712,10 @@ _CARD: dict[str, dict[str, str]] = {
             "In Scaricati ci sono file da ordinare in cartelle ({n}). Non è stato "
             "spostato nulla. Per farlo, di' «riordina i download»."
         ),
+        "tidy_permission": (
+            "Per proporti il riordino mi serve il tuo permesso: scrivi «riordina i download» "
+            "e nella finestra di Sandro scegli «Consenti sempre»."
+        ),
         "tidy_access": (
             "Per proporre il riordino mi serve l'accesso a Scaricati: di' «riordina i download»."
         ),
@@ -683,6 +735,10 @@ _CARD: dict[str, dict[str, str]] = {
         "tidy_offer": (
             "Há ficheiros nas Transferências que posso separar em pastas ({n}). Nada foi "
             "movido. Para o fazer, diz «organiza as transferências»."
+        ),
+        "tidy_permission": (
+            "Para propor a arrumação preciso da sua permissão: escreva «arruma as "
+            "transferências» e escolha «Permitir sempre» na janela do Sandro."
         ),
         "tidy_access": (
             "Para propor a arrumação preciso de acesso às Transferências: diz «organiza "
@@ -704,6 +760,10 @@ _CARD: dict[str, dict[str, str]] = {
         "tidy_offer": (
             "A Baixades hi ha fitxers que puc ordenar en carpetes ({n}). No s'ha mogut "
             "res. Per fer-ho, digues «endreça les baixades»."
+        ),
+        "tidy_permission": (
+            "Per proposar-te la neteja necessito el teu permís: escriu «endreça les baixades»"
+            " i tria «Permet sempre» a la finestra de Sandro."
         ),
         "tidy_access": (
             "Per proposar-ho necessito accés a Baixades: digues «endreça les baixades»."
@@ -869,7 +929,9 @@ def parse(text: str) -> Request | None:
         )
         if other:
             return other
-    if not _wants_digest(folded):
+    # Words of its own only: "Mum asked: every morning at 8 send the digest" is
+    # about somebody else's words, not an order to Gloxi.
+    if not _wants_digest(folded) or not _plain_order(folded):
         return None
     if any(_has(folded, s) for s in _OFF):
         # "Not this weekend" must not forget the digest of every day.
@@ -1203,9 +1265,90 @@ def day_card(
         lines.append(say["weather_off"])
     lines += _weather_line(results.get("weather_forecast"), say)
     lines += _due_lines(results.get("list"), say, _wall(now))
-    if missed:
+    if missed and not digest.partial_said:
         lines.append(morning_digest.SAY[lang]["partial"])
     return "\n".join(lines)
+
+
+# What a scheduled run could not read without asking: the line and the names.
+_UNASKED_TOOLS = (CALENDAR_TOOL, MAIL_TOOL, WEATHER_TOOL)
+_UNASKED_ROWS = {
+    "uk": (
+        (
+            "Пропущено без твого дозволу: {what}. Спитай мене про це в чаті й у вікні Sandro "
+            "вибери «Дозволяти завжди»."
+        ),
+        ("календар", "пошта", "погода"),
+    ),
+    "en": (
+        (
+            "Left out without your permission: {what}. Ask me about it in the chat and "
+            'choose "Always allow" in the Sandro window.'
+        ),
+        ("calendar", "mail", "weather"),
+    ),
+    "es": (
+        (
+            "Omitido por falta de tu permiso: {what}. Pregúntamelo en el chat y elige «Permitir "
+            "siempre» en la ventana de Sandro."
+        ),
+        ("calendario", "correo", "tiempo"),
+    ),
+    "pl": (
+        (
+            "Pominięto bez twojej zgody: {what}. Zapytaj mnie o to na czacie i w oknie Sandro "
+            "wybierz „Zezwalaj zawsze”."
+        ),
+        ("kalendarz", "poczta", "pogoda"),
+    ),
+    "de": (
+        (
+            "Ohne deine Erlaubnis ausgelassen: {what}. Frag mich danach im Chat und wähle im "
+            "Sandro-Fenster „Immer erlauben“."
+        ),
+        ("Kalender", "E-Mail", "Wetter"),
+    ),
+    "fr": (
+        (
+            "Omis faute de ton autorisation : {what}. Demande-le-moi dans la discussion et "
+            "choisis « Toujours autoriser » dans la fenêtre Sandro."
+        ),
+        ("agenda", "courrier", "météo"),
+    ),
+    "it": (
+        (
+            "Saltato senza il tuo permesso: {what}. Chiedimelo nella chat e nella finestra di "
+            "Sandro scegli «Consenti sempre»."
+        ),
+        ("calendario", "posta", "meteo"),
+    ),
+    "pt": (
+        (
+            "Ficou de fora sem a sua permissão: {what}. Pergunte-me isso no chat e escolha "
+            "«Permitir sempre» na janela do Sandro."
+        ),
+        ("calendário", "correio", "tempo"),
+    ),
+    "ca": (
+        (
+            "S'ha omès sense el teu permís: {what}. Pregunta-m'ho al xat i tria «Permet sempre» a"
+            " la finestra de Sandro."
+        ),
+        ("calendari", "correu", "temps"),
+    ),
+}
+_UNASKED = {
+    k: (line, dict(zip(_UNASKED_TOOLS, names, strict=True)))
+    for k, (line, names) in _UNASKED_ROWS.items()
+}
+
+
+def permission_line(unasked: list[str], ui_lang: str | None) -> str:
+    """One line for what the scheduled digest left out because it may not ask."""
+    lang = ui_lang if ui_lang in _UNASKED else "en"
+    line, names = _UNASKED[lang]
+    left = [names[tool] for tool in names if tool in unasked]
+    return line.format(what=", ".join(left)) if left else ""
 
 
 def _weather_line(result: object, say: dict[str, str]) -> list[str]:
@@ -1259,6 +1402,8 @@ def tidy_offer(tools, ui_lang: str | None, user_turn: int) -> str | None:
         return say["tidy_access"]
     reason = _TIDY_WHY.get(lang, _TIDY_WHY["en"])
     outcome = tools.call_flow("tidy_plan", {"path": str(folder)}, [folder], reason, user_turn)
+    if outcome.code == morning_digest.UNASKED:
+        return say["tidy_permission"]
     plan = outcome.result if outcome.status == "done" else None
     moves = plan.get("moves") if isinstance(plan, dict) else None
     if not isinstance(moves, list) or not moves:

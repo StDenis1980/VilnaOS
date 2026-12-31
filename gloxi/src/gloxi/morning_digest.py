@@ -342,6 +342,10 @@ def _lang(text: str, ui_lang: str | None) -> str:
     return lang if lang in SAY else (ui_lang if ui_lang in SAY else "en")
 
 
+# Sandro's answer to a request that said not to ask, when it would have had to.
+UNASKED = "denied_no_permission"
+
+
 class MorningDigest:
     """Reads the programs and tells the result in fixed sentences."""
 
@@ -359,6 +363,8 @@ class MorningDigest:
         self.on_tool = on_tool
         self.ui_lang = ui_lang
         self.now = now
+        self.unasked: list[str] = []  # tools Sandro would have had to ask about
+        self.partial_said = False
 
     def read(
         self, steps: tuple[tuple[str, str, dict], ...], reason: str
@@ -377,6 +383,8 @@ class MorningDigest:
                 self.on_tool(outcome)
             if outcome.status == "done" and isinstance(outcome.result, dict):
                 results[operation] = outcome.result
+            elif outcome.code == UNASKED:
+                self.unasked.append(tool)
             else:
                 missed = True
         return results, missed
@@ -394,9 +402,11 @@ class MorningDigest:
         problems = _backup(results.get("status"), say, self.now()) + _health(
             results.get("hardware_health"), say
         )
-        lines.extend(problems or ([] if missed and not results else [say["fine"]]))
+        unread_all = (missed or self.unasked) and not results
+        lines.extend(problems or ([] if unread_all else [say["fine"]]))
         if missed:
             lines.append(say["partial"])
+            self.partial_said = True
         yield "\n".join(lines)
 
 

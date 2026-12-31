@@ -748,7 +748,8 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
     tools = getattr(conversation, "tools", None)
     if tools is None or not service.view.has_clients():
         return False
-    with service._submit_lock:
+    # Nobody may be there to answer: Sandro is told not to open a window.
+    with service._submit_lock, tools.unasked():
         if service.controller.busy:
             return False
         ui_lang = getattr(conversation, "ui_lang", None)
@@ -769,6 +770,8 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
                 weather = may is not None and may("weather")
                 card = schedule.day_card(digest, ui_lang, now, weather)
                 body = f"{body}\n{card}" if card else body
+                left = schedule.permission_line(digest.unasked, ui_lang)
+                body = f"{body}\n{left}" if left else body
             elif task == "check":
                 body = schedule.weekly_check(digest, ui_lang)
             else:

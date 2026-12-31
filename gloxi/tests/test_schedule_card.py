@@ -1,15 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The day card in the scheduled digest, and the weekly offer to tidy Downloads."""
 
+import contextlib
 import re
+from dataclasses import replace
 from datetime import datetime, time
 from pathlib import Path
 
 import pytest
 from test_morning_digest import GOOD_BACKUP, PROGRAMS, Tools
 from test_schedule import Notes, service
+from test_tools import Connector, args, tools
 
-from gloxi import schedule, tidy_flow
+from gloxi import morning_digest, schedule, tidy_flow
 from gloxi.service import deliver_schedule
 from gloxi.tools import REMINDERS_TOOL, WEATHER_TOOL, ToolOutcome
 
@@ -116,6 +119,9 @@ class Folder:
     def __init__(self, roots, moves):
         self.roots, self.moves, self.calls = roots, moves, []
 
+    def unasked(self):
+        return contextlib.nullcontext()
+
     def download_dir(self):
         return Path("/srv/sample/Downloads")
 
@@ -163,3 +169,91 @@ def test_a_schedule_never_asks_for_the_folder(tmp_path):
     folder = Folder([], [{"from": "a", "to": "b"}])
     notes = offer(tmp_path, folder)
     assert len(notes) == 1 and folder.calls == []
+
+
+def test_only_a_schedule_tells_sandro_not_to_ask():
+    connector = Connector()
+    files = tools(connector)
+    call = ("files_list", args(path="/home/u/Documents", reason="x"))
+    with files.unasked():
+        files.call(*call, user_turn=0)
+    files.call(*call, user_turn=0)
+    quiet, chat = connector.made[0].calls
+    assert quiet["ask"] is False and "ask" not in chat
+
+
+class Unallowed(Tools):
+    """Sandro would have to ask about these: it refuses instead of opening a window."""
+
+    def __init__(self, *args, unallowed, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.unallowed = set(unallowed)
+
+    def call(self, name, raw, *, user_turn):
+        outcome = super().call(name, raw, user_turn=user_turn)
+        if outcome.operation in self.unallowed:
+            return replace(outcome, status="denied", code="denied_no_permission", result=None)
+        return outcome
+
+
+@pytest.mark.parametrize("fail", [(), ("status", "list")])
+def test_what_needs_a_yes_is_left_out_with_one_line(tmp_path, fail):
+    store = schedule.Store(tmp_path / "schedule.json")
+    store.save(time(8, 0), None)
+    programs = Unallowed(
+        {"status": GOOD_BACKUP, "hardware_health": {}, "list_folders": {}, "list": REMINDERS},
+        programs=CARD,
+        fail=fail,
+        unallowed=("list_events", "weather_forecast"),
+    )
+    view = Notes()
+    svc = service(programs, view)
+    svc.controller.conversation.may_fetch = lambda scope: True
+    assert deliver_schedule(svc, store, datetime(2026, 12, 21, 8, 5))
+    note = view.notes[0]
+    say = morning_digest.SAY["en"] if "Today:" in note else morning_digest.SAY["uk"]
+    assert note.count(say["partial"]) == (1 if fail else 0)
+    lines = [line for line in note.split("\n") if "Sandro" in line]
+    assert len(lines) == 1 and lines[0].count(",") >= 1
+
+
+def test_the_offer_says_how_to_allow_the_plan(tmp_path):
+    class Refused(Folder):
+        def call_flow(self, name, *args):
+            done = super().call_flow(name, *args)
+            return replace(done, status="denied", code="denied_no_permission", result=None)
+
+    notes = offer(tmp_path, Refused([Path("/srv/sample/Downloads")], []))
+    assert len(notes) == 1 and "Sandro" in notes[0]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Напиши листа Ані: щоранку о 8:00 показуй дайджест",
+        "Мама просила: щоранку о 8:00 показуй дайджест",
+        "My boss said: every morning at 8 show me the digest",
+        "Ann wrote “stop the daily digest” to me",
+        "Escribe a Ana: cada mañana a las 8 dame el resumen del día",
+    ],
+)
+def test_quoted_words_do_not_turn_the_digest_on_or_off(text):
+    assert schedule.parse(text) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Щоранку о 8:00 показуй дайджест",
+        "Every morning at 8 show me the digest",
+        "Cada mañana a las 8 dame el resumen del día",
+        "Codziennie rano o 8 pokazuj podsumowanie dnia",
+        "Jeden Morgen um 8 zeig mir die Tagesübersicht",
+        "Chaque matin à 8 donne le bilan du jour",
+        "Ogni mattina alle 8 dammi il riepilogo del giorno",
+        "Toda manhã às 8 mostra o resumo do dia",
+        "Cada matí a les 8 mostra el resum del dia",
+    ],
+)
+def test_a_plain_digest_order_is_read(text):
+    assert schedule.parse(text) == schedule.Request("set", time(8, 0))
