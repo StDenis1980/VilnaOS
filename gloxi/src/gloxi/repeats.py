@@ -35,7 +35,33 @@ def repeating(text: str, min_chars: int = MIN_CHARS, *, words_only: bool = False
 
     ``words_only``: a passage without a single letter never counts.
     """
-    text = _LIST_NUMBER.sub(r"\1#", text[-TAIL:])
+    return _period(_LIST_NUMBER.sub(r"\1#", text[-TAIL:]), min_chars, words_only) is not None
+
+
+def trimmed(text: str) -> str:
+    """``text`` with only the first copy of the passage it ends in over and over.
+
+    For the conversation: a model that reads its own loop tends to go on with it.
+    """
+    plain = _LIST_NUMBER.sub(r"\1#", text)
+    period = _period(plain[-TAIL:], MIN_CHARS, False)
+    if period is None:
+        return text
+    start = len(plain) - period
+    while start and plain[start - 1] == plain[start - 1 + period]:
+        start -= 1
+    end = start + period
+    # A list number is one "#" in ``plain``: count the digits back in.
+    removed = 0
+    for number in _LIST_NUMBER.finditer(text):
+        if number.end(1) - removed >= end:
+            break
+        removed += number.end() - number.end(1) - 1
+    return text[: end + removed].rstrip() + " …"
+
+
+def _period(text: str, min_chars: int, words_only: bool) -> int | None:
+    """The length of the passage ``text`` ends in over and over, or None."""
     size = len(text)
     for period in range(1, min(MAX_PERIOD, size // MIN_COPIES) + 1):
         need = max(min_chars, MIN_COPIES * period)
@@ -45,13 +71,13 @@ def repeating(text: str, min_chars: int = MIN_CHARS, *, words_only: bool = False
         if text[size - need + period :] != text[size - need : size - period]:
             continue
         if any(c.isalpha() for c in text[-period:]):
-            return True
+            return period
         if words_only:
             continue
         long = max(MIN_CHARS_NO_LETTERS, need)
         if long <= size and text[size - long + period :] == text[size - long : size - period]:
-            return True
-    return False
+            return period
+    return None
 
 
 class Watch:

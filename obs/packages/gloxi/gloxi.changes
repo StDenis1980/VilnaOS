@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A repeated passage of a stopped answer is not kept in the conversation, so
+  the next answer does not go on with it (VilnaOS #1156).
+
+-------------------------------------------------------------------
 Thu Dec 31 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - An answer of the local model that begins to repeat itself is stopped, and

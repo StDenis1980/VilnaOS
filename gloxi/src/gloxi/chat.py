@@ -49,6 +49,7 @@ from gloxi import (
     recipes,
     refusals,
     reminder_claim,
+    repeats,
     scam_check,
     search_confirm,
     secretary,
@@ -840,6 +841,8 @@ class Conversation:
         if rest := commands.flush():
             parts.append(rest)
             yield rest
+        if looped:
+            parts[:] = [repeats.trimmed("".join(parts))]  # shown; not kept in history
         for told in (
             commands.notes(),
             bill_block.block([bill], asked.lang).strip() if bill else "",
@@ -1609,6 +1612,8 @@ class Conversation:
                 break
             if owed is not None and not ran:
                 break  # nothing else to tell: the fixed words follow
+        if looped:
+            parts[:] = [repeats.trimmed("".join(parts))]  # shown; not kept in history
         if noted := commands.notes():
             noted = f"\n\n{noted}" if parts else noted
             parts.append(noted)
