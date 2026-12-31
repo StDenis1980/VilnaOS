@@ -815,10 +815,9 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        content = outcome.for_model
+        content = compound.after_file(asked, outcome.for_model)
         if (bill := bill_block.find(outcome.result)) is not None:
-            content = f"{content}\n{bill_block.ASK_SHORT}"
-        content = compound.after_file(asked, content)
+            content = f"{content}\n{bill_block.ASK_SHORT}"  # last: no sums or dates
         if pending["content"] != asked.text:
             # The message was only the number: the model answers the question before it.
             request[-1] = {"role": "user", "content": asked.text}
