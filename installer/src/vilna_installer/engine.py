@@ -87,6 +87,8 @@ NM_CONNECTIONS = Path("/etc/NetworkManager/system-connections")
 ESP_TYPE = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 # The discoverable root partition type for x86-64, which repart gives the system.
 ROOT_TYPE = "4f68bce3-e8cd-4db1-96e7-fbcaf984b709"
+HOME_TYPE = "933ac7e1-2eb4-4f13-b844-0e14e2aef915"
+SWAP_TYPE = "0657fd6d-a4ab-43c4-84e5-0933c84b4f4f"
 # A partition the person freed for the system gives back this much less room
 # at most: repart aligns the new one, so it may not start where the old one did.
 FREED_SLACK = 16 << 20
@@ -403,6 +405,9 @@ def manual_sizes(chosen: dict[str, dict[str, Any]]) -> dict[str, Any]:
         out["root_min"] = max(int(system["size"]) - FREED_SLACK, 1 << 20) // 4096 * 4096
     else:
         out["root_min"] = out["root_max"] = int(system["size"]) // 4096 * 4096
+    for use in ("home", "swap"):
+        if use in chosen and not chosen[use].get("device"):
+            out[f"{use}_size"] = int(chosen[use]["size"]) // 4096 * 4096
     return out
 
 
@@ -429,6 +434,10 @@ def manual_steps(disk: str, chosen: dict[str, dict[str, Any]]) -> list[Step]:
             ),
             Step("format the EFI partition", ("mkfs.vfat", "-F", "32", "-n", "EFI", dev)),
         ]
+    swap = chosen.get("swap") or {}
+    if swap.get("active"):
+        # The live system turns on any swap it finds.
+        out.append(Step("stop using the swap partition", ("swapoff", swap["device"])))
     out.append(Step("wait for the disk", ("udevadm", "settle")))
     return out
 
@@ -459,6 +468,36 @@ def fstab_with_esp(fstab: str, esp_uuid: str) -> str:
             line = re.sub(r"^\S+", f"UUID={esp_uuid}", line)
         out.append(line)
     return "\n".join(out) + "\n"
+
+
+def fstab_with_volumes(fstab: str, home: str | None, swap: str | None) -> str:
+    """The image's fstab with a separate home instead of its subvolume, and swap.
+
+    ``home`` is "<device> <filesystem>", ``swap`` the device; None leaves it out.
+    """
+    out = []
+    for line in fstab.splitlines():
+        fields = line.split()
+        point = fields[1] if len(fields) >= 2 and not fields[0].startswith("#") else ""
+        if home and (point == "/home" or point.startswith("/home/")):
+            continue
+        out.append(line)
+    if home:
+        device, fstype = home.split()
+        out.append(f"{device} /home {fstype} defaults 0 0")
+    if swap:
+        out.append(f"{swap} none swap defaults 0 0")
+    return "\n".join(out) + "\n"
+
+
+def symlink_below(root: Path, rel: str) -> bool:
+    """A link anywhere on the way to ``rel``: kept files may point out of the new system."""
+    path = root
+    for part in Path(rel).parts:
+        path = path / part
+        if path.is_symlink():
+            return True
+    return False
 
 
 def cmdline_without_root(text: str) -> str:
@@ -662,6 +701,9 @@ class Engine:
         self.stage = stage
         self.root = work / "root"
         self.key_file: Path | None = None
+        self.home_key: Path | None = None  # of a separate, encrypted home partition
+        self.home_partuuid: str | None = None
+        self.swap_partuuid: str | None = None
         self.chosen: dict[str, dict[str, Any]] | None = None
         self._undo: list[list[str]] = []  # what to unmount and close, last first
         self._snapshot_rw = False
@@ -685,6 +727,9 @@ class Engine:
             self.progress.write()
             raise EngineError(str(e), touched=self.progress.touched) from e
         finally:
+            if self.home_key is not None:
+                encryption.wipe_key_file(self.home_key)
+                self.home_key = None
             if self.key_file is not None:
                 encryption.wipe_key_file(self.key_file)
                 self.key_file = None
@@ -750,8 +795,8 @@ class Engine:
         chosen: dict[str, dict[str, Any]] = {}
         for item in layout.items(plan):
             use = item.get("use")
-            if use not in ("efi", "system"):
-                raise EngineError(layout.MESSAGES[layout.LATER_HOME_SWAP])
+            if use not in ("efi", "system", "home", "swap") or use in chosen:
+                raise EngineError(f"the layout has an unknown or repeated partition use {use!r}")
             if item.get("partition") is None:
                 chosen[use] = {"size": item.get("size")}
                 continue
@@ -762,12 +807,17 @@ class Engine:
             seen = by_name.get(device)
             if seen is None or (seen.get("partuuid") and seen["partuuid"] != part.id):
                 raise EngineError(f"{part.name} is not the partition chosen in the editor any more")
-            if part.mounted:
+            active = part.mounted and use == "swap" and part.fstype == "swap"
+            if part.mounted and not active:
                 raise EngineError(f"{part.name} is in use (mounted); unmount it and try again")
             chosen[use] = {
                 "device": device,
                 "size": part.size,
                 "format": item.get("format") is True,
+                "fstype": seen.get("fstype"),
+                "uuid": seen.get("uuid"),
+                "partuuid": seen.get("partuuid"),
+                "active": active,
             }
         if "efi" not in chosen or "system" not in chosen:
             raise EngineError("the layout needs one EFI and one system partition")
@@ -921,7 +971,10 @@ class Engine:
             fstab = fstab_path.read_text(encoding="utf-8")
         except OSError as e:
             raise EngineError(f"the image has no /etc/fstab: {e}") from e
+        home, swap = self.extra_volumes()
         for subvol, point in subvolume_mounts(fstab):
+            if home and (point == "/home" or point.startswith("/home/")):
+                continue
             self._cmd(f"mount {point}", "mount", "-o", f"subvol={subvol}", device,
                       str(self.root) + point)  # fmt: skip
         esp_uuid = (
@@ -930,7 +983,17 @@ class Engine:
         )
         if image_uuid and self.root_uuid:
             fstab = fstab.replace(image_uuid, self.root_uuid)
-        fstab_path.write_text(fstab_with_esp(fstab, esp_uuid), encoding="utf-8")
+        fstab = fstab_with_volumes(fstab_with_esp(fstab, esp_uuid), home, swap)
+        fstab_path.write_text(fstab, encoding="utf-8")
+        if home:
+            (self.root / "home").mkdir(parents=True, exist_ok=True)
+            self._cmd("mount the home partition", "mount", home.split()[0].replace(
+                "UUID=", "/dev/disk/by-uuid/"), str(self.root / "home"))  # fmt: skip
+        if self.home_key:
+            self._cmd("a place for the home key", "install", "-d", "-m", "0700",
+                      str(self.root / Path(encryption.HOME_KEY).parent))  # fmt: skip
+            self._cmd("the home key on the encrypted system", "install", "-m", "0400",
+                      str(self.home_key), str(self.root / encryption.HOME_KEY))  # fmt: skip
         (self.root / "boot/efi").mkdir(parents=True, exist_ok=True)
         self._cmd("mount the EFI partition", "mount", esp["name"], str(self.root / "boot/efi"))
         for what, how in (("dev", "--rbind"), ("sys", "--rbind"), ("run", "--bind")):
@@ -940,6 +1003,72 @@ class Engine:
                       str(self.root / what))  # fmt: skip
         self._cmd("/proc for the new system", "mount", "-t", "proc", "proc",
                   str(self.root / "proc"))  # fmt: skip
+
+    def _uuid(self, device: str, tag: str = "UUID") -> str:
+        found = output(self.run, "blkid", "-s", tag, "-o", "value", device).strip()
+        return _safe(found, r"[0-9a-fA-F-]{4,64}", f"{tag} of {device}")
+
+    def extra_volumes(self) -> tuple[str | None, str | None]:
+        """Format the person's home and swap; return their fstab devices."""
+        chosen = self.chosen or {}
+        made = partitions(self.run, self.disk)
+        encrypted = self.method != "none"
+        home = swap = None
+
+        def device_of(use: str) -> str:
+            if chosen[use].get("device"):
+                return chosen[use]["device"]
+            found = next((p for p in made if p.get("partlabel") == f"vilna-{use}"), None)
+            if found is None:
+                raise EngineError(f"systemd-repart did not make the {use} partition")
+            return _safe(found["name"], r"/dev/[A-Za-z0-9_./-]+", "partition")
+
+        def prepare(use: str, kind: str) -> str:
+            dev = device_of(use)
+            self._cmd(f"forget what was on the {use} partition", "wipefs", "--all", "--force", dev)
+            self._cmd(f"mark the {use} partition", "sfdisk", "--part-type", self.disk,
+                      partition_number(dev), kind)  # fmt: skip
+            return dev
+
+        if "home" in chosen:
+            entry = chosen["home"]
+            if entry.get("device") and not entry.get("format"):
+                fstype = _safe(entry.get("fstype"), r"[a-z0-9]{2,16}", "home filesystem")
+                uuid = _safe(entry.get("uuid"), r"[0-9a-fA-F-]{4,64}", "home UUID")
+                home = f"UUID={uuid} {fstype}"
+            else:
+                dev = prepare("home", HOME_TYPE)
+                target = dev
+                if encrypted:
+                    self.home_partuuid = self._uuid(dev, "PARTUUID")
+                    self.home_key = encryption.make_key_file(self.work / "keys")
+                    key = f"--key-file={self.home_key}"
+                    self._cmd("encrypt the home partition", "cryptsetup", "luksFormat",
+                              "--batch-mode", "--type", "luks2", key, dev)  # fmt: skip
+                    self._steps([Step(
+                        "the recovery key opens it too",
+                        ("cryptsetup", "luksAddKey", key, "--batch-mode", "--force-password", dev),
+                        stdin="recovery_key",
+                    )])  # fmt: skip
+                    self._cmd("open the home partition", "cryptsetup", "open", key, dev,
+                              encryption.HOME_MAPPER)  # fmt: skip
+                    self._undo.append(["cryptsetup", "close", encryption.HOME_MAPPER])
+                    target = f"/dev/mapper/{encryption.HOME_MAPPER}"
+                self._cmd("make the home filesystem", "mkfs.btrfs", "--force", "--label", "home",
+                          target)  # fmt: skip
+                home = f"{target if encrypted else 'UUID=' + self._uuid(target)} btrfs"
+        if "swap" in chosen:
+            dev = prepare("swap", SWAP_TYPE)
+            # Bit 63, "no auto": nothing else may turn it on without the key.
+            self._cmd("swap is opened by this system only", "sfdisk", "--part-attrs", self.disk,
+                      partition_number(dev), "GUID:63" if encrypted else "")  # fmt: skip
+            if encrypted:
+                self.swap_partuuid = self._uuid(dev, "PARTUUID")
+                swap = f"/dev/mapper/{encryption.SWAP_MAPPER}"
+            else:
+                self._cmd("make the swap", "mkswap", "--label", "swap", dev)
+                swap = f"UUID={self._uuid(dev)}"
+        return home, swap
 
     def copy_model(self) -> None:
         self.progress.go("model")
@@ -983,19 +1112,31 @@ class Engine:
         self._username = name
         vpn = vpn_state((plan.get("privacy") or {}).get("vpn"), time.time())
         owned = [f"/home/{name}/.config"] + ([f"/home/{name}/.local"] if vpn else [])
+        # A home kept from before: the account takes the owner's number, so that
+        # the files are its own, and nothing is written through a link in it.
+        uid: tuple[str, ...] = ()
+        folder = self.root / "home" / name
+        if folder.is_dir() and not folder.is_symlink() and folder.stat().st_uid >= 1000:
+            uid = ("--uid", str(folder.stat().st_uid))
+        welcome = f"home/{name}/.config/gnome-initial-setup-done"
+        kept_vpn = f"home/{name}/{VPN_STATE}"
+        optional = [
+            Step("skip the first-start questions", path=welcome, text="yes"),
+            *([Step("keep the VPN choice for Gloxi", path=kept_vpn, text=vpn)] if vpn else []),
+        ]
+        optional = [s for s in optional if not symlink_below(self.root, s.path or "")]
+        owned = [p for p in owned if not symlink_below(self.root, p.lstrip("/"))]
         self._steps([
             Step("create the account",
-                 ("chroot", str(self.root), "useradd", "--create-home", "--groups", GROUPS,
+                 ("chroot", str(self.root), "useradd", "--create-home", *uid, "--groups", GROUPS,
                   "--comment", full, name)),
             Step("set the account password", ("chroot", str(self.root), "chpasswd"),
                  stdin="chpasswd"),
             # Everything gnome-initial-setup asks is in the plan already.
-            Step("skip the first-start questions",
-                 path=f"home/{name}/.config/gnome-initial-setup-done", text="yes"),
-            *([Step("keep the VPN choice for Gloxi", path=f"home/{name}/{VPN_STATE}",
-                    text=vpn)] if vpn else []),
-            Step("the account owns its settings",
-                 ("chroot", str(self.root), "chown", "-R", f"{name}:", *owned)),
+            *optional,
+            *([Step("the account owns its settings",
+                    ("chroot", str(self.root), "chown", "-R", f"{name}:", *owned))]
+              if owned else []),
             # Files written here have no SELinux label yet; the image does the same.
             Step("label the files on the first start", path="etc/selinux/.autorelabel", text=""),
         ])  # fmt: skip
@@ -1024,6 +1165,8 @@ class Engine:
                 root_uuid=self.root_uuid,
                 root=str(self.root),
                 key_file=self.key_file,
+                home=self.home_partuuid,
+                swap_partuuid=self.swap_partuuid,
             )
         )
         if Path("/sys/firmware/efi").is_dir():

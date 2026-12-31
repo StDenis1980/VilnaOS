@@ -986,22 +986,9 @@ def test_the_target_is_the_disk_with_the_planned_id_even_among_odd_disks():
     assert layout.target({"disk": {"target": ["d1"]}}, {"disks": [other, disk]}) is None
 
 
-def test_home_or_swap_is_a_problem_however_many_odd_rows_surround_it():
+def test_odd_rows_around_home_and_swap_do_not_break_the_check():
     rows = [None, "x", {"use": "efi", "size": 10**40}, {"use": "swap", "size": -5}, {"use": 5}]
-    out = layout.problems(disk_plan(partitions=rows), survey_with())
-    assert [p["code"] for p in out] == [layout.LATER_HOME_SWAP]
-    assert out[0] == {
-        "code": layout.LATER_HOME_SWAP,
-        "field": "disk.partitions",
-        "message": layout.MESSAGES[layout.LATER_HOME_SWAP],
-    }
-
-
-@pytest.mark.parametrize("use", ["home", "swap"])
-def test_each_of_home_and_swap_is_a_problem(use):
-    rows = [{"use": "system", "size": 1}, {"use": use, "size": 1}]
-    codes = [p["code"] for p in layout.problems(disk_plan(partitions=rows), survey_with())]
-    assert codes == [layout.LATER_HOME_SWAP]
+    assert layout.problems(disk_plan(partitions=rows), survey_with()) == []
 
 
 def test_a_new_efi_beside_an_efi_is_a_problem_and_a_chosen_one_is_not():
