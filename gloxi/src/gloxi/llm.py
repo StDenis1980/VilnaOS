@@ -156,7 +156,12 @@ class ChatClient:
         except httpx.HTTPError:
             return False
 
-    def complete(self, messages: Sequence[Message], schema: dict | None = None) -> str:
+    def complete(
+        self,
+        messages: Sequence[Message],
+        schema: dict | None = None,
+        temperature: float | None = None,
+    ) -> str:
         """Return the whole reply at once.
 
         ``schema``: a JSON schema the reply must follow. llama-server turns it
@@ -164,6 +169,8 @@ class ChatClient:
         and nothing else (gloxi.mail_flow).
         """
         payload = self._payload(messages, False)
+        if temperature is not None:
+            payload["temperature"] = temperature
         if schema is not None:
             payload["response_format"] = {
                 "type": "json_schema",

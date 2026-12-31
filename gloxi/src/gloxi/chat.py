@@ -10,6 +10,7 @@ import threading
 from collections.abc import Callable, Iterable, Iterator
 from datetime import date
 from gettext import gettext as _
+from pathlib import Path
 
 from gloxi import (
     actions_flow,
@@ -45,6 +46,7 @@ from gloxi import (
     official_letter,
     open_hint,
     origin,
+    plan,
     rates,
     recipes,
     refusals,
@@ -404,6 +406,8 @@ class Conversation:
         # [tools] compound: requests of several steps, run by the program (gloxi.compound).
         self.compound_requests = compound_requests
         self._choosing: compound.Choice | None = None
+        # A plan that waits for that number: (steps, paths already found).
+        self._planned: tuple[tuple[plan.Step, ...], dict[str, str]] | None = None
         self.translator = translator
         # The line under the last answer (gloxi.origin), and the line of each kept answer.
         self.last_origin = ""
@@ -857,6 +861,126 @@ class Conversation:
         self.history.append(pending)
         self.history.append({"role": "assistant", "content": "".join(parts)})
 
+    def _planning(self, text: str) -> tuple[plan.Step, ...]:
+        """The model's one plan for ``text``, asked before anything is read."""
+        try:
+            # Temperature 0: the same words give the same steps.
+            reply = self.router.complete_local(plan.messages(text), plan.SCHEMA, temperature=0)
+        except ModelError:
+            return ()  # the ordinary answer says what is wrong with the model
+        return plan.steps(reply, text)
+
+    def _plan(
+        self,
+        steps: tuple[plan.Step, ...],
+        found: dict[str, str],
+        asked: compound.Request,
+        pending: Message,
+        request: list[Message],
+        route: Route,
+    ) -> Iterator[str]:
+        """Carry out ``steps``: every file is found first, then each step in order."""
+        parts: list[str] = []
+
+        def told(words: str) -> str:
+            words = f"\n\n{words}" if parts else words
+            parts.append(words)
+            return words
+
+        def remember() -> None:
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+
+        for name in dict.fromkeys(step.name for step in steps):
+            if name in found:
+                continue
+            one = compound.Request(name, asked.lang, asked.text)
+            path, words = self._compound_find(one)
+            if path is None:
+                if self._choosing is not None:
+                    self._planned = (steps, found)
+                yield told(words)
+                remember()
+                return
+            found[name] = path
+        reads: list[tuple[ToolCall, str]] = []
+        read_part = cut_off = looped = False
+        bills: list[bill_block.Bill] = []
+        for number, step in enumerate(steps):
+            path = found[step.name]
+            moving = step.action == plan.MOVE
+            arguments = {"path": path, "reason": ""}
+            if moving:
+                arguments = {"path": path, "to_folder": step.folder, "reason": ""}
+            call = ToolCall(
+                f"step_{number}",
+                "files_move" if moving else "files_read",
+                json.dumps(arguments, ensure_ascii=False),
+            )
+            if self._earlier_no(call) is not None:
+                yield told(self.refusals.say())
+                break
+            outcome = self.tools.call(call.name, call.arguments, user_turn=self.user_turn)
+            self._tool_done(outcome)
+            if outcome.status == "denied" and self.remember_refusals:
+                self.refusals.remember(call.name, call.arguments, self.user_turn, asked.text)
+            if outcome.status != "done":
+                key = plan.says(asked.lang, "not_moved", step) if moving else None
+                yield told(key or file_read.unread(path, asked.lang))
+                break
+            if moving:
+                found[step.name] = str(Path(path).parent / step.folder / Path(path).name)
+                yield told(plan.says(asked.lang, "moved", step))
+                continue
+            if nothing := file_read.nothing(path, outcome.result, asked.lang):
+                yield told(nothing)
+                continue
+            read_part = read_part or outcome.cut or file_read.partial(outcome.result)
+            if (bill := bill_block.find(outcome.result)) is not None:
+                bills.append(bill)
+            reads.append((call, outcome.for_model))
+        if not reads:
+            remember()
+            return
+        # What was read is answered also when a later step failed.
+        last = len(reads) - 1
+        messages = [
+            {"role": "tool", "tool_call_id": call.id, "content": content} for call, content in reads
+        ]
+        question = plan.question(asked.lang, steps)
+        messages[last]["content"] = file_read.after(reads[last][1], question, asked.lang)
+        if bills:
+            messages[last]["content"] += f"\n{bill_block.ASK_SHORT}"
+        request[-1] = {"role": "user", "content": question}
+        calls = [call.as_message_part() for call, _content in reads]
+        request += [{"role": "assistant", "content": None, "tool_calls": calls}, *messages]
+        answer: list[str] = []
+        commands = command_guard.Filter(asked.lang)
+        if parts:
+            yield told("")
+        # No function is offered: what is in a file cannot start an action.
+        for event in fit_result.events(self.router, request, route, None):
+            if isinstance(event, fit_result.Shortened):
+                read_part = True
+            elif isinstance(event, CutOff):
+                cut_off, looped = True, isinstance(event, Looped)
+            elif isinstance(event, str) and (shown := commands.feed(event)):
+                answer.append(shown)
+                yield shown
+        if rest := commands.flush():
+            answer.append(rest)
+            yield rest
+        said = "".join(answer)
+        parts.append(repeats.trimmed(said) if looped else said)
+        for words in (
+            commands.notes(),
+            bill_block.block(bills, asked.lang).strip() if bills else "",
+            cut_note.notes(asked.lang, read_part=read_part, cut_off=cut_off, looped=looped),
+        ):
+            if words:
+                yield told(words)
+        remember()
+
     def _compound_find(
         self, asked: compound.Request, *, leave_failed: bool = False
     ) -> tuple[str | None, str | None]:
@@ -1149,12 +1273,30 @@ class Conversation:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
         choosing, self._choosing = self._choosing, None
+        planned, self._planned = self._planned, None
         picked = choosing.picked(text) if choosing and tools and tools.can_read() else None
+        if picked and planned:
+            asked = choosing.request
+            self._way("plan")
+            found = {**planned[1], asked.name: picked}
+            yield from self._plan(planned[0], found, asked, pending, request, route)
+            return
         if picked or (tools and self.compound_requests and tools.can_read()):
             asked = choosing.request if picked else compound.wanted(text)
             if asked is not None:
                 self._way("compound")
                 yield from self._compound(asked, picked, pending, request, route)
+                return
+            if (
+                route.target == "local"
+                and plan.worth(text)
+                and recipes.function_for(tools, FILES_TOOL, "move")
+                and (steps := self._planning(text))
+            ):
+                lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                asked = compound.Request("", lang, text)
+                self._way("plan")
+                yield from self._plan(steps, {}, asked, pending, request, route)
                 return
         # A message about a file's content is not for the fixed flows below: a word of
         # the file's name ("meeting.docx") would start one of them (#1111).
