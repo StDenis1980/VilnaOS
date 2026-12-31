@@ -20,5 +20,6 @@ Exec=vilna-pdf-search-gui %F
 Icon=io.github.stdenis1980.VilnaPdfSearch
 Terminal=false
 NoDisplay=true
+# No MimeType: the menu of Files starts the window itself. With it "Open" on the
+# finished PDF asks which program, and a photo can open here by default.
 Categories=Office;Scanning;
-MimeType=application/pdf;image/jpeg;image/png;image/tiff;

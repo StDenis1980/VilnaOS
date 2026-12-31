@@ -59,3 +59,9 @@ def test_the_recognition_can_make_no_sockets(tmp_path):
         command = [sys.executable, "-m", "vilna_pdf_search.confine", str(tmp_path)]
         done = subprocess.run([*command, sys.executable, "-c", code], capture_output=True)
         assert done.returncode != 0 and b"PermissionError" in done.stderr, family
+
+
+def test_the_window_is_not_a_program_that_opens_files():
+    # Found in a VM: a MimeType here makes "Open" on the finished PDF ask which program.
+    desktop = Path(__file__).parents[1] / "data" / "io.github.stdenis1980.VilnaPdfSearch.desktop"
+    assert "\nMimeType=" not in desktop.read_text(encoding="utf-8")
