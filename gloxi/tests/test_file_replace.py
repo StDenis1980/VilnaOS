@@ -77,6 +77,7 @@ class _Sandro:
 
 
 def test_the_model_changes_a_file_without_writing_the_whole_of_it(tmp_path):
+    pytest.importorskip("sandro.client")  # not there where the RPM runs the tests
     note = tmp_path / "notes.txt"
     note.write_bytes(NOTE.encode())
     sandro = _Sandro(NOTE)
