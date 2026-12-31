@@ -297,6 +297,10 @@ def _post_waiting(client: httpx.Client, path: str, **kwargs: Any) -> httpx.Respo
         time.sleep(LOADING_STEP)
 
 
+class ModelLoading(ModelError):
+    """llama-server is still loading the model, longer than we waited."""
+
+
 class ContextFull(ModelError):
     """llama-server refused a request that does not fit its window."""
 
@@ -312,6 +316,8 @@ def _raise_for_status(response: httpx.Response) -> None:
     with contextlib.suppress(ValueError, KeyError, TypeError):
         detail = response.json()["error"]["message"]
     text = f"model endpoint returned HTTP {response.status_code}: {detail}"
+    if _loading(response.status_code, response.text):
+        raise ModelLoading(text)
     with contextlib.suppress(ValueError, KeyError, TypeError):
         error = response.json()["error"]
         if error["type"] == "exceed_context_size_error":

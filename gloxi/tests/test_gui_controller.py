@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import httpx
 from fake_server import FakeLlamaServer
 from helpers import make_conversation
 
-from gloxi import ai_notice
+from gloxi import ai_notice, llm
 from gloxi.config import RouterPolicy
 from gloxi.gui.controller import ChatController, cloud_status
 
@@ -100,6 +101,18 @@ def test_model_error_is_shown_and_busy_cleared():
     assert errors and "HTTP 500" in errors[0][1]
     assert view.events[-1] == ("busy", False)
     assert conv.history == []
+
+
+def test_a_model_still_loading_is_said_in_plain_words(monkeypatch):
+    monkeypatch.setattr(llm, "LOADING_WAIT", 0.0)
+    loading = httpx.MockTransport(
+        lambda _: httpx.Response(503, json={"error": {"message": "Loading model"}})
+    )
+    ctl, view, conv = make(FakeLlamaServer())
+    conv.router.local = llm.ChatClient(conv.router.local.endpoint, transport=loading)
+    ctl.submit("привіт")
+    error = next(e[1] for e in view.events if e[0] == "error")
+    assert "loading" in error and "503" not in error
 
 
 def test_cloud_status_text():

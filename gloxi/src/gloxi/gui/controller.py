@@ -39,7 +39,7 @@ from gloxi.engine import (
 )
 from gloxi.feedback import FeedbackTalk, wants_feedback
 from gloxi.gui.cards import card_view
-from gloxi.llm import ModelError, ModelUnavailable
+from gloxi.llm import ModelError, ModelLoading, ModelUnavailable
 from gloxi.router import CloudNotAllowed, NetworkRefused, Route, Router
 from gloxi.starters import carries_material
 from gloxi.tools import ToolOutcome
@@ -518,11 +518,19 @@ class ChatController:
                     )
                 )
             elif route.target == "local":
+                # No program names: the person cannot act on them (VilnaOS #1094).
                 self.view.show_error(
-                    _("The local model is not running. Start llama-server and try again.")
+                    _(
+                        "The local model is not ready. Wait a minute and send your message "
+                        "again. If that does not help, restart the computer."
+                    )
                 )
             else:
                 self.view.show_error(_("Cannot reach the cloud model."))
+        except ModelLoading:
+            self.view.show_error(
+                _("The local model is still loading. Wait a minute and send your message again.")
+            )
         except ModelError as exc:
             self.view.show_error(_("The model returned an error: {error}").format(error=exc))
         except NetworkRefused as exc:
