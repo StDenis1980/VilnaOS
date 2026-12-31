@@ -145,3 +145,10 @@ def test_with_no_number_only_the_best_offline_article_stands_under_the_answer():
     )
     assert "Вавилов" not in sources.block("Відповідь.", found, "uk")
     assert "Вавилов" in sources.block("Відповідь [1][2].", found, "uk")
+
+
+def test_an_english_who_was_question_is_not_taken_for_german():
+    from gloxi import helpdocs
+
+    assert helpdocs.guess_language("Who was Ada Lovelace?") == "en"
+    assert helpdocs.guess_language("Was ist eine Lovelace?") == "de"

@@ -90,8 +90,8 @@ WORDS: dict[str, str] = {
     "uk": "і й та що це як ні так дякую будь ласка добре мені ти ви ми він вона воно "
     "чи щоб бо або який яка яке коли де чому його її вже ще теж тут там привіт зроби",
     "en": "convert the and is are you your to of it that with this what how why please thanks "
-    "thank yes can could would will my me i a an am hi no for from about have do should "
-    "not all",
+    "yes can could would will my me i a an hi no for from about have do should "
+    "not all who was",
     "es": "cuántos el los las y que qué es en un una con del al se mi tu de a no muy pero cómo "
     "cuándo cuánto dónde sí si la gracias vale también hasta por me mis ya está favor "
     "porque",

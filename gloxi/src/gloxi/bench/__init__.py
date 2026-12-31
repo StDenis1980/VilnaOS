@@ -198,7 +198,7 @@ LANGUAGES = (
 
 _WORDS = {
     "en": "yes the and is are you your to of it that with this can for not all would will "
-    "i a an am hi hello here in on be have we do what how my me",
+    "i a an am hi hello here in on be have we do what how my me who when where which why",
     "es": "sí el la los las que es y en un una para por con tu tus puedes no del "
     "se todos puedo pero como esto "
     "he has ha "
