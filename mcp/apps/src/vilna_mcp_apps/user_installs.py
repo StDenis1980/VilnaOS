@@ -25,8 +25,9 @@ from __future__ import annotations
 import os
 import pwd
 import re
+import socket
 import stat
-import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,10 +38,12 @@ _UNIT = re.compile(r"(?:^|/)vilna-mcp-apps@([0-9]{1,10})\.service(?:/|$)")
 # Tests and callers outside the unit may name the folder directly.
 USER_DIR_ENV = "VILNA_APPS_USER_FLATPAK"
 SERVICE_HOME = "/var/cache/vilna-mcp-apps"
-# The list the person's own unit wrote for the tool (vilna-mcp-apps-mine@.service):
-# the tool itself sees no home folders.
-USER_LIST_ENV = "VILNA_APPS_USER_LIST"
+# The socket of the person's own unit (vilna-mcp-apps-mine@): the tool itself
+# sees no home folders, so it asks each time it needs the list.
+USER_SOCKET_ENV = "VILNA_APPS_USER_SOCKET"
 MAX_USER_LIST_BYTES = 256 * 1024
+ANSWER_SECONDS = 5.0
+IDLE_SECONDS = 60.0
 
 MAX_DIR_ENTRIES = 10_000
 MAX_LIST_BYTES = 8 * 1024 * 1024
@@ -108,49 +111,59 @@ def user_app_ids(user_dir: Path | str | None) -> set[str]:
     return found
 
 
-def write_user_list(path: Path | str, user_dir: Path | str | None) -> None:
-    """Write the ids of the apps in ``user_dir``, one a line, for the tool to read.
+def serve_user_list(
+    server: socket.socket, user_dir: Path | str | None, idle: float = IDLE_SECONDS
+) -> None:
+    """Answer each connection with the ids of the apps in ``user_dir``, one a line.
 
-    Runs as the person. The file appears whole or not at all.
+    Runs as the person. The folder is read at each connection, so an app just
+    installed is in the next answer. Returns after ``idle`` seconds without one;
+    systemd starts the unit again for the next connection.
     """
-    target = Path(path)
-    ids = sorted(user_app_ids(user_dir))
-    fd, name = tempfile.mkstemp(dir=target.parent, prefix=".apps-")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write("".join(f"{i}\n" for i in ids))
-            # The unit's group is the tool's (vilna-apps): it reads, others do not.
-            os.fchmod(f.fileno(), 0o640)
-        os.replace(name, target)
-    except BaseException:
-        Path(name).unlink(missing_ok=True)
-        raise
+    server.settimeout(idle)
+    while True:
+        try:
+            conn, _ = server.accept()
+        except TimeoutError:
+            return
+        with conn:
+            conn.settimeout(ANSWER_SECONDS)
+            ids = sorted(user_app_ids(user_dir))
+            try:
+                conn.sendall("".join(f"{i}\n" for i in ids).encode())
+            except OSError:
+                continue  # the tool stopped waiting
 
 
-def read_user_list(path: Path | str) -> set[str]:
-    """App ids from the file of ``write_user_list``; empty when it cannot be read.
+def ask_user_list(path: Path | str) -> set[str]:
+    """App ids from ``serve_user_list``; empty when nothing answers.
 
-    The person owns the file, so it is read as untrusted: a regular file only,
-    no symbolic link, no more than ``MAX_USER_LIST_BYTES``, app ids only.
+    The answer comes from the person's process, so it is read as untrusted: no
+    more than ``MAX_USER_LIST_BYTES``, app ids only, and not waited for long.
     """
+    data = b""
+    deadline = time.monotonic() + ANSWER_SECONDS
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-        with os.fdopen(fd, "rb") as f:
-            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
-                return set()
-            data = f.read(MAX_USER_LIST_BYTES)
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
+            conn.settimeout(ANSWER_SECONDS)
+            conn.connect(os.fspath(path))
+            while len(data) < MAX_USER_LIST_BYTES and time.monotonic() < deadline:
+                chunk = conn.recv(65536)
+                if not chunk:
+                    break
+                data += chunk
     except OSError:
         return set()
-    lines = data.decode("utf-8", "replace").split("\n")
+    lines = data[:MAX_USER_LIST_BYTES].decode("utf-8", "replace").split("\n")
     return {line for line in lines if is_app_id(line) and not is_runtime_id(line)}
 
 
 def person_app_ids(environ: dict[str, str] | None = None) -> set[str]:
-    """The person's own apps: from the list file when one is named, else the folder."""
+    """The person's own apps: asked over the socket when one is named, else the folder."""
     env = os.environ if environ is None else environ
-    named = env.get(USER_LIST_ENV)
+    named = env.get(USER_SOCKET_ENV)
     if named:
-        return read_user_list(named)
+        return ask_user_list(named)
     return user_app_ids(person_user_dir(environ=env))
 
 

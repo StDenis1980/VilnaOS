@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import socket
 import sys
 from collections.abc import Callable
 from typing import Any, TextIO
@@ -356,14 +357,16 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vilna-mcp-apps")
     p.add_argument("--memory", action="store_true", help="a small catalogue in memory (tests)")
     p.add_argument(
-        "--write-user-apps",
-        metavar="FILE",
-        help="write the apps installed for the person only to FILE and stop",
+        "--serve-user-apps",
+        action="store_true",
+        help="answer on the socket from systemd with the person's own apps",
     )
     args = p.parse_args(argv)
-    if args.write_user_apps:
+    if args.serve_user_apps:
         # Runs as the person (vilna-mcp-apps-mine@.service): no libflatpak needed.
-        user_installs.write_user_list(args.write_user_apps, user_installs.person_user_dir())
+        # File descriptor 3 is the listening socket (sd_listen_fds).
+        with socket.socket(fileno=3) as listening:
+            user_installs.serve_user_list(listening, user_installs.person_user_dir())
         return 0
     if args.memory:
         apps = demo_apps()

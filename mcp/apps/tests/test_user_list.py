@@ -3,13 +3,13 @@
 
 from __future__ import annotations
 
-import os
+import socket
+import threading
 
 import pytest
 
 from vilna_mcp_apps import user_installs as ui
 from vilna_mcp_apps.apps import Apps, AppsError, Installed
-from vilna_mcp_apps.server import main
 
 OWN = "org.example.Own"
 
@@ -20,29 +20,42 @@ def deploy(user_dir, app_id):
     (d / "current").symlink_to("x86_64")
 
 
-def test_person_writes_tool_reads_without_home(tmp_path, monkeypatch):
-    """The two units: one sees the home folder, the other only the list."""
-    home = tmp_path / "home"
-    deploy(home / ".local/share/flatpak", OWN)
-    run = tmp_path / "run"
-    run.mkdir()
-    monkeypatch.setenv(ui.USER_DIR_ENV, str(home / ".local/share/flatpak"))
-    assert main(["--write-user-apps", str(run / "apps")]) == 0
-    home.rename(tmp_path / "hidden")  # ProtectHome=yes
-    assert ui.person_app_ids({ui.USER_LIST_ENV: str(run / "apps")}) == {OWN}
-    assert not (run / "apps").stat().st_mode & 0o007
+def listening(path):
+    server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    server.bind(str(path))
+    server.listen()
+    return server
 
 
-def test_list_is_untrusted(tmp_path):
-    path = tmp_path / "apps"
-    path.write_bytes(b"\xff\x00\n../etc\norg.gnome.Platform\n" + OWN.encode() + b"\n")
-    assert ui.read_user_list(path) == {OWN}
-    link = tmp_path / "link"
-    link.symlink_to(path)
-    assert ui.read_user_list(link) == set()
-    os.mkfifo(tmp_path / "fifo")
-    assert ui.read_user_list(tmp_path / "fifo") == set()
-    assert ui.read_user_list(tmp_path / "missing") == set()
+def test_app_installed_while_the_tool_runs_is_in_the_next_answer(tmp_path):
+    """The tool lives long; the list must not be the one from its start (#943)."""
+    user_dir = tmp_path / "flatpak"
+    path = tmp_path / "s"
+    env = {ui.USER_SOCKET_ENV: str(path)}
+    with listening(path) as server:
+        t = threading.Thread(target=ui.serve_user_list, args=(server, user_dir, 1.0))
+        t.start()
+        assert ui.person_app_ids(env) == set()
+        deploy(user_dir, OWN)
+        assert ui.person_app_ids(env) == {OWN}
+        t.join(10)
+    assert not t.is_alive()  # idle: the unit stops by itself
+
+
+def test_answer_is_untrusted(tmp_path):
+    path = tmp_path / "s"
+
+    def answer(server):
+        conn, _ = server.accept()
+        with conn:
+            conn.sendall(b"\xff\x00\n../etc\norg.gnome.Platform\n" + OWN.encode() + b"\n")
+
+    with listening(path) as server:
+        t = threading.Thread(target=answer, args=(server,))
+        t.start()
+        assert ui.ask_user_list(path) == {OWN}
+        t.join(10)
+    assert ui.ask_user_list(tmp_path / "missing") == set()
 
 
 class OwnOnly:

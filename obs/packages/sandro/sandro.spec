@@ -189,6 +189,7 @@ install -Dm0644 systemd/vilna-mcp-system@.service %{buildroot}%{_unitdir}/vilna-
 # Programs through Gloxi (ADR 0012): as vilna-apps, and the launcher as the person.
 install -Dm0644 systemd/vilna-mcp-apps@.service %{buildroot}%{_unitdir}/vilna-mcp-apps@.service
 install -Dm0644 systemd/vilna-mcp-apps-mine@.service %{buildroot}%{_unitdir}/vilna-mcp-apps-mine@.service
+install -Dm0644 systemd/vilna-mcp-apps-mine@.socket %{buildroot}%{_unitdir}/vilna-mcp-apps-mine@.socket
 install -Dm0644 systemd/vilna-mcp-launcher@.service %{buildroot}%{_unitdir}/vilna-mcp-launcher@.service
 # The VPN kill switch and encrypted DNS (ADR 0027).
 install -Dm0644 systemd/vilna-mcp-vpn@.service %{buildroot}%{_unitdir}/vilna-mcp-vpn@.service
@@ -349,6 +350,7 @@ fi
 %{_unitdir}/vilna-mcp-system@.service
 %{_unitdir}/vilna-mcp-apps@.service
 %{_unitdir}/vilna-mcp-apps-mine@.service
+%{_unitdir}/vilna-mcp-apps-mine@.socket
 %{_unitdir}/vilna-mcp-launcher@.service
 %{_unitdir}/vilna-mcp-vpn@.service
 %{_bindir}/vilna-netguard

@@ -2,27 +2,21 @@
 # The apps the person with uid %i installed for themselves only (flatpak
 # --user, VilnaOS #943). The "programs" tool (vilna-mcp-apps@) runs as
 # vilna-apps and sees no home folders, so this unit, which runs as the person,
-# writes the ids of those apps to /run for it before it starts. Nothing else:
-# ids only, readable by the person and the group vilna-apps.
+# answers on vilna-mcp-apps-mine@.socket with the ids of those apps, read anew
+# each time. Nothing else: ids only. It stops by itself when nobody asks.
 [Unit]
-Description=List of the own apps of uid %i for the programs tool of Sandro
+Description=Own apps of uid %i for the programs tool of Sandro
+Requires=vilna-mcp-apps-mine@%i.socket
 
 [Service]
-Type=oneshot
+Type=simple
 User=%i
-Group=vilna-apps
-RuntimeDirectory=vilna-mcp-apps-mine/%i
-RuntimeDirectoryMode=0750
-# The list stays for the tool after this unit has finished.
-RuntimeDirectoryPreserve=yes
-# It runs as the person with the group vilna-apps: Python must load nothing
-# from their home (~/.local/lib, .pth files), or their own code would get that
-# group and read other people's lists.
+# Python loads nothing from the person's home (~/.local/lib, .pth files).
 Environment=PYTHONNOUSERSITE=1
-ExecStart=/usr/bin/vilna-mcp-apps --write-user-apps /run/vilna-mcp-apps-mine/%i/apps
-TimeoutStartSec=20
+ExecStart=/usr/bin/vilna-mcp-apps --serve-user-apps
+Restart=no
 
-# Reads the person's home, writes only its folder in /run; no network.
+# Reads the person's home, writes nothing; no network.
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=read-only
