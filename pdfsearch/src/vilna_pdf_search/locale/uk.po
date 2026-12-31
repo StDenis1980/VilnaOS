@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-pdf-search (issue #1122)
+msgid ""
+msgstr "Language: uk\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
+msgstr "Цей файл не є PDF чи зображенням JPEG, PNG або TIFF."
+
+msgid "The file is too large."
+msgstr "Файл завеликий."
+
+msgid "The file could not be read. It may be damaged."
+msgstr "Файл не вдалося прочитати. Можливо, його пошкоджено."
+
+msgid "The PDF is protected by a password."
+msgstr "PDF захищено паролем."
+
+msgid "The PDF has a digital signature, which recognition would break. It was left as it is."
+msgstr "PDF має цифровий підпис, який розпізнавання зламало б. Файл залишено як є."
+
+msgid "A program or the data for this language is not installed."
+msgstr "Програму або дані для цієї мови не встановлено."
+
+msgid "The new file could not be saved."
+msgstr "Не вдалося зберегти новий файл."
+
+msgid "Recognition took too long and was stopped."
+msgstr "Розпізнавання тривало надто довго, і його зупинено."
+
+msgid "Recognition failed."
+msgstr "Розпізнати не вдалося."
+
+msgid "No text was recognised, so search will not work in this file. Try another language or a sharper picture."
+msgstr "Тексту не розпізнано, тому пошук у цьому файлі не працюватиме. Спробуйте іншу мову або чіткіше зображення."
+
+msgid "No text was recognised on {blank} of {pages} pages."
+msgstr "Не розпізнано тексту на {blank} із {pages} сторінок."
+
+msgid "searchable"
+msgstr "із пошуком"
+
+msgid "Make a searchable PDF from scans and photos. The originals stay."
+msgstr "Створити PDF із пошуком зі сканів і фото. Оригінали залишаються."
+
+msgid "the language of the document"
+msgstr "мова документа"
+
+msgid "Make a searchable PDF"
+msgstr "Створити PDF із пошуком"
+
+msgid "The pictures become the pages of one PDF, in this order."
+msgstr "Зображення стануть сторінками одного PDF у такому порядку."
+
+msgid "Language of the document"
+msgstr "Мова документа"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Recognising the text. This may take a few minutes."
+msgstr "Розпізнаю текст. Це може тривати кілька хвилин."
+
+msgid "Cancelled. The originals were not changed."
+msgstr "Скасовано. Оригінали не змінено."
+
+msgid "Done. The originals were not changed."
+msgstr "Готово. Оригінали не змінено."
+
+msgid "Open"
+msgstr "Відкрити"
+
+msgid "Show in folder"
+msgstr "Показати в теці"

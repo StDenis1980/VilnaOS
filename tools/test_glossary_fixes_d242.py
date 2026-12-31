@@ -228,7 +228,7 @@ def test_connected_feminine_agreement_with_vpn_in_spanish_and_italian() -> None:
 
 def test_report_has_no_finding_outside_the_known_kinds() -> None:
     report = _report()
-    assert report.files_scanned == 127
+    assert report.files_scanned == 141
     assert {f.kind for f in report.findings} <= {
         "forbidden",
         "missing_preferred",

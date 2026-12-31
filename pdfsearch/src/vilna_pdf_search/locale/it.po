@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-pdf-search (issue #1122)
+msgid ""
+msgstr "Language: it\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
+msgstr "Questo file non è un PDF né un’immagine JPEG, PNG o TIFF."
+
+msgid "The file is too large."
+msgstr "Il file è troppo grande."
+
+msgid "The file could not be read. It may be damaged."
+msgstr "Impossibile leggere il file. Potrebbe essere danneggiato."
+
+msgid "The PDF is protected by a password."
+msgstr "Il PDF è protetto da password."
+
+msgid "The PDF has a digital signature, which recognition would break. It was left as it is."
+msgstr "Il PDF ha una firma digitale che il riconoscimento invaliderebbe. È stato lasciato com’è."
+
+msgid "A program or the data for this language is not installed."
+msgstr "Un programma o i dati per questa lingua non sono installati."
+
+msgid "The new file could not be saved."
+msgstr "Impossibile salvare il nuovo file."
+
+msgid "Recognition took too long and was stopped."
+msgstr "Il riconoscimento impiegava troppo tempo ed è stato interrotto."
+
+msgid "Recognition failed."
+msgstr "Riconoscimento non riuscito."
+
+msgid "No text was recognised, so search will not work in this file. Try another language or a sharper picture."
+msgstr "Nessun testo riconosciuto, quindi la ricerca in questo file non funzionerà. Provi un’altra lingua o un’immagine più nitida."
+
+msgid "No text was recognised on {blank} of {pages} pages."
+msgstr "Nessun testo riconosciuto in {blank} pagine su {pages}."
+
+msgid "searchable"
+msgstr "ricercabile"
+
+msgid "Make a searchable PDF from scans and photos. The originals stay."
+msgstr "Crea un PDF ricercabile da scansioni e foto. Gli originali restano."
+
+msgid "the language of the document"
+msgstr "la lingua del documento"
+
+msgid "Make a searchable PDF"
+msgstr "Crea un PDF ricercabile"
+
+msgid "The pictures become the pages of one PDF, in this order."
+msgstr "Le immagini diventeranno le pagine di un unico PDF, in quest’ordine."
+
+msgid "Language of the document"
+msgstr "Lingua del documento"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Recognising the text. This may take a few minutes."
+msgstr "Riconoscimento del testo in corso. Può richiedere alcuni minuti."
+
+msgid "Cancelled. The originals were not changed."
+msgstr "Annullato. Gli originali non sono stati modificati."
+
+msgid "Done. The originals were not changed."
+msgstr "Fatto. Gli originali non sono stati modificati."
+
+msgid "Open"
+msgstr "Apri"
+
+msgid "Show in folder"
+msgstr "Mostra nella cartella"
