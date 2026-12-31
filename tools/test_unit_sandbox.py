@@ -80,3 +80,9 @@ def keys(unit: str) -> set[str]:
 @pytest.mark.parametrize("unit", sorted(FORBIDDEN))
 def test_nothing_that_breaks_the_service(unit: str) -> None:
     assert not keys(unit) & set(FORBIDDEN[unit])
+
+
+def test_person_with_a_tool_group_loads_no_code_from_home() -> None:
+    """vilna-mcp-apps-mine@ runs as the person with the tool's group (#943)."""
+    unit = (ROOT / "sandro/systemd/vilna-mcp-apps-mine@.service").read_text(encoding="utf-8")
+    assert "\nEnvironment=PYTHONNOUSERSITE=1\n" in unit

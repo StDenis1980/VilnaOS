@@ -911,6 +911,29 @@ class Conversation:
         self._choosing = compound.Choice(asked, choices)
         return None, compound.question(asked, choices)
 
+    def _find_photo(self, text: str, lang: str) -> tuple[str | None, str | None]:
+        """As ``_compound_find``, for a photo asked about without its name (#1114)."""
+        listing = recipes.function_for(self.tools, FILES_TOOL, "list")
+        results: list[object] = []
+        for root in self.tools.roots[: compound.MAX_ROOTS] if listing else ():
+            arguments = {"path": str(root), "reason": ""}
+            outcome = self.tools.call(listing, json.dumps(arguments), user_turn=self.user_turn)
+            self._tool_done(outcome)
+            if outcome.status == "done":
+                results.append(outcome.result)
+            elif outcome.status == "denied":
+                return None, None
+        if not any(isinstance(r, dict) and isinstance(r.get("entries"), list) for r in results):
+            return None, None
+        found = compound.photos(results)
+        if len(found) == 1:
+            return found[0], None
+        if not found:
+            return None, compound.PHOTO_SAY[lang]["none"]
+        choices = found[: compound.MAX_CHOICES]
+        self._choosing = compound.Choice(compound.Request("", lang, text), choices)
+        return None, compound.photo_question(lang, choices)
+
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
         # Shown the earlier "you did not allow this", or "moved", the model repeated it
@@ -1171,10 +1194,11 @@ class Conversation:
         # the file's name ("meeting.docx") would start one of them (#1111).
         paths = file_read.wanted(text) if tools else ()
         bare = () if paths or not tools else file_read.named(text)
-        if (paths or bare) and not tools.can_read():
-            paths = bare = ()
-        flows = None if paths or bare else tools
-        if self.live_data == "honest" and not material and not (paths or bare):
+        photo = bool(tools) and not (paths or bare) and file_read.photo(text)
+        if (paths or bare or photo) and not tools.can_read():
+            paths, bare, photo = (), (), False
+        flows = None if paths or bare or photo else tools
+        if self.live_data == "honest" and not material and not (paths or bare or photo):
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
             offered_now, hidden_now = self._visible_tools(text), self._hidden_tools(text)
@@ -1266,7 +1290,7 @@ class Conversation:
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": "".join(parts)})
                 return
-        if self.schedule and not (paths or bare) and schedule_mod.wants(text):
+        if self.schedule and not (paths or bare or photo) and schedule_mod.wants(text):
             told = schedule_mod.handle(
                 self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
             )
@@ -1362,10 +1386,14 @@ class Conversation:
         moved: list[tuple[str, str]] = []
         only_moved = True
         denied = False  # the person said no in the Sandro window
-        if len(bare) == 1:
+        if len(bare) == 1 or photo:
             lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
-            asked = compound.Request(bare[0], lang, text)
-            path, told = self._compound_find(asked, leave_failed=True)
+            path = told = None
+            if bare:
+                asked = compound.Request(bare[0], lang, text)
+                path, told = self._compound_find(asked, leave_failed=True)
+            elif lang in compound.PHOTO_SAY:
+                path, told = self._find_photo(text, lang)
             if path is not None:
                 paths = (path,)
             elif told is not None:

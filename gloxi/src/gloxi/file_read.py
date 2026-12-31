@@ -37,21 +37,24 @@ _ASKS = re.compile(
     r"(?<!\w)(?:"
     r"read\b|show\b|what(?:'s| is) (?:in|inside|written)\b|what does"
     r"|contents?\b|summari[sz]|translat"
-    r"|прочита|покажи|що (?:в|у|всередині|там|написано)\b|зміст|вміст|перекаж|підсумуй|переклад"
+    r"|прочита|покажи|зміст|вміст|перекаж|підсумуй|переклад"
+    r"|що (?:(?:лежить|є|міститься|знаходиться) )?(?:в|у|всередині|там|написано)\b"
     r"|lee\b|leer|léeme|muestra|enseña|qué (?:hay|dicen?|ponen?|contienen?)\b"
     r"|contenido|resum|traduc"
     r"|przeczytaj|odczytaj|pokaż|co (?:jest|zawiera|w)\b|zawartość|streść|przetłumacz"
     r"|lies\b|lese|vorlesen|zeig|was steht|inhalt|fass\w* .*zusammen|übersetz"
     r"|lis\b|lisez|lire|montre|que contient|qu'y a|contenu|résume|tradui"
-    r"|leggi|mostra|cosa (?:c'è|dice|contiene)\b"
+    r"|leggi|mostra|(?:che )?cosa (?:c'è|dice|contiene)\b|che c'è\b"
     r"|cosa (?:dicono|contengono)\b|contenuto|riassum|traduci"
-    r"|citește|citeste|arată|ce (?:scriu|scrie|conțin|conține|este în)\b|conținut|rezum"
+    r"|citește|citeste|arată|conținut|rezum"
+    r"|ce (?:scriu|scrie|conțin|conține|este în|e în|se (?:află|afla|găsește|gaseste))\b"
     r"|přečti|ukaž|co (?:je|obsahuje|obsahují|stojí)\b|obsah|shrň|přelož"
     r"|perskaityk|parodyk|kas (?:yra|parašyta|parašytas)\b|turin|santrauk|išversk"
     r"|llegeix|llig\b|ensenya|què (?:hi ha|diuen?|conté|contenen)\b|contingut|tradueix"
     r"|amosa|que (?:din?|hai|contén|conteñen)\b|contido"
     r"|irakurr|erakutsi|zer (?:dago(?:en)?|daude|dio(?:en|te)?|jartzen)\b|edukia|laburtu|itzuli"
-    r"|lê|leia|ler\b|o que (?:diz(?:em)?|há|tem|têm|contém|contêm)\b|conteúdo"
+    r"|lê|leia|ler\b|conteúdo"
+    r"|o que (?:diz(?:em)?|há|tem|têm|contém|contêm|está (?:no|na|em|escrito))\b"
     r")",
     re.IGNORECASE,
 )
@@ -264,6 +267,47 @@ def named(text: str) -> tuple[str, ...]:
     if _QUOTED.search(said) or _BARE.search(said) or not says_file(text):
         return ()
     return _asked_of(text, _QUOTED_NAME, _NAMED)
+
+
+# A photo asked about without its name: "read the photo of the receipt in Documents".
+# The photo has to be what is read: a "scan report" or a "photo studio" is not one.
+_PHOTO = re.compile(
+    r"(?<!\w)(?:"
+    # uk: "прочитай фото чека", "скажи суму з фото"
+    r"(?:(?:прочитай|зчитай|перекажи|підсумуй|переклади)(?:те)?(?:\s+мені)?"
+    r"(?:\s+(?:текст|суму)\s+(?:з|із|на))?|(?:сума|суму|текст)\s+(?:з|із|на))"
+    r"(?:\s+(?:цього|цей|це|моє|мій))?\s+(?:фото|знімок|знімку|скан|скану|скана)(?!\w)"
+    # en: the noun ends the object, or goes on with "of", "in", "from"
+    r"|(?:(?:read|summari[sz]e|translate|transcribe)(?:\s+me)?"
+    r"(?:\s+(?:the\s+)?(?:text|amount|total|sum)\s+(?:on|in|from|of))?"
+    r"|(?:text|amount|total|sum)\s+(?:on|in|from))"
+    r"\s+(?:(?:the|my|this|a)\s+)?(?:(?:receipt|bill|invoice)\s+)?"
+    r"(?:(?:photo|picture|scan)(?=\s*(?:$|[.,!?]|(?:of|in|from|and|on)\b))"
+    r"|scanned\s+(?:receipt|bill|invoice|document|letter|page)\b)"
+    # es
+    r"|(?:(?:lee|léeme|resume|traduce)(?:\s+(?:el\s+)?(?:texto|importe|total)\s+(?:de|en))?"
+    r"|(?:texto|importe|total)\s+(?:de|en))"
+    r"\s+(?:(?:la|el|mi|esta|este|una|un)\s+)?(?:foto|escaneo|imagen)"
+    r"(?=\s*(?:$|[.,!?]|(?:de|del|en|y)\b))"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def photo(text: str) -> bool:
+    """Whether ``text`` asks what a photo or scan in a folder says, naming no file (#1114)."""
+    said = lang_hint.prose(text).replace("’", "'")
+    if _spans(said, _QUOTED, _BARE) or _spans(said, _QUOTED_NAME, _NAMED):
+        return False
+    if not (_PHOTO.search(said) and _FOLDERWORD.search(said)):
+        return False
+    if _WRITES.search(said) or _ERROR.search(said) or file_change.wants(text):
+        return False
+    return not (request_guard.negated(said) or request_guard.asks_how(said))
+
+
+def is_image(name: str) -> bool:
+    return "." in name and _kind(name) in _IMAGE_TYPES
 
 
 def without_names(text: str) -> str:
