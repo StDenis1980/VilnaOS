@@ -62,6 +62,20 @@ RECOVERY_RE = re.compile(rf"^[{MODHEX}]{{{GROUP}}}(-[{MODHEX}]{{{GROUP}}}){{7}}$
 
 # The name of the opened system partition (/dev/mapper/…), as in Aeon.
 MAPPER = "cr_root"
+# A home and a swap partition of their own (manual layout). The home partition
+# is LUKS2 too and opens with a key file on the encrypted system, so the TPM
+# seal and the one prompt at start stay as they are. Swap gets a new random key
+# at every start. "x-sdbootutil.ignore": sdbootutil must not seal either.
+HOME_MAPPER = "cr_home"
+SWAP_MAPPER = "cr_swap"
+HOME_KEY = f"etc/cryptsetup-keys.d/{HOME_MAPPER}.key"
+# Partition types repart makes the new home and swap with. Private ones, so that
+# repart never takes a partition already on the disk for the new one; the engine
+# sets the standard type afterwards.
+NEW_HOME_TYPE = "0d5e9c3a-6c1b-4f57-9a0e-2b7f1d8a4c11"
+NEW_SWAP_TYPE = "0d5e9c3a-6c1b-4f57-9a0e-2b7f1d8a4c22"
+# The initrd must not wait for a swap that only the running system opens.
+DRACUT_NO_RESUME = "etc/dracut.conf.d/90-vilna-swap.conf"
 # PCRs the TPM2 seal checks, as Aeon chose them:
 #   4 the boot loader and its drivers (updates re-seal it),
 #   5 the partition table (it does not change),
@@ -175,6 +189,8 @@ def repart_definitions(
     esp_size: int | bool = True,
     root_min: int | None = None,
     root_max: int | None = None,
+    home_size: int | None = None,
+    swap_size: int | None = None,
 ) -> dict[str, str]:
     """systemd-repart definitions for «Erase the whole disk»: the ESP and the system.
 
@@ -212,9 +228,19 @@ def repart_definitions(
         root += f"SizeMinBytes={int(root_min)}\n"
     if root_max is not None:
         root += f"SizeMaxBytes={int(root_max)}\n"
-    if esp_size is False:
-        return {"10-root.conf": root}
-    return {"00-esp.conf": esp, "10-root.conf": root}
+    out = {} if esp_size is False else {"00-esp.conf": esp}
+    out["10-root.conf"] = root
+    # New home and swap partitions stay empty here: the engine formats them.
+    for name, kind, label, wanted in (
+        ("20-home.conf", NEW_HOME_TYPE, "vilna-home", home_size),
+        ("30-swap.conf", NEW_SWAP_TYPE, "vilna-swap", swap_size),
+    ):
+        if wanted is not None:
+            out[name] = (
+                f"[Partition]\nType={kind}\nLabel={label}\n"
+                f"SizeMinBytes={int(wanted)}\nSizeMaxBytes={int(wanted)}\n"
+            )
+    return out
 
 
 # --- the steps after the layout --------------------------------------------------
@@ -295,6 +321,8 @@ def steps(
     root_uuid: str,
     root: str,
     key_file: Path | None = None,
+    swap_partuuid: str | None = None,
+    home: str | None = None,
 ) -> list[Step]:
     """After the layout, with the new system mounted at ``root`` (ESP at /boot/efi).
 
@@ -302,11 +330,18 @@ def steps(
     ``crypt_part`` is the LUKS2 partition, ``crypt_uuid`` its UUID and
     ``root_uuid`` the UUID of the filesystem (inside it, when encrypted).
     The engine drops any old ``root=`` from ``/etc/kernel/cmdline`` first.
+    ``home`` and ``swap_partuuid``: the PARTUUIDs of a separate home partition
+    the engine made LUKS2 (its key file is in place) and of a swap partition
+    to encrypt.
     """
     if method not in METHODS:
         raise ValueError(f"unknown encryption method {method!r}; one of {', '.join(METHODS)}")
     encrypted = method != "none"
     checks = [("root_uuid", root_uuid)] + ([("crypt_uuid", crypt_uuid)] if encrypted else [])
+    if home is not None:
+        checks.append(("home", home))
+    if swap_partuuid is not None:
+        checks.append(("swap_partuuid", swap_partuuid))
     for name, value in checks:
         if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F-]{8,64}", value):
             raise ValueError(f"{name} {value!r} is not a UUID")
@@ -328,7 +363,19 @@ def steps(
                 path="etc/crypttab",
                 text=f"{MAPPER} UUID={crypt_uuid} none x-initrd.attach"
                 + (",tpm2-device=auto" if method in WITH_TPM else "")
-                + "\n",
+                + "\n"
+                + (
+                    f"{HOME_MAPPER} /dev/disk/by-partuuid/{home} /{HOME_KEY} "
+                    "luks,x-sdbootutil.ignore\n"
+                    if home
+                    else ""
+                )
+                + (
+                    f"{SWAP_MAPPER} PARTUUID={swap_partuuid} /dev/urandom "
+                    "swap,cipher=aes-xts-plain64,size=512,x-sdbootutil.ignore\n"
+                    if swap_partuuid
+                    else ""
+                ),
             )
         )
     out += [
@@ -344,6 +391,14 @@ def steps(
             text=DRACUT_SETTINGS,
         ),
     ]
+    if encrypted and swap_partuuid:
+        out.append(
+            Step(
+                "no resume from a swap with a new key at every start",
+                path=DRACUT_NO_RESUME,
+                text='omit_dracutmodules+=" resume "\n',
+            )
+        )
     if encrypted:
         # Both names, the current one first: sdbootutil since
         # 1+git20260827.786f9a8 prefers %user:sdbootutil-key and reads
