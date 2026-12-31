@@ -52,6 +52,11 @@ MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
 WEBSEARCH_TOOL = "org.vilna.mcp.websearch"
 REFERENCE_TOOL = "org.vilna.mcp.reference"
+# Against made-up details and "tell me more" answered from memory (KLX 31.12.2026).
+REFERENCE_NOTE = (
+    "State only facts these articles say; if they do not say it, say you do not know. "
+    "For more detail, search again with the name of the subject."
+)
 NEWS_TOOL = "org.vilna.mcp.news"
 RATES_TOOL = "org.vilna.mcp.rates"
 WEATHER_TOOL = "org.vilna.mcp.weather"
@@ -1648,7 +1653,7 @@ def _external(
         # The model cites by number; the program writes the addresses (#774).
         rows = [r for r in _items(result.get("articles")) if isinstance(r, dict)]
         if rows:
-            header["note"] = f"{EXTERNAL_NOTE} {CITE_NOTE}"
+            header["note"] = f"{EXTERNAL_NOTE} {CITE_NOTE} {REFERENCE_NOTE}"
         result = result | {
             "articles": [
                 {"number": first_source + i} | {k: v for k, v in r.items() if k != "url"}

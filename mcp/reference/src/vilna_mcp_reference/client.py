@@ -16,7 +16,7 @@ MAX_LANG = 20
 # The model on a small computer has 4096 tokens for everything (measured on the
 # KLX laptop, 28.12.2026): two short passages, not three long ones.
 MIN_LIMIT, MAX_LIMIT, DEFAULT_LIMIT = 1, 4, 2
-FIRST_CHARS = 1200  # the best hit
+FIRST_CHARS = 800  # the best hit; reading it was 12-21 s of the wait (KLX 31.12.2026)
 NEXT_CHARS = 400
 
 
@@ -33,10 +33,47 @@ def _nothing(reason: str, message: str) -> dict:
 _QUESTION = re.compile(
     r"^(?:(?:а|і|й|ну|and|so|y) )?"  # "а хто така …" goes on from the answer before
     r"(?:(?:що (?:таке|означає)|(?:хто|що) так(?:ий|а|е|і)|хто|значення)(?: слова| слово)?"
+    r"|як працює|де (?:знаходиться|розташован(?:ий|а|е|і))"
+    r"|(?:роз(?:кажи|повідай)(?: мені)?|докладніше|детальніше) про"
+    r"|where is|tell me(?: more)? about|more about"
     r"|(?:what|who) (?:is|are|was|were)(?: an?| the)?|what does|define|meaning of"
     r"|(?:qu[eé]|qui[eé]n) (?:es|son|fue|significa)(?: una?| el| la)?)\s+",
     re.IGNORECASE,
 )
+
+
+# "what does X mean" is about the word: an article that only uses it says nothing.
+_MEANING = re.compile(
+    r"значення|що означа|what does|meaning of|\bdefine\b|significa", re.IGNORECASE
+)
+# "столиця Франції" is answered by the article about the country.
+_CAPITAL = re.compile(r"^(?:(?:яка )?столиц[яю]|(?:the )?capital of)\s+", re.IGNORECASE)
+_ENDINGS = (("ії", "ія"), ("у", "а"), ("ю", "я"))
+# Latin letters a model slips into a Cyrillic word ("фотosинтез", KLX 31.12.2026).
+_LOOKALIKE = str.maketrans("aceiopsxyABCEHIKMOPTX", "асеіорсхуАВСЕНІКМОРТХ")
+# Nothing but "tell me more": the words name no subject to search for.
+_NO_SUBJECT = re.compile(
+    r"(?:(?:а|і|and) )?(?:докладніше|детальніше|більше|ще|more|tell me more)"
+    r"(?: будь ласка| please)?",
+    re.IGNORECASE,
+)
+
+
+def _one_script(word: str) -> str:
+    return word.translate(_LOOKALIKE) if _CYRILLIC.search(word) else word
+
+
+def _stems(query: str) -> list[str]:
+    """The beginnings of the longer words: enough to see past a case ending."""
+    words = re.findall(r"\w{4,}", query.casefold())
+    return [w[: max(4, len(w) - 2)] for w in words]
+
+
+def _about(stems: Sequence[str], title: str, body: str) -> bool:
+    """Whether a full-text hit has to do with the query. The index also returns
+    articles that mention the words far down: an answer then cites a stranger."""
+    seen = f"{title}\n{body}".casefold().replace("\u0301", "")
+    return not stems or any(stem in seen for stem in stems)
 
 
 def _subject(query: str) -> str:
@@ -58,12 +95,22 @@ def _other_language(query: str, lang: str | None, books: Sequence[Book]) -> bool
     )
 
 
+def _nominative(word: str) -> str:
+    """A guess at the form an article is named in: "Франції", "Лесю Українку"."""
+    for ending, plain in _ENDINGS:
+        if word.endswith(ending) and _CYRILLIC.search(word):
+            return word[: -len(ending)] + plain
+    return word
+
+
 def _title_paths(query: str) -> list[str]:
     """Paths an article named exactly like the query would have."""
-    word = query.strip().rstrip("?!.").replace(" ", "_")
-    if not word or "/" in word:
-        return []
-    forms = [word[0].upper() + word[1:], word, word.lower()]
+    query = _CAPITAL.sub("", query.strip().rstrip("?!."))
+    forms: list[str] = []
+    for words in (query.split(), [_nominative(w) for w in query.split()]):
+        word = "_".join(words)
+        if word and "/" not in word:
+            forms += [word[0].upper() + word[1:], word, word.lower()]
     return list(dict.fromkeys(forms))
 
 
@@ -99,7 +146,11 @@ class Client:
     def reference_search(
         self, query: str, lang: str | None = None, limit: int = DEFAULT_LIMIT
     ) -> dict:
-        query = _subject(" ".join(query.split()))
+        query = " ".join(map(_one_script, query.split()))
+        if _NO_SUBJECT.fullmatch(query.strip(" ?!.")):
+            return _nothing("no_subject", "Name the subject of the question in 'query'.")
+        meaning = bool(_MEANING.search(query))
+        query = _subject(query)
         if not query:
             raise ReferenceError_("'query' must not be empty")
         books = library.books(self.folder)
@@ -112,7 +163,7 @@ class Client:
         wanted = [b for b in books if lang and b.lang.split("_")[0] == _lang(lang)] or books
         try:
             reader = self._open(books)
-            found = self._find(reader, wanted, query, limit)
+            found = self._find(reader, wanted, query, limit, meaning)
         except kiwix.ReaderError as e:
             self.close()
             return _nothing("reader_failed", str(e))
@@ -129,10 +180,11 @@ class Client:
         return out
 
     def _find(
-        self, reader: kiwix.Kiwix, books: Sequence[Book], query: str, limit: int
+        self, reader: kiwix.Kiwix, books: Sequence[Book], query: str, limit: int, meaning: bool
     ) -> list[dict]:
         # An article named like the query comes first: the index knows no word
         # forms for Ukrainian, and ranks a short entry low.
+        stems = _stems(query)
         hits: list[tuple[Book, str, str, str]] = []  # book, title, path, page
         for book in books:
             for path in _title_paths(query):
@@ -143,6 +195,8 @@ class Client:
         # A dictionary is for the word itself: its full-text hits are words whose
         # examples happen to quote the query.
         texts = [b for b in books if b.project != "wiktionary"] or books
+        if meaning and hits:
+            texts = []
         ranked = [(book, reader.search(book, query, limit)) for book in texts]
         for rank in range(limit):
             for book, found in ranked:
@@ -152,6 +206,7 @@ class Client:
         out: list[dict] = []
         seen: set[tuple[tuple[str, str], str]] = set()  # titles and beginnings
         for book, title, path, page in hits:
+            named = bool(page)  # its title is the query itself
             if len(out) >= limit:
                 break
             mark = (book.key, title.casefold())
@@ -162,6 +217,8 @@ class Client:
             body = text.plain(page, FIRST_CHARS if not out else NEXT_CHARS)
             # A redirect (another name of the same article) is not a second source.
             if not body or (book.key, body[:200]) in seen:
+                continue
+            if not named and not _about(stems, title, "" if meaning else body):
                 continue
             seen.add((book.key, body[:200]))
             page_name = urllib.parse.quote(title.replace(" ", "_"))

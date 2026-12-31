@@ -59,6 +59,49 @@ def test_a_follow_on_question_asks_for_its_subject():
     assert _subject("А. П. Чехов") == "А. П. Чехов"
 
 
+class _Index:
+    """A reader whose full-text index also returns a stranger to the question."""
+
+    def __init__(self, books):
+        self.paths = tuple(b.path for b in books)
+        self.process = self
+
+    def poll(self):
+        return None
+
+    def article(self, book, path):
+        return "<p>Канберра — столиця Австралії.</p>" if path == "Канберра" else None
+
+    def search(self, book, query, limit):
+        return [("Smart", "Smart")] if "кмітлив" in query else []
+
+    def close(self):
+        pass
+
+
+class _Stranger(_Index):
+    def search(self, book, query, limit):
+        return [("Вавилов", "Vavilov")]
+
+    def article(self, book, path):
+        return "<p>Вавилов — генетик.</p>" if path == "Vavilov" else super().article(book, path)
+
+
+def test_strangers_are_left_out_and_a_named_article_is_found(tmp_path):
+    (tmp_path / NAME).write_bytes(b"x")
+    client = Client(tmp_path, start=_Stranger)
+    assert client.reference_search("photosynthesis")["articles"] == []
+    found = client.reference_search("докладніше про Канберру")["articles"]
+    assert [a["title"] for a in found] == ["Канберра"]
+    assert client.reference_search("а докладніше?")["reason"] == "no_subject"
+
+
+def test_a_meaning_is_not_taken_from_an_article_that_only_uses_the_word(tmp_path):
+    (tmp_path / NAME).write_bytes(b"x")
+    client = Client(tmp_path, start=_Index)
+    assert client.reference_search("що означає слово кмітливий?")["articles"] == []
+
+
 def test_server_refuses_unknown_arguments(tmp_path):
     answer = Server(Client(tmp_path)).call("reference_search", {"query": "a", "url": "x"})
     assert answer["isError"] is True

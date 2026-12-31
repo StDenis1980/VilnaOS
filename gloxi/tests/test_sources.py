@@ -137,3 +137,11 @@ def test_a_link_asked_for_in_the_next_message_is_the_programs(follow_up):
     ask(conv, "Any headlines today?")
     out = ask(conv, "Give me the link.")
     assert REAL in out and "invented" not in out
+
+
+def test_with_no_number_only_the_best_offline_article_stands_under_the_answer():
+    found = sources.from_result(
+        "reference_search", {"articles": [{"title": "Фотосинтез"}, {"title": "Вавилов"}]}
+    )
+    assert "Вавилов" not in sources.block("Відповідь.", found, "uk")
+    assert "Вавилов" in sources.block("Відповідь [1][2].", found, "uk")
