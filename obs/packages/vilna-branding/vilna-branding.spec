@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.49
+Version:        0.50
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -65,6 +65,7 @@ Source52:       50-vilna-shell-user.slice.conf
 Source53:       50-vilna-shell-user-uid.slice.conf
 Source54:       50-vilna-shell-session.slice.conf
 Source55:       50-vilna-shell.conf
+Source56:       50-vilna-app-oom.conf
 BuildRequires:  systemd-rpm-macros
 # gio-branding-Vilna: libgio requires "gio-branding = its own version", so
 # OBS rebuilds this package when GLib changes (as for openSUSE's branding).
@@ -283,6 +284,7 @@ install -D -m 0644 %{SOURCE52} %{buildroot}%{_unitdir}/user.slice.d/50-vilna-she
 install -D -m 0644 %{SOURCE53} %{buildroot}%{_unitdir}/user-.slice.d/50-vilna-shell.conf
 install -D -m 0644 %{SOURCE54} %{buildroot}%{_userunitdir}/session.slice.d/50-vilna-shell.conf
 install -D -m 0644 %{SOURCE55} %{buildroot}%{_userunitdir}/org.gnome.Shell@.service.d/50-vilna-shell.conf
+install -D -m 0644 %{SOURCE56} %{buildroot}%{_userunitdir}/app-.scope.d/50-vilna-app-oom.conf
 
 # Everyday words for the search of GNOME Settings, put back after an update
 # of a panel. It also runs when this package is installed after the panels.
@@ -363,6 +365,8 @@ install -D -m 0644 %{SOURCE55} %{buildroot}%{_userunitdir}/org.gnome.Shell@.serv
 %{_userunitdir}/session.slice.d/50-vilna-shell.conf
 %dir %{_userunitdir}/org.gnome.Shell@.service.d
 %{_userunitdir}/org.gnome.Shell@.service.d/50-vilna-shell.conf
+%dir %{_userunitdir}/app-.scope.d
+%{_userunitdir}/app-.scope.d/50-vilna-app-oom.conf
 
 %files -n systemd-presets-branding-Vilna
 %{_presetdir}/87-default-Vilna.preset

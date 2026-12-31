@@ -174,7 +174,10 @@ OPERATIONS = {
             "nothing is deleted",
             {
                 "path": _PATH,
-                "to_folder": {"type": "string", "description": "Folder to put the file in"},
+                "to_folder": {
+                    "type": "string",
+                    "description": "Folder to put the file in, named as the user wrote it",
+                },
             },
             False,
         ),

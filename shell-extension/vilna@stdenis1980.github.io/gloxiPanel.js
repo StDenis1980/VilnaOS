@@ -26,6 +26,7 @@ import {
 } from './lib/gloxiPanel.js';
 import {languageOf, widgetText} from './lib/widgets.js';
 import {panelKeyAction} from './lib/panelKeys.js';
+import {panelEditKey, panelMoveKey} from './lib/panelKeys.js';
 import {verticalBox} from './vbox.js';
 import {answerCard} from './weatherCard.js';
 
@@ -307,7 +308,7 @@ export class PanelView {
             // new line of Enter, so a propagated Shift+Enter did nothing
             // (#669).
             const action = panelKeyAction(event.get_key_symbol(), event.get_state());
-            if (action === 'paste' && this._pasteFiles())
+            if (action === 'pass' && this._otherKey(event))
                 return Clutter.EVENT_STOP;
             if (action === 'close') {
                 this._onClose();
@@ -355,7 +356,9 @@ export class PanelView {
         input.add_child(this._send);
         box.add_child(input);
         // Tab and the arrows move between the panel's controls.
-        global.focus_manager.add_group(box);
+        // Only a reactive actor is on the way of an event.
+        box.reactive = true;
+        box.connect('captured-event', (_a, event) => this._moveFocus(box, event));
         return box;
     }
 
@@ -393,29 +396,89 @@ export class PanelView {
         return this._field.height;
     }
 
-    // Files copied in Files (Ctrl+C) become their paths. True when the
-    // clipboard holds files and the paste is taken care of here.
-    _pasteFiles() {
+    // The edit keys Clutter.Text does not know. True when done.
+    _otherKey(event) {
+        return this._edit(panelEditKey(event.get_key_symbol(), event.get_state(), event.get_key_code()));
+    }
+
+    // Tab and the arrows between the field and the buttons (#1176). Taken on
+    // the way down to the focused actor: Clutter.Text keeps Left and Right for
+    // itself, and on GNOME 51 the Shell's focus group did nothing on a button.
+    _moveFocus(box, event) {
+        if (event.type() !== Clutter.EventType.KEY_PRESS)
+            return Clutter.EVENT_PROPAGATE;
+        const focused = global.stage.get_key_focus();
+        const text = this._entry.clutter_text;
+        const key = event.get_key_symbol();
+        const state = event.get_state();
+        let cursor = {atStart: true, atEnd: true};
+        if (focused === text) {
+            const length = [...text.text].length;
+            const at = text.cursor_position < 0 ? length : text.cursor_position;
+            const plain = !text.get_selection();
+            cursor = {atStart: plain && at === 0, atEnd: plain && at === length};
+        } else if (panelKeyAction(key, state) === 'close') {
+            this._onClose();
+            return Clutter.EVENT_STOP;
+        }
+        const move = panelMoveKey(key, state, cursor);
+        if (!move)
+            return Clutter.EVENT_PROPAGATE;
+        box.navigate_focus(focused,
+            move === 'next' ? St.DirectionType.TAB_FORWARD : St.DirectionType.TAB_BACKWARD, true);
+        return Clutter.EVENT_STOP;
+    }
+
+    // Ctrl+A, C, X and V, done here: Clutter.Text knows them only by Latin
+    // letters. True when the action was an edit and is taken care of.
+    _edit(action) {
+        const text = this._entry.clutter_text;
+        const clipboard = St.Clipboard.get_default();
+        switch (action) {
+        case 'selectAll':
+            text.set_selection(0, -1);
+            return true;
+        case 'copy':
+        case 'cut': {
+            const selected = text.get_selection();
+            if (selected) {
+                clipboard.set_text(St.ClipboardType.CLIPBOARD, selected);
+                if (action === 'cut')
+                    text.delete_selection();
+            }
+            return true;
+        }
+        case 'paste':
+            this._paste();
+            return true;
+        default:
+            return false;
+        }
+    }
+
+    // Files copied in Files (Ctrl+C) become their paths; anything else is
+    // pasted as text.
+    _paste() {
         const clipboard = St.Clipboard.get_default();
         const type = St.ClipboardType.CLIPBOARD;
-        if (!clipboard.get_mimetypes(type).includes('text/uri-list'))
-            return false;
+        const pasteText = () => clipboard.get_text(type, (_clip, words) => {
+            if (!this._destroyed && words)
+                this._insert(words);
+        });
+        if (!clipboard.get_mimetypes(type).includes('text/uri-list')) {
+            pasteText();
+            return;
+        }
         clipboard.get_content(type, 'text/uri-list', (_c, bytes) => {
             if (this._destroyed)
                 return;
             const data = bytes?.get_data();
             const paths = data ? filePaths(new TextDecoder().decode(data)) : [];
-            if (paths.length) {
+            if (paths.length)
                 this._giveFiles(paths);
-                return;
-            }
-            // A copied link, say: paste its text as usual.
-            clipboard.get_text(type, (_clip, words) => {
-                if (!this._destroyed && words)
-                    this._insert(words);
-            });
+            else
+                pasteText(); // a copied link, say
         });
-        return true;
     }
 
     _insert(words) {

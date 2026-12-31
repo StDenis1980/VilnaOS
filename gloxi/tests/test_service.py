@@ -579,6 +579,16 @@ def test_every_level_above_gnome_shell_protects_its_memory():
         assert name in spec, name
 
 
+@pytest.mark.skipif(not GLOXI_SPEC.is_file(), reason="needs the repository's obs/")
+def test_an_oom_kill_does_not_close_the_whole_program():
+    # systemd's default stops the whole scope: one tab took Firefox with it.
+    branding = GLOXI_SPEC.parents[1] / "vilna-branding"
+    spec = (branding / "vilna-branding.spec").read_text()
+    drop_in = (branding / "50-vilna-app-oom.conf").read_text()
+    assert "\n[Scope]\nOOMPolicy=continue\n" in drop_in
+    assert "%{_userunitdir}/app-.scope.d/50-vilna-app-oom.conf\n" in spec
+
+
 def test_system_slice_lets_the_model_keep_its_protection():
     # cgroup v2 protects a unit only up to its parent slice, and system.slice
     # has memory.low=0: without this drop-in MemoryLow of vilna-llm did
