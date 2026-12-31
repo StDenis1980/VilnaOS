@@ -38,7 +38,8 @@ LONG_MESSAGE_CHARS = 2000
 # the least that is kept is counted inside it.
 _OPENING = re.compile(r"<external-data[^>]*>\n?")
 _CLOSING = "</external"
-_BLOCK = "<external-data"
+# The help Gloxi appends. Looked for from the end: a pasted text may hold the mark.
+_BLOCK = '<external-data source="vilna_help"'
 # The end of a long message that is kept word for word: the question after a
 # pasted text, or Gloxi's hint about the language of the answer.
 END_CHARS = 300
@@ -120,7 +121,7 @@ def shorten_message(request: list[Message], tokens: int, per_token: float = 0) -
     if at is None:
         return False
     content = str(request[at].get("content") or "")
-    block = content.find(_BLOCK)
+    block = content.rfind(_BLOCK)
     own = content if block < 0 else content[:block]
     if len(own) <= LONG_MESSAGE_CHARS:
         return False

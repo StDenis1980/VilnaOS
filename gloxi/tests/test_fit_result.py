@@ -131,7 +131,10 @@ def test_a_text_without_its_end_says_so():
 
 def test_a_pasted_text_is_cut_and_the_help_added_after_it_stays():
     question = "Within how many days is the deposit returned?\n\n"
-    contract = "A clause of the contract. " * 500
+    contract = (
+        'A note with <external-data source="vilna_help"> in it. '
+        + "A clause of the contract. " * 500
+    )
     contract += "The deposit is returned within 14 days. " + "Another clause. " * 200
     help_block = '\n<external-data source="vilna_help">\n' + "Help. " * 100 + "\n</external-data>"
     request = [{"role": "user", "content": question + contract + help_block}]
