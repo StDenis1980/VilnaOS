@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.38
+Version:        0.39
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -213,6 +213,8 @@ Requires:       fprintd
 Requires:       vilna-keyring-tpm
 # Testers tell us their hardware with it (docs/hardware.md).
 Requires:       vilna-hw-report
+# One report after a hang or failure; the tester guide asks for it (#503).
+Requires:       vilna-doctor
 # The cards of the first login (#1008).
 Requires:       vilna-welcome
 # The image build checks the signatures of the shim with it (config.sh).
