@@ -980,6 +980,7 @@ jobs:
 
   pdfsearch:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       matrix:
         python: ["3.11", "3.13"]
@@ -993,7 +994,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python }}
-      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd ghostscript
+      - run: python3 ../../tools/ci_apt.py tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd ghostscript
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
