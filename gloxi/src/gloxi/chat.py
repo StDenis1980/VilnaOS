@@ -1154,7 +1154,7 @@ class Conversation:
         choosing, self._choosing = self._choosing, None
         picked = choosing.picked(text) if choosing and tools and tools.can_read() else None
         if picked or (tools and self.compound_requests and tools.can_read()):
-            asked = choosing.request if picked else compound.wanted(request_text)
+            asked = choosing.request if picked else compound.wanted(text)
             if asked is not None:
                 self._way("compound")
                 yield from self._compound(asked, picked, pending, request, route)
