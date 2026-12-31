@@ -28,11 +28,17 @@ export const LIMITS = {
     swapUsedFraction: 0.5,
     batteryHealthPercent: 70,
     batteryLowPercent: 15,
-    temperatureC: 85,
-    // Once "too hot" is shown it stays until the reading drops below this, so a
-    // processor that hovers around 85 does not make the warning (and the card)
-    // blink every few seconds.
-    temperatureClearC: 80,
+    // "Too hot" is this close to the critical temperature that the processor
+    // itself reports (95 °C for a limit of 100). Without a believable one the
+    // fallback is used.
+    temperatureMarginC: 5,
+    temperatureFallbackC: 95,
+    // The reading has to stay that high for this long: laptop processors jump
+    // there for a few seconds under load, which is normal.
+    temperatureHoldMs: 30_000,
+    // Once "too hot" is shown it stays until the reading drops this far below
+    // the warning temperature, so the warning does not blink.
+    temperatureClearGapC: 5,
 };
 
 // The full monitors the title of the card can open, the first one installed
@@ -147,6 +153,45 @@ const CPU_SENSORS = new Set(['coretemp', 'k10temp', 'zenpower', 'cpu_thermal', '
 
 const STATIC_DIRS = new Set(['/sys/devices/system/cpu', '/sys/class/hwmon', '/sys/class/drm', '/sys/class/accel']);
 
+// The temperature that counts as too hot for a processor with this critical
+// limit (null when the sensor gives none). Values outside 70–125 °C are not a
+// processor limit and are ignored.
+export function hotFrom(criticalC, limits = LIMITS) {
+    return criticalC >= 70 && criticalC <= 125 ? criticalC - limits.temperatureMarginC : limits.temperatureFallbackC;
+}
+
+// A longer pause between two readings (suspend) starts the wait again.
+const HEAT_GAP_MS = 10_000;
+
+// Says whether the processor has been too hot for long enough to warn.
+export class HeatWatch {
+    constructor(limits = LIMITS) {
+        this._limits = limits;
+        this.reset();
+    }
+
+    reset() {
+        this._since = null;
+        this._last = null;
+        this._hot = false;
+    }
+
+    update(celsius, criticalC, nowMs) {
+        if (this._last !== null && nowMs - this._last > HEAT_GAP_MS)
+            this.reset();
+        this._last = nowMs;
+        const from = hotFrom(criticalC, this._limits);
+        if (celsius === null || celsius < from - (this._hot ? this._limits.temperatureClearGapC : 0)) {
+            this._since = null;
+            this._hot = false;
+        } else {
+            this._since ??= nowMs;
+            this._hot ||= nowMs - this._since >= this._limits.temperatureHoldMs;
+        }
+        return this._hot;
+    }
+}
+
 export class History {
     constructor(length = HISTORY_LENGTH) {
         this.length = length;
@@ -170,6 +215,7 @@ export class HwSampler {
         this._prev = {};
         this._prevAt = null;
         this._lists = new Map();
+        this._heat = new HeatWatch();
         // Directories that do not change while the computer runs are listed
         // once (processor cores, sensors, graphics cards, NPUs).
         const list = env.list;
@@ -187,6 +233,7 @@ export class HwSampler {
         this._enabled = new Set(ids);
         this._prev = {};
         this._prevAt = null;
+        this._heat.reset();
     }
 
     // Forget the last reading, so that the first one after a pause (panel
@@ -194,6 +241,7 @@ export class HwSampler {
     reset() {
         this._prev = {};
         this._prevAt = null;
+        this._heat.reset();
     }
 
     sample(nowMs) {
@@ -208,8 +256,10 @@ export class HwSampler {
             cur.cpu = parseCpuStat(env.read('/proc/stat'));
             out.cpu = {percent: cpuPercent(prev.cpu, cur.cpu), cores: cur.cpu?.cores ?? null, freqMhz: this._cpuFreq()};
         }
-        if (on('temp'))
-            out.temp = {celsius: this._cpuTemperature()};
+        if (on('temp')) {
+            const {celsius, critical} = this._cpuTemperature();
+            out.temp = {celsius, hot: this._heat.update(celsius, critical, nowMs)};
+        }
         if (on('mem')) {
             const mem = parseMeminfo(env.read('/proc/meminfo'));
             out.mem = mem && {...mem, waitingPercent: parsePressure(env.read('/proc/pressure/memory'))};
@@ -269,10 +319,12 @@ export class HwSampler {
             if (!CPU_SENSORS.has(name))
                 continue;
             const milli = num(env.read(`/sys/class/hwmon/${n}/temp1_input`));
-            if (milli !== null)
-                return Math.round(milli / 1000);
+            if (milli === null)
+                continue;
+            const crit = num(env.read(`/sys/class/hwmon/${n}/temp1_crit`));
+            return {celsius: Math.round(milli / 1000), critical: crit === null ? null : Math.round(crit / 1000)};
         }
-        return null;
+        return {celsius: null, critical: null};
     }
 
     // Graphics. kind: amd | intel | nvidia | other. percent is null where the
@@ -350,7 +402,7 @@ export class HwSampler {
 // What is wrong, in the order it is worth showing. Each item is {id, kind,
 // level: 'warn'}; the card turns it into words (15 languages) and a mark, so
 // that colour is never the only signal. Only the indicators that are on count.
-export function attention(sample, limits = LIMITS, wasHot = false) {
+export function attention(sample, limits = LIMITS) {
     const out = [];
     const {disk, mem, battery, temp} = sample;
     if (disk?.total && disk.free !== null) {
@@ -371,7 +423,7 @@ export function attention(sample, limits = LIMITS, wasHot = false) {
         if (battery.percent !== null && battery.percent < limits.batteryLowPercent && battery.status === 'discharging')
             out.push({id: 'battery', kind: 'battery_low', level: 'warn'});
     }
-    if (temp?.celsius != null && (temp.celsius >= limits.temperatureC || (wasHot && temp.celsius > limits.temperatureClearC)))
+    if (temp?.hot)
         out.push({id: 'temp', kind: 'too_hot', level: 'warn'});
     return out;
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 import {
     HwSampler, History, INDICATORS, attention, cpuPercent, parseCpuStat, parseDiskstats, parseMeminfo, parseNetDev,
-    parsePressure,
+    parsePressure, HeatWatch, LIMITS, hotFrom,
 } from '../vilna@stdenis1980.github.io/lib/hwStats.js';
 
 // A fake /proc and /sys: path -> text. A directory is the set of names under it.
@@ -156,7 +156,7 @@ test('attention names only what is wrong, with the same limits as Gloxi', () => 
     assert.deepEqual(attention(fine), []);
     const bad = {
         disk: {total: 500e9, free: 20e9}, mem: {total: 16e9, available: 8e9, swapTotal: 8e9, swapUsed: 6e9, waitingPercent: 15},
-        battery: {percent: 10, status: 'discharging', healthPercent: 60}, temp: {celsius: 90},
+        battery: {percent: 10, status: 'discharging', healthPercent: 60}, temp: {celsius: 99, hot: true},
     };
     assert.deepEqual(attention(bad).map(a => a.kind).sort(),
         ['battery_low', 'battery_worn', 'disk_almost_full', 'slow_for_memory', 'swap_busy', 'too_hot']);
@@ -166,13 +166,46 @@ test('attention names only what is wrong, with the same limits as Gloxi', () => 
     assert.deepEqual(attention({}), []);
 });
 
-test('too hot stays shown until the reading is clearly lower (no blinking at 85)', () => {
-    const kinds = (c, was) => attention({temp: {celsius: c}}, undefined, was).map(a => a.kind);
-    assert.deepEqual(kinds(84, false), []);
-    assert.deepEqual(kinds(85, false), ['too_hot']);
-    assert.deepEqual(kinds(82, true), ['too_hot']);
-    assert.deepEqual(kinds(80, true), []);
-    assert.deepEqual(kinds(82, false), []);
+test('too hot only after the processor stays near its own limit', () => {
+    const watch = new HeatWatch();
+    // A short jump under load says nothing.
+    assert.equal(watch.update(97, 100, 0), false);
+    assert.equal(watch.update(80, 100, 5_000), false);
+    let t = 10_000;
+    const run = (celsius, critical, ms) => {
+        let hot = false;
+        for (const end = t + ms; t <= end; t += 2_000)
+            hot = watch.update(celsius, critical, t);
+        return hot;
+    };
+    assert.equal(run(96, 100, 20_000), false);
+    assert.equal(run(96, 100, 20_000), true);
+    // Stays shown a little below the warning temperature, then goes away.
+    assert.equal(run(92, 100, 2_000), true);
+    assert.equal(run(89, 100, 2_000), false);
+    // The wait starts again after a long pause.
+    assert.equal(run(96, 100, 20_000), false);
+    t += 3_600_000;
+    assert.equal(run(96, 100, 2_000), false);
+});
+
+test('the warning temperature follows the sensor limit, with a fallback', () => {
+    assert.ok(hotFrom(110) > hotFrom(100));
+    assert.ok(hotFrom(100) < 100);
+    for (const bogus of [null, 0, 65261])
+        assert.equal(hotFrom(bogus), LIMITS.temperatureFallbackC);
+});
+
+test('the sampler reads the critical temperature and warns after it holds', () => {
+    const env = fakeEnv({
+        '/sys/class/hwmon/hwmon0/name': 'coretemp\n', '/sys/class/hwmon/hwmon0/temp1_input': '86000\n',
+        '/sys/class/hwmon/hwmon0/temp1_crit': '90000\n',
+    });
+    const sampler = new HwSampler(env, ['temp']);
+    let sample;
+    for (let t = 0; t <= 40_000; t += 2_000)
+        sample = sampler.sample(t);
+    assert.deepEqual(attention(sample).map(a => a.kind), ['too_hot']);
 });
 
 test('history keeps the last 60 readings', () => {
