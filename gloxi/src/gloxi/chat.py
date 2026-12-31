@@ -70,7 +70,7 @@ from gloxi import (
 )
 from gloxi.actionlog import ActionLog
 from gloxi.howto import asks_how_to, is_howto
-from gloxi.llm import CutOff, Message, ModelError, ToolCall, ToolStarted
+from gloxi.llm import CutOff, Looped, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FILES_TOOL, RATES_TOOL, FileTools, ToolOutcome
@@ -136,11 +136,15 @@ MOVE_FINDERS = frozenset({"files_list", "files_search", "files_move"})
 
 
 def _request_words(text: str) -> frozenset[str]:
-    return frozenset(re.findall(r"\w+", text.casefold()))
+    """The words of a request; a file name ("plan.txt") is one word."""
+    return frozenset(re.findall(r"\w+(?:\.\w+)*", text.casefold()))
 
 
 def _same_request(one: frozenset[str], other: frozenset[str]) -> bool:
-    """Mostly the same words: the request again, perhaps with "please"."""
+    """Mostly the same words: the request again, perhaps with "please". The same
+    words about another file ("plan.txt", "report.txt") are another request."""
+    if {w for w in one if "." in w} != {w for w in other if "." in w}:
+        return False
     return bool(one) and len(one & other) >= 0.6 * len(one | other)
 
 
@@ -849,14 +853,14 @@ class Conversation:
             {"role": "tool", "tool_call_id": call.id, "content": content},
         ]
         parts: list[str] = []
-        read_part, cut_off = outcome.cut, False
+        read_part, cut_off, looped = outcome.cut, False, False
         commands = command_guard.Filter(asked.lang)
         # No function is offered: what is in the file cannot start an action.
         for event in fit_result.events(self.router, request, route, None):
             if isinstance(event, fit_result.Shortened):
                 read_part = True
             elif isinstance(event, CutOff):
-                cut_off = True
+                cut_off, looped = True, isinstance(event, Looped)
             elif isinstance(event, str) and (shown := commands.feed(event)):
                 parts.append(shown)
                 yield shown
@@ -866,7 +870,7 @@ class Conversation:
         for told in (
             commands.notes(),
             bill_block.block([bill], asked.lang).strip() if bill else "",
-            cut_note.notes(asked.lang, read_part=read_part, cut_off=cut_off),
+            cut_note.notes(asked.lang, read_part=read_part, cut_off=cut_off, looped=looped),
         ):
             if told:
                 told = f"\n\n{told}" if parts else told
@@ -1331,6 +1335,7 @@ class Conversation:
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         ran_any = False  # a call went to Sandro while answering this message
         read_part = cut_off = False  # not all was read, or not all was said (#1063)
+        looped = False  # why it was not all said (gloxi.repeats)
         # G199: with no content read, the model's words about it are not shown.
         missing: str | None = None  # the fixed words instead of them
         got_content = False
@@ -1418,7 +1423,7 @@ class Conversation:
                         self.on_status(status_line(event.name))
                     continue
                 if isinstance(event, CutOff):
-                    cut_off = True
+                    cut_off, looped = True, isinstance(event, Looped)
                     continue
                 if isinstance(event, ToolCall):
                     calls.append(event)
@@ -1691,7 +1696,9 @@ class Conversation:
             told = f"\n\n{reminder_claim.note(mail_flow.language(text))}"
             parts.append(told)
             yield told
-        if told := cut_note.notes(mail_flow.language(text), read_part=read_part, cut_off=cut_off):
+        if told := cut_note.notes(
+            mail_flow.language(text), read_part=read_part, cut_off=cut_off, looped=looped
+        ):
             told = f"\n\n{told}" if parts else told
             parts.append(told)
             yield told

@@ -177,14 +177,20 @@ impl Connection {
             "sandro.session" => {
                 // Verdicts that came in meanwhile are part of the answer.
                 self.gate.settle(&mut self.session, false);
+                // A quoted phrase has an entry for each result: list it once.
+                let mut findings: Vec<Value> = Vec::new();
+                for (src, f) in &self.session.keros.findings {
+                    let one = json!({"source": src, "rule": f.rule, "description": f.description});
+                    if !findings.contains(&one) {
+                        findings.push(one);
+                    }
+                }
                 result(
                     id,
                     json!({
                         "tainted": self.session.tainted,
                         "taint_sources": self.session.taint_sources,
-                        "findings": self.session.keros.findings.iter().map(|(src, f)| {
-                            json!({"source": src, "rule": f.rule, "description": f.description})
-                        }).collect::<Vec<_>>(),
+                        "findings": findings,
                     }),
                 )
             }

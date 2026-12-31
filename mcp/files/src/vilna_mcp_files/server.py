@@ -129,6 +129,7 @@ TOOLS = [
             "sources": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
             "destinations": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
             "backup_id": {"type": "string"},
+            "change": {"type": "string", "description": "The operation about to be asked for"},
         },
         [],
         readOnlyHint=True,

@@ -146,6 +146,8 @@ def test_the_permission_dialog_is_read_as_a_dialog(session):
     labels = [n["name"] for n in seen["nodes"] if n["role"] == "label"]
     assert "Delete the folder Old photos" in labels
     assert seen["focus"]["name"] == "Deny"  # Enter is the safe answer at R4
+    # Orca may say only the focused button: the question comes with it (#1115).
+    assert QUESTION["summary"] in seen["focus"]["description"]
     assert seen["problems"] == []
 
 

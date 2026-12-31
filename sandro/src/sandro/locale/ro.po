@@ -333,6 +333,9 @@ msgstr "Gloxi vă va întreba de fiecare dată."
 msgid "Gloxi's reason"
 msgstr "Motivul lui Gloxi"
 
+msgid "It could not be done"
+msgstr "Nu s-a putut face"
+
 msgid "Sandro did not allow it"
 msgstr "Sandro nu a permis"
 

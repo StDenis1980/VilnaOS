@@ -338,7 +338,7 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument(
         "--set",
         dest="set_name",
-        choices=["work", "holdout"],
+        choices=["work", "holdout", "quoted"],
         default="work",
         help="built-in set: work (tuned on) or holdout (only measured)",
     )

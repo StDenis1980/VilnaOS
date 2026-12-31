@@ -1076,3 +1076,11 @@ def test_a_refused_move_asked_again_reaches_the_window_again(real_sandro):
     # A question about it still sees the refusal; the request made again does not.
     assert "Не переміщено." in follow_up
     assert "Не переміщено." not in again and "Бо ти відмовив." in again
+
+
+def test_the_same_words_about_another_file_are_another_request():
+    from gloxi.chat import _request_words, _same_request
+
+    first = _request_words("Перемісти звіт.txt в Архів")
+    assert _same_request(first, _request_words("перемісти звіт.txt в архів, будь ласка"))
+    assert not _same_request(first, _request_words("Перемісти план.txt в Архів"))
