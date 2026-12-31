@@ -52,6 +52,7 @@ install_vilna() {
     need_secure_boot installed
     mkdir -p "$STATE_DIR"
     say installed INFO "Secure Boot on in the live system, installing"
+    say installed INFO "installer in the ISO: $(rpm -qf /usr/bin/vilna-installer-engine 2>&1)"
     if ! python3 "$STATE_DIR/install_plan.py" --plan "$STATE_DIR/plan.json" >"$STATE_DIR/request"; then
         say installed FAIL "no plan: see the journal line above"
         finish FAIL "plan"

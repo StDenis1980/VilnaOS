@@ -36,6 +36,12 @@ class Judge(unittest.TestCase):
         self.assertFalse(verdict.ok)
         self.assertIn("never started", verdict.reason)
 
+    def test_a_refusal_by_secure_boot_is_named(self):
+        events = parse_events("VILNA-GATE installed PASS ok\n")
+        v = install_gate.judge(events, "Access Denied -- " + install_gate.REFUSED)
+        self.assertFalse(v.ok)
+        self.assertIn("Secure Boot refused", v.reason)
+
     def test_any_fail_line_fails(self):
         verdict = self.verdict(GOOD.replace("firstboot PASS", "firstboot FAIL"))
         self.assertFalse(verdict.ok)

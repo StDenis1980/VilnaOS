@@ -98,7 +98,12 @@ def credentials() -> list[str]:
     return args
 
 
-def judge(events: list[Event]) -> Verdict:
+# What the firmware (OVMF) prints when it gives up, and when Secure Boot is why.
+NOTHING_BOOTS = "No bootable option or device was found"
+REFUSED = "rejected probably by Secure Boot"
+
+
+def judge(events: list[Event], serial: str = "") -> Verdict:
     """PASS only when every stage passed, in order, and the guest said END PASS."""
     passed: list[str] = []
     for e in events:
@@ -115,6 +120,8 @@ def judge(events: list[Event]) -> Verdict:
             if missing == "firstboot"
             else f"no result for stage {missing}"
         )
+        if REFUSED in serial:
+            why += ": Secure Boot refused the boot loader (Access Denied)"
         return Verdict(False, why, passed)
     ends = [e for e in events if e.end]
     if not ends or ends[-1].kind != "PASS":
@@ -194,9 +201,8 @@ def boot(
         try:
             while time.monotonic() - started < timeout:
                 time.sleep(5)
-                events = parse_events(
-                    serial.read_text(errors="replace") if serial.exists() else ""
-                )
+                seen = serial.read_text(errors="replace") if serial.exists() else ""
+                events = parse_events(seen)
                 if proc.poll() is not None:
                     ended = (
                         "power off"
@@ -207,6 +213,9 @@ def boot(
                 if any(e.kind == "FAIL" for e in events):
                     time.sleep(10)
                     ended = "the guest failed"
+                    break
+                if not events and NOTHING_BOOTS in seen:
+                    ended = "the firmware found nothing it may start"
                     break
                 if not events and time.monotonic() - started > first_line:
                     ended = "the guest never wrote a gate line"
@@ -266,7 +275,7 @@ def run_check(args: argparse.Namespace, out: Path) -> tuple[Verdict, str]:
             done = [e.stage for e in parse_events(log) if e.kind == "PASS"]
             if phase == INSTALL and "installed" not in done:
                 break
-    return judge(parse_events(log)), ended
+    return judge(parse_events(log), log), ended
 
 
 def write_result(out: Path, verdict: Verdict, iso: str, ended: str) -> Path:
