@@ -28,11 +28,18 @@ export const LIMITS = {
     swapUsedFraction: 0.5,
     batteryHealthPercent: 70,
     batteryLowPercent: 15,
-    temperatureC: 85,
-    // Once "too hot" is shown it stays until the reading drops below this, so a
-    // processor that hovers around 85 does not make the warning (and the card)
-    // blink every few seconds.
-    temperatureClearC: 80,
+    // "Too hot" is either very close to the critical temperature that the
+    // processor itself reports, for a short while, or clearly warm for a long
+    // while. A short jump under load is normal and says nothing; heat that
+    // stays is worth showing, also when the processor looks idle (the built-in
+    // graphics heats the same chip). below: degrees under the critical limit
+    // (95 and 85 °C for a limit of 100).
+    temperatureRules: [{below: 5, holdMs: 30_000}, {below: 15, holdMs: 180_000}],
+    // The limit assumed when the sensor gives no believable one.
+    temperatureCriticalC: 100,
+    // Once shown it stays until the reading drops this far below the rule's
+    // temperature, so the warning does not blink.
+    temperatureClearGapC: 5,
 };
 
 // The full monitors the title of the card can open, the first one installed
@@ -147,6 +154,46 @@ const CPU_SENSORS = new Set(['coretemp', 'k10temp', 'zenpower', 'cpu_thermal', '
 
 const STATIC_DIRS = new Set(['/sys/devices/system/cpu', '/sys/class/hwmon', '/sys/class/drm', '/sys/class/accel']);
 
+// The temperature from which a rule counts, for a processor with this critical
+// limit (null when the sensor gives none). Values outside 70–125 °C are not a
+// processor limit and are ignored.
+export function hotFrom(criticalC, rule, limits = LIMITS) {
+    return (criticalC >= 70 && criticalC <= 125 ? criticalC : limits.temperatureCriticalC) - rule.below;
+}
+
+// A longer pause between two readings (suspend) starts the wait again.
+const HEAT_GAP_MS = 10_000;
+
+// Says whether the processor has been too hot for long enough to warn.
+export class HeatWatch {
+    constructor(limits = LIMITS) {
+        this._limits = limits;
+        this.reset();
+    }
+
+    reset() {
+        this._states = this._limits.temperatureRules.map(rule => ({rule, since: null, hot: false}));
+        this._last = null;
+    }
+
+    update(celsius, criticalC, nowMs) {
+        if (this._last !== null && nowMs - this._last > HEAT_GAP_MS)
+            this.reset();
+        this._last = nowMs;
+        for (const s of this._states) {
+            const from = hotFrom(criticalC, s.rule, this._limits);
+            if (celsius === null || celsius < from - (s.hot ? this._limits.temperatureClearGapC : 0)) {
+                s.since = null;
+                s.hot = false;
+            } else {
+                s.since ??= nowMs;
+                s.hot ||= nowMs - s.since >= s.rule.holdMs;
+            }
+        }
+        return this._states.some(s => s.hot);
+    }
+}
+
 export class History {
     constructor(length = HISTORY_LENGTH) {
         this.length = length;
@@ -170,6 +217,7 @@ export class HwSampler {
         this._prev = {};
         this._prevAt = null;
         this._lists = new Map();
+        this._heat = new HeatWatch();
         // Directories that do not change while the computer runs are listed
         // once (processor cores, sensors, graphics cards, NPUs).
         const list = env.list;
@@ -187,6 +235,7 @@ export class HwSampler {
         this._enabled = new Set(ids);
         this._prev = {};
         this._prevAt = null;
+        this._heat.reset();
     }
 
     // Forget the last reading, so that the first one after a pause (panel
@@ -194,6 +243,7 @@ export class HwSampler {
     reset() {
         this._prev = {};
         this._prevAt = null;
+        this._heat.reset();
     }
 
     sample(nowMs) {
@@ -208,8 +258,10 @@ export class HwSampler {
             cur.cpu = parseCpuStat(env.read('/proc/stat'));
             out.cpu = {percent: cpuPercent(prev.cpu, cur.cpu), cores: cur.cpu?.cores ?? null, freqMhz: this._cpuFreq()};
         }
-        if (on('temp'))
-            out.temp = {celsius: this._cpuTemperature()};
+        if (on('temp')) {
+            const {celsius, critical} = this._cpuTemperature();
+            out.temp = {celsius, hot: this._heat.update(celsius, critical, nowMs)};
+        }
         if (on('mem')) {
             const mem = parseMeminfo(env.read('/proc/meminfo'));
             out.mem = mem && {...mem, waitingPercent: parsePressure(env.read('/proc/pressure/memory'))};
@@ -269,10 +321,12 @@ export class HwSampler {
             if (!CPU_SENSORS.has(name))
                 continue;
             const milli = num(env.read(`/sys/class/hwmon/${n}/temp1_input`));
-            if (milli !== null)
-                return Math.round(milli / 1000);
+            if (milli === null)
+                continue;
+            const crit = num(env.read(`/sys/class/hwmon/${n}/temp1_crit`));
+            return {celsius: Math.round(milli / 1000), critical: crit === null ? null : Math.round(crit / 1000)};
         }
-        return null;
+        return {celsius: null, critical: null};
     }
 
     // Graphics. kind: amd | intel | nvidia | other. percent is null where the
@@ -350,7 +404,7 @@ export class HwSampler {
 // What is wrong, in the order it is worth showing. Each item is {id, kind,
 // level: 'warn'}; the card turns it into words (15 languages) and a mark, so
 // that colour is never the only signal. Only the indicators that are on count.
-export function attention(sample, limits = LIMITS, wasHot = false) {
+export function attention(sample, limits = LIMITS) {
     const out = [];
     const {disk, mem, battery, temp} = sample;
     if (disk?.total && disk.free !== null) {
@@ -371,7 +425,7 @@ export function attention(sample, limits = LIMITS, wasHot = false) {
         if (battery.percent !== null && battery.percent < limits.batteryLowPercent && battery.status === 'discharging')
             out.push({id: 'battery', kind: 'battery_low', level: 'warn'});
     }
-    if (temp?.celsius != null && (temp.celsius >= limits.temperatureC || (wasHot && temp.celsius > limits.temperatureClearC)))
+    if (temp?.hot)
         out.push({id: 'temp', kind: 'too_hot', level: 'warn'});
     return out;
 }
