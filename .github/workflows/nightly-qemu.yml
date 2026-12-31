@@ -148,7 +148,9 @@ jobs:
       - name: Choose a usable Tumbleweed
         run: again .github/scripts/tumbleweed-repos.sh
       - name: Install osc
-        run: again zypper -n --gpg-auto-import-keys install --no-recommends python3 osc
+        # osc runs git to look at the current folder, even outside a
+        # repository. Installed after checkout, so the folder stays a plain one.
+        run: again zypper -n --gpg-auto-import-keys install --no-recommends git-core python3 osc
       - name: Configure osc
         env:
           OBS_USER: ${{ vars.OBS_USER }}
