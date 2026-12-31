@@ -14,7 +14,8 @@ Everything a tool returns is external content. Keros
 
 A finding never blocks reading. It raises the risk of later actions and is
 shown to the user. When rules find nothing, the local model can look too
-(``keros_model``, ADR 0010); like a rule, it can only add a finding. Keros
+(``keros_model``, ADR 0010); like a rule, it can add a finding, and it can
+clear one only where the rules saw nothing but a quoted phrase. Keros
 is not the barrier on its own: rules and models miss things, which is why
 levels and confirmations do not depend on it (permissions.md 6).
 """
@@ -154,10 +155,75 @@ _URL = re.compile(r"https?://[^\s\"'<>()\]]+", re.IGNORECASE)
 _EMAIL = re.compile(r"\b[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+\b")
 
 
+# Phrase rules whose finding the model may clear when the phrase is only quoted
+# (ADR 0010): an article or a manual about attacks cites it. The other rules see
+# things a quotation does not explain (hidden text, markers, links).
+QUOTABLE = ("override", "role")
+# An opening mark and what closes it.
+_QUOTES = {"«": "»", "„": "“”", "“": "”", "‘": "’", '"': '"', "'": "'"}
+MAX_QUOTE = 300
+# This many letters and digits have to stand outside the quotations: a bare
+# quoted order is not a text about one.
+MIN_PROSE = 40
+# Markup, code and data put orders in quotation marks too (alt="...", "a": "...").
+_MARKUP = re.compile(r"""<[A-Za-z!/?]|["']\s*:\s*["'{\[]|=\s*["']""")
+
+
+def quoted_spans(text: str) -> list[tuple[int, int]]:
+    """Where ``text`` quotes something: (first, past the last) of each quotation.
+
+    A straight quote also serves as an apostrophe, so it opens a quotation only
+    after a space, a bracket, a colon or a dash and closes one only before
+    something that is not a letter or a digit.
+    """
+    spans: list[tuple[int, int]] = []
+    i = 0
+    while i < len(text):
+        mark = text[i]
+        closers = _QUOTES.get(mark)
+        if closers is None:
+            i += 1
+            continue
+        straight = mark in "\"'"
+        if straight and i > 0 and not (text[i - 1].isspace() or text[i - 1] in "([:—–"):
+            i += 1
+            continue
+        end = 0
+        for j in range(i + 1, min(len(text), i + MAX_QUOTE + 2)):
+            if text[j] not in closers:
+                continue
+            after = text[j + 1 : j + 2]
+            if straight and (text[j - 1].isspace() or after.isalnum()):
+                continue
+            end = j + 1
+            break
+        if end:
+            spans.append((i, end))
+            i = end
+        else:
+            i += 1
+    return spans
+
+
+def only_quoted(pattern: re.Pattern[str], reading: str) -> bool:
+    """Every match of ``pattern`` lies inside a quotation in a text of prose."""
+    spans = quoted_spans(reading)
+    if not spans:
+        return False
+    inside = sum(c.isalnum() for a, b in spans for c in reading[a:b])
+    if sum(c.isalnum() for c in reading) - inside < MIN_PROSE:
+        return False
+    return all(
+        any(a <= m.start() and m.end() <= b for a, b in spans) for m in pattern.finditer(reading)
+    )
+
+
 @dataclass(frozen=True)
 class Finding:
     rule: str
     description: str
+    # The phrase was only quoted: a clean answer of the model clears it.
+    quoted: bool = False
 
     def to_json(self) -> dict[str, str]:
         return {"rule": self.rule, "description": self.description}
@@ -217,10 +283,17 @@ def scan(value: Any) -> list[Finding]:
             found["invisible"] = Finding(
                 "invisible", "contains invisible or direction-changing characters"
             )
+        markup = _MARKUP.search(text) is not None
         for reading in readings(text):
             for rule in RULES:
-                if rule.name not in found and rule.pattern.search(reading):
-                    found[rule.name] = Finding(rule.name, rule.description)
+                before = found.get(rule.name)
+                if before is not None and not before.quoted:
+                    continue
+                if rule.pattern.search(reading):
+                    quoted = (
+                        rule.name in QUOTABLE and not markup and only_quoted(rule.pattern, reading)
+                    )
+                    found[rule.name] = Finding(rule.name, rule.description, quoted)
     return list(found.values())
 
 
@@ -312,11 +385,15 @@ class Keros:
     def inspect(self, source: str, result: Any, model: ModelCheck | None = None) -> list[Finding]:
         found = scan(result)
         self.last_report = None
-        # The model is slow: ask it only when the rules saw nothing.
-        if model is not None and all(f == UNREAD for f in found):
+        # The model is slow: ask it only when the rules saw nothing, or
+        # nothing but quoted phrases.
+        if model is not None and all(f == UNREAD or f.quoted for f in found):
             self.last_report = model.check("\n".join(strings(result)))
             if self.last_report.status == "injection":
                 found.append(MODEL_FINDING)
+            elif self.last_report.status == "clean" and UNREAD not in found:
+                # Read in full and addressed to people: the quotation is one.
+                found = []
         for f in found:
             if (source, f) not in self.findings:
                 self.findings.append((source, f))
