@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 31 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.60: Sandro's question does not take the keyboard from a message being
+  typed in the Gloxi panel (VilnaOS #1095)
+
+-------------------------------------------------------------------
 Wed Dec 30 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.59: Sandro's question does not take the keyboard from a person busy in

@@ -57,6 +57,8 @@ class Searching(FakeLlamaServer):
 
         if request.url.path.endswith("/models"):
             return httpx.Response(200, json={"data": [{"id": "local"}]})
+        if request.url.path.endswith("/input_tokens"):
+            return httpx.Response(404)
         self.turns = getattr(self, "turns", 0) + 1
         head = (
             '{"index":0,"id":"c0","type":"function",'
@@ -113,6 +115,8 @@ class FollowUp(FakeLlamaServer):
 
         if request.url.path.endswith("/models"):
             return httpx.Response(200, json={"data": [{"id": "local"}]})
+        if request.url.path.endswith("/input_tokens"):
+            return httpx.Response(404)
         self.turns = getattr(self, "turns", 0) + 1
         if self.turns == 1:
             head = {"index": 0, "id": "c0", "type": "function"}

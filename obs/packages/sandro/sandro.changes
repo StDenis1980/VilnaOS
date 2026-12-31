@@ -6,6 +6,14 @@ Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   home folders, knows them (VilnaOS #943).
 
 -------------------------------------------------------------------
+Thu Dec 31 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A change of a file that is not there fails without asking the person
+  (VilnaOS #1117)
+- The focused button of the permission window carries the question for a
+  screen reader (VilnaOS #1115)
+
+-------------------------------------------------------------------
 Wed Dec 30 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The permission window names the question for a screen reader, says what to

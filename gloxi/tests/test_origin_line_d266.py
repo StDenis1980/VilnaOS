@@ -220,6 +220,8 @@ class SecondRequest:
         def handle(request: httpx.Request) -> httpx.Response:
             if request.url.path.endswith("/models"):
                 return httpx.Response(200, json={"data": [{"id": "local"}]})
+            if request.url.path.endswith("/input_tokens"):
+                return httpx.Response(404)
             self.count += 1
             if self.count >= 2:
                 later = self.later

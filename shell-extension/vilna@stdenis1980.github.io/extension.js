@@ -19,6 +19,7 @@
 //    once so that a finger on the sensor is enough (loginUser.js).
 
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -121,7 +122,10 @@ export default class VilnaExtension extends Extension {
         this._userParts = [
             new KeepAbove(this._settings, Date.now, () => new Gio.Settings(
                 {schema_id: 'org.gnome.desktop.a11y.applications'},
-            ).get_boolean('screen-reader-enabled')),
+            ).get_boolean('screen-reader-enabled'), run => GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                run();
+                return GLib.SOURCE_REMOVE;
+            })),
             new PanelPlacement(this._settings),
             new VilnaShellService(this._settings),
             new VpnOffer(this._settings),

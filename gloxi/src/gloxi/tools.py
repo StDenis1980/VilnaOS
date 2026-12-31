@@ -42,6 +42,7 @@ from urllib.parse import quote
 
 from gloxi import compact, langid, move_guard, net_consent, saved_place
 from gloxi.actionlog import ActionLog
+from gloxi.excerpts import excerpt
 from gloxi.net_permission import NetPermission
 
 FILES_TOOL = "org.vilna.mcp.files"
@@ -280,7 +281,7 @@ class ToolOutcome:
     # The arguments Sandro was asked with, after Gloxi filled them in: what
     # the person saw in its window (gloxi.mail_flow tells them the same).
     arguments: Any = field(default=None, compare=False, repr=False)
-    # The model got only the beginning of the result (#1063).
+    # The model got only part of the result (#1063).
     cut: bool = field(default=False, compare=False)
 
     def summary(self) -> str:
@@ -1350,7 +1351,8 @@ class FileTools:
             self._mail.note(op.name, answer.get("result"), arguments)
         if tool == SPEEDTEST_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
             self._remember_speed(answer.get("result"))
-        outcome = _from_answer(op, where, answer, tool, self.first_source)
+        question = getattr(self, "_heard_text", "")
+        outcome = _from_answer(op, where, answer, tool, self.first_source, question)
         return replace(outcome, arguments=arguments)
 
     def undo(self, action_id: str) -> bool:
@@ -1559,13 +1561,14 @@ def _from_answer(
     answer: Any,
     tool: str = FILES_TOOL,
     first_source: int = 1,
+    question: str = "",
 ) -> ToolOutcome:
     if not isinstance(answer, dict):
         return _error(op.name, path, "Sandro sent an answer Gloxi does not understand")
     code = str(answer.get("code", ""))
     message = str(answer.get("message", ""))
     if answer.get("decision") == "allowed" and code == "allowed":
-        result = _fit(answer.get("result"))
+        result = _fit(answer.get("result"), question)
         cut = result is not answer.get("result")
         if not op.external:
             payload = {"status": "done", "result": result}
@@ -2462,12 +2465,12 @@ def _scores(ops: dict[str, ProgramOperation], query: str) -> dict[str, int]:
     }
 
 
-def _fit(result: Any) -> Any:
+def _fit(result: Any, question: str = "") -> Any:
     text = _json(result)
     end = _room(text)
     if end >= len(text):
         return result
-    return {"preview": text[:end], "truncated": True}
+    return {"preview": excerpt(text, question, end), "truncated": True}
 
 
 def _room(text: str) -> int:

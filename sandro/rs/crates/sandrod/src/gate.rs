@@ -1419,37 +1419,50 @@ impl Gate {
     /// What the dialog shows besides the summary: the facts the operation's
     /// `preview` gives about it (ADR 0012, section 5), then, for R4 and for a
     /// changed operation, the exact arguments.
-    fn content(&self, request: &ActionRequest, op: &Operation, exact: bool) -> Option<Value> {
-        let mut out = op
-            .preview
-            .as_deref()
-            .map(|name| self.preview(request, name))
-            .unwrap_or_default();
+    /// `Err` is the preview's word that the action cannot happen (#1117).
+    fn content(
+        &self,
+        request: &ActionRequest,
+        op: &Operation,
+        exact: bool,
+    ) -> Result<Option<Value>, String> {
+        let mut out = match op.preview.as_deref() {
+            Some(name) => self.preview(request, name)?,
+            None => Map::new(),
+        };
         if exact {
             for (k, v) in &request.arguments {
                 out.insert(k.clone(), v.clone());
             }
         }
-        (exact || !out.is_empty()).then_some(Value::Object(out))
+        Ok((exact || !out.is_empty()).then_some(Value::Object(out)))
     }
 
     /// Runs the R0 `preview` operation with the arguments it takes (from the
     /// server's own schema) and keeps a few short lines of what it says. It
     /// goes to the person only, never to Gloxi. A preview that fails says so
-    /// in the dialog; the person decides without it.
-    fn preview(&self, request: &ActionRequest, name: &str) -> Map<String, Value> {
+    /// in the dialog; the person decides without it. A preview that takes
+    /// `change` is told which operation is asked for, and may answer
+    /// `impossible`, which is returned as the error.
+    fn preview(&self, request: &ActionRequest, name: &str) -> Result<Map<String, Value>, String> {
         let takes: Option<Vec<String>> = self.tools.entry(&request.tool, name).and_then(|e| {
             e.get("inputSchema")?
                 .get("properties")?
                 .as_object()
                 .map(|p| p.keys().cloned().collect())
         });
-        let arguments = request
+        let mut arguments: Map<String, Value> = request
             .arguments
             .iter()
             .filter(|(k, _)| takes.as_ref().is_none_or(|t| t.contains(k)))
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect();
+        if takes
+            .as_ref()
+            .is_some_and(|t| t.iter().any(|k| k == "change"))
+        {
+            arguments.insert("change".into(), json!(request.operation));
+        }
         let probe = ActionRequest {
             operation: name.to_owned(),
             arguments,
@@ -1458,6 +1471,9 @@ impl Gate {
         let mut out = Map::new();
         match self.tools.execute(&probe) {
             Ok(said) => {
+                if let Some(why) = said.get("impossible").and_then(Value::as_str) {
+                    return Err(short(why));
+                }
                 let facts = said.get("facts").filter(|f| f.is_object()).unwrap_or(&said);
                 match facts.as_object() {
                     Some(lines) => {
@@ -1477,7 +1493,7 @@ impl Gate {
                 );
             }
         }
-        out
+        Ok(out)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1491,8 +1507,12 @@ impl Gate {
         level: Level,
         once: bool,
     ) -> Result<Outcome, JournalError> {
-        let mut content =
-            self.content(request, op, level >= Level::R4 || once || op.show_arguments);
+        let exact = level >= Level::R4 || once || op.show_arguments;
+        let mut content = match self.content(request, op, exact) {
+            Ok(content) => content,
+            // Nothing to ask about (#1117).
+            Err(why) => return Ok(Outcome::new(id, false, a.level, "tool_error", why)),
+        };
         // Asked again because the program changed it: show how it reads now.
         if once {
             let entry = self.tools.entry(&request.tool, &request.operation);
@@ -2013,6 +2033,10 @@ pub(crate) mod tests {
             None
         }
         fn entry(&self, tool: &str, operation: &str) -> Option<Value> {
+            if tool == "org.vilna.mcp.files" && operation == "describe" {
+                return Some(json!({"name": "describe", "inputSchema": {"type": "object",
+                    "properties": {"path": {"type": "string"}, "change": {"type": "string"}}}}));
+            }
             (tool == APPS && operation == "describe").then(|| {
                 json!({"name": "describe", "inputSchema": {"type": "object", "properties":
                     {"app_id": {"type": "string"}, "remote": {"type": "string"}}}})
@@ -2021,6 +2045,13 @@ pub(crate) mod tests {
         fn execute(&self, request: &ActionRequest) -> Result<Value, String> {
             // The files tool's preview with nothing to tell.
             if request.tool == "org.vilna.mcp.files" && request.operation == "describe" {
+                let path = request.arguments.get("path").and_then(Value::as_str);
+                if path.is_some_and(|p| p.ends_with("gone.txt")) {
+                    let change = request.arguments.get("change").and_then(Value::as_str);
+                    return Ok(
+                        json!({"impossible": format!("no file to {}", change.unwrap_or("?"))}),
+                    );
+                }
                 return Ok(json!({"facts": {}}));
             }
             if request.tool == APPS {
@@ -3187,6 +3218,16 @@ pub(crate) mod tests {
                 .any(|r| r.text().contains("content read earlier")),
             "{q:?}"
         );
+    }
+
+    #[test]
+    fn what_cannot_happen_is_refused_without_a_question() {
+        let (g, asked, docs) = recording_gate("impossible");
+        let mut s = Session::default();
+        let o = g.handle(&files("write", &docs.join("gone.txt")), &mut s);
+        assert_eq!((o.allowed, o.code), (false, "tool_error"), "{o:?}");
+        assert_eq!(o.message, "no file to write");
+        assert!(asked.lock().expect("lock").is_empty());
     }
 
     fn apps(operation: &str, arguments: Value) -> ActionRequest {
