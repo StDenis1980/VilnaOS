@@ -343,50 +343,80 @@ def _fold_label(text: str) -> str:
     return " ".join(text.split())
 
 
-def _distance(a: str, b: str, limit: int) -> int:
+def _within(a: str, b: str, limit: int) -> bool:
+    """Whether at most ``limit`` edits turn ``a`` into ``b``."""
     if abs(len(a) - len(b)) > limit:
-        return limit + 1
+        return False
     prev = list(range(len(b) + 1))
     for i, ca in enumerate(a, 1):
         cur = [i]
         for j, cb in enumerate(b, 1):
             cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        if min(cur) > limit:  # later rows are never smaller
+            return False
         prev = cur
-    return prev[-1]
+    return prev[-1] <= limit
 
 
-def _near(segment: str, cue: str) -> bool:
+def _form(text: str) -> tuple[str, str]:
+    """``text`` folded, with and without spaces."""
+    folded = _fold_label(text)
+    return folded, folded.replace(" ", "")
+
+
+def _near(segment: tuple[str, str], cue: tuple[str, str]) -> bool:
     """Whether ``segment`` is ``cue`` with OCR damage (spacing, look-alikes, one edit)."""
-    seg, c = _fold_label(segment), _fold_label(cue)
-    if seg.replace(" ", "") == c.replace(" ", ""):
+    (seg, seg_tight), (c, c_tight) = segment, cue
+    if seg_tight == c_tight:
         return True
     limit = 1 if len(c) < 16 else 2
-    if _distance(seg, c, limit) <= limit:
-        return True
-    return _distance(seg.replace(" ", ""), c.replace(" ", ""), limit) <= limit
+    return _within(seg, c, limit) or _within(seg_tight, c_tight, limit)
+
+
+def _cues_by_width() -> dict[int, list[tuple[str, str]]]:
+    """For a segment of so many words, the total words it is compared with."""
+    widths: dict[int, list[tuple[str, str]]] = {}
+    for cue in _TOTAL:
+        if len(cue) < _DAMAGED_MIN:
+            continue
+        n = len(cue.split())
+        form = _form(cue)
+        for width in {max(1, n - 1), n, n + 1}:
+            widths.setdefault(width, []).append(form)
+    return widths
+
+
+_DAMAGED_CUES = _cues_by_width()
+_NOT_TOTAL_FORMS = tuple(map(_form, _NOT_TOTAL))
 
 
 def _damaged_total_lines(lines: list[str]) -> list[int]:
     """Indexes of lines that carry a damaged, unreadable label of the total."""
+    # A long line repeats its words: each segment is compared only once.
+    seen: dict[tuple[int, str], bool] = {}
+
+    def damaged(width: int, segment: str) -> bool:
+        key = (width, segment)
+        if key not in seen:
+            form = _form(segment)
+            # A label of the sum before tax is not a damaged total label.
+            seen[key] = any(_near(form, cue) for cue in _DAMAGED_CUES[width]) and not any(
+                _near(form, other) for other in _NOT_TOTAL_FORMS
+            )
+        return seen[key]
+
     found = []
-    cues = [c for c in _TOTAL if len(c) >= _DAMAGED_MIN]
     for at, line in enumerate(lines):
         low = line.lower()
         if any(cue in low for cue in _TOTAL):
             continue
         words = _fold_label(line).split()
-        hit = False
-        for cue in cues:
-            n = len(cue.split())
-            for width in {max(1, n - 1), n, n + 1}:
-                for i in range(len(words) - width + 1):
-                    segment = " ".join(words[i : i + width]).strip(":;.,|«»\"'()")
-                    # A label of the sum before tax is not a damaged total label.
-                    if any(_near(segment, n) for n in _NOT_TOTAL):
-                        continue
-                    if segment and _near(segment, cue):
-                        hit = True
-        if hit:
+        segments = (
+            (width, " ".join(words[i : i + width]).strip(":;.,|«»\"'()"))
+            for width in _DAMAGED_CUES
+            for i in range(len(words) - width + 1)
+        )
+        if any(segment and damaged(width, segment) for width, segment in segments):
             found.append(at)
     return found
 
@@ -419,7 +449,7 @@ def _clean_money(text: str) -> list[str]:
         before = text[: m.start()].rstrip()
         after = text[m.end() :]
         # "l2 000,00": a misread piece of the number right before it.
-        if before and _ocr_piece(before.split()[-1].strip(":;,(")):
+        if before and _ocr_piece(before.rsplit(maxsplit=1)[-1].strip(":;,(")):
             continue
         # "l 040,00": a misread "1" standing apart from the rest of the number.
         if before and before[-1] in "lI|ОоO" and (len(before) == 1 or not before[-2].isalnum()):
@@ -429,7 +459,7 @@ def _clean_money(text: str) -> list[str]:
         # "EUR 1,O29.99": the match stops before the misread part.
         if re.match(r"[.,]\d*[A-Za-zОоІі|]\w*\d|[.,][A-Za-zОоІі|]\w*\d", after):
             continue
-        if re.match(r"[ \u00a0\u202f]\S*\d", after) and _ocr_piece(after.split()[0]):
+        if re.match(r"[ \u00a0\u202f]\S*\d", after) and _ocr_piece(after.split(maxsplit=1)[0]):
             continue
         hits.append(m.group())
     return hits
@@ -447,8 +477,8 @@ def _loose(lines: list[str]) -> list[str]:
     found = _values(lines, _TOTAL_LOOSE, _MONEY)
     # A misread sum ("l 040,00") is not shown as a part of itself.
     if any(_damaged_sum(line) for line in lines if any(c in line.lower() for c in _TOTAL_LOOSE)):
-        found = [v for v in found if not _damaged_sum(v)]
-        found = [v for v in found if any(v in _clean_money(line) for line in lines)]
+        clean = {m for line in lines for m in _clean_money(line)}
+        found = [v for v in found if not _damaged_sum(v) and v in clean]
     sums = [_amount(m) for line in lines for m in _MONEY.findall(line)]
     return [v for v in found if not any(_amount(v) < s <= _amount(v) * _MAX_TAX for s in sums)]
 
@@ -770,14 +800,17 @@ def _sum_with_tax_named(lines: list[str]) -> bool:
     """Whether a line names the sum with the tax, read or not."""
     for line in lines:
         for text in (line, _fold_label(line)):
+            # "IVA incluido": the tax is part of the sum.
+            if _INCLUDED_MARK.search(text):
+                continue
             for m in _WITH_TAX.finditer(text):
-                before = text[: m.start()].lower()
-                if re.search(r"(?:без|bez)\s*$", before) or before.endswith(("бе", "be")):
+                # A few characters are enough to see "без" or "bez" before it.
+                before = text[max(0, m.start() - 8) : m.start()].lower()
+                if before.rstrip().endswith(("без", "bez")) or before.endswith(("бе", "be")):
                     continue  # "без ПДВ": no tax, not a sum with the tax
-                if _INCLUDED_MARK.search(text):
-                    continue  # "IVA incluido": the tax is part of the sum
+                # A column title "Wartość brutto", not a sum.
                 if _COLUMN_TITLES.search(line) and not _MONEY.search(line):
-                    continue  # a column title "Wartość brutto", not a sum
+                    break
                 return True
     return False
 
@@ -810,9 +843,13 @@ def _fallback_before_tax(lines: list[str], totals: list[str]) -> bool:
     return _tax_added(lines) and not _tax_inside(lines)
 
 
+# A very long run of spaces makes some patterns slow; a few say as much.
+_LONG_GAP = re.compile(r"(\s{8})\s+")
+
+
 def from_text(text: str) -> Bill | None:
     """The bill in a text, or None."""
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    lines = [_LONG_GAP.sub(r"\1", line.strip()) for line in text.splitlines() if line.strip()]
     # Sums that disagree leave the total out; the loose words do not settle them.
     totals, damaged = _total_lines(lines)
     labelled = any(cue in line.lower() for line in lines for cue in _TOTAL)
