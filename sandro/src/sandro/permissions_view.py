@@ -297,6 +297,8 @@ def outcome_text(action: Action) -> str:
             "denied_user": _("You said no"),
             "denied_forbidden": _("Not allowed at all"),
             "denied_timeout": _("Nobody answered in time"),
+            # Nobody was asked: the file was not there, for example (#1117).
+            "tool_error": _("It could not be done"),
         }.get(action.code or "", _("Sandro did not allow it"))
     if action.ok is False:
         return _("Allowed, but the tool failed")
