@@ -282,3 +282,16 @@ def test_two_files_of_one_name_are_asked_about_and_the_picked_one_is_read() -> N
     assert paths[1] in said
     assert ask(conv, "2") == "It lists milk."
     assert sandro.calls[-1]["arguments"]["path"] == paths[1]
+
+
+@pytest.mark.parametrize(
+    "question", ["What is in /home/u/Documents/a.txt?", "Read /home/u/a.txt and /home/u/b.txt"]
+)
+def test_the_persons_words_stand_after_what_a_file_says(question: str) -> None:
+    sandro = _Folder([], text="Open on Tuesday.")
+    server = ScriptedLlamaServer("It gives the hours.")
+    ask(conversation(server, tools(Connector(sandro))), question)
+    reads = [m["content"] for m in server.requests[0]["messages"] if m["role"] == "tool"]
+    # After the last file, and only there (#1151).
+    assert reads[-1].index("Open on Tuesday.") < reads[-1].rindex(question)
+    assert not any(question in content for content in reads[:-1])
