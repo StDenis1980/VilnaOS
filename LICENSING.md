@@ -32,7 +32,7 @@
 | Ілюстрації сторінок «Шар безпеки» і «ШІ у Vilna» (SVG) | `site/public/assets/shar-bezpeky.svg`, `shi-u-vilna.svg`, `sandro-badge.svg` |
 | Токени руху | `docs/design/motion/` |
 | Знак шару безпеки Sandro (хвиля 4) | `docs/design/sandro/`, копія `sandro-symbolic.svg` у `sandro/src/sandro/data/icons/` |
-| Шпалери (вектор і JPEG) | `docs/design/wallpapers/`, `obs/packages/vilna-backgrounds/*.jpg` |
+| Шпалери (вектор і JPEG) | `docs/design/wallpapers/`, `obs/packages/vilna-backgrounds/*.jpg`, `site/public/assets/blavet-cover.jpg` |
 | Картинки для попереднього перегляду посилань (зі шпалер і знака Blavet) | `site/public/assets/og/` |
 
 Логотип Vilna, сова Gloxi в основі станів і шрифти до цього переліку не входять.

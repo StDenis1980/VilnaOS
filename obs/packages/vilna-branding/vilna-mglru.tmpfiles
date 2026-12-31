@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# On 8 GB with the local model kept in memory, the desktop could stand still for
+# minutes and the kernel killed nothing (VM, VilnaOS #1094). The multi-gen LRU
+# with min_ttl_ms makes the kernel kill a program when it cannot keep the pages
+# used in the last moment. 300 ms rather than 1000: both ended the freeze, and
+# a lower value should kill too early less often (not measured).
+w /sys/kernel/mm/lru_gen/enabled - - - - y
+w /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 300

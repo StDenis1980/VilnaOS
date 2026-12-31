@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.48
+Version:        0.49
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -59,6 +59,12 @@ Source46:       vilna-clock-rescue.service
 Source47:       vilna-clock-rescue.timer
 Source48:       vilna-update-size
 Source49:       vilna-update-size.service
+Source50:       vilna-mglru.tmpfiles
+Source51:       50-vilna-shell-user-service.conf
+Source52:       50-vilna-shell-user.slice.conf
+Source53:       50-vilna-shell-user-uid.slice.conf
+Source54:       50-vilna-shell-session.slice.conf
+Source55:       50-vilna-shell.conf
 BuildRequires:  systemd-rpm-macros
 # gio-branding-Vilna: libgio requires "gio-branding = its own version", so
 # OBS rebuilds this package when GLib changes (as for openSUSE's branding).
@@ -270,6 +276,14 @@ install -D -m 0644 %{SOURCE41} %{buildroot}%{_datadir}/vilna/settings-words.toml
 install -D -m 0644 %{SOURCE42} %{buildroot}%{_sysconfdir}/gnome_defaults.conf
 install -D -m 0644 %{SOURCE43} %{buildroot}%{_prefix}/etc/distrobox/distrobox.conf
 
+# Memory running short (VilnaOS #1094): the multi-gen LRU and GNOME Shell.
+install -D -m 0644 %{SOURCE50} %{buildroot}%{_tmpfilesdir}/vilna-mglru.conf
+install -D -m 0644 %{SOURCE51} %{buildroot}%{_unitdir}/user@.service.d/50-vilna-shell.conf
+install -D -m 0644 %{SOURCE52} %{buildroot}%{_unitdir}/user.slice.d/50-vilna-shell.conf
+install -D -m 0644 %{SOURCE53} %{buildroot}%{_unitdir}/user-.slice.d/50-vilna-shell.conf
+install -D -m 0644 %{SOURCE54} %{buildroot}%{_userunitdir}/session.slice.d/50-vilna-shell.conf
+install -D -m 0644 %{SOURCE55} %{buildroot}%{_userunitdir}/org.gnome.Shell@.service.d/50-vilna-shell.conf
+
 # Everyday words for the search of GNOME Settings, put back after an update
 # of a panel. It also runs when this package is installed after the panels.
 %transfiletriggerin -n gnome-branding-Vilna -- %{_datadir}/applications
@@ -338,6 +352,17 @@ install -D -m 0644 %{SOURCE43} %{buildroot}%{_prefix}/etc/distrobox/distrobox.co
 %dir %{_datadir}/vilna/ptyxis
 %{_datadir}/vilna/ptyxis/vilna.palette
 %{_datadir}/user-tmpfiles.d/vilna-ptyxis.conf
+%{_tmpfilesdir}/vilna-mglru.conf
+%dir %{_unitdir}/user@.service.d
+%{_unitdir}/user@.service.d/50-vilna-shell.conf
+%dir %{_unitdir}/user.slice.d
+%{_unitdir}/user.slice.d/50-vilna-shell.conf
+%dir %{_unitdir}/user-.slice.d
+%{_unitdir}/user-.slice.d/50-vilna-shell.conf
+%dir %{_userunitdir}/session.slice.d
+%{_userunitdir}/session.slice.d/50-vilna-shell.conf
+%dir %{_userunitdir}/org.gnome.Shell@.service.d
+%{_userunitdir}/org.gnome.Shell@.service.d/50-vilna-shell.conf
 
 %files -n systemd-presets-branding-Vilna
 %{_presetdir}/87-default-Vilna.preset
@@ -370,6 +395,9 @@ install -D -m 0644 %{SOURCE43} %{buildroot}%{_prefix}/etc/distrobox/distrobox.co
 %attr(0750,root,root) %dir %{_sysconfdir}/firewalld
 %attr(0750,root,root) %dir %{_sysconfdir}/firewalld/zones
 %config(noreplace) %{_sysconfdir}/firewalld/zones/public.xml
+
+%post -n gnome-branding-Vilna
+%tmpfiles_create %{_tmpfilesdir}/vilna-mglru.conf
 
 %post -n NetworkManager-branding-Vilna
 %tmpfiles_create %{_tmpfilesdir}/vilna-dns.conf

@@ -1669,10 +1669,10 @@
       "text": "Aktualizace se nainstaluje do samostatného snímku systému a projeví se po restartu. Pokud systém nenaběhne správně, Vilna se sama vrátí k předchozímu snímku; můžete ho také vybrat v zaváděcí nabídce."
     },
     {
-      "heading": "Počítač, který se zeptá, než cokoli udělá",
+      "heading": "Počítač, se kterým si můžete prostě povídat",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Systém se teprve staví. Asistenta Gloxi lze vyzkoušet už teď\n\nVilna OS je bezplatný systém místo Windows s asistentem Gloxi, který pracuje na vašem počítači, ne v cizím cloudu.\n\n Staňte se testerem Vyzkoušet Gloxi na Linuxu\n\n Máte Windows? Nechte nám e-mail : testery ze seznamu zveme, když se uvolní místa."
+      "text": "Systém se teprve staví. Asistenta Gloxi lze vyzkoušet už teď\n\nNapište vlastními slovy, co potřebujete. Gloxi běží na vašem počítači a zeptá se, než udělá něco rizikového. Vilna OS s ním bude bezplatnou náhradou Windows.\n\n Staňte se testerem\n\n Už máte Linux? Vyzkoušejte Gloxi hned\n\n Ukázkový rozhovor\n Zapni tmavý motiv\n\n Zapnula jsem tmavý motiv. Jestli chcete, vrátím ho zpět."
     },
     {
       "heading": "Projekt",
@@ -1891,10 +1891,10 @@
       "text": "Dies ist eine frühe Version zum Testen. Auf einem normalen Linux läuft Sandro in derselben Sandbox wie Gloxi, daher ist der Schutz schwächer als später in Vilna OS, wo Sandro ein eigener Systemdienst ist. Gib Gloxi keine Ordner, deren Verlust du dir nicht leisten kannst, und mach Sicherungen.\n\n Messungen: wie gut und wie schnell Gloxi arbeitet, auch die schwachen Ergebnisse"
     },
     {
-      "heading": "Ein Computer, der fragt, bevor er etwas tut",
+      "heading": "Ein Computer, mit dem man einfach reden kann",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Das System ist noch in Arbeit. Den Assistenten Gloxi kann man schon jetzt ausprobieren\n\nVilna OS ist ein kostenloses System anstelle von Windows, mit Gloxi, einem Assistenten, der auf Ihrem Computer arbeitet und nicht in einer fremden Cloud.\n\n Tester werden Gloxi unter Linux ausprobieren\n\n Sie nutzen Windows? Hinterlassen Sie Ihre E-Mail : Wir laden Tester von der Liste ein, sobald Plätze frei sind."
+      "text": "Das System ist noch in Arbeit. Den Assistenten Gloxi kann man schon jetzt ausprobieren\n\nSchreiben Sie in Alltagssprache, was Sie brauchen. Gloxi läuft auf Ihrem Computer und fragt, bevor es etwas Riskantes tut. Vilna OS wird damit ein kostenloser Ersatz für Windows.\n\n Tester werden\n\n Sie nutzen schon Linux? Gloxi jetzt ausprobieren\n\n Beispielgespräch\n Schalte das dunkle Design ein\n\n Ich habe das dunkle Design eingeschaltet. Auf Wunsch stelle ich es zurück."
     },
     {
       "heading": "Ein Update hat alles kaputt gemacht",
@@ -2149,10 +2149,10 @@
       "text": "Wenn sich etwas ändert, aktualisieren wir diese Seite; ihr ganzer Verlauf liegt im öffentlichen Repository. Zuletzt aktualisiert: 28. Dezember 2026."
     },
     {
-      "heading": "A computer that asks before it does anything",
+      "heading": "A computer you can simply talk to",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "The system is still being built. You can try the Gloxi assistant today\n\nVilna OS is a free system to use instead of Windows, with Gloxi, an assistant that works on your computer and not in someone else's cloud.\n\n Become a tester Try Gloxi on Linux\n\n On Windows? Leave your email : we invite testers from the list as places open."
+      "text": "The system is still being built. You can try the Gloxi assistant today\n\nSay what you need in everyday words. Gloxi works on your computer and asks before it does anything risky. Vilna OS with it will be a free replacement for Windows.\n\n Become a tester\n\n Already on Linux? Try Gloxi now\n\n Example conversation\n Turn on the dark theme\n\n I turned on the dark theme. I can change it back if you like."
     },
     {
       "heading": "An honest word about the Gloxi preview",
@@ -2761,10 +2761,10 @@
       "text": "Tienes derecho a acceder a tus datos, rectificarlos y suprimirlos, a limitar su tratamiento u oponerte a él, a la portabilidad y a retirar tu consentimiento.\n\n Para borrar tus informes, usa Vilna OS o Gloxi: envían los números de tus informes y el servidor los borra al momento. Si dejaste tu correo en una opinión, escríbenos desde él y la borraremos. Sin correo no podemos saber qué opinión es tuya, porque nada la vincula contigo; de todos modos se borra a los 90 días.\n\n Puedes presentar una reclamación ante la autoridad de protección de datos de tu país o ante la Agencia Española de Protección de Datos (AEPD) ."
     },
     {
-      "heading": "Un ordenador que pregunta antes de hacer nada",
+      "heading": "Un ordenador con el que simplemente puedes hablar",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "El sistema aún está en desarrollo. El asistente Gloxi ya se puede probar\n\nVilna OS es un sistema gratuito para usar en lugar de Windows, con Gloxi, un asistente que trabaja en tu ordenador y no en una nube ajena.\n\n Ser probador Probar Gloxi en Linux\n\n ¿Usas Windows? Déjanos tu correo : invitamos a probadores de la lista cuando hay plazas."
+      "text": "El sistema aún está en desarrollo. El asistente Gloxi ya se puede probar\n\nEscribe lo que necesitas con tus propias palabras. Gloxi funciona en tu ordenador y pregunta antes de hacer algo arriesgado. Vilna OS con él será un sustituto gratuito de Windows.\n\n Ser probador\n\n ¿Ya usas Linux? Prueba Gloxi ahora\n\n Conversación de ejemplo\n Activa el tema oscuro\n\n He activado el tema oscuro. Si quieres, lo dejo como estaba."
     },
     {
       "heading": "Una actualización lo ha roto todo",
@@ -3067,10 +3067,10 @@
       "text": "Sur un Linux ordinaire, Sandro fonctionne dans le même bac à sable que Gloxi et n'offre pas les garanties qu'il aura dans Vilna OS. Les signalements sur cette limite restent les bienvenus.\n\n Pour les outils : security.txt (RFC 9116) et SECURITY.md ."
     },
     {
-      "heading": "Un ordinateur qui demande avant d'agir",
+      "heading": "Un ordinateur auquel on peut simplement parler",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Le système est encore en construction. L'assistant Gloxi peut déjà être essayé\n\nVilna OS est un système gratuit à utiliser à la place de Windows, avec Gloxi, un assistant qui travaille sur votre ordinateur et non dans le cloud d'un autre.\n\n Devenir testeur Essayer Gloxi sous Linux\n\n Vous êtes sous Windows ? Laissez votre e-mail : nous invitons des testeurs de la liste quand des places se libèrent."
+      "text": "Le système est encore en construction. L'assistant Gloxi peut déjà être essayé\n\nÉcrivez ce qu'il vous faut avec vos mots. Gloxi fonctionne sur votre ordinateur et demande avant de faire quoi que ce soit de risqué. Avec lui, Vilna OS sera un remplaçant gratuit de Windows.\n\n Devenir testeur\n\n Déjà sous Linux ? Essayez Gloxi maintenant\n\n Exemple de conversation\n Active le thème sombre\n\n J'ai activé le thème sombre. Je peux revenir en arrière si vous voulez."
     },
     {
       "heading": "Une mise à jour a tout cassé",
@@ -3427,10 +3427,10 @@
       "text": "Ogni aggiornamento va in un’istantanea separata del sistema e ha effetto dopo il riavvio. Se il sistema non si avvia correttamente, Vilna torna da sola all’istantanea precedente; puoi anche sceglierla nel menu di avvio."
     },
     {
-      "heading": "Un computer che chiede prima di fare qualsiasi cosa",
+      "heading": "Un computer con cui si può semplicemente parlare",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Il sistema è ancora in costruzione. L'assistente Gloxi si può già provare\n\nVilna OS è un sistema gratuito da usare al posto di Windows, con Gloxi, un assistente che lavora sul tuo computer e non nel cloud di altri.\n\n Diventare tester Prova Gloxi su Linux\n\n Usi Windows? Lascia la tua email : invitiamo i tester della lista quando si liberano posti."
+      "text": "Il sistema è ancora in costruzione. L'assistente Gloxi si può già provare\n\nScrivete con parole vostre che cosa vi serve. Gloxi funziona sul vostro computer e chiede prima di fare qualcosa di rischioso. Con lui Vilna OS sarà un sostituto gratuito di Windows.\n\n Diventare tester\n\n Usate già Linux? Provate Gloxi ora\n\n Conversazione di esempio\n Attiva il tema scuro\n\n Ho attivato il tema scuro. Se volete, rimetto com'era."
     },
     {
       "heading": "Una parola sincera sull'anteprima di Gloxi",
@@ -3613,10 +3613,10 @@
       "text": "Vilna laidas vadiname gėlių vardais. Rugiagėlė ir tulžys turi Vilna spalvas: mėlyną, oranžinę ir auksinę. Kiekviena laida turi savo ženklą, o Vilna logotipas ir pelėda Gloxi lieka tie patys."
     },
     {
-      "heading": "Kompiuteris, kuris paklausia prieš ką nors darydamas",
+      "heading": "Kompiuteris, su kuriuo galima tiesiog pasikalbėti",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Sistema dar kuriama. Padėjėją Gloxi galima išbandyti jau dabar\n\nVilna OS yra nemokama sistema vietoj Windows su padėjėju Gloxi, kuris veikia jūsų kompiuteryje, o ne svetimame debesyje.\n\n Tapti testuotoju Išbandyti Gloxi su Linux\n\n Turite Windows? Palikite el. paštą : testuotojus iš sąrašo kviečiame, kai atsiranda vietų."
+      "text": "Sistema dar kuriama. Padėjėją Gloxi galima išbandyti jau dabar\n\nParašykite savais žodžiais, ko reikia. Gloxi veikia jūsų kompiuteryje ir paklausia prieš darydamas ką nors rizikingo. Su juo Vilna OS bus nemokamas Windows pakaitalas.\n\n Tapti testuotoju\n\n Jau turite Linux? Išbandykite Gloxi dabar\n\n Pokalbio pavyzdys\n Įjunk tamsią temą\n\n Įjungiau tamsią temą. Jei norite, grąžinsiu, kaip buvo."
     },
     {
       "heading": "Kontaktai",
@@ -3895,10 +3895,10 @@
       "text": "Blavet jest w przygotowaniu. Wersja alfa planowana jest do stycznia 2028 roku. Prace można śledzić w otwartym kodzie.\n\n Kod"
     },
     {
-      "heading": "Komputer, który pyta, zanim cokolwiek zrobi",
+      "heading": "Komputer, z którym można po prostu porozmawiać",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "System jest jeszcze w budowie. Asystenta Gloxi można wypróbować już teraz\n\nVilna OS to darmowy system zamiast Windows z asystentem Gloxi, który działa na Twoim komputerze, a nie w cudzej chmurze.\n\n Zostań testerem Wypróbuj Gloxi na Linuksie\n\n Masz Windows? Zostaw e-mail : zapraszamy testerów z listy, gdy zwalniają się miejsca."
+      "text": "System jest jeszcze w budowie. Asystenta Gloxi można wypróbować już teraz\n\nNapisz zwykłymi słowami, czego potrzebujesz. Gloxi działa na twoim komputerze i pyta, zanim zrobi coś ryzykownego. Vilna OS z nim będzie darmowym zamiennikiem Windows.\n\n Zostań testerem\n\n Masz już Linuksa? Wypróbuj Gloxi teraz\n\n Przykładowa rozmowa\n Włącz ciemny motyw\n\n Włączyłam ciemny motyw. Jeśli chcesz, przywrócę poprzedni."
     },
     {
       "heading": "Kontakt",
@@ -4363,10 +4363,10 @@
       "text": "Păreri și rapoarte de erori: consimțământul dumneavoastră (art. 6 alin. (1) lit. (a) GDPR). Îl puteți retrage oricând; asta nu afectează ce a fost trimis înainte.\n\n Funcționarea sigură a site-ului: interesul nostru legitim de a-l administra (art. 6 alin. (1) lit. (f) GDPR). Găzduirea nu păstrează adrese IP."
     },
     {
-      "heading": "Un calculator care întreabă înainte să facă ceva",
+      "heading": "Un computer cu care poți pur și simplu să vorbești",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Sistemul este încă în lucru. Asistentul Gloxi poate fi încercat deja\n\nVilna OS este un sistem gratuit de folosit în locul Windows, cu Gloxi, un asistent care lucrează pe calculatorul tău, nu în cloudul altcuiva.\n\n Deveniți tester Încearcă Gloxi pe Linux\n\n Ai Windows? Lasă-ne e-mailul : invităm testeri de pe listă când apar locuri."
+      "text": "Sistemul este încă în lucru. Asistentul Gloxi poate fi încercat deja\n\nScrie în cuvintele tale de ce ai nevoie. Gloxi rulează pe computerul tău și întreabă înainte să facă ceva riscant. Cu el, Vilna OS va fi un înlocuitor gratuit pentru Windows.\n\n Deveniți tester\n\n Ai deja Linux? Încearcă Gloxi acum\n\n Exemplu de conversație\n Pornește tema întunecată\n\n Am pornit tema întunecată. Dacă vrei, o pun cum era."
     },
     {
       "heading": "Vilna Blavet",
@@ -4549,10 +4549,10 @@
       "text": "Blavet у розробці. Альфу заплановано до січня 2028 року. За роботою можна стежити у відкритому коді.\n\n Код"
     },
     {
-      "heading": "Комп'ютер, який питає, перш ніж щось зробити",
+      "heading": "Комп'ютер, з яким можна просто поговорити",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Система ще в розробці. Помічника Gloxi можна спробувати вже зараз\n\nVilna OS — безкоштовна система замість Windows із помічником Gloxi, який працює на вашому комп'ютері, а не в чужій хмарі.\n\n Стати тестером Спробувати Gloxi на Linux\n\n У вас Windows? Залиште пошту : запрошуємо тестерів із черги, коли з'являється місце."
+      "text": "Система ще в розробці. Помічника Gloxi можна спробувати вже зараз\n\nНапишіть, що треба, звичайними словами. Gloxi працює на вашому комп'ютері й питає, перш ніж зробити щось ризиковане. Vilna OS із ним буде безкоштовною заміною Windows.\n\n Стати тестером\n\n Уже маєте Linux? Спробуйте Gloxi зараз\n\n Приклад розмови\n Увімкни темну тему\n\n Увімкнула темну тему. Якщо треба, поверну, як було."
     },
     {
       "heading": "Контакт",

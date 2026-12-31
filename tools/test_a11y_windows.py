@@ -35,6 +35,7 @@ CHECKED = {
     "cloudfolders/src/vilna_cloudfolders/gui.py": OWN,
     "debapps/src/vilna_deb/window.py": OWN,
     "erase/src/vilna_erase/gui.py": OWN,
+    "pdfsearch/src/vilna_pdf_search/gui.py": OWN,
     "gloxi/src/gloxi/gui/dictation.py": OWN,
     "gloxi/src/gloxi/gui/memory_dialog.py": OWN,
     "gloxi/src/gloxi/gui/memory_import_dialog.py": OWN,
@@ -98,6 +99,7 @@ SCREENS = {
     "feedback": ("feedback", "reports", "report", "conversation"),
     "debapps": ("working", "ask", "installed", "failed", "remove"),
     "erase": ("cannot erase", "erase", "erase:cancelled"),
+    "pdfsearch": ("choose", "done", "cancelled"),
     "welcome": ("card 1", "card 2", "card 3", "card 4"),
     "comfort": ("off", "on"),
 }  # fmt: skip

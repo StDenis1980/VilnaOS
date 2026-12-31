@@ -73,6 +73,8 @@ WorkingDirectory=/usr/share/vilna/models
 # The protection is soft: the kernel still takes this memory when nothing else
 # is left, and it does not change whom the OOM killer picks.
 MemoryLow=65%
+# The desktop goes first when both want the processor (VilnaOS #1094).
+CPUWeight=25
 Restart=on-failure
 RestartSec=5
 
