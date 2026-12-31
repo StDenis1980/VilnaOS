@@ -360,13 +360,13 @@ class MorningDigest:
         self.ui_lang = ui_lang
         self.now = now
 
-    def run(self, text: str) -> Iterator[str]:
-        lang = _lang(text, self.ui_lang)
-        say = SAY[lang]
-        reason = WHY.get(lang, WHY["en"])
+    def read(
+        self, steps: tuple[tuple[str, str, dict], ...], reason: str
+    ) -> tuple[dict[str, Any], bool]:
+        """Run the read-only ``steps``: the results by operation, and whether some were missed."""
         results: dict[str, Any] = {}
         missed = False
-        for tool, operation, arguments in STEPS:
+        for tool, operation, arguments in steps:
             name = self.tools.function_for(tool, operation)
             if not name:
                 missed = True  # a program that is off or not installed: say so, once
@@ -379,6 +379,12 @@ class MorningDigest:
                 results[operation] = outcome.result
             else:
                 missed = True
+        return results, missed
+
+    def run(self, text: str) -> Iterator[str]:
+        lang = _lang(text, self.ui_lang)
+        say = SAY[lang]
+        results, missed = self.read(STEPS, WHY.get(lang, WHY["en"]))
         lines = [say["head"]]
         if "list_events" in results:
             lines.append(_events(results["list_events"], say))
