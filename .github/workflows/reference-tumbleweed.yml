@@ -63,5 +63,5 @@ jobs:
             docker exec tw systemd-run --wait --pipe --quiet -p User=person -p PrivateNetwork=yes \
               -p "RestrictAddressFamilies=$families" -p "SystemCallFilter=@system-service" \
               -p "SystemCallFilter=~@privileged @resources" -p RuntimeMaxSec=8 \
-              sh -c 'exec kiwix-serve --address=127.0.0.1 --port=8123 /home/person/.local/share/vilna/reference/*.zim 2>&1' || echo "exit $?"
+              sh -c 'exec kiwix-serve --address=127.0.0.1 --port=8123 ~/.local/share/vilna/reference/*.zim 2>&1' || echo "exit $?"
           done
