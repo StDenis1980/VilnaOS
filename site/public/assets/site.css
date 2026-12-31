@@ -256,3 +256,30 @@ nav.site a.cta:hover { background: #17439f; color: #fff; }
 header.site .wrap { max-width: 1040px; padding-top: 8px; padding-bottom: 8px; }
 .menus, nav.site { gap: 16px; }
 @media (max-width: 700px) { .menus, nav.site { gap: 6px 14px; } }
+
+/* One look for every page: a soft head block as wide as the cover of the home page,
+   round buttons and soft cards. */
+.hero, .feature, .page-head {
+  width: min(1120px, calc(100vw - 24px)); margin: -28px 0 40px 50%; transform: translateX(-50%);
+  padding: 48px max(48px, calc((min(1120px, 100vw - 24px) - 828px) / 2)); border-radius: 32px;
+  background:
+    radial-gradient(640px 320px at 100% 0%, #dce6ff, transparent 70%),
+    radial-gradient(560px 280px at 0% 100%, #ffe7ad, transparent 70%),
+    #fdf6e6;
+}
+.hero.with-window { grid-template-columns: minmax(0, 1fr) 300px; }
+.hero .window-shot { margin: 0; }
+.hero .window-shot img { width: 100%; height: auto; box-shadow: 0 24px 56px rgb(23 32 51 / 18%); }
+h1 { letter-spacing: -.025em; line-height: 1.08; }
+h2 { letter-spacing: -.01em; }
+.card, .situation { border-radius: 22px; box-shadow: 0 12px 32px rgb(23 32 51 / 7%); }
+.button { border-radius: 999px; padding: 12px 26px; }
+nav.site a.cta { border-radius: 999px; }
+pre, .langs ul { border-radius: 16px; }
+form.feedback textarea, form.feedback input[type="email"], form.feedback input[type="text"]:not([name="website"]), form.feedback select { border-radius: 16px; }
+.sandro-badge { margin-left: auto; margin-right: auto; }
+@media (max-width: 700px) {
+  .hero, .feature, .page-head { margin-top: -36px; padding: 28px 20px; border-radius: 24px; }
+  .hero.with-window { grid-template-columns: minmax(0, 1fr); }
+  .hero .window-shot { max-width: 300px; }
+}
