@@ -1,6 +1,13 @@
 -------------------------------------------------------------------
 Wed Dec 30 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
+- Removing a person also removes what the system kept about them by
+  name or uid: fingerprints, lingering, timed and print jobs, the login
+  screen entry, temporary files, journal and crash dumps (VilnaOS).
+
+-------------------------------------------------------------------
+Wed Dec 30 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
 - The permission window takes no "allow" in its first 0.6 s or while the
   person is typing; "Always allow" only for reading (R0-R1)
 

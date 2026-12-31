@@ -5,3 +5,6 @@
 d /var/lib/gloxi 0755 root root -
 d /var/lib/sandro 0700 sandro sandro -
 d /var/lib/vilna-mcp-calendar 0755 root root -
+# Created when first used; here so that the same drop-in can open them.
+d /var/lib/fprint 0700 root root -
+d /var/lib/systemd/linger 0755 root root -
