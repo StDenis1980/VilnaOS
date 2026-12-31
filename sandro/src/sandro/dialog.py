@@ -630,6 +630,13 @@ def main() -> int:
         win.set_content(box)
         default.add_css_class("suggested-action")
         win.set_default_widget(default)
+        # Over another program's focus (the Gloxi panel is the Shell) Orca may
+        # say only the button that has the focus, not the window it is in: the
+        # question goes with that button too (#1115).
+        default.update_property(
+            [Gtk.AccessibleProperty.DESCRIPTION],
+            [spoken_facts([asked, *(readable_resource(str(r)) for r in resources[:10]), *notes])],
+        )
         default.grab_focus()
         win.present()
         play_consent_sound()

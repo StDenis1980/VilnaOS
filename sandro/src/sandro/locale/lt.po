@@ -333,6 +333,9 @@ msgstr "Gloxi klaus jūsų kiekvieną kartą."
 msgid "Gloxi's reason"
 msgstr "Gloxi paaiškinimas"
 
+msgid "It could not be done"
+msgstr "To padaryti nepavyko"
+
 msgid "Sandro did not allow it"
 msgstr "Sandro neleido"
 

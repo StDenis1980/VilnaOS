@@ -333,6 +333,9 @@ msgstr "Gloxi se vás zeptá pokaždé."
 msgid "Gloxi's reason"
 msgstr "Zdůvodnění od Gloxi"
 
+msgid "It could not be done"
+msgstr "Nešlo to provést"
+
 msgid "Sandro did not allow it"
 msgstr "Sandro to nepovolil"
 

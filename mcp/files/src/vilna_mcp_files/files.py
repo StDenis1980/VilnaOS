@@ -333,10 +333,7 @@ class Files:
     def create(self, path: str, text: str) -> dict:
         f = self.resolve(path)
         data = _encode(text)  # refused text leaves no undo copy behind
-        if f.exists() or f.is_symlink():
-            raise FilesError(f"{path} already exists")
-        if not f.parent.is_dir():
-            raise FilesError(f"folder {f.parent} does not exist")
+        self._can_create(f, path)
         backup = self._backup(f)
         try:
             self._write(f, data, new=True)
@@ -350,10 +347,7 @@ class Files:
         f = self.resolve(path)
         self._own(path)
         data = _encode(text)
-        if not f.is_file():
-            raise FilesError(f"{path} is not an existing file (use create)")
-        if not os.access(f, os.W_OK):
-            raise FilesError(f"{path} is read-only")
+        self._can_write(f, path)
         backup = self._backup(f)
         self._write(f, data)
         return {"path": str(f), "backup_id": backup}
@@ -361,10 +355,7 @@ class Files:
     def delete(self, path: str) -> dict:
         f = self.resolve(path)
         self._own(path)
-        if not f.is_file():
-            raise FilesError(f"{path} is not a file (folders are not deleted)")
-        if not os.access(f, os.W_OK):
-            raise FilesError(f"{path} is read-only")
+        self._can_delete(f, path)
         backup = self._backup(f)
         dir_fd = self._open_dir(f.parent)
         try:
@@ -372,6 +363,29 @@ class Files:
         finally:
             os.close(dir_fd)
         return {"path": str(f), "backup_id": backup}
+
+    # -- what an operation needs before it starts --------------------------
+
+    @staticmethod
+    def _can_create(f: Path, path: str) -> None:
+        if f.exists() or f.is_symlink():
+            raise FilesError(f"{path} already exists")
+        if not f.parent.is_dir():
+            raise FilesError(f"folder {f.parent} does not exist")
+
+    @staticmethod
+    def _can_write(f: Path, path: str) -> None:
+        if not f.is_file():
+            raise FilesError(f"{path} is not an existing file (use create)")
+        if not os.access(f, os.W_OK):
+            raise FilesError(f"{path} is read-only")
+
+    @staticmethod
+    def _can_delete(f: Path, path: str) -> None:
+        if not f.is_file():
+            raise FilesError(f"{path} is not a file (folders are not deleted)")
+        if not os.access(f, os.W_OK):
+            raise FilesError(f"{path} is read-only")
 
     # -- telling what a change will do -------------------------------------
 
@@ -383,9 +397,15 @@ class Files:
         sources: list[str] | None = None,
         destinations: list[str] | None = None,
         backup_id: str | None = None,
+        change: str | None = None,
     ) -> dict:
         """What ``write``, ``create``, ``delete`` (by ``path``) or ``move`` (by
-        ``folder``) would do, for Sandro to show before it asks. Changes nothing."""
+        ``folder``) would do, for Sandro to show before it asks. Changes nothing.
+
+        With ``change`` (the operation Sandro is about to ask for), an action
+        that cannot happen is answered ``{"impossible": why}``, so that nobody is
+        asked about it (#1117). Paths are resolved first: outside the allowed
+        folders the answer does not depend on what is there."""
         undo = change_preview.UNDO.format(days=f"{self.keep_seconds / 86400:g}")
         if backup_id is not None:
             return {"facts": self._describe_restore(path, backup_id)}
@@ -393,18 +413,28 @@ class Files:
             if not sources or not destinations or len(sources) != len(destinations):
                 raise FilesError("sources and destinations must be lists of the same length")
             root = self.resolve(folder)
-            return {
-                "facts": change_preview.moves(
-                    root,
-                    [self.resolve(s) for s in sources],
-                    [self.resolve(d) for d in destinations],
-                    undo,
-                )
-            }
+            froms = [self.resolve(s) for s in sources]
+            tos = [self.resolve(d) for d in destinations]
+            if change == "move":
+                try:
+                    self._move_pairs(folder, sources, destinations)
+                except FilesError as e:
+                    return {"impossible": str(e)}
+            return {"facts": change_preview.moves(root, froms, tos, undo)}
         if path is None:
             raise FilesError("path or folder is required")
         f = self.resolve(path)
         self._own(path)
+        check = {
+            "create": self._can_create,
+            "write": self._can_write,
+            "delete": self._can_delete,
+        }.get(change or "")
+        if check is not None:
+            try:
+                check(f, path)
+            except FilesError as e:
+                return {"impossible": str(e)}
         facts: dict = {
             "File": change_preview.clean(f.name),
             "Folder": change_preview.clean(str(f.parent)),
@@ -674,12 +704,10 @@ class Files:
                 h.update(chunk)
         return h.hexdigest()
 
-    def move(self, folder: str, sources: list[str], destinations: list[str]) -> dict:
-        """Move files inside ``folder``: ``sources[i]`` to ``destinations[i]``.
-
-        Nothing is overwritten and nothing is deleted. Either every move is done
-        or none is. The undo is a journal: ``restore`` with the returned backup_id.
-        """
+    def _move_pairs(
+        self, folder: str, sources: list[str], destinations: list[str]
+    ) -> tuple[Path, list[tuple[Path, Path]]]:
+        """Every move checked before the first one is made."""
         root = self.resolve(folder)
         if not root.is_dir():
             raise FilesError(f"{folder} is not a folder")
@@ -709,6 +737,15 @@ class Files:
             if dst.parent != root and dst.parent.exists() and not dst.parent.is_dir():
                 raise FilesError(f"{dst.parent} is not a folder")
             pairs.append((src, dst))
+        return root, pairs
+
+    def move(self, folder: str, sources: list[str], destinations: list[str]) -> dict:
+        """Move files inside ``folder``: ``sources[i]`` to ``destinations[i]``.
+
+        Nothing is overwritten and nothing is deleted. Either every move is done
+        or none is. The undo is a journal: ``restore`` with the returned backup_id.
+        """
+        root, pairs = self._move_pairs(folder, sources, destinations)
         root_fd = self._open_dir(root)
         made: list[str] = []
         done: list[tuple[Path, Path]] = []
