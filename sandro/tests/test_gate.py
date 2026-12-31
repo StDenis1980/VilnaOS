@@ -229,3 +229,21 @@ def test_a_named_place_is_not_asked_about_and_where_the_person_is_is(tmp_path):
     here = weather({})
     assert here.allowed and here.level == Level.R1
     assert len(env.confirmer.questions) == asked + 1
+
+
+def test_what_cannot_happen_is_refused_without_a_question(tmp_path):
+    env = Env(tmp_path, Answer.ONCE)
+    asked = []
+
+    def execute(req):
+        asked.append(req)
+        return {"impossible": "there is no such file"}
+
+    env.files.execute = execute
+    env.files.entry = lambda _name: {"inputSchema": {"properties": {"path": {}, "change": {}}}}
+    out = env.gate.handle(request(env, "write", env.docs / "gone.txt"), SessionState())
+    assert (out.code, out.message) == ("tool_error", "there is no such file")
+    assert out.to_json()["decision"] == "denied"
+    assert env.confirmer.questions == []
+    # Only the preview ran, told which change was meant.
+    assert [(r.operation, r.arguments["change"]) for r in asked] == [("describe", "write")]

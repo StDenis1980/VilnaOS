@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 31 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- describe says when a change cannot happen, so that Sandro does not ask
+  about it (VilnaOS #1117)
+
+-------------------------------------------------------------------
 Tue Nov 10 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - New operation restore_snapshot: puts files back from a Mitos

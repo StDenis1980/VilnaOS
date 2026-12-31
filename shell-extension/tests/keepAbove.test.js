@@ -141,3 +141,23 @@ test('with a screen reader the question takes the keyboard, or it goes unannounc
     appear(fakeWindow(SANDRO));
     assert.equal(activated.length, 0);
 });
+
+function typingInShell(text, idleMs, screenReader = () => false) {
+    const panel = startWithFocus(fakeWindow('org.gnome.TextEditor'), idleMs, () => 0, screenReader);
+    let grabbed = 0;
+    const field = {get_text: () => text, grab_key_focus: () => { grabbed++; }};
+    globalThis.stage = {get_key_focus: () => field};
+    panel.appear(fakeWindow(SANDRO));
+    delete globalThis.stage;
+    return {grabbed, activated: panel.activated};
+}
+
+test('the question does not break into a message being typed in the panel', () => {
+    assert.deepEqual(typingInShell('send it to', 100), {grabbed: 1, activated: []});
+});
+
+test('the question takes the keyboard after Enter, after a pause or with a screen reader', () => {
+    assert.equal(typingInShell('', 100).grabbed, 0);
+    assert.equal(typingInShell('send it to', 5000).grabbed, 0);
+    assert.equal(typingInShell('send it to', 100, () => true).grabbed, 0);
+});

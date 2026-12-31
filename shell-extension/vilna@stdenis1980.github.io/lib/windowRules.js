@@ -41,6 +41,16 @@ export function leavesKeyboard(previousRole, idleMs) {
 }
 
 /**
+ * Whether the dialog must give the keyboard back to a text field of the Shell
+ * itself (the Gloxi panel, the search field): the person is in the middle of
+ * typing there, with text not yet sent (#1095). Right after Enter the field is
+ * empty, so the question they are waiting for takes the keyboard.
+ */
+export function returnsToShellField(text, idleMs) {
+    return text.length > 0 && idleMs < TYPING_MS;
+}
+
+/**
  * Whether a window should be kept above all others.
  * The Sandro dialog always is: Gloxi above everything must never hide the
  * question Sandro is asking. Gloxi follows the person's setting, except while
