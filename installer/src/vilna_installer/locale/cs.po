@@ -209,6 +209,15 @@ msgstr "Sítě Wi-Fi"
 msgid "Look for networks again"
 msgstr "Hledat sítě znovu"
 
+msgid "Look for disks again"
+msgstr "Hledat disky znovu"
+
+msgid "Disks found: {count}"
+msgstr "Nalezené disky: {count}"
+
+msgid "No disks found."
+msgstr "Žádné disky nenalezeny."
+
 msgid "No Wi-Fi networks found."
 msgstr "Nebyly nalezeny žádné sítě Wi-Fi."
 

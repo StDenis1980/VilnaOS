@@ -209,6 +209,15 @@ msgstr "Wi-Fi sareak"
 msgid "Look for networks again"
 msgstr "Bilatu sareak berriro"
 
+msgid "Look for disks again"
+msgstr "Bilatu diskoak berriro"
+
+msgid "Disks found: {count}"
+msgstr "Aurkitutako diskoak: {count}"
+
+msgid "No disks found."
+msgstr "Ez da diskorik aurkitu."
+
 msgid "No Wi-Fi networks found."
 msgstr "Ez da Wi-Fi sarerik aurkitu."
 
