@@ -6,6 +6,13 @@ Thu Dec 31 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   (VilnaOS #1151).
 
 -------------------------------------------------------------------
+Thu Dec 31 13:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A long pasted text with a question about it no longer fails when Gloxi
+  adds Vilna's help to the message: the pasted text is cut to excerpts
+  (VilnaOS #1063).
+
+-------------------------------------------------------------------
 Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - A repeated passage of a stopped answer is not kept in the conversation, so
@@ -201,20 +208,20 @@ Thu Nov 26 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   installed Vilna (laptop, 26.11.2026); only the Flatpak had the owl.
 
 -------------------------------------------------------------------
-Tue Nov 24 18:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
-
-- vilna-llm.service and system.slice: MemoryLow=65% of the RAM instead of a
-  fixed 5G. On 6 GB the fixed 5G left the rest of the system ~1 GB and the
-  Live installer stalled (PSI full 47 %, 4.5 % with 65 %); on 8 GB 65 % is
-  ~5 GB and as good as before (VM, 24.11.2026).
-
--------------------------------------------------------------------
 Tue Nov 24 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - vilna-llm.service runs the local model on the graphics chip through
   Vulkan (--n-gpu-layers 99, Requires: libggml-vulkan, group render, Mesa
   shader cache in /var/cache/vilna-llm). Iris Xe, Qwen3 4B: prompt 44 ->
   141 tok/s, writing ~8.4 tok/s as before, ~1.15 GB more memory.
+
+-------------------------------------------------------------------
+Tue Nov 24 18:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- vilna-llm.service and system.slice: MemoryLow=65% of the RAM instead of a
+  fixed 5G. On 6 GB the fixed 5G left the rest of the system ~1 GB and the
+  Live installer stalled (PSI full 47 %, 4.5 % with 65 %); on 8 GB 65 % is
+  ~5 GB and as good as before (VM, 24.11.2026).
 
 -------------------------------------------------------------------
 Mon Nov 23 23:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
@@ -302,4 +309,3 @@ Mon Nov  2 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
 
 - Initial package: Gloxi 0.1 preview (terminal chat with a local
   model through llama-server)
-
