@@ -38,6 +38,7 @@ from typing import Any
 
 from gloxi import (
     city_cases,
+    file_read,
     mail_flow,
     morning_digest,
     recipes,
@@ -449,7 +450,8 @@ _ACTS = _CHANGES | {
 
 def detect(tools: FileTools, text: str, state: State | None = None) -> str | None:
     """The recipe a message starts, or None; a question only reads, it changes nothing."""
-    recipe = _detect_asked(tools, text, state)
+    # "meeting.docx" names a file, it is not about a meeting (#1111).
+    recipe = _detect_asked(tools, file_read.without_names(text), state)
     if recipe is None or not asks_how_to(text):
         return recipe
     folded = _folded_words(text)

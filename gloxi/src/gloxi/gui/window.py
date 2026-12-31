@@ -1076,7 +1076,12 @@ class ChatWindow(Adw.ApplicationWindow):
         if self.controller.busy:
             return False
         if self.sandro is None or self.tools is None:
-            self.show_note(_("Gloxi cannot read dropped files here yet."))
+            self.show_note(
+                _(
+                    "Gloxi cannot take dropped files here. Put the file into your Documents "
+                    "folder and ask about it by name."
+                )
+            )
             return False
         drop = sort_drop(f.get_path() and Path(f.get_path()) for f in value.get_files())
         if drop.skipped:
