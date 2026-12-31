@@ -180,6 +180,9 @@ OPERATIONS = {
         Operation("delete", "Delete a file (it can be restored)", {"path": _PATH}, False),
     )
 }
+# What the model is told where the title the person sees is too short: it said it
+# cannot read images and made no call (#1114).
+_MODEL_DESCRIPTIONS = {"read": "Read a file, a PDF, or the text in a photo or scan"}
 # Operations Gloxi runs itself, in fixed steps (gloxi.tidy_flow). ``move`` takes
 # lists, which a small model gets wrong: the model has its own, of one file.
 FLOW_OPERATIONS = {
@@ -795,7 +798,7 @@ class FileTools:
                     "type": "function",
                     "function": {
                         "name": f"files_{op.name}",
-                        "description": op.description,
+                        "description": _MODEL_DESCRIPTIONS.get(name, op.description),
                         "parameters": {
                             "type": "object",
                             "properties": params,

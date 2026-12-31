@@ -1597,8 +1597,8 @@ msgid "Gloxi can use only the programs you turn on here. Sandro asks you before 
 msgstr "Gloxi gali naudoti tik tas programas, kurias čia įjungiate. Sandro jūsų paklausia prieš įjungdamas bet kurią, o kiekvienas veiksmas vis tiek eina per jį. Žinutėje įvardykite programą, kad Gloxi rastų jos veiksmus."
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi cannot read dropped files here yet."
-msgstr "Čia Gloxi dar negali skaityti nutemptų failų."
+msgid "Gloxi cannot take dropped files here. Put the file into your Documents folder and ask about it by name."
+msgstr "Čia Gloxi nutemptų failų nepriima. Įdėkite failą į aplanką „Dokumentai“ ir paklauskite apie jį nurodydami pavadinimą."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
