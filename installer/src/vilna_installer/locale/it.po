@@ -242,6 +242,12 @@ msgstr "Scegli tu le partizioni nell'editor delle partizioni"
 msgid "Empty"
 msgstr "Vuoto"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Questo disco contiene dati senza tabella delle partizioni, quindi qui non si possono aggiungere partizioni."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Per usarlo, torna indietro e scegli di cancellare tutto il disco."
+
 msgid "{size} free"
 msgstr "{size} liberi"
 

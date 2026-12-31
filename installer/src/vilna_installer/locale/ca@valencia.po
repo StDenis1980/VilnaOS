@@ -242,6 +242,12 @@ msgstr "Tria les particions pel teu compte a l'editor de particions"
 msgid "Empty"
 msgstr "Buit"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Este disc conté dades sense taula de particions, de manera que ací no es pot afegir cap partició."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Per a usar-lo, torneu arrere i trieu esborrar tot el disc."
+
 msgid "{size} free"
 msgstr "{size} lliures"
 

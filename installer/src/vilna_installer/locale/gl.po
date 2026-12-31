@@ -242,6 +242,12 @@ msgstr "Escoller as particións pola túa conta no editor de particións"
 msgid "Empty"
 msgstr "Baleiro"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Este disco contén datos sen táboa de particións, polo que aquí non se pode engadir ningunha partición."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Para usalo, volva atrás e escolla borrar todo o disco."
+
 msgid "{size} free"
 msgstr "{size} libres"
 

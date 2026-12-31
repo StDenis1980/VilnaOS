@@ -242,6 +242,12 @@ msgstr "Alegeți manual partițiile în editorul de partiții"
 msgid "Empty"
 msgstr "Gol"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Acest disc conține date fără tabel de partiții, așa că aici nu se poate adăuga nicio partiție."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Pentru a-l folosi, reveniți și alegeți ștergerea întregului disc."
+
 msgid "{size} free"
 msgstr "{size} liberi"
 

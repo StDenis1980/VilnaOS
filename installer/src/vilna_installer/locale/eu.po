@@ -242,6 +242,12 @@ msgstr "Aukeratu zeuk partizioak partizio-editorean"
 msgid "Empty"
 msgstr "Hutsik"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Disko honek datuak ditu partizio-taularik gabe, eta hemen ezin da partiziorik gehitu."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Erabiltzeko, itzuli atzera eta aukeratu disko osoa ezabatzea."
+
 msgid "{size} free"
 msgstr "{size} libre"
 
