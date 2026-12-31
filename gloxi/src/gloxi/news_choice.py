@@ -12,15 +12,51 @@ to the news program, as with any other headlines.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from typing import Any
 
 from gloxi.tools import _folded_words, _has, _stems
 
 NEWS_TOOL = "org.vilna.mcp.news"
 
-# Where one part of a fact ends, so that "from BBC, not NV" says no to NV alone.
-_CLAUSE = re.compile(r"[,;:.!?()]|(?<!\w)(?:а|але|but|pero|ale|aber|mais|però|bet)(?!\w)", re.I)
+# Where a thought ends, so that "from BBC, but not NV" says no to NV alone. A comma or a colon
+# does not end it by itself: "I don't want news from: BBC, NV" refuses both (_negated_parts).
+_CLAUSE = re.compile(r"[;.!?()]|(?<!\w)(?:а|але|but|pero|ale|aber|mais|però|bet)(?!\w)", re.I)
+_LIST = re.compile(r"[,:]")
+# Words that only join the names in a list.
+_JOINING = frozenset(
+    [
+        "і",
+        "й",
+        "та",
+        "ні",
+        "з",
+        "від",
+        "and",
+        "or",
+        "nor",
+        "from",
+        "y",
+        "o",
+        "ni",
+        "i",
+        "und",
+        "oder",
+        "noch",
+        "et",
+        "ou",
+        "de",
+        "e",
+        "a",
+        "ir",
+        "ar",
+        "nei",
+        "nebo",
+        "lub",
+        "sau",
+        "si",
+    ]
+)
 
 # Words in a source's name that say nothing about which source it is.
 _GENERIC = frozenset({"news", "novyny", "noticias", "notícias", "nachrichten", "the"})
@@ -98,10 +134,8 @@ def chosen(
     wanted: list[dict[str, Any]] = []
     refused: set[str] = set()
     for fact in about_news(facts):
-        for clause in _CLAUSE.split(fact):
-            words = _folded_words(clause)
-            found = [s for s in sources if names(s, words)]
-            if words & _NO:
+        for no, words, found in _negated_parts(fact, sources):
+            if no:
                 refused.update(s["id"] for s in _editions(found, words, lang))
             else:
                 wanted += _editions(found, words, lang)
@@ -112,6 +146,36 @@ def chosen(
             seen.add(source["id"])
             rows.append(source)
     return rows, refused
+
+
+def _negated_parts(
+    fact: str, sources: list[dict[str, Any]]
+) -> Iterator[tuple[bool, set[str], list[dict[str, Any]]]]:
+    """Each part of ``fact``: whether it is said no to, its words and the sources it names.
+
+    A "no" goes on to the next part of a list when that part is only names.
+    """
+    for clause in _CLAUSE.split(fact):
+        no = False
+        for part in _LIST.split(clause):
+            words = _folded_words(part)
+            found = [s for s in sources if names(s, words)]
+            if words & _NO:
+                no = True
+            elif not _only_names(words, found):
+                no = False
+            yield no, words, found
+
+
+def _only_names(words: set[str], found: list[dict[str, Any]]) -> bool:
+    """Whether ``words`` say nothing beyond the names of ``found`` and what joins them."""
+    rest = words - _JOINING
+    for source in found:
+        rest -= _folded_words(str(source.get("name") or ""))
+        for spelling in _ALIASES.get(str(source.get("id")), ()):
+            stems = tuple(next(iter(_folded_words(part))) for part in spelling)
+            rest = {w for w in rest if not w.startswith(stems)}
+    return not rest
 
 
 def _editions(found: list[dict[str, Any]], words: set[str], lang: str) -> list[dict[str, Any]]:
