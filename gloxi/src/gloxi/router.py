@@ -28,6 +28,7 @@ from gettext import gettext as _
 from typing import Literal, Protocol
 from urllib.parse import urlsplit
 
+from gloxi import chat_budget
 from gloxi.config import ROUTER_MODES, RouterPolicy
 from gloxi.i18n import N_
 from gloxi.llm import ChatClient, CutOff, Message, ToolCall, ToolStarted
@@ -211,6 +212,18 @@ class Router:
         return self.secrets.conceal(
             self.local.complete(self.secrets.mask_messages(messages, hint=False), schema)
         )
+
+    def room(
+        self, messages: Sequence[Message], route: Route, tools: Sequence[dict] | None = None
+    ) -> tuple[int, int] | None:
+        """(tokens of the request, tokens of the window) for the local model, if known."""
+        if route.target != "local":
+            return None
+        sent = self.secrets.mask_messages(messages, hint=False)
+        count = self.local.count_tokens(sent, tools)
+        if count is None:
+            return None
+        return count, self.local.window() or chat_budget.context_size()
 
     def stream_events(
         self, messages: Sequence[Message], route: Route, tools: Sequence[dict] | None = None

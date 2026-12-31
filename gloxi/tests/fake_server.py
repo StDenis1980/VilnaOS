@@ -20,6 +20,8 @@ class FakeLlamaServer:
     def _handle(self, request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/models"):
             return httpx.Response(200, json={"data": [{"id": "local"}]})
+        if request.url.path.endswith(("/input_tokens", "/props")):
+            return httpx.Response(404)  # counting: see test_fit_result
         body = json.loads(request.content)
         self.requests.append(body)
         if self.status != 200:
@@ -59,6 +61,8 @@ class ScriptedLlamaServer(FakeLlamaServer):
     def _handle(self, request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/models"):
             return httpx.Response(200, json={"data": [{"id": "local"}]})
+        if request.url.path.endswith(("/input_tokens", "/props")):
+            return httpx.Response(404)  # counting: see test_fit_result
         body = json.loads(request.content)
         self.requests.append(body)
         turn = self.turns.pop(0) if self.turns else "(no more turns)"

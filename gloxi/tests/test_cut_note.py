@@ -32,7 +32,7 @@ def test_a_cut_answer_is_said_to_be_cut():
 
 
 def test_a_result_that_did_not_fit_is_said_to_be_read_in_part():
-    assert "only its beginning" in _reading("word " * 3000).said
+    assert "only parts of it" in _reading("word " * 3000).said
     assert "only its beginning" not in _reading("word " * 100).said
 
 
