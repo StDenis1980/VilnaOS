@@ -440,6 +440,68 @@ async function shot(name) {
     }));
 }
 
+// #1113: the Shell gets no data of a drag, so the panel takes a file from
+// its button (the file chooser of the portal, faked here) and from a paste.
+async function panelFiles(view, press, click) {
+    const bus = Gio.DBus.session;
+    const asked = [];
+    let answer = [0, ['file:///home/a/My%20bill.pdf']];
+    const portal = Gio.DBusExportedObject.wrapJSObject(`<node><interface name="org.freedesktop.portal.FileChooser">
+        <method name="OpenFile"><arg type="s" direction="in"/><arg type="s" direction="in"/>
+        <arg type="a{sv}" direction="in"/><arg type="o" direction="out"/></method></interface></node>`, {
+        OpenFileAsync([parent, title, options], invocation) {
+            asked.push([parent, title]);
+            const sender = invocation.get_sender();
+            const handle = `/org/freedesktop/portal/desktop/request/${sender.slice(1).replace(/\./g, '_')}/` +
+                options.handle_token.unpack();
+            invocation.return_value(new GLib.Variant('(o)', [handle]));
+            const [code, uris] = answer;
+            bus.emit_signal(sender, handle, 'org.freedesktop.portal.Request', 'Response',
+                new GLib.Variant('(ua{sv})', [code, {uris: new GLib.Variant('as', uris)}]));
+        },
+    });
+    portal.export(bus, '/org/freedesktop/portal/desktop');
+    const own = Gio.bus_own_name_on_connection(bus, 'org.freedesktop.portal.Desktop',
+        Gio.BusNameOwnerFlags.NONE, null, null);
+    await sleep(500);
+
+    await click(view._attach);
+    check('side panel: the file button asks the chooser, with no parent window',
+        asked, [['', view._t.attach]]);
+    check('side panel: the chosen file becomes a request the person sends',
+        await waitFor(() => view.entry.get_text() !== '', 3000) && view.entry.get_text(),
+        'Read the file “/home/a/My bill.pdf” and tell me briefly what it is about.');
+
+    view.entry.set_text('');
+    answer = [1, []];
+    await click(view._attach);
+    check('side panel: a cancelled chooser leaves the field as it was', view.entry.get_text(), '');
+
+    // As after Ctrl+C on a file in Files.
+    const clipboard = St.Clipboard.get_default();
+    clipboard.set_content(St.ClipboardType.CLIPBOARD, 'text/uri-list',
+        new GLib.Bytes(new TextEncoder().encode('file:///home/a/list.txt\r\n')));
+    view.entry.set_text('Sum up');
+    view.entry.clutter_text.set_cursor_position(-1);
+    view.focus();
+    // The V key of a Ukrainian layout types м; a virtual keyboard sends
+    // only what the current layout has.
+    await useLayout('ua');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_em);
+    check('side panel: a pasted file adds its path to what is written',
+        await waitFor(() => view.entry.get_text() !== 'Sum up', 3000) && view.entry.get_text(),
+        'Sum up “/home/a/list.txt”');
+    view.entry.set_text('');
+    clipboard.set_text(St.ClipboardType.CLIPBOARD, 'words');
+    await useLayout('us');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_v);
+    check('side panel: pasted words are still words', view.entry.get_text(), 'words');
+    view.entry.set_text('');
+    Gio.bus_unown_name(own);
+    portal.unexport();
+    await sleep(300);
+}
+
 // Stage B: the side panel the Shell draws in the strip, talking to gloxid.
 async function sidePanel(settings, [mx, mw, mh, top]) {
     const seat = defaultSeat();
@@ -544,6 +606,7 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
     view.entry.set_text('');
     await sleep(300);
     check('side panel: empty, the field is one line again', view.fieldHeight, oneLine);
+    await panelFiles(view, press, click);
     // A weather answer: the card under it, turned by its button.
     const week = [22, 23, 24, 25, 26, 27, 28].map(d => ({date: `2026-12-${d}`, code: 61, high: 14, low: 8, rain: 60}));
     view._onLine({event: 'weather_card', card: {place: 'Valencia', date: null, days: week,

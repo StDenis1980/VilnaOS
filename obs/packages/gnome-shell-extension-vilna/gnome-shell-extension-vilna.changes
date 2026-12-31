@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Thu Dec 31 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.61: the Gloxi side panel takes a file from a button (the file chooser)
+  and from Ctrl+V on a file copied in Files: a dropped file cannot reach the
+  Shell (VilnaOS #1113)
+
+-------------------------------------------------------------------
 Wed Dec 30 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.59: Sandro's question does not take the keyboard from a person busy in
