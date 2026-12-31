@@ -439,3 +439,21 @@ def test_describe_of_repeated_words_answers_at_once(files, old, new):
     started = time.monotonic()
     assert files.describe(str(f), new)["facts"]
     assert time.monotonic() - started < 10  # a word by word alignment took minutes
+
+
+def test_describe_tells_what_an_undo_would_do(files):
+    f = docs(files) / "letter.txt"
+    created = files.create(str(f), "we meet on 12 January")
+    removes = files.describe(str(f), backup_id=created["backup_id"])["facts"]
+    assert "removed" in removes["Please note"] and f.exists()
+
+    written = files.write(str(f), "we meet on 14 January")
+    back = files.describe(str(f), backup_id=written["backup_id"])["facts"]
+    assert back["Change 1: was"].endswith("14 January")
+    assert back["Change 1: will be"].endswith("12 January")
+    assert "To undo" not in back
+    assert f.read_text() == "we meet on 14 January"
+
+    deleted = files.delete(str(f))
+    comes = files.describe(str(f), backup_id=deleted["backup_id"])["facts"]
+    assert "come back" in comes["Please note"] and not f.exists()
