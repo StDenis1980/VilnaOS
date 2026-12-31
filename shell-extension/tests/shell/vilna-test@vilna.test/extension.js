@@ -1196,12 +1196,20 @@ async function widgets() {
     const softwareOnly = !St.Settings.get().enable_animations;
     if (softwareOnly)
         St.Settings.get().uninhibit_animations();
+    // Every height the card passes through, not one sample after a fixed
+    // time: on a busy machine the sleep outlasted the animation (#1188). Ten
+    // times slower, so that late frames still fall inside it.
+    const slowDown = St.Settings.get().slow_down_factor;
+    St.Settings.get().slow_down_factor = 10;
+    const card = widget('vilnaWeatherWidget');
+    const heights = [];
+    const watch = card.connect('notify::height', () => heights.push(card.height));
     expand().emit('clicked', 1);
-    await sleep(60);
-    const midway = height();
-    await sleep(600);
+    await waitFor(() => !card.get_transition('height') && height() > small, 15000);
+    card.disconnect(watch);
+    St.Settings.get().slow_down_factor = slowDown;
     check('widgets: «Expand» grows the card, not in one step',
-        midway > small && midway < height() || [small, midway, height()], true);
+        heights.some(h => h > small && h < height()) || [small, heights, height()], true);
     if (softwareOnly)
         St.Settings.get().inhibit_animations();
     check('widgets: «Expand» shows the values and the button to the forecast',
