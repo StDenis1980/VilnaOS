@@ -40,7 +40,7 @@ jobs:
             cp -r /src/mcp/reference/src/vilna_mcp_reference /usr/local/lib/
             for tool in "vilna-mcp-reference server" "vilna-reference download"; do
               set -- $tool
-              printf "#!/bin/sh\nPYTHONPATH=/usr/local/lib exec python3 -m vilna_mcp_reference.%s \"\$@\"\n" "$2" > "/usr/bin/$1"
+              printf "#!/bin/sh\nPYTHONPATH=/usr/local/lib exec python3 -c \"import sys; from vilna_mcp_reference.%s import main; sys.exit(main())\" \"\$@\"\n" "$2" > "/usr/bin/$1"
               chmod 755 "/usr/bin/$1"
             done
             cp "/src/sandro/systemd/vilna-mcp-reference@.service" /usr/lib/systemd/system/
