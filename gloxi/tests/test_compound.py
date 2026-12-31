@@ -89,7 +89,9 @@ def test_one_file_is_read_and_the_model_has_no_functions(tmp_path):
     assert operations(sandro) == ["search", "read"]
     (request,) = model.requests
     assert "tools" not in request
-    assert "Rent is due" in request["messages"][-1]["content"]
+    read = request["messages"][-1]["content"]
+    # The person's question stands after the file's words, not only before them (#1151).
+    assert read.index("Rent is due") < read.rindex(ASK)
     assert "Rent is due" not in str(conv.history)
 
 

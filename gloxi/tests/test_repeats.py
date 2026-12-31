@@ -8,7 +8,7 @@ from test_tools import conversation
 
 from gloxi.config import ModelEndpoint
 from gloxi.llm import ChatClient, Looped, ToolCall
-from gloxi.repeats import repeating
+from gloxi.repeats import repeating, trimmed
 
 SENTENCE = "Відкрийте Налаштування й перевірте, чи ввімкнено Wi-Fi. "
 PARAGRAPH = "".join(f"Річ номер {word} варта окремої уваги. " for word in "абвгдежз")
@@ -56,6 +56,50 @@ def test_the_person_is_told_why_the_answer_stopped():
     said = ask(conversation(ScriptedLlamaServer(SENTENCE * 40), None), "Чому немає мережі?")
     assert "почала повторюватися" in said
     assert "не вмістилася" not in said
+
+
+def test_lines_that_grow_by_the_same_words_are_a_loop():
+    lines, tail = [], ""
+    for _ in range(30):
+        lines.append(f"- Verificar la clau de la casa{tail}  \n")
+        tail += " de la família"
+    events = _events("".join(lines))
+    assert isinstance(events[-1], Looped)
+    assert trimmed("".join(events[:-1])).count("Verificar") < 3
+
+
+def test_the_next_message_does_not_carry_the_loop():
+    server = ScriptedLlamaServer("Ось порада. " + SENTENCE * 40, "Добре.")
+    conv = conversation(server, None)
+    ask(conv, "Чому немає мережі?")
+    ask(conv, "А ще?")
+    kept = server.requests[-1]["messages"][-2]["content"]
+    assert kept.startswith("Ось порада. Відкрийте")
+    assert kept.count("Відкрийте") == 1
+
+
+def test_a_numbered_loop_is_trimmed_to_one_item():
+    items = "".join(f"{n}. Перезапустіть комп'ютер і спробуйте ще раз.\n" for n in range(1, 40))
+    kept = trimmed("Порада:\n" + items)
+    assert kept.startswith("Порада:\n1. Перезапустіть")
+    assert kept.count("Перезапустіть") == 1
+    assert trimmed(SENTENCE * 2) == SENTENCE * 2
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "Write the sentence I will be on time 40 times",
+        "Напиши це речення 40 разів",
+        "Escribe la frase 40 veces",
+    ],
+)
+def test_a_repetition_the_person_asked_for_is_not_stopped(request_text):
+    server = FakeLlamaServer(SENTENCE * 40)
+    endpoint = ModelEndpoint(url="http://localhost:1/v1", model="local")
+    with ChatClient(endpoint, transport=server.transport()) as client:
+        events = list(client.stream_events([{"role": "user", "content": request_text}]))
+    assert "".join(events) == SENTENCE * 40
 
 
 def test_a_call_whose_arguments_loop_is_not_made():

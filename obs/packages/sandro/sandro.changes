@@ -1,8 +1,15 @@
 -------------------------------------------------------------------
-Thu Dec 31 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Thu Dec 31 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The permission window's focused button also describes what will change,
   so a screen reader says it from the Gloxi side panel too (VilnaOS #1171).
+
+-------------------------------------------------------------------
+Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- New vilna-mcp-apps-mine@.socket and .service: as the person, it lists the
+  apps they installed for themselves only, so that the programs tool, which sees no
+  home folders, knows them (VilnaOS #943).
 
 -------------------------------------------------------------------
 Thu Dec 31 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
