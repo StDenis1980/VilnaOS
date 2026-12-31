@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The "programs" tool (vilna-mcp-apps@, vilna-apps) asks here which apps the
+# person with uid %i installed for themselves only (flatpak --user, VilnaOS
+# #943). Only that tool may connect; other people's processes cannot.
+[Unit]
+Description=Socket for the own apps of uid %i
+
+[Socket]
+ListenStream=/run/vilna-mcp-apps-mine/%i.sock
+SocketGroup=vilna-apps
+SocketMode=0660
+DirectoryMode=0755
+RemoveOnStop=yes

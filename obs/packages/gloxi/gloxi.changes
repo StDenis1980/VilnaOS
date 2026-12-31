@@ -1,4 +1,21 @@
 -------------------------------------------------------------------
+Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A repeated passage of a stopped answer is not kept in the conversation, so
+  the next answer does not go on with it (VilnaOS #1156).
+- A loop whose lines grow by the same words is stopped as well
+  (VilnaOS #1162).
+- A repetition the person asked for ("write it 40 times") is not stopped
+  (VilnaOS #1147).
+
+-------------------------------------------------------------------
+Thu Dec 31 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A file read for "find it and tell me what it is about" is retold, and an
+  instruction written in it is less likely to take the answer's place
+  (VilnaOS #1151).
+
+-------------------------------------------------------------------
 Thu Dec 31 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - An answer of the local model that begins to repeat itself is stopped, and
