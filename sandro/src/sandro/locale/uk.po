@@ -18,29 +18,17 @@ msgstr "Пояснення Gloxi: "
 msgid "… and {n} more"
 msgstr "… і ще {n}"
 
-msgid "Can be undone."
-msgstr "Можна скасувати."
-
-msgid "Cannot be undone."
-msgstr "Скасувати не можна."
-
 msgid "Riskier than usual: {why}."
 msgstr "Ризикованіше, ніж зазвичай: {why}."
 
 msgid "Untrusted content came from: {src}"
 msgstr "Ненадійний вміст надійшов з: {src}"
 
-msgid "Exactly this will be done:"
-msgstr "Буде виконано саме це:"
-
 msgid "Deny"
 msgstr "Відхилити"
 
 msgid "Allow once"
 msgstr "Дозволити один раз"
-
-msgid "Allow for this session"
-msgstr "Дозволити на цей сеанс"
 
 msgid "Always allow"
 msgstr "Дозволяти завжди"
@@ -402,9 +390,6 @@ msgstr "Скасувати"
 msgid "Undone. The earlier version is back."
 msgstr "Скасовано. Попередню версію повернуто."
 
-msgid "Until the session ends"
-msgstr "До кінця сеансу"
-
 msgid "What"
 msgstr "Що саме"
 
@@ -591,33 +576,8 @@ msgstr "Gloxi вимкнув захищений DNS"
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi запустив службу провайдера VPN"
 
-# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
-msgid "R0 · no questions"
-msgstr "R0 · без питань"
-
-msgid "R1 · reads your data"
-msgstr "R1 · читає ваші дані"
-
-msgid "R2 · can be undone"
-msgstr "R2 · можна скасувати"
-
-msgid "R3 · hard to undo"
-msgstr "R3 · важко скасувати"
-
-msgid "R4 · cannot be undone"
-msgstr "R4 · незворотно"
-
-msgid "R4 · big change, can be undone"
-msgstr "R4 · велика зміна, можна скасувати"
-
 msgid "Suspicious content"
 msgstr "Підозрілий вміст"
-
-msgid "Allow only if you asked for exactly this yourself."
-msgstr "Дозволяйте, лише якщо саме це ви просили самі."
-
-msgid "I have read exactly what will be done"
-msgstr "Мені зрозуміло, що саме буде зроблено"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
@@ -1071,9 +1031,6 @@ msgstr "Прогноз погоди"
 msgid "Search the web"
 msgstr "Шукати в інтернеті"
 
-msgid "R3 · take care, can be undone"
-msgstr "R3 · обережно, можна скасувати"
-
 msgid "Allow this folder"
 msgstr "Дозволити цю теку"
 
@@ -1178,3 +1135,57 @@ msgstr "Що зміниться:"
 
 msgid "The change was undone"
 msgstr "Зміну скасовано"
+
+msgid "Gloxi asks for permission"
+msgstr "Gloxi просить дозволу"
+
+msgid "Why, as Gloxi says: "
+msgstr "Навіщо, за словами Gloxi: "
+
+msgid "No questions"
+msgstr "Без питань"
+
+msgid "Only reads your data"
+msgstr "Лише читає ваші дані"
+
+msgid "A change you can undo"
+msgstr "Зміна, яку можна повернути"
+
+msgid "Hard to undo"
+msgstr "Важко повернути"
+
+msgid "You cannot undo this"
+msgstr "Повернути не вийде"
+
+msgid "Big change, you can undo it"
+msgstr "Велика зміна, можна повернути"
+
+msgid "Take care, you can undo it"
+msgstr "Обережно, можна повернути"
+
+msgid "You will be able to undo this."
+msgstr "Це можна буде повернути."
+
+msgid "You will not be able to undo this."
+msgstr "Повернути це не вийде."
+
+msgid "Take care: {why}."
+msgstr "Будьте уважні: {why}."
+
+msgid "This request contains text from {src}. It may be trying to steer Gloxi."
+msgstr "У цьому запиті є текст із джерела: {src}. Він міг намагатися керувати Gloxi."
+
+msgid "Allow only if you asked for this yourself."
+msgstr "Дозволяйте, тільки якщо ви самі це просили."
+
+msgid "This will be done:"
+msgstr "Ось що буде зроблено:"
+
+msgid "I have read what will be done"
+msgstr "Прочитано: знаю, що буде зроблено"
+
+msgid "Allow while in use (until 30 min idle)"
+msgstr "Дозволити, доки користуюся (до 30 хв без дій)"
+
+msgid "While in use (until 30 min idle)"
+msgstr "Доки користуєтеся (до 30 хв без дій)"

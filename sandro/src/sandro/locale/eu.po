@@ -19,29 +19,17 @@ msgstr "Gloxiren arrazoia: "
 msgid "… and {n} more"
 msgstr "… eta beste {n}"
 
-msgid "Can be undone."
-msgstr "Desegin daiteke."
-
-msgid "Cannot be undone."
-msgstr "Ezin da desegin."
-
 msgid "Riskier than usual: {why}."
 msgstr "Ohi baino arriskutsuagoa: {why}."
 
 msgid "Untrusted content came from: {src}"
 msgstr "Fidagarria ez den edukia hemendik dator: {src}"
 
-msgid "Exactly this will be done:"
-msgstr "Zehazki hau egingo da:"
-
 msgid "Deny"
 msgstr "Ukatu"
 
 msgid "Allow once"
 msgstr "Baimendu behin"
-
-msgid "Allow for this session"
-msgstr "Baimendu saio honetan"
 
 msgid "Always allow"
 msgstr "Baimendu beti"
@@ -403,9 +391,6 @@ msgstr "Desegin"
 msgid "Undone. The earlier version is back."
 msgstr "Desegin da. Aurreko bertsioa itzuli da."
 
-msgid "Until the session ends"
-msgstr "Saioa amaitu arte"
-
 msgid "What"
 msgstr "Zer"
 
@@ -583,33 +568,8 @@ msgstr "Gloxik DNS enkriptatua desaktibatu du"
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxik VPN hornitzailearen zerbitzua abiarazi du"
 
-# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
-msgid "R0 · no questions"
-msgstr "R0 · galderarik gabe"
-
-msgid "R1 · reads your data"
-msgstr "R1 · zure datuak irakurtzen ditu"
-
-msgid "R2 · can be undone"
-msgstr "R2 · desegin daiteke"
-
-msgid "R3 · hard to undo"
-msgstr "R3 · desegiten zaila"
-
-msgid "R4 · cannot be undone"
-msgstr "R4 · ezin da desegin"
-
-msgid "R4 · big change, can be undone"
-msgstr "R4 · aldaketa handia, desegin daiteke"
-
 msgid "Suspicious content"
 msgstr "Eduki susmagarria"
-
-msgid "Allow only if you asked for exactly this yourself."
-msgstr "Baimendu soilik zeuk zehazki hau eskatu baduzu."
-
-msgid "I have read exactly what will be done"
-msgstr "Zehazki egingo dena irakurri dut"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
@@ -1072,9 +1032,6 @@ msgstr "Eguraldiaren iragarpena"
 msgid "Search the web"
 msgstr "Bilatu webean"
 
-msgid "R3 · take care, can be undone"
-msgstr "R3 · kontuz, desegin daiteke"
-
 msgid "Allow this folder"
 msgstr "Baimendu karpeta hau"
 
@@ -1179,3 +1136,57 @@ msgstr "Zer aldatuko den:"
 
 msgid "The change was undone"
 msgstr "Aldaketa desegin da"
+
+msgid "Gloxi asks for permission"
+msgstr "Gloxik baimena eskatzen du"
+
+msgid "Why, as Gloxi says: "
+msgstr "Zertarako, Gloxiren arabera: "
+
+msgid "No questions"
+msgstr "Galderarik gabe"
+
+msgid "Only reads your data"
+msgstr "Zure datuak irakurri baino ez du egiten"
+
+msgid "A change you can undo"
+msgstr "Desegin daitekeen aldaketa"
+
+msgid "Hard to undo"
+msgstr "Zaila desegiten"
+
+msgid "You cannot undo this"
+msgstr "Ezin da desegin"
+
+msgid "Big change, you can undo it"
+msgstr "Aldaketa handia, desegin daiteke"
+
+msgid "Take care, you can undo it"
+msgstr "Kontuz, desegin daiteke"
+
+msgid "You will be able to undo this."
+msgstr "Desegin ahal izango duzu."
+
+msgid "You will not be able to undo this."
+msgstr "Ezingo duzu desegin."
+
+msgid "Take care: {why}."
+msgstr "Kontuz: {why}."
+
+msgid "This request contains text from {src}. It may be trying to steer Gloxi."
+msgstr "Eskaera honek {src} iturburuko testua du. Baliteke Gloxi gidatu nahi izatea."
+
+msgid "Allow only if you asked for this yourself."
+msgstr "Baimendu soilik zuk zeuk eskatu baduzu."
+
+msgid "This will be done:"
+msgstr "Hau egingo da:"
+
+msgid "I have read what will be done"
+msgstr "Irakurri dut zer egingo den"
+
+msgid "Allow while in use (until 30 min idle)"
+msgstr "Baimendu erabiltzen dudan bitartean (30 min jarduerarik gabe arte)"
+
+msgid "While in use (until 30 min idle)"
+msgstr "Erabiltzen den bitartean (30 min jarduerarik gabe arte)"

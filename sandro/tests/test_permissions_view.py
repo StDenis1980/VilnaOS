@@ -189,7 +189,7 @@ def test_permissions_rows(ukrainian):
         ]
     )
     assert [p.grant_id for p in ps] == ["p1", "s1"]
-    assert view.permission_subtitle(ps[1]) == "До кінця сеансу · у Documents"
+    assert view.permission_subtitle(ps[1]) == "Доки користуєтеся (до 30 хв без дій) · у Documents"
     assert view.permission_subtitle(ps[0]) == "Завжди"
     assert view.permission_title(ps[0], ManifestRegistry.builtin()) == "Створити файл"
 

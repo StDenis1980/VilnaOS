@@ -144,7 +144,7 @@ def test_terminal_question_in_ukrainian(ukrainian):
     )
     text = render(q)
     assert "Gloxi просить дозволу" in text
-    assert "Можна скасувати." in text
+    assert "Це можна буде повернути." in text
     assert "[n] відхилити" in text
 
 
