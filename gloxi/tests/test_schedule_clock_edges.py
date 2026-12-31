@@ -146,7 +146,6 @@ def test_set_at_midnight_for_midnight_is_not_told_at_once(tmp_path):
     assert store.load() == {"at": time(0, 0), "last": date(2027, 1, 1)}
 
 
-@pytest.mark.xfail(strict=True, reason="F1: the grace hours stop at midnight")
 @pytest.mark.parametrize(
     ("at", "now"),
     [
@@ -194,13 +193,11 @@ def test_flying_east_the_same_local_date_is_not_told_again(tmp_path):
     assert deliver_schedule(svc, store, datetime(2026, 12, 22, 8, 0))
 
 
-@pytest.mark.xfail(strict=True, reason="F2: an aware clock makes due() raise TypeError")
 def test_due_accepts_an_aware_clock():
     now = datetime(2026, 12, 21, 8, 5, tzinfo=zone("Europe/Madrid"))
     assert schedule.due(time(8, 0), None, now)
 
 
-@pytest.mark.xfail(strict=True, reason="F2: a time with an offset in the file breaks delivery")
 def test_a_time_with_an_offset_in_the_file_is_not_a_crash(tmp_path):
     path = tmp_path / "schedule.json"
     path.write_text(json.dumps({"at": "08:00+02:00", "last": None}))
@@ -298,7 +295,6 @@ class ReadOnlyStore(schedule.Store):
         raise PermissionError("read-only")
 
 
-@pytest.mark.xfail(strict=True, reason="F3: a store that cannot be written re-reads every tick")
 def test_a_store_that_cannot_be_written_does_not_reread_the_programs_every_tick(tmp_path):
     good = store_at(tmp_path, time(8, 0), date(2026, 12, 20))
     store = ReadOnlyStore(good.path)
@@ -339,10 +335,7 @@ def test_a_store_that_cannot_be_written_does_not_reread_the_programs_every_tick(
         b'{"at": "08:00", "last": "2026-02-30"}',
         b'{"at": ["08:00"]}',
         rb'{"at": "08:00\u202e"}',
-        pytest.param(
-            rb'{"at": "08:00\u0000"}',
-            marks=pytest.mark.xfail(strict=True, reason="F8: a NUL after the time is accepted"),
-        ),
+        rb'{"at": "08:00\u0000"}',
     ],
 )
 def test_a_broken_file_is_no_schedule_and_no_crash(tmp_path, body):
@@ -365,7 +358,6 @@ def test_extra_keys_and_a_big_file_are_read(tmp_path):
     assert schedule.Store(path).load() == {"at": time(7, 15), "last": None}
 
 
-@pytest.mark.xfail(strict=True, reason="F4: deeply nested JSON raises RecursionError from load()")
 def test_a_deeply_nested_file_is_no_schedule(tmp_path):
     path = tmp_path / "schedule.json"
     path.write_text("[" * 200_000)

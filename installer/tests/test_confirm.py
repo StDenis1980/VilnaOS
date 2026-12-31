@@ -297,7 +297,11 @@ def test_secrets_reach_programs_on_standard_input_only(tmp_path):
     assert all(key not in " ".join(argv) for argv, _ in calls)
     assert all("correct horse" not in " ".join(argv) for argv, _ in calls)
     given = {argv[0] + argv[3] if argv[0] == "keyctl" else argv[0]: i for argv, i in calls if i}
-    assert given == {"keyctlsdbootutil": key.encode(), "cryptsetup": b"correct horse battery"}
+    assert given == {
+        "keyctlsdbootutil-key": key.encode(),
+        "keyctlsdbootutil": key.encode(),
+        "cryptsetup": b"correct horse battery",
+    }
     assert (tmp_path / "etc/crypttab").read_text() == (
         "cr_root UUID=0b0e8c5a-1111-4222-8333-944455556666 none x-initrd.attach\n"
     )

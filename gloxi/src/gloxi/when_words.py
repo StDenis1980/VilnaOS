@@ -246,11 +246,7 @@ def _d319_spoken(lang: str, folded: str, today: date) -> str:
 
     if lang == "es":
         # "a las once": "once" is left out of the number words, as it is English too.
-        text = re.sub(
-            r"(?<!\w)(a\s+las)\s+once(?!\w)(?!\s+(?:y|menos)\s+(?:media|cuarto)(?!\w))",
-            r"\1 11",
-            text,
-        )
+        text = re.sub(r"(?<!\w)(a\s+las)\s+once(?!\w)", r"\1 11", text)
         # "el primero de enero".
         months = "|".join(_list(lang, "months"))
         text = re.sub(rf"(?<!\w)(?:el\s+)?primero\s+de\s+(?=(?:{months})(?!\w))", " 1 de ", text)
@@ -790,6 +786,9 @@ def _clock(lang: str, text: _Text) -> tuple[list[time], bool, bool]:
             else:
                 unread = True  # "6:15 y media": not a form the rules read
             break
+        else:
+            if re.match(r"\s+(?:y|menos)\s+(?:\d{1,2}|once|media|cuarto|pico|algo)(?!\w)", tail):
+                unread = True  # "a las once y diez", "a las 11 menos cinco": leave to the model
 
     part = _part_of_day(lang, text)
     out: list[time] = []

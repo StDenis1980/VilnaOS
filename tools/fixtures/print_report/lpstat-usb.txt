@@ -1,0 +1,5 @@
+scheduler is running
+system default destination: CanaryQueue
+device for CanaryQueue: usb://Example/LaserJet?serial=CANARYSERIAL991
+CanaryQueue accepting requests since Wed 30 Dec 2026 09:00:00 UTC
+printer CanaryQueue is idle.  enabled since Wed 30 Dec 2026 09:00:00 UTC

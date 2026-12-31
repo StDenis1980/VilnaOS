@@ -111,9 +111,34 @@ def _plain(text: str) -> str:
 
 _NOT_PLACES_PLAIN = frozenset(_plain(word) for word in _NOT_PLACES)
 
+# A backtick typed between Cyrillic letters stands for the Ukrainian apostrophe
+# ("Кам`янець"), while in Latin names of the list it is a letter of its own.
+_CYRILLIC_BACKTICK = re.compile("(?<=[\u0400-\u04ff])`|`(?=[\u0400-\u04ff])")
+
+# Case endings tried only after every rule above found nothing, so that no name
+# that is restored today changes: the fleeting vowel of "Відні" -> "Відень",
+# and, in a name of several words, the plural adjective endings of
+# "Горішніх Плавнях" -> "Горішні Плавні" and "Жовтих Водах" -> "Жовті Води".
+LATE_RULES: dict[str, tuple[tuple[str, str], ...]] = {
+    "uk": _rules("дні>день"),
+    "pl": _rules("ściu>ść"),
+}
+LATE_MULTIWORD_RULES: dict[str, tuple[tuple[str, str], ...]] = {
+    "uk": _rules("іх>і их>і"),
+}
+
+# The list holds another spelling of some towns (often the Russian one), and a
+# case form can land on it: "Самборі" -> "Самбор", "Хмельнику" -> "Хмельник".
+# (case ending, ending found, Ukrainian ending): the Ukrainian spelling is taken
+# when the found name ends as the other spelling and the Ukrainian one is listed.
+PREFERRED_SPELLINGS: tuple[tuple[str, str, str], ...] = (
+    ("орі", "ор", "ір"),
+    ("ельнику", "ельник", "ільник"),
+)
+
 
 def fold(name: str) -> str:
-    text = unicodedata.normalize("NFC", name).casefold()
+    text = _CYRILLIC_BACKTICK.sub("'", unicodedata.normalize("NFC", name).casefold())
     return " ".join(text.replace("’", "'").replace("ʼ", "'").split())
 
 
@@ -144,15 +169,41 @@ def rule_languages(name: str, language: str | None = None) -> tuple[str, ...]:
     return tuple(sorted(latin, key=lambda c: c != code))
 
 
-def _forms(word: str, rules: tuple[tuple[str, str], ...]) -> list[str]:
-    """The word as written, then every nominative its ending allows."""
+def _forms(
+    word: str, rules: tuple[tuple[str, str], ...], late: tuple[tuple[str, str], ...] = ()
+) -> list[str]:
+    """The word as written, then every nominative its ending allows.
+
+    The forms of ``late`` come last, after at most ``MAX_WORD_FORMS`` others.
+    """
     forms = [word]
     for ending, nominative in rules:
         if len(word) > len(ending) and word.endswith(ending):
             form = word[: -len(ending)] + nominative
             if form not in forms:
                 forms.append(form)
+    forms = forms[:MAX_WORD_FORMS]
+    for ending, nominative in late:
+        if len(word) > len(ending) and word.endswith(ending):
+            form = word[: -len(ending)] + nominative
+            if form not in forms:
+                forms.append(form)
     return forms
+
+
+def _preferred(found: str, text: str) -> str:
+    """``found`` with the Ukrainian spelling when it is another spelling of the town."""
+    pieces = _SPLIT.split(found)
+    written = _SPLIT.split(text)
+    if len(pieces) != len(written):
+        return found
+    last, said = pieces[-1], written[-1]
+    for case, other, ukrainian in PREFERRED_SPELLINGS:
+        if said.endswith(case) and last.endswith(other) and len(last) > len(other):
+            candidate = "".join(pieces[:-1] + [last[: -len(other)] + ukrainian])
+            if is_city(candidate):
+                return candidate
+    return found
 
 
 def nominative(place: str, language: str | None = None) -> tuple[str, str] | None:
@@ -173,12 +224,15 @@ def nominative(place: str, language: str | None = None) -> tuple[str, str] | Non
     pieces = _SPLIT.split(text)
     if len(pieces) > 2 * MAX_WORDS - 1:
         return None
+    multiword = len(pieces) > 1
     for code in rule_languages(text, language):
         rules = RULES[code]
+        late = LATE_RULES.get(code, ())
+        if multiword:
+            late += LATE_MULTIWORD_RULES.get(code, ())
         # Separators stay; the last word changes before the ones ahead of it.
         options = [
-            [piece] if i % 2 else _forms(piece, rules)[:MAX_WORD_FORMS]
-            for i, piece in enumerate(pieces)
+            [piece] if i % 2 else _forms(piece, rules, late) for i, piece in enumerate(pieces)
         ]
         ranked = itertools.product(*(range(len(o)) for o in options))
         tries = itertools.islice(ranked, MAX_TRIES)
@@ -187,6 +241,8 @@ def nominative(place: str, language: str | None = None) -> tuple[str, str] | Non
                 continue
             found = "".join(o[i] for o, i in zip(options, picks, strict=True))
             if is_city(found):
+                if code == "uk":
+                    found = _preferred(found, text)
                 return _capitalized(found, place), code
     return None
 
