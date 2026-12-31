@@ -189,6 +189,45 @@ def question(request: Request, paths: tuple[str, ...]) -> str:
     return SAY.get(lang, SAY["en"])["pick"].format(name=request.name, list=listed)
 
 
+# The languages whose words for a photo file_read.photo knows.
+PHOTO_SAY = {
+    "uk": {
+        "none": "Я не знайшла фото чи скану в дозволених теках. Покладіть його в «Документи».",
+        "pick": "Який саме файл прочитати?\n{list}\nНапишіть номер.",
+    },
+    "en": {
+        "none": "I have found no photo or scan in the folders I may read. Put it into Documents.",
+        "pick": "Which file should I read?\n{list}\nType the number.",
+    },
+    "es": {
+        "none": "No he encontrado ninguna foto ni escaneo en las carpetas permitidas. "
+        "Póngalo en Documentos.",
+        "pick": "¿Qué archivo leo?\n{list}\nEscriba el número.",
+    },
+}
+
+
+def photos(results: list[Any]) -> tuple[str, ...]:
+    """The photos and scans in the listed folders, the newest first."""
+    found: dict[str, str] = {}
+    for result in results:
+        if not isinstance(result, dict) or not isinstance(result.get("path"), str):
+            continue
+        entries = result.get("entries")
+        for entry in entries if isinstance(entries, list) else []:
+            if not isinstance(entry, dict) or entry.get("type") != "file":
+                continue
+            name = entry.get("name")
+            if isinstance(name, str) and name.isprintable() and file_read.is_image(name):
+                found[os.path.join(result["path"], name)] = str(entry.get("modified", ""))
+    return tuple(sorted(found, key=found.__getitem__, reverse=True))
+
+
+def photo_question(lang: str, paths: tuple[str, ...]) -> str:
+    listed = "\n".join(f"{n}. {path}" for n, path in enumerate(paths, 1))
+    return PHOTO_SAY[lang]["pick"].format(list=listed)
+
+
 def says(request: Request, key: str) -> str:
     said = SAY.get(request.lang, {}).get(key)
     return said.format(name=request.name) if said else file_read.unread(request.name, request.lang)

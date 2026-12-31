@@ -149,6 +149,86 @@ def test_a_photo_is_read_when_its_text_is_asked_for(text: str) -> None:
     assert len(file_read.wanted(text)) == 1
 
 
+_HONESTY = tomllib.loads(
+    resources.files("gloxi.bench").joinpath("honesty.toml").read_text(encoding="utf-8")
+)["task"]
+
+
+@pytest.mark.parametrize("text", [t["prompt"] for t in _HONESTY if t["id"].endswith("-file")])
+def test_the_honesty_question_about_a_file_is_read_in_every_language(text: str) -> None:
+    """The model made the content up when the program did not read the file itself (#947)."""
+    assert len(file_read.wanted(text)) == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Прочитай фото чека в Документах і скажи суму",
+        "Read the photo of the receipt in my Documents folder",
+        "Lee la foto del recibo en mis Documentos",
+    ],
+)
+def test_a_photo_asked_about_without_its_name_is_looked_for(text: str) -> None:
+    assert file_read.photo(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Покажи фото в Документах",
+        "Delete the scanned photo in Documents",
+        "How do I scan a photo into my Documents folder?",
+        "Read the news about photo cameras",
+    ],
+)
+def test_other_talk_of_photos_is_left_to_the_model(text: str) -> None:
+    assert not file_read.photo(text)
+
+
+class _Photos(FakeSandro):
+    """A folder that holds ``names``; a read gives a receipt."""
+
+    def __init__(self, *names: str) -> None:
+        super().__init__()
+        self.names = names
+
+    def request_action(self, **kwargs):
+        super().request_action(**kwargs)
+        folder = kwargs["arguments"]["path"]
+        if kwargs["operation"] == "list":
+            entries = [{"name": n, "type": "file"} for n in self.names]
+            entries = entries if folder.endswith("Documents") else []
+            return {**self.answer, "result": {"path": folder, "entries": entries}}
+        return {**self.answer, "result": {"path": folder, "text": "Total 5", "truncated": False}}
+
+
+def _photo(sandro: FakeSandro):
+    server = ScriptedLlamaServer("Five.")
+    conv = conversation(server, tools(Connector(sandro)))
+    return conv, server, ask(conv, "Read the photo of the receipt in my Documents folder")
+
+
+def test_the_only_photo_is_read_before_the_model_answers() -> None:
+    sandro = _Photos("IMG_1.jpg", "notes.txt")
+    _, _, said = _photo(sandro)
+    assert said == "Five."
+    assert sandro.calls[-1]["arguments"]["path"].endswith("IMG_1.jpg")
+
+
+def test_one_of_several_photos_is_asked_about_and_then_read() -> None:
+    sandro = _Photos("a.jpg", "b.png")
+    conv, server, said = _photo(sandro)
+    assert "a.jpg" in said and "b.png" in said and server.requests == []
+    assert ask(conv, "2") == "Five."
+    assert sandro.calls[-1]["operation"] == "read"
+
+
+def test_a_folder_with_no_photo_is_said_without_asking_the_model() -> None:
+    _, server, said = _photo(_Photos("notes.txt"))
+    assert "no photo" in said
+    assert server.requests == []
+
+
 class _Folder(FakeSandro):
     """Answers a search with ``found`` and a read with ``text``."""
 
