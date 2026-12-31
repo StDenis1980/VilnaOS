@@ -10,6 +10,9 @@ from sandro.confirm import (
     _LABELS,
     AGENT_REASON,
     AGENT_SUMMARY,
+    CHANGE_LABELS,
+    CHANGE_PHRASES,
+    CHANGE_WORDS,
     OWN_QUESTIONS,
     PREVIEW_LABELS,
     PREVIEW_PHRASES,
@@ -38,6 +41,9 @@ def used_messages() -> set[str]:
     found |= (
         set(PREVIEW_LABELS)
         | set(PREVIEW_PHRASES)
+        | {label for label in CHANGE_LABELS if not label.startswith("Change ")}
+        | set(CHANGE_WORDS.values())
+        | set(CHANGE_PHRASES)
         | set(OWN_QUESTIONS)
         | {AGENT_SUMMARY, AGENT_REASON}
         | set(NOTICE_MESSAGES)
@@ -159,3 +165,21 @@ def test_preview_of_an_app_reads_in_ukrainian(ukrainian):
         "Матиме доступ до: інтернету й локальної мережі; теки xdg-download (лише читання)",
         "path: /home/a",
     ]
+
+
+def test_a_change_of_a_file_reads_in_order_and_keeps_the_lines_of_the_file(ukrainian):
+    from sandro.confirm import content_lines
+
+    # The system service sends the facts sorted by name; "yes" is a line of the file.
+    lines = content_lines(
+        {
+            "Change 1: was": "yes",
+            "Change 1: will be": "no",
+            "File": "note.txt",
+            "To undo": "the previous state is kept for 30 days; undo it in Permissions",
+            "path": "/home/a/note.txt",
+        }
+    )
+    assert lines[:3] == ["Файл: note.txt", "Зміна 1. Було: yes", "Зміна 1. Стане: no"]
+    assert "30" in lines[3] and "Дозволи" in lines[3]
+    assert lines[-1] == "path: /home/a/note.txt"

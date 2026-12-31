@@ -622,6 +622,8 @@ class SecurityLayer:
             return {"path": path, "text": "Shopping list: tea, bread, lemons.", "truncated": False}
         if operation in ("create", "write"):
             return {"path": path, "written": True}
+        if operation == "move":
+            return {"path": str(DOCUMENTS), "moved": len(arguments.get("sources") or [])}
         if operation == "delete":
             return {"path": path, "deleted": True}
         raise _ToolError(f"no {operation} here")

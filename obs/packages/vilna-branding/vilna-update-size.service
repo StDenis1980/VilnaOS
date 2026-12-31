@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# How big the waiting update is, asked from the notice about a long wait on a
+# metered connection (vilna-update-notice), before the person decides.
+[Unit]
+Description=Check the size of the system update
+Documentation=man:zypper(8)
+Wants=network.target
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vilna/update-size
+TimeoutStartSec=15min
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

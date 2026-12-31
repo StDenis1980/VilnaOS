@@ -100,6 +100,19 @@ def test_volume_over_two_luks_containers_erases_both():
     assert {v.path for v in got.erase} == {"/dev/sda2", "/dev/sdb1"}
 
 
+def test_lvm_disk_is_listed_only_while_something_on_it_stays():
+    def vdb(*more):
+        data = luks("/dev/mapper/vg-data", dev("/dev/mapper/cr_data", "crypt", "ext4", ["/srv"]))
+        return disk(dev("/dev/vdb", "disk", "LVM2_member", children=[data, *more]))
+
+    system = disk(ESP, luks("/dev/nvme0n1p2", root()))
+    got = plan(system, vdb())
+    assert [v.path for v in got.erase] == ["/dev/mapper/vg-data", "/dev/nvme0n1p2"]
+    assert got.keep == ()
+    got = plan(system, vdb(dev("/dev/mapper/vg-old", "lvm", "ext4")))
+    assert [v.path for v in got.keep] == ["/dev/vdb", "/dev/mapper/vg-old"]
+
+
 def test_memory_cards_and_bare_swap_are_named():
     got = plan(
         disk(ESP, luks("/dev/nvme0n1p2", root()), dev("/dev/nvme0n1p3", fstype="swap")),

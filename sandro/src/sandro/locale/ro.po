@@ -1094,3 +1094,69 @@ msgstr "Gloxi nu va mai lucra în {folder} fără să întrebe. Nimic din el nu 
 
 msgid "Access removed."
 msgstr "Acces eliminat."
+
+msgid "File"
+msgstr "Fișier"
+
+msgid "Folder"
+msgstr "Dosar"
+
+msgid "File size"
+msgstr "Dimensiunea"
+
+msgid "Starts with"
+msgstr "Începe așa"
+
+msgid "Please note"
+msgstr "Notă"
+
+msgid "Places changed"
+msgstr "Locuri modificate"
+
+msgid "Words added"
+msgstr "Cuvinte adăugate"
+
+msgid "Words removed"
+msgstr "Cuvinte eliminate"
+
+msgid "Changes not shown"
+msgstr "Modificări neafișate"
+
+msgid "To undo"
+msgstr "Pentru anulare"
+
+msgid "Change {n}, was"
+msgstr "Modificarea {n}, înainte"
+
+msgid "Change {n}, will be"
+msgstr "Modificarea {n}, după"
+
+msgid "Change {n}, added"
+msgstr "Modificarea {n}, adăugat"
+
+msgid "Change {n}, removed"
+msgstr "Modificarea {n}, eliminat"
+
+msgid "the file is not plain text, so old and new cannot be compared"
+msgstr "fișierul nu este text simplu, deci vechiul și noul conținut nu pot fi comparate"
+
+msgid "the file is too large to compare line by line"
+msgstr "fișierul este prea mare pentru a fi comparat rând cu rând"
+
+msgid "the file already has exactly this text"
+msgstr "fișierul are deja exact acest text"
+
+msgid "a file with this name already exists, so nothing will be changed"
+msgstr "există deja un fișier cu acest nume, deci nu se va modifica nimic"
+
+msgid "the file name ending changes, so another program may open it"
+msgstr "se schimbă terminația numelui fișierului, deci îl poate deschide alt program"
+
+msgid "only line breaks or spaces at line ends change"
+msgstr "se schimbă doar sfârșiturile de rând sau spațiile de la capăt de rând"
+
+msgid "the previous state is kept for {days} days; undo it in Permissions"
+msgstr "starea anterioară se păstrează {days} zile; anulați în „Permisiuni”"
+
+msgid "Say what a change to a file would do"
+msgstr "A spune ce ar face o modificare asupra unui fișier"

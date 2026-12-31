@@ -70,16 +70,21 @@ def restrict(tmp: str) -> bool:
     return done
 
 
-def main(argv: list[str]) -> None:
-    tmp, program = argv[0], argv[1:]
-    for what, limit in (
+def limit(tmp: str) -> None:
+    """Bound this process's size and core, then confine it to ``tmp``."""
+    for what, most in (
         (resource.RLIMIT_FSIZE, MAX_OUTPUT_FILE),
         (resource.RLIMIT_AS, MAX_MEMORY),
         (resource.RLIMIT_CORE, 0),
     ):
         hard = resource.getrlimit(what)[1]
-        resource.setrlimit(what, (limit if hard < 0 else min(limit, hard), hard))
+        resource.setrlimit(what, (most if hard < 0 else min(most, hard), hard))
     restrict(tmp)
+
+
+def main(argv: list[str]) -> None:
+    tmp, program = argv[0], argv[1:]
+    limit(tmp)
     os.execv(program[0], program)
 
 

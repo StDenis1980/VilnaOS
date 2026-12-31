@@ -361,6 +361,13 @@ class Service:
             raise RequestError("bad_params", "text must be a string")
         if len(text) > MAX_LINE // 2:
             raise RequestError("bad_params", "text is too long")
+        # The place picked for the weather widget is in the person's settings,
+        # which this service cannot read (ProtectHome=yes, its own HOME): the
+        # person's window or panel hands it on, as with the installer's VPN choice.
+        if "weather_place" in params:
+            from gloxi import saved_place
+
+            saved_place.hand(params["weather_place"])
         with self._submit_lock:
             return {"accepted": self.controller.submit(text)}
 
@@ -714,7 +721,10 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
     store = store or schedule.Store()
     now = now or datetime.now()
     kept = store.load()
+    pending = getattr(service, "_schedule_pending", None)
     if kept is None or not schedule.due(kept["at"], kept["last"], now):
+        if pending is not None:
+            service._schedule_pending = None
         return False
     conversation = getattr(service.controller, "conversation", None)
     tools = getattr(conversation, "tools", None)
@@ -724,12 +734,29 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
         if service.controller.busy:
             return False
         ui_lang = getattr(conversation, "ui_lang", None)
-        digest = morning_digest.MorningDigest(
-            tools, user_turn=getattr(conversation, "user_turn", 0), ui_lang=ui_lang
+        key = (
+            getattr(store, "path", None),
+            kept["at"],
+            kept["last"],
+            schedule.told_day(kept["at"], now),
+            ui_lang,
         )
-        body = "".join(digest.run(""))
+        if pending is not None and pending[0] == key:
+            body = pending[1]
+        else:
+            digest = morning_digest.MorningDigest(
+                tools, user_turn=getattr(conversation, "user_turn", 0), ui_lang=ui_lang
+            )
+            body = "".join(digest.run(""))
     # Marked first: a digest that fails to show is not told again every half minute.
-    store.save(kept["at"], now.date())
+    try:
+        store.save(kept["at"], schedule.told_day(kept["at"], now))
+    except OSError:
+        # Kept in memory: the next tick tries to save again without asking the programs again.
+        service._schedule_pending = (key, body)
+        raise
+    if pending is not None:
+        service._schedule_pending = None
     service.view.show_note(f"{schedule.head(kept['at'], ui_lang)}\n{body}")
     return True
 

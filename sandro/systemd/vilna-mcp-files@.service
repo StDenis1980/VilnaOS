@@ -41,3 +41,7 @@ MemoryMax=2G
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
+# NumPy built on OpenBLAS (straightening a photo) asks where to place its memory when
+# it loads: refuse that with an error it ignores, where the line above would kill the
+# process. openSUSE's NumPy uses the reference BLAS by default and does not ask.
+SystemCallFilter=~mbind:EPERM

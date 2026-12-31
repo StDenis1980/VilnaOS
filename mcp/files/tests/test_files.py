@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import io
 import json
+import time
 import zipfile
 
 import pytest
@@ -368,3 +369,73 @@ def test_read_document_reads_docx_and_refuses_pdf(tmp_path):
         files.read_document(str(root / "deal.pdf"))
     with pytest.raises(FilesError):
         files.read_document(str(tmp_path / "outside.docx"))
+
+
+def test_describe_tells_the_change_from_the_file_itself_and_changes_nothing(files, tmp_path):
+    f = docs(files) / "letter.txt"
+    files.create(str(f), "Dear Ola,\nwe meet on 12 January.\nBye")
+    facts = files.describe(str(f), "Dear Ola,\nwe meet on 14 January.\nBye\nMain St 1")["facts"]
+    assert "12 January" in facts["Change 1: was"]
+    assert "14 January" in facts["Change 1: will be"]
+    assert "Main St 1" in facts["Change 2: added"]
+    assert facts["Places changed"] == 2
+    assert facts["Words removed"] < facts["Words added"]
+    assert "12 January" in f.read_text()
+
+
+def test_describe_shows_a_change_deep_in_a_long_line(files, tmp_path):
+    f = docs(files) / "long.txt"
+    files.create(str(f), "word " * 200 + "old end")
+    facts = files.describe(str(f), "word " * 200 + "new end")["facts"]
+    assert "old end" in facts["Change 1: was"]
+    assert "new end" in facts["Change 1: will be"]
+
+
+def test_describe_of_a_file_it_cannot_compare_says_so(files, tmp_path):
+    f = docs(files) / "photo.bin"
+    f.parent.mkdir(exist_ok=True)
+    f.write_bytes(b"\x89PNG\x00")
+    facts = files.describe(str(f), "text")["facts"]
+    assert "not plain text" in facts["Please note"]
+    assert not any(k.startswith("Change ") for k in facts)
+
+
+def test_describe_keeps_the_file_from_redrawing_the_window(files, tmp_path):
+    f = docs(files) / "a.txt"
+    files.create(str(f), "a")
+    facts = files.describe(str(f), "b\u202e\x1b[2J")["facts"]
+    assert "\u202e" not in facts["Change 1: will be"]
+    assert "\x1b" not in facts["Change 1: will be"]
+
+
+def test_describe_of_moves_warns_of_a_name_that_is_taken(files, tmp_path):
+    root = docs(files)
+    files.create(str(root / "a.txt"), "a")
+    files.create(str(root / "b.txt"), "b")
+    facts = files.describe(
+        folder=str(root), sources=[str(root / "a.txt")], destinations=[str(root / "b.txt")]
+    )["facts"]
+    assert "already exists" in facts["Please note"]
+    assert facts["Change 1: was"] == "a.txt"
+
+
+def test_describe_is_bound_to_the_allowed_folders(files, tmp_path):
+    secret = tmp_path / "secret.txt"
+    secret.write_text("secret")
+    with pytest.raises(FilesError):
+        files.describe(str(secret))
+
+
+@pytest.mark.parametrize(
+    "old, new",
+    [
+        ("a b " * 20_000, "b a a " * 13_000),  # one long line
+        ("a\nb\n" * 2400, "b\na\na\n" * 1600),  # many lines
+    ],
+)
+def test_describe_of_repeated_words_answers_at_once(files, old, new):
+    f = docs(files) / "repeated.txt"
+    files.create(str(f), old)
+    started = time.monotonic()
+    assert files.describe(str(f), new)["facts"]
+    assert time.monotonic() - started < 10  # a word by word alignment took minutes

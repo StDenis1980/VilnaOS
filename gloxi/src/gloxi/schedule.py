@@ -22,7 +22,7 @@ import os
 import re
 import tempfile
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 from gloxi import morning_digest
@@ -226,10 +226,15 @@ class Store:
     def load(self) -> dict | None:
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
-            at = time.fromisoformat(str(data["at"]))
+            text = str(data["at"])
+            if "\x00" in text:  # time.fromisoformat() stops at a NUL and accepts the rest
+                return None
+            at = time.fromisoformat(text)
+            # A hand-edited time with an offset ("08:00+02:00") is read as that wall time.
+            at = at.replace(tzinfo=None)
             last = data.get("last")
             return {"at": at, "last": date.fromisoformat(last) if last else None}
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, RecursionError):
             return None
 
     def save(self, at: time, last: date | None) -> None:
@@ -267,16 +272,54 @@ def handle(
     now = now or datetime.now()
     # Asked after today's time: the first one is tomorrow's, not an immediate one.
     last = now.date() if now.time() >= request.at else None
+    if last is None and _in_grace(
+        datetime.combine(now.date() - timedelta(days=1), request.at), now
+    ):
+        # Just after midnight, within the grace of yesterday's late time: not at once either.
+        last = now.date() - timedelta(days=1)
     store.save(request.at, last)
     return say["set"].format(time=request.at.strftime("%H:%M"))
 
 
-def due(at: time, last: date | None, now: datetime) -> bool:
-    """Whether the digest is to be told now: after its time, not yet today, within the grace."""
-    if last == now.date():
-        return False
-    start = datetime.combine(now.date(), at)
+def _wall(moment: datetime) -> datetime:
+    """The clock time as shown, without a zone: an aware moment keeps its own wall time."""
+    return moment.replace(tzinfo=None) if moment.tzinfo is not None else moment
+
+
+def _in_grace(start: datetime, now: datetime) -> bool:
     return 0 <= (now - start).total_seconds() <= GRACE_HOURS * 3600
+
+
+def told_day(at: time, now: datetime) -> date:
+    """The day the digest told at ``now`` belongs to.
+
+    A late time (after 24:00 minus the grace) can still be told after midnight;
+    that digest is yesterday's, so today keeps its own.
+    """
+    at = at.replace(tzinfo=None)
+    now = _wall(now)
+    if now.time() < at and _in_grace(datetime.combine(now.date() - timedelta(days=1), at), now):
+        return now.date() - timedelta(days=1)
+    return now.date()
+
+
+def due(at: time, last: date | None, now: datetime) -> bool:
+    """Whether the digest is to be told now: after its time, not yet today, within the grace.
+
+    The grace hours go on past midnight: a late time missed yesterday is still
+    told early today, unless yesterday's was already told.
+    """
+    at = at.replace(tzinfo=None)
+    now = _wall(now)
+    today = now.date()
+    if last == today:
+        return False
+    if _in_grace(datetime.combine(today, at), now):
+        return True
+    yesterday = today - timedelta(days=1)
+    if last == yesterday:
+        return False
+    return now.time() < at and _in_grace(datetime.combine(yesterday, at), now)
 
 
 def head(at: time, ui_lang: str | None) -> str:

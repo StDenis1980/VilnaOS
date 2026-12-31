@@ -74,6 +74,9 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 RUN_THROUGH: dict[str, str] = {"tools/test_hostile_checks.py": "tools/hostile_shards.py"}
 
 NOT_A_CHECK: dict[str, str] = {
+    "tools/metered_update.py": (
+        "the decision rule for updates on a metered connection (#873), no unit calls it yet; ci.yml runs tools/test_metered_update_d352.py"
+    ),
     "tools/check_mime_defaults.py": (
         "off unless VILNA_CHECK_MIME_DEFAULTS=1; the image still has types without a default, so ci.yml runs only tools/test_check_mime_defaults.py for now"
     ),
@@ -82,6 +85,9 @@ NOT_A_CHECK: dict[str, str] = {
     ),
     "tools/oom_report.py": (
         "explains a person's own journal after an out-of-memory stop, which a CI runner does not have; tools/test_oom_report.py tests it in ci.yml"
+    ),
+    "tools/print_report.py": (
+        "a report on printing problems, run by hand; its tests run in ci.yml"
     ),
     "tools/orphan_state.py": (
         "looks for leftovers of removed accounts on an installed computer; tools/test_orphan_state.py tests it in ci.yml"
