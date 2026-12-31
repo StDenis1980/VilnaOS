@@ -19,6 +19,8 @@ BuildRequires:  %{python_module base >= 3.11}
 BuildRequires:  %{python_module hatchling >= 1.26}
 BuildRequires:  %{python_module pip}
 BuildRequires:  %{python_module pytest >= 8}
+# The tests of the search order need FTS5; python3-base has no sqlite3.
+BuildRequires:  %{python_module sqlite3}
 BuildRequires:  %{python_module wheel}
 BuildRequires:  fdupes
 BuildRequires:  python-rpm-macros

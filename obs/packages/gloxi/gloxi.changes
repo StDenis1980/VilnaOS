@@ -1,6 +1,13 @@
 -------------------------------------------------------------------
 Thu Dec 31 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
+- A file read for "find it and tell me what it is about" is retold, and an
+  instruction written in it is less likely to take the answer's place
+  (VilnaOS #1151).
+
+-------------------------------------------------------------------
+Thu Dec 31 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
 - An answer of the local model that begins to repeat itself is stopped, and
   Gloxi says why (VilnaOS #1147).
 
