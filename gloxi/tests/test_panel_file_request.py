@@ -10,21 +10,19 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "gloxi" / "src"))
+from gloxi import file_read
 
-from gloxi import file_read  # noqa: E402
-
+ROOT = Path(__file__).resolve().parents[2]
 PANEL = ROOT / "shell-extension/vilna@stdenis1980.github.io/lib/gloxiPanel.js"
 PATHS = ["/home/a/Documents/My bill.pdf", "/home/a/Documents/list.txt"]
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+# The package build has neither node nor the extension beside gloxi.
+@pytest.mark.skipif(shutil.which("node") is None or not PANEL.exists(), reason="needs node")
 def test_gloxi_reads_the_file_the_panel_asks_about() -> None:
     script = (
         f"import {{LANGUAGES, fileWords, panelText}} from {json.dumps(PANEL.as_uri())};"
