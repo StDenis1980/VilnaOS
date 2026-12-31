@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""An answer that repeats itself is stopped and said to be stopped."""
+
+import pytest
+from fake_server import FakeLlamaServer, ScriptedLlamaServer
+from helpers import ask
+from test_tools import conversation
+
+from gloxi.config import ModelEndpoint
+from gloxi.llm import ChatClient, Looped, ToolCall
+from gloxi.repeats import repeating
+
+SENTENCE = "Відкрийте Налаштування й перевірте, чи ввімкнено Wi-Fi. "
+PARAGRAPH = "".join(f"Річ номер {word} варта окремої уваги. " for word in "абвгдежз")
+
+
+def _events(reply: str) -> list:
+    server = FakeLlamaServer(reply)
+    endpoint = ModelEndpoint(url="http://localhost:1/v1", model="local")
+    with ChatClient(endpoint, transport=server.transport()) as client:
+        return list(client.stream_events([{"role": "user", "content": "?"}]))
+
+
+@pytest.mark.parametrize(
+    "loop",
+    [
+        SENTENCE * 100,
+        PARAGRAPH * 12,
+        "так, " * 1000,
+        "".join(f"{n}. Перезапустіть комп'ютер і спробуйте ще раз.\n" for n in range(1, 120)),
+    ],
+    ids=["sentence", "paragraph", "word", "numbered list"],
+)
+def test_a_loop_is_stopped_early(loop):
+    events = _events("Ось порада. " + loop)
+    assert isinstance(events[-1], Looped)
+    assert sum(len(e) for e in events[:-1]) < len(loop) * 0.6
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        SENTENCE * 3,
+        "".join(f"| {n} | {n * n} |\n" for n in range(200)),
+        "".join(f"{n}. Крок із власним числом {n * 7} і назвою.\n" for n in range(1, 80)),
+        "|      |      |\n" * 50,
+        "-" * 1000,
+    ],
+    ids=["said thrice", "table", "numbered steps", "empty form", "rule"],
+)
+def test_regular_text_is_not_a_loop(text):
+    assert not repeating(text)
+
+
+def test_the_person_is_told_why_the_answer_stopped():
+    said = ask(conversation(ScriptedLlamaServer(SENTENCE * 40), None), "Чому немає мережі?")
+    assert "почала повторюватися" in said
+    assert "не вмістилася" not in said
+
+
+def test_a_call_whose_arguments_loop_is_not_made():
+    events = _call('{"text": "' + "ha " * 2000)
+    assert isinstance(events[-1], Looped)
+    assert not any(isinstance(e, ToolCall) for e in events)
+
+
+def _call(arguments: str) -> list:
+    server = ScriptedLlamaServer([("files_write", arguments)])
+    endpoint = ModelEndpoint(url="http://localhost:1/v1", model="local")
+    with ChatClient(endpoint, transport=server.transport()) as client:
+        return list(client.stream_events([{"role": "user", "content": "?"}]))

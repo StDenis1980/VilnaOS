@@ -74,11 +74,44 @@ _NOTES = {
 }
 
 
-def _words(lang: str) -> tuple[str, str]:
-    return _NOTES.get(lang) or _NOTES.get(lang.split("@")[0].split("_")[0], _NOTES["en"])
+# Said instead of "did not fit" when the answer was stopped (gloxi.repeats).
+_LOOPED = {
+    "en": "Note: I began to repeat myself, so I stopped the answer. Try asking in other words.",
+    "uk": "Зауважте: відповідь почала повторюватися, тому її зупинено. Спробуйте запитати іншими "
+    "словами.",
+    "es": "Nota: la respuesta empezó a repetirse y la he detenido. Prueba a preguntar de otra "
+    "forma.",
+    "pl": "Uwaga: odpowiedź zaczęła się powtarzać, więc została zatrzymana. Spróbuj zapytać "
+    "innymi słowami.",
+    "de": "Hinweis: Die Antwort begann sich zu wiederholen, deshalb habe ich sie abgebrochen. "
+    "Fragen Sie mit anderen Worten.",
+    "fr": "Remarque : la réponse commençait à se répéter, je l'ai arrêtée. Essayez de demander "
+    "autrement.",
+    "it": "Nota: la risposta cominciava a ripetersi, quindi l'ho fermata. Prova a chiedere con "
+    "altre parole.",
+    "ro": "Notă: răspunsul începuse să se repete, așa că l-am oprit. Încearcă să întrebi cu alte "
+    "cuvinte.",
+    "cs": "Poznámka: odpověď se začala opakovat, proto byla zastavena. Zkuste se zeptat jinými "
+    "slovy.",
+    "lt": "Pastaba: atsakymas pradėjo kartotis, todėl jį sustabdžiau. Pabandykite paklausti "
+    "kitais žodžiais.",
+    "ca": "Nota: la resposta començava a repetir-se i l'he aturada. Prova de preguntar-ho d'una "
+    "altra manera.",
+    "gl": "Nota: a resposta comezaba a repetirse e detívena. Proba a preguntar con outras "
+    "palabras.",
+    "eu": "Oharra: erantzuna errepikatzen hasi da, eta gelditu egin dut. Saiatu beste hitz "
+    "batzuekin galdetzen.",
+    "pt": "Nota: a resposta começou a repetir-se e parei-a. Tente perguntar por outras palavras.",
+}
 
 
-def notes(lang: str, *, read_part: bool, cut_off: bool) -> str:
+def _of(table: dict, lang: str):
+    return table.get(lang) or table.get(lang.split("@")[0].split("_")[0], table["en"])
+
+
+def notes(lang: str, *, read_part: bool, cut_off: bool, looped: bool = False) -> str:
     """The lines to add under an answer, or an empty string."""
-    part, cut = _words(lang)
+    part, cut = _of(_NOTES, lang)
+    if looped:
+        cut = _of(_LOOPED, lang)
     return "\n".join(w for w, wanted in ((part, read_part), (cut, cut_off)) if wanted)
