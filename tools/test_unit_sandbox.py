@@ -53,6 +53,8 @@ FORBIDDEN = {
     # A new system snapshot, rpm scriptlets and dracut: leave it as it is.
     "obs/packages/vilna-branding/x86_64_v3-transactional-update.service": NEEDS_SETUID,
     "obs/packages/vilna-branding/vilna-update-now.service": NEEDS_SETUID,
+    # zypper on the system's package cache, as transactional-update runs it.
+    "obs/packages/vilna-branding/vilna-update-size.service": NEEDS_SETUID,
     "cloudfolders/data/systemd/vilna-cloud-sync@.service": MOUNT_NAMESPACE,
     "obs/packages/vilna-keyring-tpm/vilna-keyring-tpm.service": MOUNT_NAMESPACE,
     "windisk/data/vilna-windisk.service": MOUNT_NAMESPACE,

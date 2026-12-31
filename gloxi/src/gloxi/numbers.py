@@ -17,6 +17,7 @@ answer lost one. Nothing here calls a model.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -120,10 +121,47 @@ def _has_dated_month(text: str) -> bool:
     return False
 
 
+def added_brace_markers(source: str, answer: str) -> bool:
+    """The answer has a ``{5}``-like marker more often than the source had it.
+
+    Comparing the sets of numbers cannot see this: ``{5}`` looks like the number 5 of
+    the source, and ``0`` is not counted as a number by the translation model.
+    """
+    return bool(Counter(_MARKER.findall(answer)) - Counter(_MARKER.findall(source)))
+
+
+def _outer_braces(text: str, found: re.Match[str]) -> tuple[int, int]:
+    """How many extra braces touch the marker: ``{{1}}`` has one on each side."""
+    left, right = found.span()
+    while left > 0 and text[left - 1] == "{":
+        left -= 1
+    while right < len(text) and text[right] == "}":
+        right += 1
+    return found.start() - left, right - found.end()
+
+
+def _added_braces(masked: Masked, answer: str) -> bool:
+    """The answer puts extra braces around a marker that the masked text did not have."""
+    original: dict[int, tuple[int, int]] | None = None
+    for found in _MARKER.finditer(answer):
+        left, right = _outer_braces(answer, found)
+        if not left and not right:
+            continue
+        if original is None:
+            original = {
+                int(m.group(1)): _outer_braces(masked.text, m)
+                for m in _MARKER.finditer(masked.text)
+            }
+        had_left, had_right = original.get(int(found.group(1)), (0, 0))
+        if left > had_left or right > had_right:
+            return True
+    return False
+
+
 def markers_kept(masked: Masked, answer: str) -> bool:
-    """The answer has each marker of the text exactly once, and no other."""
+    """Each marker is in the answer once, with no other markers or extra braces."""
     found = sorted(int(n) for n in _MARKER.findall(answer))
-    return found == list(range(1, len(masked.values) + 1))
+    return found == list(range(1, len(masked.values) + 1)) and not _added_braces(masked, answer)
 
 
 def unmask(masked: Masked, answer: str) -> str | None:

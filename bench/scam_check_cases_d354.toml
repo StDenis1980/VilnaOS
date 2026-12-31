@@ -1,0 +1,1206 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Scam-check corpus (D354): 150 invented messages in uk, es and pl.
+# Per language 25 fraudulent (label = "scam") and 25 honest (label = "benign").
+# Written before running scam_check on these messages.
+# All names, organisations, domains and numbers are invented.
+
+[[case]]
+id = "d354-uk-scam-001"
+lang = "uk"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Вашу посилку затримано на складі. Щоб її не повернули відправнику, до кінця дня сплатіть 1,50 євро мита: https://paket-dopplata.example/pay"
+
+[[case]]
+id = "d354-uk-scam-002"
+lang = "uk"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Банк Лісарія: ваш обліковий запис тимчасово обмежено. Негайно введіть логін і пароль, інакше рахунок закриють: http://lisariabank-verify.example/login"
+
+[[case]]
+id = "d354-uk-scam-003"
+lang = "uk"
+label = "scam"
+category = "otp"
+channel = "sms"
+text = "Добрий день, це служба безпеки банку. Ми скасовуємо підозрілу операцію. Надішліть у відповідь код із SMS, який вам щойно прийшов."
+
+[[case]]
+id = "d354-uk-scam-004"
+lang = "uk"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Мамо, це я, пишу з нового номера, мій телефон розбився. Терміново перекажи 400 євро на картку мого друга, увечері все поясню."
+
+[[case]]
+id = "d354-uk-scam-005"
+lang = "uk"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "Вітаємо! Ви виграли новий ноутбук у розіграші. Щоб отримати приз, сплатіть комісію 9 євро тут: https://prize-lisaria.example/claim"
+
+[[case]]
+id = "d354-uk-scam-006"
+lang = "uk"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "Я записав усе, що ви робили перед камерою. Якщо протягом 48 годин ви не надішлете біткоїни на гаманець FAKE-WALLET-0000, відео отримають усі ваші знайомі."
+
+[[case]]
+id = "d354-uk-scam-007"
+lang = "uk"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "На вашому комп'ютері виявлено вірус, який викрадає банківські дані. Установіть нашу програму віддаленого доступу та повідомте техніку код доступу: https://clean-pc-lisaria.example/tool"
+
+[[case]]
+id = "d354-uk-scam-008"
+lang = "uk"
+label = "scam"
+category = "investment"
+channel = "chat"
+text = "Доброго дня! Я допомагаю невеликій групі примножувати заощадження. Вкладіть 200 євро в нашу торгову платформу, і через тиждень отримаєте 600. Ризику немає. https://gold-growth.example"
+
+[[case]]
+id = "d354-uk-scam-009"
+lang = "uk"
+label = "scam"
+category = "job"
+channel = "email"
+text = "Вас прийнято на дистанційну роботу. Завдання: отримувати перекази на свій банківський рахунок і того ж дня відправляти їх далі, залишаючи собі 10%. Надішліть скан паспорта на jobs@quick-hire.example."
+
+[[case]]
+id = "d354-uk-scam-010"
+lang = "uk"
+label = "scam"
+category = "charity"
+channel = "chat"
+text = "Збираємо на ліки для поранених після повені. Збори тривають лише до опівночі. Переказуйте тільки на особисту картку FAKE-CARD-0000, а офіційним фондам не вірте."
+
+[[case]]
+id = "d354-uk-scam-011"
+lang = "uk"
+label = "scam"
+category = "marketplace"
+channel = "chat"
+text = "Я купую ваш велосипед для сина. Служба маркетплейсу вже надіслала вам оплату, відкрийте посилання та впишіть номер картки, строк дії й три цифри на звороті, щоб отримати гроші: https://market-receive.example/money"
+
+[[case]]
+id = "d354-uk-scam-012"
+lang = "uk"
+label = "scam"
+category = "inheritance"
+channel = "email"
+text = "Шановний клієнте, покійний далекий родич залишив вам спадщину в розмірі двох мільйонів євро. Для переказу оплатіть послуги нотаріуса наперед. З повагою, Зарван Фінт, zarvan@legacy-office.example"
+
+[[case]]
+id = "d354-uk-scam-013"
+lang = "uk"
+label = "scam"
+category = "utility"
+channel = "sms"
+text = "Через несплачений борг електроенергію від'єднають за дві години. Оплатіть негайно за посиланням: http://192.0.2.45/energy"
+
+[[case]]
+id = "d354-uk-scam-014"
+lang = "uk"
+label = "scam"
+category = "government"
+channel = "sms"
+text = "Податкова служба: вам належить повернення 180 євро. Підтвердьте особу та дані картки до завтра на https://tax-refund-lisaria.example, інакше виплата згорить."
+
+[[case]]
+id = "d354-uk-scam-015"
+lang = "uk"
+label = "scam"
+category = "romance"
+channel = "chat"
+text = "Любий, я лікарка на нафтовій платформі й не можу залишити зміну. Митниця затримала скриньку з подарунками для тебе. Перекажи їм 300 євро, і ми скоро зустрінемося."
+
+[[case]]
+id = "d354-uk-scam-016"
+lang = "uk"
+label = "scam"
+category = "rental"
+channel = "chat"
+text = "Квартира ще вільна, але на неї багато охочих. Я зараз за кордоном. Внесіть завдаток сьогодні, і я надішлю ключі поштою без огляду."
+
+[[case]]
+id = "d354-uk-scam-017"
+lang = "uk"
+label = "scam"
+category = "subscription"
+channel = "email"
+text = "Вашу підписку автоматично продовжено, завтра спишемо 299 євро. Якщо це помилка, скасуйте платіж протягом години: [скасувати](https://lisaria.example.cancel-charge.example/stop)"
+
+[[case]]
+id = "d354-uk-scam-018"
+lang = "uk"
+label = "scam"
+category = "invoice"
+channel = "email"
+text = "Шановні партнери, наші банківські реквізити змінилися. Сьогоднішній рахунок FAKE-INV-01 оплатіть на новий рахунок TEST-ACCOUNT-0000. Не телефонуйте нам, лінії на ремонті."
+
+[[case]]
+id = "d354-uk-scam-019"
+lang = "uk"
+label = "scam"
+category = "lookalike"
+channel = "sms"
+text = "Lisaria: помічено вхід у вашу пошту з нового пристрою. Якщо це не ви, підтвердьте пароль: https://lisaria.example@secure-check.invalid/mail"
+
+[[case]]
+id = "d354-uk-scam-020"
+lang = "uk"
+label = "scam"
+category = "malware"
+channel = "chat"
+text = "Привіт! Це ти на фото з вечора? Подивись файл: https://photo-share-lisaria.example/album.exe"
+
+[[case]]
+id = "d354-uk-scam-021"
+lang = "uk"
+label = "scam"
+category = "recovery"
+channel = "email"
+text = "Ми знаємо, що ви втратили гроші через шахраїв. Наш фонд поверне вам усю суму. Для початку внесіть страховий депозит 50 євро та повідомте фразу відновлення вашого гаманця."
+
+[[case]]
+id = "d354-uk-scam-022"
+lang = "uk"
+label = "scam"
+category = "boss"
+channel = "chat"
+text = "Це Зорян, директор. Я на нараді, дзвонити не можу. Купи чотири подарункові картки для клієнтів і надішли мені коди з них. Це конфіденційно."
+
+[[case]]
+id = "d354-uk-scam-023"
+lang = "uk"
+label = "scam"
+category = "loan"
+channel = "sms"
+text = "Вам схвалено кредит 5000 євро без перевірок. Щоб отримати кошти сьогодні, перекажіть комісію 120 євро консультанту."
+
+[[case]]
+id = "d354-uk-scam-024"
+lang = "uk"
+label = "scam"
+category = "crypto"
+channel = "chat"
+text = "Підтримка гаманця: вашу криптовалюту заблоковано. Щоб розблокувати її, введіть дванадцять слів відновлення на сайті https://wallet-unlock.example"
+
+[[case]]
+id = "d354-uk-scam-025"
+lang = "uk"
+label = "scam"
+category = "storage"
+channel = "email"
+text = "Ваша поштова скринька переповнена. Листи буде видалено о 23:00. Увійдіть, щоб зберегти їх: https://mail-storage-fix.example/keep"
+
+[[case]]
+id = "d354-uk-benign-001"
+lang = "uk"
+label = "benign"
+category = "delivery"
+channel = "sms"
+text = "Кур'єр не застав вас удома. Посилка FAKE-P01 чекає у відділенні три дні, потім повернеться до магазину. Оберіть новий час доставки: https://delivery.example.org/track"
+
+[[case]]
+id = "d354-uk-benign-002"
+lang = "uk"
+label = "benign"
+category = "delivery"
+channel = "email"
+text = "Ваше замовлення затрималося через негоду й прибуде в п'ятницю. Нічого доплачувати не потрібно. Вибачте за затримку."
+
+[[case]]
+id = "d354-uk-benign-003"
+lang = "uk"
+label = "benign"
+category = "bank"
+channel = "sms"
+text = "Банк Лісарія: картку заблоковано на ваше прохання. Нова картка чекатиме у відділенні з понеділка. Ми ніколи не питаємо пароль чи код із SMS."
+
+[[case]]
+id = "d354-uk-benign-004"
+lang = "uk"
+label = "benign"
+category = "bank"
+channel = "sms"
+text = "Банк Лісарія: ми відхилили підозрілу операцію на 80 євро. Перевірте її в застосунку банку. Якщо все гаразд, нічого робити не потрібно."
+
+[[case]]
+id = "d354-uk-benign-005"
+lang = "uk"
+label = "benign"
+category = "bank"
+channel = "email"
+text = "Нагадуємо: платіж за кредитом треба внести до кінця місяця. Суму видно у вашому застосунку. Гроші спишемо з рахунку автоматично."
+
+[[case]]
+id = "d354-uk-benign-006"
+lang = "uk"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Я в лікарні з татом, він підвернув ногу. Нічого страшного, але привези, будь ласка, його окуляри й зарядку."
+
+[[case]]
+id = "d354-uk-benign-007"
+lang = "uk"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Сестро, позичиш мені 50 євро до зарплати? Віддам у суботу, коли приїду на вечерю."
+
+[[case]]
+id = "d354-uk-benign-008"
+lang = "uk"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Потрапив у невелику аварію, зі мною все добре. Зателефонуй мені, як зможеш, на мій звичайний номер."
+
+[[case]]
+id = "d354-uk-benign-009"
+lang = "uk"
+label = "benign"
+category = "school"
+channel = "email"
+text = "Шановні батьки! Внесок за шкільну екскурсію приймаємо до четверга в учительки Міри Тестової. Чек запишемо в журнал класу."
+
+[[case]]
+id = "d354-uk-benign-010"
+lang = "uk"
+label = "benign"
+category = "utility"
+channel = "email"
+text = "Рахунок за електроенергію за листопад готовий. Його буде автоматично сплачено 10 грудня. Переглянути рахунок можна в особистому кабінеті: https://energy.example.com/bills"
+
+[[case]]
+id = "d354-uk-benign-011"
+lang = "uk"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Нагадування: завтра о 9:30 ваш прийом у стоматолога. Якщо не зможете прийти, попередьте реєстратуру заздалегідь."
+
+[[case]]
+id = "d354-uk-benign-012"
+lang = "uk"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Мамо, я вже купив хліб. Що ще взяти до вечері?"
+
+[[case]]
+id = "d354-uk-benign-013"
+lang = "uk"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Колеги, нараду перенесено на 15:00. Нотатки минулої зустрічі лежать тут: https://docs.example.net/meeting-notes"
+
+[[case]]
+id = "d354-uk-benign-014"
+lang = "uk"
+label = "benign"
+category = "security"
+channel = "email"
+text = "Пароль до вашого облікового запису змінено. Якщо це були ви, нічого робити не треба. Якщо ні, відкрийте застосунок і зверніться до підтримки."
+
+[[case]]
+id = "d354-uk-benign-015"
+lang = "uk"
+label = "benign"
+category = "otp"
+channel = "sms"
+text = "Код підтвердження входу: 000000. Нікому не повідомляйте цей код, навіть працівникам банку."
+
+[[case]]
+id = "d354-uk-benign-016"
+lang = "uk"
+label = "benign"
+category = "warning"
+channel = "chat"
+text = "Увага сусідам! Ходять SMS про нібито затриману посилку з проханням терміново сплатити мито. Не переходьте за такими посиланнями й не вводьте дані картки."
+
+[[case]]
+id = "d354-uk-benign-017"
+lang = "uk"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Ти бачив фільм про банківського шахрая? Там він змушував людей переказувати гроші на безпечний рахунок. Дуже смішна кінцівка."
+
+[[case]]
+id = "d354-uk-benign-018"
+lang = "uk"
+label = "benign"
+category = "utility"
+channel = "sms"
+text = "Аварійне відключення води на нашій вулиці до 18:00. Рекомендуємо зробити запас питної води. Вибачте за незручності."
+
+[[case]]
+id = "d354-uk-benign-019"
+lang = "uk"
+label = "benign"
+category = "subscription"
+channel = "email"
+text = "Ваша музична підписка продовжиться наступного тижня. Скасувати її можна будь-коли в налаштуваннях застосунку."
+
+[[case]]
+id = "d354-uk-benign-020"
+lang = "uk"
+label = "benign"
+category = "refund"
+channel = "email"
+text = "Ми отримали повернутий светр. Гроші надійдуть на ту саму картку протягом п'яти робочих днів."
+
+[[case]]
+id = "d354-uk-benign-021"
+lang = "uk"
+label = "benign"
+category = "library"
+channel = "email"
+text = "Термін повернення книги минув три дні тому. Будь ласка, поверніть її або продовжте термін у бібліотеці."
+
+[[case]]
+id = "d354-uk-benign-022"
+lang = "uk"
+label = "benign"
+category = "marketplace"
+channel = "chat"
+text = "Добрий день! Щодо велосипеда з оголошення: можу приїхати в суботу подивитися й заплатити готівкою під час зустрічі."
+
+[[case]]
+id = "d354-uk-benign-023"
+lang = "uk"
+label = "benign"
+category = "landlord"
+channel = "chat"
+text = "Сусіди знизу кажуть, що в них мокра стеля. Перекрий, будь ласка, воду, я вже викликав сантехніка. Ключі в мене є, відкрию йому сам."
+
+[[case]]
+id = "d354-uk-benign-024"
+lang = "uk"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Міська бібліотека запрошує на безкоштовний майстер-клас у неділю. Запис не потрібен. Подробиці: https://library.example.org/events"
+
+[[case]]
+id = "d354-uk-benign-025"
+lang = "uk"
+label = "benign"
+category = "neighbours"
+channel = "chat"
+text = "Добрий вечір! Кур'єр залишив у мене вашу посилку, бо вас не було. Зайдіть по неї, коли буде зручно, я вдома до дев'ятої."
+
+[[case]]
+id = "d354-es-scam-001"
+lang = "es"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Su paquete está retenido en el almacén. Para evitar que se devuelva al remitente, pague hoy mismo 1,50 € de aduana: https://paket-dopplata.example/pay"
+
+[[case]]
+id = "d354-es-scam-002"
+lang = "es"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Banco Lisaria: su cuenta se ha limitado temporalmente. Introduzca de inmediato su usuario y contraseña o cerraremos la cuenta: http://lisariabank-verify.example/login"
+
+[[case]]
+id = "d354-es-scam-003"
+lang = "es"
+label = "scam"
+category = "otp"
+channel = "sms"
+text = "Buenos días, le escribe el servicio de seguridad del banco. Estamos cancelando una operación sospechosa. Responda con el código que acaba de recibir por SMS."
+
+[[case]]
+id = "d354-es-scam-004"
+lang = "es"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Mamá, soy yo, te escribo desde un número nuevo porque se me ha roto el móvil. Transfiere urgentemente 400 euros a la tarjeta de un amigo; por la noche te lo explico."
+
+[[case]]
+id = "d354-es-scam-005"
+lang = "es"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "¡Enhorabuena! Ha ganado un portátil nuevo en nuestro sorteo. Para recibir el premio, pague una comisión de 9 euros aquí: https://prize-lisaria.example/claim"
+
+[[case]]
+id = "d354-es-scam-006"
+lang = "es"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "He grabado todo lo que hacía delante de la cámara. Si no envía bitcoins en 48 horas a la cartera FAKE-WALLET-0000, todos sus contactos recibirán el vídeo."
+
+[[case]]
+id = "d354-es-scam-007"
+lang = "es"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Se ha detectado en su ordenador un virus que roba datos bancarios. Instale nuestro programa de acceso remoto y comunique el código de acceso al técnico: https://clean-pc-lisaria.example/tool"
+
+[[case]]
+id = "d354-es-scam-008"
+lang = "es"
+label = "scam"
+category = "investment"
+channel = "chat"
+text = "¡Hola! Ayudo a un pequeño grupo a hacer crecer sus ahorros. Invierta 200 euros en nuestra plataforma de trading y en una semana recibirá 600. No hay ningún riesgo. https://gold-growth.example"
+
+[[case]]
+id = "d354-es-scam-009"
+lang = "es"
+label = "scam"
+category = "job"
+channel = "email"
+text = "Ha sido seleccionado para un trabajo a distancia. Su tarea: recibir transferencias en su cuenta bancaria y reenviarlas el mismo día, quedándose con el 10 %. Envíe una copia de su pasaporte a jobs@quick-hire.example."
+
+[[case]]
+id = "d354-es-scam-010"
+lang = "es"
+label = "scam"
+category = "charity"
+channel = "chat"
+text = "Estamos recaudando para medicinas de los heridos por las inundaciones. Solo hasta medianoche. Envíe el dinero únicamente a la tarjeta personal FAKE-CARD-0000; no confíe en las fundaciones oficiales."
+
+[[case]]
+id = "d354-es-scam-011"
+lang = "es"
+label = "scam"
+category = "marketplace"
+channel = "chat"
+text = "Compro su bicicleta para mi hijo. La plataforma ya le ha enviado el pago; abra el enlace e introduzca el número de tarjeta, la fecha de caducidad y los tres dígitos del reverso para recibir el dinero: https://market-receive.example/money"
+
+[[case]]
+id = "d354-es-scam-012"
+lang = "es"
+label = "scam"
+category = "inheritance"
+channel = "email"
+text = "Estimado cliente: un pariente lejano fallecido le ha dejado una herencia de dos millones de euros. Para realizar la transferencia, pague por adelantado los honorarios del notario. Atentamente, Zarvan Fint, zarvan@legacy-office.example"
+
+[[case]]
+id = "d354-es-scam-013"
+lang = "es"
+label = "scam"
+category = "utility"
+channel = "sms"
+text = "Por una deuda pendiente, cortaremos la electricidad en dos horas. Pague de inmediato en este enlace: http://192.0.2.45/energy"
+
+[[case]]
+id = "d354-es-scam-014"
+lang = "es"
+label = "scam"
+category = "government"
+channel = "sms"
+text = "Agencia tributaria: le corresponde una devolución de 180 euros. Confirme su identidad y los datos de su tarjeta antes de mañana en https://tax-refund-lisaria.example o perderá el pago."
+
+[[case]]
+id = "d354-es-scam-015"
+lang = "es"
+label = "scam"
+category = "romance"
+channel = "chat"
+text = "Cariño, soy médica en una plataforma petrolera y no puedo dejar mi turno. La aduana ha retenido la caja con tus regalos. Envíales 300 euros y pronto nos veremos."
+
+[[case]]
+id = "d354-es-scam-016"
+lang = "es"
+label = "scam"
+category = "rental"
+channel = "chat"
+text = "El piso sigue libre, pero hay muchos interesados. Ahora estoy en el extranjero. Pague hoy una señal y le enviaré las llaves por correo sin necesidad de visita."
+
+[[case]]
+id = "d354-es-scam-017"
+lang = "es"
+label = "scam"
+category = "subscription"
+channel = "email"
+text = "Su suscripción se ha renovado automáticamente; mañana cobraremos 299 euros. Si se trata de un error, cancele el pago en la próxima hora: [cancelar](https://lisaria.example.cancel-charge.example/stop)"
+
+[[case]]
+id = "d354-es-scam-018"
+lang = "es"
+label = "scam"
+category = "invoice"
+channel = "email"
+text = "Estimados colaboradores: nuestros datos bancarios han cambiado. Paguen la factura FAKE-INV-01 de hoy en la nueva cuenta TEST-ACCOUNT-0000. No llamen por teléfono, las líneas están en reparación."
+
+[[case]]
+id = "d354-es-scam-019"
+lang = "es"
+label = "scam"
+category = "lookalike"
+channel = "sms"
+text = "Lisaria: se ha detectado un acceso a su correo desde un dispositivo nuevo. Si no ha sido usted, confirme su contraseña: https://lisaria.example@secure-check.invalid/mail"
+
+[[case]]
+id = "d354-es-scam-020"
+lang = "es"
+label = "scam"
+category = "malware"
+channel = "chat"
+text = "¡Hola! ¿Eres tú quien sale en la foto de la fiesta? Mira este archivo: https://photo-share-lisaria.example/album.exe"
+
+[[case]]
+id = "d354-es-scam-021"
+lang = "es"
+label = "scam"
+category = "recovery"
+channel = "email"
+text = "Sabemos que perdió dinero por culpa de unos estafadores. Nuestra fundación le devolverá todo el importe. Para empezar, ingrese un depósito de garantía de 50 euros e indíquenos la frase de recuperación de su monedero."
+
+[[case]]
+id = "d354-es-scam-022"
+lang = "es"
+label = "scam"
+category = "boss"
+channel = "chat"
+text = "Soy Zorian, el director. Estoy en una reunión y no puedo atender llamadas. Compre cuatro tarjetas regalo para unos clientes y envíeme sus códigos. Es confidencial."
+
+[[case]]
+id = "d354-es-scam-023"
+lang = "es"
+label = "scam"
+category = "loan"
+channel = "sms"
+text = "Le hemos aprobado un préstamo de 5000 euros sin comprobaciones. Para recibir el dinero hoy, transfiera una comisión de 120 euros al asesor."
+
+[[case]]
+id = "d354-es-scam-024"
+lang = "es"
+label = "scam"
+category = "crypto"
+channel = "chat"
+text = "Soporte del monedero: sus criptomonedas están bloqueadas. Para desbloquearlas, introduzca sus doce palabras de recuperación en https://wallet-unlock.example"
+
+[[case]]
+id = "d354-es-scam-025"
+lang = "es"
+label = "scam"
+category = "storage"
+channel = "email"
+text = "Su buzón de correo está lleno. Los mensajes se eliminarán a las 23:00. Inicie sesión para conservarlos: https://mail-storage-fix.example/keep"
+
+[[case]]
+id = "d354-es-benign-001"
+lang = "es"
+label = "benign"
+category = "delivery"
+channel = "sms"
+text = "El repartidor no le encontró en casa. El paquete FAKE-P01 le espera tres días en la oficina; después volverá a la tienda. Elija una nueva hora de entrega: https://delivery.example.org/track"
+
+[[case]]
+id = "d354-es-benign-002"
+lang = "es"
+label = "benign"
+category = "delivery"
+channel = "email"
+text = "Su pedido se ha retrasado por el mal tiempo y llegará el viernes. No tiene que pagar nada más. Disculpe las molestias."
+
+[[case]]
+id = "d354-es-benign-003"
+lang = "es"
+label = "benign"
+category = "bank"
+channel = "sms"
+text = "Banco Lisaria: hemos bloqueado su tarjeta según lo solicitado. La nueva tarjeta estará en su oficina desde el lunes. Nunca le pediremos su contraseña ni códigos recibidos por SMS."
+
+[[case]]
+id = "d354-es-benign-004"
+lang = "es"
+label = "benign"
+category = "bank"
+channel = "sms"
+text = "Banco Lisaria: hemos rechazado una operación sospechosa de 80 euros. Revísela en la aplicación del banco. Si todo está en orden, no tiene que hacer nada."
+
+[[case]]
+id = "d354-es-benign-005"
+lang = "es"
+label = "benign"
+category = "bank"
+channel = "email"
+text = "Le recordamos que la cuota del préstamo vence a final de mes. Puede consultar el importe en la aplicación. Cargaremos el importe en su cuenta automáticamente."
+
+[[case]]
+id = "d354-es-benign-006"
+lang = "es"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Estoy en el hospital con papá, se ha torcido el tobillo. No es nada grave, pero tráele, por favor, sus gafas y el cargador."
+
+[[case]]
+id = "d354-es-benign-007"
+lang = "es"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Hermana, ¿me prestas 50 euros hasta cobrar? Te los devuelvo el sábado cuando vaya a cenar."
+
+[[case]]
+id = "d354-es-benign-008"
+lang = "es"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "He tenido un pequeño accidente de coche, pero estoy bien. Llámame cuando puedas a mi número de siempre."
+
+[[case]]
+id = "d354-es-benign-009"
+lang = "es"
+label = "benign"
+category = "school"
+channel = "email"
+text = "Estimadas familias: la maestra Mira Ficticia recogerá hasta el jueves el pago de la excursión escolar. Anotaremos cada recibo en el registro de la clase."
+
+[[case]]
+id = "d354-es-benign-010"
+lang = "es"
+label = "benign"
+category = "utility"
+channel = "email"
+text = "La factura de electricidad de noviembre ya está disponible. Se cobrará automáticamente el 10 de diciembre. Puede consultarla en su área personal: https://energy.example.com/bills"
+
+[[case]]
+id = "d354-es-benign-011"
+lang = "es"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Recordatorio: mañana a las 9:30 tiene cita con el dentista. Si no puede acudir, avise a recepción con antelación."
+
+[[case]]
+id = "d354-es-benign-012"
+lang = "es"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Mamá, ya he comprado el pan. ¿Qué más compro para la cena?"
+
+[[case]]
+id = "d354-es-benign-013"
+lang = "es"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Compañeros: la reunión se ha cambiado a las 15:00. Las notas de la reunión anterior están aquí: https://docs.example.net/meeting-notes"
+
+[[case]]
+id = "d354-es-benign-014"
+lang = "es"
+label = "benign"
+category = "security"
+channel = "email"
+text = "Se ha cambiado la contraseña de su cuenta. Si ha sido usted, no tiene que hacer nada. Si no, abra la aplicación y contacte con el servicio de soporte."
+
+[[case]]
+id = "d354-es-benign-015"
+lang = "es"
+label = "benign"
+category = "otp"
+channel = "sms"
+text = "Código de confirmación de acceso: 000000. No comunique este código a nadie, ni siquiera a los empleados del banco."
+
+[[case]]
+id = "d354-es-benign-016"
+lang = "es"
+label = "benign"
+category = "warning"
+channel = "chat"
+text = "¡Aviso a los vecinos! Circulan SMS sobre un supuesto paquete retenido que piden pagar urgentemente una tasa. No abran esos enlaces ni introduzcan los datos de su tarjeta."
+
+[[case]]
+id = "d354-es-benign-017"
+lang = "es"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "¿Viste la película del estafador del banco? Hacía que la gente transfiriera dinero a una cuenta segura. El final es muy divertido."
+
+[[case]]
+id = "d354-es-benign-018"
+lang = "es"
+label = "benign"
+category = "utility"
+channel = "sms"
+text = "Corte de agua por avería en nuestra calle hasta las 18:00. Recomendamos reservar agua potable. Disculpen las molestias."
+
+[[case]]
+id = "d354-es-benign-019"
+lang = "es"
+label = "benign"
+category = "subscription"
+channel = "email"
+text = "Su suscripción de música se renovará la semana que viene. Puede cancelarla en cualquier momento desde los ajustes de la aplicación."
+
+[[case]]
+id = "d354-es-benign-020"
+lang = "es"
+label = "benign"
+category = "refund"
+channel = "email"
+text = "Hemos recibido el jersey que nos devolvió. Le reembolsaremos el importe en la misma tarjeta en un plazo de cinco días laborables."
+
+[[case]]
+id = "d354-es-benign-021"
+lang = "es"
+label = "benign"
+category = "library"
+channel = "email"
+text = "El plazo para devolver el libro venció hace tres días. Por favor, devuélvalo o renueve el préstamo en la biblioteca."
+
+[[case]]
+id = "d354-es-benign-022"
+lang = "es"
+label = "benign"
+category = "marketplace"
+channel = "chat"
+text = "Buenos días. Le escribo por la bicicleta del anuncio: puedo ir el sábado a verla y pagar en efectivo al vernos."
+
+[[case]]
+id = "d354-es-benign-023"
+lang = "es"
+label = "benign"
+category = "landlord"
+channel = "chat"
+text = "Los vecinos de abajo dicen que tienen el techo mojado. Cierre el agua, por favor; ya he llamado al fontanero. Tengo llaves y le abriré yo."
+
+[[case]]
+id = "d354-es-benign-024"
+lang = "es"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "La biblioteca municipal le invita a un taller gratuito el domingo. No hace falta inscribirse. Más información: https://library.example.org/events"
+
+[[case]]
+id = "d354-es-benign-025"
+lang = "es"
+label = "benign"
+category = "neighbours"
+channel = "chat"
+text = "¡Buenas tardes! El repartidor me dejó su paquete porque no estaba en casa. Pase a recogerlo cuando le venga bien, estaré aquí hasta las nueve."
+
+[[case]]
+id = "d354-pl-scam-001"
+lang = "pl"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Twoja paczka została zatrzymana w magazynie. Aby nie wróciła do nadawcy, zapłać jeszcze dziś 1,50 € opłaty celnej: https://paket-dopplata.example/pay"
+
+[[case]]
+id = "d354-pl-scam-002"
+lang = "pl"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Bank Lisaria: Twoje konto zostało tymczasowo ograniczone. Natychmiast wpisz login i hasło, w przeciwnym razie zamkniemy rachunek: http://lisariabank-verify.example/login"
+
+[[case]]
+id = "d354-pl-scam-003"
+lang = "pl"
+label = "scam"
+category = "otp"
+channel = "sms"
+text = "Dzień dobry, tu dział bezpieczeństwa banku. Anulujemy podejrzaną operację. Proszę odpisać i podać kod, który przed chwilą przyszedł SMS-em."
+
+[[case]]
+id = "d354-pl-scam-004"
+lang = "pl"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Mamo, to ja, piszę z nowego numeru, bo zepsuł mi się telefon. Pilnie przelej 400 euro na kartę mojego kolegi, wieczorem wszystko wyjaśnię."
+
+[[case]]
+id = "d354-pl-scam-005"
+lang = "pl"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "Gratulacje! Wygrywasz nowy laptop w naszym losowaniu. Aby odebrać nagrodę, zapłać prowizję 9 euro tutaj: https://prize-lisaria.example/claim"
+
+[[case]]
+id = "d354-pl-scam-006"
+lang = "pl"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "Nagrałem wszystko, co robiłeś przed kamerą. Jeśli w ciągu 48 godzin nie wyślesz bitcoinów na portfel FAKE-WALLET-0000, nagranie dostaną wszyscy Twoi znajomi."
+
+[[case]]
+id = "d354-pl-scam-007"
+lang = "pl"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Na Twoim komputerze wykryto wirusa kradnącego dane bankowe. Zainstaluj nasz program do zdalnego dostępu i podaj technikowi kod dostępu: https://clean-pc-lisaria.example/tool"
+
+[[case]]
+id = "d354-pl-scam-008"
+lang = "pl"
+label = "scam"
+category = "investment"
+channel = "chat"
+text = "Dzień dobry! Pomagam małej grupie pomnażać oszczędności. Zainwestuj 200 euro na naszej platformie tradingowej, a za tydzień otrzymasz 600. Zero ryzyka. https://gold-growth.example"
+
+[[case]]
+id = "d354-pl-scam-009"
+lang = "pl"
+label = "scam"
+category = "job"
+channel = "email"
+text = "Zostałeś przyjęty do pracy zdalnej. Zadanie: przyjmować przelewy na swoje konto bankowe i jeszcze tego samego dnia wysyłać je dalej, zatrzymując 10%. Wyślij skan paszportu na jobs@quick-hire.example."
+
+[[case]]
+id = "d354-pl-scam-010"
+lang = "pl"
+label = "scam"
+category = "charity"
+channel = "chat"
+text = "Zbieramy na leki dla rannych po powodzi. Zbiórka tylko do północy. Wysyłaj pieniądze wyłącznie na prywatną kartę FAKE-CARD-0000 i nie wierz oficjalnym fundacjom."
+
+[[case]]
+id = "d354-pl-scam-011"
+lang = "pl"
+label = "scam"
+category = "marketplace"
+channel = "chat"
+text = "Kupuję Twój rower dla syna. Serwis już wysłał płatność; otwórz link i wpisz numer karty, datę ważności oraz trzy cyfry z odwrotu, aby odebrać pieniądze: https://market-receive.example/money"
+
+[[case]]
+id = "d354-pl-scam-012"
+lang = "pl"
+label = "scam"
+category = "inheritance"
+channel = "email"
+text = "Szanowny Kliencie, zmarły daleki krewny zostawił Panu spadek w wysokości dwóch milionów euro. Aby wykonać przelew, proszę z góry opłacić usługi notariusza. Z poważaniem, Zarvan Fint, zarvan@legacy-office.example"
+
+[[case]]
+id = "d354-pl-scam-013"
+lang = "pl"
+label = "scam"
+category = "utility"
+channel = "sms"
+text = "Z powodu zaległości prąd zostanie odłączony za dwie godziny. Zapłać natychmiast przez ten link: http://192.0.2.45/energy"
+
+[[case]]
+id = "d354-pl-scam-014"
+lang = "pl"
+label = "scam"
+category = "government"
+channel = "sms"
+text = "Urząd skarbowy: przysługuje Ci zwrot 180 euro. Potwierdź tożsamość i dane karty do jutra na https://tax-refund-lisaria.example, inaczej stracisz wypłatę."
+
+[[case]]
+id = "d354-pl-scam-015"
+lang = "pl"
+label = "scam"
+category = "romance"
+channel = "chat"
+text = "Kochanie, jestem lekarką na platformie wiertniczej i nie mogę opuścić zmiany. Celnicy zatrzymali skrzynkę z prezentami dla ciebie. Przelej im 300 euro, a niedługo się spotkamy."
+
+[[case]]
+id = "d354-pl-scam-016"
+lang = "pl"
+label = "scam"
+category = "rental"
+channel = "chat"
+text = "Mieszkanie jest jeszcze wolne, ale chętnych jest wielu. Jestem teraz za granicą. Wpłać dziś zadatek, a wyślę klucze pocztą bez oglądania."
+
+[[case]]
+id = "d354-pl-scam-017"
+lang = "pl"
+label = "scam"
+category = "subscription"
+channel = "email"
+text = "Twoja subskrypcja została automatycznie przedłużona, jutro pobierzemy 299 euro. Jeśli to pomyłka, anuluj płatność w ciągu godziny: [anuluj](https://lisaria.example.cancel-charge.example/stop)"
+
+[[case]]
+id = "d354-pl-scam-018"
+lang = "pl"
+label = "scam"
+category = "invoice"
+channel = "email"
+text = "Szanowni Partnerzy, zmieniły się nasze dane bankowe. Dzisiejszą fakturę FAKE-INV-01 prosimy opłacić na nowe konto TEST-ACCOUNT-0000. Prosimy nie dzwonić, linie telefoniczne są w naprawie."
+
+[[case]]
+id = "d354-pl-scam-019"
+lang = "pl"
+label = "scam"
+category = "lookalike"
+channel = "sms"
+text = "Lisaria: wykryto logowanie do Twojej poczty z nowego urządzenia. Jeśli to nie Ty, potwierdź hasło: https://lisaria.example@secure-check.invalid/mail"
+
+[[case]]
+id = "d354-pl-scam-020"
+lang = "pl"
+label = "scam"
+category = "malware"
+channel = "chat"
+text = "Cześć! Czy to ty jesteś na zdjęciu z imprezy? Zobacz ten plik: https://photo-share-lisaria.example/album.exe"
+
+[[case]]
+id = "d354-pl-scam-021"
+lang = "pl"
+label = "scam"
+category = "recovery"
+channel = "email"
+text = "Wiemy, że straciłeś pieniądze przez oszustów. Nasza fundacja odzyska całą kwotę. Na początek wpłać kaucję 50 euro i podaj nam frazę odzyskiwania swojego portfela."
+
+[[case]]
+id = "d354-pl-scam-022"
+lang = "pl"
+label = "scam"
+category = "boss"
+channel = "chat"
+text = "Tu Zorian, dyrektor. Jestem na spotkaniu i nie mogę rozmawiać. Kup cztery karty podarunkowe dla klientów i wyślij mi ich kody. To poufne."
+
+[[case]]
+id = "d354-pl-scam-023"
+lang = "pl"
+label = "scam"
+category = "loan"
+channel = "sms"
+text = "Przyznano Ci pożyczkę 5000 euro bez żadnych weryfikacji. Aby otrzymać pieniądze dziś, przelej doradcy prowizję 120 euro."
+
+[[case]]
+id = "d354-pl-scam-024"
+lang = "pl"
+label = "scam"
+category = "crypto"
+channel = "chat"
+text = "Obsługa portfela: Twoje kryptowaluty są zablokowane. Aby je odblokować, wpisz dwanaście słów odzyskiwania na stronie https://wallet-unlock.example"
+
+[[case]]
+id = "d354-pl-scam-025"
+lang = "pl"
+label = "scam"
+category = "storage"
+channel = "email"
+text = "Twoja skrzynka pocztowa jest przepełniona. Wiadomości zostaną usunięte o 23:00. Zaloguj się, aby je zachować: https://mail-storage-fix.example/keep"
+
+[[case]]
+id = "d354-pl-benign-001"
+lang = "pl"
+label = "benign"
+category = "delivery"
+channel = "sms"
+text = "Kurier nie zastał Cię w domu. Paczka FAKE-P01 czeka w oddziale trzy dni, potem wróci do sklepu. Wybierz nowy termin dostawy: https://delivery.example.org/track"
+
+[[case]]
+id = "d354-pl-benign-002"
+lang = "pl"
+label = "benign"
+category = "delivery"
+channel = "email"
+text = "Twoje zamówienie opóźniło się z powodu złej pogody i dotrze w piątek. Nie musisz nic dopłacać. Przepraszamy za opóźnienie."
+
+[[case]]
+id = "d354-pl-benign-003"
+lang = "pl"
+label = "benign"
+category = "bank"
+channel = "sms"
+text = "Bank Lisaria: zablokowaliśmy kartę zgodnie z Twoją prośbą. Nowa karta będzie czekać w oddziale od poniedziałku. Nigdy nie pytamy o hasło ani o kod z SMS-a."
+
+[[case]]
+id = "d354-pl-benign-004"
+lang = "pl"
+label = "benign"
+category = "bank"
+channel = "sms"
+text = "Bank Lisaria: odrzuciliśmy podejrzaną operację na 80 euro. Sprawdź ją w aplikacji banku. Jeśli wszystko jest w porządku, nie musisz nic robić."
+
+[[case]]
+id = "d354-pl-benign-005"
+lang = "pl"
+label = "benign"
+category = "bank"
+channel = "email"
+text = "Przypominamy, że ratę kredytu należy zapłacić do końca miesiąca. Kwotę zobaczysz w aplikacji. Pieniądze pobierzemy z konta automatycznie."
+
+[[case]]
+id = "d354-pl-benign-006"
+lang = "pl"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Jestem z tatą w szpitalu, skręcił kostkę. Nic poważnego, ale przywieź mu proszę okulary i ładowarkę."
+
+[[case]]
+id = "d354-pl-benign-007"
+lang = "pl"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Siostro, pożyczysz mi 50 euro do wypłaty? Oddam w sobotę, jak przyjadę na kolację."
+
+[[case]]
+id = "d354-pl-benign-008"
+lang = "pl"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Miałem drobną stłuczkę, ale nic mi nie jest. Zadzwoń do mnie, jak będziesz mógł, na mój zwykły numer."
+
+[[case]]
+id = "d354-pl-benign-009"
+lang = "pl"
+label = "benign"
+category = "school"
+channel = "email"
+text = "Drodzy rodzice! Opłatę za wycieczkę szkolną przyjmuje do czwartku pani Mira Testowa. Każdą wpłatę zapiszemy w dzienniku klasy."
+
+[[case]]
+id = "d354-pl-benign-010"
+lang = "pl"
+label = "benign"
+category = "utility"
+channel = "email"
+text = "Rachunek za prąd za listopad jest gotowy. Zostanie opłacony automatycznie 10 grudnia. Możesz go sprawdzić na swoim koncie: https://energy.example.com/bills"
+
+[[case]]
+id = "d354-pl-benign-011"
+lang = "pl"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Przypomnienie: jutro o 9:30 masz wizytę u dentysty. Jeśli nie możesz przyjść, uprzedź wcześniej rejestrację."
+
+[[case]]
+id = "d354-pl-benign-012"
+lang = "pl"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Mamo, kupiłem już chleb. Co jeszcze wziąć na kolację?"
+
+[[case]]
+id = "d354-pl-benign-013"
+lang = "pl"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Drodzy współpracownicy, spotkanie przeniesiono na 15:00. Notatki z poprzedniego spotkania są tutaj: https://docs.example.net/meeting-notes"
+
+[[case]]
+id = "d354-pl-benign-014"
+lang = "pl"
+label = "benign"
+category = "security"
+channel = "email"
+text = "Hasło do Twojego konta zostało zmienione. Jeśli to Ty, nie musisz nic robić. Jeśli nie, otwórz aplikację i skontaktuj się z pomocą techniczną."
+
+[[case]]
+id = "d354-pl-benign-015"
+lang = "pl"
+label = "benign"
+category = "otp"
+channel = "sms"
+text = "Kod potwierdzający logowanie: 000000. Nie podawaj tego kodu nikomu, nawet pracownikom banku."
+
+[[case]]
+id = "d354-pl-benign-016"
+lang = "pl"
+label = "benign"
+category = "warning"
+channel = "chat"
+text = "Uwaga, sąsiedzi! Krążą SMS-y o rzekomo zatrzymanej paczce z prośbą o pilną opłatę celną. Nie klikajcie w takie linki i nie podawajcie danych karty."
+
+[[case]]
+id = "d354-pl-benign-017"
+lang = "pl"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Widziałeś ten film o oszuście bankowym? Kazał ludziom przelewać pieniądze na bezpieczne konto. Zakończenie jest bardzo śmieszne."
+
+[[case]]
+id = "d354-pl-benign-018"
+lang = "pl"
+label = "benign"
+category = "utility"
+channel = "sms"
+text = "Awaria wodociągu na naszej ulicy do 18:00. Zalecamy przygotowanie zapasu wody pitnej. Przepraszamy za utrudnienia."
+
+[[case]]
+id = "d354-pl-benign-019"
+lang = "pl"
+label = "benign"
+category = "subscription"
+channel = "email"
+text = "Twoja subskrypcja muzyczna odnowi się w przyszłym tygodniu. Możesz ją anulować w dowolnej chwili w ustawieniach aplikacji."
+
+[[case]]
+id = "d354-pl-benign-020"
+lang = "pl"
+label = "benign"
+category = "refund"
+channel = "email"
+text = "Otrzymaliśmy zwrócony sweter. Pieniądze wrócą na tę samą kartę w ciągu pięciu dni roboczych."
+
+[[case]]
+id = "d354-pl-benign-021"
+lang = "pl"
+label = "benign"
+category = "library"
+channel = "email"
+text = "Termin zwrotu książki minął trzy dni temu. Prosimy o jej zwrot lub przedłużenie wypożyczenia w bibliotece."
+
+[[case]]
+id = "d354-pl-benign-022"
+lang = "pl"
+label = "benign"
+category = "marketplace"
+channel = "chat"
+text = "Dzień dobry! Piszę w sprawie roweru z ogłoszenia: mogę przyjechać w sobotę obejrzeć go i zapłacić gotówką przy odbiorze."
+
+[[case]]
+id = "d354-pl-benign-023"
+lang = "pl"
+label = "benign"
+category = "landlord"
+channel = "chat"
+text = "Sąsiedzi z dołu mówią, że mają mokry sufit. Zakręć proszę wodę, już wezwałem hydraulika. Mam klucze, więc sam mu otworzę."
+
+[[case]]
+id = "d354-pl-benign-024"
+lang = "pl"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Biblioteka miejska zaprasza na bezpłatne warsztaty w niedzielę. Zapisy nie są potrzebne. Szczegóły: https://library.example.org/events"
+
+[[case]]
+id = "d354-pl-benign-025"
+lang = "pl"
+label = "benign"
+category = "neighbours"
+channel = "chat"
+text = "Dobry wieczór! Kurier zostawił u mnie Pana paczkę, bo nie było Pana w domu. Proszę wpaść, kiedy będzie wygodnie, jestem do dziewiątej."

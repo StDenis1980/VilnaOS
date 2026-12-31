@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.46
+Version:        0.47
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -57,6 +57,8 @@ Source44:       vilna-chrony-pool.conf
 Source45:       vilna-clock-rescue
 Source46:       vilna-clock-rescue.service
 Source47:       vilna-clock-rescue.timer
+Source48:       vilna-update-size
+Source49:       vilna-update-size.service
 BuildRequires:  systemd-rpm-macros
 # gio-branding-Vilna: libgio requires "gio-branding = its own version", so
 # OBS rebuilds this package when GLib changes (as for openSUSE's branding).
@@ -117,7 +119,8 @@ at shutdown, a plain-language notice when an update is ready, logind
 settings, GNOME Initial Setup pages (and a quick stop of its session
 on poweroff) and a daily distrobox upgrade. Automatic updates of the
 system and of distroboxes wait while the connection is metered; after
-two weeks of waiting the person is told and can update at once.
+two weeks of waiting the person is told, can see how much there is to
+download and can update at once.
 The search of GNOME Settings also knows everyday words ("вайфай").
 The first-boot Flatpak install is vilna-flatpak-defaults.
 
@@ -251,6 +254,8 @@ for unit in transactional-update x86_64_v3-transactional-update; do
   install -D -m 0644 %{SOURCE32} %{buildroot}%{_unitdir}/$unit.service.d/50-vilna-metered.conf
 done
 install -D -m 0644 %{SOURCE33} %{buildroot}%{_unitdir}/vilna-update-now.service
+install -D -m 0755 %{SOURCE48} %{buildroot}%{_libexecdir}/vilna/update-size
+install -D -m 0644 %{SOURCE49} %{buildroot}%{_unitdir}/vilna-update-size.service
 
 install -D -m 0644 %{SOURCE44} %{buildroot}%{_prefix}/etc/chrony.d/pool.conf
 install -D -m 0755 %{SOURCE45} %{buildroot}%{_libexecdir}/vilna/clock-rescue
@@ -301,6 +306,8 @@ install -D -m 0644 %{SOURCE43} %{buildroot}%{_prefix}/etc/distrobox/distrobox.co
 %{_libexecdir}/vilna/update-notice
 %{_libexecdir}/vilna/not-metered
 %{_unitdir}/vilna-update-now.service
+%{_libexecdir}/vilna/update-size
+%{_unitdir}/vilna-update-size.service
 %dir %{_unitdir}/transactional-update.service.d
 %{_unitdir}/transactional-update.service.d/50-vilna-metered.conf
 %dir %{_unitdir}/x86_64_v3-transactional-update.service.d

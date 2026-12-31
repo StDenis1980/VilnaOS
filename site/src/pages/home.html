@@ -1,37 +1,75 @@
+<!-- title: Vilna OS -->
 <!-- description: {{home_desc}} -->
-<!-- nav: <nav class="site" aria-label="{{sections}}"><a href="{{home_url}}" aria-current="page">{{nav_home}}</a> <a href="{{gloxi_url}}">Gloxi</a> <a href="{{features_url}}"{{features_current}}>{{nav_features}}</a> <a href="{{sandro_url}}">{{nav_sandro}}</a> <a href="{{ai_url}}">{{nav_ai}}</a> <a href="{{feedback_url}}">{{nav_feedback}}</a> <a href="{{repo_url}}">{{nav_code}}</a></nav> -->
-  <section class="hero">
+<!-- nav: {{site_nav}} -->
+  <section class="hero home-hero">
     <div>
+      <p class="status">{{home_status}}</p>
       <h1>{{home_h1}}</h1>
       <p class="lead">{{home_lead}}</p>
+      <p><a class="button" href="{{alpha_url}}">{{footer_alpha}}</a> <a class="button secondary" href="{{gloxi_url}}#install">{{home_try_gloxi}}</a></p>
+      <p class="note">{{home_windows}}</p>
     </div>
-    <img src="/assets/vilna-logo.svg" alt="{{logo_alt}}" width="140" height="140">
+    <img class="home-shot" src="/assets/gloxi/window-{{lang}}.jpg" alt="{{gloxi_shot_alt}}" width="730" height="1300">
   </section>
 
-  <div class="cards four">
-    <div class="card">
-      <h3>{{home_local_h}}</h3>
-      <p>{{home_local_p}}</p>
-    </div>
-    <div class="card">
-      <h3>{{home_permission_h}}</h3>
-      <p>{{home_permission_p}}</p>
-    </div>
-    <div class="card">
-      <h3>{{home_rollback_h}}</h3>
-      <p>{{home_rollback_p}}</p>
-    </div>
-    <div class="card">
-      <h3>{{home_open_h}}</h3>
-      <p>{{home_open_p}}</p>
-    </div>
+  <h2>{{home_cases_h}}</h2>
+  <div class="cards two">
+    <div class="card"><h3>{{card_data_h}}</h3><p>{{card_data_p}}</p>{{mark_data}}</div>
+    <div class="card"><h3>{{card_safe_h}}</h3><p>{{card_safe_p}}</p>{{mark_safe}}</div>
+    <div class="card"><h3>{{card_update_h}}</h3><p>{{card_update_p}}</p>{{mark_update}}</div>
+    <div class="card"><h3>{{card_install_h}}</h3><p>{{card_install_p}}</p>{{mark_install}}</div>
   </div>
+  <p><a href="{{features_url}}">{{nav_features}} →</a></p>
 
-  <p><a href="{{features_url}}">{{features_link}}</a></p>
-
-  <h2>{{home_who_h}}</h2>
-  <p>{{home_who_p}}</p>
+  <div class="cards two fit">
+    <div class="card"><h3>{{home_yes_h}}</h3><ul><li>{{home_yes_1}}</li><li>{{home_yes_2}}</li><li>{{home_yes_3}}</li></ul></div>
+    <div class="card"><h3>{{home_no_h}}</h3><ul><li>{{home_no_1}}</li><li>{{home_no_2}}</li><li>{{home_no_3}}</li></ul></div>
+  </div>
 
   <h2>{{home_try_h}}</h2>
   <p>{{home_try_p}}</p>
-  <p><a class="button" href="{{gloxi_url}}">{{home_try_button}}</a></p>
+  <ol class="timeline">
+    <li class="now"><strong>{{home_t1_h}}</strong> {{home_t1_p}}</li>
+    <li><strong>{{home_t2_h}}</strong> {{home_t2_p}}</li>
+    <li><strong>{{home_t3_h}}</strong> {{home_t3_p}}</li>
+    <li><strong>{{home_t4_h}}</strong> {{home_t4_p}}</li>
+  </ol>
+
+  <h2 id="faq">{{faq_h}}</h2>
+  <details class="faq">
+    <summary>{{faq_price_q}}</summary>
+    <p>{{faq_price_a}}</p>
+  </details>
+  <details class="faq">
+    <summary>{{home_open_h}}</summary>
+    <p>{{home_open_p}}</p>
+  </details>
+  <details class="faq">
+    <summary>{{home_who_h}}</summary>
+    <p>{{home_who_p}}</p>
+  </details>
+  <details class="faq">
+    <summary>{{faq_windows_q}}</summary>
+    <p>{{faq_windows_a}}</p>
+  </details>
+  <details class="faq">
+    <summary>{{home_rollback_h}}</summary>
+    <p>{{home_rollback_p}}</p>
+    <p>{{mark_update}}</p>
+  </details>
+  <details class="faq">
+    <summary>{{faq_net_q}}</summary>
+    <p>{{faq_net_a}}</p>
+  </details>
+  <details class="faq">
+    <summary>{{faq_data_q}}</summary>
+    <p>{{faq_data_a}}</p>
+  </details>
+  <details class="faq">
+    <summary>{{home_permission_h}}</summary>
+    <p>{{home_permission_p}}</p>
+  </details>
+  <details class="faq">
+    <summary>{{faq_who_q}}</summary>
+    <p>{{faq_who_a}}</p>
+  </details>

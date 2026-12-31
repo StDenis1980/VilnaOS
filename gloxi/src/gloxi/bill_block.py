@@ -213,6 +213,23 @@ UNREAD = {
     "ca@valencia": "pàgines sense llegir", "gl": "páxinas sen ler",
     "eu": "irakurri gabeko orriak", "pt": "páginas não lidas",
 }  # fmt: skip
+UNCLEAR = {
+    "uk": "Фото нечітке, цифри можуть бути хибні: краще перезніміть",
+    "en": "The photo is blurred and the figures may be wrong: better take it again",
+    "es": "La foto está borrosa y las cifras pueden estar mal: mejor repítala",
+    "pl": "Zdjęcie jest nieostre i liczby mogą być błędne: lepiej zrób je ponownie",
+    "de": "Das Foto ist unscharf, die Zahlen können falsch sein: besser neu aufnehmen",
+    "fr": "La photo est floue et les chiffres peuvent être faux : mieux vaut la refaire",
+    "it": "La foto è sfocata e le cifre possono essere errate: meglio rifarla",
+    "ro": "Fotografia este neclară și cifrele pot fi greșite: mai bine refaceți-o",
+    "cs": "Fotka je neostrá a čísla mohou být chybná: raději ji vyfoťte znovu",
+    "lt": "Nuotrauka neryški, skaičiai gali būti klaidingi: geriau nufotografuokite iš naujo",
+    "ca": "La foto està borrosa i les xifres poden ser errònies: millor torneu-la a fer",
+    "ca@valencia": "La foto està borrosa i les xifres poden ser errònies: millor torneu-la a fer",
+    "gl": "A foto está borrosa e as cifras poden estar mal: mellor repítaa",
+    "eu": "Argazkia lausoa da eta zifrak oker egon daitezke: hobe berriro ateratzea",
+    "pt": "A fotografia está desfocada e os números podem estar errados: é melhor repeti-la",
+}  # fmt: skip
 
 # For the model, after the document: English, as the rest of the tool text.
 ASK_SHORT = (
@@ -230,6 +247,7 @@ class Bill:
     sender: str = ""
     subject: str = ""
     unread: int = 0  # scanned pages nobody read: the sum may be on one of them
+    unclear: bool = False  # a blurred photo: the figures may be wrong
 
 
 # The words of "explain this bill" in Ukrainian, and of the request Gloxi puts in
@@ -531,8 +549,12 @@ def find(result: object) -> Bill | None:
         return None
     text = result.get("text")
     bill = from_text(text) if isinstance(text, str) else None
+    if bill is None:
+        return None
     unread = result.get("unread_pages")
-    return replace(bill, unread=unread) if bill and isinstance(unread, int) else bill
+    if isinstance(unread, int):
+        bill = replace(bill, unread=unread)
+    return replace(bill, unclear=True) if result.get("unclear") is True else bill
 
 
 # A bare "Разом" or "Razem" is the whole label of its line; "Разом без ПДВ" is not.
@@ -673,6 +695,121 @@ def _total_lines(lines: list[str]) -> tuple[list[str], bool]:
     return list(found.values()), damaged
 
 
+# --- D350: a fallback sum that the bill shows to be before tax -----------------
+# The fallback labels ("IMPORTE TOTAL", a bare "Разом" or "Razem") are the sum
+# before tax on many bills. The larger-sum check misses that when the total
+# with tax is lost or misread, or only the tax itself is printed. Such a sum is
+# not shown when the bill names a tax that is added, or a sum with the tax.
+_TAX_WORDS = re.compile(
+    r"(?<![^\W\d_])(?:пдв|податок на додану вартість|vat|iva|mwst|mehrwertsteuer|ust|tva|dph|pvm"
+    r"|btw|moms|igic|gst|кдв)(?![^\W\d_])",
+    re.IGNORECASE,
+)
+# The tax is part of the sum, or there is none: the sum stays the total.
+_TAX_INCLUDED = re.compile(
+    r"у\s+т(?:ому|\.)?\s*(?:числі|ч\.?)|в\s+т(?:ому|\.)?\s*(?:числі|ч\.?)|incl|w\s+tym|wliczon"
+    r"|incluido|inclos|inkluzive|compresa|inclus|įskaitant|bez\s+пдв|без\s+пдв|звільн|zwoln"
+    r"|exempt|exent|sin\s+iva|reverse\s+charge|no\s+vat|ohne\s+mwst|не\s+є\s+платником"
+    r"|не\s+платник|nie\s+jest\s+podatnikiem",
+    re.IGNORECASE,
+)
+# A label of the sum with the tax, which is not one of the total words.
+_WITH_TAX = re.compile(
+    r"(?<!без\s)(?<!bez\s)(?:(?:із|зі|з)\s+пдв|(?:із|зі|з)\s+податк\w*|brutto|incl\w*\.?\s+(?:of\s+)?vat"
+    r"|vat\s+incl|including\s+vat|iva\s+incl|con\s+iva|inkl\w*\.?\s+(?:der\s+)?mwst"
+    r"|ttc|con\s+iva)",
+    re.IGNORECASE,
+)
+_INCLUDED_MARK = re.compile(
+    r"incluid|included|inclos|wliczon|(?:iva|vat|mwst|tva)\s+incl|у\s+тому\s+числі|в\s+тому\s+числі",
+    re.IGNORECASE,
+)
+# Latin tax words with a Cyrillic look-alike or a "1" for "I": "VАT", "1VA".
+_CYRILLIC_TO_LATIN = str.maketrans({v: k for k, v in _LATIN_TO_CYRILLIC.items()})
+_LATIN_TAX = ("vat", "iva", "mwst", "tva", "igic", "gst")
+
+
+def _latin_tax_word(line: str) -> bool:
+    """Whether ``line`` has a Latin tax word that OCR wrote with look-alikes."""
+    text = _fold_label(line).translate(_CYRILLIC_TO_LATIN).replace("l", "i")
+    words = re.findall(r"[a-z]+", text)
+    return any(word in _LATIN_TAX for word in words)
+
+
+_ZERO_SUM = re.compile(r"^\W*[-−]?\s*0+(?:[.,]0+)?\W*(?:" + _CURRENCY + r")?\W*$", re.IGNORECASE)
+
+
+def _tax_added(lines: list[str]) -> bool:
+    """Whether a line shows a tax that is added to the sum before it."""
+    for at, line in enumerate(lines):
+        folded = _fold_label(line)
+        if not (_TAX_WORDS.search(line) or _TAX_WORDS.search(folded) or _latin_tax_word(line)):
+            continue
+        if _TAX_INCLUDED.search(line) or _TAX_INCLUDED.search(folded):
+            continue
+        # The tax amount: on the same line, else alone on the next one.
+        sums = _MONEY.findall(line)
+        spots = [line]
+        if not sums and at + 1 < len(lines) and _MONEY.fullmatch(lines[at + 1]):
+            sums, spots = [lines[at + 1]], [lines[at + 1]]
+        if (
+            sums
+            and all(_ZERO_SUM.match(s) for s in sums)
+            and not any(_damaged_sum(s) for s in spots)
+        ):
+            continue  # a tax of zero is not added
+        if sums or any(_damaged_sum(s) for s in spots):
+            return True
+        # "ПДВ 20%": a rate without an amount still says that a tax is added.
+        if re.search(r"\d+\s*%", line):
+            return True
+    return False
+
+
+def _sum_with_tax_named(lines: list[str]) -> bool:
+    """Whether a line names the sum with the tax, read or not."""
+    for line in lines:
+        for text in (line, _fold_label(line)):
+            for m in _WITH_TAX.finditer(text):
+                before = text[: m.start()].lower()
+                if re.search(r"(?:без|bez)\s*$", before) or before.endswith(("бе", "be")):
+                    continue  # "без ПДВ": no tax, not a sum with the tax
+                if _INCLUDED_MARK.search(text):
+                    continue  # "IVA incluido": the tax is part of the sum
+                if _COLUMN_TITLES.search(line) and not _MONEY.search(line):
+                    continue  # a column title "Wartość brutto", not a sum
+                return True
+    return False
+
+
+# "W tym VAT", "у тому числі ПДВ": the tax is part of the sum next to it.
+# The title row of a table of goods: "Wartość brutto" there is a column, not a sum.
+_COLUMN_TITLES = re.compile(
+    r"\b(?:nazwa|ilo\w*|ilość|quantity|qty|description|descripci\w*|bezeichnung|найменуван\w*"
+    r"|кількість|назва|cantidad|quantit\w*)\b",
+    re.IGNORECASE,
+)
+_TAX_INSIDE = re.compile(
+    r"w\s+tym\s+vat|у\s+т(?:ому|\.)\s*(?:числі|ч\.?)\s*пдв|в\s+т(?:ому|\.)\s*(?:числі|ч\.?)\s*пдв"
+    r"|пдв\s+у\s+тому\s+числі|including\s+vat\s+of|vat\s+included|iva\s+incluid",
+    re.IGNORECASE,
+)
+
+
+def _tax_inside(lines: list[str]) -> bool:
+    """Whether a line says that the tax is part of the sum ("W tym VAT")."""
+    return any(_TAX_INSIDE.search(line) or _TAX_INSIDE.search(_fold_label(line)) for line in lines)
+
+
+def _fallback_before_tax(lines: list[str], totals: list[str]) -> bool:
+    """Whether a fallback total may be the sum before tax."""
+    if not totals:
+        return False
+    if _sum_with_tax_named(lines):
+        return True
+    return _tax_added(lines) and not _tax_inside(lines)
+
+
 def from_text(text: str) -> Bill | None:
     """The bill in a text, or None."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -684,6 +821,9 @@ def from_text(text: str) -> Bill | None:
         totals = []
     elif not totals:
         totals = _loose(lines) or _bare(lines)
+        if _fallback_before_tax(lines, totals):
+            # The bill shows a tax added or a sum with the tax: not this sum.
+            totals = []
     total = totals[0] if len(totals) == 1 else ""
     dues = _due_values(lines)
     due = dues[0] if len(dues) == 1 else ""
@@ -708,4 +848,6 @@ def block(bills: list[Bill], lang: str = "en") -> str:
         ]
         if bill.unread:
             lines.append(f"{UNREAD.get(lang, UNREAD['en'])}: {bill.unread}")
+        if bill.unclear:
+            lines.append(UNCLEAR.get(lang, UNCLEAR["en"]))
     return "\n\n" + "\n".join([*lines, check])

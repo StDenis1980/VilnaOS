@@ -17,18 +17,11 @@ KINDS = ("similar_word", "greeting_other", "everyday", "mid_sentence", "punctuat
 CORPUS_FILE = Path(__file__).parent / "data" / "wake_false_triggers.toml"
 CASES: list[dict[str, str]] = tomllib.loads(CORPUS_FILE.read_text(encoding="utf-8"))["case"]
 
-# Real false positives in current wake.match() (finding W1: SequenceMatcher >= 0.86 on 5-7 char
-# NAMES accepts real dictionary words missing the leading g/г, core ks/x cluster, or final vowel,
-# compounded by W2 allowing multi-word phrases without a greeting).
+# Remaining false positive in wake.match() (finding W1: SequenceMatcher >= 0.86 on 5-7 char
+# NAMES accepts real dictionary words missing the leading g/г, core ks/x cluster, or final vowel).
 KNOWN_W1_FALSE_POSITIVES = frozenset(
     {
-        "Глоки зберігаються у тирі під замком.",
-        "Глоси на полях старого рукопису.",
-        "Глосі бракує точного пояснення.",
-        "Glocks are listed in the historical catalogue.",
         "Hey, Glocks are not allowed in the park.",
-        "Glosy na marginesie starej księgi.",
-        "Glosy k novému zákonu vyšly v tisku.",
     }
 )
 
@@ -133,10 +126,6 @@ def test_true_wake_phrases_match_across_languages(text: str, expected: str):
         "Gloxi funktioniert ohne Internet.",
     ],
 )
-@pytest.mark.xfail(
-    strict=True,
-    reason="W2: match() does not enforce single-word rule when greeting is omitted",
-)
 def test_name_without_greeting_only_matches_standalone(text: str):
     # Per wake.match docstring: "The greeting may be left out only if the name stands alone".
     assert match(text) is None
@@ -152,10 +141,6 @@ def test_name_without_greeting_only_matches_standalone(text: str):
         "«Gloxi»",
     ],
 )
-@pytest.mark.xfail(
-    strict=True,
-    reason="W3: trailing question mark, ellipsis or quotes leak into returned tail",
-)
 def test_trailing_punctuation_on_bare_call_returns_empty_tail(text: str):
     assert match(text) == ""
 
@@ -168,10 +153,6 @@ def test_trailing_punctuation_on_bare_call_returns_empty_tail(text: str):
         "G\u0301loxi",
         "Гей, Глокс\u0456\u0308!",
     ],
-)
-@pytest.mark.xfail(
-    strict=True,
-    reason="W4: NFD combining marks split spans or leak into the returned command tail",
 )
 def test_nfd_combining_marks_match_cleanly(text: str):
     assert match(text) == ""
