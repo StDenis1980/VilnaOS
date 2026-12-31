@@ -425,5 +425,9 @@
   "home_permission_h": "Nieko be jūsų leidimo",
   "home_permission_p": "Tarp Gloxi ir kompiuterio stovi saugos sluoksnis. Rizikingas veiksmas laukia, kol pasakysite „taip“. Matote, kas įvyko, ir galite viską atšaukti, jei persigalvojate.",
   "home_try_h": "Pirmieji žingsniai",
-  "home_try_p": "Pirmasis žingsnis – <strong>Gloxi 0.2 preview</strong>: asistentas kaip programa bet kuriam Linux su GNOME. Paketas testuotojams prieinamas nuo 2026 m. gruodžio 13 d. Pati Vilna OS pasirodys 2027 m., iš pradžių kaip uždaras bandymas nedideliame rate."
+  "home_try_p": "Pirmasis žingsnis – <strong>Gloxi 0.2 preview</strong>: asistentas kaip programa bet kuriam Linux su GNOME. Paketas testuotojams prieinamas nuo 2026 m. gruodžio 13 d. Pati Vilna OS pasirodys 2027 m., iš pradžių kaip uždaras bandymas nedideliame rate.",
+  "preinstall_h": "Patikrinkite prieš įdiegdami Vilna",
+  "preinstall_erase": "Patikrinkite, kurį diską pasirenkate. Jei pasirinksite ištrinti visą diską, bus ištrinta viskas, kas jame yra.",
+  "preinstall_backup": "Pirmiausia nukopijuokite viską, ko reikia, į kitą diską arba USB atmintinę.",
+  "preinstall_bitlocker": "Jei paliekate Windows, užšifruotą naudojant BitLocker, pirmiausia išsaugokite BitLocker atkūrimo raktą: įdiegus Vilna, Windows gali jo paprašyti. Raktas paprastai yra jūsų Microsoft paskyroje; jei kompiuteris darbo, kreipkitės į administratorių."
 }

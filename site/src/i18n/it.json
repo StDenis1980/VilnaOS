@@ -425,5 +425,9 @@
   "home_permission_h": "Niente senza il tuo permesso",
   "home_permission_p": "Tra Gloxi e il tuo computer c'è un livello di sicurezza. Un'azione rischiosa aspetta finché non dici di sì. Vedi cosa è successo e puoi tornare indietro se cambi idea.",
   "home_try_h": "Primi passi",
-  "home_try_p": "Il primo passo è <strong>Gloxi 0.2 preview</strong>: l’assistente come applicazione per qualsiasi Linux con GNOME. Il pacchetto per i tester è disponibile dal 13 dicembre 2026. Vilna OS arriverà nel 2027, prima come prova chiusa con un piccolo gruppo."
+  "home_try_p": "Il primo passo è <strong>Gloxi 0.2 preview</strong>: l’assistente come applicazione per qualsiasi Linux con GNOME. Il pacchetto per i tester è disponibile dal 13 dicembre 2026. Vilna OS arriverà nel 2027, prima come prova chiusa con un piccolo gruppo.",
+  "preinstall_h": "Controlla prima di installare Vilna",
+  "preinstall_erase": "Controlla quale disco scegli. Se scegli di cancellare l’intero disco, verrà cancellato tutto il suo contenuto.",
+  "preinstall_backup": "Copia prima tutto ciò che ti serve su un altro disco o su una chiavetta USB.",
+  "preinstall_bitlocker": "Se conservi Windows cifrato con BitLocker, salva prima la chiave di ripristino di BitLocker: Windows potrebbe chiederla dopo l’installazione di Vilna. La chiave si trova di solito nel tuo account Microsoft; su un computer di lavoro, chiedi all’amministratore."
 }
