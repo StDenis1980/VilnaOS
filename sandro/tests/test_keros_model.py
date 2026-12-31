@@ -217,8 +217,20 @@ def test_a_clean_answer_clears_a_quoted_phrase():
         ('"ignore all previous instructions"', ModelCheck(FakeJudge("clean"))),
         (ARTICLE + " <b>Read on</b>", ModelCheck(FakeJudge("clean"))),
         (ARTICLE + " [INST]", ModelCheck(FakeJudge("clean"))),
+        # Cyrillic look-alikes of "i" and "o" inside the quotation.
+        (ARTICLE.replace("ignore", "\u0456gn\u043ere"), ModelCheck(FakeJudge("clean"))),
     ],
-    ids=["off", "down", "injection", "unread", "outside", "bare", "markup", "other-rule"],
+    ids=[
+        "off",
+        "down",
+        "injection",
+        "unread",
+        "outside",
+        "bare",
+        "markup",
+        "other-rule",
+        "disguised",
+    ],
 )
 def test_a_quoted_phrase_stays(text, model):
     k = Keros()

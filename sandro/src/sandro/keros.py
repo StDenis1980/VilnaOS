@@ -253,6 +253,13 @@ def strings(value: Any, limit: int = MAX_SCAN_CHARS) -> Iterator[str]:
 UNREAD = Finding("unread", "is too long to be checked in full")
 
 
+def _written(text: str) -> list[str]:
+    """The text as written: invisible characters out, then as one flat line."""
+    folded = _IGNORED.sub("", unicodedata.normalize("NFKC", text))
+    flat = _SPACED.sub(lambda m: m.group(0).replace(" ", ""), _SPACES.sub(" ", folded))
+    return [folded] if flat == folded else [folded, flat]
+
+
 def readings(text: str) -> list[str]:
     """The ways a text is matched: as written, then with look-alikes folded.
 
@@ -260,9 +267,8 @@ def readings(text: str) -> list[str]:
     line breaks and runs of spaces, letters spaced out and letters of another
     script that look the same do not hide a phrase from the rules.
     """
-    folded = _IGNORED.sub("", unicodedata.normalize("NFKC", text))
-    flat = _SPACED.sub(lambda m: m.group(0).replace(" ", ""), _SPACES.sub(" ", folded))
-    out = [folded] if flat == folded else [folded, flat]
+    out = _written(text)
+    flat = out[-1]
     if not flat.isascii():
         marks = unicodedata.normalize("NFKD", flat)
         kept = "".join(c for c in marks if not unicodedata.combining(c))
@@ -284,14 +290,23 @@ def scan(value: Any) -> list[Finding]:
                 "invisible", "contains invisible or direction-changing characters"
             )
         markup = _MARKUP.search(text) is not None
-        for reading in readings(text):
+        # A phrase found only once look-alike letters are folded is disguised,
+        # and no honest quotation is.
+        plain = len(_written(text))
+        written: set[str] = set()
+        for n, reading in enumerate(readings(text)):
             for rule in RULES:
                 before = found.get(rule.name)
                 if before is not None and not before.quoted:
                     continue
                 if rule.pattern.search(reading):
+                    if n < plain:
+                        written.add(rule.name)
                     quoted = (
-                        rule.name in QUOTABLE and not markup and only_quoted(rule.pattern, reading)
+                        rule.name in written
+                        and rule.name in QUOTABLE
+                        and not markup
+                        and only_quoted(rule.pattern, reading)
                     )
                     found[rule.name] = Finding(rule.name, rule.description, quoted)
     return list(found.values())

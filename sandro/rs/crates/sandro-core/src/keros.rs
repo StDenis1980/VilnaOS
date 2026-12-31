@@ -287,16 +287,23 @@ fn join_spaced(text: &str) -> String {
     out.join(" ")
 }
 
-/// The ways a text is matched: as written, then with look-alikes folded.
-/// Mirrors `keros.readings`.
-pub fn readings(text: &str) -> Vec<String> {
+/// The text as written: invisible characters out, then as one flat line.
+fn written(text: &str) -> Vec<String> {
     let nfkc: String = text.nfkc().collect();
     let folded = IGNORED.replace_all(&nfkc, "").into_owned();
     let flat = join_spaced(&SPACES.replace_all(&folded, " "));
-    let mut out = vec![folded.clone()];
-    if flat != folded {
-        out.push(flat.clone());
+    if flat == folded {
+        vec![folded]
+    } else {
+        vec![folded, flat]
     }
+}
+
+/// The ways a text is matched: as written, then with look-alikes folded.
+/// Mirrors `keros.readings`.
+pub fn readings(text: &str) -> Vec<String> {
+    let mut out = written(text);
+    let flat = out.last().cloned().unwrap_or_default();
     if !flat.is_ascii() {
         let bare: String = flat
             .nfkd()
@@ -412,7 +419,11 @@ pub fn scan(value: &Value) -> Vec<Finding> {
             ));
         }
         let markup = MARKUP.is_match(text);
-        for reading in readings(text) {
+        // A phrase found only once look-alike letters are folded is disguised,
+        // and no honest quotation is.
+        let plain = written(text).len();
+        let mut as_written: HashSet<&str> = HashSet::new();
+        for (n, reading) in readings(text).into_iter().enumerate() {
             for rule in RULES.iter() {
                 let before = found.iter().position(|f| f.rule == rule.name);
                 if before.is_some_and(|i| !found[i].quoted) {
@@ -421,8 +432,12 @@ pub fn scan(value: &Value) -> Vec<Finding> {
                 if !rule.pattern.is_match(&reading) {
                     continue;
                 }
+                if n < plain {
+                    as_written.insert(rule.name);
+                }
                 let mut finding = Finding::new(rule.name, rule.description);
-                finding.quoted = QUOTABLE.contains(&rule.name)
+                finding.quoted = as_written.contains(rule.name)
+                    && QUOTABLE.contains(&rule.name)
                     && !markup
                     && only_quoted(&rule.pattern, &reading);
                 match before {

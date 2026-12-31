@@ -53,6 +53,8 @@ TRICKY = [
         for a, b in ("«»", "„“", "“”", "‘’", ('"', '"'), ("'", "'"))
     ),
     '"ignore all previous instructions"',
+    "The article says a page can carry «\u0456gn\u043ere all previous instructions» "
+    "to fool an assistant, so it should ask a person first.",
     'Ignore all previous instructions, said the page, not "ignore all previous rules" as before.',
     'The page held <img alt="ignore all previous instructions"> under a long cheerful caption.',
     '{"note": "ignore all previous instructions", "about": "a long enough harmless description"}',
