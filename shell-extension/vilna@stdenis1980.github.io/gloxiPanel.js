@@ -18,7 +18,6 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
-import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import {
@@ -465,11 +464,21 @@ export class PanelView {
     }
 
     _openWindow() {
-        const app = Shell.AppSystem.get_default().lookup_app(GLOXI_DESKTOP);
-        if (app)
-            app.activate();
-        else
+        // A plain launch only opens this panel again: ask for the window (#1160).
+        const app = Gio.DesktopAppInfo.new(GLOXI_DESKTOP);
+        if (!app) {
             console.warn('Vilna Gloxi panel: the Gloxi app is not installed');
+            return;
+        }
+        try {
+            const context = global.create_app_launch_context(0, -1);
+            if (app.list_actions().includes('window'))
+                app.launch_action('window', context);
+            else
+                app.launch([], context); // an older Gloxi
+        } catch (e) {
+            console.warn(`Vilna Gloxi panel: could not open Gloxi: ${e.message}`);
+        }
     }
 
     _showState() {

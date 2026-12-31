@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 31 14:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- New gloxi-gtk --window and desktop action: open the Gloxi window
+  also with the side panel on (VilnaOS #1160).
+
+-------------------------------------------------------------------
 Thu Dec 31 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Gloxi says so when its answer reports a file or other change that no
@@ -11,6 +17,7 @@ Thu Dec 31 12:05:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   every call to the local model and keeps room for the answer. A text that is
   too long is given as word-for-word excerpts chosen for the question
   (VilnaOS #1063).
+
 
 -------------------------------------------------------------------
 Thu Dec 31 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

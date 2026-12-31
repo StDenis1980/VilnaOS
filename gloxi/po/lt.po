@@ -1665,6 +1665,10 @@ msgid "Open"
 msgstr "Atidaryti"
 
 #: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
+msgstr "Atverti Gloxi langą"
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr "Kitaip tekstas lauks lauke, kol jį patikrinsite ir išsiųsite"
 

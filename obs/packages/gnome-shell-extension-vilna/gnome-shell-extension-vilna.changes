@@ -1,4 +1,9 @@
 -------------------------------------------------------------------
+Thu Dec 31 14:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.61: The side panel button opens the Gloxi window (VilnaOS #1160).
+
+-------------------------------------------------------------------
 Thu Dec 31 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.60: Sandro's question does not take the keyboard from a message being
