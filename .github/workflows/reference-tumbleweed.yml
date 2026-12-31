@@ -53,3 +53,15 @@ jobs:
         run: >
           docker exec tw python3 /src/.github/scripts/reference-unit.py 1000
           "Київ" "що таке фотосинтез" "хто такий Іван Франко" "значення слова веселка"
+      # kiwix-serve's own words, which the tool does not keep, in a sandbox like
+      # the unit's: first without netlink, then with it.
+      - name: Why kiwix-serve did not start
+        if: failure()
+        run: |
+          for families in "AF_UNIX AF_INET" "AF_UNIX AF_INET AF_NETLINK"; do
+            echo "== $families"
+            docker exec tw systemd-run --wait --pipe --quiet -p User=person -p PrivateNetwork=yes \
+              -p "RestrictAddressFamilies=$families" -p "SystemCallFilter=@system-service" \
+              -p "SystemCallFilter=~@privileged @resources" -p RuntimeMaxSec=8 \
+              sh -c 'exec kiwix-serve --address=127.0.0.1 --port=8123 /home/person/.local/share/vilna/reference/*.zim 2>&1' || echo "exit $?"
+          done
