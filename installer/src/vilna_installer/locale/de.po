@@ -209,6 +209,15 @@ msgstr "WLAN-Netze"
 msgid "Look for networks again"
 msgstr "Erneut nach Netzen suchen"
 
+msgid "Look for disks again"
+msgstr "Erneut nach Datenträgern suchen"
+
+msgid "Disks found: {count}"
+msgstr "Gefundene Datenträger: {count}"
+
+msgid "No disks found."
+msgstr "Keine Datenträger gefunden."
+
 msgid "No Wi-Fi networks found."
 msgstr "Keine WLAN-Netze gefunden."
 

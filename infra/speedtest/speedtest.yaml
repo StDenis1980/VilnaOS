@@ -9,6 +9,23 @@ kind: Namespace
 metadata:
   name: speed
 ---
+# Apache inside the image (Alpine: conf.d is read last, so these win): no file
+# list in the web root, only "Server: Apache" without the version. A change here
+# alone needs: kubectl -n speed rollout restart deploy/librespeed
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: apache-hardening
+  namespace: speed
+data:
+  zz-vilna.conf: |
+    ServerTokens Prod
+    ServerSignature Off
+    TraceEnable Off
+    <Directory "/var/www/html">
+        Options -Indexes
+    </Directory>
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -37,6 +54,15 @@ spec:
             limits: {cpu: "1", memory: 256Mi}
           readinessProbe:
             httpGet: {path: /empty.php, port: 8080}
+          volumeMounts:
+            # subPath: add one file, keep the rest of conf.d from the image.
+            - name: apache-hardening
+              mountPath: /etc/apache2/conf.d/zz-vilna.conf
+              subPath: zz-vilna.conf
+              readOnly: true
+      volumes:
+        - name: apache-hardening
+          configMap: {name: apache-hardening}
 ---
 apiVersion: v1
 kind: Service
@@ -72,6 +98,51 @@ spec:
     sourceCriterion:
       ipStrategy: {depth: 0}
 ---
+# HSTS for this host only (no includeSubDomains, no preload). One day at first;
+# raise stsSeconds to 31536000 once HTTPS has worked for a week. Also drops the
+# PHP version header.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: headers
+  namespace: speed
+spec:
+  headers:
+    stsSeconds: 86400
+    customResponseHeaders:
+      X-Powered-By: ""
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: https-only
+  namespace: speed
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+# Plain HTTP only redirects. cert-manager's HTTP-01 challenge has its own, longer
+# rule and so wins over this one.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: librespeed-http
+  namespace: speed
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: speed-https-only@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: speed.vilnaos.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: librespeed, port: {number: 80}}
+---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -79,7 +150,8 @@ metadata:
   namespace: speed
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    traefik.ingress.kubernetes.io/router.middlewares: speed-limit@kubernetescrd,speed-inflight@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: speed-headers@kubernetescrd,speed-limit@kubernetescrd,speed-inflight@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

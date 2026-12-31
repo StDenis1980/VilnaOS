@@ -209,6 +209,15 @@ msgstr "Reti Wi-Fi"
 msgid "Look for networks again"
 msgstr "Cerca di nuovo le reti"
 
+msgid "Look for disks again"
+msgstr "Cerca di nuovo i dischi"
+
+msgid "Disks found: {count}"
+msgstr "Dischi trovati: {count}"
+
+msgid "No disks found."
+msgstr "Nessun disco trovato."
+
 msgid "No Wi-Fi networks found."
 msgstr "Nessuna rete Wi-Fi trovata."
 

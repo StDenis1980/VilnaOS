@@ -485,3 +485,42 @@ def test_alt_f4_on_the_first_screen_asks_before_it_closes(plan_path):
     assert first.get_visible() and not first.leaving
     first._on_quit_answer(None, "quit")
     assert first.leaving
+
+
+def find_button(widget, tooltip):
+    if isinstance(widget, Gtk.Button) and widget.get_tooltip_text() == tooltip:
+        return widget
+    child = widget.get_first_child()
+    while child is not None:
+        if (found := find_button(child, tooltip)) is not None:
+            return found
+        child = child.get_next_sibling()
+    return None
+
+
+def test_looking_again_shows_a_disk_plugged_in_later(plan_path, monkeypatch):
+    win = window(plan_path)
+    now = win.wizard.machine.disks()
+    present = []
+    monkeypatch.setattr(win.wizard.machine, "disks", lambda: list(present))
+    win.wizard.survey(again=True)
+    win.go("disk", strict=False)
+    assert win.commit() == wiz.CHOOSE_DISK
+    present.extend(now)
+    find_button(win.holder, "Шукати диски ще раз").emit("clicked")
+    # The only disk is chosen then, so what is still missing is what to do with it.
+    assert spin(lambda: win.commit() != wiz.CHOOSE_DISK)
+
+
+def test_looking_again_does_not_choose_another_disk_in_place_of_a_gone_one(plan_path, monkeypatch):
+    win = window(plan_path)
+    first = win.wizard.machine.disks()
+    other = window(plan_path, "windows").wizard.machine.disks()
+    win.go("disk", strict=False)
+    win.wizard.set_disk(win.wizard.disks()[0]["id"], "replace")
+    win.go("disk", strict=False)
+    assert win.commit() is None
+    assert first[0].id != other[0].id
+    monkeypatch.setattr(win.wizard.machine, "disks", lambda: list(other))
+    find_button(win.holder, "Шукати диски ще раз").emit("clicked")
+    assert spin(lambda: win.commit() == wiz.CHOOSE_DISK)
