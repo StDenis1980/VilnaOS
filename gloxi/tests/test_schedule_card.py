@@ -117,7 +117,7 @@ class Folder:
         self.roots, self.moves, self.calls = roots, moves, []
 
     def download_dir(self):
-        return Path("/home/ann/Downloads")
+        return Path("/srv/sample/Downloads")
 
     def flow_ready(self, *names):
         return True
@@ -149,14 +149,14 @@ def offer(tmp_path, folder):
 
 
 def test_the_offer_only_reads_the_plan(tmp_path):
-    folder = Folder([Path("/home/ann/Downloads")], [{"from": "a", "to": "b"}] * 3)
+    folder = Folder([Path("/srv/sample/Downloads")], [{"from": "a", "to": "b"}] * 3)
     notes = offer(tmp_path, folder)
     assert len(notes) == 1 and "3" in notes[0]
     assert folder.calls == ["tidy_plan"]
 
 
 def test_a_tidy_folder_is_not_worth_a_note(tmp_path):
-    assert offer(tmp_path, Folder([Path("/home/ann/Downloads")], [])) == []
+    assert offer(tmp_path, Folder([Path("/srv/sample/Downloads")], [])) == []
 
 
 def test_a_schedule_never_asks_for_the_folder(tmp_path):
