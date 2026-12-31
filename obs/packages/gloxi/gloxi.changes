@@ -7,6 +7,13 @@ Wed Dec 30 23:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   (VilnaOS #1063).
 
 -------------------------------------------------------------------
+Wed Dec 30 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- "Find report.pdf and tell me what it is about" (uk, en, es, pl): Gloxi
+  finds the file, reads it and answers, and asks which one when several
+  match. Off by default ([tools] compound).
+
+-------------------------------------------------------------------
 Wed Dec 30 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Asked to move files into a folder, Gloxi moves them: the model can now

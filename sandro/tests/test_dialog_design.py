@@ -241,3 +241,16 @@ def test_typing_does_not_answer():
     now[0] += SETTLE_SECONDS
     assert not settle.swallows("Tab") and not settle.swallows("Shift_L")
     assert not settle.swallows("Return")
+
+
+def test_enter_on_a_focus_the_window_set_asks_for_tab():
+    now = [SETTLE_SECONDS]
+    gate = SettledInput(Settle(lambda: now[0]))
+    button = object()
+    gate.focus_entered(button)  # the window's own grab_focus
+    gate.key_pressed(button, "Return")
+    assert not gate.allows(button) and gate.needs_tab(button)
+    gate.window_key("Tab")
+    gate.focus_entered(button)
+    gate.key_pressed(button, "Return")
+    assert gate.allows(button) and not gate.needs_tab(button)

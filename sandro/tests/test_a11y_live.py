@@ -140,7 +140,9 @@ def test_the_permission_dialog_is_read_as_a_dialog(session):
     time.sleep(3)
     seen = audit(env)
     dialog.terminate()
-    assert seen["nodes"][0]["role"] == "dialog"
+    # an alert dialog: Orca reads its title and description as soon as it opens
+    assert seen["nodes"][0]["role"] == "alert"
+    assert QUESTION["summary"] in seen["nodes"][0]["name"]
     labels = [n["name"] for n in seen["nodes"] if n["role"] == "label"]
     assert "Delete the folder Old photos" in labels
     assert seen["focus"]["name"] == "Deny"  # Enter is the safe answer at R4

@@ -1095,6 +1095,9 @@ msgstr "Gloxi nie będzie już pracować w {folder} bez pytania. Nic z niego nie
 msgid "Access removed."
 msgstr "Dostęp odebrany."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Naciśnij najpierw Tab, a potem Enter, albo kliknij przycisk myszą."
+
 msgid "File"
 msgstr "Plik"
 
