@@ -479,6 +479,7 @@ def build() -> dict[str, str]:
 
 ACME_PATH = "/.well-known/acme-challenge/"
 ACME_TARGET = "http://acme.vilnaos.com/.well-known/acme-challenge/"
+CONFIG_FILES = ("_headers", "_redirects")
 
 
 def redirects() -> str:
@@ -490,6 +491,9 @@ def redirects() -> str:
         # the main host: site/deploy/README.md, ADR 0032. "!" wins over files.
         f"{ACME_PATH}*  {ACME_TARGET}:splat  302!",
     ]
+    # statichost reads these two files from public/ and would also serve them
+    # as pages; "!" answers 404 although the file is there.
+    lines += [f"/{name}  /404.html  404!" for name in CONFIG_FILES]
     for lang in LANGUAGES:
         if lang != DEFAULT:
             lines.append(f"/{lang}/*  /{lang}/404.html  404")
