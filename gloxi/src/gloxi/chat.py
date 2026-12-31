@@ -40,6 +40,7 @@ from gloxi import (
     mail_digest,
     mail_flow,
     morning_digest,
+    move_guard,
     net_consent,
     net_live,
     official_letter,
@@ -129,6 +130,23 @@ def is_ukrainian(text: str) -> bool:
     if not letters or 2 * cyrillic <= len(letters):
         return False
     return not any(c in _RUSSIAN_ONLY for c in text)
+
+
+# Calls that only look for the files a move names.
+MOVE_FINDERS = frozenset({"files_list", "files_search", "files_move"})
+
+
+def _request_words(text: str) -> frozenset[str]:
+    """The words of a request; a file name ("plan.txt") is one word."""
+    return frozenset(re.findall(r"\w+(?:\.\w+)*", text.casefold()))
+
+
+def _same_request(one: frozenset[str], other: frozenset[str]) -> bool:
+    """Mostly the same words: the request again, perhaps with "please". The same
+    words about another file ("plan.txt", "report.txt") are another request."""
+    if {w for w in one if "." in w} != {w for w in other if "." in w}:
+        return False
+    return bool(one) and len(one & other) >= 0.6 * len(one | other)
 
 
 def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
@@ -391,6 +409,10 @@ class Conversation:
         self._letter_wait = 0  # messages for which the pasted letter is still awaited
         # Answers the model is shown a note in place of, by id of the history message.
         self._withheld: dict[int, str] = {}
+        # Words of the requests that were moved or refused, by id of the person's message
+        # in the history, and the messages the model is not shown for this one.
+        self._acted: dict[int, frozenset[str]] = {}
+        self._repeated: set[int] = set()
         # Lines of the last explained letter and for how many messages questions use them.
         self._letter_facts: tuple[str, ...] = ()
         self._letter_turns = 0
@@ -462,6 +484,8 @@ class Conversation:
         self._letter_asked, self._letter_wait = None, 0
         self._letter_facts, self._letter_turns = (), 0
         self._withheld.clear()
+        self._acted.clear()
+        self._repeated.clear()
         self._letter_explained = False
         self._asking = None  # a grant already given lasts until the service ends
         self._confirming = self._approved = None
@@ -490,7 +514,10 @@ class Conversation:
         return [{"role": "system", "content": self.system(target)}, *tail]
 
     def _for_model(self, history: list[Message]) -> list[Message]:
-        """The history as the model may see it: without a suspect letter's answers."""
+        """The history as the model may see it: without a suspect letter's answers, and
+        without the earlier turns of a request that is being made again."""
+        if self._repeated:
+            history = [m for m in history if id(m) not in self._repeated]
         if not self._withheld:
             return history
         return [
@@ -909,6 +936,13 @@ class Conversation:
 
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
+        # Shown the earlier "you did not allow this", or "moved", the model repeated it
+        # to the same request and called nothing (#1159): that turn is left out.
+        self._repeated = set()
+        words = _request_words(text)
+        for asked, answered in zip(self.history, self.history[1:], strict=False):
+            if (done := self._acted.get(id(asked))) and _same_request(done, words):
+                self._repeated |= {id(asked), id(answered)}
         self.user_turn += 1
         if self.memory is not None:
             # "Remember that…", "forget…", "what do you remember?": answered here, never by the
@@ -1346,6 +1380,12 @@ class Conversation:
         # G199: with no content read, the model's words about it are not shown.
         missing: str | None = None  # the fixed words instead of them
         got_content = False
+        # What files_move moved, as (file, folder). While the answer did nothing but
+        # find and move, the model's words are not shown: after a move into "Archive"
+        # it said the folder the person named, "Архів" (#1158).
+        moved: list[tuple[str, str]] = []
+        only_moved = True
+        denied = False  # the person said no in the Sandro window
         if len(bare) == 1 or photo:
             lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
             path = told = None
@@ -1449,7 +1489,7 @@ class Conversation:
                 else:
                     said.append(event)
                     shown = cleaner.feed(event) if cleaner else event
-                    if shown and (shown := commands.feed(shown)):
+                    if shown and (shown := commands.feed(shown)) and not (moved and only_moved):
                         if missing:
                             held.append(shown)
                         else:
@@ -1459,7 +1499,7 @@ class Conversation:
             if cleaner:
                 rest = commands.feed(cleaner.flush())
                 dropped.extend(cleaner.dropped)
-            if rest := rest + commands.flush():
+            if (rest := rest + commands.flush()) and not (moved and only_moved):
                 if missing:
                     held.append(rest)
                 else:
@@ -1522,6 +1562,7 @@ class Conversation:
                     ran = ran_any = True
                     tools.first_source = len(listed_sources) + 1
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                    denied = denied or outcome.code == "denied_user"
                     # A call held back for consent did not search: the question follows.
                     asked = getattr(tools, "permission_wanted", None)
                     asked = asked or getattr(tools, "confirm_wanted", None)
@@ -1533,6 +1574,10 @@ class Conversation:
                             searched_in_vain = True
                     elif call.name in sources.FUNCTIONS and outcome.status == "denied":
                         searched_in_vain = True  # the person refused this search
+                    if place := move_guard.destination(outcome):
+                        moved.append(place)
+                    elif not (call.name in MOVE_FINDERS and outcome.status == "done"):
+                        only_moved = False
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
                     if outcome.status == "done" and call.name == rate_function:
@@ -1670,6 +1715,12 @@ class Conversation:
                 break  # nothing else to tell: the fixed words follow
         if looped:
             parts[:] = [repeats.trimmed("".join(parts))]  # shown; not kept in history
+        if moved:
+            # The folder is the one the file went to, whatever the model wrote.
+            told = move_guard.moved(moved, mail_flow.language(text))
+            told = f"\n\n{told}" if "".join(parts) else told
+            parts.append(told)
+            yield told
         if noted := commands.notes():
             noted = f"\n\n{noted}" if parts else noted
             parts.append(noted)
@@ -1743,3 +1794,5 @@ class Conversation:
             answer = f"{answer}\n\n{kept}"
         self.history.append(pending)
         self.history.append({"role": "assistant", "content": answer})
+        if denied or moved:
+            self._acted[id(pending)] = _request_words(text)
