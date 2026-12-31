@@ -805,7 +805,7 @@ def _sum_with_tax_named(lines: list[str]) -> bool:
                 continue
             for m in _WITH_TAX.finditer(text):
                 # A few characters are enough to see "без" or "bez" before it.
-                before = text[max(0, m.start() - 8) : m.start()].lower()
+                before = text[max(0, m.start() - 16) : m.start()].lower()
                 if before.rstrip().endswith(("без", "bez")) or before.endswith(("бе", "be")):
                     continue  # "без ПДВ": no tax, not a sum with the tax
                 # A column title "Wartość brutto", not a sum.
