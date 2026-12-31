@@ -11,12 +11,16 @@ to the news program, as with any other headlines.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from typing import Any
 
 from gloxi.tools import _folded_words, _has, _stems
 
 NEWS_TOOL = "org.vilna.mcp.news"
+
+# Where one part of a fact ends, so that "from BBC, not NV" says no to NV alone.
+_CLAUSE = re.compile(r"[,;:.!?()]|(?<!\w)(?:а|але|but|pero|ale|aber|mais|però|bet)(?!\w)", re.I)
 
 # Words in a source's name that say nothing about which source it is.
 _GENERIC = frozenset({"news", "novyny", "noticias", "notícias", "nachrichten", "the"})
@@ -54,7 +58,6 @@ _NO = frozenset(
         "senza",
         "fără",
         "bez",
-        "be",
         "ez",
     ]
 )
@@ -95,12 +98,13 @@ def chosen(
     wanted: list[dict[str, Any]] = []
     refused: set[str] = set()
     for fact in about_news(facts):
-        words = _folded_words(fact)
-        found = [s for s in sources if names(s, words)]
-        if words & _NO:
-            refused.update(s["id"] for s in found)
-            continue
-        wanted += _editions(found, words, lang)
+        for clause in _CLAUSE.split(fact):
+            words = _folded_words(clause)
+            found = [s for s in sources if names(s, words)]
+            if words & _NO:
+                refused.update(s["id"] for s in _editions(found, words, lang))
+            else:
+                wanted += _editions(found, words, lang)
     seen: set[str] = set()
     rows = []
     for source in wanted:
