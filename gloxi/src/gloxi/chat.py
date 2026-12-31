@@ -818,6 +818,7 @@ class Conversation:
         content = outcome.for_model
         if (bill := bill_block.find(outcome.result)) is not None:
             content = f"{content}\n{bill_block.ASK_SHORT}"
+        content = compound.after_file(asked, content)
         if pending["content"] != asked.text:
             # The message was only the number: the model answers the question before it.
             request[-1] = {"role": "user", "content": asked.text}
