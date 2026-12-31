@@ -613,6 +613,12 @@ msgstr "Compreendo que tudo o que está em {disk} será apagado"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Compreendo que as partições marcadas acima serão apagadas"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Compreendo que só isto será apagado: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Compreendo que só isto será apagado: {erased}. Isto mantém-se: {kept}"
+
 msgid "Back to the plan"
 msgstr "Voltar ao plano"
 

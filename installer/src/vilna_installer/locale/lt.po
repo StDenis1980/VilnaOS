@@ -608,10 +608,16 @@ msgid "Recovery key, letter by letter: {key}"
 msgstr "Atkūrimo raktas, raidė po raidės: {key}"
 
 msgid "I understand that everything on {disk} is erased"
-msgstr "Suprantu, kad viskas diske {disk} bus ištrinta"
+msgstr "Suprantu, kad bus ištrinta viskas: {disk}"
 
 msgid "I understand that the partitions marked above are erased"
 msgstr "Suprantu, kad aukščiau pažymėti skaidiniai bus ištrinti"
+
+msgid "I understand that only these are erased: {erased}"
+msgstr "Suprantu, kad bus ištrinta tik tai: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Suprantu, kad bus ištrinta tik tai: {erased}. Lieka: {kept}"
 
 msgid "Back to the plan"
 msgstr "Grįžti į planą"

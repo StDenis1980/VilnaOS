@@ -280,12 +280,13 @@ class ConfirmWindow(Adw.ApplicationWindow):
 
         self.understand: Gtk.CheckButton | None = None
         if s.erases and s.ready:
-            label = (
-                _(confirm.UNDERSTAND).format(disk=s.disk)
-                if s.disk
-                else _(confirm.UNDERSTAND_NO_DISK)
-            )
+            label = confirm.tick_label(s, _)
             self.understand = Gtk.CheckButton(label=label)
+            # Partition names make it long: it wraps, so the window keeps its width.
+            words = self.understand.get_last_child()
+            if isinstance(words, Gtk.Label):
+                words.set_wrap(True)
+                words.set_xalign(0)
             self.understand.connect("toggled", lambda *_a: self._update())
             page.append(self.understand)
 

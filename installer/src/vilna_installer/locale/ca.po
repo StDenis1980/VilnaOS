@@ -613,6 +613,12 @@ msgstr "Entenc que s'esborrarà tot el que hi ha a {disk}"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Entenc que s'esborraran les particions marcades a dalt"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Entenc que només s'esborrarà això: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Entenc que només s'esborrarà això: {erased}. Això es queda: {kept}"
+
 msgid "Back to the plan"
 msgstr "Torna al pla"
 

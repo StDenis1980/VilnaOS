@@ -608,10 +608,16 @@ msgid "Recovery key, letter by letter: {key}"
 msgstr "Berreskuratze-gakoa, letraz letra: {key}"
 
 msgid "I understand that everything on {disk} is erased"
-msgstr "Ulertzen dut {disk} diskoko guztia ezabatuko dela"
+msgstr "Ulertzen dut dena ezabatuko dela: {disk}"
 
 msgid "I understand that the partitions marked above are erased"
 msgstr "Ulertzen dut goian markatutako partizioak ezabatuko direla"
+
+msgid "I understand that only these are erased: {erased}"
+msgstr "Ulertzen dut hau bakarrik ezabatuko dela: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Ulertzen dut hau bakarrik ezabatuko dela: {erased}. Hau geratuko da: {kept}"
 
 msgid "Back to the plan"
 msgstr "Itzuli planera"

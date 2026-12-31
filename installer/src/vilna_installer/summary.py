@@ -175,6 +175,8 @@ class Change:
     text: str
     # Something on the disk is lost: shown first and marked as such.
     loses_data: bool = False
+    # The partition in words, when the change is about one already on the disk.
+    what: str = ""
 
 
 @dataclass
@@ -319,16 +321,17 @@ def change_text(
             text = _(ERASE_FOR).format(use=_use(change["use"], _), what=_partition(change, _))
         else:
             text = _(ERASE).format(what=_partition(change, _))
-        return Change("erase", text, loses_data=True)
+        return Change("erase", text, loses_data=True, what=_partition(change, _))
     if action == "keep":
-        return Change("keep", _(KEEP).format(what=_partition(change, _)))
+        what = _partition(change, _)
+        return Change("keep", _(KEEP).format(what=what), what=what)
     if action == "shrink":
         to = size(change.get("to"), _)
         return Change("shrink", _(SHRINK).format(to=to, what=_partition(change, _)))
     if action == "use":
-        return Change(
-            "use", _(USE).format(use=_use(change.get("use"), _), what=_partition(change, _))
-        )
+        what = _partition(change, _)
+        text = _(USE).format(use=_use(change.get("use"), _), what=what)
+        return Change("use", text, what=what)
     if action == "create":
         if change.get("use") and change.get("use") != "system":
             text = _(CREATE_FOR).format(

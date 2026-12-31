@@ -613,6 +613,12 @@ msgstr "Rozumím, že vše na {disk} bude smazáno"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Rozumím, že výše označené oddíly budou smazány"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Rozumím, že bude smazáno jen toto: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Rozumím, že bude smazáno jen toto: {erased}. Zůstane: {kept}"
+
 msgid "Back to the plan"
 msgstr "Zpět k plánu"
 

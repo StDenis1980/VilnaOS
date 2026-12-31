@@ -541,3 +541,18 @@ def test_a_data_disk_with_ntfs_is_not_called_a_windows_installation():
     texts = [item.text for item in precheck.check({}, survey, {}, EN)]
     assert not any(text.startswith("Windows is on") for text in texts)
     assert any("could not tell whether Windows" in text for text in texts)
+
+
+def test_a_manual_layout_tick_names_what_is_erased_and_what_stays():
+    disk = summary.Change("manual", "Your own layout")
+    gone = summary.Change("erase", "Erased: sda2", loses_data=True, what="sda2")
+    stays = summary.Change("keep", "Kept: sda3", what="sda3")
+    s = summary.Summary(lines=[], changes=[gone, disk, stays], problems=[], disk="Disk sda")
+    said = confirm.tick_label(s, str)
+    erased, kept = said.split("stay")
+    assert "sda2" in erased and "sda3" not in erased and "sda3" in kept
+    assert "Disk sda" not in said
+    s.changes = [gone, disk]
+    assert "stay" not in confirm.tick_label(s, str)
+    s.changes = [gone]
+    assert "everything on Disk sda" in confirm.tick_label(s, str)
