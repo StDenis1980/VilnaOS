@@ -333,6 +333,9 @@ msgstr "Gloxi fragt Sie jedes Mal."
 msgid "Gloxi's reason"
 msgstr "Begründung von Gloxi"
 
+msgid "It could not be done"
+msgstr "Es ließ sich nicht ausführen"
+
 msgid "Sandro did not allow it"
 msgstr "Sandro hat es nicht erlaubt"
 

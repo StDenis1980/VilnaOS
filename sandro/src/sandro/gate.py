@@ -86,7 +86,8 @@ class Outcome:
     allowed: bool
     level: Level | None
     # Machine-readable (sandro/docs/protocol.md): allowed, tool_error (allowed,
-    # but the tool failed), denied_unknown, denied_forbidden, denied_level,
+    # but the tool failed; with a "denied" decision: it cannot be done, so
+    # nobody was asked), denied_unknown, denied_forbidden, denied_level,
     # denied_user, denied_timeout, denied_no_tool, denied_mismatch, denied_journal, denied_error.
     code: str
     message: str
@@ -646,6 +647,9 @@ class Gate:
                 server_said(getattr(executor, "entry", lambda _n: None)(a.operation.name))
             )
         facts = self._preview(request, a.operation.preview, executor)
+        if isinstance(facts, str):
+            # It cannot happen, so there is nothing to ask about (#1117).
+            return Outcome(action_id, False, a.level, "tool_error", facts)
         outcome = self._ask(action_id, request, session, a, exact=exact, now=now, facts=facts)
         if outcome.allowed and fingerprint is not None:
             self.pins.pin(request.tool, request.operation, fingerprint)
@@ -662,19 +666,26 @@ class Gate:
             return None
         return current[request.operation]
 
-    def _preview(self, request: ActionRequest, name: str | None, executor: object) -> dict:
+    def _preview(self, request: ActionRequest, name: str | None, executor: object) -> dict | str:
         """What the operation's ``preview`` says it will do (G198), for the person
         only, never for Gloxi. The same limits as in the system service (gate.rs);
-        a preview that fails says so and the person decides without it."""
+        a preview that fails says so and the person decides without it.
+
+        A preview that takes ``change`` is told which operation is asked for,
+        and may answer ``impossible``: the text is returned as it is."""
         if name is None:
             return {}
         entry = getattr(executor, "entry", lambda _n: None)(name)
         takes = (entry or {}).get("inputSchema", {}).get("properties")
         arguments = {k: v for k, v in request.arguments.items() if takes is None or k in takes}
+        if takes is not None and "change" in takes:
+            arguments["change"] = request.operation
         try:
             said = executor.execute(replace(request, operation=name, arguments=arguments))
         except Exception as e:  # noqa: BLE001 - any failure only loses the preview
             return {"preview": _short(f"not available: {e}")}
+        if isinstance(said, dict) and isinstance(said.get("impossible"), str):
+            return _short(said["impossible"])
         facts = said.get("facts") if isinstance(said, dict) else None
         if not isinstance(facts, dict):
             return {}

@@ -60,6 +60,7 @@
 | --- | --- | --- |
 | `allowed` | allowed | Виконано |
 | `tool_error` | allowed | Дозволено, але інструмент повернув помилку (`message`) |
+| `tool_error` | denied | Дію виконати неможливо (наприклад, файлу для зміни немає): `preview` сказав це наперед, людину ні про що не питали (`message`) |
 | `denied_unknown` | denied | Невідомий інструмент або операція |
 | `denied_forbidden` | denied | Дія заборонена завжди (permissions.md, розд. 4) |
 | `denied_level` | denied | Рівень вищий за `max_level` (у lite — R3–R4) |
