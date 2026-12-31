@@ -1085,6 +1085,10 @@ class Engine:
                 dev = prepare("home", HOME_TYPE)
                 target = dev
                 if encrypted:
+                    # Bit 63, "no auto": systemd would open it a second time
+                    # itself, asking for a password at every start.
+                    self._cmd("home is opened by this system only", "sfdisk", "--part-attrs",
+                              self.disk, partition_number(dev), "GUID:63")  # fmt: skip
                     self.home_partuuid = self._uuid(dev, "PARTUUID")
                     self.home_key = encryption.make_key_file(self.work / "keys")
                     key = f"--key-file={self.home_key}"

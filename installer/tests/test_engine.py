@@ -893,7 +893,8 @@ def test_new_home_and_swap_are_encrypted_and_nothing_waits_for_them_at_boot(setu
     assert any(a[:2] == ["cryptsetup", "luksFormat"] and a[-1] == DISK + "p7" for a in calls)
     assert any(a[:2] == ["cryptsetup", "luksAddKey"] and a[-1] == DISK + "p7" for a in calls)
     assert not any(a[0] == "mkswap" for a in calls)
-    assert ["sfdisk", "--part-attrs", DISK, "8", "GUID:63"] in calls
+    for number in ("7", "8"):  # home and swap: systemd opens neither by itself
+        assert ["sfdisk", "--part-attrs", DISK, number, "GUID:63"] in calls
     fstab = (engine.root / "etc/fstab").read_text()
     homes = [line.split() for line in fstab.splitlines() if line.split()[1:2] == ["/home"]]
     assert [h[0] for h in homes] == ["/dev/mapper/cr_home"]
