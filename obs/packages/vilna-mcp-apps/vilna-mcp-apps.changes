@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Thu Dec 31 00:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- search: cut, trim and join a video, convert it, view photos and open
+  DjVu are understood as tasks; among equal apps the better fit of the
+  words comes first (SQLite FTS5, in memory). When nothing fits, apps that
+  only share some words are listed apart, as "close".
+
+-------------------------------------------------------------------
 Fri Dec 25 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - search: find apps by what they are for, in the 15 languages of ADR 0009

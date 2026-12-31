@@ -125,6 +125,99 @@ WITH_WHAT = _folded("редагувати монтувати малювати с
 # Only these may stand between "чим" and the verb: "чим небезпечно сканувати…" asks no app.
 WITH_WHAT_BETWEEN = _phrases("тут мені можна краще")
 WITH_WHAT_WORDS = 6
+# "Чим обрізати відео?", "what can I use to trim a video?": no word for a program. All
+# three are needed, so that "чим небезпечно сканувати…" is no search: one of these
+# openings, a thing done with a program, and what it is done to.
+OPENERS = tuple(
+    tuple(_fold(w) for w in opener.split())
+    for opener in [
+        "чим",
+        "якою програмою",
+        "what can i use to",
+        "what do i use to",
+        "what should i use to",
+        "what to use to",
+        "with what",
+        "con qué",
+        "czym",
+        "womit",
+        "avec quoi",
+        "con cosa",
+        "con che",
+        "cu ce",
+        "čím",
+        "kuo",
+        "amb què",
+        "con que",
+        "com que",
+        "com o que",
+        "zerekin",
+    ]
+)
+DOING = _folded("""
+    обріза виріза склеї склеїт скороти вкороти відкри дивит слуха записа редагув монтув малюв
+    сканув перетвор конверт стисн стискат читати
+    cut$ trim$ crop$ merge$ join$ open$ view$ watch$ play$ record$ edit$ draw$ scan$ convert$
+    compress$ read$
+    recortar cortar unir abrir ver$ grabar editar dibujar escanear convertir comprimir leer$
+    przyciąć przytnąć wyciąć skleić połączyć otworzyć oglądać słuchać nagrać edytować rysować
+    zeskanować skanować przekonwertować skompresować czytać
+    schneiden zuschneiden zusammenfügen öffnen ansehen anschauen hören aufnehmen bearbeiten
+    zeichnen scannen umwandeln konvertieren komprimieren lesen$
+    couper découper rogner fusionner ouvrir regarder écouter enregistrer monter modifier
+    dessiner scanner numériser convertir compresser lire$
+    tagliare ritagliare unire aprire guardare ascoltare registrare modificare montare disegnare
+    scansionare convertire comprimere leggere$
+    tăia decupa uni$ deschide viziona asculta înregistra edita desena scana converti comprima
+    citi$
+    ořezat oříznout sestřihat spojit otevřít přehrát poslouchat nahrát upravit kreslit
+    naskenovat převést zkomprimovat číst$
+    apkirpti iškirpti sujungti atidaryti žiūrėti klausyti įrašyti redaguoti piešti nuskaityti
+    konvertuoti suspausti skaityti
+    retallar tallar obrir veure escoltar enregistrar editar dibuixar escanejar convertir
+    comprimir llegir
+    recortar cortar abrir gravar desenhar digitalizar converter ler$
+    moztu ebaki ireki ikusi entzun grabatu editatu marraztu eskaneatu bihurtu irakurri
+""")
+THING = _folded("""
+    відео ролик фільм фото світлин зображен малюнк аудіо звук музик пісн екран pdf$ djvu$ epub$
+    книжк qr$ документ
+    video vidéo vídeo wideo vaizdo bideo$ bideoa movie film clip photo picture image foto imag
+    zdjęci obraz bild imagen immagin imagine nuotrauk imatge imaxe argazki audio sound music
+    musik música musica muzyk muzik muzică hudb muzik musique screen pantalla ekran bildschirm
+    écran schermo ecra pantaila obrazovk document dokument documento
+""")
+# Words that may stand between the opening and the verb, beside the thing itself.
+BETWEEN = _phrases("""
+    тут мені можна краще зручно безкоштовно цьому
+    a an the i can we you
+    un una unos o um uma ein eine einen le la les il lo el los une bat
+    puedo puedes se można mogę kann ich man puis je on peut posso si può pot putea můžu mohu lze
+    galima galiu puc es pot podo pode dezaket daiteke ahal dut o
+""")
+WITH_WHAT_LIMIT = 9
+
+
+def with_what(asked: str) -> str | None:
+    """What "чим обрізати відео?" asks a program for, or None."""
+    tokens = re.findall(r"\w+(?:['’·-]\w+)*", asked)
+    folded = [_fold(t).replace("’", "'") for t in tokens]
+    if not folded or len(folded) > WITH_WHAT_LIMIT or any(_is(w, NOT_SOFTWARE) for w in folded):
+        return None
+    start = max((len(o) for o in OPENERS if tuple(folded[: len(o)]) == o), default=0)
+    if not start:
+        return None
+    while start < len(folded) and folded[start] in BETWEEN:
+        start += 1
+    rest = folded[start:]
+    verb = next((i for i, w in enumerate(rest) if _is(w, DOING)), None)
+    if verb is None or not any(_is(w, THING) for w in rest):
+        return None
+    if not all(w in BETWEEN or _is(w, THING) for w in rest[:verb]):
+        return None
+    return " ".join(tokens[start:])[:MAX_QUERY]
+
+
 # A second question after "є програма…?" is about that program, not a search.
 MORE_ASKED = _phrases("чи як чому")
 FIND_STEPS = 5  # words between the request and the program word, at most
@@ -216,7 +309,14 @@ def query(asked: str) -> str | None:
 
 
 def _say(
-    head: str, pick: str, installed: str, how: str, none: str, need: str, failed: str
+    head: str,
+    pick: str,
+    installed: str,
+    how: str,
+    none: str,
+    need: str,
+    failed: str,
+    close: str,
 ) -> dict[str, str]:
     return {
         "find_head": head,
@@ -226,6 +326,7 @@ def _say(
         "find_none": none,
         "find_need": need,
         "find_failed": failed,
+        "find_close": close,
     }
 
 
@@ -239,6 +340,7 @@ SAY: dict[str, dict[str, str]] = {
         "Крамниці.",
         "Для чого потрібна програма?",
         "Пошук у каталозі не вдався.",
+        "Є лише схожі за словами; можливо, вони цього не вміють:",
     ),
     "en": _say(
         "Here is what the store has:",
@@ -249,6 +351,7 @@ SAY: dict[str, dict[str, str]] = {
         "of the store.",
         "What do you need the app for?",
         "The catalogue could not be searched.",
+        "These only share some words with it and may not do it:",
     ),
     "es": _say(
         "Esto hay en la tienda:",
@@ -259,6 +362,7 @@ SAY: dict[str, dict[str, str]] = {
         "de la tienda.",
         "¿Para qué necesitas el programa?",
         "No se pudo buscar en el catálogo.",
+        "Estos solo coinciden en algunas palabras y quizá no lo hagan:",
     ),
     "pl": _say(
         "Oto co jest w sklepie:",
@@ -268,6 +372,7 @@ SAY: dict[str, dict[str, str]] = {
         "W katalogu nic nie ma dla „{query}”. Nazwij to inaczej albo przejrzyj działy sklepu.",
         "Do czego ma być ten program?",
         "Nie udało się przeszukać katalogu.",
+        "Te pasują tylko niektórymi słowami i mogą tego nie potrafić:",
     ),
     "de": _say(
         "Das gibt es im Laden:",
@@ -278,6 +383,7 @@ SAY: dict[str, dict[str, str]] = {
         "Ladens an.",
         "Wofür brauchst du das Programm?",
         "Der Katalog konnte nicht durchsucht werden.",
+        "Diese passen nur in einzelnen Wörtern und können es vielleicht nicht:",
     ),
     "fr": _say(
         "Voici ce que propose la boutique :",
@@ -288,6 +394,7 @@ SAY: dict[str, dict[str, str]] = {
         "de la boutique.",
         "Pour quoi as-tu besoin du programme ?",
         "La recherche dans le catalogue a échoué.",
+        "Ceux-ci ne partagent que quelques mots et ne le font peut-être pas :",
     ),
     "it": _say(
         "Ecco cosa c’è nella bottega:",
@@ -298,6 +405,7 @@ SAY: dict[str, dict[str, str]] = {
         "della bottega.",
         "A cosa ti serve il programma?",
         "Non è stato possibile cercare nel catalogo.",
+        "Questi hanno solo alcune parole in comune e forse non lo fanno:",
     ),
     "ro": _say(
         "Iată ce există în prăvălie:",
@@ -307,6 +415,7 @@ SAY: dict[str, dict[str, str]] = {
         "Nu există nimic în catalog pentru „{query}”. Spune altfel sau răsfoiește secțiunile.",
         "La ce îți trebuie programul?",
         "Nu am putut căuta în catalog.",
+        "Acestea se potrivesc doar prin câteva cuvinte și poate nu fac asta:",
     ),
     "cs": _say(
         "Tohle najdeš v krámku:",
@@ -316,6 +425,7 @@ SAY: dict[str, dict[str, str]] = {
         "V katalogu nic pro „{query}“ není. Řekni to jinak nebo projdi oddíly krámku.",
         "K čemu program potřebuješ?",
         "Katalog se nepodařilo prohledat.",
+        "Tyhle se shodují jen v některých slovech a možná to neumí:",
     ),
     "lt": _say(
         "Štai kas yra krautuvėlėje:",
@@ -325,6 +435,7 @@ SAY: dict[str, dict[str, str]] = {
         "Kataloge nieko nėra pagal „{query}“. Pasakykite kitaip arba peržiūrėkite skyrius.",
         "Kam reikia programos?",
         "Nepavyko ieškoti kataloge.",
+        "Šios sutampa tik keliais žodžiais ir galbūt to nemoka:",
     ),
     "ca": _say(
         "Això és el que hi ha a la botiga:",
@@ -335,6 +446,7 @@ SAY: dict[str, dict[str, str]] = {
         "seccions de la botiga.",
         "Per a què necessites el programa?",
         "No s’ha pogut cercar al catàleg.",
+        "Aquests només coincideixen en algunes paraules i potser no ho fan:",
     ),
     "gl": _say(
         "Isto é o que hai na tenda:",
@@ -344,6 +456,7 @@ SAY: dict[str, dict[str, str]] = {
         "No catálogo non hai nada para «{query}». Dío doutro xeito ou mira as seccións da tenda.",
         "Para que precisas o programa?",
         "Non se puido buscar no catálogo.",
+        "Estes só coinciden nalgunhas palabras e quizais non o fagan:",
     ),
     "eu": _say(
         "Hau dago dendan:",
@@ -354,6 +467,7 @@ SAY: dict[str, dict[str, str]] = {
         "dendako atalak.",
         "Zertarako behar duzu programa?",
         "Ezin izan da katalogoan bilatu.",
+        "Hauek hitz batzuk baino ez dituzte bat, eta agian ez dira horretarako gai:",
     ),
     "pt": _say(
         "Isto é o que há na loja:",
@@ -363,6 +477,7 @@ SAY: dict[str, dict[str, str]] = {
         "Não há nada no catálogo para «{query}». Diz de outra forma ou vê as secções da loja.",
         "Para que precisas do programa?",
         "Não foi possível pesquisar o catálogo.",
+        "Estes só coincidem em algumas palavras e talvez não o façam:",
     ),
 }
 SAY["ca@valencia"] = {**SAY["ca"], "find_none": SAY["ca"]["find_none"].replace("Digues", "Dis")}

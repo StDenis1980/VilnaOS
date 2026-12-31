@@ -250,3 +250,45 @@ def test_a_web_address_in_an_install_request_is_not_searched_as_an_app_id():
     install.run("Встанови Telegram з www.telegram.org", [PAINT])
     assert install.tools.calls[0][1]["query"] != "www.telegram.org"
     assert "Telegram" in install.tools.calls[0][1]["query"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Чим обрізати відео?",
+        "Чим можна склеїти відео",
+        "Чим відкрити djvu?",
+        "Якою програмою відкрити pdf?",
+        "What can I use to trim a video?",
+        "¿Con qué recortar un vídeo?",
+        "Czym przyciąć wideo?",
+        "Womit kann ich ein Video schneiden?",
+        "Avec quoi couper une vidéo ?",
+        "Kuo apkirpti vaizdo įrašą?",
+    ],
+)
+def test_asking_with_what_to_do_something_is_a_search(text):
+    assert detect(tools(), text, State()) == "apps_find"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Чим відкрити пляшку?",
+        "Чим обрізати яблуню?",
+        "Чим відкрити цей файл?",
+        "Чим небезпечно відкривати pdf з пошти?",
+        "What can I use to open a bottle?",
+        "Чим відкрити pdf, що я вчора завантажив?",
+    ],
+)
+def test_asking_with_what_about_other_things_is_no_search(text):
+    assert detect(tools(), text, State()) != "apps_find"
+
+
+def test_close_apps_are_said_to_be_no_answer_and_not_offered_to_install():
+    close = {"apps": [], "close": [{"app_id": "org.x.Cut", "name": "Cut"}]}
+    answer = run(tools(search=close), "Find an app to tune a theremin")[0]
+    assert secretary_find.SAY["en"]["find_close"] in answer and "• Cut" in answer
+    assert secretary_find.SAY["en"]["find_head"] not in answer
+    assert "Install " not in answer
