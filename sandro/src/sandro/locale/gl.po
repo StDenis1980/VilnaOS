@@ -899,9 +899,6 @@ msgstr "Gloxi conectou unha VPN"
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi desconectou unha VPN"
 
-msgid "Undo action {action_id}"
-msgstr "Desfacer a acción {action_id}"
-
 # Other AI agents (ADR 0038)
 msgid "Agent revoked."
 msgstr "Axente revogado."
@@ -1096,6 +1093,9 @@ msgstr "Gloxi xa non traballará en {folder} sen preguntar. Non se elimina nada 
 msgid "Access removed."
 msgstr "Acceso retirado."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Prema primeiro Tab e despois Intro, ou prema no botón co rato."
+
 msgid "File"
 msgstr "Ficheiro"
 
@@ -1161,3 +1161,18 @@ msgstr "o estado anterior consérvase {days} días; desfágao en «Permisos»"
 
 msgid "Say what a change to a file would do"
 msgstr "Dicir que faría un cambio nun ficheiro"
+
+msgid "this file was created by that change, so it will be removed"
+msgstr "ese cambio creou este ficheiro, así que se eliminará"
+
+msgid "the file is not there now and will come back"
+msgstr "o ficheiro non está agora e volverá"
+
+msgid "Undo an earlier change"
+msgstr "Desfacer un cambio anterior"
+
+msgid "What will change:"
+msgstr "Que cambiará:"
+
+msgid "The change was undone"
+msgstr "Desfíxose o cambio"

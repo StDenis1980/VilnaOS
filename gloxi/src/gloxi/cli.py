@@ -25,6 +25,7 @@ from gloxi import (
     __version__,
     ai_notice,
     check,
+    child,
     crash,
     freelance,
     lang_hint,
@@ -728,6 +729,9 @@ def main(argv: list[str] | None = None) -> int:
         return memory_store.cli_main(args.action, args.target, keep=args.keep)
     if args.command == "usage":
         return _usage(args.clear, args.forget)
+    if child.blocked(os.getuid()):
+        print(child.blocked_message(), file=sys.stderr)
+        return 1
     if args.command == "apps":
         return _apps(args.action, " ".join(args.name), args.yes)
     try:
@@ -735,6 +739,9 @@ def main(argv: list[str] | None = None) -> int:
     except ConfigError as exc:
         print(f"gloxi: {exc}", file=sys.stderr)
         return 2
+    in_child = child.mark_of(os.getuid()) is not None
+    if in_child:
+        settings = child.restrict(settings)
 
     # Closing the terminal (SIGHUP) or `kill` (SIGTERM) must stop the model
     # and Sandro too: leave through the ExitStack below, as Ctrl+C does.
@@ -762,6 +769,7 @@ def main(argv: list[str] | None = None) -> int:
             settings.tools_enabled, picker=settings.tools_picker, own=settings.tools_own
         )
         if tools:
+            tools.vilna_programs_only = in_child
             stack.callback(tools.close)
             if sandro:
                 # Asking for a folder (Downloads): Sandro asks in the terminal, then restarts.
@@ -780,6 +788,7 @@ def main(argv: list[str] | None = None) -> int:
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
             freelance_recipes=settings.tools_freelance,
+            compound_requests=settings.tools_compound,
             translator=freelance.madlad_translator(settings.translate_engine)
             if settings.tools_freelance
             else None,

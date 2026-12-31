@@ -19,6 +19,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from gloxi import (  # noqa: E402
     ai_notice,
+    child,
     crash,
     endpoint,
     freelance,
@@ -1583,10 +1584,15 @@ class GloxiApp(Adw.Application):
         self._voice: voice_session.VoiceController | None = None
         self._dictation = None  # gui.dictation.Dictation, made at the first use
         self._styled = False
+        self._child_notice: Adw.ApplicationWindow | None = None
 
     def do_command_line(self, command_line: Gio.ApplicationCommandLine) -> int:
         options = command_line.get_options_dict()
-        if options.contains("toggle"):
+        if child.blocked(os.getuid()):
+            # Before every way in: a plain launch goes to the Shell's side
+            # panel and would never reach the window (ADR 0042).
+            self._show_child_notice()
+        elif options.contains("toggle"):
             self.toggle()
         elif options.contains("dictate"):
             self.dictate()
@@ -1637,7 +1643,33 @@ class GloxiApp(Adw.Application):
     def chat_voice(self) -> voice_session.VoiceController | None:
         return self._voice
 
+    def _show_child_notice(self) -> None:
+        """Why there is no Gloxi here; closing the window ends the application."""
+        if self._child_notice is not None and self._child_notice.get_application() is not None:
+            self._child_notice.present()
+            return
+        notice = Adw.ApplicationWindow(application=self, title="Gloxi")
+        notice.set_default_size(420, 260)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(Adw.HeaderBar())
+        label = Gtk.Label(
+            label=child.blocked_message(),
+            wrap=True,
+            margin_top=24,
+            margin_bottom=24,
+            margin_start=24,
+            margin_end=24,
+            vexpand=True,
+        )
+        box.append(label)
+        notice.set_content(box)
+        self._child_notice = notice
+        notice.present()
+
     def do_activate(self) -> None:
+        if child.blocked(os.getuid()):
+            self._show_child_notice()
+            return
         window = self._chat_window()
         if window is None:
             window = self._build_window()
@@ -1733,6 +1765,9 @@ class GloxiApp(Adw.Application):
             self._enable_voice(window)
             GLib.idle_add(lambda: window.controller.offer_intro() and False)
             return window
+        in_child = child.mark_of(os.getuid()) is not None
+        if in_child:
+            settings = child.restrict(settings)
         local = ChatClient(settings.local)
         cloud = ChatClient(settings.cloud) if settings.cloud else None
         self._clients = [c for c in (local, cloud) if c]
@@ -1741,6 +1776,8 @@ class GloxiApp(Adw.Application):
         self._tools = file_tools(
             settings.tools_enabled, picker=settings.tools_picker, own=settings.tools_own
         )
+        if self._tools is not None:
+            self._tools.vilna_programs_only = in_child
         conversation = Conversation(
             router,
             settings.system_prompt,
@@ -1755,6 +1792,7 @@ class GloxiApp(Adw.Application):
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
             freelance_recipes=settings.tools_freelance,
+            compound_requests=settings.tools_compound,
             translator=freelance.madlad_translator(settings.translate_engine)
             if settings.tools_freelance
             else None,
@@ -1778,7 +1816,7 @@ class GloxiApp(Adw.Application):
         )
         if self._sandro is not None:
             window.enable_folders(self._sandro, self._tools)
-        catalogue = programs(settings.tools_enabled)
+        catalogue = None if in_child else programs(settings.tools_enabled)
         if catalogue is not None:
             window.enable_programs(catalogue)
         self._enable_voice(window)

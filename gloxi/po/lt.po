@@ -499,6 +499,10 @@ msgstr "Šis kompiuteris pakankamai greitas didesniam modeliui, {name}."
 msgid "To paste into the feedback form:"
 msgstr "Įklijuoti į atsiliepimo formą:"
 
+#: src/gloxi/child.py
+msgid "Gloxi is turned off in this account, because it is a child's account. An adult with administrator rights can turn it on."
+msgstr "Šioje paskyroje Gloxi išjungtas, nes tai vaiko paskyra. Jį gali įjungti suaugęs žmogus, turintis administratoriaus teises."
+
 #: src/gloxi/cli.py
 msgid "(interrupted)"
 msgstr "(nutraukta)"

@@ -445,6 +445,12 @@
       "text": "Puede dictar en la ventana de Gloxi o para cualquier otro programa. La voz se reconoce en este equipo, sin internet. El sonido de su voz no sale del equipo y no se guarda.\n\nEn la ventana de Gloxi, pulse el botón del micrófono junto al campo de escritura, o Ctrl+M, y diga una frase. Gloxi deja de escuchar cuando usted se calla, cuando pulsa el botón otra vez o al cabo de un minuto. El texto aparece en el campo de escritura, y lo envía usted. Si activa «Enviar el texto dictado al momento» en el menú «Tamaño y aspecto del panel», el texto se envía enseguida; de forma predeterminada está desactivado. Esc, mientras Gloxi escucha, descarta la frase."
     },
     {
+      "heading": "¿Cómo elimino a una persona de este equipo y qué pasa con sus datos?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Un administrador elimina a la persona en Configuración, en Usuarios, y elige si borrar sus archivos. Copie antes lo necesario, por ejemplo en una memoria USB: los archivos borrados no se pueden recuperar. Las huellas dactilares, lo que Gloxi y Sandro guardaban sobre la persona, su registro y sus archivos temporales desaparecen con la cuenta en cualquier caso; los archivos conservados solo los podrá abrir un administrador. Pueden quedar copias: los estados anteriores del sistema aún incluyen la cuenta, y volver a uno puede recuperarla. Las copias de seguridad, otros discos, memorias USB y nubes no se tocan."
+    },
+    {
       "heading": "¿Cómo entro y firmo en España: Cl@ve, certificado digital FNMT, AutoFirma, DNIe?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -835,6 +841,12 @@
       "text": "Open \"Big and simple\" in the list of programs and turn the switch on. Text and pointer get bigger, a double click gets more time, a held key repeats later and more slowly, scrollbars are always visible and the icons in Files get bigger. Turning it off puts your earlier settings back. What you changed yourself after turning it on stays. High contrast, screen magnifier and screen reader are turned on separately in the accessibility settings."
     },
     {
+      "heading": "How do I remove a person from this computer, and what happens to their data?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "An administrator removes a person in Settings, under Users, and chooses whether to delete their files. Copy what is needed first, for example to a USB drive: deleted files cannot be brought back. Fingerprints, what Gloxi and Sandro kept about the person, their journal and temporary files are removed with the account either way; kept files can then be opened only by an administrator. Copies can remain: earlier system states still list the account, and rolling back to one can bring the account back. Backups, other disks, USB drives and clouds are not touched."
+    },
+    {
       "heading": "How do I roll back the system if a Vilna update went wrong?",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -1121,6 +1133,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Перш ніж вийняти флешку чи зовнішній диск, натисніть значок витягання біля його назви у «Файлах» і дочекайтеся, поки це буде дозволено. Дані можуть дописуватися ще після того, як зникло вікно копіювання, і якщо вийняти носій раніше, файли можуть пошкодитися. Якщо таке сталося, спершу не форматуйте: відкрийте «Диски» й перевірте файлову систему, а NTFS найнадійніше перевірити у Windows.\n\nРозділи Windows на внутрішньому диску Vilna навмисно відкриває лише для читання, щоб нічого там не зіпсувати: скопіюйте файл у свою теку й працюйте з копією. Файли OneDrive, яких немає на самому диску, не відкриються: спершу завантажте їх у Windows. Якщо зовнішній диск NTFS відкрився лише для читання, поверніть його у Windows, повністю завершіть її роботу (вимкнувши «Швидкий запуск») або безпечно витягніть диск там."
+    },
+    {
+      "heading": "Як видалити користувача з комп'ютера і що буде з його даними?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Людину видаляє адміністратор у «Параметрах», розділ «Користувачі», і обирає, чи видаляти її файли. Спочатку скопіюйте потрібне, наприклад на флешку: видалені файли не повернути. Відбитки пальців, те, що зберігали про людину Gloxi і Sandro, її журнал і тимчасові файли зникають разом з обліковим записом у будь-якому разі; залишені файли тоді відкриє лише адміністратор. Копії можуть лишитися: у старих станах системи обліковий запис ще є, і відкат може його повернути. Резервні копії, інші диски, флешки й хмари не змінюються."
     },
     {
       "heading": "Як змінити тему на темну?",

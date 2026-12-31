@@ -524,6 +524,8 @@ class FileTools:
         self._flow: frozenset[str] = frozenset()
         # Other programs' operations Sandro lists, by function name.
         self._programs: dict[str, ProgramOperation] = {}
+        # A child's Gloxi offers no programs of other makers (ADR 0042).
+        self.vilna_programs_only = False
         # The program functions offered last, in the order sent (``programs``),
         # and when each was last asked for.
         self._chosen: list[str] = []
@@ -617,6 +619,8 @@ class FileTools:
             }
         self._offer = tuple(n for n in OPERATIONS if n in names)
         self._flow = frozenset(n for n in FLOW_OPERATIONS if listed is not None and n in names)
+        if self.vilna_programs_only:
+            listed = [t for t in listed or [] if isinstance(t, dict) and _own_tool(t.get("tool"))]
         self._programs = _program_operations(listed or [])
         self._chosen, self._asked = [], {}
         self._previous = ""
@@ -1390,6 +1394,16 @@ class FileTools:
             if op.tool == tool and op.name == operation:
                 return function
         return None
+
+    def changes(self, name: str) -> bool:
+        """Whether a function changes something or acts, rather than only reads."""
+        program = self._programs.get(name)
+        if program is not None:
+            # R1 mostly reads; these act on the desktop all the same.
+            acts = program.name in ("launch", "media_control", "lock_screen", "notify")
+            return acts or program.level not in ("R0", "R1")
+        op = OPERATIONS.get(name.removeprefix("files_")) if name.startswith("files_") else None
+        return op is not None and op.name not in ("list", "search", "read")
 
     def reads_outside(self, name: str) -> bool:
         """Whether a function brings in content from outside (an email, a file):

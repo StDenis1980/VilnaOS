@@ -16,7 +16,7 @@ The config file is ``$XDG_CONFIG_HOME/sandro/config.toml``::
     bulk_threshold = 20
 
     # Seconds to wait for the user before a confirmation counts as "deny".
-    confirm_timeout = 120
+    confirm_timeout = 300  # seconds; no answer is a refusal (#1104)
 
     # Local model for Keros (ADR 0010): the llama-server Gloxi uses, on this
     # device only, or "off". Seconds it may spend on one tool result.
@@ -43,7 +43,7 @@ from sandro.risk import Level
 LITE_MAX_LEVEL = Level.R2
 DEFAULT_ALLOWED_ROOTS = ("~/Documents",)
 DEFAULT_BULK_THRESHOLD = 20
-DEFAULT_CONFIRM_TIMEOUT = 120.0
+DEFAULT_CONFIRM_TIMEOUT = 300.0  # no answer in this time is a refusal (#1104)
 DEFAULT_KEROS_MODEL = "http://127.0.0.1:8080/v1"
 DEFAULT_KEROS_BUDGET = 20.0
 # A "session" permission lapses after this much idle time (permissions.md 5.3).

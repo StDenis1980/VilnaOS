@@ -169,7 +169,7 @@ fn defaults(owner: &Owner) -> Config {
         allowed_roots: vec![expand_user("~/Documents", &owner.home)],
         home: owner.home.clone(),
         bulk_threshold: 20,
-        confirm_timeout: 120.0,
+        confirm_timeout: 300.0, // no answer is a refusal (#1104)
         max_level: MAX_LEVEL,
         keros_model: Some(default_keros_model(std::env::var(KEROS_MODEL_ENV).ok())),
         keros_budget: 60.0,

@@ -34,7 +34,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from gloxi import __version__, ai_notice, freelance, lang_hint
+from gloxi import __version__, ai_notice, child, freelance, lang_hint
 from gloxi import memory as memory_store
 from gloxi.programs import Programs, programs
 from gloxi.vpn_intro import CHOSEN
@@ -577,6 +577,9 @@ def build_controller(view: EventView, owner_uid: int | None = None):
     from gloxi.vpn_intro import vpn_intro
 
     settings = check_addresses(load_settings())
+    in_child = owner_uid is not None and child.mark_of(owner_uid) is not None
+    if in_child:
+        settings = child.restrict(settings)
     local = ChatClient(settings.local)
     cloud = ChatClient(settings.cloud) if settings.cloud else None
     # The service may reach only this computer; the cloud needs a yes from
@@ -599,6 +602,8 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         picker=settings.tools_picker,
         own=settings.tools_own,
     )
+    if tools is not None and in_child:
+        tools.vilna_programs_only = True
     conversation = Conversation(
         router,
         settings.system_prompt,
@@ -613,6 +618,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         memory=memory_store.from_settings(settings),
         recipes=settings.tools_recipes,
         freelance_recipes=settings.tools_freelance,
+        compound_requests=settings.tools_compound,
         translator=freelance.madlad_translator(settings.translate_engine)
         if settings.tools_freelance
         else None,
@@ -797,6 +803,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if child.blocked(args.owner_uid):
+        # vilna-people-sync does not enable the socket; this is for a start by
+        # hand or before it ran. 78: systemd does not restart in a loop.
+        print("gloxid: Gloxi is off in this child's account", file=sys.stderr)
+        return 78
+
     from gloxi import crash
     from gloxi.config import ConfigError
     from gloxi.i18n import setup
@@ -819,7 +831,10 @@ def main(argv: list[str] | None = None) -> int:
         view,
         owner_uid=args.owner_uid,
         translator=translator,
-        programs=programs(load_settings().tools_enabled),
+        # A child's Gloxi takes no programs of other makers (ADR 0042).
+        programs=None
+        if child.mark_of(args.owner_uid) is not None
+        else programs(load_settings().tools_enabled),
     )
     # The window that started gloxid is about to be used: have the model read
     # the prompt and the functions while the person types.

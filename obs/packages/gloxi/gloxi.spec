@@ -154,6 +154,7 @@ install -d %{buildroot}%{_datadir}/vilna/models
 %{_bindir}/gloxi
 %{_bindir}/gloxid
 %{_bindir}/vilna-people-sync
+%{_bindir}/vilna-child-account
 %{_bindir}/vilna-mcp-gloxi-network
 %{_bindir}/gloxi-bench
 %{_unitdir}/gloxi@.socket

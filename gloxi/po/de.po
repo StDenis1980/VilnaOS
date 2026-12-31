@@ -499,6 +499,10 @@ msgstr "Dieser Computer ist schnell genug für das größere Modell, {name}."
 msgid "To paste into the feedback form:"
 msgstr "Zum Einfügen in das Rückmeldeformular:"
 
+#: src/gloxi/child.py
+msgid "Gloxi is turned off in this account, because it is a child's account. An adult with administrator rights can turn it on."
+msgstr "Gloxi ist in diesem Konto ausgeschaltet, weil es das Konto eines Kindes ist. Ein Erwachsener mit Administratorrechten kann es einschalten."
+
 #: src/gloxi/cli.py
 msgid "(interrupted)"
 msgstr "(unterbrochen)"
