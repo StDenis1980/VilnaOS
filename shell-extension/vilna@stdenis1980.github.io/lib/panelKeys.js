@@ -13,6 +13,9 @@ export const KEY_RETURN = 0xff0d;
 export const KEY_KP_ENTER = 0xff8d;
 export const KEY_ISO_ENTER = 0xfe34;
 export const SHIFT_MASK = 1 << 0;
+export const CONTROL_MASK = 1 << 2;
+// The V key with a Latin layout and with a Cyrillic one (v, V, м, М).
+const V_KEYS = new Set([0x076, 0x056, 0x6cd, 0x6ed]);
 
 const ENTER_KEYS = new Set([KEY_RETURN, KEY_KP_ENTER, KEY_ISO_ENTER]);
 
@@ -23,8 +26,9 @@ const ENTER_KEYS = new Set([KEY_RETURN, KEY_KP_ENTER, KEY_ISO_ENTER]);
  * window (gloxi/src/gloxi/gui/input.py, sends()). With Shift held, any of
  * them starts a new line instead. Other modifiers (Ctrl, Alt, Super) do not
  * change that: Enter with them still sends, Shift+Enter with them still
- * starts a new line. Escape closes the panel. Every other key is left to
- * the field.
+ * starts a new line. Escape closes the panel. Ctrl+V is 'paste': the panel
+ * takes copied files itself (#1113) and leaves text to the field. Every
+ * other key is left to the field.
  *
  * The new line is inserted by the panel itself, not left to Clutter.Text:
  * since GNOME 51 Clutter.Text drops the new line of Enter (its key
@@ -33,11 +37,13 @@ const ENTER_KEYS = new Set([KEY_RETURN, KEY_KP_ENTER, KEY_ISO_ENTER]);
  *
  * @param {number} keySymbol event.get_key_symbol()
  * @param {number} state event.get_state()
- * @returns {'send'|'newline'|'close'|'pass'}
+ * @returns {'send'|'newline'|'close'|'paste'|'pass'}
  */
 export function panelKeyAction(keySymbol, state) {
     if (keySymbol === KEY_ESCAPE)
         return 'close';
+    if ((state & CONTROL_MASK) && V_KEYS.has(keySymbol))
+        return 'paste';
     if (!ENTER_KEYS.has(keySymbol))
         return 'pass';
     return (state & SHIFT_MASK) ? 'newline' : 'send';

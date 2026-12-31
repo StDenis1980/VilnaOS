@@ -105,12 +105,12 @@ sudo transactional-update pkg install gloxi   # потім перезавант�
 python3 obs/tools/obs_sync.py assemble build/obs   # усі пакети в build/obs/<назва>/
 ```
 
-На pull request `rpm` збирає лише пакети, яких торкнулася зміна, і пов'язані з ними через `BuildRequires` (`tools/changed_packages.py`). Зміна в `tools/`, `images/`, `project/`, `.github/scripts/`, `LICENSES/`, будь-якого `.spec` чи самого `obs.yml` збирає все і перевіряє описи образів. Main і ручний запуск збирають усе.
+На pull request `rpm` збирає лише пакети, яких торкнулася зміна, і пов'язані з ними через `BuildRequires` (`obs/tools/changed_packages.py`). Зміна в `tools/`, `images/`, `project/`, `ci-rpmlintrc`, `.github/scripts/`, `LICENSES/`, будь-якого `.spec` чи самого `obs.yml` збирає все і перевіряє описи образів. Main і ручний запуск збирають усе.
 
 Які пакети збере гілка:
 
 ```sh
-git diff --name-only --no-renames origin/main... | python3 obs/tools/changed_packages.py
+git -c core.quotepath=off diff --name-only --no-renames origin/main... | python3 obs/tools/changed_packages.py
 ```
 
 Повна збірка RPM — у CI (`.github/workflows/obs.yml`, завдання `rpm`), бо потрібні макроси openSUSE. Там же працює rpmlint з фільтрами `ci-rpmlintrc` (лише перевірки, які в OBS поводяться інакше). Те саме можна повторити в контейнері `opensuse/tumbleweed`.

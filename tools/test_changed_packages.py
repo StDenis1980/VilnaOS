@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -47,6 +49,7 @@ class Select(unittest.TestCase):
             ".github/scripts/tumbleweed-repos.sh",
             "LICENSES/GPL-3.0-or-later.txt",
             "obs/packages/gloxi/gloxi.spec",
+            "obs/ci-rpmlintrc",
         ):
             with self.subTest(path=path):
                 self.assertEqual((obs_sync.package_names(), True), changed_packages.select([path]))
@@ -56,6 +59,24 @@ class Select(unittest.TestCase):
             with self.subTest(package=name):
                 for path in obs_sync.tracked_files(spec.folder)[:1]:
                     self.assertIn(name, built(path))
+
+
+class Workflow(unittest.TestCase):
+    def test_obs_yml_runs_for_every_source_of_a_package(self) -> None:
+        workflow = (obs_sync.ROOT / ".github/workflows/obs.yml").read_text(encoding="utf-8")
+        lists = [json.loads(found) for found in re.findall(r"(?m)^    paths: (\[.*\])$", workflow)]
+        self.assertEqual(2, len(lists), "push and pull_request")
+        for paths in lists:
+            for name in obs_sync.package_names():
+                folders, files = changed_packages.sources(name)
+                for path in [folder + "x" for folder in folders] + sorted(files):
+                    with self.subTest(package=name, path=path):
+                        self.assertTrue(
+                            any(
+                                path == p or (p.endswith("/**") and path.startswith(p[:-2]))
+                                for p in paths
+                            )
+                        )
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Which packages of obs/packages a pull request has to build in CI (issue #820).
 
-    git diff --name-only --no-renames BASE HEAD | changed_packages.py [--all]
+    git -c core.quotepath=off diff --name-only --no-renames BASE HEAD | changed_packages.py [--all]
 
 Prints two lines for $GITHUB_ENV:
 
@@ -16,6 +16,9 @@ build. A change to how packages are made (the tools, a spec, the images,
 the project, the workflow) builds everything, and only then are the image
 descriptions checked: they need every RPM. Pushes to main build everything
 (--all).
+
+The job runs only for the paths that obs.yml lists: a new source folder of a
+package has to be listed there too (tools/test_changed_packages.py).
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ EVERYTHING = (
     "obs/tools/",
     "obs/images/",
     "obs/project/",
+    "obs/ci-rpmlintrc",
     ".github/workflows/obs.yml",
     ".github/scripts/",
     "LICENSES/",

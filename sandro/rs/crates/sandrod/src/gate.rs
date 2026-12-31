@@ -21,7 +21,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Instant;
 
-use sandro_core::keros::{Finding, Report, model_text};
+use sandro_core::keros::{Finding, Report, model_text, wants_model};
 use sandro_core::manifest::{Manifest, Operation, Registry};
 use sandro_core::policy::{Assessment, Limits, Raise, SessionState, assess, weather_exception};
 use sandro_core::request::{ActionRequest, normpath, parse_request};
@@ -518,6 +518,8 @@ pub fn resolve_path(path: &Path) -> PathBuf {
 struct PendingCheck {
     source: String,
     action_id: String,
+    /// What the rules found: quoted phrases wait for this verdict.
+    rules: Vec<Finding>,
     total_chars: usize,
     deadline: Instant,
     go: Sender<()>,
@@ -1158,7 +1160,9 @@ impl Gate {
             {
                 eprintln!("sandrod: Keros model verdict not journaled: {}", e.0);
             }
-            session.keros.record_model(&check.source, report);
+            session
+                .keros
+                .record_model(&check.source, report, &check.rules);
         }
     }
 
@@ -1169,6 +1173,7 @@ impl Gate {
         source: &str,
         action_id: &str,
         result: &Value,
+        rules: &[Finding],
         session: &mut Session,
     ) -> bool {
         if session.pending.len() >= MAX_PENDING {
@@ -1194,6 +1199,7 @@ impl Gate {
         session.pending.push(PendingCheck {
             source: source.to_owned(),
             action_id: action_id.to_owned(),
+            rules: rules.to_vec(),
             total_chars,
             deadline: Instant::now() + IDLE_CAP + check.budget() + PENDING_MARGIN,
             go,
@@ -1650,11 +1656,14 @@ impl Gate {
                 "keros".into(),
                 json!(findings.iter().map(|f| &f.rule).collect::<Vec<_>>()),
             );
-            // The model is slow: ask it only when the rules saw nothing, and
-            // do not keep the result waiting for it (see PendingCheck).
-            if let (Some(m), true) = (&self.model_check, findings.is_empty()) {
-                if self.start_check(m, &source, &outcome.action_id, r, session) {
+            // Do not keep the result waiting for the model (see PendingCheck).
+            if let (Some(m), true) = (&self.model_check, wants_model(&findings)) {
+                if self.start_check(m, &source, &outcome.action_id, r, &findings, session) {
                     k["model"] = json!({"status": "pending"});
+                    // A quoted phrase is not shown before the verdict; it
+                    // stays in the session unless the model clears it.
+                    let shown = findings.iter().filter(|f| !f.quoted);
+                    k["findings"] = shown.map(Finding::to_json).collect();
                     record.insert("keros_model".into(), json!("pending"));
                 }
             }

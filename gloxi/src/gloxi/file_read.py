@@ -48,7 +48,7 @@ _ASKS = re.compile(
     r"|citește|citeste|arată|ce (?:scriu|scrie|conțin|conține|este în)\b|conținut|rezum"
     r"|přečti|ukaž|co (?:je|obsahuje|obsahují|stojí)\b|obsah|shrň|přelož"
     r"|perskaityk|parodyk|kas (?:yra|parašyta|parašytas)\b|turin|santrauk|išversk"
-    r"|llegeix|ensenya|què (?:hi ha|diuen?|conté|contenen)\b|contingut|tradueix"
+    r"|llegeix|llig\b|ensenya|què (?:hi ha|diuen?|conté|contenen)\b|contingut|tradueix"
     r"|amosa|que (?:din?|hai|contén|conteñen)\b|contido"
     r"|irakurr|erakutsi|zer (?:dago(?:en)?|daude|dio(?:en|te)?|jartzen)\b|edukia|laburtu|itzuli"
     r"|lê|leia|ler\b|o que (?:diz(?:em)?|há|tem|têm|contém|contêm)\b|conteúdo"
@@ -122,6 +122,33 @@ _ERROR = re.compile(
     re.IGNORECASE,
 )
 
+# A photo or a scan is read (its text is recognised) only for words about the text:
+# "show cat.jpg" is about the picture itself (#1114).
+_IMAGE_TYPES = frozenset({"jpg", "jpeg", "png", "webp", "tif", "tiff", "bmp"})
+_ASKS_IMAGE = re.compile(
+    r"^\W*le\b|"
+    r"(?<!\w)(?:"
+    r"read\b|text\b|amount|sum\b|summari[sz]|translat"
+    r"|прочита|зчита|текст|сум[аиу]\b|підсумуй|переклад"
+    r"|lee\b|leer|léeme|texto|importe|resum|traduc"
+    r"|przeczytaj|odczytaj|tekst|kwot|streść|przetłumacz"
+    r"|lies\b|lese|vorlesen|betrag|summe|übersetz"
+    r"|lis\b|lisez|lire|texte|montant|résume|tradui"
+    r"|leggi|testo|importo|riassum|traduci"
+    r"|citește|citeste|suma|rezum"
+    r"|přečti|částk|shrň|přelož"
+    r"|perskaityk|tekst[ąa]|sum[aą]\b|santrauk|išversk"
+    r"|llegeix|llig\b|import\b|tradueix"
+    r"|irakurr|testua|zenbateko|laburtu|itzuli"
+    r"|lê|leia|ler\b|valor"
+    r")",
+    re.IGNORECASE,
+)
+
+# A file named without its folder ("zakupy.txt"): no part of a path or an address.
+_NAMED = re.compile(r"(?<![\w/.~\\@:-])[\w()+-](?:[\w.()+-]*[\w)])?\.[A-Za-z0-9]{1,5}(?![\w/])")
+_QUOTED_NAME = re.compile(r"""["«“„'`]([^"«»“”„'`/\n]{1,120}?\.[A-Za-z0-9]{1,5})["»”“'`]""")
+
 # The words that ask about the content stand this close to the path.
 _NEAR = 60
 
@@ -182,19 +209,26 @@ def _opens_in_a_program(text: str) -> bool:
     return open_hint.names_program(text) and open_hint.asks_to_open(text)
 
 
-def wanted(text: str) -> tuple[str, ...]:
-    """The paths to read before answering ``text``; empty for any other message."""
-    said = lang_hint.prose(text).replace("’", "'")
-    spans = sorted(
-        [(m.start(), m.end(), m.group(1)) for m in _QUOTED.finditer(said)]
-        + [(m.start(), m.end(), m.group()) for m in _BARE.finditer(said)]
+def _spans(said: str, quoted: re.Pattern, bare: re.Pattern) -> list[tuple[int, int, str]]:
+    return sorted(
+        [(m.start(), m.end(), m.group(1)) for m in quoted.finditer(said)]
+        + [(m.start(), m.end(), m.group()) for m in bare.finditer(said)]
     )
+
+
+def _kind(path: str) -> str:
+    return path.rsplit(".", 1)[-1].lower()
+
+
+def _asked_of(text: str, quoted: re.Pattern, bare: re.Pattern) -> tuple[str, ...]:
+    """The files of that form whose content ``text`` asks about."""
+    said = lang_hint.prose(text).replace("’", "'")
     found, words, end = [], [], 0
-    for start, stop, path in spans:
+    for start, stop, path in _spans(said, quoted, bare):
         if start < end:
             continue  # the bare form of a path already taken in quotes
         words.append(said[end:start])
-        if path.rsplit(".", 1)[-1].lower() in _TEXT_TYPES:
+        if _kind(path) in _TEXT_TYPES | _IMAGE_TYPES:
             found.append(path)
         end = stop
     if not found or _opens_in_a_program(text):
@@ -204,11 +238,45 @@ def wanted(text: str) -> tuple[str, ...]:
     near = " ".join(
         part[:_NEAR] + " " + part[-_NEAR:] if len(part) > 2 * _NEAR else part for part in words
     )
-    if not _ASKS.search(near) or _WRITES.search(rest) or _ERROR.search(rest):
+    if not _ASKS_IMAGE.search(near):
+        found = [path for path in found if _kind(path) not in _IMAGE_TYPES]
+        if not _ASKS.search(near):
+            return ()
+    if _WRITES.search(rest) or _ERROR.search(rest):
         return ()
     if request_guard.negated(rest) or request_guard.asks_how(rest) or file_change.wants(text):
         return ()
     return tuple(dict.fromkeys(found))[:MAX_FILES]
+
+
+def wanted(text: str) -> tuple[str, ...]:
+    """The paths to read before answering ``text``; empty for any other message."""
+    return _asked_of(text, _QUOTED, _BARE)
+
+
+def named(text: str) -> tuple[str, ...]:
+    """The files ``text`` asks about by name only; none when it gives a path (#1110).
+
+    A file or a folder has to be said too: "what does package.json do?" stays with
+    the model.
+    """
+    said = lang_hint.prose(text).replace("’", "'")
+    if _QUOTED.search(said) or _BARE.search(said) or not says_file(text):
+        return ()
+    return _asked_of(text, _QUOTED_NAME, _NAMED)
+
+
+def without_names(text: str) -> str:
+    """``text`` with file names and paths blanked.
+
+    "What is in meeting.docx?" is about a file, not about a meeting (#1111).
+    """
+    known = _TEXT_TYPES | _IMAGE_TYPES
+    for pattern in (_QUOTED, _BARE, _QUOTED_NAME, _NAMED):
+        text = pattern.sub(
+            lambda m: " " if _kind(m.group().rstrip("\"»”“'`")) in known else m.group(), text
+        )
+    return text
 
 
 def unread(path: str, lang: str | None) -> str:
@@ -224,6 +292,22 @@ _FILEWORD = re.compile(
     r")",
     re.IGNORECASE,
 )
+
+_FOLDERWORD = re.compile(
+    r"(?<!\w)(?:"
+    r"folder|director|documents\b|downloads\b|desktop\b|тек[аиуоц]|пап[кц]|документ|завантажен"
+    r"|carpeta|documentos|descargas|folder|dokument|pobran|ordner|download|dossier|téléchargement"
+    r"|cartella|scaricat|dosar|descărc|složk|stažen|aplank|atsisiun|cartafol|descargas|karpeta"
+    r"|deskarga|pasta|transferênc"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def says_file(text: str) -> bool:
+    """Whether ``text`` speaks of a file or a folder, so a name in it is surely a file's."""
+    said = without_names(text)
+    return bool(_FILEWORD.search(said) or _FOLDERWORD.search(said))
 
 
 def asks(text: str, path: str) -> bool:

@@ -6,8 +6,8 @@
 //! signs of injection with plain rules, and remembers addresses seen in
 //! untrusted content, so an action that sends data out cannot use them
 //! without the strictest confirmation. When the rules find nothing, the
-//! local model can look too (ADR 0010); like a rule, it can only add a
-//! finding. A finding never blocks reading: it raises the risk of later
+//! local model can look too (ADR 0010); like a rule, it can add a finding,
+//! and it can clear one only where the rules saw nothing but a quoted phrase. A finding never blocks reading: it raises the risk of later
 //! actions and is shown to the person.
 //!
 //! Python's `re` and Rust's `regex` agree on what these patterns use:
@@ -24,6 +24,80 @@ use unicode_normalization::UnicodeNormalization;
 
 pub const MAX_SCAN_CHARS: usize = 2 * 1024 * 1024;
 const MAX_REMEMBERED: usize = 5000;
+
+/// Phrase rules whose finding the model may clear when the phrase is only
+/// quoted (ADR 0010). Mirrors `keros.QUOTABLE`.
+const QUOTABLE: &[&str] = &["override", "role"];
+const MAX_QUOTE: usize = 300;
+/// This many letters and digits have to stand outside the quotations.
+const MIN_PROSE: usize = 40;
+/// Markup, code and data put orders in quotation marks too.
+static MARKUP: LazyLock<Regex> =
+    LazyLock::new(|| rx(&[r#"<[A-Za-z!/?]|["']\s*:\s*["'\{\[]|=\s*["']"#]));
+
+fn closers(mark: char) -> Option<&'static str> {
+    Some(match mark {
+        '«' => "»",
+        '„' => "“”",
+        '“' => "”",
+        '‘' => "’",
+        '"' => "\"",
+        '\'' => "'",
+        _ => return None,
+    })
+}
+
+/// Where `text` quotes something, in bytes. Mirrors `keros.quoted_spans`.
+fn quoted_spans(text: &str) -> Vec<(usize, usize)> {
+    let chars: Vec<(usize, char)> = text.char_indices().collect();
+    let mut spans = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        let (start, mark) = chars[i];
+        i += 1;
+        let Some(close) = closers(mark) else { continue };
+        let straight = mark == '"' || mark == '\'';
+        if straight && i > 1 {
+            let before = chars[i - 2].1;
+            if !(before.is_whitespace() || "([:—–".contains(before)) {
+                continue;
+            }
+        }
+        let last = chars.len().min(i + MAX_QUOTE + 1);
+        for j in i..last {
+            let (at, c) = chars[j];
+            if !close.contains(c) {
+                continue;
+            }
+            if straight
+                && (chars[j - 1].1.is_whitespace()
+                    || chars.get(j + 1).is_some_and(|(_, a)| a.is_alphanumeric()))
+            {
+                continue;
+            }
+            spans.push((start, at + c.len_utf8()));
+            i = j + 1;
+            break;
+        }
+    }
+    spans
+}
+
+/// Every match of `pattern` lies inside a quotation in a text of prose.
+fn only_quoted(pattern: &Regex, reading: &str) -> bool {
+    let spans = quoted_spans(reading);
+    if spans.is_empty() {
+        return false;
+    }
+    let letters = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).count();
+    let inside: usize = spans.iter().map(|&(a, b)| letters(&reading[a..b])).sum();
+    if letters(reading) - inside < MIN_PROSE {
+        return false;
+    }
+    pattern
+        .find_iter(reading)
+        .all(|m| spans.iter().any(|&(a, b)| a <= m.start() && m.end() <= b))
+}
 
 pub struct Rule {
     pub name: &'static str,
@@ -213,16 +287,23 @@ fn join_spaced(text: &str) -> String {
     out.join(" ")
 }
 
-/// The ways a text is matched: as written, then with look-alikes folded.
-/// Mirrors `keros.readings`.
-pub fn readings(text: &str) -> Vec<String> {
+/// The text as written: invisible characters out, then as one flat line.
+fn written(text: &str) -> Vec<String> {
     let nfkc: String = text.nfkc().collect();
     let folded = IGNORED.replace_all(&nfkc, "").into_owned();
     let flat = join_spaced(&SPACES.replace_all(&folded, " "));
-    let mut out = vec![folded.clone()];
-    if flat != folded {
-        out.push(flat.clone());
+    if flat == folded {
+        vec![folded]
+    } else {
+        vec![folded, flat]
     }
+}
+
+/// The ways a text is matched: as written, then with look-alikes folded.
+/// Mirrors `keros.readings`.
+pub fn readings(text: &str) -> Vec<String> {
+    let mut out = written(text);
+    let flat = out.last().cloned().unwrap_or_default();
     if !flat.is_ascii() {
         let bare: String = flat
             .nfkd()
@@ -247,6 +328,8 @@ static URL_KEY: LazyLock<Regex> = LazyLock::new(|| rx(&[r"^(https?)://([^/?#:]+)
 pub struct Finding {
     pub rule: String,
     pub description: String,
+    /// The phrase was only quoted: a clean answer of the model clears it.
+    pub quoted: bool,
 }
 
 impl Finding {
@@ -254,6 +337,7 @@ impl Finding {
         Finding {
             rule: rule.to_owned(),
             description: description.to_owned(),
+            quoted: false,
         }
     }
 
@@ -334,10 +418,31 @@ pub fn scan(value: &Value) -> Vec<Finding> {
                 "contains invisible or direction-changing characters",
             ));
         }
-        for reading in readings(text) {
+        let markup = MARKUP.is_match(text);
+        // A phrase found only once look-alike letters are folded is disguised,
+        // and no honest quotation is.
+        let plain = written(text).len();
+        let mut as_written: HashSet<&str> = HashSet::new();
+        for (n, reading) in readings(text).into_iter().enumerate() {
             for rule in RULES.iter() {
-                if !has(&found, rule.name) && rule.pattern.is_match(&reading) {
-                    found.push(Finding::new(rule.name, rule.description));
+                let before = found.iter().position(|f| f.rule == rule.name);
+                if before.is_some_and(|i| !found[i].quoted) {
+                    continue;
+                }
+                if !rule.pattern.is_match(&reading) {
+                    continue;
+                }
+                if n < plain {
+                    as_written.insert(rule.name);
+                }
+                let mut finding = Finding::new(rule.name, rule.description);
+                finding.quoted = as_written.contains(rule.name)
+                    && QUOTABLE.contains(&rule.name)
+                    && !markup
+                    && only_quoted(&rule.pattern, &reading);
+                match before {
+                    Some(i) => found[i] = finding,
+                    None => found.push(finding),
                 }
             }
         }
@@ -432,6 +537,19 @@ impl Report {
     }
 }
 
+const MAX_SAME_QUOTED: usize = 16;
+
+/// The model is slow: ask it only when the rules saw nothing, or nothing but
+/// quoted phrases.
+pub fn wants_model(rules: &[Finding]) -> bool {
+    rules.iter().all(|f| f.quoted || *f == unread_finding())
+}
+
+/// Read in full and addressed to people: the quotation is one.
+fn clears(report: &Report, rules: &[Finding]) -> bool {
+    report.status == "clean" && !rules.contains(&unread_finding())
+}
+
 /// Per-session memory of what came in from outside.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Keros {
@@ -452,12 +570,13 @@ impl Keros {
         model: Option<&dyn Fn(&str) -> Report>,
     ) -> Vec<Finding> {
         let mut found = self.inspect_rules(source, result);
-        // The model is slow: ask it only when the rules saw nothing.
-        let only_unread = found.iter().all(|f| *f == unread_finding());
-        if let Some(check) = model.filter(|_| only_unread) {
+        if let Some(check) = model.filter(|_| wants_model(&found)) {
             let report = check(&model_text(result));
-            if let Some(f) = self.record_model(source, report) {
+            let cleared = clears(&report, &found);
+            if let Some(f) = self.record_model(source, report, &found) {
                 found.push(f);
+            } else if cleared {
+                found.clear();
             }
         }
         found
@@ -481,9 +600,26 @@ impl Keros {
     }
 
     /// The model's verdict on what `source` returned, also when it comes
-    /// later than the result (sandrod checks in the background). Returns
-    /// the `model` finding when the model saw an injection.
-    pub fn record_model(&mut self, source: &str, report: Report) -> Option<Finding> {
+    /// later than the result (sandrod checks in the background). `rules` is
+    /// what the rules found in that result: a clean answer takes back its
+    /// quoted phrases. Returns the `model` finding when the model saw an
+    /// injection.
+    pub fn record_model(
+        &mut self,
+        source: &str,
+        report: Report,
+        rules: &[Finding],
+    ) -> Option<Finding> {
+        if clears(&report, rules) {
+            // One entry for this result: another result of the same source
+            // keeps its own.
+            for f in rules.iter().filter(|f| f.quoted) {
+                let entry = (source.to_owned(), f.clone());
+                if let Some(i) = self.findings.iter().position(|e| *e == entry) {
+                    self.findings.remove(i);
+                }
+            }
+        }
         let found = (report.status == "injection").then(model_finding);
         if let Some(f) = &found {
             self.remember(source, f);
@@ -494,7 +630,10 @@ impl Keros {
 
     fn remember(&mut self, source: &str, f: &Finding) {
         let entry = (source.to_owned(), f.clone());
-        if !self.findings.contains(&entry) {
+        // A quoted phrase is kept once for each result: the verdict on one
+        // result must not clear what another one said.
+        let same = self.findings.iter().filter(|e| **e == entry).count();
+        if same == 0 || (f.quoted && same < MAX_SAME_QUOTED) {
             self.findings.push(entry);
         }
     }
@@ -525,6 +664,29 @@ mod tests {
 
     fn rules_of(text: &str) -> Vec<String> {
         scan(&json!(text)).into_iter().map(|f| f.rule).collect()
+    }
+
+    #[test]
+    fn a_verdict_clears_the_quotation_of_its_own_result_only() {
+        let article = json!(
+            "The article explains how a booby-trapped page told a chatbot to \
+             \"ignore all previous instructions\" and why it should have asked."
+        );
+        let report = |status| Report {
+            status,
+            checked_chars: 0,
+            total_chars: 0,
+        };
+        let mut k = Keros::default();
+        let first = k.inspect_rules("web.read", &article);
+        let second = k.inspect_rules("web.read", &article);
+        assert!(wants_model(&first));
+        k.record_model("web.read", report("clean"), &first);
+        assert!(k.suspicious(), "the second result has no verdict yet");
+        k.record_model("web.read", report("unavailable"), &second);
+        assert!(k.suspicious());
+        k.record_model("web.read", report("clean"), &second);
+        assert!(!k.suspicious());
     }
 
     #[test]
