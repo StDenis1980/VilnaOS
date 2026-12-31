@@ -496,7 +496,35 @@ async function panelFiles(view, press, click) {
     await useLayout('us');
     await press(Clutter.KEY_Control_L, Clutter.KEY_v);
     check('side panel: pasted words are still words', view.entry.get_text(), 'words');
+    // #1175: with a Ukrainian layout words paste, and A, C, X work too.
     view.entry.set_text('');
+    await useLayout('ua');
+    clipboard.set_text(St.ClipboardType.CLIPBOARD, 'words');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_em);
+    check('side panel: words paste with a Ukrainian layout',
+        await waitFor(() => view.entry.get_text() !== '', 3000) && view.entry.get_text(), 'words');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_ef);
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_che);
+    check('side panel: Ctrl+A and Ctrl+X empty the field', view.entry.get_text(), '');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_em);
+    check('side panel: and the cut words paste back',
+        await waitFor(() => view.entry.get_text() !== '', 3000) && view.entry.get_text(), 'words');
+    await useLayout('us');
+    // #1176: the keyboard reaches the buttons from the field.
+    const focused = () => global.stage.get_key_focus()?.accessible_name ?? null;
+    view.entry.set_text('ab');
+    view.focus();
+    await press(Clutter.KEY_Tab);
+    check('side panel: Tab goes from the field to Send', focused(), view._t.send);
+    view.focus();
+    await press(Clutter.KEY_Shift_L, Clutter.KEY_Tab);
+    check('side panel: Shift+Tab goes from the field to the file button', focused(), view._t.attach);
+    view.focus();
+    view.entry.clutter_text.set_selection(0, 0);
+    await press(Clutter.KEY_Left);
+    check('side panel: Left at the start of the text leaves the field', focused(), view._t.attach);
+    view.entry.set_text('');
+    view.focus();
     Gio.bus_unown_name(own);
     portal.unexport();
     await sleep(300);

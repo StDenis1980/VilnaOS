@@ -26,6 +26,7 @@ import {
 } from './lib/gloxiPanel.js';
 import {languageOf, widgetText} from './lib/widgets.js';
 import {panelKeyAction} from './lib/panelKeys.js';
+import {panelEditKey, panelMoveKey} from './lib/panelKeys.js';
 import {verticalBox} from './vbox.js';
 import {answerCard} from './weatherCard.js';
 
@@ -307,7 +308,7 @@ export class PanelView {
             // new line of Enter, so a propagated Shift+Enter did nothing
             // (#669).
             const action = panelKeyAction(event.get_key_symbol(), event.get_state());
-            if (action === 'paste' && this._pasteFiles())
+            if (action === 'pass' && this._otherKey(event, box))
                 return Clutter.EVENT_STOP;
             if (action === 'close') {
                 this._onClose();
@@ -393,29 +394,74 @@ export class PanelView {
         return this._field.height;
     }
 
-    // Files copied in Files (Ctrl+C) become their paths. True when the
-    // clipboard holds files and the paste is taken care of here.
-    _pasteFiles() {
+    // The keys Clutter.Text does not handle here. True when done.
+    _otherKey(event, box) {
+        const key = event.get_key_symbol();
+        const state = event.get_state();
+        if (this._edit(panelEditKey(key, state, event.get_key_code())))
+            return true;
+        const text = this._entry.clutter_text;
+        const length = [...text.text].length;
+        const at = text.cursor_position < 0 ? length : text.cursor_position;
+        const plain = !text.get_selection();
+        const move = panelMoveKey(key, state, {atStart: plain && at === 0, atEnd: plain && at === length});
+        if (!move)
+            return false;
+        box.navigate_focus(text,
+            move === 'next' ? St.DirectionType.TAB_FORWARD : St.DirectionType.TAB_BACKWARD, false);
+        return true;
+    }
+
+    // Ctrl+A, C, X and V, done here: Clutter.Text knows them only by Latin
+    // letters. True when the action was an edit and is taken care of.
+    _edit(action) {
+        const text = this._entry.clutter_text;
+        const clipboard = St.Clipboard.get_default();
+        switch (action) {
+        case 'selectAll':
+            text.set_selection(0, -1);
+            return true;
+        case 'copy':
+        case 'cut': {
+            const selected = text.get_selection();
+            if (selected) {
+                clipboard.set_text(St.ClipboardType.CLIPBOARD, selected);
+                if (action === 'cut')
+                    text.delete_selection();
+            }
+            return true;
+        }
+        case 'paste':
+            this._paste();
+            return true;
+        default:
+            return false;
+        }
+    }
+
+    // Files copied in Files (Ctrl+C) become their paths; anything else is
+    // pasted as text.
+    _paste() {
         const clipboard = St.Clipboard.get_default();
         const type = St.ClipboardType.CLIPBOARD;
-        if (!clipboard.get_mimetypes(type).includes('text/uri-list'))
-            return false;
+        const pasteText = () => clipboard.get_text(type, (_clip, words) => {
+            if (!this._destroyed && words)
+                this._insert(words);
+        });
+        if (!clipboard.get_mimetypes(type).includes('text/uri-list')) {
+            pasteText();
+            return;
+        }
         clipboard.get_content(type, 'text/uri-list', (_c, bytes) => {
             if (this._destroyed)
                 return;
             const data = bytes?.get_data();
             const paths = data ? filePaths(new TextDecoder().decode(data)) : [];
-            if (paths.length) {
+            if (paths.length)
                 this._giveFiles(paths);
-                return;
-            }
-            // A copied link, say: paste its text as usual.
-            clipboard.get_text(type, (_clip, words) => {
-                if (!this._destroyed && words)
-                    this._insert(words);
-            });
+            else
+                pasteText(); // a copied link, say
         });
-        return true;
     }
 
     _insert(words) {
