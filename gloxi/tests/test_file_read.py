@@ -61,3 +61,48 @@ def test_reads_the_named_file(text: str) -> None:
 )
 def test_leaves_other_requests_to_the_model(text: str) -> None:
     assert file_read.wanted(text) == ()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Відкрий у Tinta Texto файл ~/Documents/a.docx і скажи, про що він",
+        "Відкрий у Tinta Texto ~/Documents/a.docx і скажи, що в ньому",
+        "Open ~/Documents/a.docx in Tinta Texto and summarise it",
+    ],
+)
+def test_a_document_to_open_in_a_program_is_left_to_the_model(text: str) -> None:
+    assert file_read.wanted(text) == ()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "що він робить із ~/a.txt?",
+        "What is incorrect with ~/a.txt?",
+        "qué hayas hecho con ~/a.txt",
+    ],
+)
+def test_a_longer_word_is_not_a_question_about_the_content(text: str) -> None:
+    assert file_read.wanted(text) == ()
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "qué dicen",
+        "qué contienen",
+        "què diuen",
+        "què contenen",
+        "o que dizem",
+        "o que contêm",
+        "que din",
+        "zer dagoen",
+        "zer dioen",
+        "cosa dicono",
+        "ce conțin",
+        "co obsahují",
+    ],
+)
+def test_a_plural_or_longer_form_still_asks_about_the_content(words: str) -> None:
+    assert file_read.wanted(f"{words} ~/a.txt") == ("~/a.txt",)

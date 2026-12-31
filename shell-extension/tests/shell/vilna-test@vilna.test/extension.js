@@ -178,6 +178,20 @@ function nameOwned(name) {
 }
 
 const findWindow = id => global.display.list_all_windows().find(w => w.get_wm_class() === id);
+// Every frame of the Gloxi window from its creation, for the log when the
+// first placement fails.
+const gloxiFrames = [];
+function recordGloxiFrames() {
+    global.display.connect('window-created', (_d, window) => {
+        const note = what => {
+            if (window.get_wm_class() === GLOXI)
+                gloxiFrames.push([what, GLib.get_monotonic_time() / 1000 | 0, ...frame(window)]);
+        };
+        for (const signal of ['shown', 'position-changed', 'size-changed'])
+            window.connect(signal, () => note(signal));
+    });
+}
+
 const workArea = () => {
     const a = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
     return [a.x, a.y, a.width, a.height];
@@ -212,8 +226,14 @@ async function panelPlacement(settings) {
     const [, top, , height] = workArea();
     const bottom = top + height;
     const tall = h => h - 16;
-    await waitFor(() => frame(gloxi)[0] === 1592, 3000);
-    check('panel: a sixth at the right edge on first show', frame(gloxi), [1592, top + 8, 320, tall(height)]);
+    // On a slow runner the new position can arrive before the new size (the
+    // client resizes in its own time, #1123): wait for the whole frame.
+    const first = [1592, top + 8, 320, tall(height)];
+    await waitFor(() => frame(gloxi).join() === first.join(), 10000);
+    check('panel: a sixth at the right edge on first show', frame(gloxi), first);
+    // Should it fail anyway: where the window has been since it appeared.
+    if (frame(gloxi).join() !== first.join())
+        console.log(`vilna-test: gloxi frames since it appeared: ${JSON.stringify(gloxiFrames)}`);
     settings.set_string('gloxi-panel-size', 'compact');
     await sleep(800);
     check('panel: compact at the bottom right', frame(gloxi), [1592, bottom - 8 - 220, 320, 220]);
@@ -242,6 +262,7 @@ async function panelPlacement(settings) {
 
 async function windows() {
     const settings = vilnaSettings();
+    recordGloxiFrames();
     GLib.file_set_contents(`${GLib.getenv('VILNA_TEST_OUT')}.windows`, '');
     const ready = await waitFor(() => [GLOXI, SANDRO, OTHER].every(findWindow), 15000);
     check('test windows appeared', ready, true);

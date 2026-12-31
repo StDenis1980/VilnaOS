@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-pdf-search (issue #1122)
+msgid ""
+msgstr "Language: cs\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
+msgstr "Tento soubor není PDF ani obrázek JPEG, PNG nebo TIFF."
+
+msgid "The file is too large."
+msgstr "Soubor je příliš velký."
+
+msgid "The file could not be read. It may be damaged."
+msgstr "Soubor se nepodařilo přečíst. Může být poškozený."
+
+msgid "The PDF is protected by a password."
+msgstr "PDF je chráněno heslem."
+
+msgid "The PDF has a digital signature, which recognition would break. It was left as it is."
+msgstr "PDF má digitální podpis, který by rozpoznávání porušilo. Zůstalo beze změny."
+
+msgid "A program or the data for this language is not installed."
+msgstr "Program nebo data pro tento jazyk nejsou nainstalovány."
+
+msgid "The new file could not be saved."
+msgstr "Nový soubor se nepodařilo uložit."
+
+msgid "Recognition took too long and was stopped."
+msgstr "Rozpoznávání trvalo příliš dlouho a bylo zastaveno."
+
+msgid "Recognition failed."
+msgstr "Rozpoznávání selhalo."
+
+msgid "No text was recognised, so search will not work in this file. Try another language or a sharper picture."
+msgstr "Nebyl rozpoznán žádný text, takže hledání v tomto souboru nebude fungovat. Zkuste jiný jazyk nebo ostřejší obrázek."
+
+msgid "No text was recognised on {blank} of {pages} pages."
+msgstr "Text nebyl rozpoznán na {blank} z {pages} stran."
+
+msgid "searchable"
+msgstr "s vyhledáváním"
+
+msgid "Make a searchable PDF from scans and photos. The originals stay."
+msgstr "Vytvořit prohledávatelné PDF ze skenů a fotek. Originály zůstanou."
+
+msgid "the language of the document"
+msgstr "jazyk dokumentu"
+
+msgid "Make a searchable PDF"
+msgstr "Vytvořit prohledávatelné PDF"
+
+msgid "The pictures become the pages of one PDF, in this order."
+msgstr "Obrázky se stanou stránkami jednoho PDF v tomto pořadí."
+
+msgid "Language of the document"
+msgstr "Jazyk dokumentu"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Recognising the text. This may take a few minutes."
+msgstr "Rozpoznává se text. Může to trvat několik minut."
+
+msgid "Cancelled. The originals were not changed."
+msgstr "Zrušeno. Originály nebyly změněny."
+
+msgid "Done. The originals were not changed."
+msgstr "Hotovo. Originály nebyly změněny."
+
+msgid "Open"
+msgstr "Otevřít"
+
+msgid "Show in folder"
+msgstr "Zobrazit ve složce"

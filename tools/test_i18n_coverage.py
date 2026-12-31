@@ -348,13 +348,14 @@ class TestLiveRepo(unittest.TestCase):
                 "erase",
                 "gloxi",
                 "installer",
+                "pdfsearch",
                 "reports/feedback",
                 "sandro",
                 "welcome",
                 "windisk",
             ],
         )
-        self.assertEqual(len(report.rows), 127)
+        self.assertEqual(len(report.rows), 141)
         self.assertEqual(report.total_syntax_errors, 0)
         self.assertEqual(report.total_placeholder_mismatches, 0)
         self.assertEqual(report.total_untranslated, 0)

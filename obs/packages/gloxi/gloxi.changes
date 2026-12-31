@@ -1,10 +1,16 @@
 -------------------------------------------------------------------
-Thu Dec 31 05:25:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Thu Dec 31 09:55:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Gloxi counts the tokens of a request with the model's own tokenizer before
   every call to the local model and keeps room for the answer. A text that is
   too long is given as word-for-word excerpts chosen for the question
   (VilnaOS #1063).
+
+-------------------------------------------------------------------
+Thu Dec 31 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- When memory runs short, a browser tab is closed before Gloxi, and the model
+  gives way to the desktop on a busy processor (VilnaOS #1094).
 
 -------------------------------------------------------------------
 Thu Dec 31 04:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

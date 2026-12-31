@@ -104,6 +104,12 @@ AREAS: tuple[Area, ...] = (
     Area("gloxi", ("gloxi/src/gloxi",), "gloxi/po", LANGUAGES, ("gloxi/src/gloxi/gui/",)),
     Area("sandro", ("sandro/src/sandro",), "sandro/src/sandro/locale", LANGUAGES),
     Area("erase", ("erase/src/vilna_erase",), "erase/src/vilna_erase/locale", LANGUAGES),
+    Area(
+        "pdfsearch",
+        ("pdfsearch/src/vilna_pdf_search",),
+        "pdfsearch/src/vilna_pdf_search/locale",
+        LANGUAGES,
+    ),
     Area("backup", ("backup/src/vilna_backup",), "backup/src/vilna_backup/locale", LANGUAGES),
 )
 
