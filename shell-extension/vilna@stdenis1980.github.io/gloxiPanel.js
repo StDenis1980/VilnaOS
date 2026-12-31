@@ -308,7 +308,7 @@ export class PanelView {
             // new line of Enter, so a propagated Shift+Enter did nothing
             // (#669).
             const action = panelKeyAction(event.get_key_symbol(), event.get_state());
-            if (action === 'pass' && this._otherKey(event, box))
+            if (action === 'pass' && this._otherKey(event))
                 return Clutter.EVENT_STOP;
             if (action === 'close') {
                 this._onClose();
@@ -356,7 +356,9 @@ export class PanelView {
         input.add_child(this._send);
         box.add_child(input);
         // Tab and the arrows move between the panel's controls.
-        global.focus_manager.add_group(box);
+        // Only a reactive actor is on the way of an event.
+        box.reactive = true;
+        box.connect('captured-event', (_a, event) => this._moveFocus(box, event));
         return box;
     }
 
@@ -394,22 +396,37 @@ export class PanelView {
         return this._field.height;
     }
 
-    // The keys Clutter.Text does not handle here. True when done.
-    _otherKey(event, box) {
+    // The edit keys Clutter.Text does not know. True when done.
+    _otherKey(event) {
+        return this._edit(panelEditKey(event.get_key_symbol(), event.get_state(), event.get_key_code()));
+    }
+
+    // Tab and the arrows between the field and the buttons (#1176). Taken on
+    // the way down to the focused actor: Clutter.Text keeps Left and Right for
+    // itself, and on GNOME 51 the Shell's focus group did nothing on a button.
+    _moveFocus(box, event) {
+        if (event.type() !== Clutter.EventType.KEY_PRESS)
+            return Clutter.EVENT_PROPAGATE;
+        const focused = global.stage.get_key_focus();
+        const text = this._entry.clutter_text;
         const key = event.get_key_symbol();
         const state = event.get_state();
-        if (this._edit(panelEditKey(key, state, event.get_key_code())))
-            return true;
-        const text = this._entry.clutter_text;
-        const length = [...text.text].length;
-        const at = text.cursor_position < 0 ? length : text.cursor_position;
-        const plain = !text.get_selection();
-        const move = panelMoveKey(key, state, {atStart: plain && at === 0, atEnd: plain && at === length});
+        let cursor = {atStart: true, atEnd: true};
+        if (focused === text) {
+            const length = [...text.text].length;
+            const at = text.cursor_position < 0 ? length : text.cursor_position;
+            const plain = !text.get_selection();
+            cursor = {atStart: plain && at === 0, atEnd: plain && at === length};
+        } else if (panelKeyAction(key, state) === 'close') {
+            this._onClose();
+            return Clutter.EVENT_STOP;
+        }
+        const move = panelMoveKey(key, state, cursor);
         if (!move)
-            return false;
-        box.navigate_focus(text,
-            move === 'next' ? St.DirectionType.TAB_FORWARD : St.DirectionType.TAB_BACKWARD, false);
-        return true;
+            return Clutter.EVENT_PROPAGATE;
+        box.navigate_focus(focused,
+            move === 'next' ? St.DirectionType.TAB_FORWARD : St.DirectionType.TAB_BACKWARD, true);
+        return Clutter.EVENT_STOP;
     }
 
     // Ctrl+A, C, X and V, done here: Clutter.Text knows them only by Latin
