@@ -705,6 +705,9 @@ class Engine:
         self.home_partuuid: str | None = None
         self.swap_partuuid: str | None = None
         self.chosen: dict[str, dict[str, Any]] | None = None
+        # The PARTUUIDs on the disk before repart (manual layout): what repart
+        # made is what is not among them. Labels stay from earlier installations.
+        self.partuuids_before: set[str] = set()
         self._undo: list[list[str]] = []  # what to unmount and close, last first
         self._snapshot_rw = False
 
@@ -792,6 +795,7 @@ class Engine:
         known = {p.id: p for p in self.target.partitions}
         now = partitions(self.run, self.disk)
         by_name = {p.get("name"): p for p in now}
+        self.partuuids_before = {p["partuuid"].lower() for p in now if p.get("partuuid")}
         chosen: dict[str, dict[str, Any]] = {}
         for item in layout.items(plan):
             use = item.get("use")
@@ -821,6 +825,19 @@ class Engine:
             }
         if "efi" not in chosen or "system" not in chosen:
             raise EngineError("the layout needs one EFI and one system partition")
+        # Left by an installation that stopped half way: repart would take it
+        # for the new one and make none.
+        for use, kind in (
+            ("home", encryption.NEW_HOME_TYPE),
+            ("swap", encryption.NEW_SWAP_TYPE),
+        ):
+            if use in chosen and not chosen[use].get("device"):
+                for p in now:
+                    if (p.get("parttype") or "").lower() == kind:
+                        raise EngineError(
+                            f"{p.get('name')} was left by an unfinished installation; "
+                            f"choose it for {use} instead of a new partition"
+                        )
         freed = chosen["system"].get("device")
         for p in now:
             if p.get("name") == freed:
@@ -1018,9 +1035,16 @@ class Engine:
         def device_of(use: str) -> str:
             if chosen[use].get("device"):
                 return chosen[use]["device"]
-            found = next((p for p in made if p.get("partlabel") == f"vilna-{use}"), None)
-            if found is None:
+            new = [
+                p
+                for p in made
+                if p.get("partlabel") == f"vilna-{use}"
+                and p.get("partuuid")
+                and p["partuuid"].lower() not in self.partuuids_before
+            ]
+            if len(new) != 1:
                 raise EngineError(f"systemd-repart did not make the {use} partition")
+            found = new[0]
             return _safe(found["name"], r"/dev/[A-Za-z0-9_./-]+", "partition")
 
         def prepare(use: str, kind: str) -> str:

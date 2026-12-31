@@ -857,8 +857,8 @@ HOME_AND_SWAP = [
     {"use": "swap", "size": 4 * GIB},
 ]
 MADE = [
-    {"name": DISK + "p7", "type": "part", "partlabel": "vilna-home"},
-    {"name": DISK + "p8", "type": "part", "partlabel": "vilna-swap"},
+    {"name": DISK + "p7", "type": "part", "partlabel": "vilna-home", "partuuid": "aaaa0007"},
+    {"name": DISK + "p8", "type": "part", "partlabel": "vilna-swap", "partuuid": "aaaa0008"},
 ]
 
 
@@ -939,3 +939,25 @@ def test_nothing_is_written_through_a_link_in_kept_files(tmp_path):
     (tmp_path / "home/olena/.config").symlink_to("/etc")
     assert eng.symlink_below(tmp_path, "home/olena/.config/gnome-initial-setup-done")
     assert not eng.symlink_below(tmp_path, "home/olena/.local/state/x")
+
+
+def test_a_home_from_an_earlier_installation_is_not_taken_for_the_new_one(setup):
+    # Its label stays; only the new partition may be erased.
+    old = {"name": DISK + "p9", "type": "part", "parttype": eng.HOME_TYPE,
+           "partlabel": "vilna-home", "partuuid": "aaaa0009"}  # fmt: skip
+    engine, system, *_ = manual_setup(setup, HOME_AND_SWAP, [old])
+    engine.run = with_volumes(system)
+    engine.install()
+    assert not any(DISK + "p9" in argv for argv in system.argvs())
+    assert any(
+        a[:2] == ["cryptsetup", "luksFormat"] and a[-1] == DISK + "p7" for a in system.argvs()
+    )
+
+
+def test_an_unfinished_new_home_on_the_disk_stops_before_anything_is_written(setup):
+    left = {"name": DISK + "p9", "type": "part", "parttype": encryption.NEW_HOME_TYPE,
+            "partlabel": "vilna-home", "partuuid": "aaaa0009"}  # fmt: skip
+    engine, system, *_ = manual_setup(setup, HOME_AND_SWAP, [left])
+    with pytest.raises(eng.EngineError, match="unfinished installation") as e:
+        engine.install()
+    assert not e.value.touched and written(system) == []
