@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -218,8 +219,8 @@ PHOTO_SAY = {
 }
 
 
-def photos(results: list[Any]) -> tuple[str, ...]:
-    """The photos and scans in the listed folders, the newest first."""
+def listed(results: list[Any], wanted: Callable[[str], bool]) -> tuple[str, ...]:
+    """The files of the listed folders whose name is ``wanted``, the newest first."""
     found: dict[str, str] = {}
     for result in results:
         if not isinstance(result, dict) or not isinstance(result.get("path"), str):
@@ -229,14 +230,33 @@ def photos(results: list[Any]) -> tuple[str, ...]:
             if not isinstance(entry, dict) or entry.get("type") != "file":
                 continue
             name = entry.get("name")
-            if isinstance(name, str) and name.isprintable() and file_read.is_image(name):
+            if isinstance(name, str) and name.isprintable() and wanted(name):
                 found[os.path.join(result["path"], name)] = str(entry.get("modified", ""))
     return tuple(sorted(found, key=found.__getitem__, reverse=True))
 
 
-def photo_question(lang: str, paths: tuple[str, ...]) -> str:
-    listed = "\n".join(f"{n}. {path}" for n, path in enumerate(paths, 1))
-    return PHOTO_SAY[lang]["pick"].format(list=listed)
+# The languages whose words for a file's content file_read.described knows.
+CHANGE_SAY = {
+    "uk": {
+        "none": "Я не знайшла такого файла в дозволених теках, тому нічого не змінила. "
+        "Напишіть його назву.",
+        "pick": "Який саме файл змінити?\n{list}\nНапишіть номер.",
+    },
+    "en": {
+        "none": "I have found no such file in the folders I may read, so I have changed "
+        "nothing. Tell me its name.",
+        "pick": "Which file should I change?\n{list}\nType the number.",
+    },
+    "es": {
+        "none": "No he encontrado ese archivo en las carpetas permitidas, así que no he "
+        "cambiado nada. Dígame su nombre.",
+        "pick": "¿Qué archivo cambio?\n{list}\nEscriba el número.",
+    },
+}
+
+
+def numbered(say: str, paths: tuple[str, ...]) -> str:
+    return say.format(list="\n".join(f"{n}. {path}" for n, path in enumerate(paths, 1)))
 
 
 def after_file(request: Request, content: str) -> str:

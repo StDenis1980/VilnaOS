@@ -306,6 +306,56 @@ def photo(text: str) -> bool:
     return not (request_guard.negated(said) or request_guard.asks_how(said))
 
 
+# A file said by what is in it, in uk, en and es: "файл з нотатками", "my notes
+# file", "el archivo de notas" (#952).
+_DESCRIBED = (
+    re.compile(
+        r"(?<!\w)файл\w*\s+(?:з|із|зі|про|для)\s+(?:мо\w+\s+)?([^\W\d_]{4,})", re.IGNORECASE
+    ),
+    re.compile(r"(?<!\w)(?:my|the)\s+([^\W\d_]{4,})\s+file\b", re.IGNORECASE),
+    re.compile(
+        r"(?<!\w)file\s+(?:with|of|for|about)\s+(?:my\s+|the\s+)?([^\W\d_]{4,})", re.IGNORECASE
+    ),
+    re.compile(
+        r"(?<!\w)(?:archivo|fichero)\s+(?:de|con|sobre)\s+"
+        r"(?:(?:mis|las|los|la|el|mi)\s+)?([^\W\d_]{4,})",
+        re.IGNORECASE,
+    ),
+)
+# Words that say which file but not what it is called.
+_NOT_A_NAME = frozenset(
+    {"same", "other", "first", "last", "this", "that", "text", "name", "new", "old"}
+)
+_NOTES = ("note", "нотат", "замітк", "нотиат", "nota")
+
+
+def described(text: str) -> tuple[str, ...]:
+    """The stems a file name may have, for a change to a file said by what is in it.
+
+    Empty when the message names the file, or asks for no change.
+    """
+    said = lang_hint.prose(text).replace("’", "'")
+    if _spans(said, _QUOTED, _BARE) or _spans(said, _QUOTED_NAME, _NAMED):
+        return ()
+    if not file_change.wants(text) or request_guard.negated(said) or request_guard.asks_how(said):
+        return ()
+    for pattern in _DESCRIBED:
+        if found := pattern.search(said):
+            word = found.group(1).casefold()
+            if word in _NOT_A_NAME:
+                continue
+            if word.startswith(_NOTES):
+                return ("note", "нотат", "замітк", "nota")
+            # The stem: an ending of the word is rarely in the file's name.
+            return (word[: max(4, len(word) - 3)] if len(word) > 5 else word,)
+    return ()
+
+
+def is_text(name: str) -> bool:
+    """A file a change can be written to as text."""
+    return "." in name and _kind(name) in {"txt", "md", "markdown", "csv", "tsv"}
+
+
 def is_image(name: str) -> bool:
     return "." in name and _kind(name) in _IMAGE_TYPES
 

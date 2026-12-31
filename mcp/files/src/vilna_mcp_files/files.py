@@ -348,6 +348,7 @@ class Files:
         self._own(path)
         data = _encode(text)
         self._can_write(f, path)
+        data = self._keep_line_end(f, data)
         backup = self._backup(f)
         self._write(f, data)
         return {"path": str(f), "backup_id": backup}
@@ -454,7 +455,7 @@ class Files:
             if old:
                 facts["Starts with"] = change_preview.clean(old[: change_preview.MAX_SIDE])
         else:
-            new = _encode(text).decode("utf-8")
+            new = self._keep_line_end(f, _encode(text)).decode("utf-8")
             if too_large or len(new) > change_preview.MAX_COMPARE_BYTES:
                 facts["Please note"] = change_preview.TOO_LARGE
             elif old is None:
@@ -463,6 +464,19 @@ class Files:
                 facts |= change_preview.compare(old, new)
         facts["To undo"] = undo
         return {"facts": facts}
+
+    def _keep_line_end(self, f: Path, data: bytes) -> bytes:
+        """``data`` with the line break that ended the file: a model asked to change
+        one date gives the text back without it (#952)."""
+        if not data or data.endswith((b"\n", b"\r")):
+            return data
+        with os.fdopen(self._open_file(f), "rb") as handle:
+            size = os.fstat(handle.fileno()).st_size
+            handle.seek(max(0, size - 2))
+            end = handle.read(2)
+        if not end.endswith(b"\n"):
+            return data
+        return data + (b"\r\n" if end == b"\r\n" else b"\n")
 
     def _text_of(self, f: Path) -> tuple[str, str | None, bool]:
         """The size of ``f`` as shown, its text (``None``: not plain text or too

@@ -87,6 +87,36 @@ def _negated(words: list[str], i: int) -> bool:
     return i + 1 < len(words) and words[i + 1] in _NOTHING
 
 
+# "Move the call to 16:00" changes a time written in a file; asked so, a model
+# moved the whole file into a folder it made up (#1185). A word for a folder
+# still lets a move through ("move the report of 7 May into the Archive folder").
+_MONTHS = (
+    "січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня|"
+    "january|february|march|april|may|june|july|august|september|october|november|december|"
+    "enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre"
+)
+_WHEN = re.compile(
+    r"(?<![\w-])(?:на|о|to|at|al|a las|a la|a les|à|às|um|auf|na|para|la|alle|į)\s+"
+    r"(?:\d{1,2}[:.]\d{2}(?![.\d])|\d{1,2}\s*(?:am|pm|год)|"
+    rf"\d{{1,2}}(?:\s+de)?\s+(?:{_MONTHS})|"
+    r"понеділок|вівторок|середу|четвер|п[’'ʼ]?ятницю|суботу|неділю|завтра|"
+    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|"
+    r"lunes|martes|miércoles|jueves|viernes|sábado|domingo)(?![\w-])"
+)
+_FOLDER = re.compile(
+    r"(?<![\w-])(?:тек[аиуою]\w*|папк\w*|архів\w*|folders?|director\w+|archive|carpetas?|"
+    r"archivo de|pasta|dossier|cartella|ordner|folderu|složk\w*|dosar\w*|aplank\w*|karpeta)"
+)
+
+
+def reschedules(text: str) -> bool:
+    """Whether the message moves something to a time or a day, not into a folder."""
+    # The raw text: a refused move costs nothing, and ``own_words`` takes "16:00"
+    # for the colon before a quotation.
+    own = text.casefold()
+    return bool(_WHEN.search(own)) and not _FOLDER.search(own)
+
+
 def asked(text: str) -> str | None:
     """``DELETE``, ``MOVE`` or None when the message speaks of neither."""
     own = request_guard.own_words(text).replace("n't", " not")

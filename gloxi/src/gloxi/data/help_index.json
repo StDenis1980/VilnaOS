@@ -1480,7 +1480,7 @@
       "heading": "Файли через Sandro",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Якщо запущено Sandro-lite (`sandro serve`, див. [`../sandro/README.md`](../sandro/README.md)), локальна модель отримує функції `files_list`, `files_search`, `files_read`, `files_create` і `files_write` для папок, які дозволено в налаштуваннях Sandro. Сам Gloxi файлів не торкається: кожен виклик іде в Sandro, той перевіряє рівень, за потреби питає людину у своєму вікні (з поясненням Gloxi, навіщо це), виконує дію і пише журнал. Відмову Gloxi отримує як звичайну відповідь і пояснює її людині. У чаті видно кожен виклик, наприклад `[files: read ~/Documents/plan.txt (done)]`."
+      "text": "Якщо запущено Sandro-lite (`sandro serve`, див. [`../sandro/README.md`](../sandro/README.md)), локальна модель отримує функції `files_list`, `files_search`, `files_read`, `files_create` і `files_replace` (замінює лише названий фрагмент; `files_write`, увесь файл, — тільки на прохання переписати) для папок, які дозволено в налаштуваннях Sandro. Сам Gloxi файлів не торкається: кожен виклик іде в Sandro, той перевіряє рівень, за потреби питає людину у своєму вікні (з поясненням Gloxi, навіщо це), виконує дію і пише журнал. Відмову Gloxi отримує як звичайну відповідь і пояснює її людині. У чаті видно кожен виклик, наприклад `[files: read ~/Documents/plan.txt (done)]`."
     },
     {
       "heading": "Файли через Sandro",
