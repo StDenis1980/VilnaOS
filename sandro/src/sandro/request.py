@@ -46,6 +46,8 @@ class ActionRequest:
     user_turn: int | None = None
     # Tool arguments are passed through to the tool, never interpreted here.
     arguments: Mapping[str, Any] = field(default_factory=dict)
+    # Set only by Sandro's own undo, never read from a request (#1102).
+    own_undo: bool = False
 
 
 def parse_resource(uri: Any) -> Resource:

@@ -68,6 +68,7 @@ from gloxi import (
     usage_log as usage,
 )
 from gloxi.actionlog import ActionLog
+from gloxi.howto import asks_how_to, is_howto
 from gloxi.llm import CutOff, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
@@ -166,34 +167,20 @@ HELP_NOTE = (
     "\nIf the question asks how to do something, explain the steps in words "
     "and do not do it yourself. Answer in the language of the question."
 )
+# The same without a help passage, and why a call was then not run.
+HOW_NOTE = (
+    "If the question asks how to do something, explain in words and offer to do it; "
+    "change nothing now."
+)
+HOW_NOT_DONE = (
+    "the person asked how to do it: nothing was changed; explain the steps in plain words, "
+    "without function names, and offer to do it"
+)
 # For a request ("list the files in my Documents folder") the person wants the
 # thing done: only the language line, or the model explains instead of acting (VM 9.12).
 # A longer "do it now" note cost the Spanish help set 2 points (KLX 10.12); English and
 # Spanish plain orders get no help block at all (is_plain_order).
 HELP_NOTE_ACT = "\nAnswer in the language of the question."
-
-# The start of a "how", "what is" or "why" question in the 15 languages, after
-# folding (no accents, lower case). Only such a question gets HELP_NOTE.
-_HOWTO_START = re.compile(
-    r"^\W*(?:"
-    r"як|що таке|що це|чому|навіщо|"
-    r"how|what is|what are|what's|why|"
-    r"como|com|que es|qué es|por que|"
-    r"jak|co to|co jest|dlaczego|czemu|"
-    r"wie|was ist|was sind|warum|"
-    r"comment|qu'est|qu est|pourquoi|"
-    r"come|cos'e|cos e|che cos|perche|"
-    r"cum|ce este|ce e|de ce|"
-    r"co je|proc|"
-    r"kaip|kas yra|kodel|"
-    r"que es|per que|què és|"
-    r"que e|por que|"
-    r"nola|zer da|zergatik|"
-    r"o que e|o que é"
-    r")\b",
-    re.IGNORECASE,
-)
-
 
 # A polite request ("can you switch to the dark theme?"): with the help in the prompt the
 # model answers "yes, I can" and does nothing (KLX 10.12: 12/12 done without help, 0-1 of 3
@@ -261,11 +248,6 @@ def is_document_request(text: str) -> bool:
     return not help_inject.names_vilna(_PATH_WORD.sub(" ", text))
 
 
-def is_howto(text: str) -> bool:
-    """A question that asks how or why, as opposed to a request to do something."""
-    return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
-
-
 def extras(
     text: str,
     *,
@@ -316,6 +298,8 @@ def extras(
         found = help_inject.for_message(text, lang)
         if found:
             added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
+        if not found and asks_how_to(text):
+            added.append(HOW_NOTE)
     if language_hint == "inline":
         reminder = None if lang in lang_hint.NOT_REMINDED else lang_hint.hint(lang)
         if reminder:
@@ -1459,6 +1443,9 @@ class Conversation:
                 elif call.name not in names:
                     # Only what was offered this time (Sandro decides anyway).
                     outcome = tools.not_run(call.name, "it was not offered now")
+                elif asks_how_to(text) and tools.changes(call.name):
+                    # Asked "how …?", the local model did it all the same (#1074).
+                    outcome = tools.not_run(call.name, HOW_NOT_DONE)
                 elif key in refused:
                     outcome = tools.not_run(call.name, "the person already said no to this")
                 elif (earlier := self._earlier_no(call)) is not None:

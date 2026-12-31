@@ -51,6 +51,7 @@ from gloxi import (
     when_words,
 )
 from gloxi import sources as source_list
+from gloxi.howto import asks_how_to
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
@@ -439,8 +440,45 @@ _CHANGES = frozenset({
 })  # fmt: skip
 
 
+# The recipes that act: a question about how to do something starts none of them (#1074).
+_ACTS = _CHANGES | {
+    "mute", "apps_open", "windows_press", "reminder", "event_add", "event_change",
+    "mail_reply",
+}  # fmt: skip
+
+
 def detect(tools: FileTools, text: str, state: State | None = None) -> str | None:
-    """The recipe a message starts, or None; a question about a setting only reads it."""
+    """The recipe a message starts, or None; a question only reads, it changes nothing."""
+    recipe = _detect_asked(tools, text, state)
+    if recipe is None or not asks_how_to(text):
+        return recipe
+    folded = _folded_words(text)
+    if (
+        recipe in _ACTS
+        or (recipe == "backup" and _runs_backup(tools, folded))
+        or (recipe == "volume" and _sets_volume(text, folded))
+    ):
+        return None  # the model explains it and offers to do it
+    return recipe
+
+
+def _runs_backup(tools: FileTools, folded: set[str]) -> bool:
+    """Whether the backup recipe would start a copy rather than tell about the last one."""
+    return (
+        _said(folded, tuple(x for x in _stems(BACKUP_TOOL, "run_now") if x != "back$"))
+        and not _said(folded, _stems(BACKUP_TOOL, "status"))
+        and bool(tools.function_for(BACKUP_TOOL, "run_now"))
+    )
+
+
+def _sets_volume(text: str, folded: set[str]) -> bool:
+    """Whether the volume recipe would change the volume rather than tell it."""
+    q = secretary_quick
+    return _said(folded, q.QUIETER) or _said(folded, q.LOUDER) or "%" in text
+
+
+def _detect_asked(tools: FileTools, text: str, state: State | None) -> str | None:
+    """``_detect``, where a question about a setting only reads it."""
     if not secretary_toggles.asks_state(text) or len(text) > MAX_TEXT_CHARS:
         return _detect(tools, text, state)
     if _state_asked(tools, text, _folded_words(text), state):
@@ -2202,11 +2240,7 @@ class Secretary:
 
     def _backup(self, text: str, say: dict[str, str]) -> Iterator[str]:
         folded = _folded_words(text)
-        if (
-            _said(folded, tuple(x for x in _stems(BACKUP_TOOL, "run_now") if x != "back$"))
-            and not _said(folded, _stems(BACKUP_TOOL, "status"))
-            and self.tools.function_for(BACKUP_TOOL, "run_now")
-        ):
+        if _runs_backup(self.tools, folded):
             outcome = self._call(BACKUP_TOOL, "run_now", {})
             self.state.remember("backup", True)
             if outcome.status == "done":

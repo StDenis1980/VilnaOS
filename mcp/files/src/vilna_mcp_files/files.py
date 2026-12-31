@@ -382,10 +382,13 @@ class Files:
         folder: str | None = None,
         sources: list[str] | None = None,
         destinations: list[str] | None = None,
+        backup_id: str | None = None,
     ) -> dict:
         """What ``write``, ``create``, ``delete`` (by ``path``) or ``move`` (by
         ``folder``) would do, for Sandro to show before it asks. Changes nothing."""
         undo = change_preview.UNDO.format(days=f"{self.keep_seconds / 86400:g}")
+        if backup_id is not None:
+            return {"facts": self._describe_restore(path, backup_id)}
         if folder is not None:
             if not sources or not destinations or len(sources) != len(destinations):
                 raise FilesError("sources and destinations must be lists of the same length")
@@ -415,12 +418,8 @@ class Files:
             facts.pop("Words removed", None)
             facts["To undo"] = undo
             return {"facts": facts}
-        with os.fdopen(self._open_file(f), "rb") as handle:
-            size = os.fstat(handle.fileno()).st_size
-            data = handle.read(change_preview.MAX_COMPARE_BYTES + 1)
-        facts["File size"] = f"{size} B" if size < 1000 else f"{size / 1000:.1f} kB"
-        too_large = len(data) > change_preview.MAX_COMPARE_BYTES
-        old = None if too_large else _plain_text(data)
+        size, old, too_large = self._text_of(f)
+        facts["File size"] = size
         if text is None:
             if old:
                 facts["Starts with"] = change_preview.clean(old[: change_preview.MAX_SIDE])
@@ -434,6 +433,73 @@ class Files:
                 facts |= change_preview.compare(old, new)
         facts["To undo"] = undo
         return {"facts": facts}
+
+    def _text_of(self, f: Path) -> tuple[str, str | None, bool]:
+        """The size of ``f`` as shown, its text (``None``: not plain text or too
+        large to compare) and whether it is too large."""
+        fd = (
+            os.open(f, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+            if self._in_backups(f)  # this server's own undo copy
+            else self._open_file(f)
+        )
+        with os.fdopen(fd, "rb") as handle:
+            size = os.fstat(handle.fileno()).st_size
+            data = handle.read(change_preview.MAX_COMPARE_BYTES + 1)
+        too_large = len(data) > change_preview.MAX_COMPARE_BYTES
+        shown = f"{size} B" if size < 1000 else f"{size / 1000:.1f} kB"
+        return shown, None if too_large else _plain_text(data), too_large
+
+    def _describe_restore(self, path: str | None, backup_id: str) -> dict:
+        """What ``restore`` would bring back. Changes nothing."""
+        if path is None or not backup_id.isalnum():
+            raise FilesError("path and backup_id are required")
+        target = self.resolve(path)
+        self._own(path)
+        folder = self.backup_dir / backup_id
+        try:
+            meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+            if meta.get("kind") == "moves":
+                if target != Path(meta["path"]):
+                    raise FilesError(f"backup {backup_id} belongs to another folder")
+                done = [(self._recorded(a), self._recorded(b)) for a, b in meta["moves"]]
+                return change_preview.moves(
+                    target, [b for _, b in done], [a for a, _ in done], None
+                )
+            if meta["path"] != str(target):
+                raise FilesError(f"backup {backup_id} belongs to another file")
+            existed = bool(meta["existed"])
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            raise FilesError(f"no readable backup {backup_id}") from None
+        facts: dict = {
+            "File": change_preview.clean(target.name),
+            "Folder": change_preview.clean(str(target.parent)),
+        }
+        current = self._text_of(target) if target.is_file() else None
+        if not existed:
+            facts["Please note"] = change_preview.REMOVES_FILE
+            if current:
+                facts["File size"] = current[0]
+                if current[1]:
+                    facts["Starts with"] = change_preview.clean(
+                        current[1][: change_preview.MAX_SIDE]
+                    )
+            return facts
+        try:
+            size, old, too_large = self._text_of(folder / "content")
+        except OSError:
+            raise FilesError(f"backup {backup_id} is damaged") from None
+        if current is None:
+            facts["Please note"] = change_preview.COMES_BACK
+            facts["File size"] = size
+            if old:
+                facts["Starts with"] = change_preview.clean(old[: change_preview.MAX_SIDE])
+        elif too_large or current[2]:
+            facts["Please note"] = change_preview.TOO_LARGE
+        elif old is None or current[1] is None:
+            facts["Please note"] = change_preview.NOT_TEXT
+        else:
+            facts |= change_preview.compare(current[1], old)
+        return facts
 
     # -- tidying -----------------------------------------------------------
 

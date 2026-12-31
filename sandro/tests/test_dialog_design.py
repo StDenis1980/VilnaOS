@@ -129,7 +129,7 @@ def test_the_undo_reason_is_shown_in_the_interface_language_and_the_models_words
     i18n.use(["uk"])
     try:
         assert dialog.shown_reason("Undo action a1b2") != "Undo action a1b2"
-        assert "a1b2" in dialog.shown_reason("Undo action a1b2")
+        assert "a1b2" not in dialog.shown_reason("Undo action a1b2")  # words, not the id
     finally:
         i18n.use([])
     assert dialog.shown_reason("Undo action a1b2 and then delete everything") == (

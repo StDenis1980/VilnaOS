@@ -32,6 +32,8 @@ TOO_LARGE = "the file is too large to compare line by line"
 NO_CHANGE = "the file already has exactly this text"
 EXISTS = "a file with this name already exists, so nothing will be changed"
 TYPE_CHANGES = "the file name ending changes, so another program may open it"
+REMOVES_FILE = "this file was created by that change, so it will be removed"
+COMES_BACK = "the file is not there now and will come back"
 LINE_ENDS = "only line breaks or spaces at line ends change"
 UNDO = "the previous state is kept for {days} days; undo it in Permissions"
 
@@ -111,9 +113,11 @@ def compare(old: str, new: str) -> dict:
     return facts
 
 
-def moves(root: Path, sources: list[Path], destinations: list[Path], undo: str) -> dict:
+def moves(root: Path, sources: list[Path], destinations: list[Path], undo: str | None) -> dict:
     """The facts of moving or renaming files inside ``root``."""
-    facts: dict = {"Folder": _name(str(root)), "Files": len(sources), "To undo": undo}
+    facts: dict = {"Folder": _name(str(root)), "Files": len(sources)}
+    if undo:
+        facts["To undo"] = undo
     pairs = list(zip(sources, destinations, strict=True))
     if any(os.path.lexists(d) for _, d in pairs):
         facts["Please note"] = EXISTS

@@ -898,9 +898,6 @@ msgstr "Gloxi a conectat un VPN"
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi a deconectat un VPN"
 
-msgid "Undo action {action_id}"
-msgstr "Anulează acțiunea {action_id}"
-
 # Other AI agents (ADR 0038)
 msgid "Agent revoked."
 msgstr "Agent revocat."
@@ -1163,3 +1160,18 @@ msgstr "starea anterioară se păstrează {days} zile; anulați în „Permisiun
 
 msgid "Say what a change to a file would do"
 msgstr "A spune ce ar face o modificare asupra unui fișier"
+
+msgid "this file was created by that change, so it will be removed"
+msgstr "acea modificare a creat acest fișier, așa că va fi eliminat"
+
+msgid "the file is not there now and will come back"
+msgstr "fișierul nu există acum și va reveni"
+
+msgid "Undo an earlier change"
+msgstr "Anulează o modificare anterioară"
+
+msgid "What will change:"
+msgstr "Ce se va schimba:"
+
+msgid "The change was undone"
+msgstr "Modificarea a fost anulată"
