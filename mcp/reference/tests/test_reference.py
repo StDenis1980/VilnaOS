@@ -9,7 +9,7 @@ import subprocess
 import pytest
 
 from vilna_mcp_reference import download, library, text
-from vilna_mcp_reference.client import Client
+from vilna_mcp_reference.client import Client, _subject
 from vilna_mcp_reference.server import Server
 
 PNG = (
@@ -51,6 +51,12 @@ def test_nothing_downloaded_is_said_not_invented(tmp_path):
     out = Client(tmp_path).reference_search("Київ")
     assert out["available"] is False and out["reason"] == "nothing_downloaded"
     assert out["articles"] == []
+
+
+def test_a_follow_on_question_asks_for_its_subject():
+    assert _subject("а хто така Леся Українка?") == "Леся Українка"
+    assert _subject("And what is a quasar?") == "quasar"
+    assert _subject("А. П. Чехов") == "А. П. Чехов"
 
 
 def test_server_refuses_unknown_arguments(tmp_path):
