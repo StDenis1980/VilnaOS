@@ -334,6 +334,9 @@ msgstr "Gloxik aldi bakoitzean galdetuko dizu."
 msgid "Gloxi's reason"
 msgstr "Gloxiren arrazoia"
 
+msgid "It could not be done"
+msgstr "Ezin izan da egin"
+
 msgid "Sandro did not allow it"
 msgstr "Sandrok ez du baimendu"
 

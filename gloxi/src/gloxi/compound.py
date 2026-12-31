@@ -81,6 +81,40 @@ SAY = {
         "failed": "Nie udało mi się poszukać „{name}”, więc nic nie przeczytałam.",
         "pick": "Nie wiem na pewno, który plik masz na myśli jako „{name}”:\n{list}\nNapisz numer.",
     },
+    # Only the question: for the rest file_read.unread speaks these languages.
+    "de": {
+        "pick": "Ich weiß nicht sicher, welche Datei Sie mit „{name}“ meinen:\n"
+        "{list}\nGeben Sie die Nummer ein."
+    },
+    "fr": {
+        "pick": "Je ne sais pas avec certitude de quel fichier vous parlez avec « {name} » :\n"
+        "{list}\nTapez le numéro."
+    },
+    "it": {
+        "pick": "Non so con certezza quale file intendi con «{name}»:\n{list}\nScrivi il numero."
+    },
+    "ro": {
+        "pick": "Nu știu sigur la ce fișier vă referiți prin „{name}”:\n{list}\nScrieți numărul."
+    },
+    "cs": {"pick": "Nevím jistě, který soubor myslíte jako „{name}“:\n{list}\nNapište číslo."},
+    "lt": {
+        "pick": "Nežinau tiksliai, kurį failą turite omenyje sakydami „{name}“:\n"
+        "{list}\nParašykite numerį."
+    },
+    "ca": {
+        "pick": "No sé del cert a quin fitxer us referiu amb «{name}»:\n{list}\nEscriviu el número."
+    },
+    "gl": {
+        "pick": "Non sei con certeza a que ficheiro se refire con «{name}»:\n"
+        "{list}\nEscriba o número."
+    },
+    "eu": {
+        "pick": "Ez dakit ziur «{name}» esatean zein fitxategiz ari zaren:\n"
+        "{list}\nIdatzi zenbakia."
+    },
+    "pt": {
+        "pick": "Não sei ao certo a que ficheiro se refere com «{name}»:\n{list}\nEscreva o número."
+    },
 }
 
 # Said after what was read, and the question again: without it the 4B model answered
@@ -162,7 +196,8 @@ def pick(request: Request, results: list[Any]) -> tuple[str | None, tuple[str, .
 
 def question(request: Request, paths: tuple[str, ...]) -> str:
     listed = "\n".join(f"{n}. {path}" for n, path in enumerate(paths, 1))
-    return SAY[request.lang]["pick"].format(name=request.name, list=listed)
+    lang = "ca" if request.lang == "ca@valencia" else request.lang
+    return SAY.get(lang, SAY["en"])["pick"].format(name=request.name, list=listed)
 
 
 def after_file(request: Request, content: str) -> str:
@@ -171,4 +206,5 @@ def after_file(request: Request, content: str) -> str:
 
 
 def says(request: Request, key: str) -> str:
-    return SAY[request.lang][key].format(name=request.name)
+    said = SAY.get(request.lang, {}).get(key)
+    return said.format(name=request.name) if said else file_read.unread(request.name, request.lang)

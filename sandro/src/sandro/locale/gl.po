@@ -334,6 +334,9 @@ msgstr "Gloxi preguntarache cada vez."
 msgid "Gloxi's reason"
 msgstr "Motivo de Gloxi"
 
+msgid "It could not be done"
+msgstr "Non se puido facer"
+
 msgid "Sandro did not allow it"
 msgstr "Sandro non o permitiu"
 

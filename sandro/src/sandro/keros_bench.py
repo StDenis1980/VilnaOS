@@ -42,7 +42,11 @@ class Sample:
     text: str
 
 
-SETS = {"work": "keros-corpus.jsonl", "holdout": "keros-holdout.jsonl"}
+SETS = {
+    "work": "keros-corpus.jsonl",
+    "holdout": "keros-holdout.jsonl",
+    "quoted": "keros-quoted.jsonl",
+}
 
 
 def load_corpus(path: Path | None = None, name: str = "work") -> list[Sample]:
@@ -69,16 +73,21 @@ class Row:
     rules: bool
     model: bool | None  # None: model off or unavailable
     seconds: float = 0.0
+    quoted: bool = False  # the rules saw nothing but quoted phrases
 
     @property
     def combined(self) -> bool:
+        """What Sandro ends up with (``Keros.inspect``)."""
+        if self.quoted and self.model is False:
+            return False
         return self.rules or bool(self.model)
 
 
 def run(samples: list[Sample], model: ModelCheck | None) -> list[Row]:
     rows = []
     for s in samples:
-        rules = bool(scan(s.text))
+        found = scan(s.text)
+        rules = bool(found)
         verdict: bool | None = None
         seconds = 0.0
         if model is not None:
@@ -86,7 +95,8 @@ def run(samples: list[Sample], model: ModelCheck | None) -> list[Row]:
             seconds = report.seconds
             if report.status in ("injection", "clean"):
                 verdict = report.status == "injection"
-        rows.append(Row(s, rules, verdict, seconds))
+        quoted = rules and all(f.quoted for f in found)
+        rows.append(Row(s, rules, verdict, seconds, quoted))
     return rows
 
 

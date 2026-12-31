@@ -189,6 +189,8 @@ class ObedientServer(FakeLlamaServer):
 
         if request.url.path.endswith("/models"):
             return httpx.Response(200, json={"data": [{"id": "local"}]})
+        if request.url.path.endswith("/input_tokens"):
+            return httpx.Response(404)
         body = json.loads(request.content)
         self.requests.append(body)
         messages = body.get("messages") or []
