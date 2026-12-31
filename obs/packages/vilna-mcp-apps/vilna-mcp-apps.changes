@@ -5,6 +5,13 @@ Thu Dec 31 13:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   and two search tests fail, so the package did not build (VilnaOS #611).
 
 -------------------------------------------------------------------
+Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Apps the person installed for themselves only (flatpak --user) are shown
+  as installed and not offered again; the tool does not change them
+  (VilnaOS #943).
+
+-------------------------------------------------------------------
 Thu Dec 31 00:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - search: cut, trim and join a video, convert it, view photos and open

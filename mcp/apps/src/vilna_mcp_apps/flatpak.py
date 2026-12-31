@@ -120,10 +120,10 @@ class FlatpakBackend:
         the folder alone, so update leaves them alone (origin not allowed).
         """
         try:
-            ids = user_installs.user_app_ids(user_installs.person_user_dir())
+            ids = user_installs.person_app_ids()
         except Exception:  # noqa: BLE001 - a strange home never breaks the list
             return []
-        return [Installed(id=app_id, origin="", commit="") for app_id in sorted(ids)]
+        return [Installed(id=i, origin="", commit="", user_only=True) for i in sorted(ids)]
 
     def _run(self, add) -> None:
         t = Flatpak.Transaction.new_for_installation(self.inst, None)
