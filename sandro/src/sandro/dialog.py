@@ -152,6 +152,9 @@ NOT_REAL = (
     "from other programs."
 )
 
+# Enter or space on a button the window itself focused (ADR 0029).
+TAB_FIRST = "Press Tab first, then Enter, or click the button with the mouse."
+
 # R4 only: a program that made its own keyboard or mouse can press for the
 # person, and the window cannot tell (docs/adr/0029).
 NOT_VIRTUAL = (
@@ -332,6 +335,21 @@ class SettledInput(real_input.RealInput):
         super().__init__(settle.clock)
         self.settle = settle
         self._early: set[int] = set()
+        self._unfocused: set[int] = set()
+
+    def key_pressed(self, target: object, keyname: str | None) -> None:
+        if keyname in real_input.PRESS_KEYS and not self._focus_ours.get(id(target), False):
+            self._unfocused.add(id(target))
+        else:
+            self._unfocused.discard(id(target))
+        super().key_pressed(target, keyname)
+
+    def needs_tab(self, target: object) -> bool:
+        """Was it the person's Enter on a focus they did not move? Asked once."""
+        if id(target) in self._unfocused:
+            self._unfocused.discard(id(target))
+            return True
+        return False
 
     def pointer_pressed(self, target: object) -> None:
         if self.settle.ready():
@@ -349,6 +367,12 @@ class SettledInput(real_input.RealInput):
         return False
 
 
+def spoken_facts(lines: list[str]) -> str:
+    """The window's description for a screen reader. The question is in its name,
+    so it is not said again here."""
+    return ". ".join(part.strip().rstrip(".") for part in lines if part.strip()) + "."
+
+
 def main() -> int:
     try:
         question = json.loads(sys.stdin.read())
@@ -362,7 +386,7 @@ def main() -> int:
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gdk, Gtk, Pango
+    from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
     from sandro import style, virtual_input
     from sandro.risk_chip import risk_chip
@@ -400,11 +424,22 @@ def main() -> int:
         level = risk_level(question)
         # A dialog to the screen reader: Orca reads the question when the window
         # opens, not only the button that has the focus.
+        own = own_question(str(question.get("tool", ""))) or question.get("own_undo") is True
+        agent = not own and asked_by_agent(str(question.get("summary", "")), question.get("agent"))
+        asked = (
+            own_text(str(question.get("summary", "")))
+            if own
+            else agent_text(str(question.get("summary", "")))
+            if agent
+            else title_text(question)
+        )
+        # The question is in the window's name, which a screen reader says
+        # when the window gets the focus.
         win = Adw.Window(
             application=app,
-            title=_("Sandro: permission"),
+            title=f"{_('Sandro: permission')}. {asked}",
             modal=True,
-            accessible_role=Gtk.AccessibleRole.DIALOG,
+            accessible_role=Gtk.AccessibleRole.ALERT_DIALOG,
         )
         win.set_default_size(480, -1)
         win.connect("close-request", lambda *_: finish("deny") or False)
@@ -419,6 +454,16 @@ def main() -> int:
         win.connect("map", lambda *_: settle.restart())
         win.connect("notify::is-active", lambda w, _p: w.is_active() and settle.restart())
         real_input.watch_window(win, gate)
+
+        def escape(_c, keyval, _code, _state) -> bool:
+            if Gdk.keyval_name(keyval) != "Escape":
+                return False
+            finish("deny")  # "no", like closing the window
+            return True
+
+        no_keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        no_keys.connect("key-pressed", escape)
+        win.add_controller(no_keys)
         virtual = virtual_input.devices() if level == "R4" else []
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -435,8 +480,6 @@ def main() -> int:
         mark.set_pixel_size(16)
         mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
         who.append(mark)
-        own = own_question(str(question.get("tool", ""))) or question.get("own_undo") is True
-        agent = not own and asked_by_agent(str(question.get("summary", "")), question.get("agent"))
         who.append(
             text(
                 _("Sandro asks for your permission")
@@ -447,14 +490,7 @@ def main() -> int:
         )
         inner.append(who)
         head = Gtk.Box(spacing=10)
-        title = text(
-            own_text(str(question.get("summary", "")))
-            if own
-            else agent_text(str(question.get("summary", "")))
-            if agent
-            else title_text(question),
-            "title-3",
-        )
+        title = text(asked, "title-3")
         title.set_hexpand(True)
         head.append(title)
         chip = risk_chip(level, risk_label(question))
@@ -463,19 +499,15 @@ def main() -> int:
         inner.append(head)
 
         # 3. Why: the model's words, shown as such.
-        inner.append(
-            narrow(
-                text(
-                    agent_reason(question.get("reason", ""))
-                    if agent
-                    else (_("Reason: ") if own else _("Gloxi's reason: "))
-                    + shown_reason(
-                        _(str(question.get("reason", ""))) if own else question.get("reason", "")
-                    ),
-                    selectable=True,
-                )
+        why = (
+            agent_reason(question.get("reason", ""))
+            if agent
+            else (_("Reason: ") if own else _("Gloxi's reason: "))
+            + shown_reason(
+                _(str(question.get("reason", ""))) if own else question.get("reason", "")
             )
         )
+        inner.append(narrow(text(why, selectable=True)))
 
         # 4. What changes and whether it can be undone.
         facts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -496,6 +528,19 @@ def main() -> int:
         if content is not None:
             facts.append(text(content_heading(question.get("content")), "heading"))
             facts.append(narrow(text(content, "monospace", selectable=True)))
+        win.update_property(
+            [Gtk.AccessibleProperty.DESCRIPTION],
+            [
+                spoken_facts(
+                    [
+                        why,
+                        *(readable_resource(str(r)) for r in resources[:10]),
+                        *notes,
+                        *(content or "").splitlines(),
+                    ],
+                )
+            ],
+        )
         # Many files or a long list of arguments must not push the buttons off the
         # screen: the facts scroll, the answer stays in view.
         scroller = Gtk.ScrolledWindow(
@@ -530,6 +575,14 @@ def main() -> int:
             not_real.set_label(_(NOT_VIRTUAL).format(names=names))
             not_real.set_visible(True)
 
+        def say_why_not(label: Gtk.Label) -> bool:
+            # From the window: a label's own announce() reached no screen reader.
+            # Without a session bus GTK segfaults here, and there is no reader.
+            if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+                priority = Gtk.AccessibleAnnouncementPriority.HIGH
+                label.get_root().announce(label.get_label(), priority)
+            return False  # once
+
         def allow(button: Gtk.Button, choice: str) -> None:
             # Too soon to have been read: nothing happens, the next press counts.
             if gate.was_early(button):
@@ -538,11 +591,15 @@ def main() -> int:
             if not virtual and gate.allows(button):
                 finish(choice)
             else:
+                if not virtual and gate.needs_tab(button):
+                    not_real.set_label(_(TAB_FIRST))
+                elif not virtual:
+                    not_real.set_label(_(NOT_REAL))
                 not_real.set_visible(True)
                 if hasattr(not_real, "announce"):  # GTK 4.14+
-                    not_real.announce(
-                        not_real.get_label(), Gtk.AccessibleAnnouncementPriority.MEDIUM
-                    )
+                    # A moment later: the label has just been shown and is not
+                    # in the accessibility tree yet, and Orca said nothing.
+                    GLib.timeout_add(200, say_why_not, not_real)
 
         default = deny = Gtk.Button(label=_("Deny"))
         if needs_acknowledgement(question):

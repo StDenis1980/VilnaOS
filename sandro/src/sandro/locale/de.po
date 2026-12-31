@@ -1092,6 +1092,9 @@ msgstr "Gloxi arbeitet nicht mehr ohne Rückfrage in {folder}. Darin wird nichts
 msgid "Access removed."
 msgstr "Zugriff entzogen."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Drücken Sie zuerst Tab und dann die Eingabetaste, oder klicken Sie die Schaltfläche mit der Maus an."
+
 msgid "File"
 msgstr "Datei"
 

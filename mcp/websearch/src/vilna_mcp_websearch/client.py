@@ -420,7 +420,8 @@ class Client:
         """The instance saved in Gloxi's window, if any; else Brave."""
         try:
             endpoint = configured_endpoint(searxng_login.read_url())
-        except WebSearchError:
+        except (WebSearchError, ValueError):
+            # ValueError: an address that urllib cannot even parse.
             endpoint = None
         provider = "searxng" if endpoint else "brave"
         base_url, host = endpoint or ("", "")

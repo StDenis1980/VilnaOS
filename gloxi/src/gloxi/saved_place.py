@@ -5,20 +5,58 @@ Gloxi reads it, not the weather server: the server runs without a view of the pe
 (vilna-mcp-weather@.service, ProtectHome=yes), so it cannot read their settings. The call then
 carries coordinates and no place name, which Sandro asks about (permissions.md 4.1.2). With no
 place picked, the server takes the capital of the time zone as before.
+
+gloxid runs as gloxi-<uid> with its own HOME and ProtectHome=yes (ADR 0025), so it cannot read
+the person's GSettings either (#967). The person's window and panel run in their session: they
+read the place and hand it on with every ``chat.submit`` (:func:`hand`). Once a client has
+handed it, :func:`read` gives that value; a client that never hands it leaves the old read.
 """
 
 from __future__ import annotations
 
 import math
+import threading
 import unicodedata
 
 SCHEMA_ID = "org.gnome.shell.extensions.vilna"
 LOCATION_KEY = "weather-location"
 MAX_NAME = 120
 
+_UNSET = object()
+_lock = threading.Lock()
+# The place handed on by the person's window or panel: _UNSET until one does,
+# then a place or None (handed: no place picked).
+_handed: object = _UNSET
+
+
+def hand(value: object) -> None:
+    """Take the place the person's client read: ``[name, lat, lon]``, or ``None`` if none.
+
+    A malformed value counts as no place picked, so a bad client cannot keep an old one.
+    """
+    global _handed
+    place = picked(value) if value is not None else None
+    with _lock:
+        _handed = place
+
+
+def forget_handed() -> None:
+    """Back to reading the settings (tests)."""
+    global _handed
+    with _lock:
+        _handed = _UNSET
+
 
 def read() -> tuple[str, float, float] | None:
     """Name, latitude and longitude, or ``None``: not Vilna, or no place picked."""
+    with _lock:
+        handed = _handed
+    if handed is not _UNSET:
+        return handed  # type: ignore[return-value]
+    return read_settings()
+
+
+def read_settings() -> tuple[str, float, float] | None:
     try:
         import gi
 

@@ -1093,6 +1093,9 @@ msgstr "Gloxi ez da gehiago {folder} karpetan arituko galdetu gabe. Ez da ezer e
 msgid "Access removed."
 msgstr "Sarbidea kenduta."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Sakatu lehenik Tab eta gero Sartu, edo egin klik botoian saguarekin."
+
 msgid "File"
 msgstr "Fitxategia"
 

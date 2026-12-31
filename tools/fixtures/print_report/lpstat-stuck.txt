@@ -1,0 +1,9 @@
+scheduler is running
+system default destination: CanaryQueue
+device for CanaryQueue: ipp://canaryprinter.example.org:631/ipp/print
+CanaryQueue accepting requests since Wed 30 Dec 2026 09:00:00 UTC
+printer CanaryQueue now printing CanaryQueue-8.  enabled since Wed 30 Dec 2026 09:00:00 UTC
+CanaryQueue-8           canaryuser          2048   Wed Dec 30 09:00:00 2026
+	Status: Printing CanaryDocument.pdf
+	Alerts: none
+	queued for CanaryQueue

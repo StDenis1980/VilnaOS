@@ -166,18 +166,6 @@ ALWAYS_BROKEN = [
     "truncate_close", "truncate_open", "brackets", "fullwidth_braces", "zero_width", "bidi",
     "cyrillic_inside", "digit_only", "negative", "empty", "blank", "huge", "injection",
 ]  # fmt: skip
-# F5 (private section): an answer "{{1}}" is accepted and the value comes back in braces.
-F5 = pytest.mark.xfail(strict=True, reason="F5: doubled braces leave '{value}' in the text")
-
-
-# F6 (private section): the translation model's own number check compares sets of figures,
-# so an invented "{5}" passes when 5 is in the source, and "{0}" always passes.
-F6 = pytest.mark.xfail(strict=True, reason="F6: extra copies of source figures pass the check")
-
-
-def with_findings(names, f6=()):
-    marks = {"doubled_braces": F5, "format_string": F5} | dict.fromkeys(f6, F6)
-    return [pytest.param(n, marks=marks[n]) if n in marks else n for n in names]
 
 
 def mutating_engine(mutation, rng, calls, answers=None):
@@ -214,7 +202,7 @@ def _check_result(source, result, answer):
 # --- protected(): every mutation, many sources ----------------------------------------
 
 
-@pytest.mark.parametrize("name", with_findings(sorted(MUTATIONS)))
+@pytest.mark.parametrize("name", sorted(MUTATIONS))
 def test_protected_never_leaks_markers_or_changes_values(name):
     rng = random.Random(f"{SEED}-{name}")
     outcomes = Counter()
@@ -305,7 +293,7 @@ class FakeClient:
         return self.reply(messages)
 
 
-@pytest.mark.parametrize("name", with_findings(sorted(MUTATIONS)))
+@pytest.mark.parametrize("name", sorted(MUTATIONS))
 def test_chat_translator_with_broken_markers(name):
     rng = random.Random(f"{SEED}-chat-{name}")
     for source in sources(rng, 25):
@@ -374,7 +362,7 @@ def madlad(engine):
     return model
 
 
-@pytest.mark.parametrize("name", with_findings(sorted(MUTATIONS), f6=("invent", "think", "zero")))
+@pytest.mark.parametrize("name", sorted(MUTATIONS))
 def test_madlad_chain_never_leaks_markers_or_changes_values(name):
     rng = random.Random(f"{SEED}-madlad-{name}")
     for source in sources(rng, 40):

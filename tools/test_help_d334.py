@@ -226,7 +226,9 @@ def test_code_erase_asks_for_the_name_and_the_administrator() -> None:
 
 def test_code_erase_destroys_keys_then_powers_off_or_stays_on() -> None:
     wipe = _read(ROOT / "erase" / "src" / "vilna_erase" / "wipe.py")
-    assert '("cryptsetup", "erase", "--batch-mode", volume.path)' in wipe
+    assert '("cryptsetup", "erase", "--batch-mode", device)' in wipe
+    assert "device = target(volume.path)" in wipe
+    assert "target: Target = block_device" in wipe
     assert '("systemctl", "poweroff", "--force")' in wipe
     assert "Stay on: the person can still copy files and try again." in wipe
     messages = _read(ROOT / "erase" / "src" / "vilna_erase" / "messages.py")

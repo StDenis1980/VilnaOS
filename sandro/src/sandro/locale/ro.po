@@ -1092,6 +1092,9 @@ msgstr "Gloxi nu va mai lucra în {folder} fără să întrebe. Nimic din el nu 
 msgid "Access removed."
 msgstr "Acces eliminat."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Apăsați mai întâi Tab, apoi Enter, sau faceți clic pe buton cu mouse-ul."
+
 msgid "File"
 msgstr "Fișier"
 

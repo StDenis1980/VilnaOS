@@ -212,6 +212,23 @@ def _tool_error(message: str) -> dict:
     return {"content": [{"type": "text", "text": message}], "isError": True}
 
 
+BAD_URL = "the search instance URL must be https with a host"
+
+
+class _Misconfigured:
+    """Stands in for the client when a setting is bad: every search says so."""
+
+    def __init__(self, message: str) -> None:
+        self.message = message
+
+    def web_search(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        return {
+            "available": False,
+            "reason": "bad_configuration",
+            "message": f"Web search is not set up correctly: {self.message}.",
+        }
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vilna-mcp-websearch")
     p.add_argument(
@@ -240,10 +257,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.timeout is not None:
         kwargs["timeout"] = args.timeout
     try:
-        client = Client(**kwargs)
-    except WebSearchError as e:
-        print(f"vilna-mcp-websearch: {e}", file=sys.stderr)
-        return 2
+        client: Client | _Misconfigured = Client(**kwargs)
+    except (WebSearchError, ValueError) as e:
+        # A bad setting must not stop the service: keep serving and say what is wrong.
+        # Only our own fixed messages are shown; a ValueError from parsing the
+        # address could repeat the address itself.
+        message = str(e) if isinstance(e, WebSearchError) else BAD_URL
+        print(f"vilna-mcp-websearch: {message}; web search is off", file=sys.stderr)
+        client = _Misconfigured(message)
     Server(client).serve(sys.stdin, sys.stdout)
     return 0
 

@@ -1218,6 +1218,9 @@ class Conversation:
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         ran_any = False  # a call went to Sandro while answering this message
         read_part = cut_off = False  # not all was read, or not all was said (#1063)
+        # G199: with no content read, the model's words about it are not shown.
+        missing: str | None = None  # the fixed words instead of them
+        got_content = False
         if tools and (paths := file_read.wanted(text)) and tools.can_read():
             # Gloxi reads the file itself: asked, the model sometimes did not call and
             # made the content up (#947).
@@ -1236,15 +1239,20 @@ class Conversation:
                 ran_any = True
                 outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                 self._tool_done(outcome)
+                lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                told = None
                 if outcome.status != "done":
-                    lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
                     told = file_read.unread(path, lang)
+                elif len(paths) == 1:
+                    told = file_read.nothing(path, outcome.result, lang)
+                if told:
                     self.history.append(pending)
                     self.history.append({"role": "assistant", "content": told})
                     self._way("unread_file")
                     yield told
                     return
-                read_part = read_part or outcome.cut
+                got_content = True
+                read_part = read_part or outcome.cut or file_read.partial(outcome.result)
                 content = outcome.for_model
                 if (bill := bill_block.find(outcome.result)) is not None:
                     content = f"{content}\n{bill_block.ASK_SHORT}"
@@ -1255,6 +1263,7 @@ class Conversation:
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             calls: list[ToolCall] = []
             said: list[str] = []
+            held: list[str] = []  # not shown until it is known to be no description
             cut_off = False  # only the last round is the person's answer
             # After a search the model's words lose any address it writes (#774). An
             # address it was given (the help, the question) is not its own invention.
@@ -1298,17 +1307,33 @@ class Conversation:
                     said.append(event)
                     shown = cleaner.feed(event) if cleaner else event
                     if shown and (shown := commands.feed(shown)):
-                        parts.append(shown)
-                        yield shown
+                        if missing:
+                            held.append(shown)
+                        else:
+                            parts.append(shown)
+                            yield shown
             rest = ""
             if cleaner:
                 rest = commands.feed(cleaner.flush())
                 dropped.extend(cleaner.dropped)
             if rest := rest + commands.flush():
-                parts.append(rest)
-                yield rest
+                if missing:
+                    held.append(rest)
+                else:
+                    parts.append(rest)
+                    yield rest
             if self.on_status is not None:
                 self.on_status(None)  # the call is whole: the function runs now
+            if missing and not (calls and offered):
+                told = f"\n\n{missing}" if parts else missing
+                parts.append(told)
+                self._way("unread_file")
+                cut_off = False
+                yield told
+                break
+            for shown in held:  # words before another call, not the answer
+                parts.append(shown)
+                yield shown
             if not calls or tools is None or not offered:
                 break  # in the last round no function was offered: none runs
             names = {d["function"]["name"] for d in offered}
@@ -1377,6 +1402,23 @@ class Conversation:
                             self.refusals.remember(call.name, call.arguments, self.user_turn, text)
                     if outcome.status == "done" and tools.reads_outside(call.name):
                         read = call.name
+                    if (
+                        call.name in file_read.READS
+                        and outcome.path
+                        and file_read.asks(text, outcome.path)
+                    ):
+                        path = outcome.path
+                        lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                        if outcome.status != "done":
+                            told = file_read.unread(path, lang)
+                        else:
+                            told = file_read.nothing(path, outcome.result, lang)
+                        got_content = got_content or told is None
+                        missing = None if got_content else told
+                    elif outcome.status == "done":
+                        missing = None  # a list or a search: the model has something to say
+                    if outcome.status == "done" and call.name in file_read.READS:
+                        read_part = read_part or file_read.partial(outcome.result)
                     if self.recipes:
                         secretary.note_outcome(self.secretary_state, outcome)
                     self._tool_done(outcome)

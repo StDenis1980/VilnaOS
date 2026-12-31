@@ -12,9 +12,11 @@ of REBOOT_METHOD=notify (50-vilna-desktop.conf).
 warns about programs with unsaved work. Nothing restarts by itself.
 
 The same service says when the automatic update has waited two weeks for a
-connection that is not metered (vilna-not-metered), at most once a week,
-with a button that starts vilna-update-now.service. That asks for the
-administrator's password, and the download starts only then.
+connection that is not metered (vilna-not-metered), at most once a week.
+Its button starts vilna-update-size.service, which finds out how much there
+is to download. The person then sees that size and a button that starts
+vilna-update-now.service. Each service asks for the administrator's password,
+and the update starts only after the second button.
 """
 
 from __future__ import annotations
@@ -30,6 +32,8 @@ NOTIFICATIONS = "org.freedesktop.Notifications"
 NOTIFICATIONS_PATH = "/org/freedesktop/Notifications"
 # Written by vilna-not-metered: the time of the first skipped update.
 DEFERRED_MARK = Path("/var/lib/misc/vilna-update-deferred")
+# Written by vilna-update-size.service: "<bytes> <packages>" or "error".
+SIZE_FILE = Path("/run/vilna-update-size")
 DAY = 24 * 60 * 60
 DEFERRED_AFTER = 14 * DAY
 DEFERRED_REPEAT = 7 * DAY
@@ -275,6 +279,190 @@ DEFERRED = {
 }
 
 
+# About the size: the button; title and body while it is checked; title (with
+# the size) and body of the answer; title when there is nothing to do; title
+# and body when the check failed.
+SIZE = {
+    "en": (
+        "Show size",
+        "Checking the size",
+        "This also uses data: some tens of megabytes.",
+        "Update: about {size}",
+        "It takes effect after a restart. If it stops halfway, what is already downloaded is kept.",
+        "Your system is up to date",
+        "Could not check the size",
+        "You can still update now.",
+    ),
+    "uk": (
+        "Показати обсяг",
+        "Перевіряємо обсяг",
+        "Це теж забирає трафік: кілька десятків мегабайтів.",
+        "Оновлення: приблизно {size}",
+        "Воно запрацює після перезапуску. Якщо завантаження обірветься, вже отримане збережеться.",
+        "Система вже оновлена",
+        "Не вдалося дізнатися обсяг",
+        "Ви все одно можете оновити зараз.",
+    ),
+    "es": (
+        "Ver tamaño",
+        "Comprobando el tamaño",
+        "Esto también gasta datos: unas decenas de megabytes.",
+        "Actualización: unos {size}",
+        "Se aplicará al reiniciar. Si se corta, lo ya descargado se conserva.",
+        "El sistema está al día",
+        "No se ha podido comprobar el tamaño",
+        "Puedes actualizar ahora de todos modos.",
+    ),
+    "pl": (
+        "Pokaż rozmiar",
+        "Sprawdzanie rozmiaru",
+        "To także zużywa dane: kilkadziesiąt megabajtów.",
+        "Aktualizacja: około {size}",
+        "Zacznie działać po ponownym uruchomieniu. Po przerwaniu to, co już pobrane, zostaje.",
+        "System jest aktualny",
+        "Nie udało się sprawdzić rozmiaru",
+        "Nadal możesz zaktualizować teraz.",
+    ),
+    "de": (
+        "Größe anzeigen",
+        "Größe wird geprüft",
+        "Auch das verbraucht Datenvolumen: einige Dutzend Megabyte.",
+        "Update: etwa {size}",
+        "Es wird nach einem Neustart wirksam. Bei einem Abbruch bleibt das schon Geladene erhalten.",
+        "Das System ist aktuell",
+        "Größe konnte nicht geprüft werden",
+        "Sie können trotzdem jetzt aktualisieren.",
+    ),
+    "fr": (
+        "Voir la taille",
+        "Vérification de la taille",
+        "Cela consomme aussi des données : quelques dizaines de Mo.",
+        "Mise à jour : environ {size}",
+        "Elle prendra effet après un redémarrage. En cas de coupure, ce qui est déjà téléchargé est conservé.",
+        "Le système est à jour",
+        "Impossible de vérifier la taille",
+        "Vous pouvez quand même mettre à jour.",
+    ),
+    "it": (
+        "Mostra peso",
+        "Controllo delle dimensioni",
+        "Anche questo consuma dati: alcune decine di megabyte.",
+        "Aggiornamento: circa {size}",
+        "Avrà effetto dopo il riavvio. Se si interrompe, ciò che è già scaricato resta.",
+        "Il sistema è aggiornato",
+        "Impossibile controllare le dimensioni",
+        "Puoi comunque aggiornare ora.",
+    ),
+    "ro": (
+        "Vezi mărimea",
+        "Se verifică mărimea",
+        "Și aceasta consumă date: câteva zeci de megaocteți.",
+        "Actualizare: circa {size}",
+        "Va fi aplicată după repornire. Dacă se întrerupe, ce s-a descărcat deja rămâne.",
+        "Sistemul este la zi",
+        "Mărimea nu a putut fi verificată",
+        "Puteți actualiza oricum acum.",
+    ),
+    "cs": (
+        "Zjistit velikost",
+        "Zjišťuje se velikost",
+        "I to spotřebuje data: několik desítek megabajtů.",
+        "Aktualizace: asi {size}",
+        "Projeví se po restartu. Když se přeruší, již stažené zůstane.",
+        "Systém je aktuální",
+        "Velikost se nepodařilo zjistit",
+        "I tak můžete aktualizovat.",
+    ),
+    "lt": (
+        "Rodyti dydį",
+        "Tikrinamas dydis",
+        "Tai taip pat naudoja duomenis: kelias dešimtis megabaitų.",
+        "Atnaujinimas: apie {size}",
+        "Jis įsigalios paleidus iš naujo. Nutrūkus, tai, kas jau atsiųsta, išlieka.",
+        "Sistema atnaujinta",
+        "Nepavyko patikrinti dydžio",
+        "Vis tiek galite atnaujinti dabar.",
+    ),
+    "ca": (
+        "Mostra la mida",
+        "S’està comprovant la mida",
+        "Això també gasta dades: unes desenes de megaoctets.",
+        "Actualització: uns {size}",
+        "S’aplicarà en reiniciar. Si s’interromp, el que ja s’ha baixat es conserva.",
+        "El sistema està al dia",
+        "No s’ha pogut comprovar la mida",
+        "Pots actualitzar ara igualment.",
+    ),
+    "ca@valencia": (
+        "Mostra la mida",
+        "S’està comprovant la mida",
+        "Açò també gasta dades: unes desenes de megaoctets.",
+        "Actualització: uns {size}",
+        "S’aplicarà en reiniciar. Si s’interromp, el que ja s’ha baixat es conserva.",
+        "El sistema està al dia",
+        "No s’ha pogut comprovar la mida",
+        "Pots actualitzar ara igualment.",
+    ),
+    "gl": (
+        "Ver tamaño",
+        "Comprobando o tamaño",
+        "Isto tamén gasta datos: unhas decenas de megabytes.",
+        "Actualización: uns {size}",
+        "Aplicarase ao reiniciar. Se se corta, o xa descargado consérvase.",
+        "O sistema está ao día",
+        "Non se puido comprobar o tamaño",
+        "Podes actualizar agora igualmente.",
+    ),
+    "eu": (
+        "Ikusi tamaina",
+        "Tamaina egiaztatzen",
+        "Honek ere datuak gastatzen ditu: hamarnaka megabyte batzuk.",
+        "Eguneratzea: {size} inguru",
+        "Berrabiarazi ondoren aplikatuko da. Eten bada, deskargatutakoa gordetzen da.",
+        "Sistema eguneratuta dago",
+        "Ezin izan da tamaina egiaztatu",
+        "Hala ere, orain egunera dezakezu.",
+    ),
+    "pt": (
+        "Ver tamanho",
+        "A verificar o tamanho",
+        "Isto também gasta dados: algumas dezenas de megabytes.",
+        "Atualização: cerca de {size}",
+        "Será aplicada depois de reiniciar. Se for interrompida, o que já foi transferido fica guardado.",
+        "O sistema está atualizado",
+        "Não foi possível verificar o tamanho",
+        "Pode atualizar agora na mesma.",
+    ),
+}
+
+# Megabyte and gigabyte as written in the language; the decimal mark is a
+# comma everywhere but in English.
+UNITS = {"uk": ("МБ", "ГБ"), "fr": ("Mo", "Go")}
+
+
+def size_text(size: int, lang: str) -> str:
+    """A download size for a person: whole MB, from 1000 MB in GB."""
+    megabyte, gigabyte = UNITS.get(lang, ("MB", "GB"))
+    millions = (size + 999_999) // 1_000_000
+    if millions < 1000:
+        return f"{millions} {megabyte}"
+    number = f"{size / 1e9:.1f}"
+    return f"{number if lang == 'en' else number.replace('.', ',')} {gigabyte}"
+
+
+def size_answer(text: str, lang: str) -> tuple[str, str, bool]:
+    """Title and body for what vilna-update-size wrote, and whether to offer
+    the update."""
+    _, _, _, about, about_body, current, failed, failed_body = SIZE[lang]
+    fields = text.split()
+    if len(fields) != 2 or not all(field.isdecimal() for field in fields):
+        return failed, failed_body, True
+    size, packages = map(int, fields)
+    if not packages:
+        return current, "", False
+    return about.format(size=size_text(size, lang)), about_body, True
+
+
 def language(environment: dict[str, str]) -> str:
     """The key of TEXT for the message language of this environment."""
     locale = next(
@@ -365,6 +553,9 @@ def main() -> int:
     # The id of the notice on screen: a newer one replaces it.
     shown = 0
     waiting = 0
+    checking = False
+    # The last notice with a button: title, body and actions.
+    offered: tuple[str, str, list[str]] = ("", "", [])
     state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
     said = Path(state) / "vilna-update-deferred-said"
     last_said = stored_time(said)
@@ -392,16 +583,21 @@ def main() -> int:
             return 0
         return reply.unpack()[0]
 
+    def offer(replaces: int, title: str, body: str, actions: list[str]) -> int:
+        nonlocal waiting, offered
+        offered = (title, body, actions)
+        waiting = notify(replaces, "software-update-urgent-symbolic", title, body, actions)
+        return waiting
+
     def check_deferred() -> bool:
         nonlocal waiting, last_said
         since = stored_time(DEFERRED_MARK)
         now = time.time()
         # Only while metered: otherwise the timer updates by itself.
         if since and deferred_due(since, last_said, now) and metered(system, Gio, GLib):
-            title, body, button, _, _ = DEFERRED[lang()]
-            actions = ["update", button, "later", TEXT[lang()][3]]
-            waiting = notify(waiting, "software-update-urgent-symbolic", title, body, actions)
-            if waiting:
+            title, body, _, _, _ = DEFERRED[lang()]
+            actions = ["size", SIZE[lang()][0], "later", TEXT[lang()][3]]
+            if offer(waiting, title, body, actions):
                 last_said = now
                 try:
                     said.parent.mkdir(parents=True, exist_ok=True)
@@ -410,7 +606,7 @@ def main() -> int:
                     print(f"vilna-update-notice: {error}", file=sys.stderr)
         return True  # again in an hour
 
-    def update_now() -> None:
+    def start(unit: str) -> bool:
         try:
             # polkit asks for the password before the unit starts.
             system.call_sync(
@@ -418,7 +614,7 @@ def main() -> int:
                 "/org/freedesktop/systemd1",
                 "org.freedesktop.systemd1.Manager",
                 "StartUnit",
-                GLib.Variant("(ss)", ("vilna-update-now.service", "replace")),
+                GLib.Variant("(ss)", (unit, "replace")),
                 None,
                 Gio.DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION,
                 5 * 60 * 1000,
@@ -426,9 +622,50 @@ def main() -> int:
             )
         except GLib.Error as error:
             print(f"vilna-update-notice: {error.message}", file=sys.stderr)
+            # Cancelled, or the password took longer than systemd waits for
+            # polkit (about 25 s): the click has removed the notice, so put
+            # it back. A password accepted late is remembered for a while.
+            offer(0, *offered)
+            return False
+        return True
+
+    def update_now() -> None:
+        if start("vilna-update-now.service"):
+            _, _, _, title, body = DEFERRED[lang()]
+            notify(0, "software-update-available-symbolic", title, body, [])
+
+    def check_size() -> None:
+        nonlocal checking
+        asked = time.time()
+        if checking or not start("vilna-update-size.service"):
             return
-        _, _, _, title, body = DEFERRED[lang()]
-        notify(0, "software-update-available-symbolic", title, body, [])
+        checking = True
+        _, title, body, _, _, _, _, _ = SIZE[lang()]
+        number = notify(0, "software-update-available-symbolic", title, body, [])
+
+        def answered() -> bool:
+            nonlocal checking
+            try:
+                new = SIZE_FILE.stat().st_mtime >= asked - 1
+                text = SIZE_FILE.read_text(encoding="ascii") if new else ""
+            except (OSError, ValueError):
+                text = ""
+            if not text:
+                if time.time() - asked < 16 * 60:
+                    return True  # look again
+                text = "error"
+            checking = False
+            title, body, can_update = size_answer(text, lang())
+            actions = []
+            if can_update:
+                actions = ["update", DEFERRED[lang()][2], "later", TEXT[lang()][3]]
+            if actions:
+                offer(number, title, body, actions)
+            else:
+                notify(number, "software-update-available-symbolic", title, body, [])
+            return False
+
+        GLib.timeout_add_seconds(2, answered)
 
     def show(_bus, _sender, _path, _iface, _signal, params, *_data) -> None:
         nonlocal shown
@@ -444,6 +681,9 @@ def main() -> int:
 
     def clicked(_bus, _sender, _path, _iface, _signal, params, *_data) -> None:
         number, action = params.unpack()
+        if number == waiting and action == "size":
+            check_size()
+            return
         if number == waiting and action == "update":
             update_now()
             return

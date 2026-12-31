@@ -1092,6 +1092,9 @@ msgstr "Gloxi nebedirbs aplanke {folder} nepaklaususi. Niekas jame neištrinama.
 msgid "Access removed."
 msgstr "Prieiga panaikinta."
 
+msgid "Press Tab first, then Enter, or click the button with the mouse."
+msgstr "Pirmiausia paspauskite Tab, tada Enter arba spustelėkite mygtuką pele."
+
 msgid "File"
 msgstr "Failas"
 
