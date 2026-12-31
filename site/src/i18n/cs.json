@@ -389,7 +389,7 @@
   "home_linux": "Už máte Linux? <a href=\"{{gloxi_url}}#install\">Vyzkoušejte Gloxi hned</a>",
   "home_chat_label": "Ukázkový rozhovor",
   "home_chat_q": "Zapni tmavý motiv",
-  "home_chat_a": "Zapnul jsem tmavý motiv. Jestli chcete, vrátím ho zpět.",
+  "home_chat_a": "Zapnula jsem tmavý motiv. Jestli chcete, vrátím ho zpět.",
   "home_cases_h": "Zní to povědomě?",
   "home_yes_h": "Vyzkoušejte teď, pokud",
   "home_yes_1": "máte počítač s Linuxem a GNOME;",
