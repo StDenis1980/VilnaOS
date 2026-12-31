@@ -15,6 +15,10 @@ RuntimeDirectory=vilna-mcp-apps-mine/%i
 RuntimeDirectoryMode=0750
 # The list stays for the tool after this unit has finished.
 RuntimeDirectoryPreserve=yes
+# It runs as the person with the group vilna-apps: Python must load nothing
+# from their home (~/.local/lib, .pth files), or their own code would get that
+# group and read other people's lists.
+Environment=PYTHONNOUSERSITE=1
 ExecStart=/usr/bin/vilna-mcp-apps --write-user-apps /run/vilna-mcp-apps-mine/%i/apps
 TimeoutStartSec=20
 
