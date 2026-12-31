@@ -425,5 +425,9 @@
   "home_permission_h": "Nic bez vašeho svolení",
   "home_permission_p": "Mezi Gloxi a počítačem stojí bezpečnostní vrstva. Riskantní akce počká, dokud neřeknete „ano“. Vidíte, co se stalo, a můžete to vrátit, když si to rozmyslíte.",
   "home_try_h": "První kroky",
-  "home_try_p": "Prvním krokem je <strong>Gloxi 0.2 preview</strong>: asistent jako aplikace pro jakýkoli Linux s GNOME. Balíček pro testery je dostupný od 13. prosince 2026. Samotná Vilna OS přijde v roce 2027, nejprve jako uzavřená zkouška v malé skupině."
+  "home_try_p": "Prvním krokem je <strong>Gloxi 0.2 preview</strong>: asistent jako aplikace pro jakýkoli Linux s GNOME. Balíček pro testery je dostupný od 13. prosince 2026. Samotná Vilna OS přijde v roce 2027, nejprve jako uzavřená zkouška v malé skupině.",
+  "preinstall_h": "Zkontrolujte před instalací Vilna",
+  "preinstall_erase": "Zkontrolujte, který disk vybíráte. Pokud zvolíte smazání celého disku, smaže se vše, co na něm je.",
+  "preinstall_backup": "Nejprve zkopírujte vše, co potřebujete, na jiný disk nebo na USB flash disk.",
+  "preinstall_bitlocker": "Pokud si ponecháte Windows zašifrovaný pomocí BitLockeru, nejprve si uložte obnovovací klíč BitLockeru: po instalaci Vilna si o něj Windows může říct. Klíč bývá ve vašem účtu Microsoft; na pracovním počítači se obraťte na správce."
 }
