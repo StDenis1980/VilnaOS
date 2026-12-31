@@ -209,6 +209,15 @@ msgstr "Xarxes Wi-Fi"
 msgid "Look for networks again"
 msgstr "Torna a cercar xarxes"
 
+msgid "Look for disks again"
+msgstr "Torna a cercar discos"
+
+msgid "Disks found: {count}"
+msgstr "Discos trobats: {count}"
+
+msgid "No disks found."
+msgstr "No s'ha trobat cap disc."
+
 msgid "No Wi-Fi networks found."
 msgstr "No s'ha trobat cap xarxa Wi-Fi."
 
