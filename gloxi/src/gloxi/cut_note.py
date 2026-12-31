@@ -10,63 +10,65 @@ the model cannot be asked to report what it did not see.
 
 from __future__ import annotations
 
-# (only the beginning was read, the answer was cut off)
+# (only parts were read, the answer was cut off)
 _NOTES = {
     "en": (
-        "Note: the text the program returned is too long, so I read only its beginning.",
+        "Note: the text the program returned is too long, so I read only parts of it.",
         "Note: my answer was cut off, it did not fit. Ask about a smaller part.",
     ),
     "uk": (
-        "Зауважте: текст від програми задовгий, тому прочитано лише його початок.",
+        "Зауважте: текст від програми задовгий, тому прочитано лише його частини.",
         "Зауважте: відповідь обірвано, вона не вмістилася. Запитайте про меншу частину.",
     ),
     "es": (
-        "Nota: el texto que devolvió el programa es demasiado largo, solo he leído el principio.",
+        "Nota: el texto que devolvió el programa es demasiado largo, solo he leído algunas partes.",
         "Nota: mi respuesta se ha cortado, no cabía. Pregunta por una parte más pequeña.",
     ),
     "pl": (
-        "Uwaga: tekst z programu jest za długi, więc przeczytany został tylko jego początek.",
+        "Uwaga: tekst z programu jest za długi, więc przeczytane zostały tylko jego fragmenty.",
         "Uwaga: odpowiedź została ucięta, nie zmieściła się. Zapytaj o mniejszą część.",
     ),
     "de": (
-        "Hinweis: Der Text des Programms ist zu lang, ich habe nur den Anfang gelesen.",
+        "Hinweis: Der Text des Programms ist zu lang, ich habe nur Teile davon gelesen.",
         "Hinweis: Meine Antwort wurde abgeschnitten, sie passte nicht. Fragen Sie nach einem "
         "kleineren Teil.",
     ),
     "fr": (
-        "Remarque : le texte renvoyé par le programme est trop long, je n'en ai lu que le début.",
+        "Remarque : le texte renvoyé par le programme est trop long, "
+        "je n'en ai lu que des extraits.",
         "Remarque : ma réponse a été coupée, elle ne tenait pas. Demandez une partie plus courte.",
     ),
     "it": (
-        "Nota: il testo restituito dal programma è troppo lungo, ne ho letto solo l'inizio.",
+        "Nota: il testo restituito dal programma è troppo lungo, ne ho letto solo alcune parti.",
         "Nota: la mia risposta è stata troncata, non ci stava. Chiedi una parte più piccola.",
     ),
     "ro": (
-        "Notă: textul primit de la program este prea lung, am citit doar începutul.",
+        "Notă: textul primit de la program este prea lung, am citit doar unele părți.",
         "Notă: răspunsul meu a fost tăiat, nu a încăput. Întreabă despre o parte mai mică.",
     ),
     "cs": (
-        "Poznámka: text od programu je příliš dlouhý, takže byl přečten jen jeho začátek.",
+        "Poznámka: text od programu je příliš dlouhý, takže byly přečteny jen jeho části.",
         "Poznámka: moje odpověď byla useknuta, nevešla se. Zeptejte se na menší část.",
     ),
     "lt": (
-        "Pastaba: programos grąžintas tekstas per ilgas, perskaičiau tik jo pradžią.",
+        "Pastaba: programos grąžintas tekstas per ilgas, perskaičiau tik jo dalis.",
         "Pastaba: mano atsakymas nutrūko, jis netilpo. Paklauskite apie mažesnę dalį.",
     ),
     "ca": (
-        "Nota: el text que ha retornat el programa és massa llarg, només n'he llegit el principi.",
+        "Nota: el text que ha retornat el programa és massa llarg, "
+        "només n'he llegit algunes parts.",
         "Nota: la meva resposta s'ha tallat, no hi cabia. Pregunta per una part més petita.",
     ),
     "gl": (
-        "Nota: o texto que devolveu o programa é demasiado longo, só lin o comezo.",
+        "Nota: o texto que devolveu o programa é demasiado longo, só lin algunhas partes.",
         "Nota: a miña resposta cortouse, non cabía. Pregunta por unha parte máis pequena.",
     ),
     "eu": (
-        "Oharra: programak itzulitako testua luzeegia da, hasiera baino ez dut irakurri.",
+        "Oharra: programak itzulitako testua luzeegia da, zati batzuk baino ez ditut irakurri.",
         "Oharra: nire erantzuna moztu egin da, ez zen sartzen. Galdetu zati txikiago bati buruz.",
     ),
     "pt": (
-        "Nota: o texto devolvido pelo programa é demasiado longo, li apenas o início.",
+        "Nota: o texto devolvido pelo programa é demasiado longo, li apenas algumas partes.",
         "Nota: a minha resposta foi cortada, não cabia. Pergunte sobre uma parte mais pequena.",
     ),
 }
