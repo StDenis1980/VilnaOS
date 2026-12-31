@@ -55,7 +55,7 @@ python3 image/tools/update_gate.py --image Vilna.x86_64-<версія>.qcow2 --o
 
 ## Що лишилось
 
-- Установлення з Live ISO (S1) не автоматизоване: ворота беруть готовий OEM-образ.
+- Ворота беруть готовий OEM-образ. Установлення з Live ISO із Secure Boot перевіряє окремий прогін: [`install-gate.md`](install-gate.md).
 - Ворота не перевіряють `sandro-agent` у домені SELinux користувацької сесії (issue #611).
 
 ## Не перевірено
