@@ -1,10 +1,17 @@
 -------------------------------------------------------------------
-Thu Dec 31 04:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Thu Dec 31 05:25:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Gloxi counts the tokens of a request with the model's own tokenizer before
   every call to the local model and keeps room for the answer. A text that is
   too long is given as word-for-word excerpts chosen for the question
   (VilnaOS #1063).
+
+-------------------------------------------------------------------
+Thu Dec 31 04:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- "What can I use to trim a video?" asks the store for a program, in the
+  languages of the store search. When no app fits, Gloxi says so and lists
+  apps that only share some words as such.
 
 -------------------------------------------------------------------
 Thu Dec 31 03:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

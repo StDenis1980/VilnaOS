@@ -25,6 +25,7 @@ from typing import Protocol
 
 from vilna_mcp_apps import purposes as purpose_words
 from vilna_mcp_apps.appstream import Component, is_app_id
+from vilna_mcp_apps.textindex import TextIndex
 
 # Flathub, and Vilna's own Flatpak repository (ADR 0024, `vilna.flatpakrepo`).
 ALLOWED_REMOTES = ("flathub", "vilna")
@@ -213,6 +214,9 @@ def _in(word: str, text: str) -> bool:
     return re.search(r"(?<!\w)" + re.escape(word), text) is not None
 
 
+MAX_CLOSE = 3
+
+
 @dataclass
 class Apps:
     backend: Backend
@@ -220,6 +224,7 @@ class Apps:
     hidden: frozenset[str] = frozenset()  # apps the store does not show (ADR 0037 p. 11)
     _catalogue: dict[str, dict[str, Component]] | None = None
     _unreadable: dict[str, Exception] = field(default_factory=dict)
+    _index: TextIndex | None = None
 
     # ------------------------------------------------------------ helpers
 
@@ -312,7 +317,11 @@ class Apps:
         summary or keywords, or when it serves a purpose the query names in one of
         the 15 languages (``purposes``). An app named exactly so comes first, then
         the installed ones, «Рекомендовано Vilna» (ADR 0012, section 6), then apps verified on
-        Flathub, then the rest. Apps the store hides are not offered.
+        Flathub, then the rest; among equals the better fit of the words (BM25)
+        goes first. Apps the store hides are not offered.
+
+        When no app fits, ``close`` may name a few that share only some words with
+        the request. They are not answers to it and are never mixed into ``apps``.
         """
         said = query.casefold().split()
         if not said or len(query) > MAX_QUERY_CHARS:
@@ -327,7 +336,11 @@ class Apps:
         installed = set(self._installed())
         hits = []
         seen: set[str] = set()
-        for remote, components in self.catalogue().items():
+        catalogue = self.catalogue()
+        if self._index is None:
+            self._index = TextIndex((r, c) for r, cs in catalogue.items() for c in cs.values())
+        fit = self._index.rank(telling)
+        for remote, components in catalogue.items():
             for c in components.values():
                 if c.id in seen or c.id in self.hidden:
                     continue
@@ -341,10 +354,31 @@ class Apps:
                     # What the person has already comes before what they could get.
                     rank = (name != exact, c.id not in installed, c.id not in self.picks)
                     rank += (not verified,)
-                    hits.append((rank, not in_name, not by_words, name, remote, c))
-        hits.sort(key=lambda h: h[:4])
+                    score = fit.get((remote, c.id), 0.0)
+                    hits.append((rank, not in_name, not by_words, score, name, remote, c))
+        hits.sort(key=lambda h: h[:5])
         apps = [self._entry(r, c, installed, language) for *_, r, c in hits[:limit]]
-        return {"apps": apps, "more": max(0, len(hits) - limit)}
+        result = {"apps": apps, "more": max(0, len(hits) - limit)}
+        if not apps:
+            result["close"] = self._close(telling, installed, language)
+        return result
+
+    def _close(self, telling: list[str], installed: set[str], language: str) -> list[dict]:
+        """Apps that share some words with a request that none of them fits.
+
+        Only for a request of two words or more (one word that found nothing has
+        nothing to share), and only by words long enough to say something.
+        """
+        long = [w for w in telling if len(w) >= 4]
+        if len(telling) < 2 or not long or self._index is None:
+            return []
+        found: dict[str, tuple[str, Component]] = {}
+        for (remote, app_id), _ in sorted(self._index.rank(long).items(), key=lambda s: s[1]):
+            if app_id not in self.hidden:
+                found.setdefault(app_id, (remote, self.catalogue()[remote][app_id]))
+            if len(found) == MAX_CLOSE:
+                break
+        return [self._entry(r, c, installed, language) for r, c in found.values()]
 
     def describe(self, app_id: str, remote: str | None = None, language: str = "") -> dict:
         """Everything the Sandro dialog shows before an install (ADR 0012, section 5)."""

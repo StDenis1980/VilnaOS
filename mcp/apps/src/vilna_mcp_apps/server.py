@@ -65,7 +65,9 @@ TOOLS = [
     _tool(
         "search",
         "Find apps on Flathub and in Vilna's repository. Apps from «Recommended by "
-        "Vilna» come first (field pick); suggest those before any other.",
+        "Vilna» come first (field pick); suggest those before any other. When apps is "
+        "empty, close may list apps that share only some words: say there is no such "
+        "app and never present them as doing what was asked.",
         {
             "query": {"type": "string", "description": "What the app is for, or its name"},
             "limit": {"type": "integer", "minimum": 1, "maximum": MAX_RESULTS},

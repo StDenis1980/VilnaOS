@@ -126,3 +126,40 @@ def test_the_narrower_purpose_wins_over_games_and_documents():
     assert [p.name for p in purposes("гру в шахи")] == ["chess"]
     assert [p.name for p in purposes("escanear documentos")] == ["scanning"]
     assert [p.name for p in purposes("для читання книжок")] == ["e-books"]
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["обрізати відео", "склеїти ролик", "trim a video", "recortar un vídeo", "przyciąć wideo",
+     "couper une vidéo", "vaizdo įrašą apkirpti", "bideoa moztu"],
+)  # fmt: skip
+def test_cutting_a_video_is_video_editing(query):
+    assert set(found(query)) == {"Cut", "CutPlus"}
+
+
+def test_compressing_a_video_is_not_an_archive():
+    assert [p.name for p in purposes("стиснути відео")] == ["video conversion"]
+
+
+def test_what_only_shares_words_is_kept_apart_from_answers():
+    apps = Apps(MemoryBackend({"flathub": CATALOGUE}), hidden=frozenset({"org.x.CutPlus"}))
+    result = apps.search("artists theremin")
+    assert result["apps"] == []
+    assert [a["name"] for a in result["close"]] == ["Easel"]
+    assert "close" not in apps.search("chess")
+    assert apps.search("theremin")["close"] == []
+
+
+def test_among_equals_the_app_whose_name_fits_better_comes_first():
+    catalogue = [
+        app("org.x.A", "Alpha", "Organise your recipes and also a little cooking"),
+        app("org.x.Z", "Zeta", "Cooking recipes", keywords=("recipes", "cooking")),
+    ]
+    apps = Apps(MemoryBackend({"flathub": catalogue}))
+    assert [a["name"] for a in apps.search("cooking recipes")["apps"]] == ["Zeta", "Alpha"]
+
+
+@pytest.mark.parametrize("query", ['" OR *', 'NEAR( "a', "відео AND NOT"])
+def test_the_index_reads_no_query_syntax(query):
+    apps = Apps(MemoryBackend({"flathub": CATALOGUE}))
+    assert apps.search(query)["apps"] == []
