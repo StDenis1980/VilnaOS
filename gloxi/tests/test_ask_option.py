@@ -104,7 +104,9 @@ def test_ask_submits_trimmed_and_cut(monkeypatch):
     assert app.calls == [("activate",), ("activate",)]
 
 
-@pytest.mark.parametrize("options", [{}, {"ask": "?"}, {"toggle": True}, {"vpn": True}, {"window": True}])
+@pytest.mark.parametrize(
+    "options", [{}, {"ask": "?"}, {"toggle": True}, {"vpn": True}, {"window": True}]
+)
 def test_in_a_childs_account_every_launch_only_explains(monkeypatch, options):
     shell = FakeShell()
     monkeypatch.setattr(window.vilna_shell, "connect", lambda: shell)
