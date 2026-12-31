@@ -678,6 +678,14 @@ class Conversation:
         """The grant to check calls against, or None when nothing has to be asked."""
         return self.permission if self.network_live_data == "ask" else None
 
+    def may_fetch(self, scope: str) -> bool:
+        """Whether live data of ``scope`` may go out with no question to the person:
+        what Gloxi does on a schedule never asks and never goes past their switch."""
+        if net_live.hides_live_tools(self.network_live_data):
+            return False
+        gate = self._gate()
+        return gate is None or gate.allowed(scope)
+
     def _question(self, scope: str, text: str) -> str:
         """Ask for ``scope`` in the language of ``text``, and remember what waits for it."""
         self._asking = (scope, text)
@@ -1172,6 +1180,17 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
+        # Before the tidy flow: "every Friday tidy Downloads" sets a weekly offer.
+        if self.schedule and not (paths or bare) and schedule_mod.wants(text):
+            told = schedule_mod.handle(
+                self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
+            )
+            if told:
+                self._way("schedule")
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
+                yield told
+                return
         if flows and self.freelance_recipes and freelance.wants(tools, text):
             # Before the tidy flow: "collect the receipts in Downloads for the accountant".
             self._way("freelance")
@@ -1228,17 +1247,6 @@ class Conversation:
                     yield piece
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": "".join(parts)})
-                return
-        if self.schedule and not (paths or bare) and schedule_mod.wants(text):
-            told = schedule_mod.handle(
-                self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
-            )
-            if told:
-                self._way("schedule")
-                parts.append(told)
-                yield told
-                self.history.append(pending)
-                self.history.append({"role": "assistant", "content": told})
                 return
         if flows and self.morning_digest and morning_digest.wants(tools, text):
             self._way("morning_digest")

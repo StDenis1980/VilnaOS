@@ -32,8 +32,15 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
-from gloxi import morning_digest
-from gloxi.tools import _fold, _folded_words, _has
+from gloxi import morning_digest, tidy_flow
+from gloxi.tools import (
+    REMINDERS_TOOL,
+    WEATHER_TOOL,
+    _fold,
+    _folded_words,
+    _has,
+    plain_line,
+)
 
 FILE_NAME = "schedule.json"
 # A digest missed because the computer was off is still told until this hour
@@ -171,7 +178,7 @@ _WORDS = frozenset(
     sicherung sicherungen montag dienstag mittwoch donnerstag freitag samstag sonntag
 
     heures calmes silence de à h et ne pas me dérange déranger envoie notifications le la les
-    week end préviens moi aussi désactive arrête annule chaque semaine hebdomadaire vérifie
+    week end préviens moi aussi désactive arrête annule chaque semaine hebdomadaire vérifie des
     vérification disque sauvegarde sauvegardes lundi mardi mercredi jeudi vendredi samedi
     dimanche
 
@@ -180,15 +187,40 @@ _WORDS = frozenset(
     controllo settimanale il i dei del disco backup lunedì martedì mercoledì giovedì venerdì
     sabato domenica
 
-    das às ao e não incomodes incomodar sem notificações fim semana avisa também desativa
+    das às ao e não incomodes incomodar sem notificações fim semana avisa também desativa toda
     cancela todas as semanas verifica verificação semanal o cópias segunda terça quarta quinta
     sexta feira
 
     hores silenci els les no em molestis molestar sense notificacions cap setmana avisa també
     desactiva cada comprova comprovació setmanal disc còpies cancel m dilluns dimarts dimecres
     dijous divendres dissabte diumenge
+
+    завантаження завантажень завантаженнях завантаженні пропонуй пропонувати запропонуй
+    розібрати розбери прибирання прибирати прибери щотижневе тек теки
+
+    downloads download folder suggest offer propose tidy tidying up clean cleaning sort sorting
+
+    descargas descarga propón proponer sugiere ordenar ordena limpiar limpieza carpeta
+
+    pobrane pobranych pobranymi zaproponuj proponuj posprzątać posprzątaj porządki porządek
+
+    schlage schlag vor vorschlagen aufräumen aufzuräumen aufräumens wöchentliches der die
+    angebot ordner
+
+    téléchargements téléchargement propose proposer ranger range rangement dossier
+
+    download scaricati proponi proporre riordinare riordina riordino
+
+    transferências transferencia sugere sugerir propõe organizar organiza limpeza arrumar pasta
+
+    baixades proposa proposar suggereix endreçar endreça neteja carpeta
     """
     ).split()
+)
+_DOWNLOADS = _rx(rf"\b({'|'.join(tidy_flow.DOWNLOAD_STEMS)})")
+_TIDY = _rx(
+    rf"\b({'|'.join(tidy_flow.TIDY_STEMS)}|пропон|запропон|suggest|offer|propos|propon|propo"
+    r"|zaproponuj|vorschl|schlag|sugg|suger|porzad|posprz|rangement|limpiez|limpeza|riordin)"
 )
 _EVERY_DAY = _rx(r"щодня|щоночі|кожн|every|daily|cada|codziennie|jede|chaque|ogni|todos|todas")
 _CHECK_AT = time(10, 0)  # a weekly check asked for without a day or a time: Monday, 10:00
@@ -494,10 +526,198 @@ for _code, _more in _MORE.items():
     SAY[_code].update(_more)
 
 
+# The day card and the weekly offer to tidy Downloads.
+_CARD: dict[str, dict[str, str]] = {
+    "uk": {
+        "weather": "Погода{place}: {low}…{high} °C.",
+        "rain": "Ймовірність опадів: {rain} %.",
+        "weather_off": "Погоду не показую: ще немає твого дозволу на інтернет.",
+        "due": "Нагадування на сьогодні й два наступні дні:",
+        "tidy_set": (
+            "Гаразд, раз на тиждень ({day}, {time}) запропоную розібрати «Завантаження»; "
+            "без твоєї згоди нічого не переміщу. Вимкнути: «скасуй щотижневе прибирання "
+            "завантажень»."
+        ),
+        "tidy_off": "Щотижневу пропозицію прибрати «Завантаження» вимкнено.",
+        "tidy_none": "Такої щотижневої пропозиції й не було.",
+        "tidy_offer": (
+            "У «Завантаженнях» є що розкласти по теках (файлів: {n}). Нічого не "
+            "переміщено. Щоб зробити це, напиши «розбери завантаження»."
+        ),
+        "tidy_access": (
+            "Щоб пропонувати прибирання, мені потрібен доступ до «Завантажень»: напиши "
+            "«розбери завантаження»."
+        ),
+    },
+    "en": {
+        "weather": "Weather{place}: {low}…{high} °C.",
+        "rain": "Chance of rain: {rain}%.",
+        "weather_off": "No weather: you have not yet allowed me to use the internet.",
+        "due": "Reminders for today and the next two days:",
+        "tidy_set": (
+            "Done: once a week ({day}, {time}) I will offer to tidy Downloads; nothing "
+            'moves without your yes. Turn it off: "stop the weekly Downloads tidy".'
+        ),
+        "tidy_off": "The weekly offer to tidy Downloads is off.",
+        "tidy_none": "There was no such weekly offer.",
+        "tidy_offer": (
+            "There are files in Downloads I can sort into folders ({n}). Nothing was "
+            'moved. To do it, say "tidy up Downloads".'
+        ),
+        "tidy_access": ('To offer a tidy-up I need access to Downloads: say "tidy up Downloads".'),
+    },
+    "es": {
+        "weather": "Tiempo{place}: {low}…{high} °C.",
+        "rain": "Probabilidad de lluvia: {rain} %.",
+        "weather_off": "Sin el tiempo: aún no me has permitido usar internet.",
+        "due": "Recordatorios de hoy y los dos días siguientes:",
+        "tidy_set": (
+            "Hecho: una vez por semana ({day}, {time}) te propondré ordenar Descargas; "
+            "nada se mueve sin tu sí. Para quitarlo: «cancela la limpieza semanal de "
+            "descargas»."
+        ),
+        "tidy_off": "La propuesta semanal de ordenar Descargas está desactivada.",
+        "tidy_none": "No había esa propuesta semanal.",
+        "tidy_offer": (
+            "En Descargas hay archivos que puedo ordenar en carpetas ({n}). No se ha "
+            "movido nada. Para hacerlo, di «ordena las descargas»."
+        ),
+        "tidy_access": (
+            "Para proponerte la limpieza necesito acceso a Descargas: di «ordena las descargas»."
+        ),
+    },
+    "pl": {
+        "weather": "Pogoda{place}: {low}…{high} °C.",
+        "rain": "Szansa opadów: {rain}%.",
+        "weather_off": "Bez pogody: nie pozwoliłeś jeszcze na internet.",
+        "due": "Przypomnienia na dziś i dwa kolejne dni:",
+        "tidy_set": (
+            "Dobrze: raz w tygodniu ({day}, {time}) zaproponuję porządek w Pobranych; "
+            "bez zgody nic nie przeniosę. Wyłączenie: „anuluj cotygodniowe porządki w "
+            "pobranych”."
+        ),
+        "tidy_off": "Cotygodniowa propozycja porządków jest wyłączona.",
+        "tidy_none": "Nie było takiej cotygodniowej propozycji.",
+        "tidy_offer": (
+            "W Pobranych są pliki do ułożenia w folderach ({n}). Nic nie przeniesiono. "
+            "Aby to zrobić, napisz „posprzątaj pobrane”."
+        ),
+        "tidy_access": (
+            "Aby proponować porządki, potrzebuję dostępu do Pobranych: napisz „posprzątaj pobrane”."
+        ),
+    },
+    "de": {
+        "weather": "Wetter{place}: {low}…{high} °C.",
+        "rain": "Regenwahrscheinlichkeit: {rain} %.",
+        "weather_off": "Kein Wetter: du hast das Internet noch nicht erlaubt.",
+        "due": "Erinnerungen für heute und die zwei nächsten Tage:",
+        "tidy_set": (
+            "Gut: einmal pro Woche ({day}, {time}) biete ich an, die Downloads "
+            "aufzuräumen; ohne dein Ja wird nichts verschoben. Ausschalten: "
+            "„wöchentliches Aufräumen der Downloads abbestellen“."
+        ),
+        "tidy_off": "Das wöchentliche Angebot zum Aufräumen ist aus.",
+        "tidy_none": "Es gab kein solches wöchentliches Angebot.",
+        "tidy_offer": (
+            "In Downloads liegen Dateien, die ich in Ordner sortieren kann ({n}). Nichts "
+            "wurde verschoben. Dafür sage „Downloads aufräumen“."
+        ),
+        "tidy_access": (
+            "Um das Aufräumen anzubieten, brauche ich Zugriff auf Downloads: sage "
+            "„Downloads aufräumen“."
+        ),
+    },
+    "fr": {
+        "weather": "Météo{place} : {low}…{high} °C.",
+        "rain": "Risque de pluie : {rain} %.",
+        "weather_off": "Pas de météo : tu n'as pas encore autorisé internet.",
+        "due": "Rappels d'aujourd'hui et des deux jours suivants :",
+        "tidy_set": (
+            "C'est fait : une fois par semaine ({day}, {time}), je proposerai de ranger "
+            "Téléchargements ; rien ne bouge sans ton accord. Pour l'arrêter : « arrête "
+            "le rangement hebdomadaire des téléchargements »."
+        ),
+        "tidy_off": "La proposition hebdomadaire de rangement est désactivée.",
+        "tidy_none": "Il n'y avait pas de telle proposition hebdomadaire.",
+        "tidy_offer": (
+            "Il y a des fichiers à ranger dans Téléchargements ({n}). Rien n'a été "
+            "déplacé. Pour le faire, dis « range les téléchargements »."
+        ),
+        "tidy_access": (
+            "Pour proposer le rangement, il me faut l'accès à Téléchargements : dis « "
+            "range les téléchargements »."
+        ),
+    },
+    "it": {
+        "weather": "Meteo{place}: {low}…{high} °C.",
+        "rain": "Probabilità di pioggia: {rain}%.",
+        "weather_off": "Niente meteo: non mi hai ancora permesso di usare internet.",
+        "due": "Promemoria di oggi e dei due giorni seguenti:",
+        "tidy_set": (
+            "Fatto: una volta a settimana ({day}, {time}) proporrò di riordinare "
+            "Scaricati; senza il tuo sì non sposto nulla. Per toglierlo: «annulla il "
+            "riordino settimanale dei download»."
+        ),
+        "tidy_off": "La proposta settimanale di riordino è disattivata.",
+        "tidy_none": "Non c'era nessuna proposta settimanale.",
+        "tidy_offer": (
+            "In Scaricati ci sono file da ordinare in cartelle ({n}). Non è stato "
+            "spostato nulla. Per farlo, di' «riordina i download»."
+        ),
+        "tidy_access": (
+            "Per proporre il riordino mi serve l'accesso a Scaricati: di' «riordina i download»."
+        ),
+    },
+    "pt": {
+        "weather": "Tempo{place}: {low}…{high} °C.",
+        "rain": "Probabilidade de chuva: {rain}%.",
+        "weather_off": "Sem meteorologia: ainda não me deixaste usar a internet.",
+        "due": "Lembretes de hoje e dos dois dias seguintes:",
+        "tidy_set": (
+            "Feito: uma vez por semana ({day}, {time}) proponho arrumar as "
+            "Transferências; nada é movido sem o teu sim. Para tirar: «cancela a limpeza "
+            "semanal das transferências»."
+        ),
+        "tidy_off": "A proposta semanal de arrumação está desativada.",
+        "tidy_none": "Não havia essa proposta semanal.",
+        "tidy_offer": (
+            "Há ficheiros nas Transferências que posso separar em pastas ({n}). Nada foi "
+            "movido. Para o fazer, diz «organiza as transferências»."
+        ),
+        "tidy_access": (
+            "Para propor a arrumação preciso de acesso às Transferências: diz «organiza "
+            "as transferências»."
+        ),
+    },
+    "ca": {
+        "weather": "El temps{place}: {low}…{high} °C.",
+        "rain": "Probabilitat de pluja: {rain} %.",
+        "weather_off": "Sense el temps: encara no m'has permès fer servir internet.",
+        "due": "Recordatoris d'avui i dels dos dies següents:",
+        "tidy_set": (
+            "Fet: un cop per setmana ({day}, {time}) et proposaré endreçar les Baixades; "
+            "res no es mou sense el teu sí. Per treure-ho: «cancel·la la neteja setmanal "
+            "de les baixades»."
+        ),
+        "tidy_off": "La proposta setmanal d'endreçar està desactivada.",
+        "tidy_none": "No hi havia aquesta proposta setmanal.",
+        "tidy_offer": (
+            "A Baixades hi ha fitxers que puc ordenar en carpetes ({n}). No s'ha mogut "
+            "res. Per fer-ho, digues «endreça les baixades»."
+        ),
+        "tidy_access": (
+            "Per proposar-ho necessito accés a Baixades: digues «endreça les baixades»."
+        ),
+    },
+}
+for _code, _more in _CARD.items():
+    SAY[_code].update(_more)
+
+
 @dataclass(frozen=True)
 class Request:
     # "set" / "off" (the digest), "quiet" / "quiet_off", "weekend" / "weekend_off",
-    # "check" / "check_off"
+    # "check" / "check_off", "tidy" / "tidy_off" (the weekly offer for Downloads)
     action: str
     at: time | None = None
     until: time | None = None  # the end of the quiet hours
@@ -600,17 +820,36 @@ def _parse_weekend(flat: str, folded: set[str]) -> Request | None:
     return Request("weekend_off") if _ALSO.search(flat) else None
 
 
-def _parse_check(text: str, flat: str) -> Request | None:
-    if not _CHECK.search(flat) or not _WEEKLY.search(flat):
+def _weekly_day(flat: str) -> int | None:
+    """The day of a weekly task, Monday if only "every week"; ``None``: not weekly."""
+    if not _WEEKLY.search(flat):
         return None
     day = next((number for number, days in enumerate(_DAYS) if days.search(flat)), None)
     if day is None and not _WEEK.search(flat):
+        return None
+    return day or 0
+
+
+def _parse_check(text: str, flat: str) -> Request | None:
+    day = _weekly_day(flat) if _CHECK.search(flat) else None
+    if day is None:
         return None
     if _CANCEL.search(flat):
         return Request("check_off")
     if not _SUBJECT.search(flat):
         return None
-    return Request("check", _clock(text) or _CHECK_AT, day=day or 0)
+    return Request("check", _clock(text) or _CHECK_AT, day=day)
+
+
+def _parse_tidy(text: str, flat: str) -> Request | None:
+    day = _weekly_day(flat) if _DOWNLOADS.search(flat) else None
+    if day is None:
+        return None
+    if _CANCEL.search(flat):
+        return Request("tidy_off")
+    if not _TIDY.search(flat):
+        return None
+    return Request("tidy", _clock(text) or _CHECK_AT, day=day)
 
 
 def parse(text: str) -> Request | None:
@@ -622,7 +861,12 @@ def parse(text: str) -> Request | None:
         return None
     flat = _fold(text)
     if not text.rstrip().endswith("?") and _plain_order(folded):
-        other = _parse_quiet(text, flat) or _parse_weekend(flat, folded) or _parse_check(text, flat)
+        other = (
+            _parse_quiet(text, flat)
+            or _parse_weekend(flat, folded)
+            or _parse_tidy(text, flat)
+            or _parse_check(text, flat)
+        )
         if other:
             return other
     if not _wants_digest(folded):
@@ -721,11 +965,12 @@ class Store:
         data = self.read() if data is None else data
         return data.get("weekends_off") is True
 
-    def check(self, data: dict | None = None) -> dict | None:
-        """The weekly check of disk and backups: its day, time and the day it was last told."""
+    def check(self, data: dict | None = None, kind: str = "check") -> dict | None:
+        """A weekly task ("check": disk and backups, "tidy": the offer for Downloads):
+        its day, time and the day it was last told."""
         data = self.read() if data is None else data
         try:
-            data = data["check"]
+            data = data[kind]
             day = data["day"]
             if day not in range(7):
                 return None
@@ -734,9 +979,9 @@ class Store:
         except (ValueError, KeyError, TypeError):
             return None
 
-    def save_check(self, day: int, at: time, last: date) -> None:
-        check = {"day": day, "at": at.strftime("%H:%M"), "last": last.isoformat()}
-        self._write(self.read() | {"check": check})
+    def save_check(self, day: int, at: time, last: date, kind: str = "check") -> None:
+        task = {"day": day, "at": at.strftime("%H:%M"), "last": last.isoformat()}
+        self._write(self.read() | {kind: task})
 
     def put(self, key: str, value: object) -> bool:
         """Set ``key``, or drop it with ``None``; whether it was there before."""
@@ -818,10 +1063,13 @@ def handle(
         return say["weekend_off"]
     if request.action == "check_off":
         return say["check_off"] if store.put("check", None) else say["check_none"]
+    if request.action == "tidy_off":
+        return say["tidy_off"] if store.put("tidy", None) else say["tidy_none"]
     assert request.at is not None
-    if request.action == "check":
-        store.save_check(request.day, request.at, check_occurrence(request.day, request.at, now))
-        return say["check_set"].format(
+    if request.action in ("check", "tidy"):
+        last = check_occurrence(request.day, request.at, now)
+        store.save_check(request.day, request.at, last, request.action)
+        return say[f"{request.action}_set"].format(
             day=say["days"].split()[request.day], time=request.at.strftime("%H:%M")
         )
     if request.action == "quiet":
@@ -915,3 +1163,104 @@ def weekly_check(digest: morning_digest.MorningDigest, ui_lang: str | None) -> s
     elif not problems:
         lines.append(say["check_fine"])
     return "\n".join(lines)
+
+
+_CARD_WHY = {
+    "uk": "Картка дня: погода й нагадування до дайджесту, який ти просив",
+    "en": "The day card: weather and reminders for the digest you asked for",
+    "es": "La ficha del día: el tiempo y los recordatorios del resumen que pediste",
+}
+_TIDY_WHY = {
+    "uk": "Подивитися «Завантаження» для щотижневої пропозиції, яку ти просив",
+    "en": "Look at Downloads for the weekly offer you asked for",
+    "es": "Mirar Descargas para la propuesta semanal que pediste",
+}
+DUE_DAYS = 3  # today and the two days after
+MAX_DUE = 5
+MAX_DUE_TEXT = 80
+
+
+def day_card(
+    digest: morning_digest.MorningDigest, ui_lang: str | None, now: datetime, weather: bool
+) -> str:
+    """What the scheduled digest adds: today's weather and the reminders coming due.
+
+    ``weather`` is whether the forecast may go out at all (the person's internet
+    switch and consent). A program that is off or not installed is left out.
+    """
+    lang = ui_lang if ui_lang in SAY else "en"
+    say = SAY[lang]
+    offered = digest.tools.function_for
+    steps = []
+    if offered(REMINDERS_TOOL, "list"):
+        steps.append((REMINDERS_TOOL, "list", {}))
+    has_weather = bool(offered(WEATHER_TOOL, "weather_forecast"))
+    if has_weather and weather:
+        steps.append((WEATHER_TOOL, "weather_forecast", {"days": 1}))
+    results, missed = digest.read(tuple(steps), _CARD_WHY.get(lang, _CARD_WHY["en"]))
+    lines = []
+    if has_weather and not weather:
+        lines.append(say["weather_off"])
+    lines += _weather_line(results.get("weather_forecast"), say)
+    lines += _due_lines(results.get("list"), say, _wall(now))
+    if missed:
+        lines.append(morning_digest.SAY[lang]["partial"])
+    return "\n".join(lines)
+
+
+def _weather_line(result: object, say: dict[str, str]) -> list[str]:
+    if not isinstance(result, dict):
+        return []
+    days = result.get("days")
+    day = days[0] if isinstance(days, list) and days and isinstance(days[0], dict) else {}
+    low, high = day.get("temperature_min_c"), day.get("temperature_max_c")
+    if not all(isinstance(v, int | float) for v in (low, high)):
+        return []
+    town = plain_line(str(result.get("place_name") or ""))[:60]
+    line = say["weather"].format(
+        place=f" ({town})" if town else "", low=round(low), high=round(high)
+    )
+    rain = day.get("rain_chance_percent")
+    if isinstance(rain, int | float):
+        line += " " + say["rain"].format(rain=round(rain))
+    return [line]
+
+
+def _due_lines(result: object, say: dict[str, str], now: datetime) -> list[str]:
+    """The reminders due from now until the end of the second day after today."""
+    if not isinstance(result, dict):
+        return []
+    last = now.date() + timedelta(days=DUE_DAYS - 1)
+    due_soon = []
+    for item in result.get("reminders") or []:
+        try:
+            when = _wall(datetime.fromisoformat(item["due"]))
+            text = plain_line(str(item["text"]))[:MAX_DUE_TEXT]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if when.date() <= last:
+            due_soon.append((when, text))
+    if not due_soon:
+        return []
+    rows = [f"• {when:%d.%m %H:%M} {text}" for when, text in sorted(due_soon)[:MAX_DUE]]
+    return [say["due"], *rows]
+
+
+def tidy_offer(tools, ui_lang: str | None, user_turn: int) -> str | None:
+    """What the weekly task says about Downloads: it only reads the plan and offers.
+
+    Moving is the person's own "tidy up Downloads", with Sandro's confirmation. A
+    schedule never asks for access to a folder. ``None``: nothing worth saying.
+    """
+    lang = ui_lang if ui_lang in SAY else "en"
+    say = SAY[lang]
+    folder = tidy_flow.allowed_downloads(tools, tools.download_dir())
+    if folder is None or not tools.flow_ready("tidy_plan", "move"):
+        return say["tidy_access"]
+    reason = _TIDY_WHY.get(lang, _TIDY_WHY["en"])
+    outcome = tools.call_flow("tidy_plan", {"path": str(folder)}, [folder], reason, user_turn)
+    plan = outcome.result if outcome.status == "done" else None
+    moves = plan.get("moves") if isinstance(plan, dict) else None
+    if not isinstance(moves, list) or not moves:
+        return None
+    return say["tidy_offer"].format(n=len(moves))

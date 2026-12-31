@@ -715,7 +715,8 @@ SCHEDULE_EVERY = 30.0
 
 def deliver_schedule(service: Service, store=None, now=None) -> bool:
     """Tell what is on the person's schedule, if it is its time: the daily
-    digest or the weekly check of disk and backups, one at a time.
+    digest (with the day card), the weekly check of disk and backups or the
+    weekly offer to tidy Downloads, one at a time.
 
     Never in quiet hours or on a quiet weekend. Only to a window that is open
     (what nobody sees is not "told", it waits), and never in the middle of a
@@ -729,15 +730,17 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
     now = now or datetime.now()
     data = store.read()
     kept = store.load(data)
-    check = store.check(data)
+    weekly = {kind: store.check(data, kind) for kind in ("check", "tidy")}
     pending = getattr(service, "_schedule_pending", None)
-    digest_due = check_due = False
+    digest_due, task = False, None
     if not schedule.muted(store, now, data):
         if kept is not None:
             start = schedule.digest_time(kept["at"], store.quiet(data))
             digest_due = schedule.due(start, kept["last"], now)
-        check_due = check is not None and schedule.check_due(check, now)
-    if not digest_due and not check_due:
+        task = next(
+            (k for k, v in weekly.items() if v is not None and schedule.check_due(v, now)), None
+        )
+    if not digest_due and task is None:
         if pending is not None:
             service._schedule_pending = None
         return False
@@ -754,29 +757,36 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
             key = (getattr(store, "path", None), kept["at"], kept["last"], day, ui_lang)
         else:
             day = now.date()
-            key = (getattr(store, "path", None), "check", check["last"], day, ui_lang)
+            key = (getattr(store, "path", None), task, weekly[task]["last"], day, ui_lang)
         if pending is not None and pending[0] == key:
             body = pending[1]
         else:
-            digest = morning_digest.MorningDigest(
-                tools, user_turn=getattr(conversation, "user_turn", 0), ui_lang=ui_lang
-            )
+            user_turn = getattr(conversation, "user_turn", 0)
+            digest = morning_digest.MorningDigest(tools, user_turn=user_turn, ui_lang=ui_lang)
             if digest_due:
                 body = f"{schedule.head(kept['at'], ui_lang)}\n{''.join(digest.run(''))}"
-            else:
+                may = getattr(conversation, "may_fetch", None)
+                weather = may is not None and may("weather")
+                card = schedule.day_card(digest, ui_lang, now, weather)
+                body = f"{body}\n{card}" if card else body
+            elif task == "check":
                 body = schedule.weekly_check(digest, ui_lang)
+            else:
+                body = schedule.tidy_offer(tools, ui_lang, user_turn)
     # Marked first: what fails to show is not told again every half minute.
     try:
         if digest_due:
             store.save(kept["at"], day)
         else:
-            store.save_check(check["day"], check["at"], day)
+            store.save_check(weekly[task]["day"], weekly[task]["at"], day, task)
     except OSError:
         # Kept in memory: the next tick tries to save again without asking the programs again.
         service._schedule_pending = (key, body)
         raise
     if pending is not None:
         service._schedule_pending = None
+    if body is None:
+        return False
     service.view.show_note(body)
     return True
 

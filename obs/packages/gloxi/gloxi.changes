@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Thu Dec 31 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The scheduled digest tells the weather and the reminders coming due. A
+  weekly offer to tidy Downloads moves nothing by itself. Off by default
+  ([tools] schedule) (VilnaOS #594).
+
+-------------------------------------------------------------------
 Thu Dec 31 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - An answer of the local model that begins to repeat itself is stopped, and
