@@ -2535,7 +2535,10 @@ fn the_local_model_is_asked_only_when_the_rules_found_nothing_and_can_only_add()
             checked_chars: 0,
             total_chars: 0,
         };
-        assert!(k.record_model("t.read", report).is_none(), "{status:?}");
+        assert!(
+            k.record_model("t.read", report, &[]).is_none(),
+            "{status:?}"
+        );
         assert!(!k.suspicious());
     }
 }
