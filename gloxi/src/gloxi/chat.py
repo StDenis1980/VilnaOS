@@ -19,6 +19,7 @@ from gloxi import (
     calc_words,
     chat_budget,
     command_guard,
+    compound,
     crisis_guard,
     cut_note,
     delete_guard,
@@ -70,7 +71,7 @@ from gloxi.actionlog import ActionLog
 from gloxi.llm import CutOff, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
-from gloxi.tools import RATES_TOOL, FileTools, ToolOutcome
+from gloxi.tools import FILES_TOOL, RATES_TOOL, FileTools, ToolOutcome
 
 # Small local models have small context windows; keep the tail of the talk.
 DEFAULT_MAX_TURNS = 20
@@ -354,6 +355,7 @@ class Conversation:
         official_letters: bool = False,
         recipes: bool = False,
         freelance_recipes: bool = False,
+        compound_requests: bool = False,
         translator: freelance.Translator | None = None,
         action_log: bool = False,
         usage_log: usage.UsageLog | None = None,
@@ -414,6 +416,9 @@ class Conversation:
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
         self.freelance_recipes = freelance_recipes
+        # [tools] compound: requests of several steps, run by the program (gloxi.compound).
+        self.compound_requests = compound_requests
+        self._choosing: compound.Choice | None = None
         self.translator = translator
         # The line under the last answer (gloxi.origin), and the line of each kept answer.
         self.last_origin = ""
@@ -462,6 +467,7 @@ class Conversation:
 
     def reset(self) -> None:
         self.history.clear()
+        self._choosing = None
         self.origins.clear()
         self.last_origin = ""
         self.user_turn = 0
@@ -799,6 +805,91 @@ class Conversation:
         if self.on_tool:
             self.on_tool(outcome)
 
+    def _compound(
+        self,
+        asked: compound.Request,
+        path: str | None,
+        pending: Message,
+        request: list[Message],
+        route: Route,
+    ) -> Iterator[str]:
+        """Find the file, read it and let the model answer, or say why not."""
+        told = None
+        if path is None:
+            path, told = self._compound_find(asked)
+        if path is not None:
+            call = ToolCall("read", "files_read", json.dumps({"path": path, "reason": ""}))
+            if self._earlier_no(call) is not None:
+                told = self.refusals.say()
+            else:
+                outcome = self.tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                self._tool_done(outcome)
+                if outcome.status != "done":
+                    told = file_read.unread(path, asked.lang)
+        if told is not None:
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
+        content = outcome.for_model
+        if (bill := bill_block.find(outcome.result)) is not None:
+            content = f"{content}\n{bill_block.ASK_SHORT}"
+        if pending["content"] != asked.text:
+            # The message was only the number: the model answers the question before it.
+            request[-1] = {"role": "user", "content": asked.text}
+        request += [
+            {"role": "assistant", "content": None, "tool_calls": [call.as_message_part()]},
+            {"role": "tool", "tool_call_id": call.id, "content": content},
+        ]
+        parts: list[str] = []
+        read_part, cut_off = outcome.cut, False
+        commands = command_guard.Filter(asked.lang)
+        # No function is offered: what is in the file cannot start an action.
+        for event in fit_result.events(self.router, request, route, None):
+            if isinstance(event, fit_result.Shortened):
+                read_part = True
+            elif isinstance(event, CutOff):
+                cut_off = True
+            elif isinstance(event, str) and (shown := commands.feed(event)):
+                parts.append(shown)
+                yield shown
+        if rest := commands.flush():
+            parts.append(rest)
+            yield rest
+        for told in (
+            commands.notes(),
+            bill_block.block([bill], asked.lang).strip() if bill else "",
+            cut_note.notes(asked.lang, read_part=read_part, cut_off=cut_off),
+        ):
+            if told:
+                told = f"\n\n{told}" if parts else told
+                parts.append(told)
+                yield told
+        self.history.append(pending)
+        self.history.append({"role": "assistant", "content": "".join(parts)})
+
+    def _compound_find(self, asked: compound.Request) -> tuple[str | None, str | None]:
+        """(the one file of that name, None), or (None, what to tell the person)."""
+        search = recipes.function_for(self.tools, FILES_TOOL, "search")
+        results: list[object] = []
+        for root in self.tools.roots[: compound.MAX_ROOTS] if search else ():
+            arguments = {"path": str(root), "query": asked.name, "reason": ""}
+            outcome = self.tools.call(search, json.dumps(arguments), user_turn=self.user_turn)
+            self._tool_done(outcome)
+            if outcome.status == "done":
+                results.append(outcome.result)
+            elif outcome.status == "denied":
+                return None, compound.says(asked, "failed")
+        if not results:
+            return None, compound.says(asked, "failed")
+        path, choices = compound.pick(asked, results)
+        if path is not None:
+            return path, None
+        if not choices:
+            return None, compound.says(asked, "none")
+        self._choosing = compound.Choice(asked, choices)
+        return None, compound.question(asked, choices)
+
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
         self.user_turn += 1
@@ -1040,6 +1131,14 @@ class Conversation:
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
+        choosing, self._choosing = self._choosing, None
+        if tools and self.compound_requests and tools.can_read():
+            picked = choosing.picked(text) if choosing else None
+            asked = choosing.request if picked else compound.wanted(text)
+            if asked is not None:
+                self._way("compound")
+                yield from self._compound(asked, picked, pending, request, route)
+                return
         if self.live_data == "honest" and not material:
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
