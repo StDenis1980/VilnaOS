@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-pdf-search (issue #1122)
+msgid ""
+msgstr "Language: lt\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "This file is not a PDF or a JPEG, PNG or TIFF picture."
+msgstr "Šis failas nėra PDF arba JPEG, PNG ar TIFF paveikslas."
+
+msgid "The file is too large."
+msgstr "Failas per didelis."
+
+msgid "The file could not be read. It may be damaged."
+msgstr "Nepavyko perskaityti failo. Galbūt jis sugadintas."
+
+msgid "The PDF is protected by a password."
+msgstr "PDF apsaugotas slaptažodžiu."
+
+msgid "The PDF has a digital signature, which recognition would break. It was left as it is."
+msgstr "PDF pasirašytas skaitmeniniu parašu, kurį atpažinimas sugadintų. Failas paliktas nepakeistas."
+
+msgid "A program or the data for this language is not installed."
+msgstr "Neįdiegta programa arba šios kalbos duomenys."
+
+msgid "The new file could not be saved."
+msgstr "Nepavyko įrašyti naujo failo."
+
+msgid "Recognition took too long and was stopped."
+msgstr "Atpažinimas truko per ilgai ir buvo sustabdytas."
+
+msgid "Recognition failed."
+msgstr "Atpažinti nepavyko."
+
+msgid "No text was recognised, so search will not work in this file. Try another language or a sharper picture."
+msgstr "Teksto neatpažinta, todėl paieška šiame faile neveiks. Pabandykite kitą kalbą arba ryškesnį paveikslą."
+
+msgid "No text was recognised on {blank} of {pages} pages."
+msgstr "Teksto neatpažinta {blank} iš {pages} puslapių."
+
+msgid "searchable"
+msgstr "su paieška"
+
+msgid "Make a searchable PDF from scans and photos. The originals stay."
+msgstr "Sukurti PDF su paieška iš skenuotų puslapių ir nuotraukų. Originalai lieka."
+
+msgid "the language of the document"
+msgstr "dokumento kalba"
+
+msgid "Make a searchable PDF"
+msgstr "Sukurti PDF su paieška"
+
+msgid "The pictures become the pages of one PDF, in this order."
+msgstr "Paveikslai taps vieno PDF puslapiais šia tvarka."
+
+msgid "Language of the document"
+msgstr "Dokumento kalba"
+
+msgid "Cancel"
+msgstr "Atšaukti"
+
+msgid "Recognising the text. This may take a few minutes."
+msgstr "Atpažįstamas tekstas. Tai gali užtrukti kelias minutes."
+
+msgid "Cancelled. The originals were not changed."
+msgstr "Atšaukta. Originalai nepakeisti."
+
+msgid "Done. The originals were not changed."
+msgstr "Atlikta. Originalai nepakeisti."
+
+msgid "Open"
+msgstr "Atidaryti"
+
+msgid "Show in folder"
+msgstr "Rodyti aplanke"

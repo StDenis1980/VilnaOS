@@ -1184,8 +1184,12 @@ msgid "The download was cancelled."
 msgstr "S'ha cancel·lat la baixada."
 
 #: src/gloxi/gui/controller.py
-msgid "The local model is not running. Start llama-server and try again."
-msgstr "El model local no està en marxa. Inicia llama-server i torna-ho a provar."
+msgid "The local model is not ready. Wait a minute and send your message again. If that does not help, restart the computer."
+msgstr "El model local no està a punt. Espera un minut i torna a enviar el missatge. Si no serveix, reinicia l'ordinador."
+
+#: src/gloxi/gui/controller.py
+msgid "The local model is still loading. Wait a minute and send your message again."
+msgstr "El model local encara s'està carregant. Espera un minut i torna a enviar el missatge."
 
 #: src/gloxi/gui/controller.py
 #, python-brace-format

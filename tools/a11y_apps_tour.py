@@ -36,6 +36,7 @@ for part in (
     "debapps/src",
     "reports/feedback/src",
     "erase/src",
+    "pdfsearch/src",
     "welcome/src",
 ):
     sys.path.append(str(ROOT / part))
@@ -411,6 +412,24 @@ def erase(tour: Tour) -> None:
     tour.record("erase:cancelled")
 
 
+def pdfsearch(tour: Tour) -> None:
+    from pathlib import Path
+
+    from vilna_pdf_search import core, gui
+
+    os.environ["XDG_CONFIG_HOME"] = str(tour.tmp / "config")
+    app = application()
+    win = gui.Window(app, [Path("/tmp/scan 1.jpg"), Path("/tmp/scan 2.jpg")])
+    win.present()
+    tour.record("choose")
+    made = core.Result(Path("/tmp/scan 1 (searchable).pdf"), pages=2, blank=1)
+    win.finished([(made, made.warning())])
+    tour.record("done")
+    win.stopped = True
+    win.finished([])
+    tour.record("cancelled")
+
+
 def welcome(tour: Tour) -> None:
     from vilna_welcome import cards, gui
 
@@ -457,7 +476,7 @@ def comfort(tour: Tour) -> None:
 
 TOURS = {
     f.__name__: f
-    for f in (gloxi, backup, cloudfolders, feedback, debapps, erase, welcome, comfort)
+    for f in (gloxi, backup, cloudfolders, feedback, debapps, erase, pdfsearch, welcome, comfort)
 }
 
 
