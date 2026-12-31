@@ -270,6 +270,16 @@ class SpareHost(unittest.TestCase):
         self.assertIn(f"http://{self.cs.ACME_HOST}{self.cs.ACME_PATH}", rules)
         self.assertIn(f"root * {self.cs.ACME_ROOT}", self.text)
 
+    def test_host_config_files_are_hidden_and_hsts_matches(self) -> None:
+        public = ROOT / "site" / "public"
+        rules = [line.split() for line in (public / "_redirects").read_text().splitlines()]
+        for name in ("/_headers", "/_redirects"):
+            self.assertIn([name, "/404.html", "404!"], rules)
+        hsts = dict(self.cs.headers(public))["Strict-Transport-Security"]
+        self.assertNotIn("includeSubDomains", hsts)
+        # Both the root and www blocks of the spare host send the same value.
+        self.assertEqual(self.text.count(f"Strict-Transport-Security {self.cs.quote(hsts)}"), 2)
+
     def test_unknown_redirect_rule_is_refused(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             pub = Path(d)

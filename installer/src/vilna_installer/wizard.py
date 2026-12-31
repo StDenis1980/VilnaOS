@@ -63,6 +63,10 @@ CONNECTED = "Connected"
 SECURED = "Password-protected"
 DISK_LEAD = "Choose the disk for Vilna and what to do with it."
 DISKS = "Disks"
+# The disks are read once; a disk plugged in later needs this (issue #508).
+SCAN_DISKS = "Look for disks again"
+DISKS_FOUND = "Disks found: {count}"
+NO_DISKS = "No disks found."
 WHAT_TO_DO = "What to do with the disk"
 ERASE_AND_INSTALL = "Erase the whole disk and install Vilna"
 MANUAL_HINT = "Choose the partitions yourself in the partition editor"
@@ -288,6 +292,9 @@ TEXTS = (
     SECURED,
     DISK_LEAD,
     DISKS,
+    SCAN_DISKS,
+    DISKS_FOUND,
+    NO_DISKS,
     WHAT_TO_DO,
     ERASE_AND_INSTALL,
     MANUAL_HINT,
