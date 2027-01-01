@@ -13,12 +13,13 @@
 
 ## 1. Перед початком
 
-Потрібен шлях до `vilna-agent-bridge`. Пакета ще немає; зберіть його з репозиторію (`mcp/agent-bridge`, Rust) і запам'ятайте, де лежить програма:
+Потрібен шлях до `vilna-agent-bridge`. Програма є в однойменному пакеті. Перевірте, що вона встановлена:
 
 ```sh
-cargo build --release --manifest-path mcp/agent-bridge/Cargo.toml
-ls mcp/agent-bridge/target/release/vilna-agent-bridge
+command -v vilna-agent-bridge
 ```
+
+Якщо команда нічого не виводить, встановіть пакет командою `sudo transactional-update pkg install vilna-agent-bridge` і перезавантажте комп'ютер.
 
 Далі `/path/to/vilna-agent-bridge` означає цей шлях. У конфігурації немає ні токена, ні ключа, ні пароля: хто саме питає, визначає Sandro, а не агент.
 

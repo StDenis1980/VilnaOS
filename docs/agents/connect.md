@@ -13,12 +13,13 @@ What you get in the first release, and nothing more:
 
 ## 1. Before you start
 
-You need the path of `vilna-agent-bridge`. It is not in a package yet; build it from the repository (`mcp/agent-bridge`, Rust) and note where the program is:
+You need the path of `vilna-agent-bridge`. It is in the package of the same name. Check that the program is there:
 
 ```sh
-cargo build --release --manifest-path mcp/agent-bridge/Cargo.toml
-ls mcp/agent-bridge/target/release/vilna-agent-bridge
+command -v vilna-agent-bridge
 ```
+
+If it prints nothing, install the package with `sudo transactional-update pkg install vilna-agent-bridge` and restart the computer.
 
 Below, `/path/to/vilna-agent-bridge` stands for that path. The configuration has no token, key or password: Sandro, not the agent, works out which program is asking.
 
