@@ -100,6 +100,6 @@ def test_gloxi_answers_without_the_model_and_keeps_it_local(text, expected):
     assert not local.requests
 
 
-@pytest.mark.parametrize("text", ["", "\x00‮" * 500, "друг " * 20000, "i want to " * 20000])
+@pytest.mark.parametrize("text", ["", "\x00\u202e" * 500, "друг " * 20000, "i want to " * 20000])
 def test_hostile_input_does_not_raise_or_hang(text):
     cg.answer(text)
