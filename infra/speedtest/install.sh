@@ -13,6 +13,7 @@ if [[ -z "$(resolve speed.vilnaos.com)" || "$(resolve speed.vilnaos.com)" != "$(
   echo "WARNING: speed.vilnaos.com does not resolve to the same address as matrix.vilnaos.com." >&2
 fi
 kubectl apply -f "$HERE/speedtest.yaml"
+kubectl apply -f "$HERE/tls.yaml"
 kubectl -n speed rollout status deploy/librespeed --timeout=300s
 echo "Image digest to pin in speedtest.yaml:"
 kubectl -n speed get pod -l app=librespeed \
