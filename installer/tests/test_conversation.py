@@ -732,7 +732,14 @@ def test_languages_named_alone_are_saved_with_their_keyboards(plan_path, said):
 
 
 @pytest.mark.parametrize(
-    "said", ["не англійську", "чи є англійська?", "українську, але розкладка dvorak", "так"]
+    "said",
+    [
+        "не англійську",
+        "чи є англійська?",
+        "українську, але розкладка dvorak",
+        "так",
+        "також англійську і польську",
+    ],
 )
 def test_other_answers_about_languages_go_to_the_model(said):
     assert conv._named_languages(said) is None

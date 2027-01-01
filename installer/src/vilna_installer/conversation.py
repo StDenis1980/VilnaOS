@@ -2181,7 +2181,7 @@ _LANGUAGE_WORDS = {
     "italian": "it", "romanian": "ro", "czech": "cs", "lithuanian": "lt", "catalan": "ca",
     "galician": "gl", "basque": "eu", "portuguese": "pt",
 }  # fmt: skip
-_BETWEEN_LANGUAGES = frozenset(["і", "й", "та", "також", "мова", "мову", "мови", "and", "y"])
+_BETWEEN_LANGUAGES = frozenset(["і", "й", "та", "мова", "мову", "мови", "and", "y"])
 
 
 def _named_languages(text: str) -> list[str] | None:
