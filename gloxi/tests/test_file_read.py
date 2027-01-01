@@ -236,6 +236,69 @@ def test_a_folder_with_no_photo_is_said_without_asking_the_model() -> None:
     assert server.requests == []
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Зміни дату у файлі з нотатками на 7 січня",
+        "Change the date in my notes file to 7 January",
+        "Cambia la fecha en el archivo de notas al 7 de enero",
+    ],
+)
+def test_a_file_to_change_said_by_what_is_in_it_is_looked_for(text: str) -> None:
+    assert "note" in file_read.described(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Зміни дату у файлі notes.txt на 7 січня",
+        "Не змінюй дату у файлі з нотатками",
+        "What is in my notes file?",
+        "Change the date in the file",
+    ],
+)
+def test_no_file_is_looked_for_without_a_description_of_one_to_change(text: str) -> None:
+    assert file_read.described(text) == ()
+
+
+def _change(sandro: FakeSandro):
+    server = ScriptedLlamaServer("Done.")
+    conv = conversation(server, tools(Connector(sandro)))
+    return conv, server, ask(conv, "Change the date in my notes file to 7 January")
+
+
+def test_the_described_file_is_read_and_the_model_can_still_change_it() -> None:
+    sandro = _Photos("notes.txt", "list.txt")
+    _, server, _ = _change(sandro)
+    assert sandro.calls[-1]["arguments"]["path"].endswith("notes.txt")
+    offered = {t["function"]["name"] for t in server.requests[0]["tools"]}
+    assert "files_replace" in offered
+
+
+def test_a_change_request_is_not_told_to_retell_the_file() -> None:
+    # The tail of #1203 after the file made the model retell it and change nothing.
+    _, server, _ = _change(_Photos("notes.txt"))
+    told = next(m for m in server.requests[0]["messages"] if m["role"] == "tool")["content"]
+    assert "files_replace" in told and "state what the file says" not in told
+
+
+def test_one_of_several_described_files_is_asked_about_then_read_for_the_change() -> None:
+    sandro = _Photos("notes.txt", "old-notes.md")
+    conv, server, said = _change(sandro)
+    assert "old-notes.md" in said and server.requests == []
+    ask(conv, "1")
+    assert sandro.calls[-1]["operation"] == "read"
+    messages = server.requests[0]["messages"]
+    assert any(m["role"] == "user" and "7 January" in str(m["content"]) for m in messages)
+    assert "files_replace" in {t["function"]["name"] for t in server.requests[0]["tools"]}
+
+
+def test_no_described_file_is_said_and_nothing_is_claimed() -> None:
+    _, server, said = _change(_Photos("list.txt"))
+    assert "changed nothing" in said
+    assert server.requests == []
+
+
 class _Folder(FakeSandro):
     """Answers a search with ``found`` and a read with ``text``."""
 

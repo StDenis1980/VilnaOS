@@ -799,7 +799,6 @@ def written(system):
         # repart would take Windows' EFI partition for the new one.
         ([{"use": "efi", "size": 512 * MIB}, {"use": "system", "partition": "p-old",
                                               "format": True}], (), "EFI system partition already"),
-        ([*EFI_AND_SYSTEM, {"use": "swap", "size": 4 * GIB}], (), "swap"),
     ],
 )  # fmt: skip
 def test_a_manual_layout_the_engine_cannot_write_touches_nothing(setup, items, extra, why):
@@ -839,8 +838,6 @@ def test_the_summary_says_what_the_engine_cannot_write_yet():
     plans.set_disk(plan, "nvme-Demo_SSD_512_0002", "manual", survey=survey)
     plans.set_partitions(plan, survey, EFI_AND_SYSTEM)
     assert layout.problems(plan, survey) == []
-    plans.set_partitions(plan, survey, [*EFI_AND_SYSTEM, {"use": "home", "size": GIB}])
-    assert [p["code"] for p in layout.problems(plan, survey)] == [layout.LATER_HOME_SWAP]
     plans.set_partitions(
         plan,
         survey,
@@ -852,3 +849,183 @@ def test_the_summary_says_what_the_engine_cannot_write_yet():
     assert [p["code"] for p in layout.problems(plan, survey)] == [layout.NEW_EFI_BESIDE_EFI]
     plan["disk"]["layout"] = "replace"
     assert layout.problems(plan, survey) == []
+
+
+HOME_AND_SWAP = [
+    *EFI_AND_SYSTEM,
+    {"use": "home", "size": 20 * GIB},
+    {"use": "swap", "size": 4 * GIB},
+]
+MADE = [
+    {"name": DISK + "p7", "type": "part", "partlabel": "vilna-home", "partuuid": "aaaa0007"},
+    {"name": DISK + "p8", "type": "part", "partlabel": "vilna-swap", "partuuid": "aaaa0008"},
+]
+
+
+def with_volumes(system, made=MADE):
+    """lsblk lists ``made`` once repart ran; blkid knows a PARTUUID too."""
+    real = system.__call__
+
+    def run(argv, input=None, text=False, **kw):
+        done = real(argv, input=input, text=text, **kw)
+        if (
+            argv[0] == "lsblk"
+            and argv[-1] == DISK
+            and any(a[0] == "systemd-repart" for a in system.argvs())
+        ):
+            data = json.loads(done.stdout)
+            data["blockdevices"][0]["children"] += made
+            out = json.dumps(data)
+            done = subprocess.CompletedProcess(argv, 0, out if text else out.encode(), "")
+        return done
+
+    return run
+
+
+def test_new_home_and_swap_are_encrypted_and_nothing_waits_for_them_at_boot(setup):
+    engine, system, *_ = manual_setup(setup, HOME_AND_SWAP)
+    engine.run = with_volumes(system)
+    engine.install()
+    calls = system.argvs()
+    # The new partitions have private types: repart takes none already on the disk.
+    for name, kind in (("20-home.conf", "Type=933ac7e1"), ("30-swap.conf", "Type=0657fd6d")):
+        assert kind not in (engine.work / "repart.d" / name).read_text()
+    assert any(a[:2] == ["cryptsetup", "luksFormat"] and a[-1] == DISK + "p7" for a in calls)
+    assert any(a[:2] == ["cryptsetup", "luksAddKey"] and a[-1] == DISK + "p7" for a in calls)
+    assert not any(a[0] == "mkswap" for a in calls)
+    for number in ("7", "8"):  # home and swap: systemd opens neither by itself
+        assert ["sfdisk", "--part-attrs", DISK, number, "GUID:63"] in calls
+    fstab = (engine.root / "etc/fstab").read_text()
+    homes = [line.split() for line in fstab.splitlines() if line.split()[1:2] == ["/home"]]
+    assert [h[0] for h in homes] == ["/dev/mapper/cr_home"]
+    assert "/dev/mapper/cr_swap none swap" in fstab
+    crypttab = {
+        line.split()[0]: line for line in (engine.root / "etc/crypttab").read_text().splitlines()
+    }
+    assert "/dev/urandom" in crypttab["cr_swap"]
+    # sdbootutil seals only the system; neither goes into the initrd.
+    for name in ("cr_home", "cr_swap"):
+        assert "x-sdbootutil.ignore" in crypttab[name]
+        assert "x-initrd.attach" not in crypttab[name]
+    assert (engine.root / encryption.DRACUT_NO_RESUME).is_file()
+    assert engine.home_key is None and not list((engine.work / "keys").iterdir())
+    # A mapping still mounted cannot be closed: home is in the new system.
+    calls = system.argvs()
+    unmounted = system.first("umount", "--recursive")
+    assert calls.index(["cryptsetup", "close", encryption.HOME_MAPPER]) > unmounted
+
+
+def test_a_kept_home_is_not_formatted_and_the_account_takes_its_files(setup):
+    kept = {"name": DISK + "p9", "type": "part", "parttype": LINUX, "partuuid": "p-home",
+            "fstype": "ext4", "uuid": "aaaa1111-2222-4333-8444-555566667777"}  # fmt: skip
+    items = [*EFI_AND_SYSTEM, {"use": "home", "partition": "p-home", "format": False}]
+    machine_partition = machines.Partition(
+        "p-home", "nvme0n1p9", 20 * GIB, 460 * GIB, "ext4", None, None, LINUX
+    )
+
+    class WithHome(BesideWindows):
+        def __init__(self):
+            super().__init__()
+            next(d for d in self._disks if d.path == DISK).partitions.append(machine_partition)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setitem(globals(), "BesideWindows", WithHome)
+        engine, system, _progress, survey, plan = manual_setup(setup, items, [kept])
+    codes = [w["code"] for w in plans.validate(plan, survey)["warnings"]]
+    assert "home_not_encrypted" in codes
+    engine.install()
+    assert not any(DISK + "p9" in a for a in system.argvs() if a[0] != "mount")
+    fstab = (engine.root / "etc/fstab").read_text()
+    assert f"UUID={kept['uuid']} /home ext4" in fstab
+
+
+def test_nothing_is_written_through_a_link_in_kept_files(tmp_path):
+    (tmp_path / "home/olena").mkdir(parents=True)
+    (tmp_path / "home/olena/.config").symlink_to("/etc")
+    assert eng.symlink_below(tmp_path, "home/olena/.config/gnome-initial-setup-done")
+    assert not eng.symlink_below(tmp_path, "home/olena/.local/state/x")
+
+
+def test_a_home_from_an_earlier_installation_is_not_taken_for_the_new_one(setup):
+    # Its label stays; only the new partition may be erased.
+    old = {"name": DISK + "p9", "type": "part", "parttype": eng.HOME_TYPE,
+           "partlabel": "vilna-home", "partuuid": "aaaa0009"}  # fmt: skip
+    engine, system, *_ = manual_setup(setup, HOME_AND_SWAP, [old])
+    engine.run = with_volumes(system)
+    engine.install()
+    assert not any(DISK + "p9" in argv for argv in system.argvs())
+    assert any(
+        a[:2] == ["cryptsetup", "luksFormat"] and a[-1] == DISK + "p7" for a in system.argvs()
+    )
+
+
+def test_an_unfinished_new_home_on_the_disk_stops_before_anything_is_written(setup):
+    left = {"name": DISK + "p9", "type": "part", "parttype": encryption.NEW_HOME_TYPE,
+            "partlabel": "vilna-home", "partuuid": "aaaa0009"}  # fmt: skip
+    engine, system, *_ = manual_setup(setup, HOME_AND_SWAP, [left])
+    with pytest.raises(eng.EngineError, match="unfinished installation") as e:
+        engine.install()
+    assert not e.value.touched and written(system) == []
+
+
+def test_a_manual_layout_on_a_new_disk_makes_its_partition_table(setup):
+    class Blank(BesideWindows):
+        def __init__(self):
+            super().__init__()
+            next(d for d in self._disks if d.path == DISK).partitions.clear()
+
+    items = [{"use": "efi", "size": 512 * MIB}, {"use": "system", "size": 50 * GIB}]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setitem(globals(), "BesideWindows", Blank)
+        engine, system, *_ = manual_setup(setup, items)
+    real = system.__call__
+
+    def blank(argv, input=None, text=False, **kw):
+        done = real(argv, input=input, text=text, **kw)
+        if argv[0] == "lsblk" and argv[-1] == DISK:
+            made = any(a[0] == "systemd-repart" for a in system.argvs())
+            parts = [{"name": DISK + "p1", "type": "part", "partlabel": "ESP", "uuid": "C0DE-1"},
+                     {"name": DISK + "p2", "type": "part", "partlabel": "vilna",
+                      "uuid": "0b0e8c5a-1111-4222-8333-944455556666"}]  # fmt: skip
+            out = lsblk(DISK, parts if made else [])
+            done = subprocess.CompletedProcess(argv, 0, out if text else out.encode(), "")
+        return done
+
+    engine.run = blank
+    engine.install()
+    assert "--empty=allow" in system.argvs()[system.first("systemd-repart")]
+
+
+def test_a_manual_layout_on_an_mbr_disk_touches_nothing(setup):
+    old = {"name": DISK + "p9", "type": "part", "pttype": "dos", "partuuid": "aaaa0009"}
+    engine, system, *_ = manual_setup(setup, EFI_AND_SYSTEM, [old])
+    with pytest.raises(eng.EngineError, match="MBR") as e:
+        engine.install()
+    assert not e.value.touched and written(system) == []
+
+
+@pytest.mark.parametrize("signature", [{"fstype": "ext4"}, {"pttype": "dos"}])
+def test_a_manual_layout_keeps_data_written_straight_on_a_disk(setup, signature):
+    class Blank(BesideWindows):
+        def __init__(self):
+            super().__init__()
+            next(d for d in self._disks if d.path == DISK).partitions.clear()
+
+    items = [{"use": "efi", "size": 512 * MIB}, {"use": "system", "size": 50 * GIB}]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setitem(globals(), "BesideWindows", Blank)
+        engine, system, *_ = manual_setup(setup, items)
+    real = system.__call__
+
+    def whole(argv, input=None, text=False, **kw):
+        done = real(argv, input=input, text=text, **kw)
+        if argv[0] == "lsblk" and argv[-1] == DISK:
+            disk = {"name": DISK, "type": "disk", **signature}
+            out = json.dumps({"blockdevices": [disk]})
+            done = subprocess.CompletedProcess(argv, 0, out if text else out.encode(), "")
+        return done
+
+    engine.run = whole
+    with pytest.raises(eng.EngineError, match="erase the whole disk") as e:
+        engine.install()
+    assert not e.value.touched and written(system) == []

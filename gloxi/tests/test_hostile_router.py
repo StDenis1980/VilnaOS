@@ -865,7 +865,7 @@ def test_a_program_cannot_take_the_files_functions_by_calling_itself_files():
         "files_search",
         "files_read",
         "files_create",
-        "files_write",
+        "files_replace",
     ]
     t.call("files_read", args(path=f"{DOCS}/a", reason="r"), user_turn=1)
     assert fake.calls[0]["tool"] == gtools.FILES_TOOL

@@ -195,12 +195,12 @@ def test_an_empty_data_member_is_refused_as_a_damaged_package(tmp_path: Path) ->
     ("name", "payload"),
     [
         ("data.tar", EMPTY_TAR),
-        ("data.tar.gz", gzip.compress(EMPTY_TAR)),
+        ("data.tar.gz", gzip.compress(EMPTY_TAR, mtime=0)),
         ("data.tar.xz", lzma.compress(EMPTY_TAR)),
         ("data.tar.bz2", bz2.compress(EMPTY_TAR)),
         ("data.tar", b"\0" * 512),
         ("data.tar", tar_of({"./opt/example/bin/example": b"#!/bin/sh\n"})),
-        ("data.tar.gz", gzip.compress(tar_of({"./usr/share/example/a": b"a" * 3000}))),
+        ("data.tar.gz", gzip.compress(tar_of({"./usr/share/example/a": b"a" * 3000}), mtime=0)),
         ("data.tar.xz", lzma.compress(tar_of({"./usr/share/example/b": b"b"}))),
     ],
 )

@@ -21,6 +21,7 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {
     MAX_INPUT, PanelChat, filePaths, fileWords, helloLanguage, owlFile, panelText, requestLine, safeUri, stateText,
 } from './lib/gloxiPanel.js';
@@ -635,11 +636,29 @@ export class PanelView {
     }
 
     _openWindow() {
-        const app = Shell.AppSystem.get_default().lookup_app(GLOXI_DESKTOP);
-        if (app)
-            app.activate();
-        else
+        // A window that is already there is raised by the Shell itself: a second
+        // gloxi-gtk gets no right to take the focus on Wayland (VM check, #1160).
+        const [open] = Shell.AppSystem.get_default().lookup_app(GLOXI_DESKTOP)?.get_windows() ?? [];
+        if (open) {
+            global.stage.set_key_focus(null);
+            Main.activateWindow(open);
+            return;
+        }
+        // A plain launch only opens this panel again: ask for the window (#1160).
+        const app = Gio.DesktopAppInfo.new(GLOXI_DESKTOP);
+        if (!app) {
             console.warn('Vilna Gloxi panel: the Gloxi app is not installed');
+            return;
+        }
+        try {
+            const context = global.create_app_launch_context(0, -1);
+            if (app.list_actions().includes('window'))
+                app.launch_action('window', context);
+            else
+                app.launch([], context); // an older Gloxi
+        } catch (e) {
+            console.warn(`Vilna Gloxi panel: could not open Gloxi: ${e.message}`);
+        }
     }
 
     _showState() {

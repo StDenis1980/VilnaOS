@@ -125,7 +125,7 @@ class TestRepoCatalogAndDeterminism(unittest.TestCase):
         env = {kl.ENV_FLAG: "1"}
         code, out, err = _run_cli(["validate"], env=env)
         self.assertEqual(code, 0, err)
-        self.assertIn("12 limitations validated (12 open)", out)
+        self.assertIn("13 limitations validated (13 open)", out)
 
         code, out, err = _run_cli(["check", "--out-dir", str(ROOT / "docs")], env=env)
         self.assertEqual(code, 0, err)
@@ -162,7 +162,7 @@ class TestRepoCatalogAndDeterminism(unittest.TestCase):
         code, out, err = _run_cli(["render", "--lang", "uk", "--format", "json"], env=env)
         self.assertEqual(code, 0, err)
         parsed = json.loads(out)
-        self.assertEqual(parsed["open_count"], 12)
+        self.assertEqual(parsed["open_count"], 13)
         self.assertEqual(set(parsed["limitations"][0]["title"].keys()), {"uk"})
 
     def test_render_markdown_unsupported_lang_raises(self) -> None:

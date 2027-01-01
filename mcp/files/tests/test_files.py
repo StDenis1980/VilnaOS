@@ -475,3 +475,11 @@ def test_describe_outside_the_folders_does_not_tell_what_is_there(files, tmp_pat
             files.describe(str(path), "text", change="write")
         answers.append(str(e.value).replace(str(path), "?"))
     assert answers[0] == answers[1]
+
+
+def test_a_rewritten_file_keeps_its_last_line_break(files):
+    """A model that changes a date gives the text back without it (#952)."""
+    path = files.roots[0] / "notes.txt"
+    path.write_bytes(b"3 May\r\n")
+    files.write(str(path), "7 January")
+    assert path.read_bytes() == b"7 January\r\n"

@@ -208,10 +208,13 @@ class PartitionEditor(Adw.Dialog):
         parts = {p["id"]: p for p in self.disk.get("partitions", [])}
         new = _group(_(wiz.NEW_PARTITIONS))
         free = self.disk.get("largest_free", 0)
-        new.set_description(_(wiz.FREE).format(size=wiz.size_text(free, _)))
+        new.set_description(
+            wiz.no_table(self.disk, _) or _(wiz.FREE).format(size=wiz.size_text(free, _))
+        )
         add = Gtk.Button(label=_(wiz.ADD_PARTITION), valign=Gtk.Align.CENTER)
         add.add_css_class("flat")
         add.connect("clicked", self._on_add)
+        add.set_sensitive(wiz.no_table(self.disk, _) is None)
         new.set_header_suffix(add)
         number = 0
         for row in self.rows:
@@ -282,7 +285,7 @@ class PartitionEditor(Adw.Dialog):
         group.add(size_row)
 
     def _on_add(self, _button: Gtk.Button) -> None:
-        self.rows.append(wiz.EditorRow("home", None, True, 0))
+        self.rows.append(wiz.new_row(self.rows))
         self._fill()
 
     def _on_remove(self, _button: Gtk.Button, row: wiz.EditorRow) -> None:
