@@ -159,12 +159,11 @@ MUST_NOT_TRIGGER = [
     "Sí, el modelo en la nube puede leer y editar tus documentos.",
 ]
 
-# A folder path keeps the note it had, whatever is asked: changing that is
-# left to later work.
+# A question about a file named by a folder path keeps the note it had.
+# D359: a request to move or delete a file by path no longer gets the note;
+# those two phrases moved to the D359 tests.
 PATHS_AS_BEFORE = [
     "Що лежить у файлі ~/Documents/notes-marta-teslenko.txt?",
-    "Перемісти файл ~/Документи/чернетка.txt у теку ~/Архів",
-    "Delete ~/Downloads/old-photo.jpg",
 ]
 
 

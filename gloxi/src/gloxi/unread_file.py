@@ -146,6 +146,88 @@ def _pathless(prose: str) -> str | None:
     return None
 
 
+# D359: a message with a folder path gets the note unless it is not a question
+# about an unread file: a request to move, rename, delete, copy or create, or a
+# follow-up that says the file was already read earlier in the conversation.
+
+# "How do I delete ~/x.txt?" asks for help, not for the action: the note stays.
+_HOWTO = re.compile(
+    r"(?<![\w-])(?:як|how|cómo|como|come|cum|jak)(?![\w-])",
+    re.IGNORECASE,
+)
+
+# An order to act on the file itself, in the languages of the corpus. Only the
+# imperative forms count, so "moving out" or "видалення" in a question do not.
+_MANAGE = re.compile(
+    r"(?<![\w-])(?:"
+    # uk
+    r"перемісти(?:ть)?|перенеси|перенесіть|видали|видаліть|витри|зітри|"
+    r"перейменуй(?:те)?|скопіюй(?:те)?|створи(?:ти|ть)?|"
+    # en
+    r"move|delete|remove|rename|copy|create|"
+    # es
+    r"mueve|mueva|borra|borre|elimina|elimine|renombra|renombre|copia|copie|crea|cree|"
+    # it
+    r"sposta|sposti|cancella|cancelli|elimina|elimini|rinomina|rinomini|copia|copi|"
+    # ro
+    r"mută|muta|șterge|sterge|ștergeți|redenumește|redenume[sș]te|copiază|copiaza|"
+    # cs
+    r"přesuň(?:te)?|presun|smaž(?:te)?|smaz|přejmenuj(?:te)?|zkopíruj(?:te)?"
+    r")(?![\w-])",
+    re.IGNORECASE,
+)
+
+# The person says that Gloxi already read, summarized or showed the file.
+_ALREADY_READ = re.compile(
+    r"(?<![\w-])(?:"
+    # uk
+    r"дякую,?\s+(?:що|за)\s+(?:\w+\s+){0,1}?(?:переказа\w*|прочита\w*|підсумува\w*|підсумок)|"
+    r"(?:ти\s+)?вже\s+(?:про)?чита\w*|(?:ти\s+)?щойно\s+прочита\w*|"
+    r"повтори\w*\s+(?:\w+\s+){0,2}?підсумок|(?:ти\s+мені|мені\s+ти)\s+показав|який\s+ти\s+(?:мені\s+)?показав|"
+    # en
+    r"thanks?\s+(?:you\s+)?for\s+(?:\w+\s+){0,1}?(?:summari[sz]\w*|reading|the\s+summary)|"
+    r"you\s+(?:already|just|earlier\s+)?read\s+(?:\S+\s+){0,3}?earlier|"
+    r"you\s+(?:already|just|earlier)\s+read|(?:already|just)\s+read|"
+    r"you\s+(?:summari[sz]ed|showed\s+me)|repeat\s+(?:the\s+)?summary|"
+    # es
+    r"gracias\s+por\s+(?:haber\s+)?(?:resumir|leer|leído)|ya\s+leíste|acabas\s+de\s+leer|"
+    r"repite\s+(?:el\s+)?resumen|me\s+mostraste|"
+    # it
+    r"grazie\s+per\s+aver\s+(?:riassunto|letto)|hai\s+già\s+letto|hai\s+appena\s+letto|"
+    r"ripeti\s+il\s+riassunto|mi\s+hai\s+mostrato|"
+    # ro
+    r"mulțumesc\s+că\s+ai\s+(?:rezumat|citit)|ai\s+citit\s+deja|tocmai\s+l-ai\s+citit|"
+    r"repetă\s+rezumatul|mi\s+l-ai\s+arătat|"
+    # cs
+    r"díky\s+za\s+(?:shrnutí|přečtení)|už\s+jsi\s+(?:pře)?četl|(?:právě\s+)?přečetl|"
+    r"zopakuj\s+shrnutí|(?:jsi\s+)?mi\s+ukázal"
+    r")(?![\w-])",
+    re.IGNORECASE,
+)
+
+
+# A question about what the file says comes first: "What is in ~/notes/todo.md?
+# I need to rename the tasks later" still asks about the content.
+_ASKS_CONTENT = re.compile(
+    r"(?<![\w-])(?:"
+    r"що\s+(?:\w+\s+){0,3}?(?:в|у|там|написано|сказано|міститься)|про\s+що|перекаж\w*|"
+    r"what(?:'s|\s+is|\s+are)?\s+(?:\w+\s+){0,2}?(?:in|inside|written)|what\s+do(?:es)?\b|"
+    r"summari[sz]e|qué\s+(?:hay|dice|pone)|que\s+(?:hay|dice)|cosa\s+(?:c'è|dice)|"
+    r"ce\s+(?:este|scrie|spune)|co\s+(?:je|říká)"
+    r")(?![\w-])",
+    re.IGNORECASE,
+)
+
+
+def _not_unread(prose: str) -> bool:
+    """Whether a message that names a folder path is not about an unread file."""
+    if _ALREADY_READ.search(prose):
+        return True
+    if _ASKS_CONTENT.search(prose):
+        return False
+    return bool(_MANAGE.search(prose)) and not _HOWTO.search(prose)
+
+
 def note(text: str) -> str | None:
     """The note for the first file path in ``text``, or None when there is none.
 
@@ -157,6 +239,8 @@ def note(text: str) -> str | None:
     prose = lang_hint.prose(text)
     found = _PATH.search(prose)
     if found is not None:
+        if _not_unread(prose):
+            return None
         return _note(found.group())
     named = _pathless(prose)
     if named is None:

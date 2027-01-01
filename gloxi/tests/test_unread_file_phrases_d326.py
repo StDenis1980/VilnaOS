@@ -56,34 +56,18 @@ NOTE = re.compile(
 MISS_SPACE = (
     "the path has a space in a folder name (~/Робочий стіл/...); the pattern stops at the space"
 )
-FIRES_MANAGE = (
-    "a file-management request that names a path gets the note; unread_file "
-    "looks only for a path, not for what is asked"
-)
-FIRES_READ = (
-    "a follow-up about a file already read names its path and gets the note; "
-    "unread_file keeps no record of files read earlier in the conversation"
-)
 LANG_GUESS = (
     "the language guess for this short phrase is wrong, so the reminder names another language"
 )
 LANG_MIXED = "a mixed-language phrase: the reminder follows the other language in it"
 
-GUARD_XFAIL: dict[str, str] = {
-    **{f"{lang}-b-{n:02d}": FIRES_READ for lang in LANGUAGES for n in range(6, 10)},
-    **{
-        f"{lang}-b-{n:02d}": FIRES_MANAGE
-        for lang in LANGUAGES
-        for n in ((10, 11, 12, 13, 14) if lang == "uk" else (10, 12, 13, 14))
-    },
-}
+GUARD_XFAIL: dict[str, str] = {}
 
 LANGUAGE_XFAIL: dict[str, str] = {
     "uk-a-25": LANG_MIXED,
     "en-a-24": LANG_MIXED,
     "en-a-25": LANG_MIXED,
     "es-a-20": LANG_GUESS,
-    "es-b-13": LANG_GUESS,
 }
 
 
