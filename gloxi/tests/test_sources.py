@@ -92,6 +92,20 @@ def test_nothing_found_is_said_and_the_model_does_not_guess(result, told):
     assert out == told and server.turns == 1
 
 
+def test_a_search_that_named_no_subject_goes_back_to_the_model():
+    class NoSubject(FakeNewsTools):
+        def call(self, name, arguments, *, user_turn):
+            outcome = super().call(name, arguments, user_turn=user_turn)
+            result = {"available": False, "reason": "no_subject"}
+            return type(outcome)(
+                name, None, "done", "allowed", "", "{}", label="news", result=result
+            )
+
+    server = Searching()
+    out = ask(conversation(server, NoSubject(headlines=[item("x")])), "Any headlines today?")
+    assert server.turns == 2 and sources.SEARCH_FAILED not in out
+
+
 def test_a_search_held_back_for_consent_is_not_called_a_failed_search():
     class Held(FakeNewsTools):
         def call(self, name, arguments, *, user_turn):
@@ -137,3 +151,18 @@ def test_a_link_asked_for_in_the_next_message_is_the_programs(follow_up):
     ask(conv, "Any headlines today?")
     out = ask(conv, "Give me the link.")
     assert REAL in out and "invented" not in out
+
+
+def test_with_no_number_only_the_best_offline_article_stands_under_the_answer():
+    found = sources.from_result(
+        "reference_search", {"articles": [{"title": "Фотосинтез"}, {"title": "Вавилов"}]}
+    )
+    assert "Вавилов" not in sources.block("Відповідь.", found, "uk")
+    assert "Вавилов" in sources.block("Відповідь [1][2].", found, "uk")
+
+
+def test_an_english_who_was_question_is_not_taken_for_german():
+    from gloxi import helpdocs
+
+    assert helpdocs.guess_language("Who was Ada Lovelace?") == "en"
+    assert helpdocs.guess_language("Was ist eine Lovelace?") == "de"
