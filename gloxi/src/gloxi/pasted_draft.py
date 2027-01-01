@@ -7,6 +7,10 @@ draft was a copy of the letter with a made-up address and account (KLX). Here
 the model writes only the reply, with no function offered. The address is one
 the letter shows, the account is one the mail program lists, and Sandro asks
 the person before anything is saved.
+
+For a Ukrainian or Polish letter the model is not asked: Qwen3 4B writes the
+reply as nonsense (KLX). A short fixed acknowledgement is saved instead, and
+said to be one.
 """
 
 from __future__ import annotations
@@ -15,7 +19,7 @@ import json
 import re
 from collections.abc import Callable, Iterator
 
-from gloxi import excerpts, request_guard
+from gloxi import excerpts, helpdocs, request_guard
 from gloxi.asked_part import LONG_CHARS, asked_part
 from gloxi.llm import Message, ModelError
 from gloxi.tools import MAIL_TOOL, FileTools, ToolOutcome, plain_line
@@ -28,6 +32,13 @@ _DRAFT = re.compile(r"\b(?:draft|чернетк|borrador|szkic)", re.IGNORECASE)
 _ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _SENDER_LINE = re.compile(r"^\s*(?:reply-to|from|від|de|od)\s*:(.*)$", re.IGNORECASE | re.M)
 _SUBJECT_LINE = re.compile(r"^\s*(?:subject|тема|asunto|temat)\s*:(.*)$", re.IGNORECASE | re.M)
+# "From: …", "Кому: …": a header line is no subject.
+_HEADER_LINE = re.compile(r"^\s*[^\W\d][\w-]{0,20}\s*:")
+# The letter's language → the reply the program writes itself.
+_FIXED = {
+    "uk": "Добрий день!\n\nДякую за ваш лист. Уважно прочитаю його й відповім.",
+    "pl": "Dzień dobry,\n\ndziękuję za wiadomość. Odpowiem po zapoznaniu się z nią.",
+}
 
 SCHEMA = {
     "type": "object",
@@ -42,6 +53,7 @@ _PROMPT = (
 
 _SAY = {
     "en": {
+        "fixed": "This is a short placeholder: add what you want to say.\n\n",
         "saved": "Saved in Drafts, to {to}. Nothing was sent.\n\n{reply}",
         "no_address": "The letter shows no single address to answer, so nothing is saved. "
         "Here is the reply:\n\n{reply}",
@@ -49,6 +61,7 @@ _SAY = {
         "no_reply": "I could not write a reply to this letter. Nothing was saved.",
     },
     "uk": {
+        "fixed": "Це коротка заготовка: допишіть, що хочете сказати.\n\n",
         "saved": "Збережено в чернетках, кому: {to}. Нічого не надіслано.\n\n{reply}",
         "no_address": "У листі немає однієї зрозумілої адреси для відповіді, тож нічого "
         "не збережено. Ось відповідь:\n\n{reply}",
@@ -56,6 +69,7 @@ _SAY = {
         "no_reply": "Не вдалося скласти відповідь на цей лист. Нічого не збережено.",
     },
     "es": {
+        "fixed": "Es un texto breve de relleno: añade lo que quieras decir.\n\n",
         "saved": "Guardado en Borradores, para {to}. No se ha enviado nada.\n\n{reply}",
         "no_address": "La carta no muestra una sola dirección a la que responder, así que "
         "no se ha guardado nada. Esta es la respuesta:\n\n{reply}",
@@ -63,6 +77,7 @@ _SAY = {
         "no_reply": "No he podido escribir una respuesta a esta carta. No se ha guardado nada.",
     },
     "pl": {
+        "fixed": "To krótki wzór: dopisz, co chcesz powiedzieć.\n\n",
         "saved": "Zapisane w szkicach, do: {to}. Nic nie wysłano.\n\n{reply}",
         "no_address": "W liście nie ma jednego adresu do odpowiedzi, więc nic nie zapisano. "
         "Oto odpowiedź:\n\n{reply}",
@@ -92,6 +107,15 @@ def address(letter: str) -> str:
         if len(found) == 1:
             return next(iter(found.values()))
     return ""
+
+
+def subject(letter: str) -> str:
+    """The letter's own subject line, else its first line that is no header."""
+    given = _SUBJECT_LINE.search(letter)
+    lines = (line for line in letter.splitlines() if line.strip())
+    found = given.group(1) if given else next((x for x in lines if not _HEADER_LINE.match(x)), "")
+    found = plain_line(found)[:80].strip()
+    return found if re.match(r"(?i)re\s*:", found) else f"Re: {found}"
 
 
 def _copied(reply: str, letter: str) -> bool:
@@ -149,22 +173,26 @@ class PastedDraft:
     def run(self, text: str) -> Iterator[str]:
         request = asked_part(text)
         letter = text.strip().removeprefix(request).strip()
-        reply = self._reply(request, letter)
+        fixed = _FIXED.get(helpdocs.guess_language(letter)[:2])
+        reply = fixed or self._reply(request, letter)
         if not reply:
             yield self.say["no_reply"]
             return
+        shown = self.say["fixed"] + reply if fixed else reply
         to = address(letter)
         if not to:
-            yield self.say["no_address"].format(reply=reply)
+            yield self.say["no_address"].format(reply=shown)
             return
-        given = _SUBJECT_LINE.search(letter)
-        subject = plain_line(given.group(1) if given else letter.split("\n", 1)[0])[:80].strip()
-        if not re.match(r"(?i)re\s*:", subject):
-            subject = f"Re: {subject}"
         account = self._account()
         saved = account and self._call(
             "save_draft",
-            {"account": account, "to": [to], "subject": subject, "text": reply, "reason": ""},
+            {
+                "account": account,
+                "to": [to],
+                "subject": subject(letter),
+                "text": reply,
+                "reason": "",
+            },
         )
         done = bool(saved) and saved.status == "done"
-        yield self.say["saved" if done else "not_saved"].format(to=to, reply=reply)
+        yield self.say["saved" if done else "not_saved"].format(to=to, reply=shown)

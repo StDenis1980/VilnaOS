@@ -51,3 +51,12 @@ def test_a_question_about_the_letter_saves_nothing():
     box, server, conv = start([json.dumps("In the morning.")])
     safe_ask(conv, f"When is the water off?\n\n{LETTER}")
     assert not drafts(box)
+
+
+def test_a_ukrainian_letter_gets_the_fixed_reply_and_no_model_text():
+    body = "Воду в будинку вимкнуть на час ремонту, прошу бути вдома зранку. " * 20
+    box, server, answer = run(f"From: Офіс <office@example.org>\n{body}", "нісенітниця")
+    (draft,) = drafts(box)
+    assert not server.requests
+    assert draft["text"] in answer and "нісенітниця" not in answer
+    assert "From" not in draft["subject"]
