@@ -446,7 +446,6 @@ jobs:
           python3 tools/test_tester_selfcheck.py
           python3 tools/test_questionnaire_score.py
           python3 tools/test_dualboot_report.py
-          python3 tools/test_windows_alongside.py
           python3 tools/test_freeze_report.py
           python3 tools/test_shutdown_delay_report.py
       - name: The shards of the hostile tests cover every test
@@ -565,6 +564,7 @@ jobs:
           uv run pytest ../tools/test_check_site_numbers.py
           uv run pytest ../tools/test_site_preinstall_d356.py
           uv run pytest ../tools/test_help_d315.py
+          uv run pytest ../tools/test_windows_alongside.py
           uv run pytest ../tools/test_check_mime_defaults.py
           uv run pytest ../tools/test_check_unit_packages.py
           uv run pytest ../tools/test_check_untranslated_ui.py
