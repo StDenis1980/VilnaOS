@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from gloxi import ai_notice, net_live, upgrade, where
+from gloxi import ai_notice, net_live, upgrade, vpn_request, where
 from gloxi.backup_intro import BackupIntro, Turn
 from gloxi.bad_answer import BadAnswerTalk, last_exchange
 from gloxi.chat import Conversation
@@ -267,6 +267,9 @@ class ChatController:
         if self.vpn and self.vpn.active:
             self.view.show_user_message(text)
             return self._intro_step(lambda: self.vpn.answer(text), _("Gloxi, VPN"))
+        # The button of the empty panel and the same request typed in words.
+        if vpn_request.wants(text):
+            return self.offer_vpn(always=True)
         force, text = split_command(text)
         if not text:
             return False

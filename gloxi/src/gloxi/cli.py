@@ -32,6 +32,7 @@ from gloxi import (
     net_live,
     netspeed,
     upgrade,
+    vpn_request,
 )
 from gloxi import (
     memory as memory_store,
@@ -493,7 +494,7 @@ def repl(
         if text == "/stats" and share is not None:
             run_usage_talk(share, share.start(), read, out)
             continue
-        if text == "/vpn":
+        if text == "/vpn" or vpn_request.wants(text):
             if vpn:
                 run_intro(vpn, read, out, open_url, manage=True)
             else:

@@ -62,6 +62,7 @@ from gloxi import (
     starters,
     tidy_flow,
     unread_file,
+    vpn_request,
     why_flow,
 )
 from gloxi import (
@@ -632,6 +633,7 @@ class Conversation:
         if (
             self._quick_answer(text) is not None
             or self._rate_question(text)
+            or vpn_request.wants(text)
             or (
                 self.memory is not None
                 and self.memory.enabled
@@ -1202,6 +1204,14 @@ class Conversation:
                 if lite_refusal.applies(outcome):
                     told = lite_refusal.say(said)
             self._way("rates")
+            self.history.append({"role": "user", "content": text})
+            self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
+        # The window and the terminal open the VPN talk themselves. A conversation
+        # on its own can only say how to open it.
+        if told := vpn_request.answer(text, self.ui_lang):
+            self._way("recipe")
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
             yield told
