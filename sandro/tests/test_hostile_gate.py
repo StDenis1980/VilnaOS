@@ -1671,7 +1671,7 @@ def test_the_text_shown_names_the_level_the_resources_and_the_reason():
         )
     )
     assert "(R3)" in text and "to tidy" in text and "/home/ola/Zv\u0456t.txt" in text
-    assert "Cannot be undone." in text and "it cannot be undone" in text
+    assert "You will not be able to undo this." in text and "it cannot be undone" in text
     assert "notes.read" in text
     assert "line one" in text and "line two" in text and "n: 3" in text
     assert "[o] allow once" in text and "[a]" not in text and "[s]" not in text

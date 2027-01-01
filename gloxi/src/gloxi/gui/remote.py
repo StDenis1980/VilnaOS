@@ -306,7 +306,10 @@ class RemoteController:
         elif name == "answer_origin":
             self.dispatch(lambda: show_origin(view, text))
         elif name == "finish_answer":
-            self.dispatch(view.finish_answer)
+            if m.get("quiet"):
+                self.dispatch(lambda: view.finish_answer(quiet=True))
+            else:
+                self.dispatch(view.finish_answer)
         elif name == "error":
             self.dispatch(lambda: view.show_error(text))
         elif name == "note":

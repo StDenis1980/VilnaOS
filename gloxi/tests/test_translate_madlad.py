@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from helpers import LOCAL
 
+from gloxi import cli
 from gloxi import translate as translate_mod
 from gloxi import translate_madlad as tm
 from gloxi.config import ConfigError, load_settings
@@ -279,3 +280,19 @@ def test_a_refused_text_is_retried_a_sentence_at_a_time():
     assert calls == ["A bad one."]
     # a single sentence has nothing to split: it goes to the fallback whole
     assert run("A bad one.", "es") == "<A bad one.>"
+
+
+@pytest.mark.parametrize(
+    ("answer", "downloaded"), [("y", True), ("т", True), ("n", False), ("", False)]
+)
+def test_the_download_asks_and_takes_a_yes_in_the_persons_letters(
+    tmp_path, monkeypatch, answer, downloaded
+):
+    calls = []
+    monkeypatch.setattr("gloxi.engine.models_dir", lambda: tmp_path)
+    monkeypatch.setattr(tm, "download_model", lambda *a, **k: calls.append(a))
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda prompt: answer)
+
+    assert cli._translate_model(False) == (0 if downloaded else 1)
+    assert bool(calls) is downloaded

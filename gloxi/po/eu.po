@@ -537,6 +537,10 @@ msgstr "Aginduak: /local <testua> edo /cloud <testua> mezu baterako eredua auker
 msgid "Conversation cleared."
 msgstr "Elkarrizketa garbitu da."
 
+#: src/gloxi/cli.py
+msgid "Done. Turn it on with [translate] engine = \"madlad\" in the settings; it also needs the ctranslate2 and sentencepiece libraries."
+msgstr "Eginda. Aktibatu ezarpenetan [translate] engine = \"madlad\" bidez; ctranslate2 eta sentencepiece liburutegiak ere behar ditu."
+
 #: src/gloxi/cli.py src/gloxi/voice/cli.py
 msgid "Download it now? [y/N] "
 msgstr "Deskargatu orain? [b/E] "
@@ -582,6 +586,11 @@ msgstr "Oraindik ez du programa batek ere gakorik. Sortu bat: gloxi apps add \"V
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Ez da deskargatu. Gloxik berriro galdetuko du hurrengoan."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "Not enough free space: {size}."
+msgstr "Ez dago nahikoa leku libre: {size}."
 
 #: src/gloxi/cli.py
 msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
@@ -634,6 +643,11 @@ msgid "This computer is fast enough for a better model: {name}, {size}, licence 
 msgstr "Ordenagailu hau behar bezain azkarra da eredu hobe baterako: {name}, {size}, {licence} lizentzia, {source} iturburutik. Hobeto erantzuten du, baita ukraineraz ere; Gloxik hemen segundoko {speed} token inguru espero ditu. {folder} karpetan gordeko da, oraingo ereduaren ondoan, eta Gloxik hurrengo abiotik aurrera erabiliko du. Fitxategia soilik deskargatzen da: ez da zuri buruzko ezer bidaltzen."
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "Translation model: {source}, {size}, licence {licence}."
+msgstr "Itzulpen-eredua: {source}, {size}, lizentzia {licence}."
+
+#: src/gloxi/cli.py
 msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
 msgstr "Hizkuntza-eredurik gabe Gloxik ezin du erantzun. Exekutatu gloxi berriro deskargatu nahi duzunean."
 
@@ -654,6 +668,14 @@ msgstr "[tokikoa]"
 #: src/gloxi/cli.py
 msgid "ask one question and exit"
 msgstr "egin galdera bat eta irten"
+
+#: src/gloxi/cli.py
+msgid "do not ask before downloading"
+msgstr "ez galdetu deskargatu aurretik"
+
+#: src/gloxi/cli.py
+msgid "download the translation model for [translate] engine"
+msgstr "deskargatu [translate] engine aukerarako itzulpen-eredua"
 
 #: src/gloxi/cli.py
 msgid "for say: what to read aloud"
@@ -1184,6 +1206,10 @@ msgid "The download was cancelled."
 msgstr "Deskarga bertan behera utzi da."
 
 #: src/gloxi/gui/controller.py
+msgid "The local model could not answer. Send your message again. If that does not help, restart the computer."
+msgstr "Tokiko ereduak ezin izan du erantzun. Bidali mezua berriro. Horrek laguntzen ez badu, berrabiarazi ordenagailua."
+
+#: src/gloxi/gui/controller.py
 msgid "The local model is not ready. Wait a minute and send your message again. If that does not help, restart the computer."
 msgstr "Tokiko eredua ez dago prest. Itxaron minutu bat eta bidali mezua berriro. Horrek laguntzen ez badu, berrabiarazi ordenagailua."
 
@@ -1195,6 +1221,10 @@ msgstr "Tokiko eredua oraindik kargatzen ari da. Itxaron minutu bat eta bidali m
 #, python-brace-format
 msgid "The model returned an error: {error}"
 msgstr "Ereduak errore bat itzuli du: {error}"
+
+#: src/gloxi/gui/controller.py
+msgid "This conversation is too long for the model. Start a new conversation."
+msgstr "Elkarrizketa hau luzeegia da ereduarentzat. Hasi elkarrizketa berri bat."
 
 #: src/gloxi/gui/controller.py
 #, python-brace-format
@@ -1664,6 +1694,10 @@ msgstr "Mezu berria soilik"
 #: src/gloxi/gui/window.py
 msgid "Open"
 msgstr "Ireki"
+
+#: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
+msgstr "Ireki Gloxiren leihoa"
 
 #: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"

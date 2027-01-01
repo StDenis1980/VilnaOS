@@ -42,7 +42,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import quote
 
-from gloxi import compact, langid, move_guard, net_consent, saved_place
+from gloxi import compact, file_replace, langid, move_guard, net_consent, saved_place
 from gloxi.actionlog import ActionLog
 from gloxi.excerpts import excerpt
 from gloxi.net_permission import NetPermission
@@ -204,6 +204,30 @@ FLOW_OPERATIONS = {
 # Sandro-lite runs. Deleting is R3, which Sandro-lite never runs.
 LITE_OPERATIONS = ("list", "search", "read", "create", "write")
 METHOD_NOT_FOUND = -32601
+
+
+def _files_operation(name: str) -> Operation | None:
+    """The files operation a function of the model runs."""
+    if name == file_replace.NAME:  # a part of a file is still a write of it
+        return OPERATIONS["write"]
+    return OPERATIONS.get(name.removeprefix("files_")) if name.startswith("files_") else None
+
+
+def _file_function(name: str, description: str, params: Mapping[str, dict]) -> dict:
+    """A files function as the model is given it."""
+    properties = {**params, "reason": _REASON}
+    return {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "parameters": {
+                "type": "object",
+                "properties": properties,
+                "required": list(properties),
+            },
+        },
+    }
 
 
 def _file_uri(path: Path) -> str:
@@ -563,6 +587,7 @@ class FileTools:
         self._heard_text = ""
         # The last message that spoke of moving or deleting asked to move (move_guard).
         self._move_only = False
+        self._reschedules = False
         # Every word the person typed here; None until they typed anything.
         self._said_words: set[str] | None = None
         # What the mail program said in this conversation (``_MailSeen``).
@@ -800,21 +825,15 @@ class FileTools:
         out = []
         for name in self._file_operations():
             op = OPERATIONS[name]
-            params = {**op.params, "reason": _REASON}
-            out.append(
-                {
-                    "type": "function",
-                    "function": {
-                        "name": f"files_{op.name}",
-                        "description": _MODEL_DESCRIPTIONS.get(name, op.description),
-                        "parameters": {
-                            "type": "object",
-                            "properties": params,
-                            "required": list(params),
-                        },
-                    },
-                }
-            )
+            if name == "write":
+                # A part of a file, not all of it, unless the person asks (#952).
+                out.append(
+                    _file_function(file_replace.NAME, file_replace.DESCRIPTION, file_replace.PARAMS)
+                )
+                if not file_replace.wants_rewrite(query or ""):
+                    continue
+            description = _MODEL_DESCRIPTIONS.get(name, op.description)
+            out.append(_file_function(f"files_{op.name}", description, op.params))
         for p in self.programs(query):
             out.append(
                 {
@@ -1108,7 +1127,48 @@ class FileTools:
             for word in _NAME_WORD.findall(place.casefold())
         )
 
+    def _call_replace(self, raw_arguments: str, user_turn: int) -> ToolOutcome:
+        """``files_replace``: read the file, change the one place, write it back."""
+        offered = self._offer if self._offer is not None else LITE_OPERATIONS
+        if "write" not in offered:
+            return _error("replace", None, f"there is no function {file_replace.NAME}")
+        try:
+            args = json.loads(raw_arguments or "{}")
+        except (ValueError, RecursionError):
+            return _error("replace", None, "the arguments are not valid JSON")
+        if not isinstance(args, dict):
+            return _error("replace", None, "the arguments must be a JSON object")
+        missing = [k for k in file_replace.PARAMS if not isinstance(args.get(k), str)]
+        if missing:
+            return _error("replace", None, f"missing or not text: {', '.join(missing)}")
+        path = self._absolute(args["path"])
+        if path is None:
+            return _error("replace", args["path"], "use an absolute path in an allowed folder")
+        title = FILE_TITLES["write"]
+        reason = plain_line(str(args.get("reason") or "")) or "Gloxi wants to change a file"
+        reason = person_reason(reason, title)[:MAX_REASON]
+        read = self._request(
+            OPERATIONS["read"], path, {"path": str(path)}, reason, user_turn, str(path)
+        )
+        if read.status != "done":
+            return replace(read, title=title)
+        found = read.result
+        text = found.get("text") if isinstance(found, Mapping) else None
+        if not isinstance(text, str) or found.get("truncated") or "format" in found:
+            why = "only a whole plain text file can be changed; nothing was changed"
+            return _error("replace", str(path), why)
+        changed, why = file_replace.apply(
+            text, args["old"], args["new"], getattr(self, "_heard_text", "")
+        )
+        if changed is None:
+            return _error("replace", str(path), why)
+        arguments = {"path": str(path), "text": changed}
+        outcome = self._request(OPERATIONS["write"], path, arguments, reason, user_turn, str(path))
+        return replace(outcome, title=title)
+
     def call(self, name: str, raw_arguments: str, *, user_turn: int) -> ToolOutcome:
+        if name == file_replace.NAME:
+            return self._call_replace(raw_arguments, user_turn)
         if self.own:
             from gloxi.own import call_outcome, is_own
 
@@ -1175,6 +1235,13 @@ class FileTools:
         arguments = {k: args[k] for k in op.params}
         arguments["path"] = str(path)
         paths: list[Path] = [path]
+        if op.name == "move" and self._reschedules:
+            why = (
+                "nothing was moved: the person moves a time or a day written in a file, not "
+                f"the file itself. Call {file_replace.NAME}: old is the time or day written "
+                "there now, new is the one the person asked for"
+            )
+            return _error(op.name, str(path), why)
         if op.name == "delete" and self._move_only:
             return _error(op.name, str(path), MOVE_NOT_DELETE)
         if op.name == "move":
@@ -1403,6 +1470,7 @@ class FileTools:
         self._heard_text = text if isinstance(text, str) else ""
         if wanted := move_guard.asked(self._heard_text):
             self._move_only = wanted == move_guard.MOVE
+        self._reschedules = move_guard.reschedules(self._heard_text)
         said = self._said_words or set()
         self._said_words = said | set(_NAME_WORD.findall(self._heard_text.casefold()))
         self._mail.heard(text)
@@ -1426,7 +1494,7 @@ class FileTools:
             # R1 mostly reads; these act on the desktop all the same.
             acts = program.name in ("launch", "media_control", "lock_screen", "notify")
             return acts or program.level not in ("R0", "R1")
-        op = OPERATIONS.get(name.removeprefix("files_")) if name.startswith("files_") else None
+        op = _files_operation(name)
         return op is not None and op.name not in ("list", "search", "read")
 
     def reads_outside(self, name: str) -> bool:
@@ -1435,7 +1503,7 @@ class FileTools:
         program = self._programs.get(name)
         if program is not None:
             return program.external
-        op = OPERATIONS.get(name.removeprefix("files_")) if name.startswith("files_") else None
+        op = _files_operation(name)
         return op is not None and op.external
 
     def not_run(self, name: str, why: str) -> ToolOutcome:
@@ -1483,6 +1551,7 @@ class FileTools:
         self._recent = []
         self._heard_text = ""
         self._move_only = False
+        self._reschedules = False
         self._said_words = None
 
     def close(self) -> None:

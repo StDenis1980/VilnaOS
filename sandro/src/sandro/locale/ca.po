@@ -19,29 +19,17 @@ msgstr "Motiu de Gloxi: "
 msgid "… and {n} more"
 msgstr "… i {n} més"
 
-msgid "Can be undone."
-msgstr "Es pot desfer."
-
-msgid "Cannot be undone."
-msgstr "No es pot desfer."
-
 msgid "Riskier than usual: {why}."
 msgstr "Més arriscat del que és habitual: {why}."
 
 msgid "Untrusted content came from: {src}"
 msgstr "Contingut no fiable procedent de: {src}"
 
-msgid "Exactly this will be done:"
-msgstr "Es farà exactament això:"
-
 msgid "Deny"
 msgstr "Denega"
 
 msgid "Allow once"
 msgstr "Permet una vegada"
-
-msgid "Allow for this session"
-msgstr "Permet durant aquesta sessió"
 
 msgid "Always allow"
 msgstr "Permet sempre"
@@ -403,9 +391,6 @@ msgstr "Desfés"
 msgid "Undone. The earlier version is back."
 msgstr "S'ha desfet. La versió anterior ha tornat."
 
-msgid "Until the session ends"
-msgstr "Fins que s'acabi la sessió"
-
 msgid "What"
 msgstr "Què"
 
@@ -583,33 +568,8 @@ msgstr "Gloxi ha desactivat el DNS xifrat"
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi ha iniciat el servei del proveïdor de VPN"
 
-# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
-msgid "R0 · no questions"
-msgstr "R0 · sense preguntes"
-
-msgid "R1 · reads your data"
-msgstr "R1 · llegeix les teves dades"
-
-msgid "R2 · can be undone"
-msgstr "R2 · es pot desfer"
-
-msgid "R3 · hard to undo"
-msgstr "R3 · difícil de desfer"
-
-msgid "R4 · cannot be undone"
-msgstr "R4 · no es pot desfer"
-
-msgid "R4 · big change, can be undone"
-msgstr "R4 · canvi important, es pot desfer"
-
 msgid "Suspicious content"
 msgstr "Contingut sospitós"
-
-msgid "Allow only if you asked for exactly this yourself."
-msgstr "Permet-ho només si ets tu qui ha demanat exactament això."
-
-msgid "I have read exactly what will be done"
-msgstr "He llegit exactament el que es farà"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
@@ -1072,9 +1032,6 @@ msgstr "Previsió del temps"
 msgid "Search the web"
 msgstr "Cercar al web"
 
-msgid "R3 · take care, can be undone"
-msgstr "R3 · amb compte, es pot desfer"
-
 msgid "Allow this folder"
 msgstr "Permet aquesta carpeta"
 
@@ -1179,3 +1136,57 @@ msgstr "Què canviarà:"
 
 msgid "The change was undone"
 msgstr "S'ha desfet el canvi"
+
+msgid "Gloxi asks for permission"
+msgstr "Gloxi demana permís"
+
+msgid "Why, as Gloxi says: "
+msgstr "Per què, segons Gloxi: "
+
+msgid "No questions"
+msgstr "Sense preguntes"
+
+msgid "Only reads your data"
+msgstr "Només llig les teues dades"
+
+msgid "A change you can undo"
+msgstr "Un canvi que es pot desfer"
+
+msgid "Hard to undo"
+msgstr "Difícil de desfer"
+
+msgid "You cannot undo this"
+msgstr "No es pot desfer"
+
+msgid "Big change, you can undo it"
+msgstr "Canvi gran, es pot desfer"
+
+msgid "Take care, you can undo it"
+msgstr "Atenció, es pot desfer"
+
+msgid "You will be able to undo this."
+msgstr "Ho podràs desfer."
+
+msgid "You will not be able to undo this."
+msgstr "No ho podràs desfer."
+
+msgid "Take care: {why}."
+msgstr "Atenció: {why}."
+
+msgid "This request contains text from {src}. It may be trying to steer Gloxi."
+msgstr "Esta petició conté text de {src}. Potser intenta dirigir Gloxi."
+
+msgid "Allow only if you asked for this yourself."
+msgstr "Permet-ho només si ho has demanat tu."
+
+msgid "This will be done:"
+msgstr "Es farà açò:"
+
+msgid "I have read what will be done"
+msgstr "He llegit què es farà"
+
+msgid "Allow while in use (until 30 min idle)"
+msgstr "Permet mentre ho use (fins a 30 min sense ús)"
+
+msgid "While in use (until 30 min idle)"
+msgstr "Mentre s’usa (fins a 30 min sense ús)"

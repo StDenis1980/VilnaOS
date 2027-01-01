@@ -157,7 +157,9 @@ jobs:
       - name: The memory check tool (image/docs/low-memory-check.md)
         run: python3 image/tools/test_memcheck.py
       - name: The update gate's verdict and the channel promotion check (image/docs/update-gate.md)
-        run: python3 image/tools/test_update_gate.py
+        run: |
+          python3 image/tools/test_update_gate.py
+          python3 tools/test_wait_nightly.py
       - name: The install check with Secure Boot, without a VM
         run: python3 image/tools/test_install_gate.py
       - name: Only a broken local system can roll an update back (image/docs/update-rollback.md)

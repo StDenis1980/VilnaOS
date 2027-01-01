@@ -290,7 +290,7 @@ def test_errors_from_the_plan_go_back_to_the_model(plan_path):
     )
     try:
         c.opening()
-        c.send("українська")
+        c.send("пишу українською")
         assert "Error:" in model.seen[1][0][-1]["content"]
         assert c.current().key == "languages"
     finally:
@@ -514,9 +514,9 @@ def test_a_change_said_but_not_saved_gets_one_more_round(plan_path):
     )
     try:
         c.opening()
-        c.send("українська")
+        c.send("пишу українською")
         c.goto("languages")
-        reply = c.send("додай польську")
+        reply = c.send("будь ласка, додай польську")
         assert conv.NOT_SAVED in told(model.seen[2][0])
         assert "pl_PL.UTF-8" in plans.load(plan_path)["locale"]["languages"]
         assert reply.step.key != "languages" or "pl" in str(reply.plan)
@@ -533,7 +533,7 @@ def test_a_question_while_changing_is_not_nudged(plan_path):
     )
     try:
         c.opening()
-        c.send("українська")
+        c.send("пишу українською")
         c.goto("languages")
         assert c.send("хочу змінити").text == "Яку мову додати?"
         assert model.replies == [] and len(model.seen) == 2
@@ -665,7 +665,7 @@ def test_a_network_connected_already_is_kept_without_a_question(plan_path):
     )
     c = Conversation(plan_path, InProcessTools(plan_path, Connected("empty")), model)
     c.opening()
-    reply = c.send("українська")
+    reply = c.send("пишу українською")
     assert reply.step.key == "survey" and reply.needs == []
     assert reply.text.startswith(start.Texts("uk")(conv.KEPT_NETWORK) + "\n\n")
     plan = plans.load(plan_path)
@@ -702,6 +702,60 @@ def test_the_disk_question_says_what_is_on_the_disk(plan_path, demo, words):
         for word in words:
             assert word in text, text
         assert model.seen == []
+    finally:
+        tools.close()
+
+
+def test_changing_the_disk_first_thing_looks_at_the_disks_before_speaking(plan_path):
+    """«Change: Disk» right after the greeting: Windows and BitLocker must be named."""
+    c, _model, tools = make(plan_path, "windows")
+    try:
+        c.goto("disk")
+        assert c.state.survey is None
+        text = c.resume().text
+        assert "BitLocker" in text, text
+    finally:
+        tools.close()
+
+
+@pytest.mark.parametrize("said", ["українську і англійську", "Українська, English"])
+def test_languages_named_alone_are_saved_with_their_keyboards(plan_path, said):
+    c, model, tools = make(plan_path)
+    try:
+        c.goto("languages")
+        c.send(said)
+        chosen = plans.load(plan_path)["locale"]
+        assert chosen["languages"] == ["uk_UA.UTF-8", "en_US.UTF-8"]
+        assert chosen["keyboards"] == ["ua", "us"]
+    finally:
+        tools.close()
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "не англійську",
+        "чи є англійська?",
+        "українську, але розкладка dvorak",
+        "так",
+        "пишу українською",
+    ],
+)
+def test_other_answers_about_languages_go_to_the_model(said):
+    assert conv._named_languages(said) is None
+
+
+def test_one_language_is_taken_and_also_adds_to_the_list(plan_path):
+    c, _model, tools = make(plan_path)
+    try:
+        c.goto("languages")
+        c.send("українську")
+        assert plans.load(plan_path)["locale"]["keyboards"] == ["ua", "us"]
+        c.goto("languages")
+        c.send("також польську")
+        chosen = plans.load(plan_path)["locale"]
+        assert chosen["languages"] == ["uk_UA.UTF-8", "pl_PL.UTF-8"]
+        assert chosen["keyboards"] == ["ua", "us", "pl"]
     finally:
         tools.close()
 

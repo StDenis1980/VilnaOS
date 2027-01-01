@@ -25,6 +25,8 @@ _ACT = re.compile(
     r"\b(?:draft|reply|respond|send|add|create|schedule|remind|save|write|move|delete"
     r"|rename|calendar|чернетк|відповісти|відповідь|відпиши|надішли|відправ|додай"
     r"|створ|запиши|нагадай|збережи|напиши|перемісти|видали|перейменуй|календар"
+    r"|change|replace|edit|fix|update|зміни|заміни|виправ|онови|cambia|reemplaza"
+    r"|corrige|actualiza|zmień|zastąp|popraw|zaktualizuj"
     r"|borrador|responde|contesta|envía|envia|añade|agrega|crea|recuérda|guarda"
     r"|escribe|mueve|borra|calendario|szkic|odpowiedz|odpisz|wyślij|dodaj|utwórz"
     r"|przypomnij|zapisz|napisz|przenieś|usuń|kalendarz)",

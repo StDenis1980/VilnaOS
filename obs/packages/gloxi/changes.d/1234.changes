@@ -1,0 +1,7 @@
+-------------------------------------------------------------------
+Fri Jan  1 04:00:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- When Sandro refuses news, web search, exchange rates or the speed test
+  for their level, Gloxi says that Sandro refused (VilnaOS #1197).
+- A news source named in Cyrillic is recognised (VilnaOS #700).
+

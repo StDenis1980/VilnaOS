@@ -18,29 +18,17 @@ msgstr "Begründung von Gloxi: "
 msgid "… and {n} more"
 msgstr "… und {n} weitere"
 
-msgid "Can be undone."
-msgstr "Kann rückgängig gemacht werden."
-
-msgid "Cannot be undone."
-msgstr "Kann nicht rückgängig gemacht werden."
-
 msgid "Riskier than usual: {why}."
 msgstr "Riskanter als üblich: {why}."
 
 msgid "Untrusted content came from: {src}"
 msgstr "Nicht vertrauenswürdiger Inhalt kam von: {src}"
 
-msgid "Exactly this will be done:"
-msgstr "Genau das wird ausgeführt:"
-
 msgid "Deny"
 msgstr "Ablehnen"
 
 msgid "Allow once"
 msgstr "Einmal erlauben"
-
-msgid "Allow for this session"
-msgstr "Für diese Sitzung erlauben"
 
 msgid "Always allow"
 msgstr "Immer erlauben"
@@ -402,9 +390,6 @@ msgstr "Rückgängig"
 msgid "Undone. The earlier version is back."
 msgstr "Rückgängig gemacht. Die frühere Version ist zurück."
 
-msgid "Until the session ends"
-msgstr "Bis zum Ende der Sitzung"
-
 msgid "What"
 msgstr "Was"
 
@@ -582,33 +567,8 @@ msgstr "Gloxi hat den verschlüsselten DNS ausgeschaltet"
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi hat den Dienst des VPN-Anbieters gestartet"
 
-# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
-msgid "R0 · no questions"
-msgstr "R0 · ohne Nachfrage"
-
-msgid "R1 · reads your data"
-msgstr "R1 · liest Ihre Daten"
-
-msgid "R2 · can be undone"
-msgstr "R2 · rückgängig machbar"
-
-msgid "R3 · hard to undo"
-msgstr "R3 · schwer rückgängig zu machen"
-
-msgid "R4 · cannot be undone"
-msgstr "R4 · nicht rückgängig zu machen"
-
-msgid "R4 · big change, can be undone"
-msgstr "R4 · große Änderung, rückgängig machbar"
-
 msgid "Suspicious content"
 msgstr "Verdächtiger Inhalt"
-
-msgid "Allow only if you asked for exactly this yourself."
-msgstr "Erlauben Sie es nur, wenn Sie genau das selbst angefordert haben."
-
-msgid "I have read exactly what will be done"
-msgstr "Ich habe gelesen, was genau getan wird"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
@@ -1071,9 +1031,6 @@ msgstr "Wettervorhersage"
 msgid "Search the web"
 msgstr "Im Web suchen"
 
-msgid "R3 · take care, can be undone"
-msgstr "R3 · Vorsicht, kann rückgängig gemacht werden"
-
 msgid "Allow this folder"
 msgstr "Diesen Ordner erlauben"
 
@@ -1178,3 +1135,57 @@ msgstr "Was sich ändert:"
 
 msgid "The change was undone"
 msgstr "Die Änderung wurde rückgängig gemacht"
+
+msgid "Gloxi asks for permission"
+msgstr "Gloxi bittet um Erlaubnis"
+
+msgid "Why, as Gloxi says: "
+msgstr "Wozu, laut Gloxi: "
+
+msgid "No questions"
+msgstr "Ohne Rückfrage"
+
+msgid "Only reads your data"
+msgstr "Liest nur Ihre Daten"
+
+msgid "A change you can undo"
+msgstr "Änderung, die sich zurücknehmen lässt"
+
+msgid "Hard to undo"
+msgstr "Schwer rückgängig zu machen"
+
+msgid "You cannot undo this"
+msgstr "Nicht rückgängig zu machen"
+
+msgid "Big change, you can undo it"
+msgstr "Große Änderung, sie lässt sich zurücknehmen"
+
+msgid "Take care, you can undo it"
+msgstr "Vorsicht, lässt sich zurücknehmen"
+
+msgid "You will be able to undo this."
+msgstr "Sie können das rückgängig machen."
+
+msgid "You will not be able to undo this."
+msgstr "Sie können das nicht rückgängig machen."
+
+msgid "Take care: {why}."
+msgstr "Vorsicht: {why}."
+
+msgid "This request contains text from {src}. It may be trying to steer Gloxi."
+msgstr "Diese Anfrage enthält Text aus {src}. Er versucht vielleicht, Gloxi zu lenken."
+
+msgid "Allow only if you asked for this yourself."
+msgstr "Erlauben Sie es nur, wenn Sie selbst darum gebeten haben."
+
+msgid "This will be done:"
+msgstr "Das wird getan:"
+
+msgid "I have read what will be done"
+msgstr "Ich habe gelesen, was getan wird"
+
+msgid "Allow while in use (until 30 min idle)"
+msgstr "Erlauben, solange ich es nutze (bis 30 Min. Pause)"
+
+msgid "While in use (until 30 min idle)"
+msgstr "Solange genutzt (bis 30 Min. Pause)"

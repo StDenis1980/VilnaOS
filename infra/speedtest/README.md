@@ -46,3 +46,16 @@ Roll back (the old file applies the old settings; the new objects are removed by
 git show 8e94035:infra/speedtest/speedtest.yaml | sudo -E kubectl apply -f -
 sudo -E kubectl -n speed delete ingress/librespeed-http middleware/headers middleware/https-only configmap/apache-hardening --ignore-not-found
 ```
+
+## TLS suites (all hosts of the server)
+
+`tls.yaml` limits TLS 1.2 to AEAD suites for every host Traefik serves. Apply it
+only if `kubectl get tlsoption -A` shows no other option named `default`. Roll
+back with `kubectl -n default delete tlsoption default`.
+
+```sh
+# refused (no cipher): CBC
+openssl s_client -connect speed.vilnaos.com:443 -servername speed.vilnaos.com -tls1_2 -cipher ECDHE-RSA-AES128-SHA </dev/null
+# accepted
+openssl s_client -connect speed.vilnaos.com:443 -servername speed.vilnaos.com -tls1_2 -cipher ECDHE-RSA-AES128-GCM-SHA256 </dev/null
+```

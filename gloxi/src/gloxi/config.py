@@ -47,7 +47,7 @@ environment variables. The config file lives at
     official_letter = false      # "explain this letter": kind, IBAN, deadline, scam signs; off
     recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
     freelance = false            # recipes for freelancers: letters, receipts, contracts, archive
-    compound = false             # "find the file and say what is in it" run by the program
+    compound = false             # several steps (find, read, move) run by the program
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = true               # offer mcp/weather (D124); off = false
 

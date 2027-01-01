@@ -900,3 +900,18 @@ def test_the_window_switches_programs_through_gloxid_beside_the_chat(running):
     assert changes[0].enabled and changes[0].restart_needed
     assert [p.enabled for p in programs.list()] == [True]
     window.close()
+
+
+def test_a_scheduled_message_stays_in_the_chat_but_not_with_the_model(running):
+    r = running()
+    remote, view = r.client(session=lambda: "4")
+    assert remote.submit("привіт")
+    assert wait_for(lambda: not remote.busy and ("finish",) in view.events)
+    r.service.keep_told("Morning digest.")
+    assert remote.submit("дякую")
+    assert wait_for(lambda: not remote.busy)
+    shown = [(m["role"], m["text"], "mark" in m) for m in r.service.history()]
+    assert shown[2] == ("assistant", "Morning digest.", False) and len(shown) == 5
+    assert all("digest" not in str(m) for m in r.controller.conversation.history)
+    assert r.service._reset({})["reset"]
+    assert r.service.history() == []

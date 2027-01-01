@@ -9,7 +9,7 @@ from datetime import date, datetime
 
 import pytest
 
-from gloxi import secretary
+from gloxi import lite_refusal, secretary
 from gloxi.secretary import SAY, Secretary, State, detect
 from gloxi.tools import (
     CALENDAR_TOOL,
@@ -103,10 +103,17 @@ class Model:
         return json.dumps(self.answers.pop(0))
 
 
-def run(tools, text, *answers, state=None, ui_lang=None):
+def run(tools, text, *answers, state=None, ui_lang=None, facts=()):
     model = Model(*answers)
     secretary_ = Secretary(
-        tools, model, today=TODAY, user_turn=1, state=state, ui_lang=ui_lang, now=lambda: NOW
+        tools,
+        model,
+        today=TODAY,
+        user_turn=1,
+        state=state,
+        ui_lang=ui_lang,
+        now=lambda: NOW,
+        facts=facts,
     )
     return "".join(secretary_.run(text)), model
 
@@ -598,6 +605,31 @@ def test_the_news_are_the_first_sources_of_the_language_and_plain_titles():
     assert "https://" not in told
 
 
+def test_the_news_come_from_the_sources_the_person_asked_to_remember():
+    rows = [
+        {"id": "bbc-news", "name": "BBC News", "language": "en"},
+        {"id": "cbc", "name": "CBC News", "language": "en"},
+        {"id": "le-monde", "name": "Le Monde", "language": "fr"},
+    ]
+    tools = Tools({"news_sources": {"sources": rows}, "news_headlines": HEADLINES})
+    run(tools, "Show me the news", facts=["my news comes from Le Monde"])
+    assert tools.calls[0] == ("news_news_sources", {})
+    assert tools.calls[1][1]["source_ids"] == ["le-monde"]
+    tools.calls.clear()
+    run(tools, "Show me the news", facts=["I don't read news from BBC"])
+    assert tools.calls[1][1]["source_ids"] == ["cbc"]
+
+
+def test_a_source_named_in_cyrillic_wins_over_the_remembered_one():
+    rows = [
+        {"id": "ukrainska-pravda", "name": "Ukrainska Pravda", "language": "uk"},
+        {"id": "bbc-ukrainian", "name": "BBC News Ukrainian", "language": "uk"},
+    ]
+    tools = Tools({"news_sources": {"sources": rows}, "news_headlines": HEADLINES})
+    run(tools, "Новини від Української правди", facts=["мої новини з BBC"])
+    assert tools.calls[1][1]["source_ids"] == ["ukrainska-pravda"]
+
+
 def test_no_news_sources_for_the_language_is_said():
     told, _ = run(
         Tools({"news_sources": {"available": True, "sources": []}}), "Що нового в новинах?"
@@ -609,6 +641,14 @@ def test_news_that_cannot_be_fetched_are_said_not_guessed():
     tools = Tools({"news_sources": SOURCES, "news_headlines": {"available": False}})
     told, _ = run(tools, "Show me the news")
     assert told == SAY["en"]["news_unavailable"]
+
+
+def test_a_level_refusal_is_said_as_sandros_not_as_silent_sources():
+    tools = Tools(
+        {"news_sources": SOURCES}, outcomes={"news_headlines": ("denied", "denied_level")}
+    )
+    told, _ = run(tools, "Show me the news")
+    assert told == lite_refusal.say("en")
 
 
 # -- 10. the backups ---------------------------------------------------------------------------

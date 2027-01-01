@@ -10,9 +10,11 @@ import threading
 from collections.abc import Callable, Iterable, Iterator
 from datetime import date
 from gettext import gettext as _
+from pathlib import Path
 
 from gloxi import (
     actions_flow,
+    answer_check,
     bill_block,
     calc_block,
     calc_dates,
@@ -36,6 +38,7 @@ from gloxi import (
     letter_changes,
     letter_request,
     link_guard,
+    lite_refusal,
     live_data,
     mail_digest,
     mail_flow,
@@ -46,6 +49,7 @@ from gloxi import (
     official_letter,
     open_hint,
     origin,
+    plan,
     rates,
     recipes,
     refusals,
@@ -427,6 +431,8 @@ class Conversation:
         # [tools] compound: requests of several steps, run by the program (gloxi.compound).
         self.compound_requests = compound_requests
         self._choosing: compound.Choice | None = None
+        # A plan that waits for that number: (steps, paths already found).
+        self._planned: tuple[tuple[plan.Step, ...], dict[str, str]] | None = None
         self.translator = translator
         # The line under the last answer (gloxi.origin), and the line of each kept answer.
         self.last_origin = ""
@@ -445,6 +451,8 @@ class Conversation:
         self.refusals = refusals.RefusalMemory()
         # A reminder or an event was really saved in this conversation (#968).
         self._reminder_saved = False
+        # What the calls of this message did (answer_check.unbacked_change).
+        self._outcomes: list[ToolOutcome] = []
         self.system_prompt = system_prompt
         self.today = today
         self.max_turns = max_turns
@@ -809,6 +817,15 @@ class Conversation:
 
         return noted
 
+    def _remembered(self) -> list[str]:
+        """The facts the person asked to keep; none when memory is off or unreadable."""
+        if self.memory is None or not self.memory.enabled:
+            return []
+        try:
+            return self.memory.facts()
+        except memory_store.MemoryFileError:
+            return []
+
     def _way(self, path: str) -> None:
         if self._turn is not None:
             self._turn.path = path
@@ -816,6 +833,7 @@ class Conversation:
     def _tool_done(self, outcome: ToolOutcome) -> None:
         if self._turn is not None:
             self._turn.called(outcome.label, outcome.operation, outcome.status, outcome.code)
+        self._outcomes.append(outcome)
         if (
             outcome.status == "done"
             and outcome.label in ("reminders", "calendar")
@@ -893,6 +911,126 @@ class Conversation:
         self.history.append(pending)
         self.history.append({"role": "assistant", "content": "".join(parts)})
 
+    def _planning(self, text: str) -> tuple[plan.Step, ...]:
+        """The model's one plan for ``text``, asked before anything is read."""
+        try:
+            # Temperature 0: the same words give the same steps.
+            reply = self.router.complete_local(plan.messages(text), plan.SCHEMA, temperature=0)
+        except ModelError:
+            return ()  # the ordinary answer says what is wrong with the model
+        return plan.steps(reply, text)
+
+    def _plan(
+        self,
+        steps: tuple[plan.Step, ...],
+        found: dict[str, str],
+        asked: compound.Request,
+        pending: Message,
+        request: list[Message],
+        route: Route,
+    ) -> Iterator[str]:
+        """Carry out ``steps``: every file is found first, then each step in order."""
+        parts: list[str] = []
+
+        def told(words: str) -> str:
+            words = f"\n\n{words}" if parts else words
+            parts.append(words)
+            return words
+
+        def remember() -> None:
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+
+        for name in dict.fromkeys(step.name for step in steps):
+            if name in found:
+                continue
+            one = compound.Request(name, asked.lang, asked.text)
+            path, words = self._compound_find(one)
+            if path is None:
+                if self._choosing is not None:
+                    self._planned = (steps, found)
+                yield told(words)
+                remember()
+                return
+            found[name] = path
+        reads: list[tuple[ToolCall, str]] = []
+        read_part = cut_off = looped = False
+        bills: list[bill_block.Bill] = []
+        for number, step in enumerate(steps):
+            path = found[step.name]
+            moving = step.action == plan.MOVE
+            arguments = {"path": path, "reason": ""}
+            if moving:
+                arguments = {"path": path, "to_folder": step.folder, "reason": ""}
+            call = ToolCall(
+                f"step_{number}",
+                "files_move" if moving else "files_read",
+                json.dumps(arguments, ensure_ascii=False),
+            )
+            if self._earlier_no(call) is not None:
+                yield told(self.refusals.say())
+                break
+            outcome = self.tools.call(call.name, call.arguments, user_turn=self.user_turn)
+            self._tool_done(outcome)
+            if outcome.status == "denied" and self.remember_refusals:
+                self.refusals.remember(call.name, call.arguments, self.user_turn, asked.text)
+            if outcome.status != "done":
+                key = plan.says(asked.lang, "not_moved", step) if moving else None
+                yield told(key or file_read.unread(path, asked.lang))
+                break
+            if moving:
+                found[step.name] = str(Path(path).parent / step.folder / Path(path).name)
+                yield told(plan.says(asked.lang, "moved", step))
+                continue
+            if nothing := file_read.nothing(path, outcome.result, asked.lang):
+                yield told(nothing)
+                continue
+            read_part = read_part or outcome.cut or file_read.partial(outcome.result)
+            if (bill := bill_block.find(outcome.result)) is not None:
+                bills.append(bill)
+            reads.append((call, outcome.for_model))
+        if not reads:
+            remember()
+            return
+        # What was read is answered also when a later step failed.
+        last = len(reads) - 1
+        messages = [
+            {"role": "tool", "tool_call_id": call.id, "content": content} for call, content in reads
+        ]
+        question = plan.question(asked.lang, steps)
+        messages[last]["content"] = file_read.after(reads[last][1], question, asked.lang)
+        if bills:
+            messages[last]["content"] += f"\n{bill_block.ASK_SHORT}"
+        request[-1] = {"role": "user", "content": question}
+        calls = [call.as_message_part() for call, _content in reads]
+        request += [{"role": "assistant", "content": None, "tool_calls": calls}, *messages]
+        answer: list[str] = []
+        commands = command_guard.Filter(asked.lang)
+        if parts:
+            yield told("")
+        # No function is offered: what is in a file cannot start an action.
+        for event in fit_result.events(self.router, request, route, None):
+            if isinstance(event, fit_result.Shortened):
+                read_part = True
+            elif isinstance(event, CutOff):
+                cut_off, looped = True, isinstance(event, Looped)
+            elif isinstance(event, str) and (shown := commands.feed(event)):
+                answer.append(shown)
+                yield shown
+        if rest := commands.flush():
+            answer.append(rest)
+            yield rest
+        said = "".join(answer)
+        parts.append(repeats.trimmed(said) if looped else said)
+        for words in (
+            commands.notes(),
+            bill_block.block(bills, asked.lang).strip() if bills else "",
+            cut_note.notes(asked.lang, read_part=read_part, cut_off=cut_off, looped=looped),
+        ):
+            if words:
+                yield told(words)
+        remember()
+
     def _compound_find(
         self, asked: compound.Request, *, leave_failed: bool = False
     ) -> tuple[str | None, str | None]:
@@ -920,8 +1058,15 @@ class Conversation:
         self._choosing = compound.Choice(asked, choices)
         return None, compound.question(asked, choices)
 
-    def _find_photo(self, text: str, lang: str) -> tuple[str | None, str | None]:
-        """As ``_compound_find``, for a photo asked about without its name (#1114)."""
+    def _find_listed(
+        self,
+        text: str,
+        lang: str,
+        wanted: Callable[[str], bool],
+        says: dict[str, str],
+    ) -> tuple[str | None, str | None]:
+        """As ``_compound_find``, for a file asked about without its name: a photo
+        (#1114), or a file to change said by what is in it (#952)."""
         listing = recipes.function_for(self.tools, FILES_TOOL, "list")
         results: list[object] = []
         for root in self.tools.roots[: compound.MAX_ROOTS] if listing else ():
@@ -934,14 +1079,14 @@ class Conversation:
                 return None, None
         if not any(isinstance(r, dict) and isinstance(r.get("entries"), list) for r in results):
             return None, None
-        found = compound.photos(results)
+        found = compound.listed(results, wanted)
         if len(found) == 1:
             return found[0], None
         if not found:
-            return None, compound.PHOTO_SAY[lang]["none"]
+            return None, says["none"]
         choices = found[: compound.MAX_CHOICES]
         self._choosing = compound.Choice(compound.Request("", lang, text), choices)
-        return None, compound.photo_question(lang, choices)
+        return None, compound.numbered(says["pick"], choices)
 
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
@@ -953,6 +1098,7 @@ class Conversation:
             if (done := self._acted.get(id(asked))) and _same_request(done, words):
                 self._repeated |= {id(asked), id(answered)}
         self.user_turn += 1
+        self._outcomes.clear()
         if self.memory is not None:
             # "Remember that…", "forget…", "what do you remember?": answered here, never by the
             # model, and kept out of the history, which may go to the cloud later.
@@ -1053,6 +1199,8 @@ class Conversation:
                 outcome = self.tools.call(*question, user_turn=self.user_turn)
                 self._tool_done(outcome)
                 told = rates.say(outcome.status, outcome.result, said)
+                if lite_refusal.applies(outcome):
+                    told = lite_refusal.say(said)
             self._way("rates")
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
@@ -1185,6 +1333,7 @@ class Conversation:
         dropped: list[str] = []  # addresses taken out of the model's words
         computed: list[calc_block.Computation] = []
         converted: list[str] = []  # the program's answers to exchange_rate calls
+        level_refused = False  # Sandro-lite refused to go out (gloxi.lite_refusal)
         # Commands that open the computer up are not shown (#890).
         commands = command_guard.Filter(mail_flow.language(text))
         bills: list[bill_block.Bill] = []
@@ -1197,22 +1346,55 @@ class Conversation:
         # text, and a long message is one: the model answers it (#1213).
         flow_text = text if len(text) <= LONG_CHARS else ""
         choosing, self._choosing = self._choosing, None
+        planned, self._planned = self._planned, None
         picked = choosing.picked(text) if choosing and tools and tools.can_read() else None
+        changing: str | None = None  # the file picked for a change
+        if picked and planned:
+            asked = choosing.request
+            self._way("plan")
+            found = {**planned[1], asked.name: picked}
+            yield from self._plan(planned[0], found, asked, pending, request, route)
+            return
+        if picked and file_change.wants(choosing.request.text):
+            # The model reads it first and writes afterwards, with its functions.
+            changing, picked, text = picked, None, choosing.request.text
+            request_text = asked_part(text)
+            flow_text = text if len(text) <= LONG_CHARS else ""
+            request[-1] = {"role": "user", "content": text}
         if picked or (tools and self.compound_requests and tools.can_read()):
             asked = choosing.request if picked else compound.wanted(text)
             if asked is not None:
                 self._way("compound")
                 yield from self._compound(asked, picked, pending, request, route)
                 return
+            if (
+                route.target == "local"
+                and plan.worth(request_text)
+                and recipes.function_for(tools, FILES_TOOL, "move")
+                and (steps := self._planning(request_text))
+            ):
+                lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                asked = compound.Request("", lang, text)
+                self._way("plan")
+                yield from self._plan(steps, {}, asked, pending, request, route)
+                return
         # A message about a file's content is not for the fixed flows below: a word of
         # the file's name ("meeting.docx") would start one of them (#1111).
         paths = file_read.wanted(request_text) if tools else ()
         bare = () if paths or not tools else file_read.named(request_text)
         photo = bool(tools) and not (paths or bare) and file_read.photo(request_text)
+        stems = () if paths or bare or photo or not tools else file_read.described(request_text)
+        renamed = None if paths or bare or photo or not tools else file_read.changed(request_text)
+        if renamed and tools.can_write() and tools.can_read():
+            bare = (renamed,)
+        if changing:
+            paths, bare, photo, stems = (changing,), (), False, ()
+        if stems and not tools.can_write():
+            stems = ()
         if (paths or bare or photo) and not tools.can_read():
             paths, bare, photo = (), (), False
-        flows = None if paths or bare or photo else tools
-        if self.live_data == "honest" and not material and not (paths or bare or photo):
+        flows = None if paths or bare or photo or stems else tools
+        if self.live_data == "honest" and not material and not (paths or bare or photo or stems):
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
             offered_now, hidden_now = self._visible_tools(text), self._hidden_tools(text)
@@ -1248,7 +1430,11 @@ class Conversation:
                 yield told
                 return
         # Before the tidy flow: "every Friday tidy Downloads" sets a weekly offer.
-        if self.schedule and not (paths or bare or photo) and schedule_mod.wants(flow_text):
+        if (
+            self.schedule
+            and not (paths or bare or photo or stems)
+            and schedule_mod.wants(flow_text)
+        ):
             told = schedule_mod.handle(
                 self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
             )
@@ -1365,6 +1551,7 @@ class Conversation:
                 on_tool=self._tool_done,
                 ui_lang=self.ui_lang,
                 show_card=self.on_weather,
+                facts=self._remembered(),
             ).run(text):
                 parts.append(piece)
                 yield piece
@@ -1401,14 +1588,24 @@ class Conversation:
         moved: list[tuple[str, str]] = []
         only_moved = True
         denied = False  # the person said no in the Sandro window
-        if len(bare) == 1 or photo:
+        if len(bare) == 1 or photo or stems:
             lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
             path = told = None
             if bare:
                 asked = compound.Request(bare[0], lang, text)
                 path, told = self._compound_find(asked, leave_failed=True)
-            elif lang in compound.PHOTO_SAY:
-                path, told = self._find_photo(text, lang)
+                if bare[0] == renamed and path is None and self._choosing is None:
+                    told = None  # no such file yet: the model may make it
+            elif photo and lang in compound.PHOTO_SAY:
+                says = compound.PHOTO_SAY[lang]
+                path, told = self._find_listed(text, lang, file_read.is_image, says)
+            elif stems:
+                says = compound.CHANGE_SAY.get(lang or "", compound.CHANGE_SAY["en"])
+
+                def fits(name: str) -> bool:
+                    return file_read.is_text(name) and any(s in name.casefold() for s in stems)
+
+                path, told = self._find_listed(text, lang or "en", fits, says)
             if path is not None:
                 paths = (path,)
             elif told is not None:
@@ -1451,7 +1648,11 @@ class Conversation:
                 read_part = read_part or outcome.cut or file_read.partial(outcome.result)
                 content = outcome.for_model
                 if call is calls[-1]:  # once, after the last file (#1151)
-                    content = file_read.after(content, text, lang)
+                    content = (
+                        file_read.after_change(content, text)
+                        if file_change.wants(text)
+                        else file_read.after(content, text, lang)
+                    )
                 if (bill := bill_block.find(outcome.result)) is not None:
                     content = f"{content}\n{bill_block.ASK_SHORT}"
                     bills.append(bill)
@@ -1601,6 +1802,9 @@ class Conversation:
                     if outcome.status == "done" and call.name == rate_function:
                         lang = mail_flow.language(text)
                         converted.append(rates.say(outcome.status, outcome.result, lang))
+                    if lite_refusal.applies(outcome):
+                        level_refused = True
+                        converted.append(lite_refusal.say(mail_flow.language(text)))
                     if outcome.status == "done" and call.name == "calculate":
                         found = calc_block.record(call.arguments, outcome.message)
                         if found is not None:
@@ -1670,8 +1874,14 @@ class Conversation:
                 parts.append(told)
                 yield told
                 break
-            if converted and not parts and len(calls) == 1 and calls[0].name == rate_function:
-                # The program writes the number, its date and source; the model is not asked.
+            if (
+                converted
+                and not parts
+                and len(calls) == 1
+                and (calls[0].name == rate_function or level_refused)
+            ):
+                # The program writes the number, its date and source, or Gloxi says that
+                # Sandro refused; the model is not asked.
                 told = converted.pop()
                 parts.append(told)
                 yield told
@@ -1773,6 +1983,10 @@ class Conversation:
             yield told
         if not self._reminder_saved and reminder_claim.claimed(text, "".join(parts)):
             told = f"\n\n{reminder_claim.note(mail_flow.language(text))}"
+            parts.append(told)
+            yield told
+        elif answer_check.unbacked_change(text, "".join(parts), self._outcomes):
+            told = f"\n\n{answer_check.nothing_changed_note(mail_flow.language(text))}"
             parts.append(told)
             yield told
         if told := cut_note.notes(

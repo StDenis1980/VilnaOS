@@ -376,7 +376,7 @@ def permission_title(p: Permission, registry: ManifestRegistry | None = None) ->
 
 
 def permission_subtitle(p: Permission) -> str:
-    how = _("Always") if p.duration == "permanent" else _("Until the session ends")
+    how = _("Always") if p.duration == "permanent" else _("While in use (until 30 min idle)")
     if not p.roots:
         return how
     where = ", ".join(PurePosixPath(r).name or r for r in p.roots)

@@ -18,29 +18,17 @@ msgstr "Motivo di Gloxi: "
 msgid "… and {n} more"
 msgstr "… e altri {n}"
 
-msgid "Can be undone."
-msgstr "Si può annullare."
-
-msgid "Cannot be undone."
-msgstr "Non si può annullare."
-
 msgid "Riskier than usual: {why}."
 msgstr "Più rischioso del solito: {why}."
 
 msgid "Untrusted content came from: {src}"
 msgstr "Contenuto non affidabile proveniente da: {src}"
 
-msgid "Exactly this will be done:"
-msgstr "Verrà fatto esattamente questo:"
-
 msgid "Deny"
 msgstr "Nega"
 
 msgid "Allow once"
 msgstr "Consenti una volta"
-
-msgid "Allow for this session"
-msgstr "Consenti per questa sessione"
 
 msgid "Always allow"
 msgstr "Consenti sempre"
@@ -402,9 +390,6 @@ msgstr "Annulla"
 msgid "Undone. The earlier version is back."
 msgstr "Annullato. La versione precedente è tornata."
 
-msgid "Until the session ends"
-msgstr "Fino alla fine della sessione"
-
 msgid "What"
 msgstr "Cosa"
 
@@ -582,33 +567,8 @@ msgstr "Gloxi ha disattivato il DNS cifrato"
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi ha avviato il servizio del fornitore VPN"
 
-# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
-msgid "R0 · no questions"
-msgstr "R0 · senza domande"
-
-msgid "R1 · reads your data"
-msgstr "R1 · legge i tuoi dati"
-
-msgid "R2 · can be undone"
-msgstr "R2 · si può annullare"
-
-msgid "R3 · hard to undo"
-msgstr "R3 · difficile da annullare"
-
-msgid "R4 · cannot be undone"
-msgstr "R4 · irreversibile"
-
-msgid "R4 · big change, can be undone"
-msgstr "R4 · modifica importante, annullabile"
-
 msgid "Suspicious content"
 msgstr "Contenuto sospetto"
-
-msgid "Allow only if you asked for exactly this yourself."
-msgstr "Consenti solo se hai chiesto tu esattamente questo."
-
-msgid "I have read exactly what will be done"
-msgstr "Ho letto esattamente cosa verrà fatto"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
@@ -1071,9 +1031,6 @@ msgstr "Previsioni del tempo"
 msgid "Search the web"
 msgstr "Cercare nel web"
 
-msgid "R3 · take care, can be undone"
-msgstr "R3 · attenzione, si può annullare"
-
 msgid "Allow this folder"
 msgstr "Consenti questa cartella"
 
@@ -1178,3 +1135,57 @@ msgstr "Cosa cambierà:"
 
 msgid "The change was undone"
 msgstr "La modifica è stata annullata"
+
+msgid "Gloxi asks for permission"
+msgstr "Gloxi chiede il permesso"
+
+msgid "Why, as Gloxi says: "
+msgstr "Perché, secondo Gloxi: "
+
+msgid "No questions"
+msgstr "Senza domande"
+
+msgid "Only reads your data"
+msgstr "Legge soltanto i tuoi dati"
+
+msgid "A change you can undo"
+msgstr "Una modifica annullabile"
+
+msgid "Hard to undo"
+msgstr "Difficile da annullare"
+
+msgid "You cannot undo this"
+msgstr "Non si può annullare"
+
+msgid "Big change, you can undo it"
+msgstr "Grande modifica, si può annullare"
+
+msgid "Take care, you can undo it"
+msgstr "Attenzione, si può annullare"
+
+msgid "You will be able to undo this."
+msgstr "Potrai annullarlo."
+
+msgid "You will not be able to undo this."
+msgstr "Non potrai annullarlo."
+
+msgid "Take care: {why}."
+msgstr "Attenzione: {why}."
+
+msgid "This request contains text from {src}. It may be trying to steer Gloxi."
+msgstr "Questa richiesta contiene testo da {src}. Potrebbe cercare di guidare Gloxi."
+
+msgid "Allow only if you asked for this yourself."
+msgstr "Consenti solo se l’hai chiesto tu."
+
+msgid "This will be done:"
+msgstr "Ecco cosa verrà fatto:"
+
+msgid "I have read what will be done"
+msgstr "Ho letto cosa verrà fatto"
+
+msgid "Allow while in use (until 30 min idle)"
+msgstr "Consenti mentre lo uso (fino a 30 min di pausa)"
+
+msgid "While in use (until 30 min idle)"
+msgstr "Mentre è in uso (fino a 30 min di pausa)"

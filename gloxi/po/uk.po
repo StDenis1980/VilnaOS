@@ -536,6 +536,10 @@ msgstr "Команди: /local <текст> чи /cloud <текст> обира�
 msgid "Conversation cleared."
 msgstr "Розмову очищено."
 
+#: src/gloxi/cli.py
+msgid "Done. Turn it on with [translate] engine = \"madlad\" in the settings; it also needs the ctranslate2 and sentencepiece libraries."
+msgstr "Готово. Увімкніть у налаштуваннях: [translate] engine = \"madlad\"; також потрібні бібліотеки ctranslate2 і sentencepiece."
+
 #: src/gloxi/cli.py src/gloxi/voice/cli.py
 msgid "Download it now? [y/N] "
 msgstr "Завантажити зараз? [т/Н] "
@@ -581,6 +585,11 @@ msgstr "Ще жодна програма не має ключа. Створіт�
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Не завантажено. Gloxi спитає ще раз наступного разу."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "Not enough free space: {size}."
+msgstr "Бракує вільного місця: {size}."
 
 #: src/gloxi/cli.py
 msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
@@ -633,6 +642,11 @@ msgid "This computer is fast enough for a better model: {name}, {size}, licence 
 msgstr "Цей комп'ютер достатньо швидкий для кращої моделі: {name}, {size}, ліцензія {licence}, від {source}. Вона краще відповідає, зокрема українською; Gloxi очікує тут близько {speed} токенів за секунду. Її буде збережено в {folder}, поруч із поточною моделлю, і Gloxi використовуватиме її з наступного запуску. Завантажується лише файл: нічого про вас не надсилається."
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "Translation model: {source}, {size}, licence {licence}."
+msgstr "Модель перекладу: {source}, {size}, ліцензія {licence}."
+
+#: src/gloxi/cli.py
 msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
 msgstr "Без мовної моделі Gloxi не може відповідати. Запустіть gloxi ще раз, коли захочете її завантажити."
 
@@ -653,6 +667,14 @@ msgstr "[локально]"
 #: src/gloxi/cli.py
 msgid "ask one question and exit"
 msgstr "поставити одне запитання й вийти"
+
+#: src/gloxi/cli.py
+msgid "do not ask before downloading"
+msgstr "не питати перед завантаженням"
+
+#: src/gloxi/cli.py
+msgid "download the translation model for [translate] engine"
+msgstr "завантажити модель перекладу для [translate] engine"
 
 #: src/gloxi/cli.py
 msgid "for say: what to read aloud"
@@ -1183,6 +1205,10 @@ msgid "The download was cancelled."
 msgstr "Завантаження скасовано."
 
 #: src/gloxi/gui/controller.py
+msgid "The local model could not answer. Send your message again. If that does not help, restart the computer."
+msgstr "Локальна модель не змогла відповісти. Надішліть повідомлення ще раз. Якщо це не допоможе, перезавантажте комп'ютер."
+
+#: src/gloxi/gui/controller.py
 msgid "The local model is not ready. Wait a minute and send your message again. If that does not help, restart the computer."
 msgstr "Локальна модель не готова. Зачекайте хвилину й надішліть повідомлення ще раз. Якщо це не допоможе, перезавантажте комп'ютер."
 
@@ -1194,6 +1220,10 @@ msgstr "Локальна модель ще завантажується. Зач�
 #, python-brace-format
 msgid "The model returned an error: {error}"
 msgstr "Модель повернула помилку: {error}"
+
+#: src/gloxi/gui/controller.py
+msgid "This conversation is too long for the model. Start a new conversation."
+msgstr "Ця розмова задовга для моделі. Почніть нову розмову."
 
 #: src/gloxi/gui/controller.py
 #, python-brace-format
@@ -1663,6 +1693,10 @@ msgstr "Лише нове повідомлення"
 #: src/gloxi/gui/window.py
 msgid "Open"
 msgstr "Відкрити"
+
+#: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
+msgstr "Відкрити вікно Gloxi"
 
 #: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"

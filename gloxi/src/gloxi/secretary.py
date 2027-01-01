@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -39,8 +39,10 @@ from typing import Any
 from gloxi import (
     city_cases,
     file_read,
+    lite_refusal,
     mail_flow,
     morning_digest,
+    news_choice,
     recipes,
     saved_place,
     secretary_find,
@@ -1663,8 +1665,10 @@ class Secretary:
         ui_lang: str | None = None,
         now: Callable[[], datetime] | None = None,
         show_card: Callable[[dict[str, Any]], None] | None = None,
+        facts: Sequence[str] = (),
     ) -> None:
         self.show_card = show_card
+        self.facts = facts  # what the person asked to remember (news_choice)
         self.tools = tools
         self.complete = complete
         self.today = today
@@ -2211,15 +2215,21 @@ class Secretary:
     # -- 9. the news ---------------------------------------------------------------------
 
     def _news(self, text: str, say: dict[str, str]) -> Iterator[str]:
-        listed = self._call(NEWS_TOOL, "news_sources", {"language": self.lang})
+        # A remembered choice may be in another language, so then the whole catalogue is asked.
+        choice = news_choice.about_news(self.facts)
+        listed = self._call(NEWS_TOOL, "news_sources", {} if choice else {"language": self.lang})
         if listed.status != "done" or not isinstance(listed.result, dict):
             yield self._not_done(say, listed, "news_unavailable")
             return
         raw = listed.result.get("sources")
         rows = raw if isinstance(raw, list) else []
         sources = [r for r in rows if isinstance(r, dict) and isinstance(r.get("id"), str)]
-        named = _named_sources(sources, text)
-        ids = [r["id"] for r in (named or sources)][:MAX_SOURCES]
+        chosen, refused = news_choice.chosen(sources, choice, self.lang)
+        # What the message names wins over what was remembered; then the person's language.
+        local = [r for r in sources if not choice or r.get("language") == self.lang]
+        named = _named_sources(local, text)
+        usual = [r for r in local if r["id"] not in refused]
+        ids = [r["id"] for r in (named or chosen or usual)][:MAX_SOURCES]
         if not ids:
             yield say["news_none"]
             return
@@ -2629,6 +2639,8 @@ class Secretary:
 
     def _not_done(self, say: dict[str, str], outcome: ToolOutcome, key: str) -> str:
         """What was not done and, when Sandro said so, why ("no", no answer in time)."""
+        if lite_refusal.applies(outcome):
+            return lite_refusal.say(self.lang)
         why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
         if outcome.status == "error" and outcome.label not in ("mail", "calendar"):
             why = ""  # the sentence for an error names the mail and calendar program
@@ -2650,14 +2662,9 @@ class Secretary:
 
 def _named_sources(sources: list[dict[str, Any]], text: str) -> list[dict[str, Any]]:
     """The sources the message names ("news from BBC"), in the order of the list; none when it
-    names none. A name counts when all its words (of three letters or more) are in the message."""
+    names none. Names are matched as in a remembered choice, Cyrillic spellings too."""
     said = _folded_words(text)
-    found = []
-    for source in sources:
-        words = [w for w in _folded_words(str(source.get("name") or "")) if len(w) >= 3]
-        if words and all(w in said for w in words):
-            found.append(source)
-    return found
+    return [source for source in sources if news_choice.names(source, said)]
 
 
 def _human_size(n: int) -> str:

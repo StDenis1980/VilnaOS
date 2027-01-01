@@ -210,7 +210,10 @@ class PermissionsPage(Gtk.Box):
                     subtitle=_("Gloxi will ask you each time."),
                 )
             )
-        for title, items in ((_("Always"), lasting), (_("Until the session ends"), session)):
+        for title, items in (
+            (_("Always"), lasting),
+            (_("While in use (until 30 min idle)"), session),
+        ):
             if not items:
                 continue
             group = Adw.PreferencesGroup(title=title)

@@ -536,6 +536,10 @@ msgstr "Příkazy: /local <text> nebo /cloud <text> vybere model pro jednu zprá
 msgid "Conversation cleared."
 msgstr "Konverzace vymazána."
 
+#: src/gloxi/cli.py
+msgid "Done. Turn it on with [translate] engine = \"madlad\" in the settings; it also needs the ctranslate2 and sentencepiece libraries."
+msgstr "Hotovo. Zapněte to v nastavení pomocí [translate] engine = \"madlad\"; potřebuje to také knihovny ctranslate2 a sentencepiece."
+
 #: src/gloxi/cli.py src/gloxi/voice/cli.py
 msgid "Download it now? [y/N] "
 msgstr "Stáhnout teď? [a/N] "
@@ -581,6 +585,11 @@ msgstr "Žádný program zatím nemá klíč. Vytvořte ho: gloxi apps add \"VS 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Nestaženo. Gloxi se příště zeptá znovu."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "Not enough free space: {size}."
+msgstr "Není dost volného místa: {size}."
 
 #: src/gloxi/cli.py
 msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
@@ -633,6 +642,11 @@ msgid "This computer is fast enough for a better model: {name}, {size}, licence 
 msgstr "Tento počítač je dost rychlý pro lepší model: {name}, {size}, licence {licence}, z {source}. Odpovídá lépe, i ukrajinsky; Gloxi tu čeká asi {speed} tokenů za sekundu. Uloží se do {folder} vedle současného modelu a Gloxi ho použije od příštího spuštění. Stáhne se jen soubor: nic o vás se neodesílá."
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "Translation model: {source}, {size}, licence {licence}."
+msgstr "Překladový model: {source}, {size}, licence {licence}."
+
+#: src/gloxi/cli.py
 msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
 msgstr "Bez jazykového modelu Gloxi nemůže odpovídat. Až ho budete chtít stáhnout, spusťte gloxi znovu."
 
@@ -653,6 +667,14 @@ msgstr "[místně]"
 #: src/gloxi/cli.py
 msgid "ask one question and exit"
 msgstr "položit jednu otázku a skončit"
+
+#: src/gloxi/cli.py
+msgid "do not ask before downloading"
+msgstr "neptat se před stažením"
+
+#: src/gloxi/cli.py
+msgid "download the translation model for [translate] engine"
+msgstr "stáhnout překladový model pro [translate] engine"
 
 #: src/gloxi/cli.py
 msgid "for say: what to read aloud"
@@ -1183,6 +1205,10 @@ msgid "The download was cancelled."
 msgstr "Stahování bylo zrušeno."
 
 #: src/gloxi/gui/controller.py
+msgid "The local model could not answer. Send your message again. If that does not help, restart the computer."
+msgstr "Místní model nedokázal odpovědět. Pošlete zprávu znovu. Pokud to nepomůže, restartujte počítač."
+
+#: src/gloxi/gui/controller.py
 msgid "The local model is not ready. Wait a minute and send your message again. If that does not help, restart the computer."
 msgstr "Místní model není připraven. Počkejte minutu a pošlete zprávu znovu. Pokud to nepomůže, restartujte počítač."
 
@@ -1194,6 +1220,10 @@ msgstr "Místní model se ještě načítá. Počkejte minutu a pošlete zprávu
 #, python-brace-format
 msgid "The model returned an error: {error}"
 msgstr "Model vrátil chybu: {error}"
+
+#: src/gloxi/gui/controller.py
+msgid "This conversation is too long for the model. Start a new conversation."
+msgstr "Tato konverzace je pro model příliš dlouhá. Začněte novou konverzaci."
 
 #: src/gloxi/gui/controller.py
 #, python-brace-format
@@ -1663,6 +1693,10 @@ msgstr "Jen novou zprávu"
 #: src/gloxi/gui/window.py
 msgid "Open"
 msgstr "Otevřít"
+
+#: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
+msgstr "Otevřít okno Gloxi"
 
 #: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"

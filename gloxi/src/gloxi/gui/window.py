@@ -1378,12 +1378,15 @@ class ChatWindow(Adw.ApplicationWindow):
         self._scroll_to_end()
 
     @_idle
-    def finish_answer(self) -> None:
+    def finish_answer(self, quiet: bool = False) -> None:
         if self._answer_label is not None and not self._answer_text:
             self._answer_label.get_parent().get_parent().set_visible(False)
-        if self._answer_label is not None and self._answer_text and self.voice is not None:
+        # The kept conversation shown again is not news, and a scheduled message
+        # is not spoken: it may name appointments aloud.
+        news = self._answer_text and not self.replaying
+        if self._answer_label is not None and news and self.voice is not None and not quiet:
             self.voice.speak(self._answer_text)
-        if self._answer_label is not None and self._answer_text:
+        if self._answer_label is not None and news:
             self.chime.answered(self.is_active())
             self._announce_answer(self._answer_text)
         self._answer_label = None
@@ -1556,6 +1559,16 @@ class GloxiApp(Adw.Application):
             _("Show Gloxi, or hide it if it is in front"),
             None,
         )
+        # `gloxi-gtk --window`: the panel's button. A plain launch opens the side
+        # panel when it is on, so asking for the window needs its own way (#1160).
+        self.add_main_option(
+            "window",
+            0,
+            GLib.OptionFlags.NONE,
+            GLib.OptionArg.NONE,
+            _("Open the Gloxi window"),
+            None,
+        )
         # `gloxi-gtk --vpn`: the desktop action the Vilna Shell extension
         # runs after a login page of a Wi-Fi network (ADR 0027, section 6).
         self.add_main_option(
@@ -1597,6 +1610,8 @@ class GloxiApp(Adw.Application):
             # Before every way in: a plain launch goes to the Shell's side
             # panel and would never reach the window (ADR 0042).
             self._show_child_notice()
+        elif options.contains("window"):
+            self.activate()
         elif options.contains("toggle"):
             self.toggle()
         elif options.contains("dictate"):

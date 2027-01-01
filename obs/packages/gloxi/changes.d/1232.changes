@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 04:00:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- "gloxi translate-model" speaks the person's language, and takes "yes"
+  typed in it (VilnaOS #396).
+

@@ -475,3 +475,24 @@ def test_describe_outside_the_folders_does_not_tell_what_is_there(files, tmp_pat
             files.describe(str(path), "text", change="write")
         answers.append(str(e.value).replace(str(path), "?"))
     assert answers[0] == answers[1]
+
+
+def test_a_rewritten_file_keeps_its_last_line_break(files):
+    """A model that changes a date gives the text back without it (#952)."""
+    path = files.roots[0] / "notes.txt"
+    path.write_bytes(b"3 May\r\n")
+    files.write(str(path), "7 January")
+    assert path.read_bytes() == b"7 January\r\n"
+
+
+def test_a_save_made_while_the_person_was_asked_is_not_written_over(files):
+    path = files.roots[0] / "plan.txt"
+    path.write_text("Meet on 3 May\n")
+    files.describe(str(path), "Meet on 7 May\n", change="write")
+    path.write_text("Meet on 3 May\nBring the papers\n")
+    with pytest.raises(FilesError, match="nothing was written"):
+        files.write(str(path), "Meet on 7 May\n")
+    assert path.read_text() == "Meet on 3 May\nBring the papers\n"
+    files.describe(str(path), "Done\n", change="write")
+    files.write(str(path), "Done\n")
+    assert path.read_text() == "Done\n"

@@ -9,6 +9,7 @@ test it without a display.
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Callable
@@ -39,12 +40,14 @@ from gloxi.engine import (
 )
 from gloxi.feedback import FeedbackTalk, wants_feedback
 from gloxi.gui.cards import card_view
-from gloxi.llm import ModelError, ModelLoading, ModelUnavailable
+from gloxi.llm import ContextFull, ModelError, ModelLoading, ModelUnavailable
 from gloxi.router import CloudNotAllowed, NetworkRefused, Route, Router
 from gloxi.starters import carries_material
 from gloxi.tools import ToolOutcome
 from gloxi.usage_share import UsageShare
 from gloxi.vpn_intro import VpnIntro
+
+log = logging.getLogger(__name__)
 
 # Runs a callable on a worker; replaced by a synchronous runner in tests.
 Runner = Callable[[Callable[[], None]], None]
@@ -61,7 +64,7 @@ class ChatView(Protocol):
     def show_user_message(self, text: str) -> None: ...
     def start_answer(self, label: str) -> None: ...
     def append_answer(self, piece: str) -> None: ...
-    def finish_answer(self) -> None: ...
+    def finish_answer(self, quiet: bool = False) -> None: ...
     def show_error(self, text: str) -> None: ...
     def set_busy(self, busy: bool) -> None: ...
     def show_note(self, text: str) -> None: ...
@@ -531,8 +534,22 @@ class ChatController:
             self.view.show_error(
                 _("The local model is still loading. Wait a minute and send your message again.")
             )
+        except ContextFull:
+            self.view.show_error(
+                _("This conversation is too long for the model. Start a new conversation.")
+            )
         except ModelError as exc:
-            self.view.show_error(_("The model returned an error: {error}").format(error=exc))
+            if route.target == "local":
+                # llama-server's own words help nobody at the window (VilnaOS #1094).
+                log.warning("the local model failed: %s", exc)
+                self.view.show_error(
+                    _(
+                        "The local model could not answer. Send your message again. "
+                        "If that does not help, restart the computer."
+                    )
+                )
+            else:
+                self.view.show_error(_("The model returned an error: {error}").format(error=exc))
         except NetworkRefused as exc:
             self.view.show_error(str(exc))
         except CloudNotAllowed:

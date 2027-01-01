@@ -531,6 +531,10 @@ msgstr ""
 msgid "Conversation cleared."
 msgstr ""
 
+#: src/gloxi/cli.py
+msgid "Done. Turn it on with [translate] engine = \"madlad\" in the settings; it also needs the ctranslate2 and sentencepiece libraries."
+msgstr ""
+
 #: src/gloxi/cli.py src/gloxi/voice/cli.py
 msgid "Download it now? [y/N] "
 msgstr ""
@@ -572,6 +576,11 @@ msgstr ""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
+msgstr ""
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "Not enough free space: {size}."
 msgstr ""
 
 #: src/gloxi/cli.py
@@ -625,6 +634,11 @@ msgid "This computer is fast enough for a better model: {name}, {size}, licence 
 msgstr ""
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "Translation model: {source}, {size}, licence {licence}."
+msgstr ""
+
+#: src/gloxi/cli.py
 msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
 msgstr ""
 
@@ -644,6 +658,14 @@ msgstr ""
 
 #: src/gloxi/cli.py
 msgid "ask one question and exit"
+msgstr ""
+
+#: src/gloxi/cli.py
+msgid "do not ask before downloading"
+msgstr ""
+
+#: src/gloxi/cli.py
+msgid "download the translation model for [translate] engine"
 msgstr ""
 
 #: src/gloxi/cli.py
@@ -1175,6 +1197,10 @@ msgid "The download was cancelled."
 msgstr ""
 
 #: src/gloxi/gui/controller.py
+msgid "The local model could not answer. Send your message again. If that does not help, restart the computer."
+msgstr ""
+
+#: src/gloxi/gui/controller.py
 msgid "The local model is not ready. Wait a minute and send your message again. If that does not help, restart the computer."
 msgstr ""
 
@@ -1185,6 +1211,10 @@ msgstr ""
 #: src/gloxi/gui/controller.py
 #, python-brace-format
 msgid "The model returned an error: {error}"
+msgstr ""
+
+#: src/gloxi/gui/controller.py
+msgid "This conversation is too long for the model. Start a new conversation."
 msgstr ""
 
 #: src/gloxi/gui/controller.py
@@ -1654,6 +1684,10 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Open"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
 msgstr ""
 
 #: src/gloxi/gui/window.py
