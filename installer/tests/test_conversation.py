@@ -706,6 +706,18 @@ def test_the_disk_question_says_what_is_on_the_disk(plan_path, demo, words):
         tools.close()
 
 
+def test_changing_the_disk_first_thing_looks_at_the_disks_before_speaking(plan_path):
+    """«Change: Disk» right after the greeting: Windows and BitLocker must be named."""
+    c, _model, tools = make(plan_path, "windows")
+    try:
+        c.goto("disk")
+        assert c.state.survey is None
+        text = c.resume().text
+        assert "BitLocker" in text, text
+    finally:
+        tools.close()
+
+
 def test_short_answers_in_the_wrong_layout_are_read():
     assert conv.wrong_layout("jr") == "ок"
     assert conv.wrong_layout("ycnegybq rhjr").endswith("крок")

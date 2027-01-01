@@ -1568,6 +1568,9 @@ class Conversation:
         """Secure Boot, Windows and BitLocker, as fixed text."""
         from vilna_installer import precheck  # here: precheck reads this module's words
 
+        # Looked at first: «Change: Disk» right after the greeting comes before any
+        # survey, and Sandro said the disks could not be looked at (VM, 2027-01-01).
+        self._disks()
         ok, hw = self.tools.call("hardware_describe")
         items = precheck.check(
             hw if ok and isinstance(hw, dict) else {},
