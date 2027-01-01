@@ -81,6 +81,8 @@ from gloxi.llm import CutOff, Looped, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FILES_TOOL, RATES_TOOL, FileTools, ToolOutcome
+from gloxi.truncated_call import is_cut_arguments
+from gloxi.truncated_call import says as cut_says
 
 # Small local models have small context windows; keep the tail of the talk.
 DEFAULT_MAX_TURNS = 20
@@ -1702,7 +1704,19 @@ class Conversation:
                 events: Iterable = [approved]  # the call the person said yes to, as it was
             else:
                 events = fit_result.events(self.router, request, route, offered)
-            for event in events:
+            cut_call = False  # the model cut off a tool call's arguments (#1221)
+
+            def whole_calls(source: Iterable) -> Iterator:
+                nonlocal cut_call
+                try:
+                    yield from source
+                except ModelError as exc:
+                    # llama-server answers HTTP 500 when it cannot parse them.
+                    if not is_cut_arguments(exc):
+                        raise
+                    cut_call = True
+
+            for event in whole_calls(events):
                 if isinstance(event, fit_result.Shortened):
                     read_part = True
                     continue
@@ -1736,6 +1750,13 @@ class Conversation:
                     yield rest
             if self.on_status is not None:
                 self.on_status(None)  # the call is whole: the function runs now
+            if cut_call:
+                # None of this round's calls runs; the person hears why.
+                told = cut_says(mail_flow.language(text), earlier=ran_any)
+                told = f"\\n\\n{told}" if parts else told
+                parts.append(told)
+                yield told
+                break
             if missing and not (calls and offered):
                 told = f"\n\n{missing}" if parts else missing
                 parts.append(told)
