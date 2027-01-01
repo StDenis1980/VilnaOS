@@ -1,0 +1,11 @@
+Dec 30 21:14:02 canaryhost systemd[1]: Reached target System Shutdown.
+Dec 30 21:14:02 canaryhost systemd[1]: Stopping cups.service - CUPS Scheduler...
+Dec 30 21:14:02 canaryhost systemd[1]: Stopping bluetooth.service - Bluetooth service...
+Dec 30 21:14:03 canaryhost systemd[1]: Stopped bluetooth.service - Bluetooth service.
+Dec 30 21:14:12 canaryhost systemd[1]: cups.service: State 'stop-sigterm' timed out. Killing.
+Dec 30 21:14:12 canaryhost systemd[1]: cups.service: Killing process 812 (cupsd) with signal SIGKILL.
+Dec 30 21:14:12 canaryhost systemd[1]: cups.service: Failed with result 'timeout'.
+Dec 30 21:14:12 canaryhost systemd[1]: Stopped cups.service - CUPS Scheduler.
+Dec 30 21:14:13 canaryhost systemd[1]: Reached target System Power Off.
+Dec 30 21:14:13 canaryhost systemd-shutdown[1]: Syncing filesystems and block devices.
+Dec 30 21:14:13 canaryhost systemd-shutdown[1]: Powering off.

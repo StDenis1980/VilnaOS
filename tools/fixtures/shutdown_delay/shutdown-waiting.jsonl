@@ -1,0 +1,6 @@
+{"__REALTIME_TIMESTAMP": "1798661000000000", "MESSAGE": "Reached target System Shutdown.", "SYSLOG_IDENTIFIER": "systemd", "_PID": "1", "_HOSTNAME": "canaryhost"}
+{"__REALTIME_TIMESTAMP": "1798661010000000", "MESSAGE": "A stop job is running for NetworkManager.service (10s / 15s)", "SYSLOG_IDENTIFIER": "systemd", "_PID": "1"}
+{"__REALTIME_TIMESTAMP": "1798661015000000", "MESSAGE": "A stop job is running for NetworkManager.service (15s / 15s)", "SYSLOG_IDENTIFIER": "systemd", "_PID": "1"}
+{"__REALTIME_TIMESTAMP": "1798661016000000", "MESSAGE": "NetworkManager.service: Failed with result 'timeout'.", "SYSLOG_IDENTIFIER": "systemd", "_PID": "1"}
+{"__REALTIME_TIMESTAMP": "1798661017000000", "MESSAGE": "Stopped NetworkManager.service - Network Manager.", "SYSLOG_IDENTIFIER": "systemd", "_PID": "1"}
+{"__REALTIME_TIMESTAMP": "1798661018000000", "MESSAGE": "Reached target System Power Off.", "SYSLOG_IDENTIFIER": "systemd", "_PID": "1"}

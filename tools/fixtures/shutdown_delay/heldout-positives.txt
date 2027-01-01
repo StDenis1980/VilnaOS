@@ -1,0 +1,7 @@
+Dec 29 18:00:00 canaryhost systemd[1]: Reached target System Shutdown.
+Dec 29 18:00:05 canaryhost systemd[1]: Job docker.service/stop running (5s / 15s)
+Dec 29 18:00:15 canaryhost systemd[1]: Job docker.service/stop running (15s / 15s)
+Dec 29 18:00:15 canaryhost systemd[1]: docker.service: State 'stop-sigterm' timed out. Killing.
+Dec 29 18:00:15 canaryhost systemd[1]: docker.service: Killing process 1500 (dockerd) with signal SIGKILL.
+Dec 29 18:00:16 canaryhost systemd[1]: Stopped docker.service - Docker Application Container Engine.
+Dec 29 18:00:17 canaryhost systemd[1]: Reached target System Power Off.
