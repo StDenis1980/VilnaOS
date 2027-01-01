@@ -9,10 +9,10 @@ test_voice_wake_corpus.py or test_langid_short_bench.py.
 from __future__ import annotations
 
 import pytest
-from gloxi.langid import details, guess
-from gloxi.voice.wake import NAMES, match
 
 from gloxi import lang_hint, langid
+from gloxi.langid import details, guess
+from gloxi.voice.wake import NAMES, match
 
 # --- W1: near-miss words must not wake ----------------------------------------------
 

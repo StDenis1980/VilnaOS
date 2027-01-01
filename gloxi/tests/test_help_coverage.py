@@ -31,6 +31,7 @@ HELP_WORD = {
     "hardware": "залізо",
     "installer": "установ",
     "mail": "пошт",
+    "matrix": "matrix",
     "news": "новин",
     "rates": "курс",
     "reference": "вікіпеді",
@@ -44,7 +45,8 @@ HELP_WORD = {
 # rates: off until checked on a machine, so the help does not offer it (27.12.2026).
 # reference: off until measured, so the help does not offer it (27.12.2026).
 # websearch: off and without a search server yet, so the help does not offer it (23.12.2026).
-NOT_YET: set[str] = {"rates", "reference", "websearch"}
+# matrix: a read-only prototype without a manifest yet (D375, 1.01.2027).
+NOT_YET: set[str] = {"matrix", "rates", "reference", "websearch"}
 
 
 def _help_text() -> str:
