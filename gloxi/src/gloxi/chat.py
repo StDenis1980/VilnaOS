@@ -1753,7 +1753,7 @@ class Conversation:
             if cut_call:
                 # None of this round's calls runs; the person hears why.
                 told = cut_says(mail_flow.language(text), earlier=ran_any)
-                told = f"\\n\\n{told}" if parts else told
+                told = f"\n\n{told}" if parts else told
                 parts.append(told)
                 yield told
                 break

@@ -141,3 +141,11 @@ def test_every_language_has_both_texts_and_unknown_is_english():
     assert truncated_call.says(None) == truncated_call.says("en")
     assert truncated_call.says("xx") == truncated_call.says("en")
     assert len(truncated_call._SAYS) == 14
+
+
+def test_words_after_an_already_shown_answer_start_a_new_paragraph(tmp_path):
+    _, _, conv = talk(tmp_path, ("stream_error", CUT_ERROR))
+    answer = ask(conv, ASK)
+    assert answer.startswith("Here is")
+    assert "\n\n" + truncated_call.says("en") in answer
+    assert "\\n" not in answer
