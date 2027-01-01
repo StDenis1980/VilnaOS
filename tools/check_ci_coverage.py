@@ -207,6 +207,11 @@ NOT_A_CHECK: dict[str, str] = {
         "scores SUS and UEQ-S answers from an anonymised CSV a person supplies, "
         "off unless VILNA_QUESTIONNAIRE_SCORE=1; tools/test_questionnaire_score.py tests it in ci.yml"
     ),
+    "tools/mutating_tools_report.py": (
+        "a read-only report of tools that change the system and their refusal tests, "
+        "off unless VILNA_MUTATING_TOOLS_REPORT=1; "
+        "tools/test_mutating_tools_report.py tests it in ci.yml"
+    ),
     "tools/dualboot_report.py": (
         "a report over one computer's boot tools output; its tests run in ci.yml"
     ),

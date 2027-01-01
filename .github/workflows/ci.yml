@@ -438,6 +438,7 @@ jobs:
       - name: Tools written by Grok (wave 13)
         run: |
           python3 tools/test_help_parity.py
+          python3 tools/test_mutating_tools_report.py
           python3 tools/test_i18n_coverage.py
           python3 tools/test_llm_timing_report.py
           python3 tools/test_known_limitations.py
