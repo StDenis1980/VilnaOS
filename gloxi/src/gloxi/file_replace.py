@@ -37,6 +37,26 @@ _ADD = re.compile(
     r"pridėk|įrašyk|gehitu)(?![\w-])",
     re.IGNORECASE,
 )
+# A line of its own was asked for: "a line" ("to the line about paint" is not).
+_A_LINE = re.compile(
+    r"(?<![\w-])(?:рядок|нов(?:ий|им) рядк\w*|a (?:new )?line|(?:una|otra|nueva) línea|línea nueva)"
+    r"(?![\w-])",
+    re.IGNORECASE,
+)
+# Where to add was said: after or before something, at the top, into a list.
+_WHERE = re.compile(
+    r"(?<![\w-])(?:після|перед|під|вище|нижче|початок|початку|зверху|список|списку|розділ\w*|"
+    r"after|before|below|above|under|top|beginning|start|list|section|"
+    r"después|antes|debajo|encima|principio|lista|sección)(?![\w-])",
+    re.IGNORECASE,
+)
+_NUMBER = re.compile(r"\d+(?:[:.,]\d+)*")
+# "3 May to 5 May": the person names what to change. Asked so about a date the file
+# does not have, a model changed another one.
+_FROM_TO = re.compile(
+    r"(?<![\w.:,-])(\d+(?:[:.,]\d+)*)(?:\s+(?:de\s+)?[^\W\d_]+)?\s+(?:на|to|al|a|à|auf|na|para)\s+\d",
+    re.IGNORECASE,
+)
 _WORD = re.compile(r"[^\W\d_]+(?:['’ʼ-][^\W\d_]+)*")
 # Two words this alike are one word misspelt: "Олею" and "Олеєю".
 _ALIKE = 0.6
@@ -74,6 +94,21 @@ def _misspelt(text: str, old: str, new: str, asked: str) -> str | None:
     return None
 
 
+def _on_its_own_line(text: str, at: int, old: str, new: str, asked: str, ending: str) -> str:
+    """``new`` with what it adds after a whole line put on the next one: asked to add
+    a line, a model wrote it after the full stop of the last one (KLX, #952)."""
+    tail = new[len(old) :]
+    rest = text[at + len(old) :]
+    if not new.startswith(old) or not tail.strip() or "\n" in tail or not _ADD.search(asked):
+        return new
+    if rest and not rest.startswith(("\r", "\n")):
+        return new  # ``old`` is not the end of a line
+    sentence = old.endswith((".", "!", "?")) and tail.lstrip()[:1].isupper()
+    if sentence or _A_LINE.search(asked):
+        return old + ending + tail.lstrip()
+    return new
+
+
 def apply(text: str, old: str, new: str, asked: str = "") -> tuple[str | None, str]:
     """``(the new text, "")``, or ``(None, why nothing was changed)``."""
     ending = "\r\n" if "\r\n" in text else "\n"
@@ -89,6 +124,12 @@ def apply(text: str, old: str, new: str, asked: str = "") -> tuple[str | None, s
         elif text and not new.endswith("\n"):
             new += ending
         return text + new, ""
+    named = _FROM_TO.search(asked)
+    if named and named.group(1) not in _NUMBER.findall(old):
+        return None, (
+            f"nothing was changed: the request changes {named.group(1)}, and that is not "
+            "in old. Tell the person if the file does not have it"
+        )
     places = _places(text, old)
     if not places:
         return None, (
@@ -112,4 +153,11 @@ def apply(text: str, old: str, new: str, asked: str = "") -> tuple[str | None, s
             "Copy the words that do not change letter for letter"
         )
     at = places[0]
+    new = _on_its_own_line(text, at, old, new, asked, ending)
+    tail = new[len(old) :]
+    lines_after = new.startswith(old) and tail.startswith(ending) and tail.strip()
+    whole = text[at + len(old) :].startswith(("\r", "\n")) or at + len(old) == len(text)
+    if lines_after and whole and _ADD.search(asked) and not _WHERE.search(asked):
+        # Nobody said where: new lines go to the end, not into the middle.
+        return apply(text, "", tail[len(ending) :], asked)
     return text[:at] + new + text[at + len(old) :], ""

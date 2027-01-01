@@ -1208,6 +1208,9 @@ class Conversation:
         bare = () if paths or not tools else file_read.named(text)
         photo = bool(tools) and not (paths or bare) and file_read.photo(text)
         stems = () if paths or bare or photo or not tools else file_read.described(text)
+        renamed = None if paths or bare or photo or not tools else file_read.changed(text)
+        if renamed and tools.can_write() and tools.can_read():
+            bare = (renamed,)
         if changing:
             paths, bare, photo, stems = (changing,), (), False, ()
         if stems and not tools.can_write():
@@ -1409,6 +1412,8 @@ class Conversation:
             if bare:
                 asked = compound.Request(bare[0], lang, text)
                 path, told = self._compound_find(asked, leave_failed=True)
+                if bare[0] == renamed and path is None and self._choosing is None:
+                    told = None  # no such file yet: the model may make it
             elif photo and lang in compound.PHOTO_SAY:
                 says = compound.PHOTO_SAY[lang]
                 path, told = self._find_listed(text, lang, file_read.is_image, says)
@@ -1461,7 +1466,11 @@ class Conversation:
                 read_part = read_part or outcome.cut or file_read.partial(outcome.result)
                 content = outcome.for_model
                 if call is calls[-1]:  # once, after the last file (#1151)
-                    content = file_read.after(content, text, lang)
+                    content = (
+                        file_read.after_change(content, text)
+                        if file_change.wants(text)
+                        else file_read.after(content, text, lang)
+                    )
                 if (bill := bill_block.find(outcome.result)) is not None:
                     content = f"{content}\n{bill_block.ASK_SHORT}"
                     bills.append(bill)

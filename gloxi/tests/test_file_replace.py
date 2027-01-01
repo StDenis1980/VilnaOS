@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from gloxi import file_replace, move_guard
+from gloxi import file_read, file_replace, move_guard
 from gloxi.tools import FileTools
 
 NOTE = "Зустріч з Олею 3 січня о 10:00\r\nКупити каву\r\n"
@@ -106,3 +106,53 @@ def test_the_model_changes_a_file_without_writing_the_whole_of_it(tmp_path):
 )
 def test_moving_a_time_is_not_moving_the_file(text, moves_a_time):
     assert move_guard.reschedules(text) is moves_a_time
+
+
+@pytest.mark.parametrize(
+    "asked,old,new",
+    [
+        ("Додай у файл з нотатками рядок «Купити драбину»", "о 14:00.", " Купити драбину"),
+        ("Додай: Купити драбину", "о 14:00.", " Купити драбину"),
+        ("Add a line to my notes: buy a ladder", "Дзвінок о 14:00.", " buy a ladder"),
+    ],
+)
+def test_an_added_line_is_not_glued_to_the_last_one(asked, old, new):
+    text = "Нотатки\nДзвінок о 14:00.\n"
+    changed, why = file_replace.apply(text, old, old + new, asked)
+    assert why == "" and changed == text + new.strip() + "\n"
+
+
+def test_words_added_inside_a_line_stay_there():
+    changed, _ = file_replace.apply(NOTE, "Купити каву", "Купити каву і чай", "Додай до рядка чай")
+    assert changed == NOTE.replace("каву", "каву і чай")
+
+
+@pytest.mark.parametrize(
+    "text,name",
+    [
+        ("Зміни дату у файлі notes.txt на 7 січня", "notes.txt"),
+        ("Cambia la fecha en notes.txt al 7 de enero", "notes.txt"),
+        ("Не змінюй дату у файлі notes.txt", None),
+        ("Що у файлі notes.txt?", None),
+        ("Зміни дату у файлі з нотатками", None),
+    ],
+)
+def test_a_named_file_to_change_is_read_first(text, name):
+    assert file_read.changed(text) == name
+
+
+def test_new_lines_go_to_the_end_unless_the_person_said_where():
+    old, new = "з Олею 3 січня о 10:00", "з Олею 3 січня о 10:00\r\nКупити чай"
+    added, _ = file_replace.apply(NOTE, old, new, "Додай рядок «Купити чай»")
+    assert added == NOTE + "Купити чай\r\n"
+    after, _ = file_replace.apply(NOTE, old, new, "Додай після зустрічі рядок «Купити чай»")
+    assert after.index("чай") < after.index("каву")
+
+
+def test_a_value_the_person_names_and_the_file_lacks_changes_nothing():
+    text = "Оплатити інтернет до 25 грудня\n"
+    asked = "У файлі з нотатками зміни 3 січня на 5 січня"
+    changed, why = file_replace.apply(text, "25 грудня", "5 січня", asked)
+    assert changed is None and "3" in why
+    changed, _ = file_replace.apply(text, "25 грудня", "28 грудня", "Зміни 25 грудня на 28 грудня")
+    assert changed == "Оплатити інтернет до 28 грудня\n"

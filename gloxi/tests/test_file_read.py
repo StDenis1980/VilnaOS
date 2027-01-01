@@ -275,6 +275,13 @@ def test_the_described_file_is_read_and_the_model_can_still_change_it() -> None:
     assert "files_replace" in offered
 
 
+def test_a_change_request_is_not_told_to_retell_the_file() -> None:
+    # The tail of #1203 after the file made the model retell it and change nothing.
+    _, server, _ = _change(_Photos("notes.txt"))
+    told = next(m for m in server.requests[0]["messages"] if m["role"] == "tool")["content"]
+    assert "files_replace" in told and "state what the file says" not in told
+
+
 def test_one_of_several_described_files_is_asked_about_then_read_for_the_change() -> None:
     sandro = _Photos("notes.txt", "old-notes.md")
     conv, server, said = _change(sandro)
