@@ -503,6 +503,31 @@ def stored_time(path: Path) -> float:
         return 0
 
 
+def plain_notice_enabled() -> bool:
+    return os.environ.get("VILNA_UPDATE_WAIT_NOTICE") == "1"
+
+
+def load_plain_notice():
+    """The optional reminder module, installed beside this script or in the source tree."""
+    import importlib.util
+
+    here = Path(__file__).resolve()
+    path = here.parent / "update-wait" / "update_wait_notice.py"
+    if (
+        not path.is_file()
+        and len(here.parents) > 3
+        and here.parent.parts[-3:] == ("obs", "packages", "vilna-branding")
+    ):
+        path = here.parents[3] / "tools" / "update_wait_notice.py"
+    spec = importlib.util.spec_from_file_location("vilna_update_wait_notice", path)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load the update reminder module")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def metered(bus, Gio, GLib) -> bool:
     try:
         reply = bus.call_sync(
@@ -559,6 +584,8 @@ def main() -> int:
     state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
     said = Path(state) / "vilna-update-deferred-said"
     last_said = stored_time(said)
+    last_success_file = Path(state) / "vilna-update-last-success"
+    plain = None
 
     def lang() -> str:
         return language(session_environment(session, Gio, GLib))
@@ -589,10 +616,60 @@ def main() -> int:
         waiting = notify(replaces, "software-update-urgent-symbolic", title, body, actions)
         return waiting
 
+    def check_plain(since: float, now: float, code: str) -> None:
+        nonlocal last_said, plain
+        if not since or not metered(system, Gio, GLib):
+            return
+        try:
+            if plain is None:
+                plain = load_plain_notice()
+            previous = plain.base.parse_time(stored_time(said)) or None
+            if previous is not None and previous > now:
+                # The previous notifier recorded a time ahead of the clock.
+                # Correct its mark once, then keep a full week from now.
+                previous = now
+                said.parent.mkdir(parents=True, exist_ok=True)
+                said.write_text(str(now), encoding="ascii")
+
+            def deliver(decision) -> bool:
+                nonlocal last_said
+                actions = ["size", SIZE[code][0], "later", TEXT[code][3]]
+                if not offer(waiting, decision.title, decision.body, actions):
+                    return False
+                last_said = now
+                try:
+                    said.parent.mkdir(parents=True, exist_ok=True)
+                    said.write_text(str(now), encoding="ascii")
+                except OSError as error:
+                    print(f"vilna-update-notice: {error}", file=sys.stderr)
+                return True
+
+            decision = plain.check(
+                {
+                    "last_success": plain.base.parse_time(stored_time(last_success_file)),
+                    "waiting_since": since,
+                    "last_notice": previous,
+                    "now": now,
+                },
+                lang=code,
+                deliver=deliver,
+            )
+            if decision.warning:
+                print(f"vilna-update-notice: {decision.warning}", file=sys.stderr)
+        except Exception as error:
+            # A broken optional module must not stop the hourly timer or
+            # send a second reminder through the previous notifier.
+            print(f"vilna-update-notice: {error}", file=sys.stderr)
+
     def check_deferred() -> bool:
         nonlocal waiting, last_said
         since = stored_time(DEFERRED_MARK)
         now = time.time()
+        if plain_notice_enabled():
+            code = lang()
+            if code in ("uk", "en", "es"):
+                check_plain(since, now, code)
+                return True
         # Only while metered: otherwise the timer updates by itself.
         if since and deferred_due(since, last_said, now) and metered(system, Gio, GLib):
             title, body, _, _, _ = DEFERRED[lang()]
@@ -671,6 +748,12 @@ def main() -> int:
         nonlocal shown
         values = params.unpack()
         result = values[0] if values else ""
+        if result == "success" and plain_notice_enabled():
+            try:
+                last_success_file.parent.mkdir(parents=True, exist_ok=True)
+                last_success_file.write_text(str(time.time()), encoding="ascii")
+            except OSError as error:
+                print(f"vilna-update-notice: {error}", file=sys.stderr)
         title, body, actions = notification(result, lang())
         icon = (
             "dialog-warning-symbolic"

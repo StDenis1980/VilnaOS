@@ -89,6 +89,10 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/metered_update.py": (
         "the decision rule for updates on a metered connection (#873), no unit calls it yet; ci.yml runs tools/test_metered_update_d352.py"
     ),
+    "tools/update_wait_notice.py": (
+        "plain-language reminders about paused updates (#881), off unless "
+        "VILNA_UPDATE_WAIT_NOTICE=1; ci.yml runs tools/test_update_wait_notice_d391.py"
+    ),
     "tools/check_mime_defaults.py": (
         "off unless VILNA_CHECK_MIME_DEFAULTS=1; the image still has types without a default, so ci.yml runs only tools/test_check_mime_defaults.py for now"
     ),
