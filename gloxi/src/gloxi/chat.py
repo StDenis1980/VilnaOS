@@ -14,6 +14,7 @@ from pathlib import Path
 
 from gloxi import (
     actions_flow,
+    answer_check,
     bill_block,
     calc_block,
     calc_dates,
@@ -41,6 +42,7 @@ from gloxi import (
     mail_digest,
     mail_flow,
     morning_digest,
+    move_guard,
     net_consent,
     net_live,
     official_letter,
@@ -71,6 +73,7 @@ from gloxi import (
     usage_log as usage,
 )
 from gloxi.actionlog import ActionLog
+from gloxi.asked_part import asked_part
 from gloxi.howto import asks_how_to, is_howto
 from gloxi.llm import CutOff, Looped, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
@@ -131,6 +134,23 @@ def is_ukrainian(text: str) -> bool:
     if not letters or 2 * cyrillic <= len(letters):
         return False
     return not any(c in _RUSSIAN_ONLY for c in text)
+
+
+# Calls that only look for the files a move names.
+MOVE_FINDERS = frozenset({"files_list", "files_search", "files_move"})
+
+
+def _request_words(text: str) -> frozenset[str]:
+    """The words of a request; a file name ("plan.txt") is one word."""
+    return frozenset(re.findall(r"\w+(?:\.\w+)*", text.casefold()))
+
+
+def _same_request(one: frozenset[str], other: frozenset[str]) -> bool:
+    """Mostly the same words: the request again, perhaps with "please". The same
+    words about another file ("plan.txt", "report.txt") are another request."""
+    if {w for w in one if "." in w} != {w for w in other if "." in w}:
+        return False
+    return bool(one) and len(one & other) >= 0.6 * len(one | other)
 
 
 def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
@@ -393,6 +413,10 @@ class Conversation:
         self._letter_wait = 0  # messages for which the pasted letter is still awaited
         # Answers the model is shown a note in place of, by id of the history message.
         self._withheld: dict[int, str] = {}
+        # Words of the requests that were moved or refused, by id of the person's message
+        # in the history, and the messages the model is not shown for this one.
+        self._acted: dict[int, frozenset[str]] = {}
+        self._repeated: set[int] = set()
         # Lines of the last explained letter and for how many messages questions use them.
         self._letter_facts: tuple[str, ...] = ()
         self._letter_turns = 0
@@ -426,6 +450,8 @@ class Conversation:
         self.refusals = refusals.RefusalMemory()
         # A reminder or an event was really saved in this conversation (#968).
         self._reminder_saved = False
+        # What the calls of this message did (answer_check.unbacked_change).
+        self._outcomes: list[ToolOutcome] = []
         self.system_prompt = system_prompt
         self.today = today
         self.max_turns = max_turns
@@ -466,6 +492,8 @@ class Conversation:
         self._letter_asked, self._letter_wait = None, 0
         self._letter_facts, self._letter_turns = (), 0
         self._withheld.clear()
+        self._acted.clear()
+        self._repeated.clear()
         self._letter_explained = False
         self._asking = None  # a grant already given lasts until the service ends
         self._confirming = self._approved = None
@@ -494,7 +522,10 @@ class Conversation:
         return [{"role": "system", "content": self.system(target)}, *tail]
 
     def _for_model(self, history: list[Message]) -> list[Message]:
-        """The history as the model may see it: without a suspect letter's answers."""
+        """The history as the model may see it: without a suspect letter's answers, and
+        without the earlier turns of a request that is being made again."""
+        if self._repeated:
+            history = [m for m in history if id(m) not in self._repeated]
         if not self._withheld:
             return history
         return [
@@ -683,6 +714,14 @@ class Conversation:
         """The grant to check calls against, or None when nothing has to be asked."""
         return self.permission if self.network_live_data == "ask" else None
 
+    def may_fetch(self, scope: str) -> bool:
+        """Whether live data of ``scope`` may go out with no question to the person:
+        what Gloxi does on a schedule never asks and never goes past their switch."""
+        if net_live.hides_live_tools(self.network_live_data):
+            return False
+        gate = self._gate()
+        return gate is None or gate.allowed(scope)
+
     def _question(self, scope: str, text: str) -> str:
         """Ask for ``scope`` in the language of ``text``, and remember what waits for it."""
         self._asking = (scope, text)
@@ -784,6 +823,7 @@ class Conversation:
     def _tool_done(self, outcome: ToolOutcome) -> None:
         if self._turn is not None:
             self._turn.called(outcome.label, outcome.operation, outcome.status, outcome.code)
+        self._outcomes.append(outcome)
         if (
             outcome.status == "done"
             and outcome.label in ("reminders", "calendar")
@@ -1008,8 +1048,15 @@ class Conversation:
         self._choosing = compound.Choice(asked, choices)
         return None, compound.question(asked, choices)
 
-    def _find_photo(self, text: str, lang: str) -> tuple[str | None, str | None]:
-        """As ``_compound_find``, for a photo asked about without its name (#1114)."""
+    def _find_listed(
+        self,
+        text: str,
+        lang: str,
+        wanted: Callable[[str], bool],
+        says: dict[str, str],
+    ) -> tuple[str | None, str | None]:
+        """As ``_compound_find``, for a file asked about without its name: a photo
+        (#1114), or a file to change said by what is in it (#952)."""
         listing = recipes.function_for(self.tools, FILES_TOOL, "list")
         results: list[object] = []
         for root in self.tools.roots[: compound.MAX_ROOTS] if listing else ():
@@ -1022,18 +1069,26 @@ class Conversation:
                 return None, None
         if not any(isinstance(r, dict) and isinstance(r.get("entries"), list) for r in results):
             return None, None
-        found = compound.photos(results)
+        found = compound.listed(results, wanted)
         if len(found) == 1:
             return found[0], None
         if not found:
-            return None, compound.PHOTO_SAY[lang]["none"]
+            return None, says["none"]
         choices = found[: compound.MAX_CHOICES]
         self._choosing = compound.Choice(compound.Request("", lang, text), choices)
-        return None, compound.photo_question(lang, choices)
+        return None, compound.numbered(says["pick"], choices)
 
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
+        # Shown the earlier "you did not allow this", or "moved", the model repeated it
+        # to the same request and called nothing (#1159): that turn is left out.
+        self._repeated = set()
+        words = _request_words(text)
+        for asked, answered in zip(self.history, self.history[1:], strict=False):
+            if (done := self._acted.get(id(asked))) and _same_request(done, words):
+                self._repeated |= {id(asked), id(answered)}
         self.user_turn += 1
+        self._outcomes.clear()
         if self.memory is not None:
             # "Remember that…", "forget…", "what do you remember?": answered here, never by the
             # model, and kept out of the history, which may go to the cloud later.
@@ -1178,7 +1233,7 @@ class Conversation:
                 can_read=unread_file.note(text) is not None
                 and self.tools is not None
                 and self.tools.can_read(),
-                can_write=file_change.wants(text)
+                can_write=file_change.wants(asked_part(text))
                 and self.tools is not None
                 and self.tools.can_write(),
             )
@@ -1272,15 +1327,23 @@ class Conversation:
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
+        # A pasted document's words choose no fixed scenario (#1183).
+        request_text = asked_part(text)
         choosing, self._choosing = self._choosing, None
         planned, self._planned = self._planned, None
         picked = choosing.picked(text) if choosing and tools and tools.can_read() else None
+        changing: str | None = None  # the file picked for a change
         if picked and planned:
             asked = choosing.request
             self._way("plan")
             found = {**planned[1], asked.name: picked}
             yield from self._plan(planned[0], found, asked, pending, request, route)
             return
+        if picked and file_change.wants(choosing.request.text):
+            # The model reads it first and writes afterwards, with its functions.
+            changing, picked, text = picked, None, choosing.request.text
+            request_text = asked_part(text)
+            request[-1] = {"role": "user", "content": text}
         if picked or (tools and self.compound_requests and tools.can_read()):
             asked = choosing.request if picked else compound.wanted(text)
             if asked is not None:
@@ -1289,9 +1352,9 @@ class Conversation:
                 return
             if (
                 route.target == "local"
-                and plan.worth(text)
+                and plan.worth(request_text)
                 and recipes.function_for(tools, FILES_TOOL, "move")
-                and (steps := self._planning(text))
+                and (steps := self._planning(request_text))
             ):
                 lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
                 asked = compound.Request("", lang, text)
@@ -1300,13 +1363,21 @@ class Conversation:
                 return
         # A message about a file's content is not for the fixed flows below: a word of
         # the file's name ("meeting.docx") would start one of them (#1111).
-        paths = file_read.wanted(text) if tools else ()
-        bare = () if paths or not tools else file_read.named(text)
-        photo = bool(tools) and not (paths or bare) and file_read.photo(text)
+        paths = file_read.wanted(request_text) if tools else ()
+        bare = () if paths or not tools else file_read.named(request_text)
+        photo = bool(tools) and not (paths or bare) and file_read.photo(request_text)
+        stems = () if paths or bare or photo or not tools else file_read.described(request_text)
+        renamed = None if paths or bare or photo or not tools else file_read.changed(request_text)
+        if renamed and tools.can_write() and tools.can_read():
+            bare = (renamed,)
+        if changing:
+            paths, bare, photo, stems = (changing,), (), False, ()
+        if stems and not tools.can_write():
+            stems = ()
         if (paths or bare or photo) and not tools.can_read():
             paths, bare, photo = (), (), False
-        flows = None if paths or bare or photo else tools
-        if self.live_data == "honest" and not material and not (paths or bare or photo):
+        flows = None if paths or bare or photo or stems else tools
+        if self.live_data == "honest" and not material and not (paths or bare or photo or stems):
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
             offered_now, hidden_now = self._visible_tools(text), self._hidden_tools(text)
@@ -1341,7 +1412,23 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
-        if flows and self.freelance_recipes and freelance.wants(tools, text):
+        # Before the tidy flow: "every Friday tidy Downloads" sets a weekly offer.
+        if (
+            self.schedule
+            and not (paths or bare or photo or stems)
+            and schedule_mod.wants(request_text)
+        ):
+            told = schedule_mod.handle(
+                self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
+            )
+            if told:
+                self._way("schedule")
+                parts.append(told)
+                yield told
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
+                return
+        if flows and self.freelance_recipes and freelance.wants(tools, request_text):
             # Before the tidy flow: "collect the receipts in Downloads for the accountant".
             self._way("freelance")
             for piece in freelance.Freelance(
@@ -1358,7 +1445,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and tidy_flow.wants(tools, text):
+        if flows and tidy_flow.wants(tools, request_text):
             # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
             self._way("tidy")
             flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
@@ -1368,7 +1455,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and mail_digest.wants(tools, text):
+        if flows and mail_digest.wants(tools, request_text):
             # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
             self._way("mail_digest")
             digest = mail_digest.MailDigest(
@@ -1388,7 +1475,7 @@ class Conversation:
         if flows and self.action_log:
             if tools.actions is None:
                 tools.actions = ActionLog()
-            if actions_flow.wants(tools, text):
+            if actions_flow.wants(tools, request_text):
                 self._way("actions")
                 for piece in actions_flow.ActionsFlow(
                     tools, tools.actions, ui_lang=self.ui_lang
@@ -1398,18 +1485,7 @@ class Conversation:
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": "".join(parts)})
                 return
-        if self.schedule and not (paths or bare or photo) and schedule_mod.wants(text):
-            told = schedule_mod.handle(
-                self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
-            )
-            if told:
-                self._way("schedule")
-                parts.append(told)
-                yield told
-                self.history.append(pending)
-                self.history.append({"role": "assistant", "content": told})
-                return
-        if flows and self.morning_digest and morning_digest.wants(tools, text):
+        if flows and self.morning_digest and morning_digest.wants(tools, request_text):
             self._way("morning_digest")
             for piece in morning_digest.MorningDigest(
                 tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
@@ -1419,7 +1495,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and self.why_flow and why_flow.wants(tools, text):
+        if flows and self.why_flow and why_flow.wants(tools, request_text):
             self._way("why")
             for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
@@ -1431,7 +1507,7 @@ class Conversation:
             return
         if self.recipes:
             self.secretary_state.next_turn()
-        if flows and self.recipes and recipes.wants(tools, text):
+        if flows and self.recipes and recipes.wants(tools, request_text):
             # Rollback, copy and install as fixed steps: the model only reads and writes.
             self._way("recipe")
             for piece in recipes.RecipeEngine(
@@ -1447,7 +1523,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and self.recipes and secretary.wants(tools, text, self.secretary_state):
+        if flows and self.recipes and secretary.wants(tools, request_text, self.secretary_state):
             self._way("secretary")
             for piece in secretary.Secretary(
                 tools,
@@ -1464,7 +1540,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and mail_flow.wants(tools, text):
+        if flows and mail_flow.wants(tools, request_text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             self._way("mail")
             flow = mail_flow.MailFlow(
@@ -1488,14 +1564,30 @@ class Conversation:
         # G199: with no content read, the model's words about it are not shown.
         missing: str | None = None  # the fixed words instead of them
         got_content = False
-        if len(bare) == 1 or photo:
+        # What files_move moved, as (file, folder). While the answer did nothing but
+        # find and move, the model's words are not shown: after a move into "Archive"
+        # it said the folder the person named, "Архів" (#1158).
+        moved: list[tuple[str, str]] = []
+        only_moved = True
+        denied = False  # the person said no in the Sandro window
+        if len(bare) == 1 or photo or stems:
             lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
             path = told = None
             if bare:
                 asked = compound.Request(bare[0], lang, text)
                 path, told = self._compound_find(asked, leave_failed=True)
-            elif lang in compound.PHOTO_SAY:
-                path, told = self._find_photo(text, lang)
+                if bare[0] == renamed and path is None and self._choosing is None:
+                    told = None  # no such file yet: the model may make it
+            elif photo and lang in compound.PHOTO_SAY:
+                says = compound.PHOTO_SAY[lang]
+                path, told = self._find_listed(text, lang, file_read.is_image, says)
+            elif stems:
+                says = compound.CHANGE_SAY.get(lang or "", compound.CHANGE_SAY["en"])
+
+                def fits(name: str) -> bool:
+                    return file_read.is_text(name) and any(s in name.casefold() for s in stems)
+
+                path, told = self._find_listed(text, lang or "en", fits, says)
             if path is not None:
                 paths = (path,)
             elif told is not None:
@@ -1538,7 +1630,11 @@ class Conversation:
                 read_part = read_part or outcome.cut or file_read.partial(outcome.result)
                 content = outcome.for_model
                 if call is calls[-1]:  # once, after the last file (#1151)
-                    content = file_read.after(content, text, lang)
+                    content = (
+                        file_read.after_change(content, text)
+                        if file_change.wants(text)
+                        else file_read.after(content, text, lang)
+                    )
                 if (bill := bill_block.find(outcome.result)) is not None:
                     content = f"{content}\n{bill_block.ASK_SHORT}"
                     bills.append(bill)
@@ -1591,7 +1687,7 @@ class Conversation:
                 else:
                     said.append(event)
                     shown = cleaner.feed(event) if cleaner else event
-                    if shown and (shown := commands.feed(shown)):
+                    if shown and (shown := commands.feed(shown)) and not (moved and only_moved):
                         if missing:
                             held.append(shown)
                         else:
@@ -1601,7 +1697,7 @@ class Conversation:
             if cleaner:
                 rest = commands.feed(cleaner.flush())
                 dropped.extend(cleaner.dropped)
-            if rest := rest + commands.flush():
+            if (rest := rest + commands.flush()) and not (moved and only_moved):
                 if missing:
                     held.append(rest)
                 else:
@@ -1664,6 +1760,7 @@ class Conversation:
                     ran = ran_any = True
                     tools.first_source = len(listed_sources) + 1
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                    denied = denied or outcome.code == "denied_user"
                     # A call held back for consent did not search: the question follows.
                     asked = getattr(tools, "permission_wanted", None)
                     asked = asked or getattr(tools, "confirm_wanted", None)
@@ -1675,6 +1772,10 @@ class Conversation:
                             searched_in_vain = True
                     elif call.name in sources.FUNCTIONS and outcome.status == "denied":
                         searched_in_vain = True  # the person refused this search
+                    if place := move_guard.destination(outcome):
+                        moved.append(place)
+                    elif not (call.name in MOVE_FINDERS and outcome.status == "done"):
+                        only_moved = False
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
                     if outcome.status == "done" and call.name == rate_function:
@@ -1812,6 +1913,12 @@ class Conversation:
                 break  # nothing else to tell: the fixed words follow
         if looped:
             parts[:] = [repeats.trimmed("".join(parts))]  # shown; not kept in history
+        if moved:
+            # The folder is the one the file went to, whatever the model wrote.
+            told = move_guard.moved(moved, mail_flow.language(text))
+            told = f"\n\n{told}" if "".join(parts) else told
+            parts.append(told)
+            yield told
         if noted := commands.notes():
             noted = f"\n\n{noted}" if parts else noted
             parts.append(noted)
@@ -1846,6 +1953,10 @@ class Conversation:
             yield told
         if not self._reminder_saved and reminder_claim.claimed(text, "".join(parts)):
             told = f"\n\n{reminder_claim.note(mail_flow.language(text))}"
+            parts.append(told)
+            yield told
+        elif answer_check.unbacked_change(text, "".join(parts), self._outcomes):
+            told = f"\n\n{answer_check.nothing_changed_note(mail_flow.language(text))}"
             parts.append(told)
             yield told
         if told := cut_note.notes(
@@ -1885,3 +1996,5 @@ class Conversation:
             answer = f"{answer}\n\n{kept}"
         self.history.append(pending)
         self.history.append({"role": "assistant", "content": answer})
+        if denied or moved:
+            self._acted[id(pending)] = _request_words(text)

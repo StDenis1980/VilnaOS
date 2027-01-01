@@ -16,10 +16,12 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from pathlib import PurePath
 
 from gloxi import request_guard
 
 MOVE = "move"
+MAX_NAME = 120
 DELETE = "delete"
 
 
@@ -87,6 +89,36 @@ def _negated(words: list[str], i: int) -> bool:
     return i + 1 < len(words) and words[i + 1] in _NOTHING
 
 
+# "Move the call to 16:00" changes a time written in a file; asked so, a model
+# moved the whole file into a folder it made up (#1185). A word for a folder
+# still lets a move through ("move the report of 7 May into the Archive folder").
+_MONTHS = (
+    "січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня|"
+    "january|february|march|april|may|june|july|august|september|october|november|december|"
+    "enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre"
+)
+_WHEN = re.compile(
+    r"(?<![\w-])(?:на|о|to|at|al|a las|a la|a les|à|às|um|auf|na|para|la|alle|į)\s+"
+    r"(?:\d{1,2}[:.]\d{2}(?![.\d])|\d{1,2}\s*(?:am|pm|год)|"
+    rf"\d{{1,2}}(?:\s+de)?\s+(?:{_MONTHS})|"
+    r"понеділок|вівторок|середу|четвер|п[’'ʼ]?ятницю|суботу|неділю|завтра|"
+    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|"
+    r"lunes|martes|miércoles|jueves|viernes|sábado|domingo)(?![\w-])"
+)
+_FOLDER = re.compile(
+    r"(?<![\w-])(?:тек[аиуою]\w*|папк\w*|архів\w*|folders?|director\w+|archive|carpetas?|"
+    r"archivo de|pasta|dossier|cartella|ordner|folderu|složk\w*|dosar\w*|aplank\w*|karpeta)"
+)
+
+
+def reschedules(text: str) -> bool:
+    """Whether the message moves something to a time or a day, not into a folder."""
+    # The raw text: a refused move costs nothing, and ``own_words`` takes "16:00"
+    # for the colon before a quotation.
+    own = text.casefold()
+    return bool(_WHEN.search(own)) and not _FOLDER.search(own)
+
+
 def asked(text: str) -> str | None:
     """``DELETE``, ``MOVE`` or None when the message speaks of neither."""
     own = request_guard.own_words(text).replace("n't", " not")
@@ -97,3 +129,48 @@ def asked(text: str) -> str | None:
     if deletes or any(_MOVE.match(w) for w in words):
         return MOVE  # "do not delete it" refuses the delete too
     return None
+
+
+# -- where the file went (#1158) --------------------------------------------------
+
+# The program's words after a move: the folder is read from the call that ran.
+_MOVED = {
+    "uk": "Переміщено: «{name}» тепер у теці «{folder}».",
+    "en": "Moved: “{name}” is now in the folder “{folder}”.",
+    "es": "Movido: «{name}» está ahora en la carpeta «{folder}».",
+    "pl": "Przeniesiono: „{name}” jest teraz w folderze „{folder}”.",
+    "de": "Verschoben: „{name}“ ist jetzt im Ordner „{folder}“.",
+    "fr": "Déplacé : « {name} » est maintenant dans le dossier « {folder} ».",
+    "it": "Spostato: «{name}» ora è nella cartella «{folder}».",
+    "ro": "Mutat: „{name}” este acum în dosarul „{folder}”.",
+    "cs": "Přesunuto: „{name}“ je teď ve složce „{folder}“.",
+    "lt": "Perkelta: „{name}“ dabar yra aplanke „{folder}“.",
+    "ca": "Mogut: «{name}» ara és a la carpeta «{folder}».",
+    "ca@valencia": "Mogut: «{name}» ara està en la carpeta «{folder}».",
+    "gl": "Movido: «{name}» está agora no cartafol «{folder}».",
+    "eu": "Lekuz aldatuta: «{name}» orain «{folder}» karpetan dago.",
+    "pt": "Movido: «{name}» está agora na pasta «{folder}».",
+}
+
+
+def destination(outcome: object) -> tuple[str, str] | None:
+    """(file, folder) of a move that ran, or None."""
+    if getattr(outcome, "operation", "") != "move" or getattr(outcome, "status", "") != "done":
+        return None
+    arguments = getattr(outcome, "arguments", None) or {}
+    targets = arguments.get("destinations")
+    if not isinstance(targets, list) or len(targets) != 1:
+        return None
+    target = PurePath(str(targets[0]))
+    return _plain(target.name), _plain(target.parent.name)
+
+
+def _plain(name: str) -> str:
+    """A file name on one line, with nothing that hides or reorders text."""
+    return "".join(c for c in name if unicodedata.category(c)[0] != "C")[:MAX_NAME]
+
+
+def moved(places: list[tuple[str, str]], lang: str | None) -> str:
+    """One line for each file moved, in the person's language."""
+    line = _MOVED.get(lang or "en", _MOVED["en"])
+    return "\n".join(line.format(name=name, folder=folder) for name, folder in places)

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 
 import pytest
@@ -40,6 +41,9 @@ class Tools:
 
     def function_for(self, tool, operation):
         return self.programs.get((tool, operation))
+
+    def unasked(self):
+        return contextlib.nullcontext()
 
     def call(self, name, raw, *, user_turn):
         args = json.loads(raw)

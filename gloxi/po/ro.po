@@ -1665,6 +1665,10 @@ msgid "Open"
 msgstr "Deschide"
 
 #: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
+msgstr "Deschide fereastra Gloxi"
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr "Altfel așteaptă în câmp până îl verificați și îl trimiteți"
 

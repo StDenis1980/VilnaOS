@@ -242,6 +242,12 @@ msgstr "Alegeți manual partițiile în editorul de partiții"
 msgid "Empty"
 msgstr "Gol"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Acest disc conține date fără tabel de partiții, așa că aici nu se poate adăuga nicio partiție."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Pentru a-l folosi, reveniți și alegeți ștergerea întregului disc."
+
 msgid "{size} free"
 msgstr "{size} liberi"
 
@@ -613,6 +619,12 @@ msgstr "Înțeleg că tot ce este pe {disk} va fi șters"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Înțeleg că partițiile marcate mai sus vor fi șterse"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Înțeleg că se șterge numai aceasta: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Înțeleg că se șterge numai aceasta: {erased}. Rămâne: {kept}"
+
 msgid "Back to the plan"
 msgstr "Înapoi la plan"
 
@@ -917,8 +929,8 @@ msgstr "Partiție nouă {n}"
 msgid "Password"
 msgstr "Parolă"
 
-msgid "This version installs only the EFI and the system partition. Leave home folders and swap unused for now."
-msgstr "Această versiune instalează doar partiția EFI și partiția de sistem. Deocamdată lăsați nefolosite dosarele personale și swap-ul."
+msgid "The home partition keeps its files and stays unencrypted: anyone who takes the disk out can read them. Format it to encrypt it."
+msgstr "Partiția dosarelor personale își păstrează fișierele și rămâne necriptată: cine scoate discul le poate citi. Formatați-o pentru a o cripta."
 
 msgid "The disk has an EFI system partition already. Choose it (formatted or not) instead of a new one."
 msgstr "Discul are deja o partiție de sistem EFI. Alegeți-o (formatată sau nu) în locul uneia noi."

@@ -68,7 +68,6 @@ PROBLEMS = {
     ),
     "later_stage": "This way of installing comes in a later version of Vilna.",
     "manual_needs_editor": "Make the layout in the partition editor first.",
-    "manual_home_swap_later": wiz.HOME_SWAP_LATER,
     "manual_new_efi_beside_efi": wiz.NEW_EFI_BESIDE_EFI,
     "wifi_password": "The Wi-Fi password is not entered yet.",
     "user_password": "The account password is not entered yet.",
@@ -176,6 +175,8 @@ class Change:
     text: str
     # Something on the disk is lost: shown first and marked as such.
     loses_data: bool = False
+    # The partition in words, when the change is about one already on the disk.
+    what: str = ""
 
 
 @dataclass
@@ -188,6 +189,8 @@ class Summary:
     disk: str | None = None
     # True when the plan erases something (the screen asks for a tick then).
     erases: bool = False
+    # The person chose the partitions: the disk is never erased as a whole.
+    manual: bool = False
     # What the computer is like (precheck.Item), filled by the Sandro screen.
     computer: list[Any] = field(default_factory=list)
 
@@ -320,16 +323,17 @@ def change_text(
             text = _(ERASE_FOR).format(use=_use(change["use"], _), what=_partition(change, _))
         else:
             text = _(ERASE).format(what=_partition(change, _))
-        return Change("erase", text, loses_data=True)
+        return Change("erase", text, loses_data=True, what=_partition(change, _))
     if action == "keep":
-        return Change("keep", _(KEEP).format(what=_partition(change, _)))
+        what = _partition(change, _)
+        return Change("keep", _(KEEP).format(what=what), what=what)
     if action == "shrink":
         to = size(change.get("to"), _)
         return Change("shrink", _(SHRINK).format(to=to, what=_partition(change, _)))
     if action == "use":
-        return Change(
-            "use", _(USE).format(use=_use(change.get("use"), _), what=_partition(change, _))
-        )
+        what = _partition(change, _)
+        text = _(USE).format(use=_use(change.get("use"), _), what=what)
+        return Change("use", text, what=what)
     if action == "create":
         if change.get("use") and change.get("use") != "system":
             text = _(CREATE_FOR).format(
@@ -424,4 +428,5 @@ def summarize(
         warnings=warnings,
         disk=disk_name(target, _),
         erases=any(c.loses_data for c in changes),
+        manual=(plan.get("disk") or {}).get("layout") == "manual",
     )

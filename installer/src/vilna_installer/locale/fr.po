@@ -242,6 +242,12 @@ msgstr "Choisir vous-même les partitions dans l’éditeur de partitions"
 msgid "Empty"
 msgstr "Vide"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Ce disque contient des données sans table de partitions : aucune partition ne peut y être ajoutée ici."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Pour l'utiliser, revenez en arrière et choisissez d'effacer tout le disque."
+
 msgid "{size} free"
 msgstr "{size} libres"
 
@@ -613,6 +619,12 @@ msgstr "Je comprends que tout ce qui se trouve sur {disk} sera effacé"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Je comprends que les partitions marquées ci-dessus seront effacées"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Je comprends que seuls ces éléments seront effacés : {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Je comprends que seuls ces éléments seront effacés : {erased}. Ceux-ci restent : {kept}"
+
 msgid "Back to the plan"
 msgstr "Retour au plan"
 
@@ -917,8 +929,8 @@ msgstr "Nouvelle partition {n}"
 msgid "Password"
 msgstr "Mot de passe"
 
-msgid "This version installs only the EFI and the system partition. Leave home folders and swap unused for now."
-msgstr "Cette version n’installe que la partition EFI et la partition système. Laissez pour l’instant les dossiers personnels et le swap inutilisés."
+msgid "The home partition keeps its files and stays unencrypted: anyone who takes the disk out can read them. Format it to encrypt it."
+msgstr "La partition des dossiers personnels conserve ses fichiers et reste non chiffrée : quiconque retire le disque peut les lire. Formatez-la pour la chiffrer."
 
 msgid "The disk has an EFI system partition already. Choose it (formatted or not) instead of a new one."
 msgstr "Le disque a déjà une partition système EFI. Choisissez-la (formatée ou non) au lieu d’en créer une nouvelle."

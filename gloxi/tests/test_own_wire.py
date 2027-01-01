@@ -189,7 +189,7 @@ def test_file_tools_offers_and_runs_them_without_the_security_layer():
         "files_search",
         "files_read",
         "files_create",
-        "files_write",
+        "files_replace",
     ]
     assert names[-2:] == ["calculate", "date_math"]
     out = t.call("calculate", json.dumps({"expression": "15% of 240"}), user_turn=1)

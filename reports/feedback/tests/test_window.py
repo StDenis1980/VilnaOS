@@ -171,6 +171,22 @@ def test_crash_reports_list_each_report_with_its_state(answering, reportd):
     assert found["Gloxi"] == "Надіслано · Ми вже знаємо про цей збій"
 
 
+def test_the_crash_page_stops_asking_once_it_is_shown(answering, reportd):
+    # Putting the rebuilt page back counted as opening it: the app asked the
+    # service forever, used a whole core and no list on the page would open.
+    def asked():
+        return sum(r["op"] == "list" for r in answering.requests)
+
+    win = make(reportd)
+    win.stack.set_visible_child_name("reports")
+    assert spin(lambda: len(rows(win.reports_page)) >= 2)
+    spin(lambda: False, seconds=0.5)
+    before = asked()
+    spin(lambda: False, seconds=0.5)
+    assert asked() == before
+    assert win.stack.get_visible_child_name() == "reports"
+
+
 def test_discard_asks_the_service_and_refreshes(answering, reportd):
     win = make(reportd)
     win.discard_report("r1")

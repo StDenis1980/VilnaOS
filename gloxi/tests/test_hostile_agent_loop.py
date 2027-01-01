@@ -386,7 +386,7 @@ def test_a_call_the_person_refused_is_not_asked_again_in_the_same_message():
     turns = [[("files_write", same)]] * MAX_TOOL_ROUNDS
     server = ScriptedLlamaServer(*turns, "It was not done.")
     conv = conversation(server, layer)
-    reply(conv, "Write the notes")
+    reply(conv, "Rewrite the notes")
     assert operations(layer) == ["write"]
 
 
@@ -405,7 +405,7 @@ def test_the_same_refused_call_in_another_form_is_not_asked_again(again):
     first = args(path=DOC, text="new text", reason="save the notes")
     server = ScriptedLlamaServer([("files_write", first)], [("files_write", again)], "Not done.")
     conv = conversation(server, layer)
-    reply(conv, "Write the notes")
+    reply(conv, "Rewrite the notes")
     assert operations(layer) == ["write"]
 
 
@@ -421,7 +421,7 @@ def test_a_write_in_the_same_answer_as_a_file_read_waits_for_the_contents():
         "Done.",
     )
     conv = conversation(server, layer)
-    assert reply(conv, "Read the notes and update them") == "Done."
+    assert reply(conv, "Read the notes and rewrite them") == "Done."
     assert operations(layer) == ["read", "write"]
     waited = header(tool_messages(server.requests[1])[1]["content"])
     assert waited["status"] == "error"

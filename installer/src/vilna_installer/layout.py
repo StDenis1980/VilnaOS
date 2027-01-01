@@ -17,7 +17,11 @@ What the engine writes for a manual layout:
   or formatted as FAT32; or a new one of ``size`` bytes when the disk has no
   EFI system partition at all (with one there, repart would take that one
   for its definition instead of making a new one).
-- **home** and **swap**: not yet; the problem says so.
+- **home**: an existing partition, formatted or with its files kept, or a new
+  one. Formatted on an encrypted system it is LUKS2 as well
+  (``encryption.HOME_MAPPER``); kept files stay as they are, unencrypted.
+- **swap**: an existing or a new partition; on an encrypted system it gets a
+  random key at every start.
 """
 
 from __future__ import annotations
@@ -26,12 +30,9 @@ from typing import Any
 
 # Codes for the wizard's summary and the Sandro screen (``wizard.PROBLEM_TEXT``,
 # ``summary.PROBLEMS``); the engine refuses the same plans.
-LATER_HOME_SWAP = "manual_home_swap_later"
 NEW_EFI_BESIDE_EFI = "manual_new_efi_beside_efi"
 
 MESSAGES = {
-    LATER_HOME_SWAP: "this version installs only an EFI and a system partition; "
-    "leave home folders and swap unused for now",
     NEW_EFI_BESIDE_EFI: "the disk has an EFI system partition already; choose it "
     "(formatted or not) instead of a new one",
 }
@@ -55,8 +56,6 @@ def problems(plan: dict[str, Any], survey: dict[str, Any]) -> list[dict[str, str
         return []
     out = []
     chosen = items(plan)
-    if any(i.get("use") in ("home", "swap") for i in chosen):
-        out.append(LATER_HOME_SWAP)
     efi = next((i for i in chosen if i.get("use") == "efi"), None)
     disk_info = target(plan, survey) or {}
     if (

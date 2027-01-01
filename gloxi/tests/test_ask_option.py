@@ -68,6 +68,16 @@ def test_plain_launch_opens_the_side_panel_not_a_second_window(monkeypatch):
     assert shell.opened == [True]
 
 
+def test_the_window_option_opens_the_window_with_the_side_panel_on(monkeypatch):
+    shell = FakeShell()
+    monkeypatch.setattr(window.vilna_shell, "connect", lambda: shell)
+    app = FakeApp()
+    line = FakeCommandLine(window=GLib.Variant("b", True))
+    assert window.GloxiApp.do_command_line(app, line) == 0
+    assert app.calls == [("activate",)]
+    assert shell.opened == []
+
+
 class FakeController:
     def __init__(self):
         self.sent = []
@@ -94,7 +104,9 @@ def test_ask_submits_trimmed_and_cut(monkeypatch):
     assert app.calls == [("activate",), ("activate",)]
 
 
-@pytest.mark.parametrize("options", [{}, {"ask": "?"}, {"toggle": True}, {"vpn": True}])
+@pytest.mark.parametrize(
+    "options", [{}, {"ask": "?"}, {"toggle": True}, {"vpn": True}, {"window": True}]
+)
 def test_in_a_childs_account_every_launch_only_explains(monkeypatch, options):
     shell = FakeShell()
     monkeypatch.setattr(window.vilna_shell, "connect", lambda: shell)
