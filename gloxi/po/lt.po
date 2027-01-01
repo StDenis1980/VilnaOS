@@ -536,6 +536,10 @@ msgstr "Komandos: /local <tekstas> arba /cloud <tekstas> parenka modelį vienai 
 msgid "Conversation cleared."
 msgstr "Pokalbis išvalytas."
 
+#: src/gloxi/cli.py
+msgid "Done. Turn it on with [translate] engine = \"madlad\" in the settings; it also needs the ctranslate2 and sentencepiece libraries."
+msgstr "Atlikta. Įjunkite nustatymuose: [translate] engine = \"madlad\"; taip pat reikia bibliotekų ctranslate2 ir sentencepiece."
+
 #: src/gloxi/cli.py src/gloxi/voice/cli.py
 msgid "Download it now? [y/N] "
 msgstr "Atsisiųsti dabar? [t/N] "
@@ -581,6 +585,11 @@ msgstr "Dar nė viena programa neturi rakto. Sukurkite jį: gloxi apps add \"VS 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Neatsisiųsta. Gloxi paklaus kitą kartą."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "Not enough free space: {size}."
+msgstr "Nepakanka laisvos vietos: {size}."
 
 #: src/gloxi/cli.py
 msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
@@ -633,6 +642,11 @@ msgid "This computer is fast enough for a better model: {name}, {size}, licence 
 msgstr "Šis kompiuteris pakankamai greitas geresniam modeliui: {name}, {size}, licencija {licence}, iš {source}. Jis atsako geriau, taip pat ir ukrainiečių kalba; Gloxi čia tikisi apie {speed} žetonų per sekundę. Jis bus laikomas {folder}, šalia dabartinio modelio, o Gloxi jį naudos nuo kito paleidimo. Atsisiunčiamas tik failas: nieko apie jus nesiunčiama."
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "Translation model: {source}, {size}, licence {licence}."
+msgstr "Vertimo modelis: {source}, {size}, licencija {licence}."
+
+#: src/gloxi/cli.py
 msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
 msgstr "Be kalbos modelio Gloxi negali atsakyti. Kai norėsite jį atsisiųsti, vėl paleiskite gloxi."
 
@@ -653,6 +667,14 @@ msgstr "[vietinis]"
 #: src/gloxi/cli.py
 msgid "ask one question and exit"
 msgstr "užduoti vieną klausimą ir išeiti"
+
+#: src/gloxi/cli.py
+msgid "do not ask before downloading"
+msgstr "neklausti prieš atsiunčiant"
+
+#: src/gloxi/cli.py
+msgid "download the translation model for [translate] engine"
+msgstr "atsiųsti vertimo modelį, skirtą [translate] engine"
 
 #: src/gloxi/cli.py
 msgid "for say: what to read aloud"

@@ -537,6 +537,10 @@ msgstr "Ordres: /local <text> o /cloud <text> tria el model per a un missatge, /
 msgid "Conversation cleared."
 msgstr "S'ha esborrat la conversa."
 
+#: src/gloxi/cli.py
+msgid "Done. Turn it on with [translate] engine = \"madlad\" in the settings; it also needs the ctranslate2 and sentencepiece libraries."
+msgstr "Fet. Activeu-lo en la configuració amb [translate] engine = \"madlad\"; també calen les biblioteques ctranslate2 i sentencepiece."
+
 #: src/gloxi/cli.py src/gloxi/voice/cli.py
 msgid "Download it now? [y/N] "
 msgstr "El vols descarregar ara? [s/N] "
@@ -582,6 +586,11 @@ msgstr "Cap programa no té clau encara. Creeu-ne una: gloxi apps add \"VS Code\
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "No s'ha descarregat. Gloxi ho tornarà a preguntar la pròxima vegada."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "Not enough free space: {size}."
+msgstr "No hi ha prou espai lliure: {size}."
 
 #: src/gloxi/cli.py
 msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
@@ -634,6 +643,11 @@ msgid "This computer is fast enough for a better model: {name}, {size}, licence 
 msgstr "Este ordinador és prou ràpid per a un model millor: {name}, {size}, llicència {licence}, de {source}. Respon millor, també en ucraïnés; ací Gloxi espera uns {speed} tokens per segon. Es guardarà en {folder}, al costat del model actual, i Gloxi l'utilitzarà a partir del pròxim inici. Només es descarrega el fitxer: no s'envia res sobre tu."
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "Translation model: {source}, {size}, licence {licence}."
+msgstr "Model de traducció: {source}, {size}, llicència {licence}."
+
+#: src/gloxi/cli.py
 msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
 msgstr "Sense un model de llenguatge, Gloxi no pot respondre. Torna a executar gloxi quan el vulgues descarregar."
 
@@ -654,6 +668,14 @@ msgstr "[local]"
 #: src/gloxi/cli.py
 msgid "ask one question and exit"
 msgstr "fes una pregunta i ix"
+
+#: src/gloxi/cli.py
+msgid "do not ask before downloading"
+msgstr "no preguntes abans de baixar"
+
+#: src/gloxi/cli.py
+msgid "download the translation model for [translate] engine"
+msgstr "baixa el model de traducció per a [translate] engine"
 
 #: src/gloxi/cli.py
 msgid "for say: what to read aloud"

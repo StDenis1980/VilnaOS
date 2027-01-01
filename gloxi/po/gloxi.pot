@@ -531,6 +531,10 @@ msgstr ""
 msgid "Conversation cleared."
 msgstr ""
 
+#: src/gloxi/cli.py
+msgid "Done. Turn it on with [translate] engine = \"madlad\" in the settings; it also needs the ctranslate2 and sentencepiece libraries."
+msgstr ""
+
 #: src/gloxi/cli.py src/gloxi/voice/cli.py
 msgid "Download it now? [y/N] "
 msgstr ""
@@ -572,6 +576,11 @@ msgstr ""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
+msgstr ""
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "Not enough free space: {size}."
 msgstr ""
 
 #: src/gloxi/cli.py
@@ -625,6 +634,11 @@ msgid "This computer is fast enough for a better model: {name}, {size}, licence 
 msgstr ""
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "Translation model: {source}, {size}, licence {licence}."
+msgstr ""
+
+#: src/gloxi/cli.py
 msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
 msgstr ""
 
@@ -644,6 +658,14 @@ msgstr ""
 
 #: src/gloxi/cli.py
 msgid "ask one question and exit"
+msgstr ""
+
+#: src/gloxi/cli.py
+msgid "do not ask before downloading"
+msgstr ""
+
+#: src/gloxi/cli.py
+msgid "download the translation model for [translate] engine"
 msgstr ""
 
 #: src/gloxi/cli.py
