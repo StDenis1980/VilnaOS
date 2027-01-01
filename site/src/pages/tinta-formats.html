@@ -1,0 +1,95 @@
+<!-- title: {{tf_title}} · Vilna OS -->
+<!-- description: {{tf_desc}} -->
+<!-- nav: {{site_nav}} -->
+  <div class="page-head">
+    <h1>{{tf_title}}</h1>
+    <p class="lead">{{tf_lead}}</p>
+  </div>
+
+  <div class="card">
+    <h3>{{tf_how_h}}</h3>
+    <ul>
+      <li>{{tf_how_tests}}</li>
+      <li>{{tf_how_limits}}</li>
+      <li>{{tf_how_versions}}</li>
+    </ul>
+  </div>
+
+  <h2>Tinta Texto 0.20.2</h2>
+  <div class="table-wrap" role="region" aria-label="Tinta Texto 0.20.2" tabindex="0">
+    <table class="bench">
+      <thead><tr><th scope="col">{{tf_col_format}}</th><th scope="col">{{tf_col_open}}</th><th scope="col">{{tf_col_save}}</th><th scope="col">{{tf_col_note}}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">.docx</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>{{tf_n_docx}}</td></tr>
+        <tr><th scope="row">.docm, .dotx, .dotm</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>{{tf_n_macro}}</td></tr>
+        <tr><th scope="row">.doc</th><td>{{tf_part}}</td><td>{{tf_no}}</td><td>{{tf_n_doc}}</td></tr>
+        <tr><th scope="row">.odt, .rtf</th><td>{{tf_part}}</td><td>{{tf_part}}</td><td>{{tf_n_partial}}</td></tr>
+        <tr><th scope="row">.html</th><td>{{tf_part}}</td><td>{{tf_part}}</td><td>{{tf_n_partial}}</td></tr>
+        <tr><th scope="row">.txt, .md</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>—</td></tr>
+        <tr><th scope="row">PDF</th><td>{{tf_no}}</td><td>{{tf_yes}}</td><td>{{tf_n_pdfout}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a href="https://github.com/StDenis1980/wordcraft">{{tf_code}}</a></p>
+
+  <h2>Tinta Calculo 0.20.0</h2>
+  <div class="table-wrap" role="region" aria-label="Tinta Calculo 0.20.0" tabindex="0">
+    <table class="bench">
+      <thead><tr><th scope="col">{{tf_col_format}}</th><th scope="col">{{tf_col_open}}</th><th scope="col">{{tf_col_save}}</th><th scope="col">{{tf_col_note}}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">.xlsx</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>{{tf_n_xlsx}}</td></tr>
+        <tr><th scope="row">.xlsm</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>{{tf_n_macro}}</td></tr>
+        <tr><th scope="row">.xls</th><td>{{tf_part}}</td><td>{{tf_no}}</td><td>{{tf_n_xls}}</td></tr>
+        <tr><th scope="row">.xlsb</th><td>{{tf_part}}</td><td>{{tf_no}}</td><td>{{tf_n_values}}</td></tr>
+        <tr><th scope="row">.ods</th><td>{{tf_part}}</td><td>{{tf_no}}</td><td>{{tf_n_values}}</td></tr>
+        <tr><th scope="row">.csv, .tsv</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>{{tf_n_csv}}</td></tr>
+        <tr><th scope="row">PDF</th><td>{{tf_no}}</td><td>{{tf_yes}}</td><td>{{tf_n_pdfout}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a href="https://github.com/StDenis1980/gridcraft">{{tf_code}}</a></p>
+
+  <h2>Tinta Presenta 0.20.0</h2>
+  <div class="table-wrap" role="region" aria-label="Tinta Presenta 0.20.0" tabindex="0">
+    <table class="bench">
+      <thead><tr><th scope="col">{{tf_col_format}}</th><th scope="col">{{tf_col_open}}</th><th scope="col">{{tf_col_save}}</th><th scope="col">{{tf_col_note}}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">.pptx, .potx, .ppsx</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>{{tf_n_pptx}}</td></tr>
+        <tr><th scope="row">.ppt, .pot, .pps</th><td>{{tf_part}}</td><td>{{tf_no}}</td><td>{{tf_n_ppt}}</td></tr>
+        <tr><th scope="row">.pptm, .odp</th><td>{{tf_no}}</td><td>{{tf_no}}</td><td>—</td></tr>
+        <tr><th scope="row">PDF</th><td>{{tf_no}}</td><td>{{tf_yes}}</td><td>{{tf_n_slides}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a href="https://github.com/StDenis1980/deckcraft">{{tf_code}}</a></p>
+
+  <h2>Tinta PDF 0.23.1</h2>
+  <div class="table-wrap" role="region" aria-label="Tinta PDF 0.23.1" tabindex="0">
+    <table class="bench">
+      <thead><tr><th scope="col">{{tf_col_format}}</th><th scope="col">{{tf_col_open}}</th><th scope="col">{{tf_col_save}}</th><th scope="col">{{tf_col_note}}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">PDF</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>—</td></tr>
+        <tr><th scope="row">.docx, .pptx, .html, .rtf</th><td>{{tf_no}}</td><td>{{tf_yes}}</td><td>{{tf_n_export}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a href="https://github.com/StDenis1980/pdfcraft">{{tf_code}}</a></p>
+
+  <h2>Tinta Correo 0.4.0</h2>
+  <div class="table-wrap" role="region" aria-label="Tinta Correo 0.4.0" tabindex="0">
+    <table class="bench">
+      <thead><tr><th scope="col">{{tf_col_format}}</th><th scope="col">{{tf_col_open}}</th><th scope="col">{{tf_col_save}}</th><th scope="col">{{tf_col_note}}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">.eml</th><td>{{tf_yes}}</td><td>{{tf_no}}</td><td>{{tf_n_eml}}</td></tr>
+        <tr><th scope="row">.msg</th><td>{{tf_part}}</td><td>{{tf_no}}</td><td>{{tf_n_msg}}</td></tr>
+        <tr><th scope="row">.pst</th><td>{{tf_part}}</td><td>{{tf_no}}</td><td>{{tf_n_pst}}</td></tr>
+        <tr><th scope="row">.mbox</th><td>{{tf_no}}</td><td>{{tf_yes}}</td><td>{{tf_n_mbox}}</td></tr>
+        <tr><th scope="row">.ics</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>{{tf_n_ics}}</td></tr>
+        <tr><th scope="row">.vcf</th><td>{{tf_yes}}</td><td>{{tf_yes}}</td><td>{{tf_n_vcf}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a href="https://github.com/StDenis1980/ibercorreo">{{tf_code}}</a></p>
+
+  <p>{{tf_report}} <a href="{{feedback_url}}">{{tf_report_link}}</a></p>
+  <p><a class="button secondary" href="https://tintaoffice.com/">tintaoffice.com</a></p>
