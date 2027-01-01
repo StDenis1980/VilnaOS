@@ -496,13 +496,19 @@
       "heading": "¿Cómo pongo un recordatorio o una alarma con Gloxi?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
+      "text": "Cancelar un recordatorio que se repite cancela toda la serie. También se puede saltar solo una vez de un recordatorio que se repite: esa vez no suena y la serie continúa."
+    },
+    {
+      "heading": "¿Cómo pongo un recordatorio o una alarma con Gloxi?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
       "text": "Di, por ejemplo, «recuérdame a las 18:00 comprar pan» o «dentro de 20 minutos apaga la cocina». Gloxi pone el recordatorio, y un servicio aparte lo muestra a su hora. Un recordatorio de una sola vez no se repite después de mostrarse. Puedes ver y cancelar los recordatorios con palabras, y una cancelación se puede deshacer. Esta función se activa en los ajustes de Gloxi (está desactivada por defecto) y no necesita la red."
     },
     {
       "heading": "¿Cómo pongo un recordatorio o una alarma con Gloxi?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
-      "text": "Un recordatorio que se repite, incluida una alarma, se puede pedir cada día, los días laborables, los fines de semana, cada semana, cada dos semanas, cada mes o cada año. Suena a la misma hora del reloj local, así que el cambio al horario de verano o de invierno no lo desplaza. Las repeticiones semanales y menos frecuentes se cuentan desde la primera vez: «cada mes el día 31» suena el último día de un mes más corto, y otra vez el 31 cuando el mes tiene ese día. Cada año el 29 de febrero suena el 28 de febrero en un año no bisiesto, y otra vez el 29 de febrero en un año bisiesto. Gloxi pone una repetición semanal, mensual o anual solo cuando está claro desde qué día empezar; si no, pregunta en vez de inventar una fecha. Gloxi no pone una repetición con final, como «hasta marzo» o «5 veces», y lo dice.\n\nSi el ordenador estaba apagado, un recordatorio perdido se muestra una vez al encenderlo, marcado como atrasado cuando han pasado más de 5 minutos. Uno que se repite pasa después a la siguiente vez futura y no muestra cada vez perdida por separado.\n\nCancelar un recordatorio que se repite cancela toda la serie. Saltar solo una vez todavía no es posible."
+      "text": "Un recordatorio que se repite, incluida una alarma, se puede pedir cada día, los días laborables, los fines de semana, cada semana, cada dos semanas, cada mes o cada año. Suena a la misma hora del reloj local, así que el cambio al horario de verano o de invierno no lo desplaza. Las repeticiones semanales y menos frecuentes se cuentan desde la primera vez: «cada mes el día 31» suena el último día de un mes más corto, y otra vez el 31 cuando el mes tiene ese día. Cada año el 29 de febrero suena el 28 de febrero en un año no bisiesto, y otra vez el 29 de febrero en un año bisiesto. Gloxi pone una repetición semanal, mensual o anual solo cuando está claro desde qué día empezar; si no, pregunta en vez de inventar una fecha. Gloxi no pone una repetición con final, como «hasta marzo» o «5 veces», y lo dice.\n\nSi el ordenador estaba apagado, un recordatorio perdido se muestra una vez al encenderlo, marcado como atrasado cuando han pasado más de 5 minutos. Uno que se repite pasa después a la siguiente vez futura y no muestra cada vez perdida por separado."
     },
     {
       "heading": "¿Cómo traigo la memoria de otro asistente a Gloxi?",
@@ -886,7 +892,7 @@
       "heading": "How do I set a reminder or an alarm through Gloxi?",
       "lang": "en",
       "path": "docs/help-vilna.md",
-      "text": "If the computer was off, a missed reminder is shown once after it is turned on, marked as late when more than 5 minutes have passed. A repeating one then moves on to the next future time and does not show each missed time separately.\n\nCancelling a repeating reminder cancels the whole series. Skipping only one time is not possible yet."
+      "text": "If the computer was off, a missed reminder is shown once after it is turned on, marked as late when more than 5 minutes have passed. A repeating one then moves on to the next future time and does not show each missed time separately.\n\nCancelling a repeating reminder cancels the whole series. You can also skip just one time of a repeating reminder: it does not ring then, and the series goes on."
     },
     {
       "heading": "How do I set a reminder or an alarm through Gloxi?",
@@ -1210,7 +1216,7 @@
       "heading": "Як поставити нагадування чи будильник через Gloxi?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
-      "text": "Якщо комп'ютер був вимкнений, пропущене нагадування показується один раз після ввімкнення, з позначкою про запізнення, коли минуло понад 5 хвилин. Повторюване після цього переходить на наступний майбутній раз і не показує кожен пропущений раз окремо.\n\nСкасування повторюваного нагадування скасовує всю серію. Пропустити лише один раз поки не можна."
+      "text": "Якщо комп'ютер був вимкнений, пропущене нагадування показується один раз після ввімкнення, з позначкою про запізнення, коли минуло понад 5 хвилин. Повторюване після цього переходить на наступний майбутній раз і не показує кожен пропущений раз окремо.\n\nСкасування повторюваного нагадування скасовує всю серію. Можна також пропустити лише один раз повторюваного нагадування: тоді воно не спрацює, а серія триватиме далі."
     },
     {
       "heading": "Як поставити програму з файлу .deb?",

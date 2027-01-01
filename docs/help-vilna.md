@@ -85,7 +85,7 @@ A repeating reminder, including an alarm, can be asked for every day, on weekday
 
 If the computer was off, a missed reminder is shown once after it is turned on, marked as late when more than 5 minutes have passed. A repeating one then moves on to the next future time and does not show each missed time separately.
 
-Cancelling a repeating reminder cancels the whole series. Skipping only one time is not possible yet.
+Cancelling a repeating reminder cancels the whole series. You can also skip just one time of a repeating reminder: it does not ring then, and the series goes on.
 
 ## How do I bring memory from another assistant into Gloxi?
 

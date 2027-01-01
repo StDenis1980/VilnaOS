@@ -67,7 +67,7 @@ REQUIRED = {
             "computer was off",
             "late",
             "whole series",
-            "not possible yet",
+            "skip just one time",
             "off by default",
         ),
         "uk": (
@@ -86,7 +86,7 @@ REQUIRED = {
             "вимкнений",
             "запізнення",
             "всю серію",
-            "поки не можна",
+            "пропустити лише один раз",
             "типово вимкнена",
         ),
         "es": (
@@ -105,7 +105,7 @@ REQUIRED = {
             "apagado",
             "atrasado",
             "toda la serie",
-            "todavía no es posible",
+            "saltar solo una vez",
             "desactivada por defecto",
         ),
     },
@@ -368,7 +368,7 @@ def test_code_cancel_removes_the_whole_series(tmp_path: Path) -> None:
         and node.args
         and isinstance(node.args[0], ast.Constant)
     }
-    assert tools == {"set", "list", "cancel", "restore"}
+    assert tools == {"set", "list", "cancel", "restore", "skip"}
 
 
 def test_code_late_mark_is_after_five_minutes() -> None:

@@ -70,7 +70,9 @@ def indexed_paths(tree):
 
 
 def test_module_under_test_is_this_tree():
-    assert Path(wi.__file__).resolve().is_relative_to(Path(__file__).resolve().parent.parent)
+    # In the rpm %check the module is imported from the build root, not from the sources.
+    tree = os.environ.get("RPM_BUILD_ROOT") or Path(__file__).resolve().parent.parent
+    assert Path(wi.__file__).resolve().is_relative_to(Path(tree).resolve())
 
 
 def test_off_by_default(tree, monkeypatch):
