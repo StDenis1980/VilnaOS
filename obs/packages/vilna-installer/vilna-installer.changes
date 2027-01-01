@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Jan  1 01:00:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Chat: «Change: Disk» right after the greeting looks at the disks
+  before speaking of them, and languages named together are saved with
+  their keyboard layouts.
+
+-------------------------------------------------------------------
 Thu Dec 31 23:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Manual layout: separate home folders and swap, encrypted with the
