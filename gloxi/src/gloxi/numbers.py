@@ -20,6 +20,7 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import lru_cache
 
 # One run of letters or digits, optionally with "." "," between, never at the end, so that
 # the full stop of a sentence stays outside ("Total: 5 + 3.").
@@ -133,14 +134,37 @@ def added_brace_markers(source: str, answer: str) -> bool:
     return bool(Counter(_MARKER.findall(answer)) - Counter(_MARKER.findall(source)))
 
 
+_OPEN_BRACES = "{｛"
+_CLOSE_BRACES = "}｝"
+_GAP = " 	  "
+
+
 def _outer_braces(text: str, found: re.Match[str]) -> tuple[int, int]:
-    """How many extra braces touch the marker: ``{{1}}`` has one on each side."""
+    """How many extra braces touch the marker: ``{{1}}`` has one on each side.
+
+    Braces set off by spaces (``{ {1} }``) and fullwidth braces (``｛{1}｝``)
+    count too. Only an opening brace before the marker and a closing brace after it
+    can be an outer brace, so the braces of a neighbouring marker never count."""
     left, right = found.span()
-    while left > 0 and text[left - 1] == "{":
-        left -= 1
-    while right < len(text) and text[right] == "}":
-        right += 1
-    return found.start() - left, right - found.end()
+    i = left
+    while True:
+        j = i
+        while j > 0 and text[j - 1] in _GAP:
+            j -= 1
+        if j > 0 and text[j - 1] in _OPEN_BRACES:
+            i = j - 1
+        else:
+            break
+    k = right
+    while True:
+        j = k
+        while j < len(text) and text[j] in _GAP:
+            j += 1
+        if j < len(text) and text[j] in _CLOSE_BRACES:
+            k = j + 1
+        else:
+            break
+    return left - i, k - right
 
 
 def _added_braces(masked: Masked, answer: str) -> bool:
@@ -150,20 +174,43 @@ def _added_braces(masked: Masked, answer: str) -> bool:
         left, right = _outer_braces(answer, found)
         if not left and not right:
             continue
+        number = _marker_ids(found.group(0))
+        if not number:
+            continue
         if original is None:
-            original = {
-                int(m.group(1)): _outer_braces(masked.text, m)
-                for m in _MARKER.finditer(masked.text)
-            }
-        had_left, had_right = original.get(int(found.group(1)), (0, 0))
+            original = {}
+            for m in _MARKER.finditer(masked.text):
+                ids = _marker_ids(m.group(0))
+                if ids:
+                    original[ids[0]] = _outer_braces(masked.text, m)
+        had_left, had_right = original.get(number[0], (0, 0))
         if left > had_left or right > had_right:
             return True
     return False
 
 
+# A marker number longer than this cannot be one of the markers of a text, and
+# Python refuses to turn more than 4300 digits into an int.
+_MAX_MARKER_DIGITS = 9
+
+
+def _marker_ids(answer: str) -> list[int] | None:
+    """The numbers of the markers in the answer; None when one is absurdly long."""
+    ids = []
+    for digits in _MARKER.findall(answer):
+        digits = digits.lstrip("0") or "0"
+        if len(digits) > _MAX_MARKER_DIGITS:
+            return None
+        ids.append(int(digits))
+    return ids
+
+
 def markers_kept(masked: Masked, answer: str) -> bool:
     """Each marker is in the answer once, with no other markers or extra braces."""
-    found = sorted(int(n) for n in _MARKER.findall(answer))
+    ids = _marker_ids(answer)
+    if ids is None:
+        return False
+    found = sorted(ids)
     return found == list(range(1, len(masked.values) + 1)) and not _added_braces(masked, answer)
 
 
@@ -171,7 +218,72 @@ def unmask(masked: Masked, answer: str) -> str | None:
     """The answer with the values put back; None when a marker was lost, doubled or made up."""
     if not markers_kept(masked, answer):
         return None
-    return _MARKER.sub(lambda m: masked.values[int(m.group(1)) - 1], answer)
+    return _MARKER.sub(lambda m: masked.values[int(m.group(1).lstrip("0") or "0") - 1], answer)
+
+
+# Digit groups of a number, in order: "10.30" and "10:30" give "10", "30"; a minus
+# glued to the number (see _SIGN) stays with its first group.
+_FIGURE = re.compile(rf"(?P<sign>{_SIGN})?(?P<digits>\d+)")
+# Longer texts are not compared in order; the counts of numbers decide then.
+_MAX_COMPARE = 20_000
+
+
+def _figures_in_order(text: str) -> list[str]:
+    """The digit groups of a text in order, leading zeros dropped, a group of zeros
+    ("00" in "19:00") dropped, as the translation model always did, and a minus glued
+    to a number kept ("-5")."""
+    out: list[str] = []
+    for m in _FIGURE.finditer(text):
+        digits = m.group("digits")
+        if digits.strip("0"):
+            out.append(("-" if m.group("sign") else "") + (digits.lstrip("0") or "0"))
+    return out
+
+
+def _year(group: str) -> bool:
+    return len(group) == 4 and group[:2] in ("19", "20")
+
+
+def _day_or_month(group: str) -> bool:
+    return len(group) <= 2 and 1 <= int(group) <= 31
+
+
+def _dates_year_first(seq: list[str]) -> list[str]:
+    """A date written day, month, year ("22.12.2026", "22/12/2026") rewritten as
+    year, month, day, so that "2026-12-22" and "22.12.2026" agree."""
+    out: list[str] = []
+    i = 0
+    while i < len(seq):
+        if i + 2 < len(seq):
+            d, m, y = seq[i : i + 3]
+            if _day_or_month(d) and _day_or_month(m) and _year(y):
+                out += [y, m, d]
+                i += 3
+                continue
+        out.append(seq[i])
+        i += 1
+    return out
+
+
+@lru_cache(maxsize=256)
+def numbers_in_order(source: str, answer: str) -> bool:
+    """Every number of the source is in the answer, as often and in the same order,
+    with its sign; the answer has no other number.
+
+    Separators may change ("10:30" and "10.30", "1.234,50" and "1,234.50", "1 234"
+    and "1,234"), "19:00" may become "19", and a date may change between
+    year-month-day and day-month-year. Swapped, dropped, doubled or sign-changed
+    numbers are refused. When the source has markers ({1}, {2}), their order may
+    change: a translation may move them, and ``unmask`` puts each value back by
+    its number."""
+    a, b = _figures_in_order(source), _figures_in_order(answer)
+    if len(source) > _MAX_COMPARE or len(answer) > _MAX_COMPARE or _MARKER.search(source):
+        return Counter(a) == Counter(b)
+    return a == b or _dates_year_first(a) == _dates_year_first(b)
+
+
+def _has_number(text: str) -> bool:
+    return bool(_figures_in_order(text))
 
 
 def protected(translate: Callable[[str, str], str]) -> Callable[[str, str], str]:
@@ -190,6 +302,18 @@ def protected(translate: Callable[[str, str], str]) -> Callable[[str, str], str]
                 done = None
             if done is not None:
                 return done
+            # Asked again without markers: the engine's own check may not look at the
+            # numbers (the chat model does not), so the answer is checked here. An
+            # answer that changed a number or added a marker is not used; the text
+            # stays as it was, with its numbers.
+            retry = translate(text, language)
+            if added_brace_markers(text, retry):
+                return text
+            # An answer without any number is left as it is: it may be a cut or
+            # empty-looking answer that the checks after translation deal with.
+            if _has_number(retry) and not numbers_in_order(text, retry):
+                return text
+            return retry
         return translate(text, language)
 
     return run

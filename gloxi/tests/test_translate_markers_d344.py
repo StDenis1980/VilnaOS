@@ -115,13 +115,11 @@ def test_a_very_long_added_marker_is_refused_without_reading_it_as_a_number():
         engine_for(answer).translate("Total: 5 apples.", "es")
 
 
-@pytest.mark.xfail(strict=True, reason="D344: separated or fullwidth outer braces are accepted")
 @pytest.mark.parametrize("answer", ["Pagar { {1} } ahora.", "Pagar ｛{1}｝ ahora."])
 def test_other_outer_braces_around_a_marker_are_refused(answer):
     assert unmask(mask("Pay 40 now."), answer) is None
 
 
-@pytest.mark.xfail(strict=True, reason="D344: the chat model's retry may add a marker")
 def test_chat_retry_does_not_keep_an_added_marker():
     def engine(text, language):
         return "sin marcadores" if text == "Pay {1}." else "Pagar 5. {5}"
