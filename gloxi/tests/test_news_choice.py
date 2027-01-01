@@ -84,3 +84,7 @@ def test_a_new_thought_after_a_comma_is_not_refused() -> None:
     found, refused = chosen(SOURCES, ["I don't read news from NV, I read BBC"], "uk")
     assert [s["id"] for s in found] == ["bbc-ukrainian"]
     assert refused == {"nv-ukraine"}
+
+
+def test_a_language_without_an_edition_takes_the_english_one() -> None:
+    assert ids(["мої новини з BBC"], "es") == ["bbc-news"]

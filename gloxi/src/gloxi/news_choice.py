@@ -179,14 +179,17 @@ def _only_names(words: set[str], found: list[dict[str, Any]]) -> bool:
 
 
 def _editions(found: list[dict[str, Any]], words: set[str], lang: str) -> list[dict[str, Any]]:
-    """One edition of each outlet: the one the words name, else the one in ``lang``."""
+    """One edition of each outlet: the one the words name, else the one in ``lang``, else the
+    English one."""
     by_outlet: dict[str, list[dict[str, Any]]] = {}
     for source in found:
         by_outlet.setdefault(_key(source), []).append(source)
     out = []
     for editions in by_outlet.values():
         said = [s for s in editions if _folded_words(str(s.get("name"))) & _EDITION & words]
-        out += said or [s for s in editions if s.get("language") == lang] or editions
+        own = [s for s in editions if s.get("language") == lang]
+        english = [s for s in editions if s.get("language") == "en"]
+        out += said or own or english or editions
     return out
 
 

@@ -9,7 +9,7 @@ from datetime import date, datetime
 
 import pytest
 
-from gloxi import secretary
+from gloxi import lite_refusal, secretary
 from gloxi.secretary import SAY, Secretary, State, detect
 from gloxi.tools import (
     CALENDAR_TOOL,
@@ -620,6 +620,16 @@ def test_the_news_come_from_the_sources_the_person_asked_to_remember():
     assert tools.calls[1][1]["source_ids"] == ["cbc"]
 
 
+def test_a_source_named_in_cyrillic_wins_over_the_remembered_one():
+    rows = [
+        {"id": "ukrainska-pravda", "name": "Ukrainska Pravda", "language": "uk"},
+        {"id": "bbc-ukrainian", "name": "BBC News Ukrainian", "language": "uk"},
+    ]
+    tools = Tools({"news_sources": {"sources": rows}, "news_headlines": HEADLINES})
+    run(tools, "Новини від Української правди", facts=["мої новини з BBC"])
+    assert tools.calls[1][1]["source_ids"] == ["ukrainska-pravda"]
+
+
 def test_no_news_sources_for_the_language_is_said():
     told, _ = run(
         Tools({"news_sources": {"available": True, "sources": []}}), "Що нового в новинах?"
@@ -631,6 +641,14 @@ def test_news_that_cannot_be_fetched_are_said_not_guessed():
     tools = Tools({"news_sources": SOURCES, "news_headlines": {"available": False}})
     told, _ = run(tools, "Show me the news")
     assert told == SAY["en"]["news_unavailable"]
+
+
+def test_a_level_refusal_is_said_as_sandros_not_as_silent_sources():
+    tools = Tools(
+        {"news_sources": SOURCES}, outcomes={"news_headlines": ("denied", "denied_level")}
+    )
+    told, _ = run(tools, "Show me the news")
+    assert told == lite_refusal.say("en")
 
 
 # -- 10. the backups ---------------------------------------------------------------------------

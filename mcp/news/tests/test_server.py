@@ -39,6 +39,15 @@ def test_initialize_and_list_tools():
     assert {t["name"] for t in TOOLS} == set(names)
 
 
+def test_only_the_headlines_are_marked_as_going_out():
+    server = server_with(FakeTransport(), sources=builtin_sources())
+    tools = handle(server, "tools/list")["result"]["tools"]
+    assert {t["name"]: t["annotations"]["openWorldHint"] for t in tools} == {
+        "news_sources": False,
+        "news_headlines": True,
+    }
+
+
 def test_news_sources_via_tools_call():
     server = server_with(FakeTransport(), sources=builtin_sources())
     response = handle(

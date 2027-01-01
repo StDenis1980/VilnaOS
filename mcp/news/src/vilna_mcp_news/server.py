@@ -28,6 +28,8 @@ from vilna_mcp_news.client import (
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 
 _READ = {"readOnlyHint": True, "openWorldHint": True}
+# The catalogue ships with the program: listing it goes nowhere (#1197).
+_LOCAL = {"readOnlyHint": True, "openWorldHint": False}
 
 
 def _tool(name, description, props, required, **annotations):
@@ -63,7 +65,7 @@ TOOLS = [
             },
         },
         [],
-        **_READ,
+        **_LOCAL,
     ),
     _tool(
         "news_headlines",
