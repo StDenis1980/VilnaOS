@@ -123,7 +123,7 @@ def test_dropped_files_alone_offer_only_read():
 def test_definitions_offer_no_delete_and_require_a_reason():
     defs = tools().definitions()
     names = [d["function"]["name"] for d in defs]
-    assert names == ["files_list", "files_search", "files_read", "files_create", "files_write"]
+    assert names == ["files_list", "files_search", "files_read", "files_create", "files_replace"]
     for d in defs:
         assert "reason" in d["function"]["parameters"]["required"]
         assert "path" in d["function"]["parameters"]["required"]
@@ -738,7 +738,7 @@ def test_no_files_tool_in_sandro_means_no_tools():
 def test_a_sandro_without_sandro_tools_gets_what_sandro_lite_runs():
     old = FakeSandro(listed=SandroError(-32601, "unknown method sandro.tools"))
     names = [d["function"]["name"] for d in tools(Connector(old)).definitions()]
-    assert names == ["files_list", "files_search", "files_read", "files_create", "files_write"]
+    assert names == ["files_list", "files_search", "files_read", "files_create", "files_replace"]
 
 
 def test_other_sandro_errors_offer_nothing():

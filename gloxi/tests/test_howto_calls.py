@@ -19,9 +19,9 @@ WRITE = ("files_write", '{"path": "a.txt", "text": "x", "reason": "r"}')
 
 
 def test_a_question_changes_nothing_and_an_order_still_does():
-    assert not _run("Як змінити файл a.txt?", *WRITE).calls
-    assert _run("Зміни файл a.txt", *WRITE).calls
-    assert _run("Як тільки прочитаєш, зміни a.txt", *WRITE).calls
+    assert not _run("Як переписати файл a.txt?", *WRITE).calls
+    assert _run("Перепиши файл a.txt", *WRITE).calls
+    assert _run("Як тільки прочитаєш, перепиши a.txt", *WRITE).calls
 
 
 def test_a_question_may_still_read():
