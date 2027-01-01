@@ -67,7 +67,10 @@ _NO_SUBJECT = re.compile(
 
 
 def _one_script(word: str) -> str:
-    return word.translate(_LOOKALIKE) if _CYRILLIC.search(word) else word
+    # Part by part: "PDF-файл" and "Wi-Fi-роутер" keep their Latin parts.
+    return "-".join(
+        part.translate(_LOOKALIKE) if _CYRILLIC.search(part) else part for part in word.split("-")
+    )
 
 
 def _stems(query: str) -> list[str]:
@@ -261,6 +264,8 @@ class Client:
             if more:  # the passage after the one already given
                 given = body.removesuffix("…")
                 body = text.plain(page, FIRST_CHARS + MORE_CHARS)[len(given) :].strip()
+                if not body:  # nothing follows: not another article instead
+                    break
             # A redirect (another name of the same article) is not a second source.
             if not body or (book.key, body[:200]) in seen:
                 continue

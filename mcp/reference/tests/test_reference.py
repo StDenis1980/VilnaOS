@@ -9,7 +9,7 @@ import subprocess
 import pytest
 
 from vilna_mcp_reference import download, library, text
-from vilna_mcp_reference.client import Client, _subject
+from vilna_mcp_reference.client import Client, _one_script, _subject
 from vilna_mcp_reference.server import Server
 
 PNG = (
@@ -118,6 +118,11 @@ def test_more_gives_what_follows_and_a_mistyped_name_is_found(tmp_path):
     assert "кінець" not in first and rest.endswith("кінець") and "початок" not in rest
     found = client.reference_search("Леса Українка")["articles"]
     assert [a["title"] for a in found] == ["Українка Леся"]
+
+
+def test_latin_parts_of_a_compound_stay_latin():
+    assert _one_script("PDF-файл") == "PDF-файл"
+    assert _one_script("фотosинтез") == "фотосинтез"
 
 
 def test_server_refuses_unknown_arguments(tmp_path):
