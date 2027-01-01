@@ -5,9 +5,6 @@
 Offline, stdlib-only (unittest; pytest-compatible), no root, no network.
 All names, addresses and pages are invented; addresses use RFC 5737
 documentation ranges for public hosts and private ranges for portal answers.
-
-The tests that need the proposed change of tools/net_diagnose.py carry
-pytest.mark.xfail(strict=True) until that change is applied.
 """
 
 from __future__ import annotations
@@ -23,8 +20,6 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-import pytest
-
 sys.dont_write_bytecode = True
 
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -37,12 +32,6 @@ try:
     import net_diagnose_portal as pdp  # noqa: E402
 except ImportError:  # pragma: no cover
     pdp = None  # type: ignore[assignment]
-
-D307 = pytest.mark.xfail(  # D307-XFAIL
-    not hasattr(nd, "_portal_checks_enabled"),
-    reason="D307: needs the proposed change of tools/net_diagnose.py",
-    strict=True,
-)
 
 LIMITED_NMCLI = """\
 STATE      CONNECTIVITY  WIFI-HW  WIFI
@@ -259,7 +248,6 @@ class TestModuleParsing(unittest.TestCase):
                 self.assertTrue(langs[lang]["steps"], msg=code)
 
 
-@D307
 class TestCaptivePortal(_Case):
     def test_http_302_redirect_to_login(self) -> None:
         code, payload, err = self.diagnose(
@@ -374,7 +362,6 @@ class TestCaptivePortal(_Case):
         self.assertEqual(payload["portal_dns_checks"]["findings"], [])  # type: ignore[index]
 
 
-@D307
 class TestNotConfusedWithOtherCauses(_Case):
     def test_cable_unplugged_is_not_a_portal(self) -> None:
         code, payload, _ = self.diagnose(
@@ -402,7 +389,6 @@ class TestNotConfusedWithOtherCauses(_Case):
         self.assertEqual(self.primary(payload), "CONNECTIVITY_LIMITED")
 
 
-@D307
 class TestProtectedDns(_Case):
     def test_portal_with_strict_dot_blocked(self) -> None:
         portal = (
@@ -499,7 +485,6 @@ class TestProtectedDns(_Case):
         self.assertIn("PROTECTED_DNS_VPN_DOT_CONFLICT", self.codes(payload))
 
 
-@D307
 class TestOutputAndFlags(_Case):
     PORTAL = "http_status: 302\nhttp_location: http://login.hotel.example/\n"
 
@@ -571,7 +556,6 @@ class TestOutputAndFlags(_Case):
         self.assertEqual(self.primary(payload), "HEALTHY")
 
 
-@D307
 class TestHostileSnapshots(_Case):
     def test_oversized_snapshot_returns_2(self) -> None:
         code, _, err = self.diagnose(portal=b"http_status: 302\n" + b"# pad\n" * 200000)
