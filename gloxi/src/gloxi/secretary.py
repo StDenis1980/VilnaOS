@@ -570,7 +570,9 @@ def _detect(tools: FileTools, text: str, state: State | None) -> str | None:
         ):
             return "mail_search"
         return None
-    if (_said(folded, _stems(WEATHER_TOOL, "")) or _ORAS.search(text.lower())) and (
+    low = text.lower()
+    weather = _said(folded, _stems(WEATHER_TOOL, ""))
+    if (weather or _ORAS.search(low) or _WEATHER_OR_TIME.search(low)) and (
         _available(tools, WEATHER_TOOL, "weather_now")
         or _available(tools, WEATHER_TOOL, "weather_forecast")
     ):
@@ -665,6 +667,16 @@ _NOT_PLACES_PL_CS = _folded((
 
 # Lithuanian "weather" in "koks oras": alone, "oras" is also the Romanian for a town.
 _ORAS = re.compile(r"\bkoks\s+(?:\w+\s+)?oras\b")
+# "What is the weather" where the word for weather is also the word for time, so it cannot
+# be a stem: only the question about what the weather does, not "how long" or "what time".
+_WEATHER_OR_TIME = re.compile(
+    r"\b(?:qu[eé] tiempo (?:hace|har[aá]|va a hacer|hay|habr[aá])"
+    r"|quin temps (?:fa|far[aà])"
+    r"|que tempo (?:fai|faz|far[aá]|vai fazer|vai facer)"
+    r"|che tempo (?:fa|far[aà])"
+    r"|quel temps (?:fait|fera)(?:-t)?(?:[- ]il)?)\b"
+    r"(?! (?:que|falta|falla)\b)"
+)
 # The words before the name of a town, and the weather itself where no preposition is used.
 _BEFORE_PLACE = re.compile(r"\b(?:(?i:в|у|во|w|we|v|ve|in|en|orai|oras|eguraldia))\s+")
 _WEATHER_WORDS = frozenset(("orai", "oras", "eguraldia", "pogoda", "počasí", "weather", "погода"))

@@ -952,6 +952,35 @@ def test_a_lithuanian_question_about_the_weather_starts_it():
 
 @pytest.mark.parametrize(
     "text",
+    [
+        "¿Qué tiempo hará mañana en Barcelona?",
+        "que tiempo hace en Valencia",
+        "Quin temps farà demà a Girona?",
+        "Que tempo faz no Porto?",
+        "Che tempo fa a Roma?",
+        "Quel temps fait-il à Lyon ?",
+        "Quel temps fera-t-il demain ?",
+    ],
+)
+def test_weather_asked_with_the_word_for_time_starts_it(text):
+    assert detect(Tools(), text) == "weather"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "¿Cuánto tiempo hace que actualicé el sistema?",
+        "¿Qué tiempo hace que no hago una copia?",
+        "¿Qué tiempo hay que esperar?",
+        "¿Qué tiempo hace falta para la copia?",
+    ],
+)
+def test_a_question_about_time_is_not_about_the_weather(text):
+    assert detect(Tools(), text) != "weather"
+
+
+@pytest.mark.parametrize(
+    "text",
     ["Що у файлі meeting.docx у Документах?", "What is in ~/Documents/meeting.docx?"],
 )
 def test_a_word_of_a_file_name_does_not_start_a_recipe(text):
