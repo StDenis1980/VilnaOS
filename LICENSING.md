@@ -41,6 +41,8 @@
 
 ## Дані GeoNames під CC-BY-4.0
 
+Записи журналу змін пакетів OBS (`obs/packages/*/changes.d/*.changes`) — дані пакунка без заголовка ліцензії, як і самі `.changes`.
+
 Список назв міст `mcp/weather/src/vilna_mcp_weather/data/city_names.txt.gz` — дані [GeoNames](https://www.geonames.org/) під **CC-BY-4.0** ([текст](LICENSES/CC-BY-4.0.txt)), взяті з пакунка `geonamescache` і відфільтровані скриптом `tools/build_city_names.py` (лишено назви латинкою й кирилицею, малими літерами). Код пакунка погоди лишається Apache-2.0. Дані з некомерційними (NC) ліцензіями не використовуються.
 
 ## Позначення у файлах

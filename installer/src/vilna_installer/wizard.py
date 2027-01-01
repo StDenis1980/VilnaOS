@@ -72,6 +72,9 @@ ERASE_AND_INSTALL = "Erase the whole disk and install Vilna"
 MANUAL_HINT = "Choose the partitions yourself in the partition editor"
 EMPTY_DISK = "Empty"
 FREE = "{size} free"
+# A file system straight on the disk: there is nowhere to add a partition.
+NO_TABLE = "This disk holds data without a partition table, so no partition can be added here."
+NO_TABLE_ERASE = "To use it, go back and choose to erase the whole disk."
 WILL_ERASE = "Everything on this disk will be erased: {what}."
 OPEN_EDITOR = "Open the partition editor"
 EDITOR_TITLE = "Partition editor"
@@ -301,6 +304,8 @@ TEXTS = (
     MANUAL_HINT,
     EMPTY_DISK,
     FREE,
+    NO_TABLE,
+    NO_TABLE_ERASE,
     WILL_ERASE,
     OPEN_EDITOR,
     EDITOR_TITLE,
@@ -562,6 +567,23 @@ def editor_rows(plan: dict[str, Any], disk: dict[str, Any]) -> list[EditorRow]:
         EditorRow(c["use"], None, True, c["size"]) for c in chosen if not c.get("partition")
     )
     return rows
+
+
+def new_row(rows: list[EditorRow]) -> EditorRow:
+    """A new partition for what the layout does not have yet."""
+    taken = {row.use for row in rows}
+    use = next((u for u in ("system", "efi", "home", "swap") if u not in taken), "home")
+    return EditorRow(use, None, True, 0)
+
+
+def no_table(disk: dict[str, Any], _: start.Texts) -> str | None:
+    """Why the editor shows no free space on a disk that holds data without partitions."""
+    if disk.get("partitions") or not disk.get("fstype"):
+        return None
+    words = [_(NO_TABLE)]
+    if not disk.get("needs_manual_layout"):
+        words.append(_(NO_TABLE_ERASE))
+    return " ".join(words)
 
 
 def editor_suggest(disk: dict[str, Any]) -> list[EditorRow]:

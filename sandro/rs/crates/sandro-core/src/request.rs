@@ -47,13 +47,14 @@ const MAX_URI: usize = 4096;
 
 /// Fields the model may send but Sandro sets itself.
 const IGNORED_FIELDS: [&str; 4] = ["action_id", "level", "tainted", "risk"];
-const ALLOWED_FIELDS: [&str; 6] = [
+const ALLOWED_FIELDS: [&str; 7] = [
     "tool",
     "operation",
     "resources",
     "reason",
     "origin",
     "arguments",
+    "ask",
 ];
 
 /// The request is malformed; it is denied without being assessed.
@@ -92,6 +93,9 @@ pub struct ActionRequest {
     pub arguments: Map<String, Value>,
     /// Set only by Sandro's own undo, never read from a request (#1102).
     pub own_undo: bool,
+    /// `false`: nobody is asking right now (a schedule), so no window opens and
+    /// an action that needs a yes is refused. A request can only ask for less.
+    pub ask: bool,
 }
 
 /// `^[a-z0-9][a-z0-9_.-]{0,127}$`
@@ -172,8 +176,15 @@ pub fn parse_request(params: &Value) -> Result<ActionRequest, RequestError> {
         Some(_) => return err("'arguments' must be an object"),
     };
 
+    let ask = match obj.get("ask") {
+        None => true,
+        Some(Value::Bool(b)) => *b,
+        Some(_) => return err("'ask' must be true or false"),
+    };
+
     Ok(ActionRequest {
         own_undo: false,
+        ask,
         tool,
         operation,
         resources,

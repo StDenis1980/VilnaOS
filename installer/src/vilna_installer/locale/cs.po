@@ -242,6 +242,12 @@ msgstr "Vybrat oddíly ručně v editoru oddílů"
 msgid "Empty"
 msgstr "Prázdný"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Tento disk obsahuje data bez tabulky oddílů, proto sem nelze přidat žádný oddíl."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Chcete-li ho použít, vraťte se a zvolte smazání celého disku."
+
 msgid "{size} free"
 msgstr "volno {size}"
 
@@ -612,6 +618,12 @@ msgstr "Rozumím, že vše na {disk} bude smazáno"
 
 msgid "I understand that the partitions marked above are erased"
 msgstr "Rozumím, že výše označené oddíly budou smazány"
+
+msgid "I understand that only these are erased: {erased}"
+msgstr "Rozumím, že bude smazáno jen toto: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Rozumím, že bude smazáno jen toto: {erased}. Zůstane: {kept}"
 
 msgid "Back to the plan"
 msgstr "Zpět k plánu"

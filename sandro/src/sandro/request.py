@@ -21,7 +21,7 @@ MAX_REASON = 500
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
 # Fields the model may send but Sandro sets itself (permissions.md, section 3).
 IGNORED_FIELDS = {"action_id", "level", "tainted", "risk"}
-_ALLOWED_FIELDS = {"tool", "operation", "resources", "reason", "origin", "arguments"}
+_ALLOWED_FIELDS = {"tool", "operation", "resources", "reason", "origin", "arguments", "ask"}
 
 
 class RequestError(ValueError):
@@ -48,6 +48,10 @@ class ActionRequest:
     arguments: Mapping[str, Any] = field(default_factory=dict)
     # Set only by Sandro's own undo, never read from a request (#1102).
     own_undo: bool = False
+    # False: nobody is at the computer asking (a schedule), so Sandro must not
+    # open its window; an action that needs a yes is refused instead. A request
+    # can only ask for less this way, never for more.
+    ask: bool = True
 
 
 def parse_resource(uri: Any) -> Resource:
@@ -112,6 +116,10 @@ def parse_request(params: Any) -> ActionRequest:
     if not isinstance(arguments, Mapping):
         raise RequestError("'arguments' must be an object")
 
+    ask = params.get("ask", True)
+    if not isinstance(ask, bool):
+        raise RequestError("'ask' must be true or false")
+
     return ActionRequest(
         tool=tool,
         operation=operation,
@@ -119,6 +127,7 @@ def parse_request(params: Any) -> ActionRequest:
         reason=reason.strip(),
         user_turn=user_turn,
         arguments=dict(arguments),
+        ask=ask,
     )
 
 

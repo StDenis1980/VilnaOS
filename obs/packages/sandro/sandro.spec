@@ -43,6 +43,8 @@ Requires:       (sandro-selinux if selinux-policy-targeted)
 # Sandro was called Herkos until December 2026: the new package replaces
 # the old one on update (sandro-migrate moves its state).
 Provides:       herkos = %{version}-%{release}
+# sandrod takes "ask": false in a request (gloxi requires it).
+Provides:       sandro(ask)
 Obsoletes:      herkos < 0.2
 # The tools run as the person (vilna-mcp-*@.service); packaged separately.
 Recommends:     vilna-mcp-files
@@ -99,6 +101,8 @@ Requires:       typelib(Gtk) = 4.0
 # /usr/share/icons/hicolor/{scalable,symbolic}/apps for the Permissions icons.
 Requires:       hicolor-icon-theme
 Provides:       herkos-agent = %{version}-%{release}
+# The client library takes ask= (gloxi requires it).
+Provides:       sandro-agent(ask)
 Obsoletes:      herkos-agent < 0.2
 BuildArch:      noarch
 

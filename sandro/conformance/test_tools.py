@@ -390,3 +390,34 @@ def test_a_generic_operation_takes_the_level_of_its_command(tmp_path):
             assert run("view.*") == ("denied", code, "R4")
         finally:
             client.close()
+
+
+def test_a_request_that_may_not_ask_opens_no_window(with_agent):
+    """A schedule runs with nobody there (protocol.md 2, "ask": false)."""
+    h, agent = with_agent
+    agent.answer("always")
+    c = Client(h.socket)
+    try:
+        c.hello()
+        path = h.docs / "a.txt"
+        path.write_text("hello", encoding="utf-8")
+        params = {
+            "tool": "org.vilna.mcp.files",
+            "operation": "read",
+            "reason": "conformance",
+            "resources": [path.as_uri()],
+            "arguments": {"path": str(path)},
+        }
+        quiet = {**params, "ask": False}
+        r = c.call("sandro.request_action", quiet)["result"]
+        assert (r["decision"], r["code"]) == ("denied", "denied_no_permission")
+        assert "result" not in r and agent.questions() == []
+        # What the person allowed for good runs without a window.
+        assert c.call("sandro.request_action", params)["result"]["code"] == "allowed"
+        asked = len(agent.questions())
+        assert c.call("sandro.request_action", quiet)["result"]["code"] == "allowed"
+        assert len(agent.questions()) == asked
+        bad = c.call("sandro.request_action", {**params, "ask": "no"})
+        assert bad["error"]["code"] == -32602
+    finally:
+        c.close()
