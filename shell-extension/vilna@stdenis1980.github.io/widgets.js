@@ -39,7 +39,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {
     languageOf,
     CARD_KEYS, REFRESH_MINUTES, RETRY_MINUTES, askArgv, backupWhen, cardOrder, forecastBase, forecastUrl, gloxiMessage,
-    homeCountry, lastBackup, parseForecast, todayEvents, weatherKind, weatherPlace, weatherScene, widgetText,
+    homeCountry, lastBackup, parseForecast, todayEvents, weatherKind, weatherPlace, weatherScene, widgetText, spokenName,
 } from './lib/widgets.js';
 import {isGloxiSource} from './lib/gloxiPanel.js';
 import {skyOpacity, widgetWidth} from './lib/widgetLook.js';
@@ -70,6 +70,17 @@ const WEATHER_FILE = GLib.getenv('VILNA_TEST_WEATHER_FILE');
 
 function label(text, style) {
     return new St.Label({text, style_class: style, x_expand: true});
+}
+
+// A button whose face is labels has no name of its own (Orca would read
+// nothing): it takes their texts, and follows them as they change.
+function nameAfter(button, labels) {
+    const sync = () => {
+        button.accessible_name = spokenName(labels.map(l => l.text));
+    };
+    for (const l of labels)
+        l.connectObject('notify::text', sync, button);
+    sync();
 }
 
 function card(name, title) {
@@ -214,7 +225,8 @@ export class Widgets {
             y_align: Clutter.ActorAlign.CENTER});
         row.add_child(temps);
         row.add_child(this._weatherIcon);
-        const weatherButton = new St.Button({child: row, x_expand: true, style_class: 'vilna-widget-plain'});
+        const weatherButton = new St.Button({child: row, x_expand: true, style_class: 'vilna-widget-plain', can_focus: true});
+        nameAfter(weatherButton, [this._weatherTitle, this._temp, this._weatherLine]);
         weatherButton.connect('clicked', () => this._openPreferences?.());
         this._weatherFront = verticalBox({x_expand: true, y_expand: true, style_class: 'vilna-weather-back'});
         this._weatherFront.add_child(weatherButton);
@@ -231,7 +243,8 @@ export class Widgets {
         this._weatherTurned = false;
         // Open-Meteo's licence asks for a link next to the data shown.
         this._credit = new St.Button({child: label(t.dataBy, 'vilna-widget-line vilna-widget-credit'), x_expand: true,
-            x_align: Clutter.ActorAlign.START, style_class: 'vilna-widget-plain', visible: false});
+            x_align: Clutter.ActorAlign.START, style_class: 'vilna-widget-plain', visible: false, can_focus: true,
+            accessible_name: t.dataBy});
         this._credit.connect('clicked', () => Gio.AppInfo.launch_default_for_uri('https://open-meteo.com/', null));
         // Turns the card to the days ahead and back.
         this._turnButton = turnButton('', () => turn(this._weatherCard, () => {
@@ -268,7 +281,9 @@ export class Widgets {
         const backupBox = verticalBox({x_expand: true});
         backupBox.add_child(this._backupTitle);
         backupBox.add_child(this._backupLine);
-        const backupButton = new St.Button({child: backupBox, x_expand: true, style_class: 'vilna-widget-plain'});
+        const backupButton = new St.Button({child: backupBox, x_expand: true, style_class: 'vilna-widget-plain',
+            can_focus: true});
+        nameAfter(backupButton, [this._backupTitle, this._backupLine]);
         backupButton.connect('clicked', () => this._launch(BACKUP));
         const backup = card('vilnaBackupWidget');
         backup.add_child(backupButton);
