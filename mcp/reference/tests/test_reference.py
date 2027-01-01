@@ -75,6 +75,9 @@ class _Index:
     def search(self, book, query, limit):
         return [("Smart", "Smart")] if "кмітлив" in query else []
 
+    def suggest(self, book, term):
+        return [("Українка Леся", "Леся")] if term == "Українка" else []
+
     def close(self):
         pass
 
@@ -100,6 +103,21 @@ def test_a_meaning_is_not_taken_from_an_article_that_only_uses_the_word(tmp_path
     (tmp_path / NAME).write_bytes(b"x")
     client = Client(tmp_path, start=_Index)
     assert client.reference_search("що означає слово кмітливий?")["articles"] == []
+
+
+class _Long(_Index):
+    def article(self, book, path):
+        return f"<p>початок {'слово ' * 150}кінець</p>" if path in ("Київ", "Леся") else None
+
+
+def test_more_gives_what_follows_and_a_mistyped_name_is_found(tmp_path):
+    (tmp_path / NAME).write_bytes(b"x")
+    client = Client(tmp_path, start=_Long)
+    first = client.reference_search("Київ")["articles"][0]["text"]
+    rest = client.reference_search("Київ", more=True)["articles"][0]["text"]
+    assert "кінець" not in first and rest.endswith("кінець") and "початок" not in rest
+    found = client.reference_search("Леса Українка")["articles"]
+    assert [a["title"] for a in found] == ["Українка Леся"]
 
 
 def test_server_refuses_unknown_arguments(tmp_path):

@@ -8,6 +8,8 @@ the port is reachable by the tool alone and nothing leaves the computer.
 
 from __future__ import annotations
 
+import html
+import json
 import shutil
 import socket
 import subprocess
@@ -112,6 +114,21 @@ class Kiwix:
             if title and link.startswith(prefix):
                 hits.append((title, link[len(prefix) :]))
         return hits[:limit]
+
+    def suggest(self, book: Book, term: str) -> list[tuple[str, str]]:
+        """``(title, path)`` of articles with ``term`` in their title."""
+        params = urllib.parse.urlencode({"content": book.name, "term": term, "count": 20})
+        try:
+            rows = json.loads(self.get(f"/suggest?{params}") or "[]")
+        except ValueError:
+            return []
+        if not isinstance(rows, list):
+            return []
+        return [
+            (html.unescape(str(r.get("value", ""))), html.unescape(str(r["path"])))
+            for r in rows
+            if isinstance(r, dict) and r.get("kind") == "path" and r.get("path")
+        ]
 
     def article(self, book: Book, path: str) -> str | None:
         return self.get(f"/raw/{urllib.parse.quote(book.name)}/content/{urllib.parse.quote(path)}")

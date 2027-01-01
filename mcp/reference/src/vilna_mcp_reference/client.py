@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import difflib
 import re
 import urllib.parse
 from collections.abc import Callable, Sequence
@@ -18,6 +19,8 @@ MAX_LANG = 20
 MIN_LIMIT, MAX_LIMIT, DEFAULT_LIMIT = 1, 4, 2
 FIRST_CHARS = 800  # the best hit; reading it was 12-21 s of the wait (KLX 31.12.2026)
 NEXT_CHARS = 400
+OPENING = 200  # where an article says what it is about
+MORE_CHARS = 800  # what follows, when the person asks for more
 
 
 class ReferenceError_(Exception):
@@ -47,10 +50,14 @@ _MEANING = re.compile(
     r"значення|що означа|what does|meaning of|\bdefine\b|significa", re.IGNORECASE
 )
 # "столиця Франції" is answered by the article about the country.
-_CAPITAL = re.compile(r"^(?:(?:яка )?столиц[яю]|(?:the )?capital of)\s+", re.IGNORECASE)
+_CAPITAL = re.compile(r"^(?:(?:яка )?столиц[яюа]|(?:the )?capital of)\s+", re.IGNORECASE)
+# A mistyped name ("Леса Українка") is taken for an article's title this close to it.
+CLOSE = 0.85
 _ENDINGS = (("ії", "ія"), ("у", "а"), ("ю", "я"))
 # Latin letters a model slips into a Cyrillic word ("фотosинтез", KLX 31.12.2026).
-_LOOKALIKE = str.maketrans("aceiopsxyABCEHIKMOPTX", "асеіорсхуАВСЕНІКМОРТХ")
+_LOOKALIKE = str.maketrans(
+    "abcdefghiklmnoprstuvxyzABCEHIKMOPTX", "абсдефгхіклмнопрстувхузАВСЕНІКМОРТХ"
+)
 # Nothing but "tell me more": the words name no subject to search for.
 _NO_SUBJECT = re.compile(
     r"(?:(?:а|і|and) )?(?:докладніше|детальніше|більше|ще|more|tell me more)"
@@ -74,6 +81,31 @@ def _about(stems: Sequence[str], title: str, body: str) -> bool:
     articles that mention the words far down: an answer then cites a stranger."""
     seen = f"{title}\n{body}".casefold().replace("\u0301", "")
     return not stems or any(stem in seen for stem in stems)
+
+
+def _same_words(title: str, query: str) -> float:
+    """How alike two names are, whatever the order of their words."""
+    a, b = (" ".join(sorted(re.findall(r"\w+", s.casefold()))) for s in (title, query))
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def _misspelt(reader: kiwix.Kiwix, books: Sequence[Book], query: str) -> list[tuple]:
+    """The article whose title is the query but for a letter or two."""
+    words = query.strip(" ?!.").split()
+    if not 2 <= len(words) <= 4:  # one wrong word is then found by the others
+        return []
+    best: tuple[float, Book, str, str] | None = None
+    for book in books:
+        for word in words:
+            for title, path in reader.suggest(book, word):
+                score = _same_words(title, query)
+                if score >= CLOSE and (best is None or score > best[0]):
+                    best = (score, book, title, path)
+    if best is None:
+        return []
+    _, book, title, path = best
+    page = reader.article(book, path)
+    return [(book, title, path, page)] if page else []
 
 
 def _subject(query: str) -> str:
@@ -144,7 +176,7 @@ class Client:
         return self._reader
 
     def reference_search(
-        self, query: str, lang: str | None = None, limit: int = DEFAULT_LIMIT
+        self, query: str, lang: str | None = None, limit: int = DEFAULT_LIMIT, more: bool = False
     ) -> dict:
         query = " ".join(map(_one_script, query.split()))
         if _NO_SUBJECT.fullmatch(query.strip(" ?!.")):
@@ -163,7 +195,7 @@ class Client:
         wanted = [b for b in books if lang and b.lang.split("_")[0] == _lang(lang)] or books
         try:
             reader = self._open(books)
-            found = self._find(reader, wanted, query, limit, meaning)
+            found = self._find(reader, wanted, query, 1 if more else limit, meaning, more)
         except kiwix.ReaderError as e:
             self.close()
             return _nothing("reader_failed", str(e))
@@ -180,7 +212,13 @@ class Client:
         return out
 
     def _find(
-        self, reader: kiwix.Kiwix, books: Sequence[Book], query: str, limit: int, meaning: bool
+        self,
+        reader: kiwix.Kiwix,
+        books: Sequence[Book],
+        query: str,
+        limit: int,
+        meaning: bool,
+        more: bool,
     ) -> list[dict]:
         # An article named like the query comes first: the index knows no word
         # forms for Ukrainian, and ranks a short entry low.
@@ -192,6 +230,9 @@ class Client:
                 if page is not None:
                     hits.append((book, path.replace("_", " "), path, page))
                     break
+        # A single word that is no title: only an article that opens with it is
+        # about it ("Дніпро — річка"); one that mentions it further on is a stranger.
+        single = len(query.split()) == 1 and not hits
         # A dictionary is for the word itself: its full-text hits are words whose
         # examples happen to quote the query.
         texts = [b for b in books if b.project != "wiktionary"] or books
@@ -203,6 +244,8 @@ class Client:
                 if rank < len(found):
                     title, path = found[rank]
                     hits.append((book, title, path, ""))
+        if not any(page or _about(stems, title, "") for _, title, _, page in hits):
+            hits = _misspelt(reader, texts, query) + hits
         out: list[dict] = []
         seen: set[tuple[tuple[str, str], str]] = set()  # titles and beginnings
         for book, title, path, page in hits:
@@ -215,10 +258,15 @@ class Client:
             seen.add(mark)
             page = page or reader.article(book, path) or ""
             body = text.plain(page, FIRST_CHARS if not out else NEXT_CHARS)
+            if more:  # the passage after the one already given
+                given = body.removesuffix("…")
+                body = text.plain(page, FIRST_CHARS + MORE_CHARS)[len(given) :].strip()
             # A redirect (another name of the same article) is not a second source.
             if not body or (book.key, body[:200]) in seen:
                 continue
-            if not named and not _about(stems, title, "" if meaning else body):
+            if not named and not _about(
+                stems, title, "" if meaning else body[: OPENING if single else None]
+            ):
                 continue
             seen.add((book.key, body[:200]))
             page_name = urllib.parse.quote(title.replace(" ", "_"))

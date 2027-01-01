@@ -72,6 +72,11 @@ TOOLS = [
                 "maximum": MAX_LIMIT,
                 "description": "How many articles, 1 to 4 (2 if left out)",
             },
+            "more": {
+                "type": "boolean",
+                "description": "True when the person asks for more about the subject just "
+                "searched: gives the next part of the article",
+            },
         },
         ["query"],
         readOnlyHint=True,

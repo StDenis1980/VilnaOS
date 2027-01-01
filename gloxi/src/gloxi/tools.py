@@ -57,7 +57,7 @@ REFERENCE_TOOL = "org.vilna.mcp.reference"
 # Against made-up details and "tell me more" answered from memory (KLX 31.12.2026).
 REFERENCE_NOTE = (
     "State only facts these articles say; if they do not say it, say you do not know. "
-    "For more detail, search again with the name of the subject."
+    "For more detail, search again with the name of the subject and more=true."
 )
 NEWS_TOOL = "org.vilna.mcp.news"
 RATES_TOOL = "org.vilna.mcp.rates"
