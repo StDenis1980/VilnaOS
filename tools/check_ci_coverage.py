@@ -204,6 +204,10 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/tester_selfcheck.py": (
         "an interactive checklist for alpha testers; its tests run in ci.yml"
     ),
+    "tools/check_device_access.py": (
+        "checks saved device fixtures and is off unless VILNA_CHECK_DEVICE_ACCESS=1; "
+        "ci.yml runs tools/test_check_device_access.py"
+    ),
     "tools/check_crisis_lines.py": (
         "it asks for a language on every line, which gloxi/src/gloxi/data/crisis_lines.toml gives only where it differs; off unless VILNA_CHECK_CRISIS_LINES=1; tools/test_check_crisis_lines.py tests it in ci.yml"
     ),
