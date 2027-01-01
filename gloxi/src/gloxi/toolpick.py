@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 
+from gloxi import general_question, live_data
 from gloxi.bm25_cache import (
     CompactIndex,
     build_compact,
@@ -518,6 +519,169 @@ _PHATIC_WORDS = (
 PHATIC = frozenset(_fold(word) for word in _PHATIC_WORDS)
 
 
+# A question or a creative request that needs no function of this computer
+# (D360): the BM25 ranking then lets no new function into the offered set.
+# A guess by the shape of the message, in uk, en and es; it errs towards
+# offering functions as before. Words about the person's own things, files,
+# mail, copies, the calendar or this computer keep the usual ranking, except
+# in a concept question ("what is a VPN?", "how does email work?").
+SHAPES = [
+    # definition / identity
+    r"що так(?:е|ий|а|і)\b",
+    r"хто так(?:ий|а|і)\b",
+    (
+        r"хто "
+        r"(?:написав|написала|намалював|намалювала|побудував|"
+        r"побудувала|винайшов|відкрив|відкрила|був|була|композ|створив)"
+    ),
+    r"what (?:is|are|was|were)\b",
+    r"who (?:is|are|was|were|wrote|painted|built|invented|discovered|composed|created)\b",
+    r"qu[eé] (?:es|son|fue|fueron|era)\b",
+    r"qui[eé]n (?:es|fue|era|escribi[oó]|pint[oó]|construy[oó]|invent[oó]|descubri[oó]|compuso)",
+    # cause
+    r"чому\b",
+    r"why\b",
+    r"por qu[eé]\b",
+    # history time
+    (
+        r"коли "
+        r"(?:почалася|почався|почалося|збудували|винайшли|було|був|"
+        r"була|з'явив|заснув|народився|помер)"
+    ),
+    r"when (?:did|was|were)\b",
+    r"cu[aá]ndo (?:empez|comenz|se invent|fue|naci|muri)",
+    # how it works / how it is done in general
+    r"як (?:працює|працюють|працювала|працював|утворюється|утворюються)",
+    r"how (?:do|does|did) .+ work",
+    r"how (?:is|are|was|were) .+ (?:formed|made|invented)",
+    r"c[oó]mo funciona(?:n|ba|ban)?\b",
+    r"як (?:приготувати|спекти|зварити|зробити вдома)",
+    r"how (?:do i|to|can i) (?:cook|bake|make)\b",
+    r"c[oó]mo se (?:prepara|hace)\b",
+    # purpose
+    r"навіщо\b",
+    r"для чого\b",
+    r"why is .+ useful",
+    r"what is .+ for\b",
+    r"para qu[eé] sirve",
+    # count / superlative / location of the world
+    r"скільки \w+ (?:на землі|у світі|у сонячній|в українській|в англійській|має|існує)",
+    r"how many .+ (?:are there|does|do)\b",
+    r"cu[aá]nt[oa]s\b",
+    r"як(?:а|ий|е|і) (?:столиця|найвища|найдовша|найбільша|найменша|найглибша)",
+    r"(?:what|which) is the (?:capital|tallest|longest|largest|smallest|highest|deepest)",
+    r"cu[aá]l es (?:la|el) (?:capital|montaña|r[ií]o|desierto|pa[ií]s|ciudad)",
+    r"qu[eé] planeta",
+    r"which planet",
+    r"яка планета",
+    r"де (?:знаходиться|розташован)",
+    r"where (?:is|are)\b",
+    r"d[oó]nde (?:est[aá]|queda|se encuentra)",
+    r"через які країни",
+    r"which countries",
+    r"por qu[eé] pa[ií]ses",
+    r"як (?:швидко|краще|зберегти|навчитися|почати|вивести|обрати|доглядати)",
+    r"how (?:do|does|did|can|should)\b",
+    r"c[oó]mo (?:puedo|conservo|se|puedes)\b",
+    r"how did .+ (?:in ancient|ancient)",
+    r"як \w+ в давнину",
+    # meaning / origin of words
+    r"що означає",
+    r"звідки походить",
+    r"what does .+ mean",
+    r"where does the word",
+    r"qu[eé] significa",
+    r"c[oó]mo se dice",
+    r"how do you say",
+    r"як перекласти",
+    r"як правильно писати",
+    r"what was\b",
+    r"що таке",
+    # creative
+    (
+        r"^(?:напиши|розкажи|придумай|запропонуй|склади) "
+        r"(?!.*(?:чернетк|лист(?!івк)|пошт|відповід|email|нотатк|нагадуван|запис))"
+    ),
+    (
+        r"^(?:write|tell me|make up|suggest|think of|compose) "
+        r"(?!.*(?:draft|e-?mail|reply|letter|note|remind))"
+    ),
+    (
+        r"^(?:escribe|cu[eé]ntame|inventa|sugiere|piensa) "
+        r"(?!.*(?:borrador|correo|respuesta|carta|mensaje|nota|recordatorio))"
+    ),
+]
+_SHAPE = re.compile("|".join("(?:" + s + ")" for s in SHAPES))
+
+# Things of this computer or of the person: then a function may be needed.
+_COMPUTER = re.compile(
+    r"\b(?:комп'ютер|комп\b|ноутб|систем|налаштуван|гучн|звук|екран|тем[ауи]\b|vpn|wi-?fi|мереж|програм|застосун|вікн[оаіу]\b|"
+    r"встановлен|оновлен|знімк|диск|пам'ят|батаре|акумулятор|заряд|"
+    r"computer|laptop|system|setting|volume|sound|screen|theme|network|app|apps|application|"
+    r"programs?\b|programming|window|installed|update|snapshot|disk|memory|battery|"
+    r"ordenador|equipo|sistema|ajuste|volumen|sonido|pantalla|tema|la red\b|aplicaci|"
+    r"programas?\b|ventana|instalad|actualiza|instant|disco|memoria|bater)"
+)
+_NOW = re.compile(
+    r"\b(?:зараз|сьогодні|тепер|right now|now|today|current|currently|ahora|hoy|actual)\b"
+)
+_OWN = re.compile(r"\b(?:мене|мені|мною|мій|моя|моє|мої|my|mine|our|mis?|m[ií]o)\b")
+# A concept question about a technology names it without asking to use it.
+_CONCEPT = re.compile(
+    r"^(?:що так(?:е|ий|а)|як працю(?:є|ють|вала|вав)|навіщо|для чого|як \w+ в давнину"
+    r"|what (?:is|are|was|were)\b|how (?:do|does|did) .+ work|why is .+ useful|"
+    r"how did .+ in ancient"
+    r"|qu[eé] (?:es|son|fue)|c[oó]mo funciona|para qu[eé] sirve)"
+)
+_STATUS = re.compile(r"\b(?:стан|увімкн|останн|status|last|enabled|estado|última|encendid)\b")
+
+_TOPIC = re.compile(
+    r"\b(?:знімк|пошт|копі|календар|snapshot|backup|mail|calendar|copia|calendario|correo)\w*"
+)
+_POR_MI = re.compile(r"\bpor mi cuenta\b|\bon my own\b|\bсамостійно\b")
+
+_NOTES = re.compile(r"\b(?:notebook|блокнот|libreta|нотатк|записк|note|notes|нотатка)\w*")
+
+_DEVICE = re.compile(
+    r"принтер|друку|printer|impresora|imprim|\b(?:цьому|цей|цього) комп|"
+    r"this (?:computer|laptop|pc|system)\b|este (?:ordenador|equipo)\b"
+)
+
+_SOLAR = re.compile(r"сонячн\w* систем\w*|solar system|sistema solar")
+
+_ACTION = re.compile(
+    r"^(?:увімкни|вимкни|покажи|знайди|відкрий|запусти|зроби|постав|додай|видали|прочитай|"
+    r"show|find|open|launch|make(?! "
+    r"up)|set|enable|disable|list|"
+    r"read|add|delete|remove|install|activa|muestra|busca|abre|haz|pon|añade|lee)\b"
+)
+
+
+def needs_no_tool(text: str) -> bool:
+    low = " ".join(
+        (text or "").lower().replace("’", "'").replace("¿", " ").replace("¡", " ").split()
+    )
+    if not low or len(low) > 200:
+        return False
+    if not _SHAPE.search(low):
+        return False
+    low_computer = _SOLAR.sub(" ", low)
+    topic_ok = bool(_CONCEPT.search(low)) and not _STATUS.search(low)
+    probe = _POR_MI.sub(" ", low.replace("листівк", ""))
+    if topic_ok:
+        probe = _TOPIC.sub(" ", probe)
+    ours = general_question._OURS.search(probe)
+    if ours or _OWN.search(_POR_MI.sub(" ", low)):
+        return False
+    if _NOW.search(low) or _ACTION.search(low):
+        return False
+    if _COMPUTER.search(low_computer) and not topic_ok:
+        return False
+    if _NOTES.search(low) or _DEVICE.search(low):
+        return False
+    return not live_data.kind(low)
+
+
 @dataclass
 class PickState:
     """The sticky set of one conversation, the same fields FileTools keeps."""
@@ -677,6 +841,10 @@ def apply(
     next_previous = previous
     next_asked = dict(asked)
     next_queries = queries
+    if query and needs_no_tool(query):
+        # Nothing new enters; the set stays as it was, and so does the
+        # previous message, which a short follow-up may still refer to.
+        return picked, next_asked, next_queries, next_previous
     if query:
         next_queries = queries + 1
         ranked = scores(
