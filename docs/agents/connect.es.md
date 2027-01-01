@@ -13,11 +13,16 @@ Lo que trae la primera versión, y nada más:
 
 ## 1. Antes de empezar
 
-Necesitas la ruta de `vilna-agent-bridge`. Todavía no hay paquete; compílalo desde el repositorio (`mcp/agent-bridge`, Rust) y anota dónde queda el programa:
+Necesitas la ruta de `vilna-agent-bridge`. El programa está en el paquete del mismo nombre. Comprueba que está instalado:
 
 ```sh
-cargo build --release --manifest-path mcp/agent-bridge/Cargo.toml
-ls mcp/agent-bridge/target/release/vilna-agent-bridge
+command -v vilna-agent-bridge
+```
+
+Si no muestra nada, instala el paquete y reinicia el ordenador:
+
+```sh
+sudo transactional-update pkg install vilna-agent-bridge
 ```
 
 Abajo, `/path/to/vilna-agent-bridge` representa esa ruta. La configuración no lleva token, clave ni contraseña: es Sandro, no el agente, quien averigua qué programa pregunta.
