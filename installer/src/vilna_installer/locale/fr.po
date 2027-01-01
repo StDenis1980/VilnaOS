@@ -917,8 +917,8 @@ msgstr "Nouvelle partition {n}"
 msgid "Password"
 msgstr "Mot de passe"
 
-msgid "This version installs only the EFI and the system partition. Leave home folders and swap unused for now."
-msgstr "Cette version n’installe que la partition EFI et la partition système. Laissez pour l’instant les dossiers personnels et le swap inutilisés."
+msgid "The home partition keeps its files and stays unencrypted: anyone who takes the disk out can read them. Format it to encrypt it."
+msgstr "La partition des dossiers personnels conserve ses fichiers et reste non chiffrée : quiconque retire le disque peut les lire. Formatez-la pour la chiffrer."
 
 msgid "The disk has an EFI system partition already. Choose it (formatted or not) instead of a new one."
 msgstr "Le disque a déjà une partition système EFI. Choisissez-la (formatée ou non) au lieu d’en créer une nouvelle."
