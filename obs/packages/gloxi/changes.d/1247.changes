@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 13:40:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The weather asked in Spanish, Catalan, Galician, Portuguese, Italian
+  or French with the word that also means "time" gets the weather
+  answer, with the right day (VilnaOS #1246).
