@@ -1141,13 +1141,10 @@ def test_calc_non_text_input_is_an_error_report():
         assert report["status"] == "error"
 
 
-ROUNDED_INTEGER = pytest.mark.xfail(
-    strict=True,
-    reason="D289-C3: a 16-digit integer within the digit limit is shown rounded",
-)
 ROUNDED_INTEGERS = [
-    pytest.param(expr, marks=ROUNDED_INTEGER)
-    for expr in ("1234567890123456", "9999999999999999", "1234567890123456 + 0")
+    "1234567890123456",
+    "9999999999999999",
+    "1234567890123456 + 0",
 ]
 
 
@@ -1163,13 +1160,11 @@ def test_calc_a_15_digit_integer_is_exact():
     assert calculate_report("999999999999999")["result"] == "999999999999999"
 
 
-UNDERFLOW_ZERO = pytest.mark.xfail(
-    strict=True,
-    reason="D289-C4: a tiny scientific number underflows and is reported as 0",
-)
 UNDERFLOW = [
-    pytest.param(expr, marks=UNDERFLOW_ZERO)
-    for expr in ("1e-999999999", "1E-999999999", "2e-999999999", "1e-999999999 * 2")
+    "1e-999999999",
+    "1E-999999999",
+    "2e-999999999",
+    "1e-999999999 * 2",
 ]
 
 

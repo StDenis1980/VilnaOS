@@ -1,0 +1,8 @@
+{"__REALTIME_TIMESTAMP": "1798663000000000", "MESSAGE": "Reached target System Shutdown.", "SYSLOG_IDENTIFIER": "systemd", "_HOSTNAME": "canaryhost"}
+{"__REALTIME_TIMESTAMP": "1798663010000000", "MESSAGE": "A stop job is running for Session 9 of User canaryuser (45s / 1min 30s)", "SYSLOG_IDENTIFIER": "systemd", "_SYSTEMD_USER_UNIT": "session-9.scope"}
+{"__REALTIME_TIMESTAMP": "1798663011000000", "MESSAGE": "A stop job is running for user@4242.service (40s / 1min 30s)", "SYSLOG_IDENTIFIER": "systemd"}
+{"__REALTIME_TIMESTAMP": "1798663012000000", "MESSAGE": "A stop job is running for home-canaryuser-secret.mount (30s / 1min 30s)", "SYSLOG_IDENTIFIER": "systemd"}
+{"__REALTIME_TIMESTAMP": "1798663013000000", "MESSAGE": "canary-private.service: State 'stop-sigterm' timed out. Killing.", "SYSLOG_IDENTIFIER": "systemd", "UNIT": "canary-private.service"}
+{"__REALTIME_TIMESTAMP": "1798663014000000", "MESSAGE": "canary-private.service: Killing process 5151 (canaryproc) with signal SIGKILL.", "SYSLOG_IDENTIFIER": "systemd"}
+{"__REALTIME_TIMESTAMP": "1798663015000000", "MESSAGE": "app-flatpak-com.canary.Secret-6001.scope: Stopping timed out. Killing.", "SYSLOG_IDENTIFIER": "systemd"}
+{"__REALTIME_TIMESTAMP": "1798663020000000", "MESSAGE": "Reached target System Power Off.", "SYSLOG_IDENTIFIER": "systemd"}

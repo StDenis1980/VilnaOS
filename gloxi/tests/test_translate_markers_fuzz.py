@@ -402,7 +402,6 @@ def test_ordinary_words_do_not_switch_masking_off(source):
     assert mask(source).values
 
 
-@pytest.mark.xfail(strict=True, reason="F2: numbers_kept compares sets; changed numbers pass")
 @pytest.mark.parametrize(
     ("source", "answer"),
     [("From 10 to 20.", "De 20 a 10."),
@@ -413,7 +412,6 @@ def test_madlad_number_check_refuses_changed_numbers(source, answer):
     assert not tm.numbers_kept(source, answer)
 
 
-@pytest.mark.xfail(strict=True, reason="F2: a dated text is not masked and a swap gets through")
 def test_madlad_chain_refuses_swapped_numbers_in_a_dated_text():
     source = "Aviso del 3 de marzo, hasta las 10:30."
     model = madlad(MutatingMadlad(lambda t, rng: "Aviso del 30 de marzo, hasta las 10:03.", None))
@@ -421,7 +419,6 @@ def test_madlad_chain_refuses_swapped_numbers_in_a_dated_text():
     assert out == FB + source
 
 
-@pytest.mark.xfail(strict=True, reason="F3: the chat model's retry has no number check")
 def test_chat_retry_without_markers_keeps_the_numbers():
     def reply(messages):
         text = messages[-1]["content"]
@@ -432,6 +429,5 @@ def test_chat_retry_without_markers_keeps_the_numbers():
     assert "40" in out
 
 
-@pytest.mark.xfail(strict=True, raises=ValueError, reason="F4: a 5000-digit marker raises")
 def test_unmask_gives_none_for_an_absurd_marker():
     assert unmask(mask("Pay 5 now"), "{" + "1" * 5000 + "}") is None

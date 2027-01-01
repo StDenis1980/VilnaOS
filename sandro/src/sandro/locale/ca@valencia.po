@@ -1017,6 +1017,9 @@ msgstr "Vore els recordatoris pendents"
 msgid "Cancel a reminder"
 msgstr "Cancel·lar un recordatori"
 
+msgid "Skip one occurrence of a repeating reminder"
+msgstr "Ometre una repetició d'un recordatori"
+
 msgid "Undo an earlier change to the reminders"
 msgstr "Desfer un canvi anterior als recordatoris"
 

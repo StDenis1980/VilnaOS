@@ -1,0 +1,23 @@
+Dec 29 08:00:00 canaryhost systemd[1]: Starting cups.service - CUPS Scheduler...
+Dec 29 08:00:01 canaryhost systemd[1]: Started cups.service - CUPS Scheduler.
+Dec 29 08:05:00 canaryhost systemd[1]: Stopping backup-canary.service - Backup...
+Dec 29 08:05:03 canaryhost systemd[1]: backup-canary.service: Deactivated successfully.
+Dec 29 08:05:03 canaryhost systemd[1]: Stopped backup-canary.service - Backup.
+Dec 29 08:10:00 canaryhost systemd[1]: A start job is running for NetworkManager-wait-online.service (20s / 30s)
+Dec 29 08:10:05 canaryhost systemd[1]: Finished NetworkManager-wait-online.service.
+Dec 29 08:20:00 canaryhost systemd[1]: canary-slow.service: start operation timed out. Terminating.
+Dec 29 08:30:00 canaryhost systemd[1]: Job cups.service/start running (12s / 1min 30s)
+Dec 29 09:00:00 canaryhost systemd[2100]: Stopped target Main User Target.
+Dec 29 09:00:00 canaryhost systemd[2100]: Stopping org.gnome.Shell@wayland.service - GNOME Shell...
+Dec 29 09:00:01 canaryhost systemd[2100]: Stopped org.gnome.Shell@wayland.service - GNOME Shell.
+Dec 29 09:00:01 canaryhost systemd-logind[900]: Removed session 7.
+Dec 29 09:30:00 canaryhost systemd[1]: Reached target System Shutdown.
+Dec 29 09:30:00 canaryhost systemd[1]: Stopping bluetooth.service - Bluetooth service...
+Dec 29 09:30:01 canaryhost systemd[1]: bluetooth.service: Killing process 700 (bluetoothd) with signal SIGTERM.
+Dec 29 09:30:01 canaryhost systemd[1]: Stopped bluetooth.service - Bluetooth service.
+Dec 29 09:30:02 canaryhost systemd[1]: Reached target System Reboot.
+Dec 29 10:00:00 canaryhost ptyxis[4000]: $ journalctl | grep 'stop job'
+Dec 29 10:00:01 canaryhost ptyxis[4000]: A stop job is running for cups.service (1min 30s / 1min 30s)
+Dec 29 10:05:00 canaryhost firefox[4100]: page text: Stopping timed out. Killing. cups.service: State 'stop-sigterm' timed out. Killing.
+Dec 29 10:10:00 canaryhost systemd[1]: cups.service: Killing process 812 (cupsd) with signal SIGKILL.
+Dec 29 10:20:00 canaryhost kernel: A stop job is running for docker.service (15s / 15s)

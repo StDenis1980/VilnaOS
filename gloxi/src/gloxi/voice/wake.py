@@ -96,7 +96,24 @@ def _plain(text: str) -> list[str]:
     return re.findall(r"[\w'-]+", unicodedata.normalize("NFC", letters))
 
 
+# A spelling the recogniser may give for the name keeps its shape: it starts
+# with g/г, keeps the x/ks/cs/кс cluster and ends in a vowel. A near miss that
+# lost one of these ("glocks", "glox", "глоки", "локсі") is an ordinary word (W1).
+_NAME_END_VOWELS = frozenset("iyeиіыеє")
+_NAME_CLUSTERS = ("x", "ks", "cs", "kc", "xc", "кс")
+
+
+def _name_shape(word: str) -> bool:
+    if not word or word[0] not in "gг" or word[-1] not in _NAME_END_VOWELS:
+        return False
+    return any(cluster in word for cluster in _NAME_CLUSTERS)
+
+
 def _is_name(word: str) -> bool:
+    if word in NAMES:
+        return True
+    if not _name_shape(word):
+        return False
     return any(SequenceMatcher(None, word, name).ratio() >= NAME_SIMILAR for name in NAMES)
 
 

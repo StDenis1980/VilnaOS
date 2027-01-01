@@ -1,0 +1,7 @@
+Dec 30 22:01:00 canaryhost systemd[1500]: Stopped target Main User Target.
+Dec 30 22:01:00 canaryhost systemd[1500]: Stopping app-gnome-org.gnome.canaryapp-3311.scope - Application...
+Dec 30 22:01:30 canaryhost systemd[1500]: A stop job is running for Session 4 of User canaryuser (30s / 1min 30s)
+Dec 30 22:01:45 canaryhost systemd[1500]: app-gnome-org.gnome.canaryapp-3311.scope: Stopping timed out. Killing.
+Dec 30 22:01:45 canaryhost systemd[1500]: app-gnome-org.gnome.canaryapp-3311.scope: Killing process 3311 (canaryproc) with signal SIGKILL.
+Dec 30 22:02:00 canaryhost systemd[1500]: Stopped app-gnome-org.gnome.canaryapp-3311.scope - Application.
+Dec 30 22:02:01 canaryhost systemd-logind[900]: Removed session 4.

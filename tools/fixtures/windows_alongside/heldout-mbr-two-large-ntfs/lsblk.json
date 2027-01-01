@@ -1,0 +1,52 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "type": "disk",
+      "size": 2147483648000,
+      "tran": "sata",
+      "rm": false,
+      "hotplug": false,
+      "pttype": "dos",
+      "serial": "DEMO-SER-0016",
+      "model": "Demo Disk",
+      "children": [
+        {
+          "name": "sda1",
+          "type": "part",
+          "size": 1073741824000,
+          "fstype": "ntfs",
+          "parttype": "0x7",
+          "label": "Video",
+          "uuid": "3647586970819203",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda2",
+          "type": "part",
+          "size": 751619276800,
+          "fstype": "ntfs",
+          "parttype": "0x7",
+          "label": "Archive",
+          "uuid": "4758697081920314",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda3",
+          "type": "part",
+          "size": 311385128960,
+          "fstype": "ext4",
+          "parttype": "0x83",
+          "uuid": "cccccccc-dddd-eeee-ffff-000000000000",
+          "mountpoints": [
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}

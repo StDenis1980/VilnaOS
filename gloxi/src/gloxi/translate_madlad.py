@@ -35,7 +35,7 @@ from typing import Any
 
 from gloxi import translate_avoid as avoid
 from gloxi.engine import ModelFile, download
-from gloxi.numbers import added_brace_markers
+from gloxi.numbers import added_brace_markers, numbers_in_order
 
 # A fixed revision of the repository, so the files cannot change under the
 # hashes. The weights are Google's google/madlad400-3b-mt (Apache-2.0),
@@ -207,8 +207,9 @@ def _figures(text: str) -> set[str]:
 
 
 def numbers_kept(source: str, answer: str) -> bool:
-    """Every number of the source is in the answer, and the answer has no other."""
-    return _figures(source) == _figures(answer)
+    """Every number of the source is in the answer, as often and in the same order,
+    with its sign, and the answer has no other (``gloxi.numbers.numbers_in_order``)."""
+    return numbers_in_order(source, answer)
 
 
 def invented(source: str, answer: str) -> bool:
@@ -285,10 +286,10 @@ class Madlad:
                     raise ValueError("the translation model gave no sentence")
                 done.append(without_repeat(first[0]))
         answer = " ".join(done)
-        if not numbers_kept(text, answer):
-            raise ValueError("the translation changed a number")
         if added_brace_markers(text, answer):
             raise ValueError("the translation added a marker")
+        if not numbers_kept(text, answer):
+            raise ValueError("the translation changed a number")
         if invented(text, answer):
             raise ValueError("the translation repeats or adds text")
         return answer

@@ -1016,6 +1016,9 @@ msgstr "Wartende Erinnerungen ansehen"
 msgid "Cancel a reminder"
 msgstr "Eine Erinnerung löschen"
 
+msgid "Skip one occurrence of a repeating reminder"
+msgstr "Eine Wiederholung einer Erinnerung überspringen"
+
 msgid "Undo an earlier change to the reminders"
 msgstr "Eine frühere Änderung an den Erinnerungen zurücknehmen"
 

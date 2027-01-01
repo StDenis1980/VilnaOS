@@ -1,0 +1,40 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "type": "disk",
+      "size": 343597383680,
+      "tran": "sata",
+      "rm": false,
+      "hotplug": false,
+      "pttype": "dos",
+      "serial": "DEMO-SER-0020",
+      "model": "Demo Disk",
+      "children": [
+        {
+          "name": "sda1",
+          "type": "part",
+          "size": 16106127360,
+          "fstype": "ntfs",
+          "parttype": "0x27",
+          "label": "Recovery",
+          "uuid": "708192031425364a",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda2",
+          "type": "part",
+          "size": 322122547200,
+          "fstype": "ntfs",
+          "parttype": "0x7",
+          "uuid": "819203142536475b",
+          "mountpoints": [
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}

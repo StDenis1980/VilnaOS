@@ -17,30 +17,12 @@ KINDS = ("similar_word", "greeting_other", "everyday", "mid_sentence", "punctuat
 CORPUS_FILE = Path(__file__).parent / "data" / "wake_false_triggers.toml"
 CASES: list[dict[str, str]] = tomllib.loads(CORPUS_FILE.read_text(encoding="utf-8"))["case"]
 
-# Remaining false positive in wake.match() (finding W1: SequenceMatcher >= 0.86 on 5-7 char
-# NAMES accepts real dictionary words missing the leading g/г, core ks/x cluster, or final vowel).
-KNOWN_W1_FALSE_POSITIVES = frozenset(
-    {
-        "Hey, Glocks are not allowed in the park.",
-    }
-)
-
 
 def _corpus_params() -> list:
     params = []
     for idx, case in enumerate(CASES):
         case_id = f"{case['lang']}-{case['kind']}-{idx:03d}"
-        marks = []
-        if case["text"] in KNOWN_W1_FALSE_POSITIVES:
-            marks.append(
-                pytest.mark.xfail(
-                    strict=True,
-                    reason=(
-                        "W1: _is_name() matches real near-miss word via SequenceMatcher >= 0.86"
-                    ),
-                )
-            )
-        params.append(pytest.param(case["text"], id=case_id, marks=marks))
+        params.append(pytest.param(case["text"], id=case_id))
     return params
 
 

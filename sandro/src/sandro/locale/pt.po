@@ -1017,6 +1017,9 @@ msgstr "Ver os lembretes pendentes"
 msgid "Cancel a reminder"
 msgstr "Cancelar um lembrete"
 
+msgid "Skip one occurrence of a repeating reminder"
+msgstr "Ignorar uma repetição de um lembrete"
+
 msgid "Undo an earlier change to the reminders"
 msgstr "Anular uma alteração anterior aos lembretes"
 

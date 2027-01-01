@@ -1,0 +1,139 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Invented repositories for tools/test_mutating_tools_report.py (D377).
+
+[main.files."sandro/src/sandro/manifests/org.vilna.mcp.demo.toml"]
+text = '''
+# SPDX-License-Identifier: GPL-3.0-or-later
+tool = "org.vilna.mcp.demo"
+description = "Invented demo server"
+
+[launch]
+program = "vilna-mcp-demo"
+module = "vilna_mcp_demo"
+
+[operations.read]
+level = "R1"
+summary = "Read a note"
+
+[operations.write]
+level = "R2"
+summary = "Change a note"
+undoable = true
+
+[operations.create]
+level = "R2"
+summary = "Create a note"
+undoable = true
+
+[operations.delete]
+level = "R1"
+summary = "Delete a note"
+'''
+
+[main.files."mcp/demo/src/vilna_mcp_demo/__init__.py"]
+text = '''
+def _tool(name, description, properties=None, **hints):
+    raise RuntimeError("the report must never run this")
+
+READ = {"readOnlyHint": True}
+TOOLS = [
+    _tool("read", "Read a note", {}, **READ),
+    _tool("write", "Change a note", {}, readOnlyHint=False),
+    _tool("create", "Create a note", {}, readOnlyHint=False),
+    _tool("delete", "Delete a note", {}, readOnlyHint=False),
+]
+'''
+
+[main.files."mcp/demo/tests/test_demo.py"]
+text = '''
+def test_person_refuses_write():
+    result = call("write", confirm=False)
+    assert result == "unchanged"
+'''
+
+[broken.files."sandro/src/sandro/manifests/org.vilna.mcp.broken.toml"]
+text = '''
+tool = "org.vilna.mcp.broken"
+[operations.delete
+level = "R3"
+'''
+
+# Held-out cases: a different server, stored in sdk/ and mcp/, written separately
+# from the main fixture. Each test file describes one scenario.
+[heldout.files."sdk/examples/archive/manifest.toml"]
+text = '''
+# SPDX-License-Identifier: GPL-3.0-or-later
+tool = "org.example.archive"
+description = "Invented archive"
+
+[operations.peek]
+level = "R0"
+summary = "Show the archive status"
+
+[operations.purge]
+level = "R4"
+summary = "Delete old archives"
+
+[operations.rename]
+level = "R2"
+summary = "Rename an archive"
+
+[operations.export]
+level = "R3"
+summary = "Export an archive"
+
+[operations.lock]
+level = "forbidden"
+summary = "Lock the archive"
+'''
+
+[heldout.files."mcp/garden/settings.notes.toml"]
+text = '''
+# SPDX-License-Identifier: GPL-3.0-or-later
+tool = "org.example.garden"
+
+[operations.inspect]
+level = "R1"
+summary = "Inspect the garden"
+
+[operations.plant]
+level = "R0"
+summary = "Put seeds into the soil"
+undoable = true
+'''
+
+[heldout.files."sdk/tests/test_archive_choices.py"]
+text = '''
+DENIED = {"code": "denied_user"}
+
+class TestArchive:
+    def test_purge_when_declined(self):
+        """If the user declines, every archive stays."""
+        result = run("org.example.archive.purge", answer="no")
+        self.assertEqual(result, "kept")
+
+def test_rename_dialog():
+    """Користувач відмовився підтвердити перейменування."""
+    assert run("org.example.archive.rename") == DENIED
+'''
+
+[heldout.files."gloxi/tests/test_other_scenarios.py"]
+text = '''
+import pytest
+
+def test_export_unknown_argument_is_refused():
+    assert run("org.example.archive.export", extra=1) == "invalid"
+
+# def test_export_user_refuses():
+#     assert run("org.example.archive.export") == "denied_user"
+
+@pytest.mark.skip(reason="not ready")
+def test_export_when_user_denies():
+    assert run("org.example.archive.export") == "denied_user"
+
+def test_plant_prefix_is_another_tool():
+    assert run("org.example.garden.plant_extra") == "denied_user"
+
+def test_export_timeout():
+    assert run("org.example.archive.export") == "denied_timeout"
+'''

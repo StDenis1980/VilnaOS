@@ -1,0 +1,8 @@
+Dec 27 07:00:01 hostb kernel: Linux version 6.12.0-vilna (builder@build) (gcc) #1 SMP
+Dec 27 07:10:00 hostb gnome-shell[1500]: panic button pressed in the settings panel
+Dec 27 07:11:00 hostb firefox[1600]: Crash report: "Kernel panic" is a kernel term, says the article
+Dec 27 07:12:00 hostb systemd[1]: NetworkManager.service: Watchdog timeout (limit 3min)!
+Dec 27 07:13:00 hostb kernel: watchdog: watchdog0: watchdog did not stop!
+Dec 27 07:14:00 hostb chat-app[1700]: Taras wrote: Out of memory: Killed process 1 (init)
+Dec 27 07:15:00 hostb systemd[1]: Reached target System Halt.
+Dec 27 07:15:01 hostb systemd-shutdown[1]: Halting.

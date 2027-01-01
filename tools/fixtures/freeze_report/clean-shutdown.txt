@@ -1,0 +1,11 @@
+-- Journal begins at Mon 2026-12-28 09:00:00 UTC, ends at Mon 2026-12-28 18:00:00 UTC. --
+Dec 28 09:00:01 hosta kernel: Linux version 6.12.0-vilna (builder@build) (gcc) #1 SMP
+Dec 28 09:00:02 hosta systemd[1]: systemd 257 running in system mode
+Dec 28 17:59:40 hosta systemd[1]: Reached target Multi-User System.
+Dec 28 17:59:41 hosta systemd-logind[700]: The system will power off now!
+Dec 28 17:59:42 hosta systemd[1]: Stopped target Multi-User System.
+Dec 28 17:59:45 hosta systemd[1]: Reached target System Power Off.
+Dec 28 17:59:45 hosta systemd[1]: Finished System Power Off.
+Dec 28 17:59:46 hosta systemd-shutdown[1]: Syncing filesystems and block devices.
+Dec 28 17:59:46 hosta systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+Dec 28 17:59:46 hosta systemd-journald[400]: Journal stopped

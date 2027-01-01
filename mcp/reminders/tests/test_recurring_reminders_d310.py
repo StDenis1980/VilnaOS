@@ -623,14 +623,6 @@ def test_undo_of_set_removes_a_new_series(tmp_path: Path) -> None:
     assert store.items() == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "mcp/reminders has no way to skip or cancel one occurrence of a repeating reminder: "
-        "the tools are set, list, cancel and restore, cancel removes the whole series, and "
-        "the stored item has no exception dates"
-    ),
-)
 def test_one_occurrence_can_be_skipped_while_the_series_goes_on(tmp_path: Path) -> None:
     use_tz(MADRID)
     store = Store(tmp_path / "reminders.json")

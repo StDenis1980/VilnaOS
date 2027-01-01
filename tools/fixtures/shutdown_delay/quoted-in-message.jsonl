@@ -1,0 +1,4 @@
+{"__REALTIME_TIMESTAMP": "1798662000000000", "MESSAGE": "canaryuser wrote: Dec 30 21:14:12 canaryhost systemd[1]: cups.service: State 'stop-sigterm' timed out. Killing.", "SYSLOG_IDENTIFIER": "chat-app", "_COMM": "chat-app"}
+{"__REALTIME_TIMESTAMP": "1798662001000000", "MESSAGE": "A stop job is running for cups.service (15s / 15s)", "SYSLOG_IDENTIFIER": "gnome-text-editor"}
+{"__REALTIME_TIMESTAMP": "1798662002000000", "MESSAGE": "note: cups.service: Killing process 812 (cupsd) with signal SIGKILL.", "SYSLOG_IDENTIFIER": "logger", "_COMM": "canaryuser"}
+{"__REALTIME_TIMESTAMP": "1798662003000000", "MESSAGE": "Sending SIGKILL to remaining processes...", "SYSLOG_IDENTIFIER": "mail-client"}

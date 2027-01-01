@@ -1,0 +1,7 @@
+-------------------------------------------------------------------
+Fri Jan  1 11:54:45 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A file named without a folder path gets the note that Gloxi has not
+  read it; better scam checks, large and tiny numbers, translation
+  markers, the wake word and language detection. Behind a setting: the
+  daily digest changes only on a direct order (VilnaOS #1241).

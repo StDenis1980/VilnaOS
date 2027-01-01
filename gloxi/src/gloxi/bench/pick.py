@@ -79,7 +79,11 @@ MCP_OPERATION_SOURCES: dict[str, tuple[str, ...]] = {
 
 # MCP packages that declare operations but have no security-layer manifest, so
 # Gloxi never receives them as program functions.
-MCP_UNLISTED: tuple[str, ...] = ("mcp/installer/src/vilna_mcp_installer/server.py",)
+MCP_UNLISTED: tuple[str, ...] = (
+    "mcp/installer/src/vilna_mcp_installer/server.py",
+    # A read-only prototype behind VILNA_MCP_MATRIX, without a manifest yet (#661).
+    "mcp/matrix/src/vilna_mcp_matrix/server.py",
+)
 
 
 @dataclass(frozen=True)

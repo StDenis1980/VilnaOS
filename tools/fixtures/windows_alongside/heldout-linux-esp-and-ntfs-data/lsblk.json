@@ -1,0 +1,54 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "type": "disk",
+      "size": 1073741824000,
+      "tran": "sata",
+      "rm": false,
+      "hotplug": false,
+      "pttype": "gpt",
+      "serial": "DEMO-SER-0013",
+      "model": "Demo Disk",
+      "children": [
+        {
+          "name": "sda1",
+          "type": "part",
+          "size": 536870912,
+          "fstype": "vfat",
+          "parttype": "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+          "label": "EFI",
+          "uuid": "3A4B-5C6D",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda2",
+          "type": "part",
+          "size": 214748364800,
+          "fstype": "btrfs",
+          "parttype": "4f68bce3-e8cd-4db1-96e7-fbcaf984b709",
+          "label": "vilna",
+          "uuid": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda3",
+          "type": "part",
+          "size": 848256040960,
+          "fstype": "ntfs",
+          "parttype": "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7",
+          "label": "Backup",
+          "partlabel": "Basic data partition",
+          "uuid": "1425364758697081",
+          "mountpoints": [
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}

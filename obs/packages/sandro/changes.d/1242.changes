@@ -1,0 +1,5 @@
+-------------------------------------------------------------------
+Fri Jan  1 12:05:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The reminders manifest lists skipping one occurrence (R2, can be undone)
+  (VilnaOS #1241).

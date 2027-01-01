@@ -85,7 +85,7 @@ Un recordatorio que se repite, incluida una alarma, se puede pedir cada día, lo
 
 Si el ordenador estaba apagado, un recordatorio perdido se muestra una vez al encenderlo, marcado como atrasado cuando han pasado más de 5 minutos. Uno que se repite pasa después a la siguiente vez futura y no muestra cada vez perdida por separado.
 
-Cancelar un recordatorio que se repite cancela toda la serie. Saltar solo una vez todavía no es posible.
+Cancelar un recordatorio que se repite cancela toda la serie. También se puede saltar solo una vez de un recordatorio que se repite: esa vez no suena y la serie continúa.
 
 ## ¿Cómo traigo la memoria de otro asistente a Gloxi?
 

@@ -1,0 +1,8 @@
+-- Journal begins at Mon 2026-12-28 09:00:00 UTC, ends at Mon 2026-12-28 12:00:00 UTC. --
+Dec 28 09:00:01 hosta kernel: Linux version 6.12.0-vilna (builder@build) (gcc) #1 SMP
+Dec 28 11:40:10 hosta kernel: chromium invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+Dec 28 11:40:10 hosta kernel: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/user.slice/user-4242.slice/user@4242.service/app.slice/app-flatpak-org.chromium.Chromium-900.scope,task=chromium,pid=9100,uid=4242
+Dec 28 11:40:10 hosta kernel: Out of memory: Killed process 9100 (chromium) total-vm:7000000kB, anon-rss:3000000kB, file-rss:100kB, shmem-rss:0kB, UID:4242 pgtables:9000kB oom_score_adj:0
+Dec 28 11:41:02 hosta kernel: firefox invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+Dec 28 11:41:02 hosta kernel: Out of memory: Killed process 9200 (firefox) total-vm:6000000kB, anon-rss:2500000kB, file-rss:100kB, shmem-rss:0kB, UID:4242 pgtables:8000kB oom_score_adj:0
+Dec 28 11:42:30 hosta kernel: INFO: task kworker/0:2:812 blocked for more than 122 seconds.

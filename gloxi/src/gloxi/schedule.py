@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
-from gloxi import morning_digest, tidy_flow
+from gloxi import digest_direct, morning_digest, tidy_flow
 from gloxi.tools import (
     CALENDAR_TOOL,
     MAIL_TOOL,
@@ -935,11 +935,16 @@ def parse(text: str) -> Request | None:
         return None
     if any(_has(folded, s) for s in _OFF):
         # "Not this weekend" must not forget the digest of every day.
-        return None if _WEEKEND.search(flat) else Request("off")
+        if _WEEKEND.search(flat):
+            return None
+        # Only a direct order, when the person switched that check on (#1181).
+        return Request("off") if digest_direct.allows(text, "off") else None
     if not any(_has(folded, s) for s in _EVERY):
         return None
     at = _clock(text)
-    return Request("set", at) if at else None
+    if at is None or not digest_direct.allows(text, "set"):
+        return None
+    return Request("set", at)
 
 
 def wants(text: str) -> bool:

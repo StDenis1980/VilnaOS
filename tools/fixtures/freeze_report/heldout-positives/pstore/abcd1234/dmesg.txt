@@ -1,0 +1,2 @@
+<6>[    1.000000] some earlier line
+<0>[  900.000000] Kernel panic - not syncing: hung_task: blocked tasks

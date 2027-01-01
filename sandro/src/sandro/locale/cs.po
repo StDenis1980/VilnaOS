@@ -1016,6 +1016,9 @@ msgstr "Zobrazit čekající připomínky"
 msgid "Cancel a reminder"
 msgstr "Zrušit připomínku"
 
+msgid "Skip one occurrence of a repeating reminder"
+msgstr "Přeskočit jedno opakování připomínky"
+
 msgid "Undo an earlier change to the reminders"
 msgstr "Vrátit dřívější změnu připomínek"
 

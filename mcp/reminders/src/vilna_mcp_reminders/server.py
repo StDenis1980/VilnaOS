@@ -81,6 +81,19 @@ TOOLS = [
         **_CHANGE,
     ),
     _tool(
+        "skip",
+        "Skip one occurrence of a repeating reminder; the series goes on and rings "
+        "again at the next occurrence. Give `id` from list, and optionally `occurrence`: "
+        "the day to skip, like 2026-12-11 (without it, the next ring that is waiting). "
+        "To stop the whole series, use cancel.",
+        {
+            "id": {"type": "string", "maxLength": 20},
+            "occurrence": {"type": "string", "maxLength": 40},
+        },
+        ["id"],
+        **_CHANGE,
+    ),
+    _tool(
         "restore",
         "Undo a change: put the reminders back as they were before",
         {"values": {"type": "object"}},
@@ -167,6 +180,22 @@ class Reminders:
         item = self.store.remove(id)
         return {**_view(item), "undo_arguments": {"values": {"put": [item]}}}
 
+    def skip(self, id: str, occurrence: str | None = None) -> dict:  # noqa: A002 - the API name
+        before, after, day = self.store.skip_occurrence(id, occurrence, self.clock())
+        answer: dict = {
+            "id": before["id"],
+            "text": before["text"],
+            "skipped": day,
+            "undo_arguments": {"values": {"put": [before]}},
+        }
+        if after is None:
+            answer["next"] = None
+        else:
+            answer["next"] = after["due"]
+            if "skip" in after:
+                answer["skipped_occurrences"] = list(after["skip"])
+        return answer
+
     def restore(self, values: dict) -> dict:
         unknown = sorted(set(values) - {"remove", "put"})
         if unknown:
@@ -191,6 +220,7 @@ class Server:
             "set": reminders.set,
             "list": reminders.list,
             "cancel": reminders.cancel,
+            "skip": reminders.skip,
             "restore": reminders.restore,
         }
 

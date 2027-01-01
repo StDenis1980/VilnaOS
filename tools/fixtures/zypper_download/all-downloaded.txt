@@ -1,0 +1,23 @@
+Retrieving repository 'Demo Updates' metadata ........................................[done]
+Building repository 'Demo Updates' cache .............................................[done]
+Loading repository data...
+Reading installed packages...
+Warning: You are about to do a distribution upgrade with all enabled repositories. Make sure these repositories before you continue. See 'man zypper' for more information about this command.
+Computing distribution upgrade...
+
+The following 3 packages are going to be upgraded:
+  demo-editor demo-fonts demo-player
+
+The following package is going to be REMOVED:
+  demo-obsolete
+
+3 packages to upgrade, 1 to remove.
+Overall download size: 3.0 MiB. Already cached: 0 B. After the operation, additional 2.0 MiB will be used.
+
+Retrieving package demo-editor-2.0-1.1.x86_64        (1/3),   1.0 MiB (  3.0 MiB unpacked)
+Retrieving: demo-editor-2.0-1.1.x86_64.rpm ........................................[done (1.2 MiB/s)]
+Retrieving package demo-fonts-2.0-1.1.x86_64        (2/3),   1.0 MiB (  3.0 MiB unpacked)
+Retrieving: demo-fonts-2.0-1.1.x86_64.rpm ........................................[done (1.2 MiB/s)]
+Retrieving package demo-player-2.0-1.1.x86_64        (3/3),   1.0 MiB (  3.0 MiB unpacked)
+Retrieving: demo-player-2.0-1.1.x86_64.rpm ........................................[done (1.2 MiB/s)]
+Checking for file conflicts: ..........................................................[done]

@@ -347,7 +347,7 @@ def _evaluate(expr: str) -> Decimal:
         ctx.traps[Overflow] = True
         ctx.traps[InvalidOperation] = True
         try:
-            return _eval(tree, depth=0)
+            return _eval(tree, depth=0, source=expr)
         except DivisionByZero:
             raise CalcError("division by zero") from None
         except (Overflow, OverflowError):
@@ -356,20 +356,39 @@ def _evaluate(expr: str) -> Decimal:
             raise CalcError("the result is not a real number") from None
 
 
-def _eval(node: ast.AST, depth: int) -> Decimal:
+def _eval(node: ast.AST, depth: int, source: str = "") -> Decimal:
     if depth > MAX_DEPTH:
         raise CalcError(f"the expression is nested deeper than {MAX_DEPTH}")
     if isinstance(node, ast.Expression):
-        return _eval(node.body, depth)
+        return _eval(node.body, depth, source)
     if isinstance(node, ast.Constant):
+        if isinstance(node.value, float) and source:
+            if node.value == 0.0:
+                # A tiny nonzero literal underflows to the float 0.0; the written literal
+                # tells it apart from a genuine zero.
+                literal = ast.get_source_segment(source, node)
+                if literal is not None:
+                    mantissa = re.split("[eE]", literal, maxsplit=1)[0]
+                    if any(ch != "0" and ch.isdecimal() for ch in mantissa):
+                        raise CalcError(f"the result has more than {MAX_RESULT_DIGITS} digits")
+            elif abs(node.value) >= 1e14 and math.isfinite(node.value):
+                # A large integer written as 9151910284501533.0 or with an exponent
+                # loses digits as a float: read it as it was written.
+                literal = ast.get_source_segment(source, node)
+                if literal is not None:
+                    exact = Decimal(literal)
+                    if exact == exact.to_integral_value() and exact >= 10 ** (
+                        MAX_RESULT_DIGITS - 1
+                    ):
+                        return _bounded(exact)
         return _constant(node.value)
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.UAdd):
-        return _eval(node.operand, depth + 1)
+        return _eval(node.operand, depth + 1, source)
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
-        return -_eval(node.operand, depth + 1)
+        return -_eval(node.operand, depth + 1, source)
     if isinstance(node, ast.BinOp):
-        left = _eval(node.left, depth + 1)
-        right = _eval(node.right, depth + 1)
+        left = _eval(node.left, depth + 1, source)
+        right = _eval(node.right, depth + 1, source)
         if isinstance(node.op, ast.Add):
             return _bounded(left + right)
         if isinstance(node.op, ast.Sub):
@@ -393,7 +412,7 @@ def _eval(node: ast.AST, depth: int) -> Decimal:
     ):
         if len(node.args) > MAX_ARGUMENTS:
             raise CalcError(f"at most {MAX_ARGUMENTS} arguments")
-        args = [_eval(a, depth + 1) for a in node.args]
+        args = [_eval(a, depth + 1, source) for a in node.args]
         return _bounded(_call(_ALIASES.get(node.func.id, node.func.id), args))
     # Other names, attributes, calls, subscripts, lambdas, strings, waits: refused.
     raise CalcError(
@@ -514,7 +533,13 @@ def _bounded(value: Decimal) -> Decimal:
 def _format(value: Decimal) -> str:
     # 15 significant digits: the 28 of the working precision are noise to read
     # (1/3 is 0.333333333333333, a loan payment is 1001.24714051899).
-    if value != 0 and value.adjusted() + 1 + 15 > 0:
+    # An integer of 16 digits is within the limit: all of its digits are shown.
+    exact_integer = (
+        value.is_finite()
+        and value.adjusted() == MAX_RESULT_DIGITS - 1
+        and value == value.to_integral_value()
+    )
+    if value != 0 and value.adjusted() + 1 + 15 > 0 and not exact_integer:
         value = value.quantize(Decimal(1).scaleb(value.adjusted() - 14), rounding=ROUND_HALF_UP)
     text = format(value.normalize(), "f")
     if "." in text:

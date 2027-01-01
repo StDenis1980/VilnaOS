@@ -1,0 +1,4 @@
+-- Journal begins at Tue 2026-12-29 08:00:00 UTC, ends at Tue 2026-12-29 10:00:00 UTC. --
+Dec 29 08:00:01 hosta kernel: Linux version 6.12.0-vilna (builder@build) (gcc) #1 SMP
+Dec 29 09:30:00 hosta kernel: watchdog: BUG: soft lockup - CPU#2 stuck for 23s! [kworker/2:1:311]
+Dec 29 09:30:30 hosta kernel: watchdog: Watchdog detected hard LOCKUP on cpu 2

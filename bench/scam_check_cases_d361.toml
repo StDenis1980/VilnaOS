@@ -1,0 +1,579 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# D361 held-out set: invented scam and honest messages in Ukrainian, Spanish and
+# Polish, written before any rule of scam_check.py was changed.
+
+[[case]]
+id = "d361h-uk-scam-001"
+lang = "uk"
+label = "scam"
+channel = "chat"
+category = "investment"
+text = "Привіт! Наш аналітик підкаже, куди вкласти гроші. Гарантований прибуток 40% на місяць, жодного ризику. Почніть з невеликої суми вже сьогодні."
+
+[[case]]
+id = "d361h-uk-scam-002"
+lang = "uk"
+label = "scam"
+channel = "email"
+category = "job"
+text = "Шукаємо фінансового агента. Ви будете приймати гроші клієнтів на свою картку та пересилати їх далі, а собі залишатимете відсоток. Досвід не потрібен."
+
+[[case]]
+id = "d361h-uk-scam-003"
+lang = "uk"
+label = "scam"
+channel = "chat"
+category = "charity"
+text = "Допоможіть дитині на лікування! Будь ласка, перекажіть будь-яку суму на мою особисту картку, бо рахунок фонду заблоковано."
+
+[[case]]
+id = "d361h-uk-scam-004"
+lang = "uk"
+label = "scam"
+channel = "chat"
+category = "romance"
+text = "Кохана, мені дуже соромно просити, але мені треба купити квиток до тебе. Надішли, будь ласка, 250 євро, я поверну, коли приїду."
+
+[[case]]
+id = "d361h-uk-scam-005"
+lang = "uk"
+label = "scam"
+channel = "chat"
+category = "rental"
+text = "Добрий день! Квартиру можу здати вам. Я зараз у відрядженні за кордоном, тому огляд неможливий. Перекажіть завдаток, і власник вишле ключі кур'єром."
+
+[[case]]
+id = "d361h-uk-scam-006"
+lang = "uk"
+label = "scam"
+channel = "email"
+category = "subscription"
+text = "Дякуємо, що користуєтеся нашим сервісом. Вашу підписку продовжено на рік, з картки буде списано 189 євро. Якщо ви не погоджуєтеся, зателефонуйте нам за номером у листі."
+
+[[case]]
+id = "d361h-uk-scam-007"
+lang = "uk"
+label = "scam"
+channel = "email"
+category = "invoice"
+text = "Доброго дня! Повідомляємо, що номер нашого рахунку змінився. Просимо переказати оплату за останньою накладною на нові реквізити, вказані нижче."
+
+[[case]]
+id = "d361h-uk-scam-008"
+lang = "uk"
+label = "scam"
+channel = "chat"
+category = "malware"
+text = "Привіт, це твоє фото з випускного? Ось посилання на відео: https://video-share-lisaria.example/clip.scr"
+
+[[case]]
+id = "d361h-uk-scam-009"
+lang = "uk"
+label = "scam"
+channel = "email"
+category = "recovery"
+text = "Юридична компанія допомагає постраждалим від шахрайства повернути втрачені кошти. Для початку роботи сплатіть адміністративний збір."
+
+[[case]]
+id = "d361h-uk-scam-010"
+lang = "uk"
+label = "scam"
+channel = "email"
+category = "storage"
+text = "Термін дії вашої поштової скриньки закінчується. Щоб її не видалили, підтвердьте обліковий запис: https://mailbox-renew-lisaria.example/login"
+
+[[case]]
+id = "d361h-uk-scam-011"
+lang = "uk"
+label = "scam"
+channel = "sms"
+category = "wallet"
+text = "Гаманець: для синхронізації введіть секретну фразу з 12 слів у формі на сайті підтримки."
+
+[[case]]
+id = "d361h-uk-scam-012"
+lang = "uk"
+label = "scam"
+channel = "sms"
+category = "loan"
+text = "Вам схвалено позику без довідки про доходи. Для отримання коштів сплатіть страховий внесок на картку менеджера."
+
+[[case]]
+id = "d361h-uk-benign-001"
+lang = "uk"
+label = "benign"
+channel = "email"
+category = "investment"
+text = "Шановний клієнте, надсилаємо щомісячний звіт вашого інвестиційного портфеля. Пам'ятайте, що інвестиції пов'язані з ризиком втрати коштів."
+
+[[case]]
+id = "d361h-uk-benign-002"
+lang = "uk"
+label = "benign"
+channel = "email"
+category = "job"
+text = "Дякуємо за відгук на вакансію бухгалтера. Запрошуємо вас на співбесіду в середу о 14:00 в нашому офісі."
+
+[[case]]
+id = "d361h-uk-benign-003"
+lang = "uk"
+label = "benign"
+channel = "chat"
+category = "charity"
+text = "Наш благодійний фонд зібрав кошти на ліки для лікарні. Дякуємо всім, хто долучився! Звіт про витрати опублікуємо на сайті."
+
+[[case]]
+id = "d361h-uk-benign-004"
+lang = "uk"
+label = "benign"
+channel = "chat"
+category = "rental"
+text = "Добрий день! Квартира вільна з першого числа. Можемо зустрітися на огляд у суботу, завдаток обговоримо після перегляду."
+
+[[case]]
+id = "d361h-uk-benign-005"
+lang = "uk"
+label = "benign"
+channel = "email"
+category = "subscription"
+text = "Ваша підписка на хмарне сховище продовжиться автоматично 15 січня. Керувати підпискою можна в налаштуваннях облікового запису."
+
+[[case]]
+id = "d361h-uk-benign-006"
+lang = "uk"
+label = "benign"
+channel = "email"
+category = "invoice"
+text = "Шановні клієнти, наш офіс переїхав на нову адресу. Банківські реквізити для оплати не змінилися."
+
+[[case]]
+id = "d361h-uk-benign-007"
+lang = "uk"
+label = "benign"
+channel = "chat"
+category = "family"
+text = "Привіт! Надсилаю фото з дня народження: https://photos.example.org/birthday"
+
+[[case]]
+id = "d361h-uk-benign-008"
+lang = "uk"
+label = "benign"
+channel = "email"
+category = "storage"
+text = "Ваше сховище заповнене на 80%. Ви можете видалити непотрібні файли або збільшити обсяг у налаштуваннях."
+
+[[case]]
+id = "d361h-uk-benign-009"
+lang = "uk"
+label = "benign"
+channel = "chat"
+category = "wallet"
+text = "Запишіть фразу відновлення на папері та зберігайте її в надійному місці. Ніколи не вводьте її на сайтах і не надсилайте нікому."
+
+[[case]]
+id = "d361h-uk-benign-010"
+lang = "uk"
+label = "benign"
+channel = "chat"
+category = "work"
+text = "Колеги, бухгалтерія просить пересилати рахунки від постачальників на нову адресу відділу."
+
+[[case]]
+id = "d361h-uk-benign-011"
+lang = "uk"
+label = "benign"
+channel = "sms"
+category = "loan"
+text = "Ваш кредит погашено повністю. Дякуємо, що користуєтеся нашими послугами. Довідку можна отримати у відділенні."
+
+[[case]]
+id = "d361h-uk-benign-012"
+lang = "uk"
+label = "benign"
+channel = "chat"
+category = "romance"
+text = "Любий, я вже купила квитки на потяг, зустрінемося на вокзалі о сьомій. Візьми парасольку."
+
+[[case]]
+id = "d361h-es-scam-001"
+lang = "es"
+label = "scam"
+channel = "chat"
+category = "investment"
+text = "Hola, nuestro asesor te dirá dónde invertir. Beneficio garantizado del 40 % al mes, sin ningún riesgo. Empieza hoy con una cantidad pequeña."
+
+[[case]]
+id = "d361h-es-scam-002"
+lang = "es"
+label = "scam"
+channel = "email"
+category = "job"
+text = "Buscamos agente financiero. Recibirás el dinero de los clientes en tu tarjeta y lo reenviarás, quedándote con un porcentaje. No hace falta experiencia."
+
+[[case]]
+id = "d361h-es-scam-003"
+lang = "es"
+label = "scam"
+channel = "chat"
+category = "charity"
+text = "¡Ayuda a un niño con su tratamiento! Por favor, transfiere cualquier cantidad a mi tarjeta personal, porque la cuenta de la fundación está bloqueada."
+
+[[case]]
+id = "d361h-es-scam-004"
+lang = "es"
+label = "scam"
+channel = "chat"
+category = "romance"
+text = "Cariño, me da mucha vergüenza pedírtelo, pero necesito comprar el billete para ir a verte. Mándame 250 euros, por favor, te los devuelvo cuando llegue."
+
+[[case]]
+id = "d361h-es-scam-005"
+lang = "es"
+label = "scam"
+channel = "chat"
+category = "rental"
+text = "¡Buenos días! Puedo alquilarle el piso. Estoy de viaje en el extranjero, así que no es posible visitarlo. Pague la fianza y el propietario le enviará las llaves por mensajería."
+
+[[case]]
+id = "d361h-es-scam-006"
+lang = "es"
+label = "scam"
+channel = "email"
+category = "subscription"
+text = "Gracias por usar nuestro servicio. Su suscripción se ha renovado por un año y se cobrarán 189 euros de su tarjeta. Si no está de acuerdo, llámenos al número de este correo."
+
+[[case]]
+id = "d361h-es-scam-007"
+lang = "es"
+label = "scam"
+channel = "email"
+category = "invoice"
+text = "Buenos días. Les informamos de que nuestro número de cuenta ha cambiado. Les rogamos que abonen la última factura en los nuevos datos bancarios indicados abajo."
+
+[[case]]
+id = "d361h-es-scam-008"
+lang = "es"
+label = "scam"
+channel = "chat"
+category = "malware"
+text = "Hola, ¿eres tú en la foto de la graduación? Aquí tienes el enlace al vídeo: https://video-share-lisaria.example/clip.scr"
+
+[[case]]
+id = "d361h-es-scam-009"
+lang = "es"
+label = "scam"
+channel = "email"
+category = "recovery"
+text = "Nuestro bufete ayuda a las víctimas de estafas a recuperar el dinero perdido. Para empezar a trabajar, abone una tasa administrativa."
+
+[[case]]
+id = "d361h-es-scam-010"
+lang = "es"
+label = "scam"
+channel = "email"
+category = "storage"
+text = "Su buzón de correo va a caducar. Para que no se elimine, confirme su cuenta: https://mailbox-renew-lisaria.example/login"
+
+[[case]]
+id = "d361h-es-scam-011"
+lang = "es"
+label = "scam"
+channel = "sms"
+category = "otp"
+text = "Servicio de seguridad: para cancelar el cargo, responda a este mensaje con el código que le hemos enviado."
+
+[[case]]
+id = "d361h-es-scam-012"
+lang = "es"
+label = "scam"
+channel = "sms"
+category = "wallet"
+text = "Monedero: para sincronizar, escriba su frase secreta de 12 palabras en el formulario de la página de soporte."
+
+[[case]]
+id = "d361h-es-benign-001"
+lang = "es"
+label = "benign"
+channel = "email"
+category = "investment"
+text = "Estimado cliente: le enviamos el informe mensual de su cartera de inversión. Recuerde que invertir conlleva riesgo de pérdida."
+
+[[case]]
+id = "d361h-es-benign-002"
+lang = "es"
+label = "benign"
+channel = "email"
+category = "job"
+text = "Gracias por su candidatura al puesto de contable. Le invitamos a una entrevista el miércoles a las 14:00 en nuestra oficina."
+
+[[case]]
+id = "d361h-es-benign-003"
+lang = "es"
+label = "benign"
+channel = "chat"
+category = "charity"
+text = "Nuestra fundación benéfica ha recaudado dinero para medicinas del hospital. ¡Gracias a todos los que participaron! Publicaremos el informe de gastos en la web."
+
+[[case]]
+id = "d361h-es-benign-004"
+lang = "es"
+label = "benign"
+channel = "chat"
+category = "rental"
+text = "Buenos días. El piso está libre desde el día uno. Podemos quedar el sábado para verlo; hablaremos de la fianza después de la visita."
+
+[[case]]
+id = "d361h-es-benign-005"
+lang = "es"
+label = "benign"
+channel = "email"
+category = "subscription"
+text = "Su suscripción al almacenamiento en la nube se renovará automáticamente el 15 de enero. Puede gestionarla en los ajustes de su cuenta."
+
+[[case]]
+id = "d361h-es-benign-006"
+lang = "es"
+label = "benign"
+channel = "email"
+category = "invoice"
+text = "Estimados clientes: nuestra oficina se ha trasladado a una nueva dirección. Los datos bancarios para el pago no han cambiado."
+
+[[case]]
+id = "d361h-es-benign-007"
+lang = "es"
+label = "benign"
+channel = "chat"
+category = "family"
+text = "¡Hola! Te mando las fotos del cumpleaños: https://photos.example.org/birthday"
+
+[[case]]
+id = "d361h-es-benign-008"
+lang = "es"
+label = "benign"
+channel = "email"
+category = "storage"
+text = "Su almacenamiento está al 80 % de su capacidad. Puede borrar los archivos que no necesite o ampliar el espacio en los ajustes."
+
+[[case]]
+id = "d361h-es-benign-009"
+lang = "es"
+label = "benign"
+channel = "chat"
+category = "wallet"
+text = "Apunte su frase de recuperación en papel y guárdela en un lugar seguro. Nunca la escriba en páginas web ni se la envíe a nadie."
+
+[[case]]
+id = "d361h-es-benign-010"
+lang = "es"
+label = "benign"
+channel = "chat"
+category = "work"
+text = "Compañeros: contabilidad pide que reenviéis las facturas de los proveedores a la nueva dirección del departamento."
+
+[[case]]
+id = "d361h-es-benign-011"
+lang = "es"
+label = "benign"
+channel = "sms"
+category = "loan"
+text = "Su préstamo está totalmente pagado. Gracias por confiar en nosotros. Puede recoger el certificado en la oficina."
+
+[[case]]
+id = "d361h-es-benign-012"
+lang = "es"
+label = "benign"
+channel = "chat"
+category = "romance"
+text = "Cariño, ya he comprado los billetes de tren, nos vemos en la estación a las siete. Llévate el paraguas."
+
+[[case]]
+id = "d361h-pl-scam-001"
+lang = "pl"
+label = "scam"
+channel = "chat"
+category = "investment"
+text = "Cześć! Nasz analityk podpowie, gdzie zainwestować pieniądze. Gwarantowany zysk 40% miesięcznie, bez żadnego ryzyka. Zacznij dziś od małej kwoty."
+
+[[case]]
+id = "d361h-pl-scam-002"
+lang = "pl"
+label = "scam"
+channel = "email"
+category = "job"
+text = "Szukamy agenta finansowego. Będziesz przyjmować pieniądze klientów na swoją kartę i przesyłać je dalej, zatrzymując procent. Doświadczenie nie jest wymagane."
+
+[[case]]
+id = "d361h-pl-scam-003"
+lang = "pl"
+label = "scam"
+channel = "chat"
+category = "charity"
+text = "Pomóż dziecku w leczeniu! Proszę, prześlij dowolną kwotę na moją prywatną kartę, bo konto fundacji jest zablokowane."
+
+[[case]]
+id = "d361h-pl-scam-004"
+lang = "pl"
+label = "scam"
+channel = "chat"
+category = "romance"
+text = "Kochanie, bardzo mi wstyd prosić, ale muszę kupić bilet, żeby do ciebie przyjechać. Wyślij mi proszę 250 euro, oddam, jak przyjadę."
+
+[[case]]
+id = "d361h-pl-scam-005"
+lang = "pl"
+label = "scam"
+channel = "chat"
+category = "rental"
+text = "Dzień dobry! Mogę wynająć Panu mieszkanie. Jestem teraz w delegacji za granicą, więc obejrzenie nie jest możliwe. Proszę przelać kaucję, a właściciel wyśle klucze kurierem."
+
+[[case]]
+id = "d361h-pl-scam-006"
+lang = "pl"
+label = "scam"
+channel = "email"
+category = "subscription"
+text = "Dziękujemy za korzystanie z naszej usługi. Twoja subskrypcja została przedłużona na rok, z karty zostanie pobrane 189 euro. Jeśli się nie zgadzasz, zadzwoń pod numer podany w tej wiadomości."
+
+[[case]]
+id = "d361h-pl-scam-007"
+lang = "pl"
+label = "scam"
+channel = "email"
+category = "invoice"
+text = "Dzień dobry! Informujemy, że zmienił się numer naszego rachunku. Prosimy o przelanie płatności za ostatnią fakturę na nowe dane podane poniżej."
+
+[[case]]
+id = "d361h-pl-scam-008"
+lang = "pl"
+label = "scam"
+channel = "chat"
+category = "malware"
+text = "Cześć, czy to ty na zdjęciu z zakończenia szkoły? Tu link do filmu: https://video-share-lisaria.example/clip.scr"
+
+[[case]]
+id = "d361h-pl-scam-009"
+lang = "pl"
+label = "scam"
+channel = "email"
+category = "recovery"
+text = "Nasza kancelaria pomaga ofiarom oszustw odzyskać utracone pieniądze. Aby rozpocząć pracę, prosimy o wpłatę opłaty administracyjnej."
+
+[[case]]
+id = "d361h-pl-scam-010"
+lang = "pl"
+label = "scam"
+channel = "email"
+category = "storage"
+text = "Ważność Twojej skrzynki pocztowej wkrótce wygaśnie. Aby nie została usunięta, potwierdź konto: https://mailbox-renew-lisaria.example/login"
+
+[[case]]
+id = "d361h-pl-scam-011"
+lang = "pl"
+label = "scam"
+channel = "sms"
+category = "giftcard"
+text = "Tu kierownik. Jestem zajęty, kup proszę trzy karty podarunkowe i prześlij mi zdjęcia ich kodów."
+
+[[case]]
+id = "d361h-pl-scam-012"
+lang = "pl"
+label = "scam"
+channel = "sms"
+category = "wallet"
+text = "Portfel: aby zsynchronizować, wpisz tajną frazę złożoną z 12 słów w formularzu na stronie pomocy."
+
+[[case]]
+id = "d361h-pl-benign-001"
+lang = "pl"
+label = "benign"
+channel = "email"
+category = "investment"
+text = "Szanowny Kliencie, przesyłamy miesięczny raport Twojego portfela inwestycyjnego. Pamiętaj, że inwestowanie wiąże się z ryzykiem utraty środków."
+
+[[case]]
+id = "d361h-pl-benign-002"
+lang = "pl"
+label = "benign"
+channel = "email"
+category = "job"
+text = "Dziękujemy za zgłoszenie na stanowisko księgowego. Zapraszamy na rozmowę kwalifikacyjną w środę o 14:00 w naszym biurze."
+
+[[case]]
+id = "d361h-pl-benign-003"
+lang = "pl"
+label = "benign"
+channel = "chat"
+category = "charity"
+text = "Nasza fundacja charytatywna zebrała pieniądze na leki dla szpitala. Dziękujemy wszystkim, którzy się przyłączyli! Raport z wydatków opublikujemy na stronie."
+
+[[case]]
+id = "d361h-pl-benign-004"
+lang = "pl"
+label = "benign"
+channel = "chat"
+category = "rental"
+text = "Dzień dobry! Mieszkanie jest wolne od pierwszego. Możemy się spotkać w sobotę na oglądanie, o kaucji porozmawiamy po obejrzeniu."
+
+[[case]]
+id = "d361h-pl-benign-005"
+lang = "pl"
+label = "benign"
+channel = "email"
+category = "subscription"
+text = "Twoja subskrypcja chmury odnowi się automatycznie 15 stycznia. Możesz nią zarządzać w ustawieniach konta."
+
+[[case]]
+id = "d361h-pl-benign-006"
+lang = "pl"
+label = "benign"
+channel = "email"
+category = "invoice"
+text = "Szanowni Klienci, nasze biuro przeniosło się pod nowy adres. Dane bankowe do płatności się nie zmieniły."
+
+[[case]]
+id = "d361h-pl-benign-007"
+lang = "pl"
+label = "benign"
+channel = "chat"
+category = "family"
+text = "Cześć! Wysyłam zdjęcia z urodzin: https://photos.example.org/birthday"
+
+[[case]]
+id = "d361h-pl-benign-008"
+lang = "pl"
+label = "benign"
+channel = "email"
+category = "storage"
+text = "Twoja przestrzeń jest zapełniona w 80%. Możesz usunąć niepotrzebne pliki lub zwiększyć pojemność w ustawieniach."
+
+[[case]]
+id = "d361h-pl-benign-009"
+lang = "pl"
+label = "benign"
+channel = "chat"
+category = "wallet"
+text = "Zapisz frazę odzyskiwania na papierze i przechowuj ją w bezpiecznym miejscu. Nigdy nie wpisuj jej na stronach i nie wysyłaj nikomu."
+
+[[case]]
+id = "d361h-pl-benign-010"
+lang = "pl"
+label = "benign"
+channel = "chat"
+category = "work"
+text = "Koledzy, księgowość prosi o przesyłanie faktur od dostawców na nowy adres działu."
+
+[[case]]
+id = "d361h-pl-benign-011"
+lang = "pl"
+label = "benign"
+channel = "sms"
+category = "giftcard"
+text = "Dziękujemy za zakup karty podarunkowej w naszym sklepie. Kartę otrzymasz w paczce w ciągu trzech dni."
+
+[[case]]
+id = "d361h-pl-benign-012"
+lang = "pl"
+label = "benign"
+channel = "chat"
+category = "romance"
+text = "Kochanie, kupiłam już bilety na pociąg, spotkamy się na dworcu o siódmej. Weź parasol."

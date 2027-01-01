@@ -1016,6 +1016,9 @@ msgstr "Vedere i promemoria in attesa"
 msgid "Cancel a reminder"
 msgstr "Annullare un promemoria"
 
+msgid "Skip one occurrence of a repeating reminder"
+msgstr "Saltare una ripetizione di un promemoria"
+
 msgid "Undo an earlier change to the reminders"
 msgstr "Annullare una modifica precedente ai promemoria"
 

@@ -74,6 +74,18 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 RUN_THROUGH: dict[str, str] = {"tools/test_hostile_checks.py": "tools/hostile_shards.py"}
 
 NOT_A_CHECK: dict[str, str] = {
+    "tools/freeze_report.py": (
+        "reads a saved journal and says how the previous run ended (#485), off unless "
+        "enabled; ci.yml runs tools/test_freeze_report.py"
+    ),
+    "tools/shutdown_delay_report.py": (
+        "names the unit that delayed a shutdown from a saved journal (#776); ci.yml runs "
+        "tools/test_shutdown_delay_report.py"
+    ),
+    "tools/zypper_download_report.py": (
+        "checks recorded zypper download output (#1098), no unit calls it yet; "
+        "ci.yml runs tools/test_zypper_download_report.py"
+    ),
     "tools/metered_update.py": (
         "the decision rule for updates on a metered connection (#873), no unit calls it yet; ci.yml runs tools/test_metered_update_d352.py"
     ),
@@ -203,8 +215,17 @@ NOT_A_CHECK: dict[str, str] = {
         "scores SUS and UEQ-S answers from an anonymised CSV a person supplies, "
         "off unless VILNA_QUESTIONNAIRE_SCORE=1; tools/test_questionnaire_score.py tests it in ci.yml"
     ),
+    "tools/mutating_tools_report.py": (
+        "a read-only report of tools that change the system and their refusal tests, "
+        "off unless VILNA_MUTATING_TOOLS_REPORT=1; "
+        "tools/test_mutating_tools_report.py tests it in ci.yml"
+    ),
     "tools/dualboot_report.py": (
         "a report over one computer's boot tools output; its tests run in ci.yml"
+    ),
+    "tools/windows_alongside.py": (
+        "tells from recorded lsblk and blkid output whether Windows is installed alongside, "
+        "off unless VILNA_WINDOWS_ALONGSIDE=1; tools/test_windows_alongside.py tests it in ci.yml"
     ),
     "gloxi/tools/check_calibration.py": (
         "a bench tool, not a check: it counts false failures and false passes of the bench "

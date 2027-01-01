@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# An example organisation policy for agent tools (issue #638, D376). The organisation is made up.
+# Check it:  VILNA_CHECK_ORG_POLICY=1 python3 tools/check_org_policy.py tools/org_policy_example.toml
+# The schema is described in tools/check_org_policy.py. Nothing here is applied anywhere.
+
+version = 1
+org_id = "example-org"
+
+[agent_tools]
+# Reading the weather, the news and the calendar is allowed.
+allow = [
+  "org.vilna.mcp.weather.*",
+  "org.vilna.mcp.news.*",
+  "org.vilna.mcp.calendar.list_events",
+  "org.vilna.mcp.files.read",
+]
+# Changing files and reminders is allowed only after the person confirms.
+confirm = [
+  "org.vilna.mcp.files.write",
+  "org.vilna.mcp.files.create",
+  "org.vilna.mcp.reminders.set",
+]
+# Sending mail, deleting files and rolling the system back are never allowed.
+deny = [
+  "org.vilna.mcp.mail.send",
+  "org.vilna.mcp.files.delete",
+  "org.vilna.mcp.system.*",
+]

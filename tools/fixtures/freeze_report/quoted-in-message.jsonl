@@ -1,0 +1,6 @@
+{"__REALTIME_TIMESTAMP": "1798534801000000", "MESSAGE": "Linux version 6.12.0-vilna (builder@build)", "_TRANSPORT": "kernel", "SYSLOG_IDENTIFIER": "kernel"}
+{"__REALTIME_TIMESTAMP": "1798538400000000", "MESSAGE": "look at this log: kernel: Kernel panic - not syncing: Fatal exception, and then watchdog: BUG: soft lockup - CPU#0 stuck", "_COMM": "chat-app", "SYSLOG_IDENTIFIER": "chat-app", "_TRANSPORT": "stdout"}
+{"__REALTIME_TIMESTAMP": "1798538401000000", "MESSAGE": "Kernel panic - not syncing: simulated by a test program", "_COMM": "mygame", "SYSLOG_IDENTIFIER": "mygame", "_TRANSPORT": "stdout"}
+{"__REALTIME_TIMESTAMP": "1798538402000000", "MESSAGE": "panic: runtime error: index out of range", "_COMM": "helper", "SYSLOG_IDENTIFIER": "helper", "_TRANSPORT": "stdout"}
+{"__REALTIME_TIMESTAMP": "1798538500000000", "MESSAGE": "Reached target System Power Off.", "SYSLOG_IDENTIFIER": "systemd", "_COMM": "systemd", "_TRANSPORT": "journal"}
+{"__REALTIME_TIMESTAMP": "1798538501000000", "MESSAGE": "Journal stopped", "SYSLOG_IDENTIFIER": "systemd-journald", "_COMM": "systemd-journal", "_TRANSPORT": "journal"}

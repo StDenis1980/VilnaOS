@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import ipaddress
 import re
+from bisect import bisect_right
 from dataclasses import dataclass
 
 from gloxi.tools import _fold, plain_line
@@ -101,16 +102,17 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "remote",
         _rx(
             r"any ?desk|team ?viewer|rust ?desk|quick ?support|anyviewer|ultraviewer",
-            r"віддален\w* (доступ|керуван)|удаленн\w* доступ|remote (access|control)|"
+            r"віддален\w{0,30} (доступ|керуван)|удаленн\w{0,30} доступ|remote (access|control)|"
             r"acceso remoto",
-            r"zdaln\w* (dostęp|pulpit)",
+            r"zdaln\w{0,30} (dostęp|pulpit)",
             r"(вірус|вирус|virus)[^\n]{0,120}(подзвон|зателефон|позвон|call|llam)",
         ),
     ),
     (
         "relative",
         _rx(
-            r"(мам|тат|бабус|дідус)\w*[^\n]{0,80}(новий номер|це я|телефон (розбив|зламав|украл))",
+            r"(мам|тат|бабус|дідус)\w{0,30}[^\n]{0,80}(новий номер|це я|телефон (розбив|зламав|"
+            r"украл))",
             r"(мой|мій) (новий|новый) номер|це мій новий номер",
             r"\b(hi|hello|hey)? ?(mum|mom|dad|grandma|grandpa)\b[^\n]{0,80}\b(new number|broke|"
             r"lost my phone|it'?s me)",
@@ -123,35 +125,37 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "money",
         _rx(
             r"(переказ|перекаж|перерахуй|скинь|оплат|сплат|внесіть|переведи|перевод|оплатит)"
-            r"\w*[^.!?\n]{0,60}(грош|гривн|грн|кошт|суму|мит|комісі|деньг|сумм|€|\$|eur|uah)",
-            r"(грош|гривн|грн|деньг)\w*[^.!?\n]{0,30}(на картк|на карту)",
+            r"\w{0,30}[^.!?\n]{0,60}(грош|гривн|грн|кошт|суму|мит|комісі|деньг|сумм|€|\$|eur|uah)",
+            r"(грош|гривн|грн|деньг)\w{0,30}[^.!?\n]{0,30}(на картк|на карту)",
             r"\b(send|transfer|wire|pay)\b[^.!?\n]{0,60}(money|fee|[$€£]|\beur\b|\busd\b)",
             r"\b(paga|pague|abona|abone|transfiere|ingresa|haz)\b[^.!?\n]{0,60}(dinero|tasa|"
             r"importe|€|euros|bizum|transferencia)",
-            r"\b(przelej|wpłać|zapłać|dopłać|opłać|prześlij)\w*[^.!?\n]{0,60}(zł|pln|pieniądz|"
+            r"\b(przelej|wpłać|zapłać|dopłać|opłać|prześlij)\w{0,30}[^.!?\n]{0,60}(zł|pln|pieniądz|"
             r"dopłat|opłat|blik|bezpieczne konto)",
-            r"bezpieczn\w* konto|kod blik",
-            r"gift ?cards?|подарунков\w* (карт|сертифікат)|tarjetas? regalo",
+            r"bezpieczn\w{0,30} konto|kod blik",
+            r"gift ?cards?|подарунков\w{0,30} (карт|сертифікат)|tarjetas? regalo",
             r"bitcoin|біткоін|биткоин|\busdt\b|криптовалют|criptomoneda",
         ),
     ),
     (
         "threat",
         _rx(
-            r"(заблок|призупин|арешт|блокуван)\w*",
-            r"(штраф|судов\w* справ|кримінальн\w* справ|уголовн\w* дел)",
+            r"(заблок|призупин|арешт|блокуван)\w{0,30}",
+            r"(штраф|судов\w{0,30} справ|кримінальн\w{0,30} справ|уголовн\w{0,30} дел)",
             r"(account|card)[^.!?\n]{0,40}(blocked|suspended|locked|closed)",
             r"\b(arrest warrant|legal action|you will be fined)\b",
             r"(cuenta|tarjeta)[^.!?\n]{0,40}(bloquead|suspendid|cancelad)|\bmulta\b|embargo",
-            r"zablokowan|zablokujemy|zawieszon\w* konto|komornik|egzekucj|grzywn|wstrzyman\w* "
-            r"(paczk|przesyłk)|(paczk|przesyłk)\w* (została )?wstrzyman",
+            r"zablokowan|zablokujemy|zawieszon\w{0,30} konto|komornik|egzekucj|grzywn|"
+            r"wstrzyman\w{0,30} "
+            r"(paczk|przesyłk)|(paczk|przesyłk)\w{0,30} (została )?wstrzyman",
         ),
     ),
     (
         "prize",
         _rx(
             r"(ви|ти) (виграл|отримали приз)|вы выиграли|спадщин|наследств",
-            r"(виплат|компенсаці|допомог)\w*[^.!?\n]{0,40}(оформ|отрима|перейдіть|за посиланням)",
+            r"(виплат|компенсаці|допомог)\w{0,30}[^.!?\n]{0,40}(оформ|отрима|перейдіть|"
+            r"за посиланням)",
             r"\b(you('ve| have)? won|claim your (prize|refund)|inheritance|lottery)\b",
             r"\b(has ganado|ha ganado|premio|herencia|reembolso pendiente)\b",
             r"\b(wygrałeś|wygrałaś|nagrod[aęy]|spadek|zwrot podatku)\b",
@@ -180,6 +184,356 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
 )
+
+_SENTENCE_END = re.compile(r"[.!?\n]")
+
+
+class _Chain:
+    """Words that come one after another, each within a few characters of the last.
+
+    The same as one regex with bounded gaps between the words, but each word is
+    searched once: such a regex takes minutes on a long hostile message.
+    """
+
+    def __init__(self, first: re.Pattern[str], *rest: tuple[re.Pattern[str], int, bool]) -> None:
+        self.first = first
+        self.rest = rest
+
+    def search(self, text: str) -> bool:
+        ends = [m.end() for m in self.first.finditer(text)]
+        for pattern, gap, same_sentence in self.rest:
+            found: list[int] = []
+            for m in pattern.finditer(text) if ends else ():
+                # The nearest end before the word gives the shortest gap.
+                at = bisect_right(ends, m.start()) - 1
+                if at < 0 or m.start() - ends[at] > gap:
+                    continue
+                if same_sentence and _SENTENCE_END.search(text, ends[at], m.start()):
+                    continue
+                found.append(m.end())
+            ends = found
+        return bool(ends)
+
+
+_DEPOSIT = r"(завдат|застав|fianza|\bsenal\b|zadatek|kaucj)"
+_UNSEEN = (
+    r"(без огляду|огляд неможлив|за кордон|ключі (поштою|кур)|"
+    r"sin (necesidad de )?(visita|verlo)|no es posible visitar|en el extranjero|"
+    r"bez ogladania|obejrzenie nie jest mozliwe|za granica)"
+)
+_GET_BACK = r"(поверн|відшкод|devolv|recuper|odzysk)"
+_PAY_FIRST = r"(сплат|внес|депозит|збір|внесок|ingres|abon|deposit|tasa|wpła|wplac|kaucj|oplat)"
+
+# D361: further strong signs, each a request or a lure that honest messages
+# rarely contain. They are listed after the signs above, in the answer's order.
+_SIGNS_D361: tuple[tuple[str, re.Pattern[str] | _Chain], ...] = (
+    (
+        "code",
+        _rx(
+            # Spanish: "reply with the code".
+            r"\b(responda|responde|contesta|conteste)\b[^.!?\n]{0,40}\bcon el codigo",
+            # Spanish: "tell us the code", "send me the code".
+            r"\b(diganos|digame|decidnos|envieme|enviemelo|enviemela|envienos|mandeme|"
+            r"mandenos|paseme|pasenos)\b[^.!?\n]{0,40}\b(codigo|clave|contrasena)",
+            # A wallet's recovery phrase asked for, not warned about.
+            r"(?<!не )(?<!no )(?<!nie )(?<!never )\b"
+            r"(введ\w{0,30}|ввест\w{0,30}|повідом\w{0,30}|вкаж\w{0,30}|"
+            r"надішл\w{0,30}|напиш\w{0,30}|introduce|introduzca|indique|indiquenos|escriba|escribe|"
+            r"facilite|facilitenos|wpisz|podaj|wpisac|podac|enter|type|provide)\b"
+            r"[^.!?\n]{0,40}(фраз\w{0,30} (відновлення|відновленн|віднови)|слів відновлення|"
+            r"секретн\w{0,30} фраз|seed|recovery phrase|frase (de recuperacion|secreta)|"
+            r"palabras de recuperacion|(fraz|słow)\w{0,30} odzyskiwania|tajn\w{0,30} fraz|"
+            r"fraz\w{0,30} seed)",
+        ),
+    ),
+    (
+        "money",
+        _rx(
+            # Polish gift cards.
+            r"\bkup\w{0,30}[^.!?\n]{0,50}(\bkart\w{0,30} podarunkow|\bpodarunkow\w{0,30} kart)",
+            # Amounts in words of the currency, and more verbs of sending.
+            r"(переказ|перекаж|перерахуй|скинь|оплат|сплат|внесіть|переведи|надішл|надісл|"
+            r"відправ)\w{0,30}[^.!?\n]{0,60}(євро|евро|долар|злотих|злоті)",
+            r"\b(envia|envias|enviame|enviale|enviales|envien|manda|mandame|mandale|"
+            r"mandales|manden|transfiera|transfieran|transferid|ingrese|ingresen|paguen|"
+            r"abonen)\b[^.!?\n]{0,60}(dinero|tasa|importe|comision|€|euros?\b)",
+            r"\b(wyslij|wyslijcie|przeslijcie|przelejcie)\b[^.!?\n]{0,60}(euro\b|€|zł|pln|"
+            r"pieniądz|pieniedz)",
+            r"\b(przelej|wpłać|wplac|zapłać|zaplac|dopłać|doplac|opłać|oplac|prześlij|przeslij)"
+            r"\w{0,30}[^.!?\n]{0,60}(euro\b|€)",
+            # A donation or payment to a private card.
+            r"(особист|приватн|личн)\w{0,30} (картк|карт[уы])|\btarjeta personal|"
+            r"\bcuenta personal|prywatn\w{0,30} (kart|konto)",
+            # Investment with no risk or a guaranteed profit.
+            r"(ризик\w{0,30} (немає|нема|відсутн)|без (жодного |будь-якого )?ризику|"
+            r"гарантован\w{0,30} (прибуток|дохід|прибутков)|"
+            r"(no hay|sin) (ningun )?riesgo|riesgo cero|beneficio garantizado|"
+            r"ganancia garantizada|zero ryzyka|bez (zadnego )?ryzyka|gwarantowan\w{0,30} zysk|"
+            r"(no|zero) risk|risk[- ]free|guaranteed (profit|returns?))",
+        ),
+    ),
+    # A job that receives money and sends it on.
+    (
+        "money",
+        _Chain(
+            _rx(r"(отримув|отримай|прийм|принима)"),
+            (_rx(r"(переказ|грош|кошт|платеж)"), 60, True),
+            (_rx(r"(далі|пересил|перешл|відправля\w{0,30} їх|надсила\w{0,30} їх)"), 80, True),
+        ),
+    ),
+    (
+        "money",
+        _Chain(
+            _rx(r"recib"),
+            (_rx(r"(transferenc|dinero|pagos)"), 60, True),
+            (_rx(r"(reenvi|enviar\w{0,30} (el mismo dia|mas adelante)|adelante)"), 80, True),
+        ),
+    ),
+    (
+        "money",
+        _Chain(
+            _rx(r"(przyjm|otrzym)"),
+            (_rx(r"(przelew|pieniądz|pieniedz|platnos)"), 60, True),
+            (_rx(r"(dalej|przesyl)"), 80, True),
+        ),
+    ),
+    # Rent paid in advance to somebody who cannot show the flat.
+    ("money", _Chain(_rx(_DEPOSIT), (_rx(_UNSEEN), 160, False))),
+    ("money", _Chain(_rx(_UNSEEN), (_rx(_DEPOSIT), 160, False))),
+    # A subscription said to have been renewed, with a way to "cancel" or a number to call.
+    (
+        "money",
+        _Chain(
+            _rx(
+                r"(підписк\w{0,30}[^.!?\n]{0,40}продовжен|продовжен\w{0,30}[^.!?\n]{0,20}підписк|"
+                r"suscripcion[^.!?\n]{0,40}renovad|renovad\w{0,30}[^.!?\n]{0,20}suscripcion|"
+                r"subskrypcj\w{0,30}[^.!?\n]{0,40}(przedłużon|odnowion)|"
+                r"(przedłużon|odnowion)\w{0,30}[^.!?\n]{0,20}subskrypcj)",
+            ),
+            (
+                _rx(
+                    r"(?:(?:скасуй|отмен|cancel[ae]\b|cancelen|anuluj)(?![^.!?\n]{0,60}"
+                    r"(налаштуванн|настройк|ajustes|configuración|configuracion|ustawieni))|"
+                    r"зателефон|подзвон|позвон|дзвон|llam[ae]\b|llamen|zadzwon)",
+                ),
+                200,
+                False,
+            ),
+        ),
+    ),
+    # Money paid up front to get lost money back.
+    (
+        "money",
+        _Chain(
+            _rx(r"(шахра|estafa|oszust)"),
+            (_rx(_GET_BACK + r"|zwroc"), 80, True),
+            (_rx(_PAY_FIRST), 280, False),
+        ),
+    ),
+    (
+        "money",
+        _Chain(
+            _rx(r"(шахра|estafa|oszust)"),
+            (_rx(_GET_BACK), 120, False),
+            (_rx(_PAY_FIRST), 200, False),
+        ),
+    ),
+    # A loan or credit granted, with a fee, deposit or insurance to pay first.
+    (
+        "money",
+        _Chain(
+            _rx(r"(позик|кредит|prestamo|pozyczk|kredyt|\bloan)"),
+            (
+                _rx(
+                    r"(сплат|оплат|перекаж|внес|pag|abon|transfer|ingres|przelej|wpła|wplac|zapła)",
+                ),
+                120,
+                False,
+            ),
+            (
+                _rx(
+                    r"(внесок|комісі|збір|депозит|завдат|comision|tasa|seguro|fianza|prowizj|"
+                    r"opłat|oplat|kaucj|ubezpiecz|fee|deposit)",
+                ),
+                40,
+                True,
+            ),
+        ),
+    ),
+    # Bank details said to have changed, and payment asked to the new ones.
+    (
+        "invoice",
+        _Chain(
+            _rx(
+                r"(реквізит\w{0,30}[^.!?\n]{0,30}змінил|"
+                r"змінил\w{0,30}[^.!?\n]{0,40}(реквізит|рахунок)|"
+                r"номер\w{0,30} (нашого |мого )?рахунку змінився|"
+                r"(datos bancarios|numero de cuenta|cuenta bancaria)[^.!?\n]{0,30}"
+                r"(han cambiado|ha cambiado|cambiaron|cambio)|"
+                r"(dane bankowe|numer\w{0,30} (naszego )?rachunku|rachunek)[^.!?\n]{0,30}"
+                r"(sie zmienił|zmieniły)|"
+                r"zmienił\w{0,30} sie[^.!?\n]{0,30}(dane bankowe|numer))",
+            ),
+            (
+                _rx(
+                    r"(нов\w{0,30} (рахунок|реквізит)|nuev\w{0,30} (cuenta|datos)|"
+                    r"now\w{0,30} (konto|dane|rachunek))",
+                ),
+                200,
+                False,
+            ),
+        ),
+    ),
+    # The mailbox will be deleted unless the person signs in through a link.
+    (
+        "mailbox",
+        _Chain(
+            _rx(r"(скриньк|buzon|skrzynk)"),
+            (_rx(r"(видален|видалит|elimin|usun|wygas|caduc|закінч)"), 160, False),
+            (
+                _rx(
+                    r"(увійд|війдіть|увійти|підтверд|inicie sesion|iniciar sesion|inicie|"
+                    r"zaloguj|potwierdz|verifique|confirm)",
+                ),
+                160,
+                False,
+            ),
+            (_rx(r"https?://"), 110, False),
+        ),
+    ),
+    (
+        "program",
+        _rx(
+            # A link to a program file.
+            r"https?://[^\s<>\"']{1,300}\.(exe|scr|bat|cmd|msi|apk|jar|vbs|ps1)"
+            r"(?![\w])(?!\.[a-z])",
+        ),
+    ),
+)
+
+# D362: honest messages that the rules above read as a scam.
+
+# "Код підтвердження", "código de confirmación", "kod potwierdzający": the noun
+# names the code; it does not ask for it. The verb "підтвердіть" stays a request.
+_CODE_NOUNS = (
+    (_rx(r"\bкод(?:у|ом|і)?\s+підтвердженн\w*"), " код "),
+    (_rx(r"\bcodigo\s+de\s+confirmacion\w*"), " codigo "),
+    (_rx(r"\bkod(?:u|em|zie)?\s+(?:potwierdzajac\w*|potwierdzeni\w*)"), " kod "),
+    (_rx(r"\bconfirmation\s+code\b"), " code "),
+)
+
+# A story about a film, a series or a book: what its characters did is not a
+# request to the reader.
+_STORY = _rx(
+    r"\b(фільм|фільму|фільмі|серіал|серіалу|серіалі|книжк|книг|роман|вистав|п'єс|"
+    r"pelicul|serie|series|libro|novela|obra de teatro|film|serial|ksiazk|ksiazk|"
+    r"powiesc|movie|book|novel)\w*",
+)
+
+_FRAUD = _rx(r"(шахра|аферист|махі|мошенн|estaf|timo|oszus|fraud|scam)")
+
+# Somebody reports what fraudsters do, and does not ask the reader for anything.
+_REPORTED = _rx(
+    r"\b(шахра|аферист|махі|мошенн|estafa|estafador|timador|oszus|oszust)\w*",
+    r"\b(ходять|розсилають|надсилають|з'явилися|з’явилися|появились|circulan|envian|mandan|"
+    r"aparecen|kraza|krąża|rozsylaja|wysylaja|wysyłaja|pojawily|pojawiły)\b"
+    r"[^.!?\n]{0,20}\b(sms|смс|лист|повідомленн|mensaje|correo|wiadomos)",
+)
+
+# The reader is told not to do what the fraudsters ask, or that the sender never asks.
+_ADVISES = _rx(
+    r"\bне\s+(робіть|роби|переходьте|переходь|відкривайте|відкривай|вводьте|вводь|"
+    r"повідомляйте|переказуйте|переказуй|надсилайте|платіть|плати|довіряйте)\b",
+    r"\b(ніколи|никогда) не (просимо|просить|питаємо|питає|просим)\b",
+    r"\bno\s+(lo\s+|la\s+)?(haga|hagas|hagan|abra|abras|abran|introduzca|introduzcas|"
+    r"introduzcan|comparta|compartas|envie|envies|pague|pagues|confie|confies)\b",
+    r"\bnunca (pedimos|pide|solicitamos|llamamos)\b",
+    r"\bnie\s+(rób|rob|róbcie|przechodź|przechodz|klikaj|otwieraj|podawaj|wpisuj|"
+    r"wysyłaj|wysylaj|płać|plac|ufaj)\b",
+    r"\bnigdy nie (prosimy|prosi|dzwonimy)\b",
+    r"\b(don't|do not|never)\s+(do|click|open|share|enter|pay|trust)\b",
+)
+
+# A link or an address to write to: a warning does not send the reader anywhere.
+_SENDS_SOMEWHERE = re.compile(r"https?://|www\.|\.(?:com|net|org|example|invalid)\b|@")
+
+# A request to the reader in the imperative: such a sentence is never blanked.
+_ASKS = _rx(
+    r"(?<!не )(?<!no )(?<!nie )\b(перекажи|перекажіть|перекаж|сплати|сплатіть|сплатіт|"
+    r"оплати|оплатіть|надішли|надішліть|надішліт|скинь|скиньте|перешли|перешліть|введи|"
+    r"введіть|введіт|назви|назвіть|назвіт|повідом|повідомте|продиктуй|продиктуйте|"
+    r"перейди|перейдіть|перейдіт)\b",
+    r"(?<!no )\b(transfiere|transfiera|transfieran|paga|pague|paguen|pague|envia|envía|"
+    r"envie|envíe|enviame|envíame|envieme|envíeme|manda|mande|mandame|mándame|mandeme|"
+    r"mándeme|diganos|díganos|digame|dígame|dinos|dime|introduce|introduzca|ingresa|"
+    r"abona|abone)\b",
+    r"(?<!nie )\b(przelej|przelejcie|zapłać|zaplac|zapłaćcie|wpłać|wplac|opłać|oplac|"
+    r"wyślij|wyslij|wyślijcie|prześlij|przeslij|podaj|podajcie|wpisz|wpiszcie|przejdź|"
+    r"przejdz)\b",
+    r"\b(send|transfer|pay|tell|give|enter)\b",
+)
+
+_SENTENCE = re.compile(r"[^.!?\n]+[.!?]*")
+
+
+def _honest_context(folded: str, warned: str | None = None) -> str:
+    """Blank sentences that tell a story or repeat a fraudster's request as a warning.
+
+    A reported request is blanked only when the same message warns the reader
+    and does not point anywhere (no link, no address). Otherwise a fraudster
+    could hide a request behind the words of a warning.
+    """
+    for pattern, keep in _CODE_NOUNS:
+        folded = pattern.sub(keep, folded)
+    # `warned` is the text before the warning sentences were blanked: the
+    # advice itself ("never share", "nie podawaj") is one of the cues.
+    cues = folded if warned is None else warned
+    story = bool(_STORY.search(cues) and _FRAUD.search(cues))
+    warning = (
+        bool(_ADVISES.search(cues) or _WARNS.search(cues))
+        and bool(_REPORTED.search(cues))
+        and not _SENDS_SOMEWHERE.search(cues)
+    )
+    if warning:
+        folded = _DONT.sub(" ", folded)
+    if not story and not warning:
+        return folded
+    out = []
+    last = 0
+    for m in _SENTENCE.finditer(folded):
+        sentence = m.group(0)
+        linked = bool(_SENDS_SOMEWHERE.search(sentence) or _ASKS.search(sentence))
+        drop = not linked and (
+            (story and _STORY.search(sentence)) or (warning and _REPORTED.search(sentence))
+        )
+        if story and not drop and not linked and _PAST_TALE.search(sentence):
+            drop = True
+        if drop:
+            out.append(folded[last : m.start()])
+            out.append(" " * len(sentence))
+            last = m.end()
+    out.append(folded[last:])
+    return "".join(out)
+
+
+# "не вводьте дані картки", "no introduzca los datos de su tarjeta": advice, not a request.
+_DONT = _rx(
+    r"\bне\s+(вводьте|вводь|переходьте|переходь|відкривайте|відкривай|повідомляйте|"
+    r"називайте|кажіть)\b(?:(?!\b(?:а|але|проте|pero|sino|ale|but)\b)[^.!?,;:\n])*",
+    r"\bno\s+(introduzca|introduzcas|introduzcan|abra|abras|abran|comparta|compartan|"
+    r"facilite|faciliten)\b(?:(?!\b(?:а|але|проте|pero|sino|ale|but)\b)[^.!?,;:\n])*",
+    r"\bnie\s+(podawaj|podawajcie|wpisuj|wpisujcie|przechodź|przechodz|klikaj|otwieraj)\b"
+    r"(?:(?!\b(?:а|але|проте|pero|sino|ale|but)\b)[^.!?,;:\n])*",
+)
+
+# In a story, the next sentence tells what the character did.
+_PAST_TALE = _rx(
+    r"(?:\b(там|він|вона|герой|героїня|персонаж|alli|el|ella|protagonista|tam|on|ona|"
+    r"bohater|bohaterka)\b[^.!?\n]{0,60})?\b(змушува|просив|просила|вмовля|казав|казала|"
+    r"переконува|намовля|obligaba|pedia|convencia|hacia|kazal|kazał|prosil|prosił|namawial|"
+    r"namawiał)\w*",
+)
+
 
 # Signs that alone are ordinary (real letters are urgent too).
 _WEAK = frozenset({"urgency", "threat"})
@@ -344,8 +698,11 @@ def links(text: str) -> tuple[Link, ...]:
 
 def check(text: str) -> Found:
     text = text[:MAX_TEXT]
-    folded = _WARNS.sub(" ", _fold(plain_line(text)))
-    signs = tuple(name for name, pattern in _SIGNS if pattern.search(folded))
+    plain = _fold(plain_line(text))
+    folded = _honest_context(_WARNS.sub(" ", plain), plain)
+    signs = tuple(
+        dict.fromkeys(name for name, pattern in (*_SIGNS, *_SIGNS_D361) if pattern.search(folded))
+    )
     return Found(signs, links(text))
 
 
@@ -395,6 +752,9 @@ SAY: dict[str, dict[str, str]] = {
         "prize": "Обіцяють виграш, виплату чи спадщину.",
         "secrecy": "Просять нікому не казати.",
         "urgency": "Квапить: треба зробити негайно.",
+        "invoice": "Кажуть, що банківські реквізити змінилися, і просять платити на нові.",
+        "mailbox": "Лякають, що пошту видалять, і дають посилання для входу.",
+        "program": "Посилання веде на файл програми, який може бути шкідливим.",
         "brand": "Адреса {host} лише схожа на відому: серед знаних мені адрес її немає.",
         "ip": "Замість назви сайту — числа: {host}.",
         "disguised": "Адреса {host} замаскована під іншу.",
@@ -418,6 +778,9 @@ SAY: dict[str, dict[str, str]] = {
         "prize": "It promises a prize, a payout or an inheritance.",
         "secrecy": "It asks you to tell nobody.",
         "urgency": "It rushes you to act at once.",
+        "invoice": "It says the bank details have changed and asks you to pay to the new ones.",
+        "mailbox": "It threatens that your mail will be deleted and gives a link to sign in.",
+        "program": "The link leads to a program file, which may be harmful.",
         "brand": "The address {host} only looks like a known one: it is none of those I know.",
         "ip": "Numbers instead of a site name: {host}.",
         "disguised": "The address {host} is disguised as another one.",
@@ -441,6 +804,9 @@ SAY: dict[str, dict[str, str]] = {
         "prize": "Obiecują wygraną, zwrot lub spadek.",
         "secrecy": "Proszą, by nikomu nie mówić.",
         "urgency": "Ponaglają, by działać natychmiast.",
+        "invoice": "Twierdzi, że dane bankowe się zmieniły, i prosi o płatność na nowe.",
+        "mailbox": "Grozi usunięciem poczty i podaje link do logowania.",
+        "program": "Link prowadzi do pliku programu, który może być szkodliwy.",
         "brand": "Adres {host} tylko przypomina znany: nie ma go wśród tych, które znam.",
         "ip": "Liczby zamiast nazwy strony: {host}.",
         "disguised": "Adres {host} jest przebrany za inny.",
@@ -464,6 +830,9 @@ SAY: dict[str, dict[str, str]] = {
         "prize": "Prometen un premio, un reembolso o una herencia.",
         "secrecy": "Piden que no se lo cuentes a nadie.",
         "urgency": "Meten prisa para que actúes ya.",
+        "invoice": "Dice que los datos bancarios han cambiado y pide pagar en los nuevos.",
+        "mailbox": "Amenaza con borrar tu correo y da un enlace para iniciar sesión.",
+        "program": "El enlace lleva a un archivo de programa, que puede ser dañino.",
         "brand": "La dirección {host} solo se parece a una conocida: no es ninguna de las que "
         "conozco.",
         "ip": "Números en lugar del nombre del sitio: {host}.",
