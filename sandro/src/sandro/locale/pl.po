@@ -1056,6 +1056,9 @@ msgstr "Zobacz oczekujące przypomnienia"
 msgid "Cancel a reminder"
 msgstr "Anuluj przypomnienie"
 
+msgid "Skip one occurrence of a repeating reminder"
+msgstr "Pomiń jedno powtórzenie przypomnienia"
+
 msgid "Undo an earlier change to the reminders"
 msgstr "Cofnij wcześniejszą zmianę przypomnień"
 

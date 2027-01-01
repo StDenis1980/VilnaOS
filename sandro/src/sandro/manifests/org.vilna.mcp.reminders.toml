@@ -27,6 +27,11 @@ level = "R2"
 summary = "Cancel a reminder"
 undoable = true
 
+[operations.skip]
+level = "R2"
+summary = "Skip one occurrence of a repeating reminder"
+undoable = true
+
 [operations.restore]
 level = "R2"
 summary = "Undo an earlier change to the reminders"

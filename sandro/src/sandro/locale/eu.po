@@ -1057,6 +1057,9 @@ msgstr "Ikusi zain dauden abisuak"
 msgid "Cancel a reminder"
 msgstr "Bertan behera utzi abisu bat"
 
+msgid "Skip one occurrence of a repeating reminder"
+msgstr "Saltatu oroigarri errepikari baten aldi bat"
+
 msgid "Undo an earlier change to the reminders"
 msgstr "Desegin abisuetan egindako aurreko aldaketa bat"
 
