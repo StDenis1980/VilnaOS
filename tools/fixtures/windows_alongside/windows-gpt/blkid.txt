@@ -1,0 +1,2 @@
+/dev/nvme0n1p1: LABEL="SYSTEM" UUID="A1B2-C3D4" TYPE="vfat" PARTLABEL="EFI system partition"
+/dev/nvme0n1p3: LABEL="Windows" UUID="1A2B3C4D5E6F7081" TYPE="ntfs" PARTLABEL="Basic data partition"

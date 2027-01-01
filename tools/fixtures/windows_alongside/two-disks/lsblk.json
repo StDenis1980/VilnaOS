@@ -1,0 +1,90 @@
+{
+  "blockdevices": [
+    {
+      "name": "nvme0n1",
+      "type": "disk",
+      "size": 549755813888,
+      "tran": "nvme",
+      "rm": false,
+      "hotplug": false,
+      "pttype": "gpt",
+      "serial": "DEMO-SER-0010",
+      "model": "Demo Disk",
+      "children": [
+        {
+          "name": "nvme0n1p1",
+          "type": "part",
+          "size": 1073741824,
+          "fstype": "vfat",
+          "parttype": "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+          "label": "EFI",
+          "uuid": "0718-293A",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "nvme0n1p2",
+          "type": "part",
+          "size": 536870912000,
+          "fstype": "btrfs",
+          "parttype": "4f68bce3-e8cd-4db1-96e7-fbcaf984b709",
+          "label": "vilna",
+          "uuid": "88888888-9999-aaaa-bbbb-cccccccccccc",
+          "mountpoints": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sda",
+      "type": "disk",
+      "size": 1073741824000,
+      "tran": "sata",
+      "rm": false,
+      "hotplug": false,
+      "pttype": "gpt",
+      "serial": "DEMO-SER-0011",
+      "model": "Demo Disk",
+      "children": [
+        {
+          "name": "sda1",
+          "type": "part",
+          "size": 104857600,
+          "fstype": "vfat",
+          "parttype": "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+          "label": "SYSTEM",
+          "partlabel": "EFI system partition",
+          "uuid": "1829-3A4B",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda2",
+          "type": "part",
+          "size": 16777216,
+          "fstype": null,
+          "parttype": "e3c9e316-0b5c-4db8-817d-f92df00215ae",
+          "partlabel": "Microsoft reserved partition",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda3",
+          "type": "part",
+          "size": 1063004405760,
+          "fstype": "ntfs",
+          "parttype": "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7",
+          "partlabel": "Basic data partition",
+          "uuid": "9203142536475869",
+          "mountpoints": [
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}

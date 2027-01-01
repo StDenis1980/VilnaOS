@@ -1,0 +1,56 @@
+{
+  "blockdevices": [
+    {
+      "name": "nvme0n1",
+      "type": "disk",
+      "size": 549755813888,
+      "tran": "nvme",
+      "rm": false,
+      "hotplug": false,
+      "pttype": null,
+      "serial": "DEMO-SER-0012",
+      "model": "Demo Disk",
+      "children": [
+        {
+          "name": "nvme0n1p1",
+          "type": "part",
+          "size": 104857600,
+          "fstype": "vfat",
+          "uuid": "293A-4B5C",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "nvme0n1p2",
+          "type": "part",
+          "size": 16777216,
+          "fstype": null,
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "nvme0n1p3",
+          "type": "part",
+          "size": 429496729600,
+          "fstype": "ntfs",
+          "uuid": "0314253647586970",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "nvme0n1p4",
+          "type": "part",
+          "size": 107374182400,
+          "fstype": "btrfs",
+          "uuid": "99999999-aaaa-bbbb-cccc-dddddddddddd",
+          "mountpoints": [
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}

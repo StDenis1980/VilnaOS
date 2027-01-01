@@ -1,0 +1,1 @@
+/dev/sdb1: LABEL="Olena photos" UUID="4D5E6F7081920314" TYPE="ntfs"

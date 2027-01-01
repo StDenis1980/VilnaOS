@@ -1,0 +1,42 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "type": "disk",
+      "size": 137438953472,
+      "tran": "sata",
+      "rm": false,
+      "hotplug": false,
+      "pttype": "gpt",
+      "serial": "DEMO-SER-0017",
+      "model": "Demo Disk",
+      "children": [
+        {
+          "name": "sda1",
+          "type": "part",
+          "size": 104857600,
+          "fstype": "vfat",
+          "parttype": "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+          "label": "SYSTEM",
+          "partlabel": "EFI system partition",
+          "uuid": "6D7E-8F90",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda2",
+          "type": "part",
+          "size": 128849018880,
+          "fstype": "ntfs",
+          "parttype": "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7",
+          "partlabel": "Basic data partition",
+          "uuid": "5869708192031425",
+          "mountpoints": [
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}

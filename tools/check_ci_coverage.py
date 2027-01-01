@@ -210,6 +210,10 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/dualboot_report.py": (
         "a report over one computer's boot tools output; its tests run in ci.yml"
     ),
+    "tools/windows_alongside.py": (
+        "tells from recorded lsblk and blkid output whether Windows is installed alongside, "
+        "off unless VILNA_WINDOWS_ALONGSIDE=1; tools/test_windows_alongside.py tests it in ci.yml"
+    ),
     "gloxi/tools/check_calibration.py": (
         "a bench tool, not a check: it counts false failures and false passes of the bench "
         "checks on made-up good and bad answers, run by hand after a change of the bench "
