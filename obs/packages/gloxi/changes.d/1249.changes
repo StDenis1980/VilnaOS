@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 14:05:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A question about a number in a pasted text is answered by the model, not
+  with the number "computed" from itself (VilnaOS #1184).
+
