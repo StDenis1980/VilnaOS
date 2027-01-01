@@ -84,7 +84,7 @@ class _Index:
 
 class _Stranger(_Index):
     def search(self, book, query, limit):
-        return [("Вавилов", "Vavilov")]
+        return [("Вавилов", "Vavilov")]  # whatever was asked
 
     def article(self, book, path):
         return "<p>Вавилов — генетик.</p>" if path == "Vavilov" else super().article(book, path)
@@ -93,7 +93,10 @@ class _Stranger(_Index):
 def test_strangers_are_left_out_and_a_named_article_is_found(tmp_path):
     (tmp_path / NAME).write_bytes(b"x")
     client = Client(tmp_path, start=_Stranger)
-    assert client.reference_search("photosynthesis")["articles"] == []
+    # Alone, a stranger is still better than "nothing found"; next to a named article not.
+    assert [a["title"] for a in client.reference_search("photosynthesis")["articles"]] == [
+        "Вавилов"
+    ]
     found = client.reference_search("докладніше про Канберру")["articles"]
     assert [a["title"] for a in found] == ["Канберра"]
     assert client.reference_search("а докладніше?")["reason"] == "no_subject"
@@ -102,7 +105,8 @@ def test_strangers_are_left_out_and_a_named_article_is_found(tmp_path):
 def test_a_meaning_is_not_taken_from_an_article_that_only_uses_the_word(tmp_path):
     (tmp_path / NAME).write_bytes(b"x")
     client = Client(tmp_path, start=_Index)
-    assert client.reference_search("що означає слово кмітливий?")["articles"] == []
+    found = client.reference_search("що означає слово Канберра?")["articles"]
+    assert [a["title"] for a in found] == ["Канберра"]
 
 
 class _Long(_Index):

@@ -251,6 +251,7 @@ class Client:
             hits = _misspelt(reader, texts, query) + hits
         out: list[dict] = []
         seen: set[tuple[tuple[str, str], str]] = set()  # titles and beginnings
+        spare: dict | None = None  # the first stranger, if nothing else is left
         for book, title, path, page in hits:
             named = bool(page)  # its title is the query itself
             if len(out) >= limit:
@@ -263,27 +264,29 @@ class Client:
             body = text.plain(page, FIRST_CHARS if not out else NEXT_CHARS)
             if more:  # the passage after the one already given
                 given = body.removesuffix("…")
-                body = text.plain(page, FIRST_CHARS + MORE_CHARS)[len(given) :].strip()
-                if not body:  # nothing follows: not another article instead
-                    break
+                rest = text.plain(page, FIRST_CHARS + MORE_CHARS)[len(given) :].strip()
+                body = rest or body  # nothing follows: the passage again, not "nothing"
             # A redirect (another name of the same article) is not a second source.
             if not body or (book.key, body[:200]) in seen:
                 continue
+            seen.add((book.key, body[:200]))
+            page_name = urllib.parse.quote(title.replace(" ", "_"))
+            article = {
+                "title": title,
+                "source": book.title,
+                "lang": book.lang,
+                "licence": library.LICENCE,
+                "snapshot": book.snapshot,
+                "url": f"https://{book.host}/wiki/{page_name}",
+                "text": body,
+            }
             if not named and not _about(
                 stems, title, "" if meaning else body[: OPENING if single else None]
             ):
+                spare = spare or article
                 continue
-            seen.add((book.key, body[:200]))
-            page_name = urllib.parse.quote(title.replace(" ", "_"))
-            out.append(
-                {
-                    "title": title,
-                    "source": book.title,
-                    "lang": book.lang,
-                    "licence": library.LICENCE,
-                    "snapshot": book.snapshot,
-                    "url": f"https://{book.host}/wiki/{page_name}",
-                    "text": body,
-                }
-            )
+            out.append(article)
+        # Rather a neighbouring article than "nothing found" (KLX 1.01.2027).
+        if not out and spare:
+            out.append(spare)
         return out

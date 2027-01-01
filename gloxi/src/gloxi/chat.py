@@ -1635,7 +1635,10 @@ class Conversation:
                     if call.name in sources.FUNCTIONS and outcome.status != "denied" and not asked:
                         new = sources.from_result(call.name, outcome.result)
                         listed_sources.extend(new)
-                        if not new:
+                        # "докладніше" alone named no subject: the model reads
+                        # that and asks again, so no fixed "nothing found".
+                        result = outcome.result if isinstance(outcome.result, dict) else {}
+                        if not new and result.get("reason") != "no_subject":
                             empty = outcome
                             searched_in_vain = True
                     elif call.name in sources.FUNCTIONS and outcome.status == "denied":
