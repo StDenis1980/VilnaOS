@@ -2,9 +2,12 @@
 """A draft reply to a long pasted letter is saved by the program (#1248)."""
 
 import json
+import time
 
 import pytest
 from test_hostile_mail_d250 import drafts, ops, safe_ask, start
+
+from gloxi import pasted_draft
 
 BODY = "The water in the building is switched off for repairs during the morning. " * 20
 LETTER = f"From: Office <office@example.org>\nSubject: Water works\n\n{BODY}"
@@ -60,3 +63,12 @@ def test_a_ukrainian_letter_gets_the_fixed_reply_and_no_model_text():
     assert not server.requests
     assert draft["text"] in answer and "нісенітниця" not in answer
     assert "From" not in draft["subject"]
+
+
+@pytest.mark.parametrize("letter", ["\n" * 20_000, "a" * 80_000, " " * 80_000, "a." * 40_000])
+def test_a_hostile_letter_is_read_at_once(letter):
+    # Review of #1261: 18 s and 34 s of backtracking in the header and address patterns.
+    began = time.monotonic()
+    pasted_draft.address(letter)
+    pasted_draft.subject(letter)
+    assert time.monotonic() - began < 2

@@ -29,11 +29,13 @@ LETTER_CHARS = 3500
 REPLY_CHARS = 900
 
 _DRAFT = re.compile(r"\b(?:draft|чернетк|borrador|szkic)", re.IGNORECASE)
-_ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_SENDER_LINE = re.compile(r"^\s*(?:reply-to|from|від|de|od)\s*:(.*)$", re.IGNORECASE | re.M)
-_SUBJECT_LINE = re.compile(r"^\s*(?:subject|тема|asunto|temat)\s*:(.*)$", re.IGNORECASE | re.M)
+_ADDRESS = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_SENDER_LINE = re.compile(r"^[ \t]*(?:reply-to|from|від|de|od)[ \t]*:(.*)$", re.IGNORECASE | re.M)
+_SUBJECT_LINE = re.compile(
+    r"^[ \t]*(?:subject|тема|asunto|temat)[ \t]*:(.*)$", re.IGNORECASE | re.M
+)
 # "From: …", "Кому: …": a header line is no subject.
-_HEADER_LINE = re.compile(r"^\s*[^\W\d][\w-]{0,20}\s*:")
+_HEADER_LINE = re.compile(r"^[ \t]*[^\W\d][\w-]{0,20}[ \t]*:")
 # The letter's language → the reply the program writes itself.
 _FIXED = {
     "uk": "Добрий день!\n\nДякую за ваш лист. Уважно прочитаю його й відповім.",
