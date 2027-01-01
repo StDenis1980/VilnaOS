@@ -19,11 +19,7 @@ You need the path of `vilna-agent-bridge`. It is in the package of the same name
 command -v vilna-agent-bridge
 ```
 
-If it prints nothing, install the package and restart the computer:
-
-```sh
-sudo transactional-update pkg install vilna-agent-bridge
-```
+If it prints nothing, install the package with `sudo transactional-update pkg install vilna-agent-bridge` and restart the computer.
 
 Below, `/path/to/vilna-agent-bridge` stands for that path. The configuration has no token, key or password: Sandro, not the agent, works out which program is asking.
 

@@ -19,11 +19,7 @@
 command -v vilna-agent-bridge
 ```
 
-Якщо команда нічого не виводить, встановіть пакет і перезавантажте комп'ютер:
-
-```sh
-sudo transactional-update pkg install vilna-agent-bridge
-```
+Якщо команда нічого не виводить, встановіть пакет командою `sudo transactional-update pkg install vilna-agent-bridge` і перезавантажте комп'ютер.
 
 Далі `/path/to/vilna-agent-bridge` означає цей шлях. У конфігурації немає ні токена, ні ключа, ні пароля: хто саме питає, визначає Sandro, а не агент.
 

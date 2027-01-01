@@ -19,11 +19,7 @@ Necesitas la ruta de `vilna-agent-bridge`. El programa está en el paquete del m
 command -v vilna-agent-bridge
 ```
 
-Si no muestra nada, instala el paquete y reinicia el ordenador:
-
-```sh
-sudo transactional-update pkg install vilna-agent-bridge
-```
+Si no muestra nada, instala el paquete con `sudo transactional-update pkg install vilna-agent-bridge` y reinicia el ordenador.
 
 Abajo, `/path/to/vilna-agent-bridge` representa esa ruta. La configuración no lleva token, clave ni contraseña: es Sandro, no el agente, quien averigua qué programa pregunta.
 
