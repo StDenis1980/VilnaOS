@@ -265,7 +265,7 @@ def test_a_window_that_closes_meanwhile_gets_it_next_time(tmp_path):
     programs = Tools({"status": GOOD_BACKUP, "hardware_health": {}})
 
     class Closing(Notes):
-        def finish_answer(self):
+        def finish_answer(self, quiet=False):
             self.clients = False
 
     view = Closing()
@@ -273,7 +273,7 @@ def test_a_window_that_closes_meanwhile_gets_it_next_time(tmp_path):
     assert not deliver_schedule(svc, store, datetime(2026, 12, 21, 8, 5))
     assert store.load()["last"] is None
     view.clients = True
-    view.finish_answer = lambda: None
+    view.finish_answer = lambda quiet: None
     assert deliver_schedule(svc, store, datetime(2026, 12, 21, 8, 6))
     assert store.load()["last"] == datetime(2026, 12, 21).date()
 

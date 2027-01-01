@@ -203,8 +203,9 @@ class EventView:
     def show_origin(self, text: str) -> None:
         self._event("answer_origin", text=text)
 
-    def finish_answer(self) -> None:
-        self._event("finish_answer")
+    def finish_answer(self, quiet: bool = False) -> None:
+        # quiet: nobody asked for it just now, so it is not read aloud.
+        self._event("finish_answer", **({"quiet": True} if quiet else {}))
 
     def show_error(self, text: str) -> None:
         self._event("error", text=text)
@@ -815,7 +816,7 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
         if body is not None and not (pending is not None and pending[0] == key and pending[2]):
             service.view.start_answer("")
             service.view.append_answer(body)
-            service.view.finish_answer()
+            service.view.finish_answer(quiet=True)
             if not service.view.has_clients():
                 # The window closed meanwhile: not told, the next one gets it.
                 service._schedule_pending = (key, body, False)

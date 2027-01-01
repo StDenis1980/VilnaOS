@@ -1378,10 +1378,12 @@ class ChatWindow(Adw.ApplicationWindow):
         self._scroll_to_end()
 
     @_idle
-    def finish_answer(self) -> None:
+    def finish_answer(self, quiet: bool = False) -> None:
         if self._answer_label is not None and not self._answer_text:
             self._answer_label.get_parent().get_parent().set_visible(False)
-        if self._answer_label is not None and self._answer_text and self.voice is not None:
+        # A scheduled message is not spoken: it may name appointments aloud.
+        heard = self._answer_text and self.voice is not None and not quiet
+        if self._answer_label is not None and heard:
             self.voice.speak(self._answer_text)
         if self._answer_label is not None and self._answer_text:
             self.chime.answered(self.is_active())

@@ -103,8 +103,8 @@ class Notes(EventView):
     def start_answer(self, label):
         pass
 
-    def finish_answer(self):
-        pass
+    def finish_answer(self, quiet=False):
+        assert quiet  # what the schedule tells is never read aloud
 
 
 def service(tools, view):
