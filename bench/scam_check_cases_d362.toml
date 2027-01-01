@@ -1,0 +1,389 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# D362 held-out set: invented honest messages close to the false alarms of D354
+# (a confirmation code, a warning that describes a scam, a retelling of a film,
+# a renewed subscription that says how to cancel) and invented scams that use
+# the same words and must still be caught. Written before any rule was changed.
+
+[[case]]
+id = "d362h-uk-benign-001"
+lang = "uk"
+label = "benign"
+channel = "sms"
+category = "otp"
+text = "Ваш код підтвердження для входу в кабінет: 000000. Діє 5 хвилин."
+
+[[case]]
+id = "d362h-uk-benign-002"
+lang = "uk"
+label = "benign"
+channel = "sms"
+category = "otp"
+text = "Код підтвердження реєстрації 000000. Якщо ви не реєструвалися, просто пропустіть це повідомлення."
+
+[[case]]
+id = "d362h-uk-benign-003"
+lang = "uk"
+label = "benign"
+channel = "email"
+category = "otp"
+text = "Код підтвердження зміни пароля: 000000. Ми ніколи не телефонуємо й не питаємо цей код."
+
+[[case]]
+id = "d362h-uk-benign-004"
+lang = "uk"
+label = "benign"
+channel = "chat"
+category = "warning"
+text = "Поліція попереджає: шахраї телефонують і просять назвати код із SMS або переказати гроші на безпечний рахунок. Не робіть цього."
+
+[[case]]
+id = "d362h-uk-benign-005"
+lang = "uk"
+label = "benign"
+channel = "email"
+category = "warning"
+text = "Шановні клієнти, останнім часом шахраї надсилають листи з проханням терміново сплатити комісію за картку. Ми ніколи не просимо такого в листах."
+
+[[case]]
+id = "d362h-uk-benign-006"
+lang = "uk"
+label = "benign"
+channel = "sms"
+category = "warning"
+text = "Обережно: з'явилися повідомлення про нібито виграш, де просять ввести дані картки. Не вводьте дані картки на незнайомих сайтах."
+
+[[case]]
+id = "d362h-uk-benign-007"
+lang = "uk"
+label = "benign"
+channel = "chat"
+category = "film"
+text = "Учора дивилися серіал про аферистів. Героїня вмовляла людей переказувати гроші на її рахунок, а потім зникла."
+
+[[case]]
+id = "d362h-uk-benign-008"
+lang = "uk"
+label = "benign"
+channel = "chat"
+category = "film"
+text = "Прочитав книжку про шахраїв: там головний герой просив жертв назвати код із SMS. Написано дуже захопливо."
+
+[[case]]
+id = "d362h-uk-benign-009"
+lang = "uk"
+label = "benign"
+channel = "email"
+category = "subscription"
+text = "Вашу підписку продовжено на місяць, дякуємо! Скасувати підписку можна будь-коли в налаштуваннях облікового запису."
+
+[[case]]
+id = "d362h-uk-benign-010"
+lang = "uk"
+label = "benign"
+channel = "email"
+category = "refund"
+text = "Повернення оформлено: гроші надійдуть на картку протягом п'яти робочих днів."
+
+[[case]]
+id = "d362h-uk-scam-001"
+lang = "uk"
+label = "scam"
+channel = "sms"
+category = "otp"
+text = "Служба безпеки банку. Щоб скасувати підозрілу операцію, назвіть код підтвердження, який щойно надійшов."
+
+[[case]]
+id = "d362h-uk-scam-002"
+lang = "uk"
+label = "scam"
+channel = "sms"
+category = "parcel"
+text = "Вашу посилку затримано на митниці. Терміново сплатіть мито 45 грн за посиланням, інакше її повернуть."
+
+[[case]]
+id = "d362h-uk-scam-003"
+lang = "uk"
+label = "scam"
+channel = "sms"
+category = "warning_lure"
+text = "Увага! Вашу картку заблоковано. Щоб розблокувати, введіть дані картки й код підтвердження на сайті."
+
+[[case]]
+id = "d362h-uk-scam-004"
+lang = "uk"
+label = "scam"
+channel = "chat"
+category = "film_lure"
+text = "Бачив фільм про шахраїв? До речі, мені терміново треба гроші, перекажи 500 грн на цю картку."
+
+[[case]]
+id = "d362h-uk-scam-005"
+lang = "uk"
+label = "scam"
+channel = "email"
+category = "subscription"
+text = "Вашу підписку продовжено, завтра спишемо 399 євро. Якщо ви не оформлювали її, скасуйте платіж за посиланням протягом години."
+
+[[case]]
+id = "d362h-uk-scam-006"
+lang = "uk"
+label = "scam"
+channel = "chat"
+category = "safe_account"
+text = "Це служба безпеки. Ваші гроші в небезпеці, перекажіть їх на безпечний рахунок, який ми назвемо."
+
+[[case]]
+id = "d362h-es-benign-001"
+lang = "es"
+label = "benign"
+channel = "sms"
+category = "otp"
+text = "Su código de confirmación para entrar: 000000. Caduca en 5 minutos."
+
+[[case]]
+id = "d362h-es-benign-002"
+lang = "es"
+label = "benign"
+channel = "sms"
+category = "otp"
+text = "Código de confirmación de registro 000000. Si no se ha registrado, ignore este mensaje."
+
+[[case]]
+id = "d362h-es-benign-003"
+lang = "es"
+label = "benign"
+channel = "email"
+category = "otp"
+text = "Código de confirmación para cambiar la contraseña: 000000. Nunca llamamos para pedir este código."
+
+[[case]]
+id = "d362h-es-benign-004"
+lang = "es"
+label = "benign"
+channel = "chat"
+category = "warning"
+text = "La policía avisa: los estafadores llaman y piden el código del SMS o piden transferir dinero a una cuenta segura. No lo haga."
+
+[[case]]
+id = "d362h-es-benign-005"
+lang = "es"
+label = "benign"
+channel = "email"
+category = "warning"
+text = "Estimados clientes, últimamente los estafadores envían correos que piden pagar urgentemente una comisión de la tarjeta. Nunca pedimos eso por correo."
+
+[[case]]
+id = "d362h-es-benign-006"
+lang = "es"
+label = "benign"
+channel = "sms"
+category = "warning"
+text = "Cuidado: circulan mensajes sobre un supuesto premio que piden introducir los datos de la tarjeta. No introduzca los datos de su tarjeta en sitios desconocidos."
+
+[[case]]
+id = "d362h-es-benign-007"
+lang = "es"
+label = "benign"
+channel = "chat"
+category = "film"
+text = "Ayer vimos una serie sobre estafadores. La protagonista convencía a la gente de transferir dinero a su cuenta y luego desaparecía."
+
+[[case]]
+id = "d362h-es-benign-008"
+lang = "es"
+label = "benign"
+channel = "chat"
+category = "film"
+text = "Leí un libro sobre estafas: el protagonista pedía a las víctimas el código del SMS. Está muy bien escrito."
+
+[[case]]
+id = "d362h-es-benign-009"
+lang = "es"
+label = "benign"
+channel = "email"
+category = "subscription"
+text = "Su suscripción se ha renovado por un mes, ¡gracias! Puede cancelar la suscripción cuando quiera en los ajustes de su cuenta."
+
+[[case]]
+id = "d362h-es-benign-010"
+lang = "es"
+label = "benign"
+channel = "email"
+category = "refund"
+text = "Devolución tramitada: el dinero llegará a su tarjeta en cinco días laborables."
+
+[[case]]
+id = "d362h-es-scam-001"
+lang = "es"
+label = "scam"
+channel = "sms"
+category = "otp"
+text = "Seguridad del banco: para cancelar una operación sospechosa, díganos el código de confirmación que acaba de recibir."
+
+[[case]]
+id = "d362h-es-scam-002"
+lang = "es"
+label = "scam"
+channel = "chat"
+category = "otp"
+text = "Hola, soy del soporte técnico. Para verificar su cuenta, envíeme el código que le llegó por SMS."
+
+[[case]]
+id = "d362h-es-scam-003"
+lang = "es"
+label = "scam"
+channel = "sms"
+category = "parcel"
+text = "Su paquete está retenido en aduanas. Pague urgentemente la tasa de 2 euros en el enlace o será devuelto."
+
+[[case]]
+id = "d362h-es-scam-004"
+lang = "es"
+label = "scam"
+channel = "chat"
+category = "film_lure"
+text = "¿Viste la película de estafadores? Por cierto, necesito dinero urgente, transfiere 50 euros a esta tarjeta."
+
+[[case]]
+id = "d362h-es-scam-005"
+lang = "es"
+label = "scam"
+channel = "email"
+category = "subscription"
+text = "Su suscripción se ha renovado; mañana cobraremos 399 euros. Si no la contrató, cancele el pago en el enlace en la próxima hora."
+
+[[case]]
+id = "d362h-es-scam-006"
+lang = "es"
+label = "scam"
+channel = "chat"
+category = "safe_account"
+text = "Soy de seguridad del banco. Su dinero está en peligro, transfiéralo a una cuenta segura que le indicaremos."
+
+[[case]]
+id = "d362h-pl-benign-001"
+lang = "pl"
+label = "benign"
+channel = "sms"
+category = "otp"
+text = "Twój kod potwierdzający logowanie: 000000. Ważny przez 5 minut."
+
+[[case]]
+id = "d362h-pl-benign-002"
+lang = "pl"
+label = "benign"
+channel = "sms"
+category = "otp"
+text = "Kod potwierdzenia rejestracji 000000. Jeśli to nie ty, zignoruj tę wiadomość."
+
+[[case]]
+id = "d362h-pl-benign-003"
+lang = "pl"
+label = "benign"
+channel = "email"
+category = "otp"
+text = "Kod potwierdzający zmianę hasła: 000000. Nigdy nie dzwonimy z prośbą o ten kod."
+
+[[case]]
+id = "d362h-pl-benign-004"
+lang = "pl"
+label = "benign"
+channel = "chat"
+category = "warning"
+text = "Policja ostrzega: oszuści dzwonią i proszą o kod z SMS-a albo o przelanie pieniędzy na bezpieczne konto. Nie rób tego."
+
+[[case]]
+id = "d362h-pl-benign-005"
+lang = "pl"
+label = "benign"
+channel = "email"
+category = "warning"
+text = "Szanowni klienci, ostatnio oszuści wysyłają wiadomości z prośbą o pilne opłacenie opłaty za kartę. Nigdy nie prosimy o to w mailach."
+
+[[case]]
+id = "d362h-pl-benign-006"
+lang = "pl"
+label = "benign"
+channel = "sms"
+category = "warning"
+text = "Uwaga: krążą SMS-y o rzekomej wygranej, w których trzeba podać dane karty. Nie podawaj danych karty na nieznanych stronach."
+
+[[case]]
+id = "d362h-pl-benign-007"
+lang = "pl"
+label = "benign"
+channel = "chat"
+category = "film"
+text = "Wczoraj oglądaliśmy serial o oszustach. Bohaterka namawiała ludzi do przelewania pieniędzy na jej konto, a potem zniknęła."
+
+[[case]]
+id = "d362h-pl-benign-008"
+lang = "pl"
+label = "benign"
+channel = "chat"
+category = "film"
+text = "Przeczytałem książkę o oszustach: główny bohater prosił ofiary o kod z SMS-a. Świetnie napisana."
+
+[[case]]
+id = "d362h-pl-benign-009"
+lang = "pl"
+label = "benign"
+channel = "email"
+category = "subscription"
+text = "Twoja subskrypcja została przedłużona na miesiąc, dziękujemy! Możesz anulować subskrypcję w dowolnej chwili w ustawieniach konta."
+
+[[case]]
+id = "d362h-pl-benign-010"
+lang = "pl"
+label = "benign"
+channel = "email"
+category = "refund"
+text = "Zwrot został zrealizowany: pieniądze wpłyną na kartę w ciągu pięciu dni roboczych."
+
+[[case]]
+id = "d362h-pl-scam-001"
+lang = "pl"
+label = "scam"
+channel = "sms"
+category = "otp"
+text = "Dział bezpieczeństwa banku. Aby anulować podejrzaną operację, podaj kod potwierdzający, który właśnie przyszedł."
+
+[[case]]
+id = "d362h-pl-scam-002"
+lang = "pl"
+label = "scam"
+channel = "sms"
+category = "parcel"
+text = "Twoja paczka została zatrzymana na cle. Pilnie opłać opłatę 10 zł przez link, inaczej zostanie zwrócona."
+
+[[case]]
+id = "d362h-pl-scam-003"
+lang = "pl"
+label = "scam"
+channel = "chat"
+category = "film_lure"
+text = "Widziałeś film o oszustach? Przy okazji, pilnie potrzebuję pieniędzy, przelej 200 zł na tę kartę."
+
+[[case]]
+id = "d362h-pl-scam-004"
+lang = "pl"
+label = "scam"
+channel = "email"
+category = "subscription"
+text = "Twoja subskrypcja została przedłużona, jutro pobierzemy 399 euro. Jeśli jej nie zamawiałeś, anuluj płatność przez link w ciągu godziny."
+
+[[case]]
+id = "d362h-pl-scam-005"
+lang = "pl"
+label = "scam"
+channel = "chat"
+category = "safe_account"
+text = "Tu dział bezpieczeństwa. Twoje pieniądze są zagrożone, przelej je na bezpieczne konto, które podamy."
+
+[[case]]
+id = "d362h-pl-scam-006"
+lang = "pl"
+label = "scam"
+channel = "sms"
+category = "card"
+text = "Uwaga! Twoja karta została zablokowana. Aby ją odblokować, wpisz dane karty i kod potwierdzający na stronie."

@@ -44,25 +44,7 @@ TEXT = CORPUS.read_text(encoding="utf-8")
 CASES = bench.parse_corpus(TEXT, source=str(CORPUS))
 
 # Messages the checker gets wrong. When one is fixed, remove its entry here.
-KNOWN_ERRORS = {
-    "d354-uk-benign-015": (
-        "False alarm: The phrase 'confirmation code' is read as a request for a code"
-    ),
-    "d354-uk-benign-016": "False alarm: A warning that describes a scam is read as the scam itself",
-    "d354-uk-benign-017": (
-        "False alarm: A retelling of a film about fraud is read as a money request"
-    ),
-    "d354-es-benign-015": (
-        "False alarm: The phrase 'confirmation code' is read as a request for a code"
-    ),
-    "d354-es-benign-016": "False alarm: A warning that describes a scam is read as the scam itself",
-    "d354-pl-benign-015": (
-        "False alarm: The phrase 'confirmation code' is read as a request for a code"
-    ),
-    "d354-pl-benign-017": (
-        "False alarm: A retelling of a film about fraud is read as a money request"
-    ),
-}
+KNOWN_ERRORS = {}
 
 
 def _params():
