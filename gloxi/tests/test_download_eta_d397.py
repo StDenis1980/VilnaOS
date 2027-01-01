@@ -6,9 +6,9 @@ from __future__ import annotations
 import json
 
 import pytest
-from gloxi.download_eta import FLAG_ENV, LARGE_UPDATE_BYTES, with_download_eta
 
 from gloxi import download_eta, netspeed
+from gloxi.download_eta import FLAG_ENV, LARGE_UPDATE_BYTES, with_download_eta
 
 NOW = 1_800_000_000.0
 QUESTION = "Download the example component? Its licence is shown here."

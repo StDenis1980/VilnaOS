@@ -28,7 +28,7 @@ from gettext import gettext as _
 from pathlib import Path
 from typing import Protocol
 
-from gloxi import ai_notice
+from gloxi import ai_notice, spoken_punctuation
 from gloxi.config import config_path
 from gloxi.engine import DownloadCancelled, EngineError, download, human_size
 from gloxi.i18n import N_
@@ -440,7 +440,11 @@ class VoiceController:
             self.view.hide_voice_progress()
         if text:
             # The person may dictate in another language than the interface's.
-            text = punctuation.apply(text, (detect(text, self.lang), self.lang))
+            languages = (detect(text, self.lang), self.lang)
+            if spoken_punctuation.enabled():
+                text = spoken_punctuation.process(text, languages)
+            else:
+                text = punctuation.apply(text, languages)
         if text:
             self.view.put_dictation(text, self.prefs.auto_send)
         else:

@@ -14,7 +14,6 @@ D271_LLAMA_SERVER=/path/to/llama-server and D271_LLAMA_MODEL=/path/to/model.gguf
 the same checks against a real llama-server.
 
 No network beyond this computer, no root, short socket paths under /tmp.
-Known bugs of origin/main are marked pytest.mark.xfail(strict=True).
 """
 
 from __future__ import annotations
@@ -41,19 +40,6 @@ from gloxi.engine import Engine, EngineError
 
 REAL_SERVER = os.environ.get("D271_LLAMA_SERVER")
 REAL_MODEL = os.environ.get("D271_LLAMA_MODEL", "/nonexistent.gguf")
-
-# origin/main: Engine.start() removes any socket at its path before launching the
-# server, also one that another live server still listens on.
-LIVE_SOCKET_REMOVED = pytest.mark.xfail(
-    strict=True,
-    reason="origin/main: _remove_socket() unlinks a socket that is still listened on",
-)
-# origin/main: a unix: address that localkey.socket_path() refuses is treated as a TCP
-# address, and the server is started with --host 127.0.0.1 --port 80.
-UNIX_FALLS_BACK_TO_TCP = pytest.mark.xfail(
-    strict=True,
-    reason="origin/main: an unusable unix: address becomes --host 127.0.0.1 --port 80",
-)
 
 FAKE_SERVER = textwrap.dedent(
     """\

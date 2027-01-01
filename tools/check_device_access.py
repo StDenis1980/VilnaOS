@@ -31,7 +31,6 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_crisis_lines as common  # noqa: E402  (shared safe file reading)
 

@@ -40,7 +40,13 @@ def socket_path(url: str) -> str | None:
         return None
     path = url.removeprefix(UNIX)
     path = path.removeprefix("//")
-    if not path.startswith("/") or not path.endswith(".sock") or not path.isprintable():
+    if (
+        not path.startswith("/")
+        or not path.endswith(".sock")
+        or not path.isprintable()
+        # llama-server reads commas in --host as a list of several addresses.
+        or "," in path
+    ):
         return None
     return path if len(os.fsencode(path)) <= MAX_SOCKET_PATH else None
 

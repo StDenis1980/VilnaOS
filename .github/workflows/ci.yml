@@ -447,12 +447,9 @@ jobs:
           python3 tools/test_tester_selfcheck.py
           python3 tools/test_questionnaire_score.py
           python3 tools/test_dualboot_report.py
-<<<<<<< ours
           python3 tools/test_freeze_report.py
           python3 tools/test_shutdown_delay_report.py
-=======
           python3 tools/test_contributor_check.py
->>>>>>> theirs
       - name: The shards of the hostile tests cover every test
         if: steps.changed.outputs.checks == 'true'
         run: python3 tools/test_hostile_shards.py

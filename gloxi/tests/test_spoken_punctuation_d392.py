@@ -11,11 +11,11 @@ import unicodedata
 from types import SimpleNamespace
 
 import pytest
+
+from gloxi import spoken_punctuation as sp
 from gloxi.voice import punctuation as legacy
 from gloxi.voice.language import detect
 from gloxi.voice.session import VoiceController
-
-from gloxi import spoken_punctuation as sp
 
 
 @pytest.fixture(autouse=True)
@@ -427,7 +427,6 @@ def _dictate(heard, lang):
         ("es", "Hola coma amigo", "Hola, amigo"),
     ],
 )
-@pytest.mark.xfail(strict=True, reason="D392 call site in voice/session.py is not applied yet")
 def test_dictation_calls_the_new_module(lang, heard, written):
     assert _dictate(heard, lang) == [("dictation", written)]
 

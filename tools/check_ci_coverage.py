@@ -74,7 +74,6 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 RUN_THROUGH: dict[str, str] = {"tools/test_hostile_checks.py": "tools/hostile_shards.py"}
 
 NOT_A_CHECK: dict[str, str] = {
-<<<<<<< ours
     "tools/freeze_report.py": (
         "reads a saved journal and says how the previous run ended (#485), off unless "
         "enabled; ci.yml runs tools/test_freeze_report.py"
@@ -86,12 +85,11 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/zypper_download_report.py": (
         "checks recorded zypper download output (#1098), no unit calls it yet; "
         "ci.yml runs tools/test_zypper_download_report.py"
-=======
+    ),
     "tools/contributor_check.py": (
         "a read-only check of the programs needed for development, "
         "off unless VILNA_CONTRIBUTOR_CHECK=1; "
         "tools/test_contributor_check.py tests it in ci.yml"
->>>>>>> theirs
     ),
     "tools/metered_update.py": (
         "the decision rule for updates on a metered connection (#873), no unit calls it yet; ci.yml runs tools/test_metered_update_d352.py"

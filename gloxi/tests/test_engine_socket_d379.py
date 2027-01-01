@@ -79,7 +79,6 @@ def make(folder: Path, url: str) -> Engine:
         "unix\r:/tmp/d379.sock",
     ],
 )
-@pytest.mark.xfail(strict=True, reason="origin/main: a variant of unix: becomes a TCP address")
 def test_a_variant_of_a_unix_address_never_becomes_tcp(
     folder: Path, no_process: list[object], url: str
 ) -> None:
@@ -98,7 +97,6 @@ def test_a_variant_of_a_unix_address_never_becomes_tcp(
     ],
 )
 @pytest.mark.parametrize("prefix", ["unix:", "unix://"])
-@pytest.mark.xfail(strict=True, reason="origin/main: a comma in the socket path is accepted")
 def test_a_comma_in_the_socket_path_is_refused(
     folder: Path, no_process: list[object], prefix: str, name: str
 ) -> None:
