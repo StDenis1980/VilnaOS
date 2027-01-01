@@ -1183,6 +1183,10 @@ msgid "The download was cancelled."
 msgstr "Atsisiuntimas atšauktas."
 
 #: src/gloxi/gui/controller.py
+msgid "The local model could not answer. Send your message again. If that does not help, restart the computer."
+msgstr "Vietinis modelis negalėjo atsakyti. Išsiųskite žinutę dar kartą. Jei tai nepadės, paleiskite kompiuterį iš naujo."
+
+#: src/gloxi/gui/controller.py
 msgid "The local model is not ready. Wait a minute and send your message again. If that does not help, restart the computer."
 msgstr "Vietinis modelis neparuoštas. Palaukite minutę ir išsiųskite žinutę dar kartą. Jei tai nepadeda, paleiskite kompiuterį iš naujo."
 
@@ -1194,6 +1198,10 @@ msgstr "Vietinis modelis dar įkeliamas. Palaukite minutę ir išsiųskite žinu
 #, python-brace-format
 msgid "The model returned an error: {error}"
 msgstr "Modelis grąžino klaidą: {error}"
+
+#: src/gloxi/gui/controller.py
+msgid "This conversation is too long for the model. Start a new conversation."
+msgstr "Šis pokalbis modeliui per ilgas. Pradėkite naują pokalbį."
 
 #: src/gloxi/gui/controller.py
 #, python-brace-format

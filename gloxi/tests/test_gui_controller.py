@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import httpx
+import pytest
 from fake_server import FakeLlamaServer
 from helpers import make_conversation
 
@@ -98,7 +99,7 @@ def test_model_error_is_shown_and_busy_cleared():
     ctl, view, conv = make(FakeLlamaServer(status=500))
     ctl.submit("привіт")
     errors = [e for e in view.events if e[0] == "error"]
-    assert errors and "HTTP 500" in errors[0][1]
+    assert errors and "could not answer" in errors[0][1]
     assert view.events[-1] == ("busy", False)
     assert conv.history == []
 
@@ -113,6 +114,25 @@ def test_a_model_still_loading_is_said_in_plain_words(monkeypatch):
     ctl.submit("привіт")
     error = next(e[1] for e in view.events if e[0] == "error")
     assert "loading" in error and "503" not in error
+
+
+@pytest.mark.parametrize(
+    ("body", "says"),
+    [
+        ({"message": "failed to decode"}, "could not answer"),
+        (
+            {"type": "exceed_context_size_error", "n_prompt_tokens": 9000, "n_ctx": 4096},
+            "new conversation",
+        ),
+    ],
+)
+def test_a_failing_local_model_is_said_in_plain_words(body, says):
+    failing = httpx.MockTransport(lambda _: httpx.Response(500, json={"error": body}))
+    ctl, view, conv = make(FakeLlamaServer())
+    conv.router.local = llm.ChatClient(conv.router.local.endpoint, transport=failing)
+    ctl.submit("привіт")
+    error = next(e[1] for e in view.events if e[0] == "error")
+    assert says in error.lower() and "500" not in error
 
 
 def test_cloud_status_text():

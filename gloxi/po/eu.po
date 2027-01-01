@@ -1184,6 +1184,10 @@ msgid "The download was cancelled."
 msgstr "Deskarga bertan behera utzi da."
 
 #: src/gloxi/gui/controller.py
+msgid "The local model could not answer. Send your message again. If that does not help, restart the computer."
+msgstr "Tokiko ereduak ezin izan du erantzun. Bidali mezua berriro. Horrek laguntzen ez badu, berrabiarazi ordenagailua."
+
+#: src/gloxi/gui/controller.py
 msgid "The local model is not ready. Wait a minute and send your message again. If that does not help, restart the computer."
 msgstr "Tokiko eredua ez dago prest. Itxaron minutu bat eta bidali mezua berriro. Horrek laguntzen ez badu, berrabiarazi ordenagailua."
 
@@ -1195,6 +1199,10 @@ msgstr "Tokiko eredua oraindik kargatzen ari da. Itxaron minutu bat eta bidali m
 #, python-brace-format
 msgid "The model returned an error: {error}"
 msgstr "Ereduak errore bat itzuli du: {error}"
+
+#: src/gloxi/gui/controller.py
+msgid "This conversation is too long for the model. Start a new conversation."
+msgstr "Elkarrizketa hau luzeegia da ereduarentzat. Hasi elkarrizketa berri bat."
 
 #: src/gloxi/gui/controller.py
 #, python-brace-format

@@ -1183,6 +1183,10 @@ msgid "The download was cancelled."
 msgstr "Il download è stato annullato."
 
 #: src/gloxi/gui/controller.py
+msgid "The local model could not answer. Send your message again. If that does not help, restart the computer."
+msgstr "Il modello locale non è riuscito a rispondere. Invia di nuovo il messaggio. Se non basta, riavvia il computer."
+
+#: src/gloxi/gui/controller.py
 msgid "The local model is not ready. Wait a minute and send your message again. If that does not help, restart the computer."
 msgstr "Il modello locale non è pronto. Attendi un minuto e invia di nuovo il messaggio. Se non basta, riavvia il computer."
 
@@ -1194,6 +1198,10 @@ msgstr "Il modello locale è ancora in fase di caricamento. Attendi un minuto e 
 #, python-brace-format
 msgid "The model returned an error: {error}"
 msgstr "Il modello ha restituito un errore: {error}"
+
+#: src/gloxi/gui/controller.py
+msgid "This conversation is too long for the model. Start a new conversation."
+msgstr "Questa conversazione è troppo lunga per il modello. Inizia una nuova conversazione."
 
 #: src/gloxi/gui/controller.py
 #, python-brace-format
