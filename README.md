@@ -83,6 +83,8 @@ Most project documents are in Ukrainian for now. The entry points, this README a
 
 The project is not accepting outside code contributions yet: a contributor licence agreement (CLA) has to be in place first. Bug reports and ideas are welcome as issues.
 
+How to build, run the tests and prepare a change: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence
 
 [GPL-3.0-or-later](LICENSE) by default: the OS, Gloxi and Sandro. Shared components meant to be used outside Vilna (privacy gateway, MCP servers, SDK) are Apache-2.0, each with its own `LICENSE` file. Details: [`LICENSING.md`](LICENSING.md).

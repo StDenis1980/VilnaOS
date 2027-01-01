@@ -83,6 +83,8 @@ Por ahora la mayoría de los documentos del proyecto están en ucraniano. Los pu
 
 Todavía no aceptamos contribuciones de código externas: antes hace falta un acuerdo de licencia de contribuidor (CLA). Los informes de errores y las ideas son bienvenidos como issues.
 
+Cómo compilar, ejecutar las pruebas y preparar un cambio: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licencia
 
 [GPL-3.0-or-later](LICENSE) por defecto: el sistema operativo, Gloxi y Sandro. Los componentes compartidos pensados para usarse fuera de Vilna (pasarela de privacidad, servidores MCP, SDK) son Apache-2.0, cada uno con su propio archivo `LICENSE`. Detalles: [`LICENSING.md`](LICENSING.md).
