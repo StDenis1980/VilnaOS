@@ -242,6 +242,12 @@ msgstr "Самі виберіть розділи в редакторі розд�
 msgid "Empty"
 msgstr "Порожній"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "На цьому диску є дані без таблиці розділів, тому додати тут розділ не можна."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Щоб скористатися ним, поверніться й виберіть стирання всього диска."
+
 msgid "{size} free"
 msgstr "вільно {size}"
 
@@ -614,10 +620,16 @@ msgid "Recovery key, letter by letter: {key}"
 msgstr "Ключ відновлення, по літері: {key}"
 
 msgid "I understand that everything on {disk} is erased"
-msgstr "Я розумію, що все на диску {disk} буде стерто"
+msgstr "Я розумію, що буде стерто все: {disk}"
 
 msgid "I understand that the partitions marked above are erased"
 msgstr "Я розумію, що позначені вище розділи буде стерто"
+
+msgid "I understand that only these are erased: {erased}"
+msgstr "Я розумію, що буде стерто лише це: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Я розумію, що буде стерто лише це: {erased}. Залишиться: {kept}"
 
 msgid "Back to the plan"
 msgstr "Назад до плану"

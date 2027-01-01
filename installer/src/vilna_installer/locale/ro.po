@@ -242,6 +242,12 @@ msgstr "Alegeți manual partițiile în editorul de partiții"
 msgid "Empty"
 msgstr "Gol"
 
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Acest disc conține date fără tabel de partiții, așa că aici nu se poate adăuga nicio partiție."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Pentru a-l folosi, reveniți și alegeți ștergerea întregului disc."
+
 msgid "{size} free"
 msgstr "{size} liberi"
 
@@ -612,6 +618,12 @@ msgstr "Înțeleg că tot ce este pe {disk} va fi șters"
 
 msgid "I understand that the partitions marked above are erased"
 msgstr "Înțeleg că partițiile marcate mai sus vor fi șterse"
+
+msgid "I understand that only these are erased: {erased}"
+msgstr "Înțeleg că se șterge numai aceasta: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Înțeleg că se șterge numai aceasta: {erased}. Rămâne: {kept}"
 
 msgid "Back to the plan"
 msgstr "Înapoi la plan"
