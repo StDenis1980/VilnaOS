@@ -367,6 +367,18 @@ impl Agents {
     /// agent reports the screen locked or blank, the time does not count,
     /// up to [`AWAY_CAP`] in all.
     pub fn ask(&self, uid: u32, question: &Question, timeout: f64) -> Answer {
+        self.ask_while(uid, question, timeout, &|| false)
+    }
+
+    /// [`Agents::ask`] for somebody who may leave: once `gone` says so, the
+    /// window is taken away and the answer is [`Answer::Failed`].
+    pub fn ask_while(
+        &self,
+        uid: u32,
+        question: &Question,
+        timeout: f64,
+        gone: &dyn Fn() -> bool,
+    ) -> Answer {
         let (writer, pending, away) = match self.links.lock() {
             Ok(links) => match links.get(&uid) {
                 Some(l) => (
@@ -385,7 +397,7 @@ impl Agents {
         }
         let request = json!({"jsonrpc": "2.0", "id": id, "method": "sandro.agent.ask", "params": question.to_json()});
         let reply = if send(&writer, &request) {
-            self.wait(&rx, &away, timeout)
+            self.wait(&rx, &away, timeout, gone)
         } else {
             Err(RecvTimeoutError::Disconnected)
         };
@@ -400,8 +412,15 @@ impl Agents {
                 send(&writer, &cancel);
                 return Answer::TimedOut;
             }
-            // The agent went away or could not be reached.
-            Err(RecvTimeoutError::Disconnected) => return Answer::Failed,
+            // The agent went away or could not be reached, or whoever asked
+            // left: then the window has no reason to stay.
+            Err(RecvTimeoutError::Disconnected) => {
+                if gone() {
+                    let cancel = json!({"jsonrpc": "2.0", "method": "sandro.agent.cancel", "params": {"id": id}});
+                    send(&writer, &cancel);
+                }
+                return Answer::Failed;
+            }
         };
         let answer = reply
             .get("result")
@@ -419,6 +438,7 @@ impl Agents {
         rx: &std::sync::mpsc::Receiver<Value>,
         away: &AtomicBool,
         timeout: f64,
+        gone: &dyn Fn() -> bool,
     ) -> Result<Value, RecvTimeoutError> {
         let timeout = if timeout.is_finite() {
             timeout.max(0.0)
@@ -433,6 +453,9 @@ impl Agents {
             match rx.recv_timeout(ASK_STEP) {
                 Err(RecvTimeoutError::Timeout) => {}
                 done => return done,
+            }
+            if gone() {
+                return Err(RecvTimeoutError::Disconnected);
             }
             if !away.load(Ordering::Relaxed) {
                 counted += step.elapsed().as_secs_f64();
@@ -1197,7 +1220,7 @@ mod tests {
             fake
         });
 
-        let (gate, first) = admit(&system, &person, &store, pid).expect("once");
+        let (gate, first) = admit(&system, &person, &store, pid, &|| false).expect("once");
         assert!(!first.remember);
         let q = asked.recv().expect("asked");
         assert_eq!(q["choices"], json!(["once", "always"]));
@@ -1205,14 +1228,14 @@ mod tests {
         gate.allow_for_tests("org.vilna.mcp.files", "list");
         assert_ne!(gate.permissions()["permissions"], json!([]));
 
-        let (gate, second) = admit(&system, &person, &store, pid).expect("asked again");
+        let (gate, second) = admit(&system, &person, &store, pid, &|| false).expect("asked again");
         assert!(second.remember);
         assert_eq!(gate.permissions()["permissions"], json!([]));
         assert_eq!(store.load().agents.len(), 1);
         let _fake = answers.join().expect("answers");
 
         // Remembered: no question (nobody would answer one here).
-        let (_, third) = admit(&system, &person, &store, pid).expect("remembered");
+        let (_, third) = admit(&system, &person, &store, pid, &|| false).expect("remembered");
         assert_eq!(third.id, first.id);
         assert_eq!(asked.iter().count(), 1);
     }
@@ -1225,7 +1248,9 @@ mod tests {
         let store = AgentStore::new(&system.state_root.join("1000"));
         let mut fake = FakeAgent::start(&system.agents);
         for _ in 0..2 {
-            let refused = admit(&system, &person, &store, pid).err().expect("off");
+            let refused = admit(&system, &person, &store, pid, &|| false)
+                .err()
+                .expect("off");
             assert_eq!(refused.0, crate::agents::ACCESS_OFF);
         }
         let note = fake.read();
@@ -1263,7 +1288,7 @@ mod tests {
         store.save(&state).expect("save");
         let mut fake = FakeAgent::start(&system.agents);
         for _ in 0..2 {
-            let refused = admit(&system, &person, &store, child)
+            let refused = admit(&system, &person, &store, child, &|| false)
                 .err()
                 .expect("nameless");
             assert!(refused.1.contains("full path"), "{}", refused.1);
@@ -1280,6 +1305,30 @@ mod tests {
     }
 
     #[test]
+    fn the_pairing_window_closes_when_the_program_leaves() {
+        use crate::agents::{AgentStore, admit};
+        let (system, person, bridge) = agent_system("left");
+        let pid = i32::try_from(bridge.0.id()).expect("pid");
+        let store = AgentStore::new(&system.state_root.join("1000"));
+        let mut state = store.load();
+        state.enabled = true;
+        store.save(&state).expect("save");
+        let mut fake = FakeAgent::start(&system.agents);
+        let start = std::time::Instant::now();
+        assert!(admit(&system, &person, &store, pid, &|| true).is_err());
+        assert!(
+            start.elapsed() < Duration::from_secs(60),
+            "waited for an answer"
+        );
+        assert_eq!(fake.read()["method"], "sandro.agent.ask");
+        assert_eq!(fake.read()["method"], "sandro.agent.cancel");
+        // Nobody to blame on the person: no "you did not answer" notice.
+        system.agents.notice_access_off(1000, Some("next"));
+        assert_eq!(fake.read()["params"]["kind"], "agent_access_off");
+        assert!(store.load().agents.is_empty());
+    }
+
+    #[test]
     fn an_unanswered_pairing_leaves_a_notification() {
         use crate::agents::{AgentStore, admit};
         let (system, person, bridge) = agent_system("late");
@@ -1290,7 +1339,9 @@ mod tests {
         store.save(&state).expect("save");
         let mut fake = FakeAgent::start(&system.agents);
         system.agents.pair_timeout_ms.store(100, Ordering::Relaxed);
-        let refused = admit(&system, &person, &store, pid).err().expect("late");
+        let refused = admit(&system, &person, &store, pid, &|| false)
+            .err()
+            .expect("late");
         assert!(refused.1.contains("in time"), "{}", refused.1);
         assert_eq!(fake.read()["method"], "sandro.agent.ask");
         assert_eq!(fake.read()["method"], "sandro.agent.cancel");

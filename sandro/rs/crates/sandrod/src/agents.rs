@@ -18,6 +18,8 @@
 //! The whole thing is off until the person turns it on, and pairing a new
 //! agent asks them in Sandro's own window.
 
+use rustix::io::Errno;
+use rustix::net::RecvFlags;
 use std::fs;
 use std::io::{BufReader, Write};
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
@@ -564,6 +566,17 @@ fn send(stream: &mut UnixStream, msg: &Value) -> bool {
     stream.write_all(&crate::encode(msg)).is_ok()
 }
 
+/// The program closed its end of the connection: nobody waits for an answer.
+/// A look that takes nothing off the socket and does not wait.
+fn hung_up(stream: &UnixStream) -> bool {
+    let mut byte = [0u8; 1];
+    let flags = RecvFlags::PEEK | RecvFlags::DONTWAIT;
+    match rustix::net::recv(stream, &mut byte, flags) {
+        Ok((read, _)) => read == 0,
+        Err(e) => e != Errno::WOULDBLOCK && e != Errno::INTR,
+    }
+}
+
 /// One connection on `agents.sock` from the person's own uid: the bridge.
 pub fn serve(stream: UnixStream, person: &Person, system: &System) {
     let Ok(mut writer) = stream.try_clone() else {
@@ -616,7 +629,7 @@ pub fn serve(stream: UnixStream, person: &Person, system: &System) {
             continue;
         }
         if method == "sandro.hello" && external.is_none() {
-            match admit(system, person, &store, pid) {
+            match admit(system, person, &store, pid, &|| hung_up(reader.get_ref())) {
                 Ok((gate, rec)) => external = Some(ExternalSession::new(gate, rec)),
                 Err((code, text)) => {
                     let _ = send(&mut writer, &rpc::error(&id, code, &text));
@@ -645,6 +658,7 @@ pub(crate) fn admit(
     person: &Person,
     store: &AgentStore,
     pid: i32,
+    gone: &dyn Fn() -> bool,
 ) -> Result<(Arc<Gate>, Record), (i64, String)> {
     let state = store.load();
     let uid = person.account.uid;
@@ -680,7 +694,7 @@ pub(crate) fn admit(
             let timeout = system.agents.pair_timeout_ms.load(Ordering::Relaxed) as f64 / 1000.0;
             let answer = system
                 .agents
-                .ask(uid, &pairing_question(&identity), timeout);
+                .ask_while(uid, &pairing_question(&identity), timeout, gone);
             if answer == Answer::TimedOut {
                 system
                     .agents
@@ -892,6 +906,19 @@ mod tests {
     use std::sync::Mutex;
 
     const USER: &str = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/";
+
+    #[test]
+    fn a_program_that_left_is_noticed_without_eating_its_words() {
+        let (ours, mut theirs) = UnixStream::pair().expect("pair");
+        assert!(!hung_up(&ours));
+        theirs.write_all(b"x").expect("write");
+        assert!(!hung_up(&ours));
+        let mut byte = [0u8; 1];
+        std::io::Read::read_exact(&mut &ours, &mut byte).expect("still there");
+        assert_eq!(&byte, b"x");
+        drop(theirs);
+        assert!(hung_up(&ours));
+    }
 
     #[test]
     fn a_missing_window_is_not_the_persons_no() {
