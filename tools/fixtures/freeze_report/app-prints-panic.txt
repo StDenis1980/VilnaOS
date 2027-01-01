@@ -1,0 +1,6 @@
+Dec 30 08:00:01 hosta kernel: Linux version 6.12.0-vilna (builder@build) (gcc) #1 SMP
+Dec 30 09:00:00 hosta mygame[1234]: Kernel panic - not syncing: just a joke in the game log
+Dec 30 09:00:01 hosta helper[1235]: panic: something went wrong
+Dec 30 09:00:02 hosta chat-app[1236]: Olena: the log said "watchdog: BUG: soft lockup - CPU#1 stuck for 22s!"
+Dec 30 09:30:00 hosta systemd[1]: Reached target System Reboot.
+Dec 30 09:30:01 hosta systemd-journald[400]: Journal stopped
