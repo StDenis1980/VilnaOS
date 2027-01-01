@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 00:30:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A long pasted text without a request to do something no longer lets Gloxi
+  make a draft, an event or another change (VilnaOS #1213).
+
