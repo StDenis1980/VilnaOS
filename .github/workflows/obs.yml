@@ -180,6 +180,10 @@ jobs:
     runs-on: ubuntu-latest
     container: opensuse/tumbleweed
     concurrency: obs-upload
+    permissions:
+      contents: read
+      # obs/tools/wait_nightly.py lists the nightly runs.
+      actions: read
     steps:
       - name: Retry helper for the package mirrors
         # The Tumbleweed mirrors are published in pieces: zypper fails for some
@@ -222,6 +226,14 @@ jobs:
           pass = $OBS_PASSWORD
           credentials_mgr_class = osc.credentials.PlaintextConfigFileCredentialsManager
           EOF
+      - name: Wait for a running nightly check
+        # A merge during the run would change the test channel under the gate,
+        # and nothing would be promoted (image/docs/update-gate.md).
+        # The emergency upload does not wait.
+        if: ${{ !inputs.direct_to_stable }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 obs/tools/wait_nightly.py
       - name: Upload to the test channel
         # main goes only here. What people update from gets these packages
         # from nightly-qemu.yml, after a green update gate

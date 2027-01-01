@@ -816,6 +816,15 @@ class Conversation:
 
         return noted
 
+    def _remembered(self) -> list[str]:
+        """The facts the person asked to keep; none when memory is off or unreadable."""
+        if self.memory is None or not self.memory.enabled:
+            return []
+        try:
+            return self.memory.facts()
+        except memory_store.MemoryFileError:
+            return []
+
     def _way(self, path: str) -> None:
         if self._turn is not None:
             self._turn.path = path
@@ -1534,6 +1543,7 @@ class Conversation:
                 on_tool=self._tool_done,
                 ui_lang=self.ui_lang,
                 show_card=self.on_weather,
+                facts=self._remembered(),
             ).run(text):
                 parts.append(piece)
                 yield piece
