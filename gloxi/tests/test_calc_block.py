@@ -160,3 +160,17 @@ def test_a_plain_answer_shows_no_status_line_but_still_clears_it():
     conv.on_status = seen.append
     assert ask(conv, "hi") == "hello"
     assert [s for s in seen if s is not None] == []
+
+
+def test_a_lone_number_is_not_a_computation_and_the_model_still_answers():
+    pytest.importorskip("sandro")
+    from test_tools import tools
+
+    server = ScriptedLlamaServer(
+        [("calculate", json.dumps({"expression": "23"}))], "The deposit is returned in 14 days."
+    )
+    conv = make_conversation(server)
+    conv.tools = tools(own=True)
+    said = ask(conv, "Within how many days is the deposit returned?")
+    assert "14 days" in said
+    assert "23 = 23" not in said

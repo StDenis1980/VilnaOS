@@ -69,6 +69,10 @@ class Computation:
     result: str  # the number alone
 
 
+# One number, alone: digits with separators, maybe signed, in brackets or with "=".
+_BARE_NUMBER = re.compile(r"[\s(+-]*\d[\d\s.,]*[\s)=]*")
+
+
 def record(raw_arguments: str, message: str, result: str | None = None) -> Computation | None:
     """What a finished ``calculate`` call computed, or None when it cannot be shown."""
     try:
@@ -79,6 +83,10 @@ def record(raw_arguments: str, message: str, result: str | None = None) -> Compu
     if not isinstance(expression, str) or not message:
         return None
     expression = " ".join(expression.split())
+    if _BARE_NUMBER.fullmatch(expression):
+        # Nothing was computed: "23 = 23" took the place of the answer about
+        # the pasted contract (#1184).
+        return None
     if len(expression) > MAX_EXPRESSION_SHOWN:
         expression = expression[: MAX_EXPRESSION_SHOWN - 1] + "…"
     number = result if result is not None else message.split(" ", 1)[0]
