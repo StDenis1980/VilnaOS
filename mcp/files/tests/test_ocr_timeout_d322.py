@@ -12,16 +12,11 @@ nothing of the page that ran out of time (partial output) reaches the answer.
 No real Tesseract is needed: most tests replace ``_Ocr`` and ``_run`` with fakes,
 and the process tests run stand-in shell scripts in place of the tools. No
 network, no root, invented text only.
-
-Where ``origin/main`` does not yet meet the wanted behaviour, the test asserts the
-wanted behaviour and is marked ``xfail(strict=True)`` through ``NEEDS_CHANGE``, so
-the proposed change in the delivery turns it into a pass. Such tests are not weakened.
 """
 
 from __future__ import annotations
 
 import contextlib
-import inspect
 import os
 import shutil
 import subprocess
@@ -34,14 +29,6 @@ import pytest
 
 from vilna_mcp_files import extract
 from vilna_mcp_files.files import Files, FilesError
-
-# The proposed change adds the sentence "OCR read N of M ..."; main does not have it.
-CHANGED = "OCR read" in inspect.getsource(extract)
-NEEDS_CHANGE = pytest.mark.xfail(
-    not CHANGED,
-    strict=True,
-    reason="extract.py on origin/main does not say how many pages OCR read (D322 proposal)",
-)
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
 JPEG = b"\xff\xd8\xff" + b"\x00" * 16
@@ -144,7 +131,6 @@ def page(n: int) -> str:
 # -- timeout on the last, a middle and the first page -------------------------------
 
 
-@NEEDS_CHANGE
 def test_timeout_on_the_last_scanned_page_keeps_the_others_and_counts_them(monkeypatch) -> None:
     got = pdf(monkeypatch, FakeTools(scanned(3), [page(1), page(2), SLOW]))
     assert page(1) in got["text"] and page(2) in got["text"]
@@ -153,7 +139,6 @@ def test_timeout_on_the_last_scanned_page_keeps_the_others_and_counts_them(monke
     assert "1 scanned pages were not read" in got["note"]
 
 
-@NEEDS_CHANGE
 def test_timeout_on_a_middle_page_keeps_the_pages_before_it(monkeypatch) -> None:
     tools = FakeTools(scanned(5), [page(1), page(2), SLOW, page(4), page(5)])
     got = pdf(monkeypatch, tools)
@@ -164,7 +149,6 @@ def test_timeout_on_a_middle_page_keeps_the_pages_before_it(monkeypatch) -> None
     assert "OCR read 2 of 5 scanned pages; stopped at page 3 (timeout)." in got["note"]
 
 
-@NEEDS_CHANGE
 def test_timeout_on_the_first_page_of_a_scan_says_zero_pages_were_read(monkeypatch) -> None:
     error = error_of(pdf, monkeypatch, FakeTools(scanned(4), [SLOW]))
     assert isinstance(error, extract.ExtractError)
@@ -173,7 +157,6 @@ def test_timeout_on_the_first_page_of_a_scan_says_zero_pages_were_read(monkeypat
     assert "stopped at page 1 (timeout)" in str(error)
 
 
-@NEEDS_CHANGE
 def test_timeout_on_the_first_scanned_page_keeps_text_pages_and_counts(monkeypatch) -> None:
     got = pdf(monkeypatch, FakeTools([TEXT, "", "", TEXT], [SLOW]))
     assert got["text"].count(TEXT) == 2
@@ -191,7 +174,6 @@ def test_existing_behaviour_late_page_keeps_earlier_recognised_pages(monkeypatch
 # -- the overall budget runs out ---------------------------------------------------
 
 
-@NEEDS_CHANGE
 def test_budget_gone_before_rendering_a_later_page_keeps_earlier_pages(monkeypatch) -> None:
     # _run raises TimeoutExpired at once when no time is left: the budget is spent.
     gone = subprocess.TimeoutExpired(["pdftoppm"], extract.TIME_BUDGET)
@@ -201,7 +183,6 @@ def test_budget_gone_before_rendering_a_later_page_keeps_earlier_pages(monkeypat
     assert "OCR read 2 of 4 scanned pages; stopped at page 3 (timeout)." in got["note"]
 
 
-@NEEDS_CHANGE
 def test_budget_gone_while_tesseract_lists_languages_keeps_text_pages(monkeypatch) -> None:
     gone = subprocess.TimeoutExpired(["tesseract", "--list-langs"], extract.TIME_BUDGET)
     tools = FakeTools([TEXT, "", ""], langs_fail=gone)
@@ -211,7 +192,6 @@ def test_budget_gone_while_tesseract_lists_languages_keeps_text_pages(monkeypatc
     assert "OCR read 0 of 2 scanned pages; stopped before page 2 (timeout)." in got["note"]
 
 
-@NEEDS_CHANGE
 def test_budget_gone_while_listing_languages_of_a_scan_is_an_extract_error(monkeypatch) -> None:
     gone = subprocess.TimeoutExpired(["tesseract", "--list-langs"], extract.TIME_BUDGET)
     error = error_of(pdf, monkeypatch, FakeTools(scanned(3), langs_fail=gone), real_ocr=True)
@@ -219,7 +199,6 @@ def test_budget_gone_while_listing_languages_of_a_scan_is_an_extract_error(monke
     assert "OCR read 0 of 3 pages" in str(error)
 
 
-@NEEDS_CHANGE
 @pytest.mark.parametrize(
     "image", [PNG, JPEG, TIFF_LE, TIFF_BE], ids=["png", "jpeg", "tiff-le", "tiff-be"]
 )
@@ -248,7 +227,6 @@ def test_picture_timeout_says_no_page_was_read(monkeypatch, image: bytes, failur
 # -- pages already read are kept even when short -----------------------------------
 
 
-@NEEDS_CHANGE
 def test_short_recognised_pages_are_not_lost_when_a_later_page_times_out(monkeypatch) -> None:
     # "Total 12 EUR" has fewer letters than MIN_PAGE_TEXT, but it was read.
     got = pdf(monkeypatch, FakeTools(scanned(3), ["Total 12 EUR", SLOW]))
@@ -293,7 +271,6 @@ def test_more_scans_than_the_ocr_limit_without_timeout_is_unchanged(monkeypatch)
 # -- page numbers are those of the document ----------------------------------------
 
 
-@NEEDS_CHANGE
 def test_stopped_page_number_counts_text_pages_too(monkeypatch) -> None:
     # Pages 1 and 3 have text; scanned pages are 2, 4 and 5. OCR reads page 2, page 4 is slow.
     got = pdf(monkeypatch, FakeTools([TEXT, "", TEXT, "", ""], [page(2), SLOW]))
@@ -301,7 +278,6 @@ def test_stopped_page_number_counts_text_pages_too(monkeypatch) -> None:
     assert got["unread_pages"] == 2
 
 
-@NEEDS_CHANGE
 def test_seven_scanned_pages_three_read_then_timeout(monkeypatch) -> None:
     got = pdf(monkeypatch, FakeTools(scanned(7), [page(1), page(2), page(3), SLOW]))
     assert "OCR read 3 of 7 scanned pages; stopped at page 4 (timeout)." in got["note"]
@@ -453,7 +429,6 @@ def test_stand_in_partial_output_of_the_slow_page_is_not_returned(
 
 
 @needs_poppler
-@NEEDS_CHANGE
 def test_stand_in_timeout_answer_counts_the_pages_read(
     files: Files, jail: Jail, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -464,7 +439,6 @@ def test_stand_in_timeout_answer_counts_the_pages_read(
 
 
 @needs_poppler
-@NEEDS_CHANGE
 def test_stand_in_first_page_timeout_error_counts_zero(
     files: Files, jail: Jail, monkeypatch: pytest.MonkeyPatch
 ) -> None:
