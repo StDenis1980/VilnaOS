@@ -179,7 +179,9 @@ jobs:
       && vars.OBS_PROJECT != ''
     runs-on: ubuntu-latest
     container: opensuse/tumbleweed
-    concurrency: obs-upload
+    # The emergency upload has its own group: the usual one may hold an upload
+    # that waits for hours for the nightly check.
+    concurrency: ${{ inputs.direct_to_stable && 'obs-upload-emergency' || 'obs-upload' }}
     permissions:
       contents: read
       # obs/tools/wait_nightly.py lists the nightly runs.
@@ -234,6 +236,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 obs/tools/wait_nightly.py
+      - name: Upload straight to the stable channel (emergency)
+        # Only by hand, when the gate itself cannot pass: for example the
+        # published image is broken and the fix must reach it first.
+        if: inputs.direct_to_stable
+        env:
+          OBS_PROJECT: ${{ vars.OBS_PROJECT }}
+          OBS_USER: ${{ vars.OBS_USER }}
+        run: >
+          python3 obs/tools/obs_sync.py upload
+          --project "$OBS_PROJECT" --user "$OBS_USER" --hold-publish
+          --message "Update from git ${GITHUB_SHA::12} (without the gate)"
       - name: Upload to the test channel
         # main goes only here. What people update from gets these packages
         # from nightly-qemu.yml, after a green update gate
@@ -247,14 +260,3 @@ jobs:
           python3 obs/tools/obs_sync.py upload \
             --project "$OBS_TEST_PROJECT" --user "$OBS_USER" \
             --message "Update from git ${GITHUB_SHA::12}"
-      - name: Upload straight to the stable channel (emergency)
-        # Only by hand, when the gate itself cannot pass: for example the
-        # published image is broken and the fix must reach it first.
-        if: inputs.direct_to_stable
-        env:
-          OBS_PROJECT: ${{ vars.OBS_PROJECT }}
-          OBS_USER: ${{ vars.OBS_USER }}
-        run: >
-          python3 obs/tools/obs_sync.py upload
-          --project "$OBS_PROJECT" --user "$OBS_USER" --hold-publish
-          --message "Update from git ${GITHUB_SHA::12} (without the gate)"
