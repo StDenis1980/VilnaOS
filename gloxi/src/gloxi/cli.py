@@ -286,9 +286,9 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("question", nargs="+")
     sub.add_parser("check", help=_("will this computer run the local model well?"))
     tm = sub.add_parser(
-        "translate-model", help="download the translation model for [translate] engine"
+        "translate-model", help=_("download the translation model for [translate] engine")
     )
-    tm.add_argument("--yes", action="store_true", help="do not ask before downloading")
+    tm.add_argument("--yes", action="store_true", help=_("do not ask before downloading"))
     sub.add_parser("wake", help=_("start gloxid at login so it is ready (Vilna)"))
     voice = sub.add_parser(
         "voice", help=_("speech on this computer: status, download, say, listen")
@@ -662,16 +662,25 @@ def _translate_model(assume_yes: bool) -> int:
     free = free_space(folder)
     first = tm.FILES[0]
     print(
-        f"Translation model: {first.source}, {human_size(tm.TOTAL_SIZE)}, licence {first.licence}."
+        _("Translation model: {source}, {size}, licence {licence}.").format(
+            source=first.source, size=human_size(tm.TOTAL_SIZE), licence=first.licence
+        )
     )
     eta = netspeed.eta_for(folder, tm.TOTAL_SIZE)
     if eta:
         print(eta)
     if free is not None and free < tm.TOTAL_SIZE * 1.1:
-        print(f"Not enough free space: {human_size(free)}.", file=sys.stderr)
+        print(_("Not enough free space: {size}.").format(size=human_size(free)), file=sys.stderr)
         return 1
-    if not assume_yes and (not sys.stdin.isatty() or input("Download it? [y/N] ").lower() != "y"):
-        return 1
+    if not assume_yes:
+        if not sys.stdin.isatty():
+            return 1
+        try:
+            answer = input(_("Download it now? [y/N] ")).strip().casefold()
+        except (EOFError, KeyboardInterrupt):
+            return 1
+        if answer not in YES | {_("yes").casefold()}:
+            return 1
     try:
         tm.download_model(
             folder,
@@ -682,10 +691,11 @@ def _translate_model(assume_yes: bool) -> int:
     except EngineError as exc:
         print(f"\ngloxi: {exc}", file=sys.stderr)
         return 1
-    print(
-        '\nDone. Turn it on with [translate] engine = "madlad" in the settings; it also '
+    done = _(
+        'Done. Turn it on with [translate] engine = "madlad" in the settings; it also '
         "needs the ctranslate2 and sentencepiece libraries."
     )
+    print(f"\n{done}")
     return 0
 
 
