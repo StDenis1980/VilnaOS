@@ -215,7 +215,10 @@ def test_a_refusal_of_the_files_server_is_shown_in_the_interface_language(monkey
 def test_the_refusals_gloxi_translates_are_the_ones_the_files_server_says():
     from gloxi.gui import cards
 
-    server = (REPO / "mcp/files/src/vilna_mcp_files/files.py").read_text(encoding="utf-8")
+    source = REPO / "mcp/files/src/vilna_mcp_files/files.py"
+    if not source.is_file():  # the gloxi package alone, as the RPM build has it
+        pytest.skip("the files server is another package")
+    server = source.read_text(encoding="utf-8")
     for said in (
         "was changed after you were asked about this, so nothing was",
         "is not an existing file (use create)",
