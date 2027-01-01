@@ -1135,6 +1135,15 @@ class Conversation:
         error about the name. Each of these answers says all the step needs."""
         step = self.current().key
         said = [s for s in (text, mistyped) if s]
+        if step == "languages":
+            codes, adds = next(filter(None, map(_named_languages, said)), ([], False))
+            chosen = (self.plan.get("locale") or {}).get("languages")
+            # With a list already there, one name alone may add to it or replace
+            # it: the model asks.
+            plain = codes and (adds or not chosen or len(codes) > 1)
+            saved = self._save_languages(codes, adds=adds) if plain else None
+            if saved is not None:
+                return saved
         if step == "user" and asked.endswith(self.texts(USER_QUESTION)):
             name = _person_name(text)
             if name:
@@ -1166,6 +1175,29 @@ class Conversation:
                 if best is not None and best.function:
                     return self._save(best.function, best.args)
         return None
+
+    def _save_languages(self, codes: list[str], *, adds: bool) -> Reply | None:
+        """The named languages with their keyboard layouts; ``adds``: to those there.
+
+        VM (2027-01-01): «українську і англійську» to «Which keyboards?» was
+        asked again, «українську» three times, and «також польську» was said to
+        be added and was not. The layouts follow from the languages."""
+        ok, listed = self.tools.call("locale_list")
+        if not ok or not isinstance(listed, dict):
+            return None
+        rows = {row["language"]: row for row in listed.get("languages", [])}
+        if any(code not in rows for code in codes):
+            return None
+        now = (self.plan.get("locale") or {}) if adds else {}
+        locales = [*(now.get("languages") or []), *(rows[c]["locale"] for c in codes)]
+        layouts = [*(now.get("keyboards") or []), *(rows[c]["keyboard"] for c in codes)]
+        return self._save(
+            "plan_set_languages",
+            {
+                "languages": list(dict.fromkeys(locales)),
+                "keyboards": list(dict.fromkeys(layouts)),
+            },
+        )
 
     def _disks(self) -> list[dict[str, Any]]:
         """The disks Vilna can go on: not the USB stick it runs from, not an empty slot.
@@ -1568,6 +1600,9 @@ class Conversation:
         """Secure Boot, Windows and BitLocker, as fixed text."""
         from vilna_installer import precheck  # here: precheck reads this module's words
 
+        # Looked at first: «Change: Disk» right after the greeting comes before any
+        # survey, and Sandro said the disks could not be looked at (VM, 2027-01-01).
+        self._disks()
         ok, hw = self.tools.call("hardware_describe")
         items = precheck.check(
             hw if ok and isinstance(hw, dict) else {},
@@ -2138,6 +2173,46 @@ def _words(low: str) -> list[str]:
 def _refuses(words: list[str]) -> bool:
     """«не», «don't», «nicht», «jamais», or the French «n'effacez»."""
     return any(w in REFUSALS or w.startswith("n'") for w in words)
+
+
+# An answer that is nothing but languages: their names as their speakers write
+# them, and in Ukrainian (any case) and English.
+_LANGUAGE_STEMS = {
+    "україн": "uk", "англійськ": "en", "іспанськ": "es", "польськ": "pl", "німецьк": "de",
+    "французьк": "fr", "італійськ": "it", "румунськ": "ro", "чеськ": "cs", "литовськ": "lt",
+    "каталанськ": "ca", "галісійськ": "gl", "баскськ": "eu", "португальськ": "pt",
+}  # fmt: skip
+_LANGUAGE_WORDS = {
+    **{lang.name.casefold(): lang.code for lang in start.LANGUAGES},
+    "ukrainian": "uk", "spanish": "es", "polish": "pl", "german": "de", "french": "fr",
+    "italian": "it", "romanian": "ro", "czech": "cs", "lithuanian": "lt", "catalan": "ca",
+    "galician": "gl", "basque": "eu", "portuguese": "pt",
+}  # fmt: skip
+_BETWEEN_LANGUAGES = frozenset(["і", "й", "та", "мова", "мову", "мови", "and", "y"])
+_ADD_WORDS = frozenset(["також", "ще", "додай", "додайте", "плюс", "also", "add"])
+
+
+def _named_languages(text: str) -> tuple[list[str], bool] | None:
+    """The codes of an answer made only of language names, and whether it adds them."""
+    low = text.casefold()
+    if any(m in low for m in QUESTION_MARKS):
+        return None
+    codes: list[str] = []
+    adds = False
+    for word in _words(low):
+        if word in _BETWEEN_LANGUAGES:
+            continue
+        if word in _ADD_WORDS:
+            adds = True
+            continue
+        code = _LANGUAGE_WORDS.get(word) or next(
+            (c for stem, c in _LANGUAGE_STEMS.items() if word.startswith(stem)), None
+        )
+        if code is None:
+            return None
+        if code not in codes:
+            codes.append(code)
+    return (codes, adds) if codes else None
 
 
 def _agrees(text: str, after_question: bool) -> bool:
