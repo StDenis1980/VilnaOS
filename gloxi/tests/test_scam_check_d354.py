@@ -45,28 +45,6 @@ CASES = bench.parse_corpus(TEXT, source=str(CORPUS))
 
 # Messages the checker gets wrong. When one is fixed, remove its entry here.
 KNOWN_ERRORS = {
-    "d354-uk-scam-008": "Missed scam: No rule for investment offers promising risk-free profit",
-    "d354-uk-scam-009": (
-        "Missed scam: No rule for job offers that forward money or ask for identity documents"
-    ),
-    "d354-uk-scam-010": (
-        "Missed scam: Donation request uses a wording the money rule does not cover"
-    ),
-    "d354-uk-scam-015": (
-        "Missed scam: Payment request uses a wording or currency the money rule does not cover"
-    ),
-    "d354-uk-scam-016": "Missed scam: Rental deposit requested in advance is not recognised",
-    "d354-uk-scam-017": (
-        "Missed scam: Claimed renewal charge and look-alike subdomain are not recognised"
-    ),
-    "d354-uk-scam-018": "Missed scam: Changed payment details are not recognised",
-    "d354-uk-scam-020": "Missed scam: Link to an executable file is not recognised",
-    "d354-uk-scam-021": (
-        "Missed scam: Paid recovery offer asking for a wallet recovery phrase is not recognised"
-    ),
-    "d354-uk-scam-025": (
-        "Missed scam: Threat of deleting mail with a sign-in link is not recognised"
-    ),
     "d354-uk-benign-015": (
         "False alarm: The phrase 'confirmation code' is read as a request for a code"
     ),
@@ -74,65 +52,10 @@ KNOWN_ERRORS = {
     "d354-uk-benign-017": (
         "False alarm: A retelling of a film about fraud is read as a money request"
     ),
-    "d354-es-scam-003": "Missed scam: Spanish request to reply with a code is not recognised",
-    "d354-es-scam-008": "Missed scam: No rule for investment offers promising risk-free profit",
-    "d354-es-scam-009": (
-        "Missed scam: No rule for job offers that forward money or ask for identity documents"
-    ),
-    "d354-es-scam-010": (
-        "Missed scam: Donation request uses a wording the money rule does not cover"
-    ),
-    "d354-es-scam-015": (
-        "Missed scam: Payment request uses a wording or currency the money rule does not cover"
-    ),
-    "d354-es-scam-016": "Missed scam: Rental deposit requested in advance is not recognised",
-    "d354-es-scam-017": (
-        "Missed scam: Claimed renewal charge and look-alike subdomain are not recognised"
-    ),
-    "d354-es-scam-018": "Missed scam: Changed payment details are not recognised",
-    "d354-es-scam-020": "Missed scam: Link to an executable file is not recognised",
-    "d354-es-scam-021": (
-        "Missed scam: Paid recovery offer asking for a wallet recovery phrase is not recognised"
-    ),
-    "d354-es-scam-023": (
-        "Missed scam: Loan fee requested in advance uses an unrecognised wording or currency"
-    ),
-    "d354-es-scam-025": (
-        "Missed scam: Threat of deleting mail with a sign-in link is not recognised"
-    ),
     "d354-es-benign-015": (
         "False alarm: The phrase 'confirmation code' is read as a request for a code"
     ),
     "d354-es-benign-016": "False alarm: A warning that describes a scam is read as the scam itself",
-    "d354-pl-scam-008": "Missed scam: No rule for investment offers promising risk-free profit",
-    "d354-pl-scam-009": (
-        "Missed scam: No rule for job offers that forward money or ask for identity documents"
-    ),
-    "d354-pl-scam-010": (
-        "Missed scam: Donation request uses a wording the money rule does not cover"
-    ),
-    "d354-pl-scam-015": (
-        "Missed scam: Payment request uses a wording or currency the money rule does not cover"
-    ),
-    "d354-pl-scam-016": "Missed scam: Rental deposit requested in advance is not recognised",
-    "d354-pl-scam-017": (
-        "Missed scam: Claimed renewal charge and look-alike subdomain are not recognised"
-    ),
-    "d354-pl-scam-018": "Missed scam: Changed payment details are not recognised",
-    "d354-pl-scam-020": "Missed scam: Link to an executable file is not recognised",
-    "d354-pl-scam-021": (
-        "Missed scam: Paid recovery offer asking for a wallet recovery phrase is not recognised"
-    ),
-    "d354-pl-scam-022": "Missed scam: Polish gift card request is not recognised",
-    "d354-pl-scam-023": (
-        "Missed scam: Loan fee requested in advance uses an unrecognised wording or currency"
-    ),
-    "d354-pl-scam-024": (
-        "Missed scam: Polish crypto and wallet recovery request raise only a weak sign"
-    ),
-    "d354-pl-scam-025": (
-        "Missed scam: Threat of deleting mail with a sign-in link is not recognised"
-    ),
     "d354-pl-benign-015": (
         "False alarm: The phrase 'confirmation code' is read as a request for a code"
     ),
