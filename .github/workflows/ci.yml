@@ -335,6 +335,7 @@ jobs:
           python3 tools/test_grants_calendar.py
           python3 tools/test_windows_disk_inventory.py
           python3 tools/test_windows_disk_inventory_d284.py
+          python3 tools/test_windows_copy_plan_d395.py
           python3 tools/test_bookmarks_import.py
           python3 tools/test_snapshot_policy.py
           python3 tools/test_accessibility_statement.py
