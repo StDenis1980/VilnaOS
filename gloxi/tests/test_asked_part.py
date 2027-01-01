@@ -45,6 +45,19 @@ def test_a_draft_is_made_only_when_the_person_asks_for_it(request_line, saved):
     assert saved or not drafts(box)
 
 
+@pytest.mark.parametrize(
+    "request_line",
+    ["Save a draft reply to this letter:", "Збережи чернетку відповіді на цей лист:"],
+)
+def test_a_request_with_a_pasted_letter_reaches_the_model(request_line):
+    # KLX: the secretary saw only the introduction, then ran on the whole letter
+    # and said nothing at all.
+    box, server, conv = start([])
+    conv.recipes = True
+    server.turns = ["Done."]
+    assert "Done." in safe_ask(conv, f"{request_line}\n\n{BODY}")
+
+
 def test_the_persons_introduction_of_the_text_is_kept():
     assert asked_part(f"{FLOW}:\n\n{BODY}") == f"{FLOW}:"
     assert asked_part(f"Summarise this: {BODY}") == "Summarise this:"

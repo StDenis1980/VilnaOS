@@ -2,11 +2,11 @@
 """What the person asks in a message with a long pasted text (#1183, #1213).
 
 A pasted contract or letter has the words of requests too, and some of those
-make an event or a draft. Nothing tells a letter's first line from the person's
-own, except the way a person introduces a text: with ":" or a question. In a
-long message only such a beginning chooses a scenario, and the functions that
-change something are offered to the model only when it asks for an action.
-Without it the model answers about the whole text and does nothing else.
+make an event or a draft. A long message therefore starts no fixed scenario.
+Nothing tells a letter's first line from the person's own, except the way a
+person introduces a text: with ":" or a question. Only such a beginning names a
+file to read, and the functions that change something are offered to the model
+only when it asks for an action. Without it the model answers and does nothing.
 """
 
 from __future__ import annotations
