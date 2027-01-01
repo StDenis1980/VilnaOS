@@ -70,6 +70,7 @@ from gloxi import (
     usage_log as usage,
 )
 from gloxi.actionlog import ActionLog
+from gloxi.asked_part import asked_part
 from gloxi.howto import asks_how_to, is_howto
 from gloxi.llm import CutOff, Looped, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
@@ -1096,7 +1097,7 @@ class Conversation:
                 can_read=unread_file.note(text) is not None
                 and self.tools is not None
                 and self.tools.can_read(),
-                can_write=file_change.wants(text)
+                can_write=file_change.wants(asked_part(text))
                 and self.tools is not None
                 and self.tools.can_write(),
             )
@@ -1190,6 +1191,8 @@ class Conversation:
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
+        # A pasted document's words choose no fixed scenario (#1183).
+        request_text = asked_part(text)
         choosing, self._choosing = self._choosing, None
         picked = choosing.picked(text) if choosing and tools and tools.can_read() else None
         if picked or (tools and self.compound_requests and tools.can_read()):
@@ -1200,9 +1203,9 @@ class Conversation:
                 return
         # A message about a file's content is not for the fixed flows below: a word of
         # the file's name ("meeting.docx") would start one of them (#1111).
-        paths = file_read.wanted(text) if tools else ()
-        bare = () if paths or not tools else file_read.named(text)
-        photo = bool(tools) and not (paths or bare) and file_read.photo(text)
+        paths = file_read.wanted(request_text) if tools else ()
+        bare = () if paths or not tools else file_read.named(request_text)
+        photo = bool(tools) and not (paths or bare) and file_read.photo(request_text)
         if (paths or bare or photo) and not tools.can_read():
             paths, bare, photo = (), (), False
         flows = None if paths or bare or photo else tools
@@ -1242,7 +1245,7 @@ class Conversation:
                 yield told
                 return
         # Before the tidy flow: "every Friday tidy Downloads" sets a weekly offer.
-        if self.schedule and not (paths or bare or photo) and schedule_mod.wants(text):
+        if self.schedule and not (paths or bare or photo) and schedule_mod.wants(request_text):
             told = schedule_mod.handle(
                 self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
             )
@@ -1253,7 +1256,7 @@ class Conversation:
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 return
-        if flows and self.freelance_recipes and freelance.wants(tools, text):
+        if flows and self.freelance_recipes and freelance.wants(tools, request_text):
             # Before the tidy flow: "collect the receipts in Downloads for the accountant".
             self._way("freelance")
             for piece in freelance.Freelance(
@@ -1270,7 +1273,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and tidy_flow.wants(tools, text):
+        if flows and tidy_flow.wants(tools, request_text):
             # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
             self._way("tidy")
             flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
@@ -1280,7 +1283,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and mail_digest.wants(tools, text):
+        if flows and mail_digest.wants(tools, request_text):
             # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
             self._way("mail_digest")
             digest = mail_digest.MailDigest(
@@ -1300,7 +1303,7 @@ class Conversation:
         if flows and self.action_log:
             if tools.actions is None:
                 tools.actions = ActionLog()
-            if actions_flow.wants(tools, text):
+            if actions_flow.wants(tools, request_text):
                 self._way("actions")
                 for piece in actions_flow.ActionsFlow(
                     tools, tools.actions, ui_lang=self.ui_lang
@@ -1310,7 +1313,7 @@ class Conversation:
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": "".join(parts)})
                 return
-        if flows and self.morning_digest and morning_digest.wants(tools, text):
+        if flows and self.morning_digest and morning_digest.wants(tools, request_text):
             self._way("morning_digest")
             for piece in morning_digest.MorningDigest(
                 tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
@@ -1320,7 +1323,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and self.why_flow and why_flow.wants(tools, text):
+        if flows and self.why_flow and why_flow.wants(tools, request_text):
             self._way("why")
             for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
@@ -1332,7 +1335,7 @@ class Conversation:
             return
         if self.recipes:
             self.secretary_state.next_turn()
-        if flows and self.recipes and recipes.wants(tools, text):
+        if flows and self.recipes and recipes.wants(tools, request_text):
             # Rollback, copy and install as fixed steps: the model only reads and writes.
             self._way("recipe")
             for piece in recipes.RecipeEngine(
@@ -1348,7 +1351,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and self.recipes and secretary.wants(tools, text, self.secretary_state):
+        if flows and self.recipes and secretary.wants(tools, request_text, self.secretary_state):
             self._way("secretary")
             for piece in secretary.Secretary(
                 tools,
@@ -1365,7 +1368,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and mail_flow.wants(tools, text):
+        if flows and mail_flow.wants(tools, request_text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             self._way("mail")
             flow = mail_flow.MailFlow(
