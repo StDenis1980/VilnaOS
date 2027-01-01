@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 04:00:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- news_sources reads the catalogue shipped with the program and is no longer
+  marked as going out to the internet (VilnaOS #1197).
+
