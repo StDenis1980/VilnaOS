@@ -1,0 +1,9 @@
+-------------------------------------------------------------------
+Fri Jan  1 03:20:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Gloxi changes only the part of a file you name, and finds the file by
+  its description (VilnaOS #952).
+- A request to change the time of an event no longer moves the file
+  (VilnaOS #1185).
+- A value written another way ("9" and "9:00") is still recognised
+  (VilnaOS #952).

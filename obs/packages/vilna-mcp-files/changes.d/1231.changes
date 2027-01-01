@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 03:20:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A change no longer drops the newline at the end of a file (VilnaOS #952).
+- A file saved while the permission window is open is not written over
+  (VilnaOS #1206).
