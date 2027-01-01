@@ -24,6 +24,8 @@ FILE_NAME = "reminders.json"
 MAX_REMINDERS = 100
 MAX_TEXT = 200
 MAX_AHEAD = timedelta(days=366)
+# Occurrences of one series that the person skipped; older ones are forgotten.
+MAX_SKIPS = 50
 # Days of the week a repeating reminder rings on (Monday is 0).
 _DAYS = {
     "daily": range(7),
@@ -140,7 +142,8 @@ class Store:
         next_id = data.get("next_id")
         if not isinstance(next_id, int) or isinstance(next_id, bool) or next_id < 1:
             next_id = 1
-        return {"next_id": next_id, "items": items}
+        # Other top-level fields, from a newer version or another program, stay.
+        return {**data, "next_id": next_id, "items": items}
 
     def _write(self, data: dict) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -188,7 +191,12 @@ class Store:
         if not _valid(item):
             raise ReminderError("not a reminder")
         data = self._read()
-        clean = {k: item[k] for k in ("id", "text", "due", "repeat", "anchor") if k in item}
+        # Known fields as before; other fields of the item (skipped days, fields
+        # of a newer version) come back with it.
+        clean = {
+            k: v for k, v in item.items() if k not in ("id", "text", "due", "repeat", "anchor")
+        }
+        clean.update({k: item[k] for k in ("id", "text", "due", "repeat", "anchor") if k in item})
         same = [i for i in data["items"] if i["id"] == item["id"]]
         if same and "repeat" in clean:
             # A repeating reminder the bus refused: its old moment comes back.
@@ -202,6 +210,52 @@ class Store:
         data["items"].append(clean)
         data["next_id"] = max(data["next_id"], int(clean["id"][1:]) + 1)
         self._write(data)
+
+    def skip_occurrence(
+        self, id_: Any, occurrence: str | None, now: datetime
+    ) -> tuple[dict, dict | None, str]:
+        """Skip one occurrence of a repeating reminder; the series goes on.
+
+        Without ``occurrence`` the next ring that is still waiting is skipped.
+        With it, a date (``2026-12-11``) or a date and time names the day of the
+        series. Returns the item before, the item after (None when the series
+        had no later ring) and the skipped day.
+        """
+        data = self._read()
+        if self._follow_zone(data, now):
+            self._write(data)
+        for index, item in enumerate(data["items"]):
+            if item["id"] != id_:
+                continue
+            if "repeat" not in item:
+                raise ReminderError(f"reminder {id_!r} does not repeat: cancel it instead")
+            skips = _skips(item)
+            pending = _pending_day(item)
+            if occurrence is None:
+                day = pending
+            else:
+                day = _occurrence_day(occurrence)
+                if not _on_series(item, day):
+                    raise ReminderError(f"reminder {id_!r} has no occurrence on {day.isoformat()}")
+                if day < pending:
+                    raise ReminderError(
+                        f"the occurrence of {id_!r} on {day.isoformat()} has already passed"
+                    )
+            if day.isoformat() in skips:
+                raise ReminderError(
+                    f"the occurrence of {id_!r} on {day.isoformat()} is already skipped"
+                )
+            if len(skips) >= MAX_SKIPS:
+                raise ReminderError(f"reminder {id_!r} already has {MAX_SKIPS} skipped occurrences")
+            changed = {**item, "skip": sorted([*skips, day.isoformat()])}
+            moved = _past_skips(changed, now)
+            if moved is None:
+                data["items"].pop(index)
+            else:
+                data["items"][index] = moved
+            self._write(data)
+            return item, moved, day.isoformat()
+        raise ReminderError(f"no reminder {id_!r}")
 
     def remove(self, id_: Any) -> dict:
         data = self._read()
@@ -261,7 +315,8 @@ class Store:
     def take_due(self, now: datetime) -> list[dict]:
         """Remove and return the reminders whose moment has come."""
         data = self._read()
-        if self._follow_zone(data, now):
+        moved = self._follow_zone(data, now)
+        if _skip_past(data, now) or moved:
             self._write(data)
         due = [i for i in data["items"] if datetime.fromisoformat(i["due"]) <= now]
         if due:
@@ -273,10 +328,106 @@ class Store:
                     with contextlib.suppress(ReminderError):  # no next day: it ends
                         due_at = datetime.fromisoformat(i["due"])
                         ring = next_ring(due_at, i["repeat"], now, i.get("anchor"))
-                        kept.append({**i, "due": ring.isoformat(timespec="minutes")})
+                        later = {**i, "due": ring.isoformat(timespec="minutes")}
+                        # A skipped next ring is passed over, never shown.
+                        later = _past_skips(later, now) if "skip" in later else later
+                        if later is not None:
+                            kept.append(later)
             data["items"] = kept
             self._write(data)
         return sorted(due, key=_when)
+
+
+def _skips(item: dict) -> list[str]:
+    """The skipped days of a series, as stored; anything malformed is ignored."""
+    raw = item.get("skip")
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for day in raw[:MAX_SKIPS]:
+        if isinstance(day, str) and len(day) == 10 and "\0" not in day:
+            with contextlib.suppress(ValueError):
+                out.append(date.fromisoformat(day).isoformat())
+    return sorted(set(out))
+
+
+def _anchor_of(item: dict) -> datetime:
+    if "anchor" in item:
+        return datetime.fromisoformat(item["anchor"])
+    return datetime.fromisoformat(item["due"]).astimezone().replace(tzinfo=None)
+
+
+def _pending_day(item: dict) -> date:
+    """The day of the series that the waiting ring belongs to."""
+    due = datetime.fromisoformat(item["due"]).astimezone()
+    return _series_day(item["repeat"], _anchor_of(item).date(), due.date())
+
+
+def _on_series(item: dict, day: date) -> bool:
+    first = _anchor_of(item).date()
+    return day >= first and day in _ring_days(item["repeat"], first, day)
+
+
+def _occurrence_day(text: Any) -> date:
+    """The day named by ``2026-12-11`` or by a date and time, in the person's zone."""
+    if not isinstance(text, str) or not text.strip() or len(text) > 40 or "\0" in text:
+        raise ReminderError("occurrence must be a date like 2026-12-11")
+    text = text.strip()
+    try:
+        if len(text) == 10:
+            return date.fromisoformat(text)
+        moment = datetime.fromisoformat(text)
+    except ValueError:
+        raise ReminderError("occurrence must be a date like 2026-12-11") from None
+    if moment.tzinfo is not None:
+        moment = moment.astimezone()
+    return moment.date()
+
+
+def _past_skips(item: dict, now: datetime) -> dict | None:
+    """Move the waiting ring past skipped days; None when no later ring exists.
+
+    Skipped days before the waiting ring are forgotten.
+    """
+    skips = _skips(item)
+    if not skips:
+        return item
+    anchor = item.get("anchor")
+    for _ in range(len(skips) + 1):
+        day = _pending_day(item)
+        if day.isoformat() not in skips:
+            break
+        due = datetime.fromisoformat(item["due"])
+        try:
+            ring = next_ring(due, item["repeat"], max(now, due), anchor)
+        except ReminderError:
+            return None
+        item = {**item, "due": ring.isoformat(timespec="minutes")}
+    else:
+        return item
+    pending = _pending_day(item).isoformat()
+    kept = [d for d in skips if d >= pending]
+    item = {**item, "skip": kept} if kept else {k: v for k, v in item.items() if k != "skip"}
+    return item
+
+
+def _skip_past(data: dict, now: datetime) -> bool:
+    """Move every waiting ring that sits on a skipped day past it (after a
+    change of zone, or a file written by hand). Returns whether anything changed."""
+    changed = False
+    kept = []
+    for item in data["items"]:
+        if "repeat" in item and "skip" in item:
+            moved = _past_skips(item, now)
+            if moved != item:
+                changed = True
+            if moved is not None:
+                kept.append(moved)
+            continue
+        kept.append(item)
+    if changed:
+        data["items"] = kept
+    return changed
 
 
 def _valid(item: Any) -> bool:
