@@ -62,3 +62,38 @@
     (allow unconfined_service_t useradd_t (process (sigchld)))
     (allow unconfined_service_t useradd_t (fd (use)))
     (typetransition useradd_t vilna_userdel_exec_t process unconfined_service_t))
+
+; ---------------------------------------------------------------------------
+; Messages about TPM predictions and new homes (VilnaOS #770). Written from
+; the AVC messages of Vilna VMs (22-29.12.2026), openSUSE policy 20261215.
+;
+; A new home is a btrfs subvolume (BTRFS_SUBVOLUME_HOME, ADR 0026), and its
+; root has no label yet (unlabeled_t). useradd is refused there, and
+; vilna-home-setup then labels the home, gives it to the person and copies
+; /etc/skel. The refusals are expected, so they are not logged. This grants
+; nothing: useradd_t still has no access.
+(optional vilna_useradd_new_home
+    (dontaudit useradd_t unlabeled_t (dir (read setattr))))
+
+; sdbootutil_t is permissive in openSUSE policy: it is only logged, never
+; refused, so these rules change nothing today. They say what sdbootutil and
+; the programs it runs in its domain did to enroll and predict TPM2. allow,
+; not dontaudit: if openSUSE makes the domain enforcing, dontaudit would hide
+; refusals that leave the disk asking for its password after an update.
+(optional vilna_sdbootutil_run
+    (allow sdbootutil_t sdbootutil_var_run_t (dir (write add_name setattr)))
+    (allow sdbootutil_t sdbootutil_var_run_t (file (create write open lock)))
+    (allow sdbootutil_t init_var_run_t (dir (write add_name)))
+    (allow sdbootutil_t init_var_run_t (file (create write open getattr setattr)))
+    (allow sdbootutil_t systemd_pcrlock_var_run_t (file (read open getattr)))
+    (allow sdbootutil_t cgroup_t (file (read)))
+    (allow sdbootutil_t snapper_sdbootutil_plugin_t (unix_stream_socket (getattr ioctl))))
+; systemd-cryptenroll: the LUKS header of the disk and the lock of libcryptsetup.
+(optional vilna_sdbootutil_cryptenroll
+    (allow sdbootutil_t self (capability (ipc_lock)))
+    (allow sdbootutil_t cert_t (file (read open getattr)))
+    (allow sdbootutil_t random_device_t (chr_file (read open)))
+    (allow sdbootutil_t urandom_device_t (chr_file (write)))
+    (allow sdbootutil_t fixed_disk_device_t (blk_file (write)))
+    (allow sdbootutil_t lvm_var_run_t (dir (read write add_name remove_name)))
+    (allow sdbootutil_t lvm_var_run_t (file (create read write open lock getattr unlink))))

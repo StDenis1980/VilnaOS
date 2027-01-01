@@ -209,6 +209,15 @@ msgstr "Xarxes Wi-Fi"
 msgid "Look for networks again"
 msgstr "Torna a cercar xarxes"
 
+msgid "Look for disks again"
+msgstr "Torna a buscar discos"
+
+msgid "Disks found: {count}"
+msgstr "Discos trobats: {count}"
+
+msgid "No disks found."
+msgstr "No s'ha trobat cap disc."
+
 msgid "No Wi-Fi networks found."
 msgstr "No s'ha trobat cap xarxa Wi-Fi."
 
@@ -232,6 +241,12 @@ msgstr "Tria les particions pel teu compte a l'editor de particions"
 
 msgid "Empty"
 msgstr "Buit"
+
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Este disc conté dades sense taula de particions, de manera que ací no es pot afegir cap partició."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Per a usar-lo, torneu arrere i trieu esborrar tot el disc."
 
 msgid "{size} free"
 msgstr "{size} lliures"
@@ -604,6 +619,12 @@ msgstr "Entenc que s'esborrarà tot el que hi ha a {disk}"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Entenc que s'esborraran les particions marcades a dalt"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Entenc que només s'esborrarà açò: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Entenc que només s'esborrarà açò: {erased}. Açò es queda: {kept}"
+
 msgid "Back to the plan"
 msgstr "Torna al pla"
 
@@ -908,8 +929,8 @@ msgstr "Partició nova {n}"
 msgid "Password"
 msgstr "Contrasenya"
 
-msgid "This version installs only the EFI and the system partition. Leave home folders and swap unused for now."
-msgstr "Esta versió només instal·la la partició EFI i la del sistema. De moment, deixa sense ús les carpetes personals i l'intercanvi."
+msgid "The home partition keeps its files and stays unencrypted: anyone who takes the disk out can read them. Format it to encrypt it."
+msgstr "La partició de les carpetes personals conserva els fitxers i continua sense xifrar: qui traga el disc els podrà llegir. Formateu-la per a xifrar-la."
 
 msgid "The disk has an EFI system partition already. Choose it (formatted or not) instead of a new one."
 msgstr "El disc ja té una partició del sistema EFI. Tria-la (formatada o no) en lloc d'una de nova."

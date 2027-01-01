@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 01:45:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The permission window's focused button also describes what will change,
+  so a screen reader says it from the Gloxi side panel too (VilnaOS #1171).
+

@@ -122,6 +122,9 @@ KEY_HIDDEN = (
 KEY_ALOUD = "Read the key aloud"
 UNDERSTAND = "I understand that everything on {disk} is erased"
 UNDERSTAND_NO_DISK = "I understand that the partitions marked above are erased"
+# A manual layout never erases the whole disk: the tick names each partition.
+ONLY_ERASED = "I understand that only these are erased: {erased}"
+ERASED_AND_KEPT = "I understand that only these are erased: {erased}. These stay: {kept}"
 BACK = "Back to the plan"
 INSTALL = "Erase and install"
 INSTALL_KEEP = "Install"
@@ -169,6 +172,8 @@ TEXTS = (
     KEY_ALOUD,
     UNDERSTAND,
     UNDERSTAND_NO_DISK,
+    ONLY_ERASED,
+    ERASED_AND_KEPT,
     BACK,
     INSTALL,
     INSTALL_KEEP,
@@ -177,6 +182,17 @@ TEXTS = (
     FROM_SANDRO,
     NOT_REAL,
 )
+
+
+def tick_label(s: summary.Summary, _: summary.Texts) -> str:
+    """What the person ticks before anything is erased."""
+    if not s.manual:
+        return _(UNDERSTAND).format(disk=s.disk) if s.disk else _(UNDERSTAND_NO_DISK)
+    erased = "; ".join(c.what for c in s.changes if c.loses_data)
+    kept = "; ".join(c.what for c in s.changes if c.what and not c.loses_data)
+    if not kept:
+        return _(ONLY_ERASED).format(erased=erased)
+    return _(ERASED_AND_KEPT).format(erased=erased, kept=kept)
 
 
 @dataclass(frozen=True)

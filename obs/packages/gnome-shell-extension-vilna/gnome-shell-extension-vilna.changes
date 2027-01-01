@@ -1,7 +1,9 @@
 -------------------------------------------------------------------
-Thu Dec 31 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Thu Dec 31 16:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.63: The side panel button opens the Gloxi window (VilnaOS #1160).
+- 0.64: in the Gloxi side panel Ctrl+A, C, X and V work with a Ukrainian and
+  any other non-Latin layout (VilnaOS #1175), and Tab, Shift+Tab and the
+  arrows lead from the field to the buttons (VilnaOS #1176)
 
 -------------------------------------------------------------------
 Thu Dec 31 15:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

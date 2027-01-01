@@ -209,6 +209,15 @@ msgstr "Wi-Fi sareak"
 msgid "Look for networks again"
 msgstr "Bilatu sareak berriro"
 
+msgid "Look for disks again"
+msgstr "Bilatu diskoak berriro"
+
+msgid "Disks found: {count}"
+msgstr "Aurkitutako diskoak: {count}"
+
+msgid "No disks found."
+msgstr "Ez da diskorik aurkitu."
+
 msgid "No Wi-Fi networks found."
 msgstr "Ez da Wi-Fi sarerik aurkitu."
 
@@ -232,6 +241,12 @@ msgstr "Aukeratu zeuk partizioak partizio-editorean"
 
 msgid "Empty"
 msgstr "Hutsik"
+
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Disko honek datuak ditu partizio-taularik gabe, eta hemen ezin da partiziorik gehitu."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Erabiltzeko, itzuli atzera eta aukeratu disko osoa ezabatzea."
 
 msgid "{size} free"
 msgstr "{size} libre"
@@ -599,10 +614,16 @@ msgid "Recovery key, letter by letter: {key}"
 msgstr "Berreskuratze-gakoa, letraz letra: {key}"
 
 msgid "I understand that everything on {disk} is erased"
-msgstr "Ulertzen dut {disk} diskoko guztia ezabatuko dela"
+msgstr "Ulertzen dut dena ezabatuko dela: {disk}"
 
 msgid "I understand that the partitions marked above are erased"
 msgstr "Ulertzen dut goian markatutako partizioak ezabatuko direla"
+
+msgid "I understand that only these are erased: {erased}"
+msgstr "Ulertzen dut hau bakarrik ezabatuko dela: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Ulertzen dut hau bakarrik ezabatuko dela: {erased}. Hau geratuko da: {kept}"
 
 msgid "Back to the plan"
 msgstr "Itzuli planera"
@@ -908,8 +929,8 @@ msgstr "{n}. partizio berria"
 msgid "Password"
 msgstr "Pasahitza"
 
-msgid "This version installs only the EFI and the system partition. Leave home folders and swap unused for now."
-msgstr "Bertsio honek EFI partizioa eta sistemarena soilik instalatzen ditu. Oraingoz, utzi erabili gabe karpeta pertsonalak eta trukea."
+msgid "The home partition keeps its files and stays unencrypted: anyone who takes the disk out can read them. Format it to encrypt it."
+msgstr "Karpeta pertsonalen partizioak bere fitxategiak gordetzen ditu eta zifratu gabe geratzen da: diskoa ateratzen duenak irakurri ahal izango ditu. Formateatu zifratzeko."
 
 msgid "The disk has an EFI system partition already. Choose it (formatted or not) instead of a new one."
 msgstr "Diskoak badu jada EFI sistema-partizio bat. Aukeratu hura (formateatuta edo ez) berri baten ordez."

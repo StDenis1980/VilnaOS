@@ -1,8 +1,17 @@
 -------------------------------------------------------------------
-Thu Dec 31 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Thu Dec 31 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- The permission window's focused button also describes what will change,
-  so a screen reader says it from the Gloxi side panel too (VilnaOS #1171).
+- A request can say not to ask ("ask": false): what has no permission yet
+  is refused without opening a window, for work that runs on a schedule
+  (VilnaOS #594).
+
+-------------------------------------------------------------------
+Thu Dec 31 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- sandro-selinux: the expected refusals of useradd on a new home
+  (unlabeled_t, finished by vilna-home-setup) are no longer logged, with
+  no access granted; rules for what sdbootutil does when it enrolls and
+  predicts TPM2, whose domain openSUSE leaves permissive (VilnaOS #770)
 
 -------------------------------------------------------------------
 Thu Dec 31 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

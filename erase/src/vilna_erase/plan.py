@@ -144,6 +144,13 @@ def make_plan(lsblk: dict[str, Any]) -> Plan:
         # A swap partition outside LUKS may hold pieces of files, so it is listed.
         if n.fstype not in ("", "squashfs", "iso9660")
         and not set(n.mounts) & {"/boot/efi", "/efi"}
+        # Swap with a new random key at every start: nothing in it can be read
+        # again after the computer is off, so it is not listed as staying.
+        and not (
+            n.type == "crypt"
+            and n.fstype == "swap"
+            and all(nodes[p].fstype == "" for p in n.parents)
+        )
         and not gone(n)
         and not n.path.startswith(("/dev/zram", "/dev/loop"))
     )

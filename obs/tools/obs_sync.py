@@ -34,6 +34,7 @@ import tempfile
 import tomllib
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -361,6 +362,48 @@ def image_names() -> list[str]:
     return sorted(p.name for p in IMAGES.iterdir() if p.is_dir())
 
 
+CHANGES_SEPARATOR = "-" * 67
+FRAGMENTS = "changes.d"
+
+
+def change_time(entry: str) -> datetime:
+    """The time in an entry's header; an entry without one goes last (check_obs.py reports it)."""
+    try:
+        stamp = entry.split("\n")[1].split(" - ", 1)[0]
+        return datetime.strptime(" ".join(stamp.split()), "%a %b %d %H:%M:%S UTC %Y")
+    except (IndexError, ValueError):
+        return datetime.min
+
+
+def change_entries(text: str) -> list[str]:
+    """The entries of a ``.changes`` text, each from its separator line on."""
+    parts = re.split(rf"^(?={CHANGES_SEPARATOR}$)", text, flags=re.MULTILINE)
+    return [part.rstrip() + "\n" for part in parts if part.startswith(CHANGES_SEPARATOR)]
+
+
+def merge_changes(package: Path, name: str) -> None:
+    """Put the entries of ``changes.d/`` into ``<name>.changes``, newest first.
+
+    A pull request adds its entry as a file of its own, so that two pull requests
+    do not conflict in the change log. OBS gets the one file it expects. The
+    entries already in that file keep their order."""
+    folder = package / FRAGMENTS
+    if not folder.is_dir():
+        return
+    changes = package / f"{name}.changes"
+    entries = change_entries(changes.read_text(encoding="utf-8")) if changes.is_file() else []
+    added = [
+        entry
+        for path in sorted(folder.glob("*.changes"))
+        for entry in change_entries(path.read_text(encoding="utf-8"))
+    ]
+    for entry in sorted(added, key=change_time):
+        older = (i for i, old in enumerate(entries) if change_time(old) <= change_time(entry))
+        entries.insert(next(older, len(entries)), entry)
+    changes.write_text("\n".join(entries), encoding="utf-8")
+    shutil.rmtree(folder)
+
+
 def assemble(out: Path) -> list[str]:
     out.mkdir(parents=True, exist_ok=True)
     names = package_names()
@@ -378,6 +421,7 @@ def assemble(out: Path) -> list[str]:
         if dest.exists():
             shutil.rmtree(dest)
         shutil.copytree(PACKAGES / name, dest)
+        merge_changes(dest, name)
         if name in TARBALLS:
             spec = TARBALLS[name]
             version = spec.version()

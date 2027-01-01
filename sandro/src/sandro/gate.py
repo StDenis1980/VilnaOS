@@ -640,6 +640,14 @@ class Gate:
             return Outcome(
                 action_id, True, a.level, "allowed", f"permission {grant.id} ({grant.duration})"
             )
+        if not request.ask:
+            return Outcome(
+                action_id,
+                False,
+                a.level,
+                "denied_no_permission",
+                "this needs the person's yes, and the request said not to ask",
+            )
         now = ""
         if fingerprint is not None:
             # Asked again because the program changed it: show how it reads now.

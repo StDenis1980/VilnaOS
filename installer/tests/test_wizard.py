@@ -344,3 +344,21 @@ def test_sizes_and_layout_names_are_translated_when_asked():
     assert wiz.layout_name("French", lambda t: fr(t, t)) == "Français"
     # Another layout keeps xkb's own name.
     assert wiz.layout_name("Klingon", lambda t: "?") == "Klingon"
+
+
+def test_a_new_partition_is_for_what_the_layout_does_not_have_yet():
+    rows = [wiz.EditorRow("efi", None, True, 0), wiz.EditorRow("system", None, True, 0)]
+    uses = []
+    for _ in range(3):
+        rows.append(wiz.new_row(rows))
+        uses.append(rows[-1].use)
+    assert uses == ["home", "swap", "home"]
+
+
+def test_the_editor_says_why_a_disk_without_a_table_takes_no_partition():
+    plain = {"partitions": [], "fstype": "ext4", "needs_manual_layout": False}
+    assert "erase the whole disk" in wiz.no_table(plain, str)
+    other = {**plain, "needs_manual_layout": True}
+    assert "erase the whole disk" not in wiz.no_table(other, str)
+    assert wiz.no_table({"partitions": [], "fstype": None}, str) is None
+    assert wiz.no_table({"partitions": [{}], "fstype": "ext4"}, str) is None

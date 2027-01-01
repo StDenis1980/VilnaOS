@@ -41,6 +41,7 @@ from gloxi import (
     mail_digest,
     mail_flow,
     morning_digest,
+    move_guard,
     net_consent,
     net_live,
     official_letter,
@@ -70,6 +71,7 @@ from gloxi import (
     usage_log as usage,
 )
 from gloxi.actionlog import ActionLog
+from gloxi.asked_part import asked_part
 from gloxi.howto import asks_how_to, is_howto
 from gloxi.llm import CutOff, Looped, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
@@ -130,6 +132,23 @@ def is_ukrainian(text: str) -> bool:
     if not letters or 2 * cyrillic <= len(letters):
         return False
     return not any(c in _RUSSIAN_ONLY for c in text)
+
+
+# Calls that only look for the files a move names.
+MOVE_FINDERS = frozenset({"files_list", "files_search", "files_move"})
+
+
+def _request_words(text: str) -> frozenset[str]:
+    """The words of a request; a file name ("plan.txt") is one word."""
+    return frozenset(re.findall(r"\w+(?:\.\w+)*", text.casefold()))
+
+
+def _same_request(one: frozenset[str], other: frozenset[str]) -> bool:
+    """Mostly the same words: the request again, perhaps with "please". The same
+    words about another file ("plan.txt", "report.txt") are another request."""
+    if {w for w in one if "." in w} != {w for w in other if "." in w}:
+        return False
+    return bool(one) and len(one & other) >= 0.6 * len(one | other)
 
 
 def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
@@ -392,6 +411,10 @@ class Conversation:
         self._letter_wait = 0  # messages for which the pasted letter is still awaited
         # Answers the model is shown a note in place of, by id of the history message.
         self._withheld: dict[int, str] = {}
+        # Words of the requests that were moved or refused, by id of the person's message
+        # in the history, and the messages the model is not shown for this one.
+        self._acted: dict[int, frozenset[str]] = {}
+        self._repeated: set[int] = set()
         # Lines of the last explained letter and for how many messages questions use them.
         self._letter_facts: tuple[str, ...] = ()
         self._letter_turns = 0
@@ -465,6 +488,8 @@ class Conversation:
         self._letter_asked, self._letter_wait = None, 0
         self._letter_facts, self._letter_turns = (), 0
         self._withheld.clear()
+        self._acted.clear()
+        self._repeated.clear()
         self._letter_explained = False
         self._asking = None  # a grant already given lasts until the service ends
         self._confirming = self._approved = None
@@ -493,7 +518,10 @@ class Conversation:
         return [{"role": "system", "content": self.system(target)}, *tail]
 
     def _for_model(self, history: list[Message]) -> list[Message]:
-        """The history as the model may see it: without a suspect letter's answers."""
+        """The history as the model may see it: without a suspect letter's answers, and
+        without the earlier turns of a request that is being made again."""
+        if self._repeated:
+            history = [m for m in history if id(m) not in self._repeated]
         if not self._withheld:
             return history
         return [
@@ -682,6 +710,14 @@ class Conversation:
         """The grant to check calls against, or None when nothing has to be asked."""
         return self.permission if self.network_live_data == "ask" else None
 
+    def may_fetch(self, scope: str) -> bool:
+        """Whether live data of ``scope`` may go out with no question to the person:
+        what Gloxi does on a schedule never asks and never goes past their switch."""
+        if net_live.hides_live_tools(self.network_live_data):
+            return False
+        gate = self._gate()
+        return gate is None or gate.allowed(scope)
+
     def _question(self, scope: str, text: str) -> str:
         """Ask for ``scope`` in the language of ``text``, and remember what waits for it."""
         self._asking = (scope, text)
@@ -822,7 +858,7 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        content = compound.after_file(asked, outcome.for_model)
+        content = file_read.after(outcome.for_model, asked.text, asked.lang)
         if (bill := bill_block.find(outcome.result)) is not None:
             content = f"{content}\n{bill_block.ASK_SHORT}"  # last: no sums or dates
         if pending["content"] != asked.text:
@@ -913,6 +949,13 @@ class Conversation:
 
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
+        # Shown the earlier "you did not allow this", or "moved", the model repeated it
+        # to the same request and called nothing (#1159): that turn is left out.
+        self._repeated = set()
+        words = _request_words(text)
+        for asked, answered in zip(self.history, self.history[1:], strict=False):
+            if (done := self._acted.get(id(asked))) and _same_request(done, words):
+                self._repeated |= {id(asked), id(answered)}
         self.user_turn += 1
         self._outcomes.clear()
         if self.memory is not None:
@@ -1059,7 +1102,7 @@ class Conversation:
                 can_read=unread_file.note(text) is not None
                 and self.tools is not None
                 and self.tools.can_read(),
-                can_write=file_change.wants(text)
+                can_write=file_change.wants(asked_part(text))
                 and self.tools is not None
                 and self.tools.can_write(),
             )
@@ -1153,6 +1196,8 @@ class Conversation:
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
+        # A pasted document's words choose no fixed scenario (#1183).
+        request_text = asked_part(text)
         choosing, self._choosing = self._choosing, None
         picked = choosing.picked(text) if choosing and tools and tools.can_read() else None
         if picked or (tools and self.compound_requests and tools.can_read()):
@@ -1163,9 +1208,9 @@ class Conversation:
                 return
         # A message about a file's content is not for the fixed flows below: a word of
         # the file's name ("meeting.docx") would start one of them (#1111).
-        paths = file_read.wanted(text) if tools else ()
-        bare = () if paths or not tools else file_read.named(text)
-        photo = bool(tools) and not (paths or bare) and file_read.photo(text)
+        paths = file_read.wanted(request_text) if tools else ()
+        bare = () if paths or not tools else file_read.named(request_text)
+        photo = bool(tools) and not (paths or bare) and file_read.photo(request_text)
         if (paths or bare or photo) and not tools.can_read():
             paths, bare, photo = (), (), False
         flows = None if paths or bare or photo else tools
@@ -1204,7 +1249,19 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
-        if flows and self.freelance_recipes and freelance.wants(tools, text):
+        # Before the tidy flow: "every Friday tidy Downloads" sets a weekly offer.
+        if self.schedule and not (paths or bare or photo) and schedule_mod.wants(request_text):
+            told = schedule_mod.handle(
+                self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
+            )
+            if told:
+                self._way("schedule")
+                parts.append(told)
+                yield told
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
+                return
+        if flows and self.freelance_recipes and freelance.wants(tools, request_text):
             # Before the tidy flow: "collect the receipts in Downloads for the accountant".
             self._way("freelance")
             for piece in freelance.Freelance(
@@ -1221,7 +1278,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and tidy_flow.wants(tools, text):
+        if flows and tidy_flow.wants(tools, request_text):
             # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
             self._way("tidy")
             flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
@@ -1231,7 +1288,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and mail_digest.wants(tools, text):
+        if flows and mail_digest.wants(tools, request_text):
             # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
             self._way("mail_digest")
             digest = mail_digest.MailDigest(
@@ -1251,7 +1308,7 @@ class Conversation:
         if flows and self.action_log:
             if tools.actions is None:
                 tools.actions = ActionLog()
-            if actions_flow.wants(tools, text):
+            if actions_flow.wants(tools, request_text):
                 self._way("actions")
                 for piece in actions_flow.ActionsFlow(
                     tools, tools.actions, ui_lang=self.ui_lang
@@ -1261,18 +1318,7 @@ class Conversation:
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": "".join(parts)})
                 return
-        if self.schedule and not (paths or bare or photo) and schedule_mod.wants(text):
-            told = schedule_mod.handle(
-                self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
-            )
-            if told:
-                self._way("schedule")
-                parts.append(told)
-                yield told
-                self.history.append(pending)
-                self.history.append({"role": "assistant", "content": told})
-                return
-        if flows and self.morning_digest and morning_digest.wants(tools, text):
+        if flows and self.morning_digest and morning_digest.wants(tools, request_text):
             self._way("morning_digest")
             for piece in morning_digest.MorningDigest(
                 tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
@@ -1282,7 +1328,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and self.why_flow and why_flow.wants(tools, text):
+        if flows and self.why_flow and why_flow.wants(tools, request_text):
             self._way("why")
             for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
@@ -1294,7 +1340,7 @@ class Conversation:
             return
         if self.recipes:
             self.secretary_state.next_turn()
-        if flows and self.recipes and recipes.wants(tools, text):
+        if flows and self.recipes and recipes.wants(tools, request_text):
             # Rollback, copy and install as fixed steps: the model only reads and writes.
             self._way("recipe")
             for piece in recipes.RecipeEngine(
@@ -1310,7 +1356,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and self.recipes and secretary.wants(tools, text, self.secretary_state):
+        if flows and self.recipes and secretary.wants(tools, request_text, self.secretary_state):
             self._way("secretary")
             for piece in secretary.Secretary(
                 tools,
@@ -1327,7 +1373,7 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        if flows and mail_flow.wants(tools, text):
+        if flows and mail_flow.wants(tools, request_text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             self._way("mail")
             flow = mail_flow.MailFlow(
@@ -1351,6 +1397,12 @@ class Conversation:
         # G199: with no content read, the model's words about it are not shown.
         missing: str | None = None  # the fixed words instead of them
         got_content = False
+        # What files_move moved, as (file, folder). While the answer did nothing but
+        # find and move, the model's words are not shown: after a move into "Archive"
+        # it said the folder the person named, "Архів" (#1158).
+        moved: list[tuple[str, str]] = []
+        only_moved = True
+        denied = False  # the person said no in the Sandro window
         if len(bare) == 1 or photo:
             lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
             path = told = None
@@ -1400,6 +1452,8 @@ class Conversation:
                 got_content = True
                 read_part = read_part or outcome.cut or file_read.partial(outcome.result)
                 content = outcome.for_model
+                if call is calls[-1]:  # once, after the last file (#1151)
+                    content = file_read.after(content, text, lang)
                 if (bill := bill_block.find(outcome.result)) is not None:
                     content = f"{content}\n{bill_block.ASK_SHORT}"
                     bills.append(bill)
@@ -1452,7 +1506,7 @@ class Conversation:
                 else:
                     said.append(event)
                     shown = cleaner.feed(event) if cleaner else event
-                    if shown and (shown := commands.feed(shown)):
+                    if shown and (shown := commands.feed(shown)) and not (moved and only_moved):
                         if missing:
                             held.append(shown)
                         else:
@@ -1462,7 +1516,7 @@ class Conversation:
             if cleaner:
                 rest = commands.feed(cleaner.flush())
                 dropped.extend(cleaner.dropped)
-            if rest := rest + commands.flush():
+            if (rest := rest + commands.flush()) and not (moved and only_moved):
                 if missing:
                     held.append(rest)
                 else:
@@ -1525,6 +1579,7 @@ class Conversation:
                     ran = ran_any = True
                     tools.first_source = len(listed_sources) + 1
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                    denied = denied or outcome.code == "denied_user"
                     # A call held back for consent did not search: the question follows.
                     asked = getattr(tools, "permission_wanted", None)
                     asked = asked or getattr(tools, "confirm_wanted", None)
@@ -1536,6 +1591,10 @@ class Conversation:
                             searched_in_vain = True
                     elif call.name in sources.FUNCTIONS and outcome.status == "denied":
                         searched_in_vain = True  # the person refused this search
+                    if place := move_guard.destination(outcome):
+                        moved.append(place)
+                    elif not (call.name in MOVE_FINDERS and outcome.status == "done"):
+                        only_moved = False
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
                     if outcome.status == "done" and call.name == rate_function:
@@ -1673,6 +1732,12 @@ class Conversation:
                 break  # nothing else to tell: the fixed words follow
         if looped:
             parts[:] = [repeats.trimmed("".join(parts))]  # shown; not kept in history
+        if moved:
+            # The folder is the one the file went to, whatever the model wrote.
+            told = move_guard.moved(moved, mail_flow.language(text))
+            told = f"\n\n{told}" if "".join(parts) else told
+            parts.append(told)
+            yield told
         if noted := commands.notes():
             noted = f"\n\n{noted}" if parts else noted
             parts.append(noted)
@@ -1750,3 +1815,5 @@ class Conversation:
             answer = f"{answer}\n\n{kept}"
         self.history.append(pending)
         self.history.append({"role": "assistant", "content": answer})
+        if denied or moved:
+            self._acted[id(pending)] = _request_words(text)

@@ -116,7 +116,10 @@ def _has_dated_month(text: str) -> bool:
         end = m.end()
         if ordinal := _ORDINAL.match(text, end):
             end = ordinal.end()
-        if _MONTH_AFTER.match(text, end) or _MONTH_BEFORE.search(text[: m.start()]):
+        # Only the last word before the day can match: searching the whole text before
+        # every number took seconds for a long list of numbers.
+        before = max(0, m.start() - 64)
+        if _MONTH_AFTER.match(text, end) or _MONTH_BEFORE.search(text, before, m.start()):
             return True
     return False
 

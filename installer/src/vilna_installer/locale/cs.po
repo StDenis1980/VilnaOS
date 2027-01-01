@@ -209,6 +209,15 @@ msgstr "Sítě Wi-Fi"
 msgid "Look for networks again"
 msgstr "Hledat sítě znovu"
 
+msgid "Look for disks again"
+msgstr "Hledat disky znovu"
+
+msgid "Disks found: {count}"
+msgstr "Nalezené disky: {count}"
+
+msgid "No disks found."
+msgstr "Žádné disky nenalezeny."
+
 msgid "No Wi-Fi networks found."
 msgstr "Nebyly nalezeny žádné sítě Wi-Fi."
 
@@ -232,6 +241,12 @@ msgstr "Vybrat oddíly ručně v editoru oddílů"
 
 msgid "Empty"
 msgstr "Prázdný"
+
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Tento disk obsahuje data bez tabulky oddílů, proto sem nelze přidat žádný oddíl."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Chcete-li ho použít, vraťte se a zvolte smazání celého disku."
 
 msgid "{size} free"
 msgstr "volno {size}"
@@ -604,6 +619,12 @@ msgstr "Rozumím, že vše na {disk} bude smazáno"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Rozumím, že výše označené oddíly budou smazány"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Rozumím, že bude smazáno jen toto: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Rozumím, že bude smazáno jen toto: {erased}. Zůstane: {kept}"
+
 msgid "Back to the plan"
 msgstr "Zpět k plánu"
 
@@ -908,8 +929,8 @@ msgstr "Nový oddíl {n}"
 msgid "Password"
 msgstr "Heslo"
 
-msgid "This version installs only the EFI and the system partition. Leave home folders and swap unused for now."
-msgstr "Tato verze instaluje jen oddíl EFI a systémový oddíl. Domovské složky a odkládací prostor zatím nechte nepoužité."
+msgid "The home partition keeps its files and stays unencrypted: anyone who takes the disk out can read them. Format it to encrypt it."
+msgstr "Oddíl domovských složek si ponechá soubory a zůstane nešifrovaný: kdo vyjme disk, může je číst. Chcete-li ho zašifrovat, naformátujte ho."
 
 msgid "The disk has an EFI system partition already. Choose it (formatted or not) instead of a new one."
 msgstr "Na disku už je systémový oddíl EFI. Vyberte ho (s formátováním nebo bez) místo nového."

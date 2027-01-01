@@ -209,6 +209,15 @@ msgstr "Redes Wi-Fi"
 msgid "Look for networks again"
 msgstr "Buscar redes de nuevo"
 
+msgid "Look for disks again"
+msgstr "Buscar discos de nuevo"
+
+msgid "Disks found: {count}"
+msgstr "Discos encontrados: {count}"
+
+msgid "No disks found."
+msgstr "No se encontraron discos."
+
 msgid "No Wi-Fi networks found."
 msgstr "No se han encontrado redes Wi-Fi."
 
@@ -232,6 +241,12 @@ msgstr "Elegir tú mismo las particiones en el editor de particiones"
 
 msgid "Empty"
 msgstr "Vacío"
+
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Este disco contiene datos sin tabla de particiones, por lo que aquí no se puede añadir ninguna partición."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Para usarlo, vuelva atrás y elija borrar todo el disco."
 
 msgid "{size} free"
 msgstr "{size} libres"
@@ -604,6 +619,12 @@ msgstr "Entiendo que se borrará todo lo que hay en {disk}"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Entiendo que se borrarán las particiones marcadas arriba"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Entiendo que solo se borrará esto: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Entiendo que solo se borrará esto: {erased}. Esto se conserva: {kept}"
+
 msgid "Back to the plan"
 msgstr "Volver al plan"
 
@@ -908,8 +929,8 @@ msgstr "Partición nueva {n}"
 msgid "Password"
 msgstr "Contraseña"
 
-msgid "This version installs only the EFI and the system partition. Leave home folders and swap unused for now."
-msgstr "Esta versión instala solo la partición EFI y la del sistema. Por ahora, deja sin usar las carpetas personales y el intercambio."
+msgid "The home partition keeps its files and stays unencrypted: anyone who takes the disk out can read them. Format it to encrypt it."
+msgstr "La partición de las carpetas personales conserva sus archivos y sigue sin cifrar: quien saque el disco podrá leerlos. Formatéela para cifrarla."
 
 msgid "The disk has an EFI system partition already. Choose it (formatted or not) instead of a new one."
 msgstr "El disco ya tiene una partición del sistema EFI. Elígela (con formato o sin él) en lugar de una nueva."

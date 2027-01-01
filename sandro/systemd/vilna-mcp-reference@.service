@@ -26,7 +26,9 @@ ProtectHome=read-only
 PrivateTmp=yes
 PrivateDevices=yes
 PrivateNetwork=yes
-RestrictAddressFamilies=AF_UNIX AF_INET
+# AF_NETLINK: the kiwix-serve of Tumbleweed (libkiwix 14) lists the network
+# interfaces when it starts; in the private network there is only the loopback.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectKernelLogs=yes
