@@ -1381,11 +1381,12 @@ class ChatWindow(Adw.ApplicationWindow):
     def finish_answer(self, quiet: bool = False) -> None:
         if self._answer_label is not None and not self._answer_text:
             self._answer_label.get_parent().get_parent().set_visible(False)
-        # A scheduled message is not spoken: it may name appointments aloud.
-        heard = self._answer_text and self.voice is not None and not quiet
-        if self._answer_label is not None and heard:
+        # The kept conversation shown again is not news, and a scheduled message
+        # is not spoken: it may name appointments aloud.
+        news = self._answer_text and not self.replaying
+        if self._answer_label is not None and news and self.voice is not None and not quiet:
             self.voice.speak(self._answer_text)
-        if self._answer_label is not None and self._answer_text:
+        if self._answer_label is not None and news:
             self.chime.answered(self.is_active())
             self._announce_answer(self._answer_text)
         self._answer_label = None
