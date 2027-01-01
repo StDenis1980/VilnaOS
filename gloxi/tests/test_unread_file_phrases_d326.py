@@ -53,10 +53,6 @@ NOTE = re.compile(
 
 # --- phrases where origin/main differs from the corpus (strict xfail) --------
 
-MISS_NO_PATH = (
-    "asks about a file without a folder path (a bare name, 'this file' or a "
-    "document word); unread_file only sees paths such as ~/dir/name.ext"
-)
 MISS_SPACE = (
     "the path has a space in a folder name (~/Робочий стіл/...); the pattern stops at the space"
 )
@@ -74,7 +70,6 @@ LANG_GUESS = (
 LANG_MIXED = "a mixed-language phrase: the reminder follows the other language in it"
 
 GUARD_XFAIL: dict[str, str] = {
-    **{f"{lang}-a-{n:02d}": MISS_NO_PATH for lang in LANGUAGES for n in range(9, 20)},
     **{f"{lang}-b-{n:02d}": FIRES_READ for lang in LANGUAGES for n in range(6, 10)},
     **{
         f"{lang}-b-{n:02d}": FIRES_MANAGE
