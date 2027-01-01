@@ -546,6 +546,103 @@ def guess(text: object) -> str | None:
     return found.lang
 
 
+# D369 (F4): Ukrainian words that carry no Ukrainian-only letter and are not in
+# WORDS["uk"]. A Cyrillic message with one of them is not taken for Russian.
+_UK_PLAIN_WORDS = frozenset(
+    (
+        "треба",
+        "зробити",
+        "зробить",
+        "робить",
+        "робиш",
+        "файл",
+        "файли",
+        "пошта",
+        "пошту",
+        "лист",
+        "листа",
+        "допоможи",
+        "допомогти",
+        "друже",
+        "друзі",
+        "зараз",
+        "потім",
+        "гаразд",
+        "вибачте",
+        "шо",
+        "мене",
+        "тобі",
+        "нас",
+        "вас",
+        "їх",
+        "моя",
+        "моє",
+        "мої",
+        "твій",
+        "наш",
+        "ваш",
+        "цей",
+        "ця",
+        "ці",
+        "той",
+        "буде",
+        "буду",
+        "нема",
+        "немає",
+        "якщо",
+        "добрий",
+        "добра",
+        "добраніч",
+        "новий",
+        "нова",
+        "файно",
+        "гарно",
+        "гарний",
+        "ж",
+        "бо",
+        "кажу",
+        "каже",
+        "пішли",
+        "піти",
+        "йти",
+        "йду",
+        "знати",
+        "знаю",
+        "хочу",
+        "хочеш",
+        "може",
+    )
+)
+
+
+def guess_for_hint(text: object, ui_lang: object = None) -> str | None:
+    """``guess`` for ``lang_hint.choose``: Russian gives the interface language.
+
+    ``guess`` keeps its old contract and answers "uk" for Russian. A caller
+    that knows the interface language can use this instead: when the message
+    is Russian (``details`` source "russian") and no word of it is Ukrainian,
+    the interface language is returned, unless that is Ukrainian or unknown.
+    Ukrainian, surzhyk with a Ukrainian word and every other text get exactly
+    what ``guess`` returns.
+    """
+    found = details(text)
+    if found.source == "russian":
+        raw = _clean(text if isinstance(text, str) else "")
+        words = [t.text for t in _tokens(raw) if _is_cyrillic_word(t.text)]
+        ukrainian = any(
+            any(ch in UK_LETTERS for ch in word)
+            or "'" in word
+            or word in _VOCAB["uk"]
+            or word in _UK_PLAIN_WORDS
+            for word in words
+        )
+        ui = canonical(ui_lang)
+        if not ukrainian and ui and ui != "uk":
+            return ui
+        return "uk"
+    return guess(text)
+
+
 # --- the flag -----------------------------------------------------------------------
 
 

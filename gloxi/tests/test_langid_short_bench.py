@@ -162,12 +162,9 @@ def test_short_iberian_commands_not_hijacked_by_basque_or_german(text: str, ui_l
     assert chosen == ui_lang
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=("F4: langid.guess collapses russian to uk, so lang_hint routes ru to uk in non-uk UI"),
-)
 def test_russian_through_lang_hint_uses_non_uk_interface():
-    chosen = lang_hint.choose(langid.guess(lang_hint.prose("привет")), "es")
+    # guess() keeps its contract ("uk" for Russian); guess_for_hint() knows the interface.
+    chosen = lang_hint.choose(langid.guess_for_hint(lang_hint.prose("привет"), "es"), "es")
     assert chosen == "es"
 
 
