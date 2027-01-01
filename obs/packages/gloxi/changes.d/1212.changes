@@ -1,0 +1,7 @@
+-------------------------------------------------------------------
+Fri Jan  1 02:55:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- "Move lease.txt to Archive and tell me what budget.txt says": the
+  model plans once, the program checks the plan against your words and
+  does the steps, each with Sandro's permission. Off by default
+  ([tools] compound) (VilnaOS #1124).

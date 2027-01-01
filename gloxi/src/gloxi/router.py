@@ -202,16 +202,18 @@ class Router:
         if unresolved and unresolved(self.secrets.conceal("".join(answer))):
             yield "\n\n" + _(MISSING_VALUES_NOTE)
 
-    def complete_local(self, messages: Sequence[Message], schema: dict) -> str:
+    def complete_local(
+        self, messages: Sequence[Message], schema: dict, temperature: float | None = None
+    ) -> str:
         """One whole answer from the local model, as JSON that follows ``schema``.
 
         Only the local model: what Gloxi asks this way (gloxi.mail_flow)
         carries an email, which stays on this computer.
         """
         self.note_model("local")
-        return self.secrets.conceal(
-            self.local.complete(self.secrets.mask_messages(messages, hint=False), schema)
-        )
+        sent = self.secrets.mask_messages(messages, hint=False)
+        extra = {} if temperature is None else {"temperature": temperature}
+        return self.secrets.conceal(self.local.complete(sent, schema, **extra))
 
     def room(
         self, messages: Sequence[Message], route: Route, tools: Sequence[dict] | None = None
