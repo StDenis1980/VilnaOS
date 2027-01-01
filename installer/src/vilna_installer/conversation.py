@@ -1135,6 +1135,12 @@ class Conversation:
         error about the name. Each of these answers says all the step needs."""
         step = self.current().key
         said = [s for s in (text, mistyped) if s]
+        if step == "languages":
+            codes = next(filter(None, map(_named_languages, said)), None)
+            # One name alone may add to the list or replace it: the model asks.
+            saved = self._save_languages(codes) if codes and len(codes) > 1 else None
+            if saved is not None:
+                return saved
         if step == "user" and asked.endswith(self.texts(USER_QUESTION)):
             name = _person_name(text)
             if name:
@@ -1166,6 +1172,25 @@ class Conversation:
                 if best is not None and best.function:
                     return self._save(best.function, best.args)
         return None
+
+    def _save_languages(self, codes: list[str]) -> Reply | None:
+        """Several named languages with their keyboard layouts, the first one main.
+
+        VM (2027-01-01): «українську і англійську» to «Which keyboards?» was
+        asked again; the layouts follow from the languages."""
+        ok, listed = self.tools.call("locale_list")
+        if not ok or not isinstance(listed, dict):
+            return None
+        rows = {row["language"]: row for row in listed.get("languages", [])}
+        if any(code not in rows for code in codes):
+            return None
+        return self._save(
+            "plan_set_languages",
+            {
+                "languages": [rows[code]["locale"] for code in codes],
+                "keyboards": list(dict.fromkeys(rows[code]["keyboard"] for code in codes)),
+            },
+        )
 
     def _disks(self) -> list[dict[str, Any]]:
         """The disks Vilna can go on: not the USB stick it runs from, not an empty slot.
@@ -2141,6 +2166,41 @@ def _words(low: str) -> list[str]:
 def _refuses(words: list[str]) -> bool:
     """«не», «don't», «nicht», «jamais», or the French «n'effacez»."""
     return any(w in REFUSALS or w.startswith("n'") for w in words)
+
+
+# An answer that is nothing but languages: their names as their speakers write
+# them, and in Ukrainian (any case) and English.
+_LANGUAGE_STEMS = {
+    "україн": "uk", "англійськ": "en", "іспанськ": "es", "польськ": "pl", "німецьк": "de",
+    "французьк": "fr", "італійськ": "it", "румунськ": "ro", "чеськ": "cs", "литовськ": "lt",
+    "каталанськ": "ca", "галісійськ": "gl", "баскськ": "eu", "португальськ": "pt",
+}  # fmt: skip
+_LANGUAGE_WORDS = {
+    **{lang.name.casefold(): lang.code for lang in start.LANGUAGES},
+    "ukrainian": "uk", "spanish": "es", "polish": "pl", "german": "de", "french": "fr",
+    "italian": "it", "romanian": "ro", "czech": "cs", "lithuanian": "lt", "catalan": "ca",
+    "galician": "gl", "basque": "eu", "portuguese": "pt",
+}  # fmt: skip
+_BETWEEN_LANGUAGES = frozenset(["і", "й", "та", "також", "мова", "мову", "мови", "and", "y"])
+
+
+def _named_languages(text: str) -> list[str] | None:
+    """The language codes of an answer made only of language names, in their order."""
+    low = text.casefold()
+    if any(m in low for m in QUESTION_MARKS):
+        return None
+    codes: list[str] = []
+    for word in _words(low):
+        if word in _BETWEEN_LANGUAGES:
+            continue
+        code = _LANGUAGE_WORDS.get(word) or next(
+            (c for stem, c in _LANGUAGE_STEMS.items() if word.startswith(stem)), None
+        )
+        if code is None:
+            return None
+        if code not in codes:
+            codes.append(code)
+    return codes or None
 
 
 def _agrees(text: str, after_question: bool) -> bool:

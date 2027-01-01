@@ -718,6 +718,26 @@ def test_changing_the_disk_first_thing_looks_at_the_disks_before_speaking(plan_p
         tools.close()
 
 
+@pytest.mark.parametrize("said", ["українську і англійську", "Українська, English"])
+def test_languages_named_alone_are_saved_with_their_keyboards(plan_path, said):
+    c, model, tools = make(plan_path)
+    try:
+        c.goto("languages")
+        c.send(said)
+        chosen = plans.load(plan_path)["locale"]
+        assert chosen["languages"] == ["uk_UA.UTF-8", "en_US.UTF-8"]
+        assert chosen["keyboards"] == ["ua", "us"]
+    finally:
+        tools.close()
+
+
+@pytest.mark.parametrize(
+    "said", ["не англійську", "чи є англійська?", "українську, але розкладка dvorak", "так"]
+)
+def test_other_answers_about_languages_go_to_the_model(said):
+    assert conv._named_languages(said) is None
+
+
 def test_short_answers_in_the_wrong_layout_are_read():
     assert conv.wrong_layout("jr") == "ок"
     assert conv.wrong_layout("ycnegybq rhjr").endswith("крок")
