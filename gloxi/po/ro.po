@@ -1056,6 +1056,10 @@ msgid "an e-mail address"
 msgstr "o adresă de e-mail"
 
 #: src/gloxi/gui/cards.py
+msgid "A file with this name already exists."
+msgstr "Există deja un fișier cu acest nume."
+
+#: src/gloxi/gui/cards.py
 msgid "Action"
 msgstr "Acțiune"
 
@@ -1109,8 +1113,32 @@ msgid "The content {what}."
 msgstr "Conținutul {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The file was changed while you were being asked, so nothing was written."
+msgstr "Fișierul a fost modificat în timp ce erați întrebat, așa că nu s-a scris nimic."
+
+#: src/gloxi/gui/cards.py
 msgid "The question could not be shown"
 msgstr "Întrebarea nu a putut fi afișată"
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such file."
+msgstr "Nu există un astfel de fișier."
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such folder."
+msgstr "Nu există un astfel de dosar."
+
+#: src/gloxi/gui/cards.py
+msgid "This file is read-only."
+msgstr "Acest fișier poate fi doar citit."
+
+#: src/gloxi/gui/cards.py
+msgid "This is not a text file."
+msgstr "Nu este un fișier text."
+
+#: src/gloxi/gui/cards.py
+msgid "This is outside the allowed folders."
+msgstr "Este în afara dosarelor permise."
 
 #: src/gloxi/gui/cards.py
 msgid "What do I have today?"

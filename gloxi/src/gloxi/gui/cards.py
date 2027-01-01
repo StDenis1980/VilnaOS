@@ -10,6 +10,7 @@ window shows; the window only draws it (styles: docs/design/style/vilna.css,
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from gettext import gettext as _
 
@@ -71,9 +72,44 @@ SANDRO_SAYS = {
 }
 
 
+# What the files server says most often when it refuses (vilna_mcp_files.files);
+# the model gets the English words, the person their own language (#1250). Where
+# the server starts with the path, the card already shows it as the target.
+FILES_SAYS = (
+    (
+        re.compile(r"^/.* was changed after you were asked about this, so nothing was written\b"),
+        N_("The file was changed while you were being asked, so nothing was written."),
+    ),
+    (
+        re.compile(r"^/.* is not (?:a file|an existing file \(use create\))$"),
+        N_("There is no such file."),
+    ),
+    (re.compile(r"^folder /.* does not exist$"), N_("There is no such folder.")),
+    (re.compile(r"^/.* already exists$"), N_("A file with this name already exists.")),
+    (re.compile(r"^/.* is read-only$"), N_("This file is read-only.")),
+    (
+        re.compile(r"^/.* is outside the allowed folders$"),
+        N_("This is outside the allowed folders."),
+    ),
+    (re.compile(r"^/.* is not a UTF-8 text file$"), N_("This is not a text file.")),
+)
+
+
+def translated(message: object) -> str | None:
+    """A refusal Gloxi knows, in the interface language; None: any other words."""
+    if not isinstance(message, str):
+        return None
+    if message in SANDRO_SAYS:
+        return _(SANDRO_SAYS[message])
+    for pattern, shown in FILES_SAYS:
+        # In English the server's own words stay: they name the file.
+        if pattern.search(message) and _(shown) != shown:
+            return _(shown)
+    return None
+
+
 def said(message: object) -> str:
-    text = _text(message)
-    return _(SANDRO_SAYS[text]) if text in SANDRO_SAYS else text
+    return translated(message) or _text(message)
 
 
 def _warnings(descriptions: object, rules: object) -> tuple[str, ...]:

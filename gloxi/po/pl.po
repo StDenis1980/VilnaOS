@@ -1056,6 +1056,10 @@ msgid "an e-mail address"
 msgstr "adres e-mail"
 
 #: src/gloxi/gui/cards.py
+msgid "A file with this name already exists."
+msgstr "Plik o tej nazwie już istnieje."
+
+#: src/gloxi/gui/cards.py
 msgid "Action"
 msgstr "Działanie"
 
@@ -1109,8 +1113,32 @@ msgid "The content {what}."
 msgstr "Treść {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The file was changed while you were being asked, so nothing was written."
+msgstr "Plik zmienił się, gdy czekaliśmy na twoją odpowiedź, więc nic nie zapisano."
+
+#: src/gloxi/gui/cards.py
 msgid "The question could not be shown"
 msgstr "Nie udało się pokazać pytania"
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such file."
+msgstr "Nie ma takiego pliku."
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such folder."
+msgstr "Nie ma takiego folderu."
+
+#: src/gloxi/gui/cards.py
+msgid "This file is read-only."
+msgstr "Ten plik jest tylko do odczytu."
+
+#: src/gloxi/gui/cards.py
+msgid "This is not a text file."
+msgstr "To nie jest plik tekstowy."
+
+#: src/gloxi/gui/cards.py
+msgid "This is outside the allowed folders."
+msgstr "To jest poza dozwolonymi folderami."
 
 #: src/gloxi/gui/cards.py
 msgid "What do I have today?"

@@ -193,3 +193,38 @@ def test_sandros_english_refusal_is_shown_in_the_interface_language(monkeypatch)
     }
     assert cards.card_view(card).detail not in ("", "the user said no", "You said no")
     assert cards.card_view({**card, "message": "something else"}).detail == "something else"
+
+
+def test_a_refusal_of_the_files_server_is_shown_in_the_interface_language(monkeypatch):
+    """The card of a save made during the question showed English words (#1250)."""
+    from gloxi.gui import cards
+
+    monkeypatch.setattr(cards, "_", lambda s: f"uk:{s}" if s else s)
+    told = (
+        "/home/p/Documents/plan.txt was changed after you were asked about this, so nothing "
+        "was written. Tell the person, and read the file again before changing it"
+    )
+    failed = ToolOutcome("write", "/home/p/Documents/plan.txt", "error", "error", told, "{}")
+    detail = card_view(failed.card()).detail
+    assert detail.startswith("uk:") and "Tell the person" not in detail
+    assert "Tell the person" not in failed.summary()
+    # Words Gloxi does not know are shown as they are.
+    assert cards.said("disk on fire") == "disk on fire"
+
+
+def test_the_refusals_gloxi_translates_are_the_ones_the_files_server_says():
+    from gloxi.gui import cards
+
+    server = (REPO / "mcp/files/src/vilna_mcp_files/files.py").read_text(encoding="utf-8")
+    for said in (
+        "was changed after you were asked about this, so nothing was",
+        "is not an existing file (use create)",
+        "is not a file",
+        'f"folder {f.parent} does not exist"',
+        "already exists",
+        "is read-only",
+        "is outside the allowed folders",
+        "is not a UTF-8 text file",
+    ):
+        assert said in server
+    assert len(cards.FILES_SAYS) == 7
