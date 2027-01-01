@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 31 23:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A long pasted text no longer starts a mail, calendar or other fixed
+  scenario because of its own words (VilnaOS #1183).
+
+-------------------------------------------------------------------
 Thu Dec 31 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - After a move Gloxi names the folder the file really went to (VilnaOS #1158).
