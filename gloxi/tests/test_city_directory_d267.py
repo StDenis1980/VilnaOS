@@ -403,8 +403,8 @@ def test_spanish_preposition_is_not_part_of_the_directory_lookup(prep: str) -> N
     assert cities.is_city(prep + " Málaga") is False
 
 
-# Forms the rules map to another listed spelling of the town.
-UK_WRONG_SPELLING = [
+# Fixed by the D368 change: these exact forms give the Ukrainian spelling.
+UK_WRONG_SPELLING_D368 = [
     ("Нікополі", "Нікополь"),
     ("Тернополя", "Тернопіль"),
     ("Яремчі", "Яремче"),
@@ -418,10 +418,13 @@ UK_WRONG_SPELLING_FIXED = [
 UK_NOT_RESTORED = [
     ("Сум", "Суми"),
     ("Черкас", "Черкаси"),
-    ("Чернівців", "Чернівці"),
     ("Рівного", "Рівне"),
 ]
-PL_NOT_RESTORED = [("Gnieźnie", "Gniezno")]
+# Fixed by the D368 change: these exact forms are restored to the nominative.
+NOT_RESTORED_D368 = [
+    ("Чернівців", "Чернівці"),
+    ("Gnieźnie", "Gniezno"),
+]
 # Fixed by the D347 change.
 NOT_RESTORED_FIXED = [
     ("Відні", "Відень"),
@@ -432,11 +435,7 @@ NOT_RESTORED_FIXED = [
 ]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug D267-2: the locative/genitive is mapped to another listed spelling of the town",
-)
-@pytest.mark.parametrize(("written", "town"), UK_WRONG_SPELLING)
+@pytest.mark.parametrize(("written", "town"), UK_WRONG_SPELLING_D368)
 def test_ukrainian_case_is_not_mapped_to_another_spelling(written: str, town: str) -> None:
     found = cities.nominative(written, "uk")
     assert found is not None and _fold(found[0]) == _fold(town), (written, found)
@@ -446,8 +445,14 @@ def test_ukrainian_case_is_not_mapped_to_another_spelling(written: str, town: st
     strict=True,
     reason="Gap D267-3: this case form is not restored to the nominative",
 )
-@pytest.mark.parametrize(("written", "town"), UK_NOT_RESTORED + PL_NOT_RESTORED)
+@pytest.mark.parametrize(("written", "town"), UK_NOT_RESTORED)
 def test_case_form_is_restored_to_the_nominative(written: str, town: str) -> None:
+    found = cities.nominative(written)
+    assert found is not None and _fold(found[0]) == _fold(town), (written, found)
+
+
+@pytest.mark.parametrize(("written", "town"), NOT_RESTORED_D368)
+def test_d368_case_form_is_restored_to_the_nominative(written: str, town: str) -> None:
     found = cities.nominative(written)
     assert found is not None and _fold(found[0]) == _fold(town), (written, found)
 

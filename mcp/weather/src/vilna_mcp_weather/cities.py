@@ -137,6 +137,22 @@ PREFERRED_SPELLINGS: tuple[tuple[str, str, str], ...] = (
 )
 
 
+# Case forms that the ending rules cannot settle, because the same ending belongs
+# to two spellings of one town or to no rule at all. Only these exact forms (folded)
+# are changed, and only to the Ukrainian or Polish spelling that is in the list:
+# "Нікополі" and "Тернополя" land on the other listed spelling, "Яремчі" too,
+# "Чернівців" is a plural genitive that no rule restores, and so is "Gnieźnie".
+# Forms that are also an ordinary word or a surname ("Сум", "Черкас", "Рівного")
+# are deliberately absent.
+CASE_FORMS: dict[str, tuple[str, str]] = {
+    "нікополі": ("нікополь", "uk"),
+    "тернополя": ("тернопіль", "uk"),
+    "яремчі": ("яремче", "uk"),
+    "чернівців": ("чернівці", "uk"),
+    "gnieźnie": ("gniezno", "pl"),
+}
+
+
 def fold(name: str) -> str:
     text = _CYRILLIC_BACKTICK.sub("'", unicodedata.normalize("NFC", name).casefold())
     return " ".join(text.replace("’", "'").replace("ʼ", "'").split())
@@ -221,6 +237,9 @@ def nominative(place: str, language: str | None = None) -> tuple[str, str] | Non
         return None
     if _plain(text) in _NOT_PLACES_PLAIN:
         return None
+    known = CASE_FORMS.get(text)
+    if known is not None and is_city(known[0]):
+        return _capitalized(known[0], place), known[1]
     pieces = _SPLIT.split(text)
     if len(pieces) > 2 * MAX_WORDS - 1:
         return None
