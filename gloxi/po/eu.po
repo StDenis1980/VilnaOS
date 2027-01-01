@@ -1666,6 +1666,10 @@ msgid "Open"
 msgstr "Ireki"
 
 #: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
+msgstr "Ireki Gloxiren leihoa"
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr "Bestela, eremuan itxaroten du zuk berrikusi eta bidaltzeko"
 

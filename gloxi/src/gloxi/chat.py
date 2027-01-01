@@ -13,6 +13,7 @@ from gettext import gettext as _
 
 from gloxi import (
     actions_flow,
+    answer_check,
     bill_block,
     calc_block,
     calc_dates,
@@ -445,6 +446,8 @@ class Conversation:
         self.refusals = refusals.RefusalMemory()
         # A reminder or an event was really saved in this conversation (#968).
         self._reminder_saved = False
+        # What the calls of this message did (answer_check.unbacked_change).
+        self._outcomes: list[ToolOutcome] = []
         self.system_prompt = system_prompt
         self.today = today
         self.max_turns = max_turns
@@ -816,6 +819,7 @@ class Conversation:
     def _tool_done(self, outcome: ToolOutcome) -> None:
         if self._turn is not None:
             self._turn.called(outcome.label, outcome.operation, outcome.status, outcome.code)
+        self._outcomes.append(outcome)
         if (
             outcome.status == "done"
             and outcome.label in ("reminders", "calendar")
@@ -953,6 +957,7 @@ class Conversation:
             if (done := self._acted.get(id(asked))) and _same_request(done, words):
                 self._repeated |= {id(asked), id(answered)}
         self.user_turn += 1
+        self._outcomes.clear()
         if self.memory is not None:
             # "Remember that…", "forget…", "what do you remember?": answered here, never by the
             # model, and kept out of the history, which may go to the cloud later.
@@ -1767,6 +1772,10 @@ class Conversation:
             yield told
         if not self._reminder_saved and reminder_claim.claimed(text, "".join(parts)):
             told = f"\n\n{reminder_claim.note(mail_flow.language(text))}"
+            parts.append(told)
+            yield told
+        elif answer_check.unbacked_change(text, "".join(parts), self._outcomes):
+            told = f"\n\n{answer_check.nothing_changed_note(mail_flow.language(text))}"
             parts.append(told)
             yield told
         if told := cut_note.notes(
