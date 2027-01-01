@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What the person asks in a message with a long pasted text (#1183).
+"""What the person asks in a message with a long pasted text (#1183, #1213).
 
-The fixed scenarios (mail, calendar, recipes) are chosen by the words of a
-request, and some of them make an event or a draft. A pasted contract or letter
-has those words too. In a long message only its beginning can choose a
-scenario: the end is where a pasted text puts "please reply" and "see you at
-the meeting". With no request there, the model answers about the whole text.
+A pasted contract or letter has the words of requests too, and some of those
+make an event or a draft. Nothing tells a letter's first line from the person's
+own, except the way a person introduces a text: with ":" or a question. In a
+long message only such a beginning chooses a scenario, and the functions that
+change something are offered to the model only when it asks for an action.
+Without it the model answers about the whole text and does nothing else.
 """
 
 from __future__ import annotations
@@ -14,18 +15,31 @@ import re
 
 # A shorter message is taken whole.
 LONG_CHARS = 1000
-# A first line this short is taken as the person's own words.
+# The person's introduction is no longer than this.
 LINE_CHARS = 300
-# "Summarise this: <text on the same line>"
-_LEAD = re.compile(rf"[^\n]{{0,{LINE_CHARS}}}?[:?]")
+# "Summarise this:", "What does it say?", with or without the text on the same line.
+_LEAD = re.compile(rf"[^\n]{{0,{LINE_CHARS}}}?[:?](?=\s|$)")
+# Words that ask to make or change something (uk, en, es, pl). In another language
+# a long message gets no such functions, and a short next message does.
+_ACT = re.compile(
+    r"\b(?:draft|reply|respond|send|add|create|schedule|remind|save|write|move|delete"
+    r"|rename|calendar|чернетк|відповісти|відповідь|відпиши|надішли|відправ|додай"
+    r"|створ|запиши|нагадай|збережи|напиши|перемісти|видали|перейменуй|календар"
+    r"|borrador|responde|contesta|envía|envia|añade|agrega|crea|recuérda|guarda"
+    r"|escribe|mueve|borra|calendario|szkic|odpowiedz|odpisz|wyślij|dodaj|utwórz"
+    r"|przypomnij|zapisz|napisz|przenieś|usuń|kalendarz)",
+    re.IGNORECASE,
+)
 
 
 def asked_part(text: str) -> str:
-    """``text``, or the words of a long one that may choose a scenario."""
+    """``text``, or the words of a long one that introduce what follows."""
     if len(text) <= LONG_CHARS:
         return text
-    first = text.strip().partition("\n")[0].strip()
-    if len(first) <= LINE_CHARS:
-        return first
-    lead = _LEAD.match(first)
+    lead = _LEAD.match(text.strip())
     return lead.group() if lead else ""
+
+
+def may_act(text: str) -> bool:
+    """Whether the model may be offered functions that change something."""
+    return len(text) <= LONG_CHARS or _ACT.search(asked_part(text)) is not None

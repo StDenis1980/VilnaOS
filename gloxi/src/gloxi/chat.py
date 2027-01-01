@@ -70,7 +70,7 @@ from gloxi import (
     usage_log as usage,
 )
 from gloxi.actionlog import ActionLog
-from gloxi.asked_part import asked_part
+from gloxi.asked_part import asked_part, may_act
 from gloxi.howto import asks_how_to, is_howto
 from gloxi.llm import CutOff, Looped, Message, ModelError, ToolCall, ToolStarted
 from gloxi.net_permission import NetPermission
@@ -1447,6 +1447,9 @@ class Conversation:
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
+            if offered and not may_act(text):
+                # A pasted letter alone must not make a draft or an event (#1213).
+                offered = [d for d in offered if not tools.changes(d["function"]["name"])]
             calls: list[ToolCall] = []
             said: list[str] = []
             held: list[str] = []  # not shown until it is known to be no description
