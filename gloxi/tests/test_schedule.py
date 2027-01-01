@@ -97,8 +97,14 @@ class Notes(EventView):
     def has_clients(self):
         return self.clients
 
-    def show_note(self, text):
-        self.notes.append(text)
+    def append_answer(self, piece):
+        self.notes.append(piece)
+
+    def start_answer(self, label):
+        pass
+
+    def finish_answer(self, quiet=False):
+        assert quiet  # what the schedule tells is never read aloud
 
 
 def service(tools, view):

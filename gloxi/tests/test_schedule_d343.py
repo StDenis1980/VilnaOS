@@ -287,7 +287,7 @@ def test_failed_save_tells_the_same_digest_once_writing_works(tmp_path, monkeypa
             deliver_schedule(svc, now=morning + TICK * i)
     assert len(built) == 4  # the service makes a new store every tick
     assert len(calendar_calls(svc)) == 1
-    assert svc.view.notes == []
+    assert len(svc.view.notes) == 1  # told, once; only the mark could not be written
     assert good.load()["last"] == date(2026, 12, 20)
 
     DefaultFlaky.failing = False
@@ -315,7 +315,7 @@ def test_pending_digest_is_dropped_when_it_is_no_longer_due(tmp_path, end):
     else:
         assert not deliver_schedule(svc, store, datetime(2026, 12, 21, 13, 1))
     assert getattr(svc, "_schedule_pending", None) is None
-    assert svc.view.notes == []
+    assert len(svc.view.notes) == 1
 
 
 def test_pending_digest_is_not_reused_on_another_day_or_for_another_time(tmp_path):
@@ -332,7 +332,7 @@ def test_pending_digest_is_not_reused_on_another_day_or_for_another_time(tmp_pat
     store.failing = False
     assert deliver_schedule(svc, store, datetime(2026, 12, 22, 9, 0))
     assert len(calendar_calls(svc)) == 3
-    assert len(svc.view.notes) == 1
+    assert len(svc.view.notes) == 3  # each day's and the new time's, none twice
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Fri Jan  1 02:00:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- What the schedule tells stays in the chat, in one language, instead of a
+  notice that is gone in seconds (VilnaOS #1219).
+
+-------------------------------------------------------------------
 Fri Jan  1 00:30:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The scheduled digest tells the weather and the reminders coming due. A

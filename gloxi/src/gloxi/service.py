@@ -49,6 +49,7 @@ LANGUAGE_RE = re.compile(r"^[A-Za-z0-9_@.:-]{1,100}$")
 SESSION_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 # At most this much of the kept conversation goes back to a window in hello.
 HISTORY_BYTES = 256 * 1024
+MAX_TOLD = 10  # scheduled messages kept for a window that opens again
 MODES = ("auto", "local", "cloud")
 # Requests that other parts of the desktop make (the Shell extension's weather
 # warnings): a connection that makes only these is not a window, so it does
@@ -202,8 +203,9 @@ class EventView:
     def show_origin(self, text: str) -> None:
         self._event("answer_origin", text=text)
 
-    def finish_answer(self) -> None:
-        self._event("finish_answer")
+    def finish_answer(self, quiet: bool = False) -> None:
+        # quiet: nobody asked for it just now, so it is not read aloud.
+        self._event("finish_answer", **({"quiet": True} if quiet else {}))
 
     def show_error(self, text: str) -> None:
         self._event("error", text=text)
@@ -263,6 +265,9 @@ class Service:
         # The window and the panel may send at the same moment: one message
         # at a time is checked against "busy" and accepted.
         self._submit_lock = threading.Lock()
+        # What the schedule told, each after the message that was last then.
+        # Apart from the conversation: the model and the cloud never get it.
+        self._told: list[tuple[dict | None, str]] = []
         # (text, language) -> text, by the model on this computer only
         # (gloxi.translate); None when there is none.
         self.translator = translator
@@ -319,6 +324,7 @@ class Service:
                 # login starts a new conversation, as a new window would
                 # without the service, and does not answer from the old one.
                 self.controller.reset()
+                self._told.clear()
             self.session = session
         return {
             "protocol": PROTOCOL,
@@ -335,7 +341,7 @@ class Service:
         messages are left out past HISTORY_BYTES.
         """
         conversation = getattr(self.controller, "conversation", None)
-        kept = list(getattr(conversation, "history", None) or [])
+        kept = self._with_told(list(getattr(conversation, "history", None) or []))
         out: list[dict] = []
         size = 0
         for message in reversed(kept):
@@ -346,6 +352,10 @@ class Service:
             if size > HISTORY_BYTES:
                 break
             item: dict = {"role": role, "text": text}
+            if message.get("scheduled"):
+                # Fixed words of the schedule, not the model's: no AI mark.
+                out.append(item)
+                continue
             if role == "assistant":
                 # Every answer kept here is the model's (ADR 0033).
                 item["mark"] = ai_notice.mark()
@@ -353,6 +363,26 @@ class Service:
                     item["origin"] = line
             out.append(item)
         out.reverse()
+        return out
+
+    def keep_told(self, text: str) -> None:
+        """Keep a scheduled message where it was told in the conversation."""
+        history = getattr(getattr(self.controller, "conversation", None), "history", None)
+        self._told.append((history[-1] if history else None, text))
+        del self._told[:-MAX_TOLD]
+
+    def _with_told(self, history: list[dict]) -> list[dict]:
+        after: dict[int, list[dict]] = {}
+        present = {id(message) for message in history}
+        for anchor, text in self._told:
+            # An anchor dropped from a long conversation: at its beginning.
+            key = id(anchor) if id(anchor) in present else 0
+            message = {"role": "assistant", "content": text, "scheduled": True}
+            after.setdefault(key, []).append(message)
+        out = after.get(0, [])
+        for message in history:
+            out.append(message)
+            out += after.get(id(message), [])
         return out
 
     def _submit(self, params: dict) -> dict:
@@ -374,6 +404,8 @@ class Service:
     def _reset(self, _params: dict) -> dict:
         busy = self.controller.busy
         self.controller.reset()
+        if not busy:
+            self._told.clear()
         return {"reset": not busy}
 
     def _set_mode(self, params: dict) -> dict:
@@ -752,7 +784,10 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
     with service._submit_lock, tools.unasked():
         if service.controller.busy:
             return False
-        ui_lang = getattr(conversation, "ui_lang", None)
+        # The language of the window that is open now (its hello set it).
+        environ = getattr(service, "environ", None)
+        ui_lang = lang_hint.ui_language(environ) if environ is not None else None
+        ui_lang = ui_lang or getattr(conversation, "ui_lang", None)
         if digest_due:
             day = schedule.told_day(start, now)
             key = (getattr(store, "path", None), kept["at"], kept["last"], day, ui_lang)
@@ -776,22 +811,32 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
                 body = schedule.weekly_check(digest, ui_lang)
             else:
                 body = schedule.tidy_offer(tools, ui_lang, user_turn)
-    # Marked first: what fails to show is not told again every half minute.
-    try:
-        if digest_due:
-            store.save(kept["at"], day)
-        else:
-            store.save_check(weekly[task]["day"], weekly[task]["at"], day, task)
-    except OSError:
-        # Kept in memory: the next tick tries to save again without asking the programs again.
-        service._schedule_pending = (key, body)
-        raise
+        # Told before it is marked, into the conversation and under the lock, so
+        # that no turn of the person's starts in the middle of it.
+        if body is not None and not (pending is not None and pending[0] == key and pending[2]):
+            service.view.start_answer("")
+            service.view.append_answer(body)
+            service.view.finish_answer(quiet=True)
+            if not service.view.has_clients():
+                # The window closed meanwhile: not told, the next one gets it.
+                service._schedule_pending = (key, body, False)
+                return False
+            keep = getattr(service, "keep_told", None)
+            if keep is not None:
+                keep(body)
+        try:
+            if digest_due:
+                store.save(kept["at"], day)
+            else:
+                store.save_check(weekly[task]["day"], weekly[task]["at"], day, task)
+        except OSError:
+            # Kept in memory: the next tick saves again, without asking the programs
+            # or telling it a second time.
+            service._schedule_pending = (key, body, True)
+            raise
     if pending is not None:
         service._schedule_pending = None
-    if body is None:
-        return False
-    service.view.show_note(body)
-    return True
+    return body is not None
 
 
 def run_schedule(stop: threading.Event, service: Service, *, every: float = SCHEDULE_EVERY) -> None:
