@@ -89,6 +89,14 @@ vilna-installer-wizard --window --demo empty   # майстер → Sandro → �
 
 Ще не зроблено: домашні теки й підкачка з редактора розділів і новий розділ EFI поруч із наявним (підсумок і рушій кажуть про це до запису), Orca для нового облікового запису, перенесення файлів і старі зашифровані томи (бета).
 
+## Збереження зашифрованого домашнього розділу (#1194)
+
+Модуль `vilna_installer.encrypted_home` — перший крок задачі #1194. Він читає лише збережені виводи `lsblk -J -b` і `cryptsetup luksDump` (за бажанням також попередні fstab і crypttab), знаходить зашифрований домашній розділ і пояснює англійською та українською, чи можна залишити його без форматування. Нічого на дисках не змінює і до вікон установника не підключений. Вимкнений за замовчуванням; вмикається через `VILNA_ENCRYPTED_HOME=1` або `--enable`:
+
+```text
+python -m vilna_installer.encrypted_home --help
+```
+
 ## Пакет OBS
 
 Пакет `vilna-installer` ([`../obs/packages/vilna-installer/`](../obs/packages/vilna-installer/)): команди `vilna-installer`, `vilna-installer-chat`, `vilna-installer-wizard` і `vilna-installer-confirm`, пункт меню «Встановити Vilna» основними мовами (`data/`), значки `vilna-installer`. Команди також `vilna-installer-engine`. Він вимагає `vilna-mcp-installer`, інструменти рушія (`systemd-repart`, `cryptsetup`, `btrfsprogs`, `dosfstools`, `keyutils`, `efibootmgr`), `typelib(GnomeDesktop) = 4.0`, `iso-codes` і `vilna-backgrounds`. Ставиться лише в живий образ `Vilna-Live`, де установник запускається сам після автовходу ([`../obs/README.md`](../obs/README.md#живий-образ-з-установником)); у встановленій системі його немає.
