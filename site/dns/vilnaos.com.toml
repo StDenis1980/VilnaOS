@@ -29,10 +29,16 @@ AAAA = ["2a01:4f9:c01f:8002::"]
 # Our VPS at IONOS (reports.vilnaos.com), site/deploy/. IPv4 only.
 A = ["217.160.125.31"]
 
+# What bunny answers with at the apex: its two custom-nameserver slots, one
+# server of each provider. A resolver trusts the zone's NS set over the .com
+# delegation, so with bunny's own two it would not know of deSEC (ADR 0032).
+[bunny]
+apex_ns = ["kiki.bunny.net.", "ns1.desec.io."]
+
 [[rrset]]
 # The zone's own NS set, as at the .com registry (Arsys). deSEC serves all
-# four. bunny refuses NS at the apex and serves only its own two, so
-# tools/site_dns.py leaves this rrset out at bunny.
+# four. bunny refuses NS records at the apex, so tools/site_dns.py leaves
+# this rrset out at bunny and sets [bunny] apex_ns instead.
 name = ""
 type = "NS"
 values = ["ns1.desec.io.", "ns2.desec.org.", "kiki.bunny.net.", "coco.bunny.net."]

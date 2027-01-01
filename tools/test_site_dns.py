@@ -48,12 +48,16 @@ class FakeBunny:
     def __init__(self, records: list[dict]) -> None:
         self.records = {r["Id"]: r for r in records}
         self.next_id = 1000
+        self.settings: dict = {}
 
     def __call__(self, method, url, headers, body=None):
         if "dnszone?search=" in url:
             return {"Items": [{"Id": 7, "Domain": "vilnaos.com"}]}
         if method == "GET":
-            return {"Records": list(self.records.values())}
+            return {"Records": list(self.records.values()), **self.settings}
+        if method == "POST":
+            self.settings.update(body)
+            return None
         if method == "PUT":
             if body["Name"] == "" and body["Type"] == sd.BUNNY_TYPE_IDS["NS"]:
                 raise sd.ZoneError("bunny: NS records are not supported on the root")
@@ -133,6 +137,13 @@ class Check(unittest.TestCase):
             f.write(text)
         self.assertTrue(any("apex NS" in p for p in sd.check(sd.load(Path(f.name)))))
 
+    def test_bunny_apex_ns_must_name_both_providers(self) -> None:
+        z = self.replaced(
+            'apex_ns = ["kiki.bunny.net.", "ns1.desec.io."]',
+            'apex_ns = ["kiki.bunny.net.", "coco.bunny.net."]',
+        )
+        self.assertTrue(any("bunny.apex_ns" in p for p in sd.check(z)))
+
     def test_unknown_active_host_is_refused(self) -> None:
         text = (ROOT / "site" / "dns" / "vilnaos.com.toml").read_text(encoding="utf-8")
         text = text.replace('active = "statichost"', 'active = "nowhere"')
@@ -170,6 +181,18 @@ class Providers(unittest.TestCase):
         self.assertGreater(self.run_sync(p, with_site=True, yes=True), 0)
         p2 = sd.Bunny("vilnaos.com", "k", request=api)
         self.assertEqual(self.run_sync(p2, with_site=True, yes=None), 0)
+
+    def test_bunny_answers_with_both_providers(self) -> None:
+        api = FakeBunny([])
+        self.run_sync(sd.Bunny("vilnaos.com", "k", request=api), with_site=False, yes=None)
+        self.assertEqual(api.settings, {})  # diff writes nothing
+        self.run_sync(
+            sd.Bunny("vilnaos.com", "k", request=api), with_site=False, yes=True, host="ionos"
+        )
+        self.assertEqual(api.settings, {})  # a failover moves only the site
+        self.run_sync(sd.Bunny("vilnaos.com", "k", request=api), with_site=False, yes=True)
+        names = sd.Bunny("vilnaos.com", "k", request=api).apex_ns()
+        self.assertEqual(sorted(names), sorted(self.z.bunny_ns))
 
     def test_apply_without_site_keeps_a_failover(self) -> None:
         api = FakeDesec([])

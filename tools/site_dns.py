@@ -10,7 +10,9 @@
 
 ADR 0032: deSEC and bunny DNS serve the same zone, and neither can copy it
 from the other, so site/dns/vilnaos.com.toml is the source and this script
-writes it to both. `check` needs no network and runs in CI. `diff`, `apply`
+writes it to both. bunny takes no NS records at the apex, so there the
+`bunny.apex_ns` pair is set as the zone's custom nameservers, which bunny
+then answers with. `check` needs no network and runs in CI. `diff`, `apply`
 and `failover` need DESEC_TOKEN and BUNNY_API_KEY (GitHub environment `dns`,
 or Denys's password manager). `apply` and `failover` only print what they
 would change unless they get --yes.
@@ -86,6 +88,7 @@ class Zone:
     site_ttl: int
     site_hosts: dict[str, dict[str, list[str]]]
     active: str
+    bunny_ns: list[str] = field(default_factory=list)  # [] leaves bunny's own
     problems: list[str] = field(default_factory=list)
 
     def site_records(self, host: str | None = None) -> list[Record]:
@@ -174,6 +177,7 @@ def load(path: Path = ZONE_FILE) -> Zone:
         site_ttl=int(site.get("ttl", ttl)),
         site_hosts=hosts,
         active=active,
+        bunny_ns=[fqdn(str(n)) for n in data.get("bunny", {}).get("apex_ns", [])],
         problems=problems,
     )
     return z
@@ -217,6 +221,16 @@ def check(z: Zone) -> list[str]:
     apex_ns = [r for r in z.records if r.name == "" and r.type == "NS"]
     if len(apex_ns) < 2:
         problems.append("the apex NS must list the servers of both providers")
+    # bunny has two slots for the names it answers with at the apex. One must
+    # be its own and one the other provider's, or a resolver that cached
+    # bunny's answer knows only one provider.
+    if z.bunny_ns:
+        listed = {r.value for r in apex_ns}
+        own = [n for n in z.bunny_ns if n.endswith(".bunny.net.")]
+        if len(z.bunny_ns) != 2 or len(own) != 1 or not set(z.bunny_ns) <= listed:
+            problems.append(
+                "bunny.apex_ns must be two of the apex NS: one bunny's, one the other provider's"
+            )
     spf = [
         r for r in z.records if r.name == "" and r.type == "TXT" and r.value.startswith("v=spf1")
     ]
@@ -358,6 +372,21 @@ class Bunny:
             self._zone_id = int(items[0]["Id"])
         return self._zone_id
 
+    def apex_ns(self) -> list[str]:
+        """The custom nameservers bunny answers with at the apex, [] for its own."""
+        data = self.request("GET", f"{BUNNY_API}/dnszone/{self.zone_id()}", self.headers) or {}
+        if not data.get("CustomNameserversEnabled"):
+            return []
+        return [fqdn(n) for n in (data.get("Nameserver1"), data.get("Nameserver2")) if n]
+
+    def set_apex_ns(self, names: list[str]) -> None:
+        body = {
+            "CustomNameserversEnabled": True,
+            "Nameserver1": names[0].rstrip("."),
+            "Nameserver2": names[1].rstrip("."),
+        }
+        self.request("POST", f"{BUNNY_API}/dnszone/{self.zone_id()}", self.headers, body)
+
     @staticmethod
     def to_record(rec: dict, zone: str) -> Record | None:
         rtype = BUNNY_TYPES.get(int(rec["Type"]))
@@ -463,6 +492,17 @@ def sync(
         if yes and (add or remove):
             p.write(want, have)
             print(f"  {p.label}: written")
+        # After the records, so a refusal here never holds them back. A
+        # failover moves only the site names.
+        if isinstance(p, Bunny) and z.bunny_ns and not host:
+            now = p.apex_ns()
+            if sorted(now) != sorted(z.bunny_ns):
+                old = ", ".join(now) or "bunny's own"
+                print(f"{p.label}: apex NS {old} -> {', '.join(z.bunny_ns)}")
+                changed += 1
+                if yes:
+                    p.set_apex_ns(z.bunny_ns)
+                    print(f"  {p.label}: apex NS written")
     if changed and yes is False:
         print("Nothing written. Add --yes to write.")
     return changed
