@@ -27,6 +27,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import check_obs as co  # noqa: E402  (after sys.path.insert above)
 
+sys.path.insert(0, str(ROOT / "obs" / "tools"))
+
+import obs_sync  # noqa: E402
+
 NOW = datetime(2026, 11, 27, 12, 0, tzinfo=UTC)
 FOLDER = "obs/packages/demo"
 SPEC = f"{FOLDER}/demo.spec"
@@ -453,6 +457,29 @@ class ChangeLog(unittest.TestCase):
             changes_errors(""),
             [f"{CHANGES}: no change log: demo.changes has no entry and the %changelog is empty"],
         )
+
+    def test_entries_in_their_own_files(self) -> None:
+        """A pull request's entry in changes.d/ counts and is checked like the rest."""
+        own = f"{FOLDER}/changes.d/12.changes"
+        self.assertEqual(errors_of(package(extra={CHANGES: None, own: entry()})), [])
+        errors = errors_of(package(extra={own: "no entry\n"}))
+        self.assertEqual(errors, [f"{own}: no change log entry"])
+        errors = errors_of(package(extra={f"{FOLDER}/changes.d/12.txt": entry()}))
+        self.assertEqual(len(errors), 1, errors)
+
+    def test_merged_entries_go_to_obs_newest_first(self) -> None:
+        old, new = entry("Tue Nov 24 10:00:00 UTC 2026", text="- old"), entry(text="- new")
+        middle = entry("Wed Nov 25 10:00:00 UTC 2026", text="- middle")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "demo.changes").write_text(f"{new}\n{old}", encoding="utf-8")
+            (folder / "changes.d").mkdir()
+            (folder / "changes.d" / "12.changes").write_text(middle, encoding="utf-8")
+            obs_sync.merge_changes(folder, "demo")
+            merged = (folder / "demo.changes").read_text(encoding="utf-8")
+            self.assertFalse((folder / "changes.d").exists())
+        order = [merged.index(text) for text in ("- new", "- middle", "- old")]
+        self.assertEqual(order, sorted(order))
 
     def test_spec_changelog_instead_of_changes(self) -> None:
         log = "%changelog\n* Thu Nov 26 2026 Demo Person <demo@vilnaos.com> - 1.0\n- First\n"

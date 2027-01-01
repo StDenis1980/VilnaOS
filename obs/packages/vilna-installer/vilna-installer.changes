@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Thu Dec 31 23:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Manual layout: separate home folders and swap, encrypted with the
+  system. The confirmation tick names what is erased and what stays.
+  The partition editor offers an unused purpose for a new partition
+  and says why a disk without a partition table takes none. All 15
+  languages.
+
+-------------------------------------------------------------------
 Tue Dec 29 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Before anything on the disks changes, the disk step, Gloxi and the

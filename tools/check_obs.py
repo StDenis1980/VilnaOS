@@ -662,6 +662,25 @@ def check_folder(
     else:
         found, entries = check_spec_changelog(path, spec, context.now)
         problems += found
+    # Entries that pull requests add as files of their own (obs_sync.py merges them).
+    for fragment in sorted(tracked):
+        if not fragment.startswith(f"{folder}/changes.d/"):
+            continue
+        if not fragment.endswith(".changes"):
+            problems.append(
+                Problem(fragment, "obs_sync.py reads only *.changes files here", rule="changes")
+            )
+            continue
+        text, found = read_file(root, fragment)
+        problems += found
+        if text is None:
+            unreadable = True
+            continue
+        found, count = check_changes(fragment, text.removeprefix("\ufeff"), context.now)
+        problems += found
+        entries += count
+        if not count and not found:
+            problems.append(Problem(fragment, "no change log entry", rule="changes"))
     if entries == 0 and not unreadable:
         problems.append(
             Problem(

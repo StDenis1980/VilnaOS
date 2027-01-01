@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Does the newest Vilna-Live install, and does what it installed start with
+# Secure Boot on? (#1204, image/docs/install-gate.md). Its own workflow, so
+# that a change to it does not run the whole nightly image check.
+name: Install check with Secure Boot
+
+on:
+  schedule:
+    # As the nightly image check: Sunday to Thursday, nothing on Shabbat.
+    - cron: "47 19 * * 0-4"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Which image to install
+        type: choice
+        options: [test, stable]
+        default: test
+  pull_request:
+    paths: [".github/workflows/install-gate.yml", "image/tools/install_gate.py", "image/tests/install-guest.sh", "image/tests/install_plan.py"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # The test channel unless "stable" is asked for by hand: a broken image is
+  # then seen before it is promoted.
+  IMAGES_URL: https://download.opensuse.org/repositories/home:/StDenis1980:/vilna${{ inputs.channel != 'stable' && ':/test' || '' }}/images
+
+jobs:
+  install-secure-boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h .
+      - name: Install QEMU, UEFI firmware, software TPM
+        run: |
+          python3 tools/ci_apt.py --no-install-recommends qemu-system-x86 qemu-utils ovmf swtpm mtools dosfstools
+          sudo chmod 0666 /dev/kvm || echo "::warning::no /dev/kvm"
+      - name: Download the newest ISO
+        run: |
+          echo "images from $IMAGES_URL"
+          curl -fL --retry 5 -o vilna-live.iso "$IMAGES_URL/iso/Vilna-Live.x86_64.iso"
+          sum=$(curl -fsSL --retry 5 "$IMAGES_URL/iso/Vilna-Live.x86_64.iso.sha256" | awk '{print $1}')
+          echo "$sum  vilna-live.iso" | sha256sum -c -
+      - name: Install it and start what was installed
+        run: python3 image/tools/install_gate.py --iso vilna-live.iso --out install-out
+      - name: Show what the guest said
+        if: always()
+        run: |
+          cat install-out/install-result.json install-out/*.qemu.err || true
+          grep -a "VILNA-GATE" install-out/serial-*.log || true
+          for log in install-out/serial-*.log; do echo "== $log"; tail -c 3000 "$log" | tr -cd '[:print:]\n'; echo; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-gate
+          path: |
+            install-out/serial-*.log
+            install-out/install-result.json
+            install-out/*.qemu.err
+            install-out/qemu-*.txt
+          retention-days: 14

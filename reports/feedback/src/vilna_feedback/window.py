@@ -83,7 +83,9 @@ class FeedbackWindow(Adw.ApplicationWindow):
         self.toasts.set_child(self.stack)
         view.set_content(self.toasts)
         self.set_content(view)
-        self.stack.connect("notify::visible-child-name", lambda *_a: self._on_page())
+        self._page_watch = self.stack.connect(
+            "notify::visible-child-name", lambda *_a: self._on_page()
+        )
         in_background(self.reportd.system, self._got_system)
 
     def toast(self, text: str) -> None:
@@ -323,12 +325,15 @@ class FeedbackWindow(Adw.ApplicationWindow):
         old = self.stack.get_child_by_name(name)
         visible = self.stack.get_visible_child_name() == name
         title = self._(t.TAB_REPORTS)
-        if old is not None:
-            self.stack.remove(old)
-        self.stack.add_titled_with_icon(page, name, title, "dialog-warning-symbolic")
-        self.reports_page = page
-        if visible:
-            self.stack.set_visible_child_name(name)
+        # Swapping the page is not the person opening it: _on_page would ask the
+        # service again, and swap again, forever.
+        with self.stack.handler_block(self._page_watch):
+            if old is not None:
+                self.stack.remove(old)
+            self.stack.add_titled_with_icon(page, name, title, "dialog-warning-symbolic")
+            self.reports_page = page
+            if visible:
+                self.stack.set_visible_child_name(name)
 
     def _answer_group(self, consent: Any) -> Adw.PreferencesGroup:
         _ = self._
