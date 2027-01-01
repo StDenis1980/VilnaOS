@@ -278,7 +278,9 @@ def run_check(args: argparse.Namespace, out: Path) -> tuple[Verdict, str]:
     return judge(parse_events(log), log), ended
 
 
-def write_result(out: Path, verdict: Verdict, iso: str, ended: str) -> Path:
+def write_result(
+    out: Path, verdict: Verdict, iso: str, ended: str, sources: dict | None = None
+) -> Path:
     path = out / "install-result.json"
     result = {
         "verdict": "PASS" if verdict.ok else "FAIL",
@@ -286,6 +288,7 @@ def write_result(out: Path, verdict: Verdict, iso: str, ended: str) -> Path:
         "stages_passed": verdict.passed,
         "ended": ended,
         "iso": Path(iso).name,
+        "sources": sources,  # {package: srcmd5} of the test project, see promote_channel.py
         "finished": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     path.write_text(json.dumps(result, indent=2) + "\n")
@@ -329,6 +332,10 @@ def main(argv: list[str] | None = None) -> int:
         default=900,
         help="seconds to wait for the guest's first line of a boot",
     )
+    p.add_argument(
+        "--sources",
+        help="sources.json of promote_channel.py sources; goes into install-result.json",
+    )
     p.add_argument("--ovmf-code")
     p.add_argument("--ovmf-vars")
     args = p.parse_args(argv)
@@ -336,8 +343,9 @@ def main(argv: list[str] | None = None) -> int:
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"install_gate: {out} is not empty")
     out.mkdir(parents=True, exist_ok=True)
+    sources = json.loads(Path(args.sources).read_text()) if args.sources else None
     verdict, ended = run_check(args, out.resolve())
-    write_result(out, verdict, args.iso, ended)
+    write_result(out, verdict, args.iso, ended, sources)
     print(("PASS: " if verdict.ok else "FAIL: ") + verdict.reason)
     return 0 if verdict.ok else 1
 

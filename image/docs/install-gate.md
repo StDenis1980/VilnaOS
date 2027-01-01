@@ -1,12 +1,12 @@
 # Перевірка встановлення із Secure Boot
 
-Стан: **v0.1** (31 грудня 2026), issue #1204. Запускається в CI ([`install-gate.yml`](../../.github/workflows/install-gate.yml)) з неділі по четвер і на PR, які змінюють саму перевірку.
+Стан: **v0.1** (31 грудня 2026), issue #1204. Запускається в CI ([`install-gate.yml`](../../.github/workflows/install-gate.yml)) з нічного прогону ([`nightly-qemu.yml`](../../.github/workflows/nightly-qemu.yml), з неділі по четвер) і на PR, які змінюють саму перевірку.
 
 **Навіщо.** 30.12.2026 Vilna-Live Build17.26 встановлювався, але встановлена система з увімкненим Secure Boot не завантажувалась («Access Denied»). Перевірка ISO зупиняється на установнику, а ворота оновлень беруть готовий диск і прошивку без Secure Boot.
 
 ## Який образ
 
-Типово береться Vilna-Live з тестового каналу (`home:StDenis1980:vilna:test`), щоб зіпсований образ було видно ще до promote. Стабільний канал вибирається вручну: Actions › «Install check with Secure Boot» › Run workflow › `channel: stable`. Promote поки не чекає на цю перевірку.
+Типово береться Vilna-Live з тестового каналу (`home:StDenis1980:vilna:test`), щоб зіпсований образ було видно ще до promote. Стабільний канал вибирається вручну: Actions › «Install check with Secure Boot» › Run workflow › `channel: stable`. `promote` чекає на цю перевірку: без зеленого `install-result.json` у стабільний канал нічого не переноситься. Щоб результат стосувався саме тих джерел, які переносяться, прогін спершу чекає (до 60 хв), поки тестовий канал опублікує і пакети, і образи, записує джерела (`promote_channel.py sources --images`) і лише тоді бере ISO.
 
 ## Що перевіряє прогін
 
