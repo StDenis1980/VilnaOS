@@ -347,6 +347,8 @@ jobs:
           VILNA_CHECK_FIREFOX_POLICIES=1 python3 tools/check_firefox_policies.py
           python3 tools/test_check_update_notices.py
           VILNA_CHECK_UPDATE_NOTICES=1 python3 tools/check_update_notices.py
+          python3 tools/test_check_org_policy.py
+          VILNA_CHECK_ORG_POLICY=1 python3 tools/check_org_policy.py
           python3 tools/test_wake_eval.py
           python3 tools/test_open_meteo_health.py
           python3 tools/test_feature_flags_report.py
