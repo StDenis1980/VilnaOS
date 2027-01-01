@@ -53,6 +53,7 @@ class Source:
     name: str
     url: str
     date: str  # dd.mm.yyyy, or empty when the source gave none
+    offline: bool = False  # an article of the offline reference
 
 
 def show_date(value: object) -> str:
@@ -142,6 +143,7 @@ def from_result(function: str, result: object) -> list[Source]:
                 f"{_title(r.get('source'))}, {_title(r.get('licence'))}",
                 _address(r.get("url")),
                 _title(r.get("snapshot")),
+                offline=True,
             )
             for r in rows
             if isinstance(r, Mapping)
@@ -315,7 +317,13 @@ def block(
     Gloxi's own words) and addresses (a later answer could garble one).
     """
     rows = []
-    for n in cited(answer, len(sources)):
+    numbers = cited(answer, len(sources))
+    if not numbers_in(answer, len(sources)):
+        # An offline search also returns neighbouring articles: with no number
+        # cited, only the best one stands under the answer (KLX 31.12.2026).
+        offline = [n for n in numbers if sources[n - 1].offline]
+        numbers = [n for n in numbers if n not in offline[1:]]
+    for n in numbers:
         source = sources[n - 1]
         title = f"{source.title} — " if source.title and not history else ""
         meta = source.date or translate(DATE_UNKNOWN, lang) if history else about(source, lang)
