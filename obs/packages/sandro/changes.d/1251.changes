@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 15:00:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The pairing window of an outside agent closes when the agent
+  disconnects (VilnaOS #1244).
+
