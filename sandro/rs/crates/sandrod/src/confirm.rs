@@ -134,9 +134,9 @@ pub fn render(q: &Question) -> String {
     }
     lines.push(
         if q.undoable {
-            "  Can be undone."
+            "  You will be able to undo this."
         } else {
-            "  Cannot be undone."
+            "  You will not be able to undo this."
         }
         .to_owned(),
     );
@@ -147,7 +147,7 @@ pub fn render(q: &Question) -> String {
     );
     if let Some(content) = &q.content {
         let text = serde_json::to_string_pretty(content).unwrap_or_default();
-        lines.push("  Exactly this will be done:".to_owned());
+        lines.push("  This will be done:".to_owned());
         lines.extend(text.lines().take(40).map(|l| format!("    {}", shown(l))));
         if text.lines().count() > 40 {
             lines.push("    …".to_owned());

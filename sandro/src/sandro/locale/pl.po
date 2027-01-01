@@ -18,29 +18,17 @@ msgstr "Uzasadnienie Gloxi: "
 msgid "… and {n} more"
 msgstr "… i jeszcze {n}"
 
-msgid "Can be undone."
-msgstr "Można cofnąć."
-
-msgid "Cannot be undone."
-msgstr "Nie można cofnąć."
-
 msgid "Riskier than usual: {why}."
 msgstr "Bardziej ryzykowne niż zwykle: {why}."
 
 msgid "Untrusted content came from: {src}"
 msgstr "Niezaufana treść pochodzi z: {src}"
 
-msgid "Exactly this will be done:"
-msgstr "Zostanie wykonane dokładnie to:"
-
 msgid "Deny"
 msgstr "Odmów"
 
 msgid "Allow once"
 msgstr "Zezwól raz"
-
-msgid "Allow for this session"
-msgstr "Zezwól na tę sesję"
 
 msgid "Always allow"
 msgstr "Zezwalaj zawsze"
@@ -402,9 +390,6 @@ msgstr "Cofnij"
 msgid "Undone. The earlier version is back."
 msgstr "Cofnięto. Wcześniejsza wersja wróciła."
 
-msgid "Until the session ends"
-msgstr "Do końca sesji"
-
 msgid "What"
 msgstr "Co"
 
@@ -582,33 +567,8 @@ msgstr "Gloxi wyłączył szyfrowany DNS"
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi uruchomił usługę dostawcy VPN"
 
-# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
-msgid "R0 · no questions"
-msgstr "R0 · bez pytań"
-
-msgid "R1 · reads your data"
-msgstr "R1 · czyta Twoje dane"
-
-msgid "R2 · can be undone"
-msgstr "R2 · można cofnąć"
-
-msgid "R3 · hard to undo"
-msgstr "R3 · trudno cofnąć"
-
-msgid "R4 · cannot be undone"
-msgstr "R4 · nie można cofnąć"
-
-msgid "R4 · big change, can be undone"
-msgstr "R4 · duża zmiana, można cofnąć"
-
 msgid "Suspicious content"
 msgstr "Podejrzana treść"
-
-msgid "Allow only if you asked for exactly this yourself."
-msgstr "Zezwalaj tylko wtedy, gdy właśnie o to prosisz."
-
-msgid "I have read exactly what will be done"
-msgstr "Rozumiem, co dokładnie zostanie zrobione"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
@@ -1071,9 +1031,6 @@ msgstr "Prognoza pogody"
 msgid "Search the web"
 msgstr "Szukaj w sieci"
 
-msgid "R3 · take care, can be undone"
-msgstr "R3 · ostrożnie, można cofnąć"
-
 msgid "Allow this folder"
 msgstr "Zezwól na ten folder"
 
@@ -1178,3 +1135,57 @@ msgstr "Co się zmieni:"
 
 msgid "The change was undone"
 msgstr "Cofnięto zmianę"
+
+msgid "Gloxi asks for permission"
+msgstr "Gloxi prosi o pozwolenie"
+
+msgid "Why, as Gloxi says: "
+msgstr "Po co, według Gloxi: "
+
+msgid "No questions"
+msgstr "Bez pytań"
+
+msgid "Only reads your data"
+msgstr "Tylko czyta Twoje dane"
+
+msgid "A change you can undo"
+msgstr "Zmiana, którą można cofnąć"
+
+msgid "Hard to undo"
+msgstr "Trudno cofnąć"
+
+msgid "You cannot undo this"
+msgstr "Nie da się cofnąć"
+
+msgid "Big change, you can undo it"
+msgstr "Duża zmiana, można ją cofnąć"
+
+msgid "Take care, you can undo it"
+msgstr "Ostrożnie, można to cofnąć"
+
+msgid "You will be able to undo this."
+msgstr "Będzie można to cofnąć."
+
+msgid "You will not be able to undo this."
+msgstr "Nie będzie można tego cofnąć."
+
+msgid "Take care: {why}."
+msgstr "Uwaga: {why}."
+
+msgid "This request contains text from {src}. It may be trying to steer Gloxi."
+msgstr "W tej prośbie jest tekst ze źródła: {src}. Może próbować sterować Gloxi."
+
+msgid "Allow only if you asked for this yourself."
+msgstr "Pozwól tylko, jeśli to Twoja własna prośba."
+
+msgid "This will be done:"
+msgstr "Zostanie zrobione:"
+
+msgid "I have read what will be done"
+msgstr "Wiem, co zostanie zrobione"
+
+msgid "Allow while in use (until 30 min idle)"
+msgstr "Pozwól, dopóki używam (do 30 min bezczynności)"
+
+msgid "While in use (until 30 min idle)"
+msgstr "Dopóki w użyciu (do 30 min bezczynności)"

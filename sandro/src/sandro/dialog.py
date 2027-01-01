@@ -164,7 +164,7 @@ NOT_VIRTUAL = (
 
 LABELS = {
     "once": "Allow once",
-    "session": "Allow for this session",
+    "session": "Allow while in use (until 30 min idle)",
     "always": "Always allow",
 }  # translated when shown
 
@@ -205,11 +205,11 @@ def title_text(question: dict) -> str:
 
 # The level as a chip: text and colour together (brief, scheme 10.6).
 RISK_LABELS = {
-    "R0": "R0 · no questions",
-    "R1": "R1 · reads your data",
-    "R2": "R2 · can be undone",
-    "R3": "R3 · hard to undo",
-    "R4": "R4 · cannot be undone",
+    "R0": "No questions",
+    "R1": "Only reads your data",
+    "R2": "A change you can undo",
+    "R3": "Hard to undo",
+    "R4": "You cannot undo this",
 }  # translated when shown
 
 # A shape for each level, so the chip reads without colour: the Sandro shield
@@ -240,9 +240,9 @@ def risk_label(question: dict) -> str:
     undone." (laptop, 2026-12-28)."""
     level = risk_level(question)
     if level == "R4" and question.get("undoable"):
-        return _("R4 · big change, can be undone")
+        return _("Big change, you can undo it")
     if level == "R3" and question.get("undoable"):
-        return _("R3 · take care, can be undone")
+        return _("Take care, you can undo it")
     return _(RISK_LABELS[level])
 
 
@@ -484,7 +484,7 @@ def main() -> int:
             text(
                 _("Sandro asks for your permission")
                 if own or agent
-                else _("Sandro: Gloxi asks for permission"),
+                else _("Gloxi asks for permission"),
                 "vilna-requester",
             )
         )
@@ -502,7 +502,7 @@ def main() -> int:
         why = (
             agent_reason(question.get("reason", ""))
             if agent
-            else (_("Reason: ") if own else _("Gloxi's reason: "))
+            else (_("Reason: ") if own else _("Why, as Gloxi says: "))
             + shown_reason(
                 _(str(question.get("reason", ""))) if own else question.get("reason", "")
             )
@@ -519,7 +519,7 @@ def main() -> int:
                 listing += "\n" + _("… and {n} more").format(n=len(resources) - 10)
             facts.append(narrow(text(listing, selectable=True)))
         notes = undo_note(level, question.get("undoable"))
-        riskier = _("Riskier than usual: {why}.")
+        riskier = _("Take care: {why}.")
         notes += [riskier.format(why=w) for w in translated_raises(question)]
         if asks_folder(question):
             notes.insert(0, _(FOLDER_KEPT))
@@ -561,8 +561,17 @@ def main() -> int:
             words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             words.append(text(_("Suspicious content"), "title"))
             sources = ", ".join(source_label(str(s)) for s in question["taint_sources"])
-            words.append(narrow(text(_("Untrusted content came from: {src}").format(src=sources))))
-            words.append(text(_("Allow only if you asked for exactly this yourself.")))
+            words.append(
+                narrow(
+                    text(
+                        _(
+                            "This request contains text from {src}. "
+                            "It may be trying to steer Gloxi."
+                        ).format(src=sources)
+                    )
+                )
+            )
+            words.append(text(_("Allow only if you asked for this yourself.")))
             warning.append(words)
             inner.append(warning)
 
@@ -603,7 +612,7 @@ def main() -> int:
 
         default = deny = Gtk.Button(label=_("Deny"))
         if needs_acknowledgement(question):
-            ack = Gtk.CheckButton(label=_("I have read exactly what will be done"))
+            ack = Gtk.CheckButton(label=_("I have read what will be done"))
             ack.connect(
                 "toggled",
                 lambda b: [x.set_sensitive(b.get_active() and not virtual) for x in allow_buttons],

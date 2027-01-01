@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 02:40:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The permission window speaks plainly: no R0-R4 codes, what can be undone
+  in ordinary words, and how long "allow while in use" lasts (VilnaOS #601).
+

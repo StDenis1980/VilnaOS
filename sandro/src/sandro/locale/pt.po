@@ -19,29 +19,17 @@ msgstr "Motivo do Gloxi: "
 msgid "… and {n} more"
 msgstr "… e mais {n}"
 
-msgid "Can be undone."
-msgstr "Pode ser desfeito."
-
-msgid "Cannot be undone."
-msgstr "Não pode ser desfeito."
-
 msgid "Riskier than usual: {why}."
 msgstr "Mais arriscado do que o habitual: {why}."
 
 msgid "Untrusted content came from: {src}"
 msgstr "Conteúdo não fidedigno proveniente de: {src}"
 
-msgid "Exactly this will be done:"
-msgstr "Será feito exatamente isto:"
-
 msgid "Deny"
 msgstr "Recusar"
 
 msgid "Allow once"
 msgstr "Permitir uma vez"
-
-msgid "Allow for this session"
-msgstr "Permitir durante esta sessão"
 
 msgid "Always allow"
 msgstr "Permitir sempre"
@@ -403,9 +391,6 @@ msgstr "Anular"
 msgid "Undone. The earlier version is back."
 msgstr "Anulado. A versão anterior voltou."
 
-msgid "Until the session ends"
-msgstr "Até ao fim da sessão"
-
 msgid "What"
 msgstr "O quê"
 
@@ -583,33 +568,8 @@ msgstr "O Gloxi desligou o DNS cifrado"
 msgid "Gloxi started the service of the VPN provider"
 msgstr "O Gloxi iniciou o serviço do fornecedor de VPN"
 
-# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
-msgid "R0 · no questions"
-msgstr "R0 · sem perguntas"
-
-msgid "R1 · reads your data"
-msgstr "R1 · lê os seus dados"
-
-msgid "R2 · can be undone"
-msgstr "R2 · pode ser anulado"
-
-msgid "R3 · hard to undo"
-msgstr "R3 · difícil de anular"
-
-msgid "R4 · cannot be undone"
-msgstr "R4 · não pode ser anulado"
-
-msgid "R4 · big change, can be undone"
-msgstr "R4 · alteração importante, pode ser anulada"
-
 msgid "Suspicious content"
 msgstr "Conteúdo suspeito"
-
-msgid "Allow only if you asked for exactly this yourself."
-msgstr "Permita apenas se pediu exatamente isto."
-
-msgid "I have read exactly what will be done"
-msgstr "Li exatamente o que vai ser feito"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
@@ -1072,9 +1032,6 @@ msgstr "Previsão do tempo"
 msgid "Search the web"
 msgstr "Pesquisar na Web"
 
-msgid "R3 · take care, can be undone"
-msgstr "R3 · cuidado, pode ser anulado"
-
 msgid "Allow this folder"
 msgstr "Permitir esta pasta"
 
@@ -1179,3 +1136,57 @@ msgstr "O que vai mudar:"
 
 msgid "The change was undone"
 msgstr "A alteração foi anulada"
+
+msgid "Gloxi asks for permission"
+msgstr "O Gloxi pede permissão"
+
+msgid "Why, as Gloxi says: "
+msgstr "Porquê, segundo o Gloxi: "
+
+msgid "No questions"
+msgstr "Sem perguntas"
+
+msgid "Only reads your data"
+msgstr "Apenas lê os seus dados"
+
+msgid "A change you can undo"
+msgstr "Uma alteração que pode anular"
+
+msgid "Hard to undo"
+msgstr "Difícil de anular"
+
+msgid "You cannot undo this"
+msgstr "Não é possível anular"
+
+msgid "Big change, you can undo it"
+msgstr "Grande alteração, pode anular"
+
+msgid "Take care, you can undo it"
+msgstr "Cuidado, pode anular"
+
+msgid "You will be able to undo this."
+msgstr "Poderá anular isto."
+
+msgid "You will not be able to undo this."
+msgstr "Não poderá anular isto."
+
+msgid "Take care: {why}."
+msgstr "Atenção: {why}."
+
+msgid "This request contains text from {src}. It may be trying to steer Gloxi."
+msgstr "Este pedido contém texto de {src}. Pode estar a tentar dirigir o Gloxi."
+
+msgid "Allow only if you asked for this yourself."
+msgstr "Permita apenas se foi você que pediu."
+
+msgid "This will be done:"
+msgstr "Será feito o seguinte:"
+
+msgid "I have read what will be done"
+msgstr "Li o que vai ser feito"
+
+msgid "Allow while in use (until 30 min idle)"
+msgstr "Permitir enquanto uso (até 30 min sem uso)"
+
+msgid "While in use (until 30 min idle)"
+msgstr "Enquanto é usada (até 30 min sem uso)"

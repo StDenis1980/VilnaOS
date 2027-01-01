@@ -284,14 +284,16 @@ def undo_note(level: str, undoable: object) -> list[str]:
     """The line about undoing; reading changes nothing, so there is none (#1103)."""
     if level in ("R0", "R1"):
         return []
-    return [_("Can be undone.") if undoable else _("Cannot be undone.")]
+    return [
+        _("You will be able to undo this.") if undoable else _("You will not be able to undo this.")
+    ]
 
 
 def content_heading(content: object) -> str:
     """Above the content: "exactly this" only when the arguments themselves follow."""
     if isinstance(content, dict) and content and all(k in CHANGE_LABELS for k in content):
         return _("What will change:")
-    return _("Exactly this will be done:")
+    return _("This will be done:")
 
 
 def own_text(text: str) -> str:

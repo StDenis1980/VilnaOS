@@ -18,29 +18,17 @@ msgstr "Zdůvodnění od Gloxi: "
 msgid "… and {n} more"
 msgstr "… a další ({n})"
 
-msgid "Can be undone."
-msgstr "Lze vrátit zpět."
-
-msgid "Cannot be undone."
-msgstr "Nelze vrátit zpět."
-
 msgid "Riskier than usual: {why}."
 msgstr "Riskantnější než obvykle: {why}."
 
 msgid "Untrusted content came from: {src}"
 msgstr "Nedůvěryhodný obsah pochází z: {src}"
 
-msgid "Exactly this will be done:"
-msgstr "Provede se přesně toto:"
-
 msgid "Deny"
 msgstr "Zamítnout"
 
 msgid "Allow once"
 msgstr "Povolit jednou"
-
-msgid "Allow for this session"
-msgstr "Povolit pro tuto relaci"
 
 msgid "Always allow"
 msgstr "Vždy povolit"
@@ -402,9 +390,6 @@ msgstr "Vrátit zpět"
 msgid "Undone. The earlier version is back."
 msgstr "Vráceno. Dřívější verze je zpět."
 
-msgid "Until the session ends"
-msgstr "Do konce relace"
-
 msgid "What"
 msgstr "Co"
 
@@ -582,33 +567,8 @@ msgstr "Gloxi vypnul šifrované DNS"
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi spustil službu poskytovatele VPN"
 
-# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
-msgid "R0 · no questions"
-msgstr "R0 · bez ptaní"
-
-msgid "R1 · reads your data"
-msgstr "R1 · čte vaše data"
-
-msgid "R2 · can be undone"
-msgstr "R2 · lze vrátit"
-
-msgid "R3 · hard to undo"
-msgstr "R3 · těžko vratné"
-
-msgid "R4 · cannot be undone"
-msgstr "R4 · nevratné"
-
-msgid "R4 · big change, can be undone"
-msgstr "R4 · velká změna, lze vrátit"
-
 msgid "Suspicious content"
 msgstr "Podezřelý obsah"
-
-msgid "Allow only if you asked for exactly this yourself."
-msgstr "Povolte jen tehdy, pokud to přesně odpovídá vaší žádosti."
-
-msgid "I have read exactly what will be done"
-msgstr "Rozumím, co přesně se udělá"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
@@ -1071,9 +1031,6 @@ msgstr "Předpověď počasí"
 msgid "Search the web"
 msgstr "Hledat na webu"
 
-msgid "R3 · take care, can be undone"
-msgstr "R3 · opatrně, lze vrátit"
-
 msgid "Allow this folder"
 msgstr "Povolit tuto složku"
 
@@ -1178,3 +1135,57 @@ msgstr "Co se změní:"
 
 msgid "The change was undone"
 msgstr "Změna byla vrácena zpět"
+
+msgid "Gloxi asks for permission"
+msgstr "Gloxi žádá o svolení"
+
+msgid "Why, as Gloxi says: "
+msgstr "Proč, podle Gloxi: "
+
+msgid "No questions"
+msgstr "Bez dotazu"
+
+msgid "Only reads your data"
+msgstr "Jen čte vaše data"
+
+msgid "A change you can undo"
+msgstr "Změna, kterou lze vrátit"
+
+msgid "Hard to undo"
+msgstr "Těžko vrátit"
+
+msgid "You cannot undo this"
+msgstr "Nelze vrátit"
+
+msgid "Big change, you can undo it"
+msgstr "Velká změna, lze ji vrátit"
+
+msgid "Take care, you can undo it"
+msgstr "Pozor, lze to vrátit"
+
+msgid "You will be able to undo this."
+msgstr "Půjde to vrátit."
+
+msgid "You will not be able to undo this."
+msgstr "Nepůjde to vrátit."
+
+msgid "Take care: {why}."
+msgstr "Pozor: {why}."
+
+msgid "This request contains text from {src}. It may be trying to steer Gloxi."
+msgstr "V této žádosti je text ze zdroje {src}. Možná se snaží řídit Gloxi."
+
+msgid "Allow only if you asked for this yourself."
+msgstr "Povolte jen tehdy, když jste o to sami žádali."
+
+msgid "This will be done:"
+msgstr "Provede se toto:"
+
+msgid "I have read what will be done"
+msgstr "Vím, co se provede"
+
+msgid "Allow while in use (until 30 min idle)"
+msgstr "Povolit, dokud používám (do 30 min nečinnosti)"
+
+msgid "While in use (until 30 min idle)"
+msgstr "Dokud se používá (do 30 min nečinnosti)"
