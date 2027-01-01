@@ -109,6 +109,14 @@ def _on_its_own_line(text: str, at: int, old: str, new: str, asked: str, ending:
     return new
 
 
+def _same_number(said: str, written: str) -> bool:
+    """Whether a value the person said is the one written: "9" is "9:00", "1,000" is
+    "1000" and "3" (of May) is in "03.05"."""
+    if said.replace(",", "") == written.replace(",", ""):
+        return True
+    return said.isdigit() and any(int(part) == int(said) for part in re.split(r"[:.,]", written))
+
+
 def apply(text: str, old: str, new: str, asked: str = "") -> tuple[str | None, str]:
     """``(the new text, "")``, or ``(None, why nothing was changed)``."""
     ending = "\r\n" if "\r\n" in text else "\n"
@@ -125,7 +133,7 @@ def apply(text: str, old: str, new: str, asked: str = "") -> tuple[str | None, s
             new += ending
         return text + new, ""
     named = _FROM_TO.search(asked)
-    if named and named.group(1) not in _NUMBER.findall(old):
+    if named and not any(_same_number(named.group(1), other) for other in _NUMBER.findall(old)):
         return None, (
             f"nothing was changed: the request changes {named.group(1)}, and that is not "
             "in old. Tell the person if the file does not have it"

@@ -156,3 +156,16 @@ def test_a_value_the_person_names_and_the_file_lacks_changes_nothing():
     assert changed is None and "3" in why
     changed, _ = file_replace.apply(text, "25 грудня", "28 грудня", "Зміни 25 грудня на 28 грудня")
     assert changed == "Оплатити інтернет до 28 грудня\n"
+
+
+@pytest.mark.parametrize(
+    "asked,old,new",
+    [
+        ("Перенеси з 9 на 10", "9:00", "10:00"),
+        ("Change from 1,000 to 1,200", "1000", "1200"),
+        ("Зміни 3 січня на 5 січня", "03.01", "05.01"),
+    ],
+)
+def test_a_value_written_another_way_is_still_the_one_named(asked, old, new):
+    changed, why = file_replace.apply(f"Запис: {old}\n", old, new, asked)
+    assert why == "" and changed == f"Запис: {new}\n"
