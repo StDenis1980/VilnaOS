@@ -329,6 +329,7 @@ jobs:
           python3 tools/test_update_notice.py
           python3 tools/test_metered_update.py
           python3 tools/test_update_size.py
+          python3 tools/test_zypper_download_report.py
           python3 tools/test_model_licences.py
           python3 tools/test_sbom_diff.py
           python3 tools/test_grants_calendar.py
