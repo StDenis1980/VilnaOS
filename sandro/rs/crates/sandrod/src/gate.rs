@@ -1338,7 +1338,11 @@ impl Gate {
                 .map_err(|_| JournalError("permissions lock poisoned".into()))?
                 .find(&request.tool, &request.operation, &a.roots, level)
         };
-        let outcome = if let Some(g) = found {
+        let outcome = if !request.ask && (found.is_none() || op.polkit.is_some()) {
+            // Nobody is asking (a schedule): no Sandro or polkit window.
+            let why = "this needs the person's yes, and the request said not to ask";
+            Outcome::new(id, false, a.level, "denied_no_permission", why.into())
+        } else if let Some(g) = found {
             let msg = format!("permission {} ({})", g.id, g.duration.name());
             Outcome::new(id, true, a.level, "allowed", msg).with_snapshot(snapshot)
         } else {

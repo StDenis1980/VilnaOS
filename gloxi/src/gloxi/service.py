@@ -714,11 +714,13 @@ SCHEDULE_EVERY = 30.0
 
 
 def deliver_schedule(service: Service, store=None, now=None) -> bool:
-    """Tell the daily digest if the person asked for one and it is its time.
+    """Tell what is on the person's schedule, if it is its time: the daily
+    digest (with the day card), the weekly check of disk and backups or the
+    weekly offer to tidy Downloads, one at a time.
 
-    Only to a window that is open (a digest nobody sees is not "told", it
-    waits for the grace hours), and never in the middle of a conversation turn.
-    The digest is the fixed steps of ``gloxi.morning_digest``, no model.
+    Never in quiet hours or on a quiet weekend. Only to a window that is open
+    (what nobody sees is not "told", it waits), and never in the middle of a
+    conversation turn. Both are fixed steps, no model.
     """
     from datetime import datetime
 
@@ -726,9 +728,19 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
 
     store = store or schedule.Store()
     now = now or datetime.now()
-    kept = store.load()
+    data = store.read()
+    kept = store.load(data)
+    weekly = {kind: store.check(data, kind) for kind in ("check", "tidy")}
     pending = getattr(service, "_schedule_pending", None)
-    if kept is None or not schedule.due(kept["at"], kept["last"], now):
+    digest_due, task = False, None
+    if not schedule.muted(store, now, data):
+        if kept is not None:
+            start = schedule.digest_time(kept["at"], store.quiet(data))
+            digest_due = schedule.due(start, kept["last"], now)
+        task = next(
+            (k for k, v in weekly.items() if v is not None and schedule.check_due(v, now)), None
+        )
+    if not digest_due and task is None:
         if pending is not None:
             service._schedule_pending = None
         return False
@@ -736,34 +748,49 @@ def deliver_schedule(service: Service, store=None, now=None) -> bool:
     tools = getattr(conversation, "tools", None)
     if tools is None or not service.view.has_clients():
         return False
-    with service._submit_lock:
+    # Nobody may be there to answer: Sandro is told not to open a window.
+    with service._submit_lock, tools.unasked():
         if service.controller.busy:
             return False
         ui_lang = getattr(conversation, "ui_lang", None)
-        key = (
-            getattr(store, "path", None),
-            kept["at"],
-            kept["last"],
-            schedule.told_day(kept["at"], now),
-            ui_lang,
-        )
+        if digest_due:
+            day = schedule.told_day(start, now)
+            key = (getattr(store, "path", None), kept["at"], kept["last"], day, ui_lang)
+        else:
+            day = now.date()
+            key = (getattr(store, "path", None), task, weekly[task]["last"], day, ui_lang)
         if pending is not None and pending[0] == key:
             body = pending[1]
         else:
-            digest = morning_digest.MorningDigest(
-                tools, user_turn=getattr(conversation, "user_turn", 0), ui_lang=ui_lang
-            )
-            body = "".join(digest.run(""))
-    # Marked first: a digest that fails to show is not told again every half minute.
+            user_turn = getattr(conversation, "user_turn", 0)
+            digest = morning_digest.MorningDigest(tools, user_turn=user_turn, ui_lang=ui_lang)
+            if digest_due:
+                body = f"{schedule.head(kept['at'], ui_lang)}\n{''.join(digest.run(''))}"
+                may = getattr(conversation, "may_fetch", None)
+                weather = may is not None and may("weather")
+                card = schedule.day_card(digest, ui_lang, now, weather)
+                body = f"{body}\n{card}" if card else body
+                left = schedule.permission_line(digest.unasked, ui_lang)
+                body = f"{body}\n{left}" if left else body
+            elif task == "check":
+                body = schedule.weekly_check(digest, ui_lang)
+            else:
+                body = schedule.tidy_offer(tools, ui_lang, user_turn)
+    # Marked first: what fails to show is not told again every half minute.
     try:
-        store.save(kept["at"], schedule.told_day(kept["at"], now))
+        if digest_due:
+            store.save(kept["at"], day)
+        else:
+            store.save_check(weekly[task]["day"], weekly[task]["at"], day, task)
     except OSError:
         # Kept in memory: the next tick tries to save again without asking the programs again.
         service._schedule_pending = (key, body)
         raise
     if pending is not None:
         service._schedule_pending = None
-    service.view.show_note(f"{schedule.head(kept['at'], ui_lang)}\n{body}")
+    if body is None:
+        return False
+    service.view.show_note(body)
     return True
 
 
@@ -772,7 +799,7 @@ def run_schedule(stop: threading.Event, service: Service, *, every: float = SCHE
         try:
             deliver_schedule(service)
         except Exception as exc:  # noqa: BLE001 - never take the service down
-            print(f"gloxid: daily digest failed: {exc}", file=sys.stderr, flush=True)
+            print(f"gloxid: the schedule failed: {exc}", file=sys.stderr, flush=True)
 
 
 def check_models_weekly(

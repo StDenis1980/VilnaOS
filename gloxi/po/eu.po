@@ -1602,8 +1602,8 @@ msgid "Gloxi can use only the programs you turn on here. Sandro asks you before 
 msgstr "Gloxik hemen aktibatzen dituzun programak soilik erabil ditzake. Sandrok galdetu egiten dizu bat aktibatu aurretik, eta ekintza bakoitzak Sandrotik pasatzen jarraitzen du. Aipatu programaren izena zure mezuan, Gloxik haren ekintzak aurki ditzan."
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi cannot read dropped files here yet."
-msgstr "Hemen Gloxik ezin ditu oraindik arrastatutako fitxategiak irakurri."
+msgid "Gloxi cannot take dropped files here. Put the file into your Documents folder and ask about it by name."
+msgstr "Hemen Gloxik ez du arrastatutako fitxategirik onartzen. Jarri fitxategia Dokumentuak karpetan eta galdetu hari buruz izena esanez."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
@@ -1664,6 +1664,10 @@ msgstr "Mezu berria soilik"
 #: src/gloxi/gui/window.py
 msgid "Open"
 msgstr "Ireki"
+
+#: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
+msgstr "Ireki Gloxiren leihoa"
 
 #: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"

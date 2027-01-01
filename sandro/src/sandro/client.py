@@ -78,6 +78,7 @@ class SandroClient:
         resources: Sequence[str] = (),
         arguments: Mapping[str, Any] | None = None,
         user_turn: int | None = None,
+        ask: bool = True,
     ) -> dict[str, Any]:
         params: dict[str, Any] = {
             "tool": tool,
@@ -88,6 +89,8 @@ class SandroClient:
         }
         if user_turn is not None:
             params["origin"] = {"user_turn": user_turn}
+        if not ask:
+            params["ask"] = False
         return self._call("sandro.request_action", params)
 
     def undo(self, action_id: str) -> dict[str, Any]:

@@ -930,3 +930,12 @@ def test_the_models_name_is_tried_when_the_persons_own_finds_nothing():
 
 def test_a_lithuanian_question_about_the_weather_starts_it():
     assert secretary.detect(Tools(), "Koks oras Vilniuje?") == "weather"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Що у файлі meeting.docx у Документах?", "What is in ~/Documents/meeting.docx?"],
+)
+def test_a_word_of_a_file_name_does_not_start_a_recipe(text):
+    """meeting.docx is a file, not a meeting of the calendar (#1111)."""
+    assert detect(Tools(), text) is None

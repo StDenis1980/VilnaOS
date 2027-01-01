@@ -21,6 +21,8 @@ from pathlib import Path
 
 import pytest
 
+from sandro.dialog import content_text
+
 HERE = Path(__file__).resolve().parent
 AUDIT = HERE.parent.parent / "tools" / "a11y_audit.py"
 
@@ -148,6 +150,9 @@ def test_the_permission_dialog_is_read_as_a_dialog(session):
     assert seen["focus"]["name"] == "Deny"  # Enter is the safe answer at R4
     # Orca may say only the focused button: the question comes with it (#1115).
     assert QUESTION["summary"] in seen["focus"]["description"]
+    # And what would be done, line by line, as the window shows it.
+    for line in content_text(QUESTION).splitlines():
+        assert line.strip() in seen["focus"]["description"]
     assert seen["problems"] == []
 
 

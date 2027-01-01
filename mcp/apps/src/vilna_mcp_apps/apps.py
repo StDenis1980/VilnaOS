@@ -76,6 +76,8 @@ class Installed:
     version: str = ""
     name: str = ""
     installed_size: int = 0
+    # Installed by the person for themselves (flatpak --user): shown, never changed.
+    user_only: bool = False
 
 
 class Backend(Protocol):
@@ -215,6 +217,13 @@ def _in(word: str, text: str) -> bool:
 
 
 MAX_CLOSE = 3
+
+
+def _not_ours(app_id: str, command: str) -> str:
+    return (
+        f"{app_id} is not installed for the whole computer, only for you, and this tool "
+        f"does not change it; in a terminal: flatpak {command} --user {app_id}"
+    )
 
 
 @dataclass
@@ -431,7 +440,10 @@ class Apps:
 
     def install(self, app_id: str, remote: str | None = None) -> dict:
         app_id = self._check_id(app_id)
-        if app_id in self._installed():
+        have = self._installed().get(app_id)
+        if have is not None and have.user_only:
+            raise AppsError(f"{app_id} is already installed, only for you; do not install it again")
+        if have is not None:
             raise AppsError(f"{app_id} is already installed; use update to get a newer version")
         remote, _c = self._remote_for(app_id, remote)
         done = self.backend.install(remote, app_id)
@@ -448,6 +460,8 @@ class Apps:
             app_id = self._check_id(app_id)
             if app_id not in installed:
                 raise AppsError(f"{app_id} is not installed")
+            if installed[app_id].user_only:
+                raise AppsError(_not_ours(app_id, "update"))
             ids = [app_id]
         else:
             ids = sorted(installed)
@@ -462,6 +476,8 @@ class Apps:
         installed = self._installed()
         if app_id not in installed:
             raise AppsError(f"{app_id} is not installed")
+        if installed[app_id].user_only:
+            raise AppsError(_not_ours(app_id, "uninstall"))
         origin = installed[app_id].origin
         done = self.backend.uninstall(app_id)
         undo = {"action": "install", "app_id": app_id}

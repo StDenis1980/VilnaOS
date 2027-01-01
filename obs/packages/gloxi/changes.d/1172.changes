@@ -1,0 +1,8 @@
+-------------------------------------------------------------------
+Fri Jan  1 01:45:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- New gloxi-gtk --window and desktop action: open the Gloxi window
+  also with the side panel on (VilnaOS #1160).
+- Gloxi says so when its answer reports a file or other change that no
+  action made (VilnaOS #1169).
+

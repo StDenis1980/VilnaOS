@@ -43,6 +43,8 @@ Requires:       (sandro-selinux if selinux-policy-targeted)
 # Sandro was called Herkos until December 2026: the new package replaces
 # the old one on update (sandro-migrate moves its state).
 Provides:       herkos = %{version}-%{release}
+# sandrod takes "ask": false in a request (gloxi requires it).
+Provides:       sandro(ask)
 Obsoletes:      herkos < 0.2
 # The tools run as the person (vilna-mcp-*@.service); packaged separately.
 Recommends:     vilna-mcp-files
@@ -99,6 +101,8 @@ Requires:       typelib(Gtk) = 4.0
 # /usr/share/icons/hicolor/{scalable,symbolic}/apps for the Permissions icons.
 Requires:       hicolor-icon-theme
 Provides:       herkos-agent = %{version}-%{release}
+# The client library takes ask= (gloxi requires it).
+Provides:       sandro-agent(ask)
 Obsoletes:      herkos-agent < 0.2
 BuildArch:      noarch
 
@@ -188,6 +192,8 @@ done
 install -Dm0644 systemd/vilna-mcp-system@.service %{buildroot}%{_unitdir}/vilna-mcp-system@.service
 # Programs through Gloxi (ADR 0012): as vilna-apps, and the launcher as the person.
 install -Dm0644 systemd/vilna-mcp-apps@.service %{buildroot}%{_unitdir}/vilna-mcp-apps@.service
+install -Dm0644 systemd/vilna-mcp-apps-mine@.service %{buildroot}%{_unitdir}/vilna-mcp-apps-mine@.service
+install -Dm0644 systemd/vilna-mcp-apps-mine@.socket %{buildroot}%{_unitdir}/vilna-mcp-apps-mine@.socket
 install -Dm0644 systemd/vilna-mcp-launcher@.service %{buildroot}%{_unitdir}/vilna-mcp-launcher@.service
 # The VPN kill switch and encrypted DNS (ADR 0027).
 install -Dm0644 systemd/vilna-mcp-vpn@.service %{buildroot}%{_unitdir}/vilna-mcp-vpn@.service
@@ -347,6 +353,8 @@ fi
 %{_unitdir}/vilna-dbus-proxy-atspi@.service
 %{_unitdir}/vilna-mcp-system@.service
 %{_unitdir}/vilna-mcp-apps@.service
+%{_unitdir}/vilna-mcp-apps-mine@.service
+%{_unitdir}/vilna-mcp-apps-mine@.socket
 %{_unitdir}/vilna-mcp-launcher@.service
 %{_unitdir}/vilna-mcp-vpn@.service
 %{_bindir}/vilna-netguard

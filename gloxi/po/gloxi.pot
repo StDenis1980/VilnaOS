@@ -1593,7 +1593,7 @@ msgid "Gloxi can use only the programs you turn on here. Sandro asks you before 
 msgstr ""
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi cannot read dropped files here yet."
+msgid "Gloxi cannot take dropped files here. Put the file into your Documents folder and ask about it by name."
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1654,6 +1654,10 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Open"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
 msgstr ""
 
 #: src/gloxi/gui/window.py

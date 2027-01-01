@@ -27,6 +27,10 @@ extensions=$work/home/.local/share/gnome-shell/extensions
 mkdir -p "$extensions"
 cp -r "$extension" "$here/vilna-test@vilna.test" "$extensions/"
 glib-compile-schemas --strict "$extensions/vilna@stdenis1980.github.io/schemas"
+# The Shell knows a window's app by its desktop file (the panel's window button).
+mkdir -p "$work/home/.local/share/applications"
+printf '[Desktop Entry]\nType=Application\nName=Gloxi\nExec=true\n' \
+    >"$work/home/.local/share/applications/io.github.stdenis1980.Gloxi.desktop"
 # The Vilna icon themes, so the extension can switch between them.
 mkdir -p "$work/home/.local/share/icons"
 cp -r "$here/../../../docs/design/icons/system/"Vilna* "$work/home/.local/share/icons/"

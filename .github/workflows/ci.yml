@@ -158,6 +158,8 @@ jobs:
         run: python3 image/tools/test_memcheck.py
       - name: The update gate's verdict and the channel promotion check (image/docs/update-gate.md)
         run: python3 image/tools/test_update_gate.py
+      - name: The install check with Secure Boot, without a VM
+        run: python3 image/tools/test_install_gate.py
       - name: Only a broken local system can roll an update back (image/docs/update-rollback.md)
         run: |
           python3 tools/test_health_login_screen.py
@@ -525,7 +527,9 @@ jobs:
         run: uv run python tools/check_program_words.py
       - name: The packaged Vilna help index matches the documents
         run: uv run python ../tools/build_help_index.py --check
-      - run: uv run pytest
+      # One process per core: the tests take 14 minutes in one, and every pull
+      # request and every merge waited for them.
+      - run: uv run --with pytest-xdist pytest -n auto
       - name: Bench tools in tools/ (they import gloxi and pytest)
         run: |
           uv run python ../tools/test_everyday_coverage.py

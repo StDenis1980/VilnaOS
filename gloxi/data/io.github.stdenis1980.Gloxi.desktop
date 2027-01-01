@@ -37,7 +37,25 @@ Keywords[gl]=asistente;IA;chat;
 Keywords[eu]=laguntzailea;AA;txata;
 Keywords[pt]=assistente;IA;conversa;
 StartupNotify=true
-Actions=dictate;vpn;
+Actions=dictate;vpn;window;
+
+[Desktop Action window]
+Name=Open the Gloxi window
+Name[uk]=Відкрити вікно Gloxi
+Name[es]=Abrir la ventana de Gloxi
+Name[pl]=Otwórz okno Gloxi
+Name[de]=Gloxi-Fenster öffnen
+Name[fr]=Ouvrir la fenêtre de Gloxi
+Name[it]=Apri la finestra di Gloxi
+Name[ro]=Deschide fereastra Gloxi
+Name[cs]=Otevřít okno Gloxi
+Name[lt]=Atverti Gloxi langą
+Name[ca]=Obre la finestra de Gloxi
+Name[ca@valencia]=Obre la finestra de Gloxi
+Name[gl]=Abrir a xanela de Gloxi
+Name[eu]=Ireki Gloxiren leihoa
+Name[pt]=Abrir a janela do Gloxi
+Exec=gloxi-gtk --window
 
 [Desktop Action vpn]
 Name=Talk about a VPN

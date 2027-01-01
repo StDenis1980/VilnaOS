@@ -1076,7 +1076,12 @@ class ChatWindow(Adw.ApplicationWindow):
         if self.controller.busy:
             return False
         if self.sandro is None or self.tools is None:
-            self.show_note(_("Gloxi cannot read dropped files here yet."))
+            self.show_note(
+                _(
+                    "Gloxi cannot take dropped files here. Put the file into your Documents "
+                    "folder and ask about it by name."
+                )
+            )
             return False
         drop = sort_drop(f.get_path() and Path(f.get_path()) for f in value.get_files())
         if drop.skipped:
@@ -1551,6 +1556,16 @@ class GloxiApp(Adw.Application):
             _("Show Gloxi, or hide it if it is in front"),
             None,
         )
+        # `gloxi-gtk --window`: the panel's button. A plain launch opens the side
+        # panel when it is on, so asking for the window needs its own way (#1160).
+        self.add_main_option(
+            "window",
+            0,
+            GLib.OptionFlags.NONE,
+            GLib.OptionArg.NONE,
+            _("Open the Gloxi window"),
+            None,
+        )
         # `gloxi-gtk --vpn`: the desktop action the Vilna Shell extension
         # runs after a login page of a Wi-Fi network (ADR 0027, section 6).
         self.add_main_option(
@@ -1592,6 +1607,8 @@ class GloxiApp(Adw.Application):
             # Before every way in: a plain launch goes to the Shell's side
             # panel and would never reach the window (ADR 0042).
             self._show_child_notice()
+        elif options.contains("window"):
+            self.activate()
         elif options.contains("toggle"):
             self.toggle()
         elif options.contains("dictate"):

@@ -21,11 +21,13 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {
-    MAX_INPUT, PanelChat, helloLanguage, owlFile, panelText, requestLine, safeUri, stateText,
+    MAX_INPUT, PanelChat, filePaths, fileWords, helloLanguage, owlFile, panelText, requestLine, safeUri, stateText,
 } from './lib/gloxiPanel.js';
 import {languageOf, widgetText} from './lib/widgets.js';
 import {panelKeyAction} from './lib/panelKeys.js';
+import {panelEditKey, panelMoveKey} from './lib/panelKeys.js';
 import {verticalBox} from './vbox.js';
 import {answerCard} from './weatherCard.js';
 
@@ -53,6 +55,7 @@ function pickedWeatherPlace() {
     }
 }
 const CALL_SECONDS = 15;
+const PORTAL = 'org.freedesktop.portal.Desktop';
 
 /**
  * Whether the keyboard focus is in this actor. With the focus in a window
@@ -221,6 +224,8 @@ export class PanelView {
         this._client = new GloxiClient(m => this._onLine(m), () => this._onLost());
         this._actors = new Map(); // a line of PanelChat → its actor
         this._connecting = null;
+        this._chooser = 0; // the signal of an open file chooser
+        this._destroyed = false;
         this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._schemeId = this._interface.connect('changed::color-scheme', () => this._showState());
         this.actor = this._build();
@@ -229,6 +234,8 @@ export class PanelView {
     }
 
     destroy() {
+        this._destroyed = true;
+        this._forgetChooser();
         this._interface.disconnect(this._schemeId);
         this._client.close();
         this.actor.destroy();
@@ -302,6 +309,8 @@ export class PanelView {
             // new line of Enter, so a propagated Shift+Enter did nothing
             // (#669).
             const action = panelKeyAction(event.get_key_symbol(), event.get_state());
+            if (action === 'pass' && this._otherKey(event))
+                return Clutter.EVENT_STOP;
             if (action === 'close') {
                 this._onClose();
                 return Clutter.EVENT_STOP;
@@ -339,12 +348,18 @@ export class PanelView {
         this._entry.connect('key-focus-in', () => this._field.add_style_pseudo_class('focus'));
         this._entry.connect('key-focus-out', () => this._field.remove_style_pseudo_class('focus'));
         text.connect('cursor-changed', () => this._showCursor());
+        // The panel cannot take a dropped file (#1113: the compositor gives
+        // the Shell no data of a drag), so a file is chosen here.
+        this._attach = iconButton('mail-attachment-symbolic', t.attach, () => this._chooseFile());
+        input.add_child(this._attach);
         input.add_child(this._field);
         this._send = iconButton('mail-send-symbolic', t.send, () => this._submit());
         input.add_child(this._send);
         box.add_child(input);
         // Tab and the arrows move between the panel's controls.
-        global.focus_manager.add_group(box);
+        // Only a reactive actor is on the way of an event.
+        box.reactive = true;
+        box.connect('captured-event', (_a, event) => this._moveFocus(box, event));
         return box;
     }
 
@@ -380,6 +395,162 @@ export class PanelView {
     /** The field's height in pixels; for the headless test. */
     get fieldHeight() {
         return this._field.height;
+    }
+
+    // The edit keys Clutter.Text does not know. True when done.
+    _otherKey(event) {
+        return this._edit(panelEditKey(event.get_key_symbol(), event.get_state(), event.get_key_code()));
+    }
+
+    // Tab and the arrows between the field and the buttons (#1176). Taken on
+    // the way down to the focused actor: Clutter.Text keeps Left and Right for
+    // itself, and on GNOME 51 the Shell's focus group did nothing on a button.
+    _moveFocus(box, event) {
+        if (event.type() !== Clutter.EventType.KEY_PRESS)
+            return Clutter.EVENT_PROPAGATE;
+        const focused = global.stage.get_key_focus();
+        const text = this._entry.clutter_text;
+        const key = event.get_key_symbol();
+        const state = event.get_state();
+        let cursor = {atStart: true, atEnd: true};
+        if (focused === text) {
+            const length = [...text.text].length;
+            const at = text.cursor_position < 0 ? length : text.cursor_position;
+            const plain = !text.get_selection();
+            cursor = {atStart: plain && at === 0, atEnd: plain && at === length};
+        } else if (panelKeyAction(key, state) === 'close') {
+            this._onClose();
+            return Clutter.EVENT_STOP;
+        }
+        const move = panelMoveKey(key, state, cursor);
+        if (!move)
+            return Clutter.EVENT_PROPAGATE;
+        box.navigate_focus(focused,
+            move === 'next' ? St.DirectionType.TAB_FORWARD : St.DirectionType.TAB_BACKWARD, true);
+        return Clutter.EVENT_STOP;
+    }
+
+    // Ctrl+A, C, X and V, done here: Clutter.Text knows them only by Latin
+    // letters. True when the action was an edit and is taken care of.
+    _edit(action) {
+        const text = this._entry.clutter_text;
+        const clipboard = St.Clipboard.get_default();
+        switch (action) {
+        case 'selectAll':
+            text.set_selection(0, -1);
+            return true;
+        case 'copy':
+        case 'cut': {
+            const selected = text.get_selection();
+            if (selected) {
+                clipboard.set_text(St.ClipboardType.CLIPBOARD, selected);
+                if (action === 'cut')
+                    text.delete_selection();
+            }
+            return true;
+        }
+        case 'paste':
+            this._paste();
+            return true;
+        default:
+            return false;
+        }
+    }
+
+    // Files copied in Files (Ctrl+C) become their paths; anything else is
+    // pasted as text.
+    _paste() {
+        const clipboard = St.Clipboard.get_default();
+        const type = St.ClipboardType.CLIPBOARD;
+        const pasteText = () => clipboard.get_text(type, (_clip, words) => {
+            if (!this._destroyed && words)
+                this._insert(words);
+        });
+        if (!clipboard.get_mimetypes(type).includes('text/uri-list')) {
+            pasteText();
+            return;
+        }
+        clipboard.get_content(type, 'text/uri-list', (_c, bytes) => {
+            if (this._destroyed)
+                return;
+            const data = bytes?.get_data();
+            const paths = data ? filePaths(new TextDecoder().decode(data)) : [];
+            if (paths.length)
+                this._giveFiles(paths);
+            else
+                pasteText(); // a copied link, say
+        });
+    }
+
+    _insert(words) {
+        const text = this._entry.clutter_text;
+        text.delete_selection();
+        text.insert_text(words, text.cursor_position);
+    }
+
+    _giveFiles(paths) {
+        const written = this._entry.get_text();
+        const words = fileWords(this._t, paths, !written.trim());
+        if (!written.trim())
+            this._entry.set_text(words);
+        else
+            this._insert(/\s$/.test(written) ? words : ` ${words}`);
+        this.focus();
+    }
+
+    _note(words) {
+        this._chat.apply({event: 'note', text: words});
+        this._render();
+    }
+
+    _forgetChooser() {
+        if (this._chooser)
+            Gio.DBus.session.signal_unsubscribe(this._chooser);
+        this._chooser = 0;
+    }
+
+    // The file chooser of the desktop portal. It only names a file: reading
+    // it stays gloxid's call, through Sandro.
+    _chooseFile() {
+        this._forgetChooser();
+        const bus = Gio.DBus.session;
+        const token = `vilna_gloxi_${GLib.random_int()}`;
+        const sender = bus.get_unique_name().slice(1).replace(/\./g, '_');
+        const request = `/org/freedesktop/portal/desktop/request/${sender}/${token}`;
+        this._chooser = bus.signal_subscribe(PORTAL, 'org.freedesktop.portal.Request', 'Response', request, null,
+            Gio.DBusSignalFlags.NONE, (_bus, _sender, _path, _iface, _signal, parameters) => {
+                this._forgetChooser();
+                const [code, results] = parameters.recursiveUnpack();
+                if (code !== 0) {
+                    this.focus();
+                    return;
+                }
+                const paths = filePaths((results.uris ?? []).join('\n'));
+                if (paths.length)
+                    this._giveFiles(paths);
+                else
+                    this._note(this._t.notLocal);
+            });
+        const options = {handle_token: new GLib.Variant('s', token)};
+        // Gloxi reads the Documents folder unless the person allowed more.
+        const documents = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOCUMENTS);
+        if (documents)
+            options.current_folder = new GLib.Variant('ay', new TextEncoder().encode(`${documents}\0`));
+        // The chooser gets the keyboard only once the panel lets go of it.
+        global.stage.set_key_focus(null);
+        bus.call(PORTAL, '/org/freedesktop/portal/desktop', 'org.freedesktop.portal.FileChooser', 'OpenFile',
+            new GLib.Variant('(ssa{sv})', ['', this._t.attach, options]), null,
+            Gio.DBusCallFlags.NONE, -1, null, (connection, result) => {
+                try {
+                    connection.call_finish(result);
+                } catch (e) {
+                    if (this._destroyed)
+                        return;
+                    console.warn(`Vilna Gloxi panel: no file chooser: ${e.message}`);
+                    this._forgetChooser();
+                    this._note(this._t.noChooser);
+                }
+            });
     }
 
     async _connect() {
@@ -465,11 +636,29 @@ export class PanelView {
     }
 
     _openWindow() {
-        const app = Shell.AppSystem.get_default().lookup_app(GLOXI_DESKTOP);
-        if (app)
-            app.activate();
-        else
+        // A window that is already there is raised by the Shell itself: a second
+        // gloxi-gtk gets no right to take the focus on Wayland (VM check, #1160).
+        const [open] = Shell.AppSystem.get_default().lookup_app(GLOXI_DESKTOP)?.get_windows() ?? [];
+        if (open) {
+            global.stage.set_key_focus(null);
+            Main.activateWindow(open);
+            return;
+        }
+        // A plain launch only opens this panel again: ask for the window (#1160).
+        const app = Gio.DesktopAppInfo.new(GLOXI_DESKTOP);
+        if (!app) {
             console.warn('Vilna Gloxi panel: the Gloxi app is not installed');
+            return;
+        }
+        try {
+            const context = global.create_app_launch_context(0, -1);
+            if (app.list_actions().includes('window'))
+                app.launch_action('window', context);
+            else
+                app.launch([], context); // an older Gloxi
+        } catch (e) {
+            console.warn(`Vilna Gloxi panel: could not open Gloxi: ${e.message}`);
+        }
     }
 
     _showState() {

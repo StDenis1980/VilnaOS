@@ -440,6 +440,116 @@ async function shot(name) {
     }));
 }
 
+// #1113: the Shell gets no data of a drag, so the panel takes a file from
+// its button (the file chooser of the portal, faked here) and from a paste.
+async function panelFiles(view, press, click) {
+    const bus = Gio.DBus.session;
+    const asked = [];
+    let answer = [0, ['file:///home/a/My%20bill.pdf']];
+    const portal = Gio.DBusExportedObject.wrapJSObject(`<node><interface name="org.freedesktop.portal.FileChooser">
+        <method name="OpenFile"><arg type="s" direction="in"/><arg type="s" direction="in"/>
+        <arg type="a{sv}" direction="in"/><arg type="o" direction="out"/></method></interface></node>`, {
+        OpenFileAsync([parent, title, options], invocation) {
+            asked.push([parent, title]);
+            const sender = invocation.get_sender();
+            const handle = `/org/freedesktop/portal/desktop/request/${sender.slice(1).replace(/\./g, '_')}/` +
+                options.handle_token.unpack();
+            invocation.return_value(new GLib.Variant('(o)', [handle]));
+            const [code, uris] = answer;
+            bus.emit_signal(sender, handle, 'org.freedesktop.portal.Request', 'Response',
+                new GLib.Variant('(ua{sv})', [code, {uris: new GLib.Variant('as', uris)}]));
+        },
+    });
+    portal.export(bus, '/org/freedesktop/portal/desktop');
+    const own = Gio.bus_own_name_on_connection(bus, 'org.freedesktop.portal.Desktop',
+        Gio.BusNameOwnerFlags.NONE, null, null);
+    await sleep(500);
+
+    await click(view._attach);
+    check('side panel: the file button asks the chooser, with no parent window',
+        asked, [['', view._t.attach]]);
+    check('side panel: the chosen file becomes a request the person sends',
+        await waitFor(() => view.entry.get_text() !== '', 3000) && view.entry.get_text(),
+        'Read the file “/home/a/My bill.pdf” and tell me briefly what it is about.');
+
+    view.entry.set_text('');
+    answer = [1, []];
+    await click(view._attach);
+    check('side panel: a cancelled chooser leaves the field as it was', view.entry.get_text(), '');
+
+    // As after Ctrl+C on a file in Files.
+    const clipboard = St.Clipboard.get_default();
+    clipboard.set_content(St.ClipboardType.CLIPBOARD, 'text/uri-list',
+        new GLib.Bytes(new TextEncoder().encode('file:///home/a/list.txt\r\n')));
+    view.entry.set_text('Sum up');
+    view.entry.clutter_text.set_cursor_position(-1);
+    view.focus();
+    // The V key of a Ukrainian layout types м; a virtual keyboard sends
+    // only what the current layout has.
+    await useLayout('ua');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_em);
+    check('side panel: a pasted file adds its path to what is written',
+        await waitFor(() => view.entry.get_text() !== 'Sum up', 3000) && view.entry.get_text(),
+        'Sum up “/home/a/list.txt”');
+    view.entry.set_text('');
+    clipboard.set_text(St.ClipboardType.CLIPBOARD, 'words');
+    await useLayout('us');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_v);
+    check('side panel: pasted words are still words', view.entry.get_text(), 'words');
+    // #1175: with a Ukrainian layout words paste, and A, C, X work too.
+    view.entry.set_text('');
+    await useLayout('ua');
+    clipboard.set_text(St.ClipboardType.CLIPBOARD, 'words');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_em);
+    check('side panel: words paste with a Ukrainian layout',
+        await waitFor(() => view.entry.get_text() !== '', 3000) && view.entry.get_text(), 'words');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_ef);
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_che);
+    check('side panel: Ctrl+A and Ctrl+X empty the field', view.entry.get_text(), '');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_Cyrillic_em);
+    check('side panel: and the cut words paste back',
+        await waitFor(() => view.entry.get_text() !== '', 3000) && view.entry.get_text(), 'words');
+    await useLayout('us');
+    // #1176: the keyboard reaches the buttons from the field.
+    const focused = () => global.stage.get_key_focus()?.accessible_name ?? null;
+    view.entry.set_text('ab');
+    view.focus();
+    await press(Clutter.KEY_Tab);
+    check('side panel: Tab goes from the field to Send', focused(), view._t.send);
+    view.focus();
+    await press(Clutter.KEY_Shift_L, Clutter.KEY_Tab);
+    check('side panel: Shift+Tab goes from the field to the file button', focused(), view._t.attach);
+    view.focus();
+    view.entry.clutter_text.set_selection(0, 0);
+    await press(Clutter.KEY_Left);
+    check('side panel: Left at the start of the text leaves the field', focused(), view._t.attach);
+    // From a button the focus goes on, round the panel and back to the field.
+    view.entry.set_text('ab');
+    view.focus();
+    const seen = [];
+    for (let i = 0; i < 5; i++) {
+        await press(Clutter.KEY_Tab);
+        seen.push(focused() ?? 'field');
+    }
+    check('side panel: Tab goes round all controls', seen.join(),
+        [view._t.send, view._t.openWindow, view._t.close, view._t.attach, 'field'].join());
+    view.focus();
+    view.entry.clutter_text.set_cursor_position(0);
+    view.entry.clutter_text.set_selection(0, 0);
+    await press(Clutter.KEY_Left);
+    await press(Clutter.KEY_Left);
+    check('side panel: arrows go on from a button', focused(), view._t.close);
+    view.focus();
+    view.entry.clutter_text.set_selection(2, 2);
+    await press(Clutter.KEY_Right);
+    check('side panel: Right at the end of the text leaves the field', focused(), view._t.send);
+    view.entry.set_text('');
+    view.focus();
+    Gio.bus_unown_name(own);
+    portal.unexport();
+    await sleep(300);
+}
+
 // Stage B: the side panel the Shell draws in the strip, talking to gloxid.
 async function sidePanel(settings, [mx, mw, mh, top]) {
     const seat = defaultSeat();
@@ -544,6 +654,7 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
     view.entry.set_text('');
     await sleep(300);
     check('side panel: empty, the field is one line again', view.fieldHeight, oneLine);
+    await panelFiles(view, press, click);
     // A weather answer: the card under it, turned by its button.
     const week = [22, 23, 24, 25, 26, 27, 28].map(d => ({date: `2026-12-${d}`, code: 61, high: 14, low: 8, rain: 60}));
     view._onLine({event: 'weather_card', card: {place: 'Valencia', date: null, days: week,
@@ -619,6 +730,16 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
     check('side panel: focus in a window, a Gloxi notification is still read, and no banner',
         [panelFocused(), heard.at(-1)?.[0], away.acknowledged], [false, 'Нагадування: Обід о 13:00', true]);
     listAccessible.disconnect(hearing);
+
+    // The panel's button raises a Gloxi window that is already there, also a
+    // minimised one with the keyboard in another window (#1160).
+    const own = findWindow(GLOXI);
+    own.minimize();
+    findWindow(OTHER).activate(global.get_current_time());
+    await sleep(500);
+    view._openWindow();
+    check('side panel: the button brings the Gloxi window forward',
+        await waitFor(() => !own.minimized && global.display.focus_window === own, 3000), true);
 
     settings.set_string('gloxi-dock-size', 'one-third');
     await sleep(800);
@@ -1133,12 +1254,20 @@ async function widgets() {
     const softwareOnly = !St.Settings.get().enable_animations;
     if (softwareOnly)
         St.Settings.get().uninhibit_animations();
+    // Every height the card passes through, not one sample after a fixed
+    // time: on a busy machine the sleep outlasted the animation (#1188). Ten
+    // times slower, so that late frames still fall inside it.
+    const slowDown = St.Settings.get().slow_down_factor;
+    St.Settings.get().slow_down_factor = 10;
+    const card = widget('vilnaWeatherWidget');
+    const heights = [];
+    const watch = card.connect('notify::height', () => heights.push(card.height));
     expand().emit('clicked', 1);
-    await sleep(60);
-    const midway = height();
-    await sleep(600);
+    await waitFor(() => !card.get_transition('height') && height() > small, 15000);
+    card.disconnect(watch);
+    St.Settings.get().slow_down_factor = slowDown;
     check('widgets: «Expand» grows the card, not in one step',
-        midway > small && midway < height() || [small, midway, height()], true);
+        heights.some(h => h > small && h < height()) || [small, heights, height()], true);
     if (softwareOnly)
         St.Settings.get().inhibit_animations();
     check('widgets: «Expand» shows the values and the button to the forecast',

@@ -115,7 +115,7 @@
 
 Помічені у VM без Secure Boot (Build20.19 і встановлення з Live Build16.43, 22.12.2026):
 
-- **`PCRs 7 dropped from the policy (component mapping)`** під час перебудови прогнозів. `sdbootutil` пише це, коли `systemd-pcrlock` не може пояснити всі записи PCR 7 у журналі вимірювань; тоді диск прив'язується без PCR 7 (PCR 4, 5, 9 лишаються). Причину для цієї VM не з'ясовано: її диски видалено, а збережені журнали не мають виводу `systemd-pcrlock log`. Вимкнений Secure Boot сам по собі цього не пояснює: на KLX (Secure Boot вимкнений, 22.12.2026) PCR 7 у політиці лишається (`4,7,9`; там випадає PCR 5). Під час наступної перевірки з шифруванням зняти:
+- **`PCRs 7 dropped from the policy (component mapping)`** під час перебудови прогнозів. `sdbootutil` пише це, коли `systemd-pcrlock` не може пояснити всі записи PCR 7 у журналі вимірювань; тоді диск прив'язується без PCR 7 (PCR 4, 5, 9 лишаються). Де це бачили, описано нижче. Якщо повідомлення з'явилося на комп'ютері, зняти:
 
   ```sh
   mokutil --sb-state
@@ -125,6 +125,9 @@
   journalctl -b | grep 'dropped from the policy'
   ```
 
-- **AVC `sdbootutil_t` з `permissive=1`**: домен `sdbootutil_t` у політиці openSUSE дозвільний і нічого не блокує. Якщо openSUSE зробить його примусовим, спершу перевірити, що прогнози TPM досі оновлюються.
-- **6 AVC `useradd_t` на новій домашній теці** (`unlabeled_t`): `useradd` створює домашню теку підтомом btrfs, а корінь нового підтому ще не має мітки. Мітки, власника й вміст зі `/etc/skel` одразу виправляє `vilna-home-setup` (ADR 0026). Дозволяти `useradd_t` писати в `unlabeled_t` ми не стали: це ширший доступ заради тиші в журналі.
+- **AVC `sdbootutil_t` з `permissive=1`** (з 31.12.2026 прибирає `sandro-selinux`): домен у політиці openSUSE дозвільний і нічого не блокує, але бракує правил для того, що `sdbootutil` і `systemd-cryptenroll` роблять під час реєстрації TPM2 і прогнозів. `sandro.cil` дає ці правила (`allow`, а не `dontaudit`: якщо openSUSE зробить домен примусовим, прихована відмова залишила б диск із запитом пароля).
+- **AVC `useradd_t` на новій домашній теці** (`read`, `setattr` на `unlabeled_t`): `useradd` створює домашню теку підтомом btrfs, а корінь нового підтому ще не має мітки. Мітки, власника й вміст зі `/etc/skel` виправляє `vilna-home-setup` (ADR 0026). `sandro.cil` лише не записує ці відмови (`dontaudit`), доступу не додає.
 
+Перевірено 31.12.2026 у двох VM (#770): із `sandro.cil` записів `useradd_t` і `sdbootutil_t` після нового користувача й `transactional-update initrd` немає, диск відкривається без пароля. Правила ставили в готову систему через `semodule`, не пакетом. Лишається дозвільний запис `systemd_generic_generator_t` (`getattr` на `/dev/dm-0`).
+
+PCR 7 випадає у VM без Secure Boot (Build17.26): `systemd-pcrlock` не зіставляє запис «Variable: SecureBoot», політика лишається 4, 5, 9. У VM із Secure Boot (Build5.34, `vilna:test`) політика повна: 4, 5, 7, 9. На KLX з вимкненим Secure Boot PCR 7 теж лишається (22.12.2026).

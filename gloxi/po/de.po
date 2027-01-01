@@ -1601,8 +1601,8 @@ msgid "Gloxi can use only the programs you turn on here. Sandro asks you before 
 msgstr "Gloxi kann nur die Programme verwenden, die Sie hier einschalten. Sandro fragt Sie, bevor eines eingeschaltet wird, und jede Aktion läuft weiterhin über Sandro. Nenne das Programm in deiner Nachricht, damit Gloxi seine Aktionen findet."
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi cannot read dropped files here yet."
-msgstr "Hier kann Gloxi abgelegte Dateien noch nicht lesen."
+msgid "Gloxi cannot take dropped files here. Put the file into your Documents folder and ask about it by name."
+msgstr "Hier nimmt Gloxi keine hineingezogenen Dateien an. Legen Sie die Datei in den Ordner „Dokumente“ und fragen Sie mit ihrem Namen danach."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
@@ -1663,6 +1663,10 @@ msgstr "Nur die neue Nachricht"
 #: src/gloxi/gui/window.py
 msgid "Open"
 msgstr "Öffnen"
+
+#: src/gloxi/gui/window.py
+msgid "Open the Gloxi window"
+msgstr "Gloxi-Fenster öffnen"
 
 #: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"

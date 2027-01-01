@@ -635,7 +635,16 @@ def main() -> int:
         # question goes with that button too (#1115).
         default.update_property(
             [Gtk.AccessibleProperty.DESCRIPTION],
-            [spoken_facts([asked, *(readable_resource(str(r)) for r in resources[:10]), *notes])],
+            [
+                spoken_facts(
+                    [
+                        asked,
+                        *(readable_resource(str(r)) for r in resources[:10]),
+                        *notes,
+                        *(content or "").splitlines(),
+                    ]
+                )
+            ],
         )
         default.grab_focus()
         win.present()

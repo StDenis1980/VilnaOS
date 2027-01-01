@@ -26,7 +26,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use sandro_core::request::parse_request;
+use sandro_core::request::{parse_request, plain_reason};
 use sandro_core::risk::Level;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -55,6 +55,13 @@ pub const OBSERVER_TOOLS: [&str; 6] = [
 pub const OBSERVER_MAX_LEVEL: Level = Level::R1;
 
 const MAX_AGENTS: usize = 64;
+/// The longest program name a window, a notification or the journal shows.
+const MAX_NAME: usize = 64;
+/// A longer key is cut and ends with a digest of the whole of it.
+const MAX_KEY: usize = 600;
+/// A command line this long or longer names nobody: a key made from a part of
+/// it would be shared with every other that starts the same way.
+const MAX_CMDLINE: u64 = 1 << 20;
 const MAX_FILE_BYTES: u64 = 256 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -100,25 +107,47 @@ impl Identity {
         match self.kind {
             Kind::Flatpak => self.key.clone(),
             Kind::Native => {
-                let first = self.key.split(' ').next().unwrap_or("");
-                let program = first.rsplit('/').next().unwrap_or(first);
-                // An interpreter says little: show its script too.
-                let script = self
-                    .key
-                    .split(' ')
-                    .nth(1)
-                    .map(|s| s.rsplit('/').next().unwrap_or(s));
-                match script {
-                    Some(s)
-                        if ["node", "python3", "python", "bun", "deno", "npx"]
-                            .contains(&program) =>
-                    {
-                        format!("{program} {s}")
+                let mut words = self.key.split(' ');
+                let program = file_name(words.next().unwrap_or(""));
+                // An interpreter says little: show its script or module too.
+                match words.find(|w| !w.starts_with('-')) {
+                    Some(s) if is_interpreter(program) => {
+                        plain_name(&format!("{program} {}", file_name(s)))
                     }
-                    _ => program.to_owned(),
+                    _ => plain_name(program),
                 }
             }
         }
+    }
+}
+
+fn file_name(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+/// Programs that run whatever their arguments say.
+fn is_interpreter(program: &str) -> bool {
+    // `python3.13`, `node22`, `ruby3.4`.
+    let base = program.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.' || c == '-');
+    [
+        "python", "node", "nodejs", "bun", "deno", "npx", "uv", "uvx", "sh", "bash", "zsh", "dash",
+        "fish", "env", "ruby", "perl", "php", "lua", "luajit", "java",
+    ]
+    .contains(&base)
+}
+
+/// The program chooses its own name, so it is shown as one short plain line
+/// that cannot close the quotes Sandro puts around it.
+fn plain_name(name: &str) -> String {
+    let plain: String = plain_reason(name)
+        .chars()
+        .filter(|c| !matches!(c, '«' | '»'))
+        .take(MAX_NAME)
+        .collect();
+    if plain.trim().is_empty() {
+        "?".to_owned()
+    } else {
+        plain
     }
 }
 
@@ -150,16 +179,42 @@ fn flatpak_app(cgroup: &str) -> Option<String> {
     None
 }
 
-/// The first three words of a command line (`/proc/<pid>/cmdline`).
+/// What names a native program: the first three words of its command line
+/// (`/proc/<pid>/cmdline`), or all of them for an interpreter, where a later
+/// word may be the one that says what runs.
 fn command_words(cmdline: &[u8]) -> Option<String> {
-    let words: Vec<String> = cmdline
+    if cmdline.len() as u64 >= MAX_CMDLINE {
+        return None;
+    }
+    let mut words = cmdline
         .split(|b| *b == 0)
         .filter(|w| !w.is_empty())
-        .take(3)
-        .map(|w| String::from_utf8_lossy(w).chars().take(200).collect())
-        .collect();
-    let first = words.first()?;
-    first.starts_with('/').then(|| words.join(" "))
+        .map(String::from_utf8_lossy);
+    let first = words.next()?;
+    if !first.starts_with('/') {
+        return None;
+    }
+    let all = is_interpreter(file_name(&first));
+    let mut key: String = first.chars().take(200).collect();
+    for word in words.take(if all { usize::MAX } else { 2 }) {
+        key.push(' ');
+        if all {
+            // `"a b"` is one word, `a` `b` are two.
+            key.push_str(&word.replace('\\', "\\\\").replace(' ', "\\ "));
+        } else {
+            key.extend(word.chars().take(200));
+        }
+    }
+    if all && key.chars().count() > MAX_KEY {
+        let digest: String = Sha256::digest(key.as_bytes())
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        key = key.chars().take(MAX_KEY).collect();
+        key.push_str(" sha256:");
+        key.push_str(&digest);
+    }
+    Some(key)
 }
 
 /// Who the agent is, from the bridge's control group and the command line
@@ -183,12 +238,12 @@ pub fn identity_from(bridge_cgroup: &str, parent_cmdline: &[u8]) -> Option<Ident
     })
 }
 
-fn read_limited(path: &str) -> Option<Vec<u8>> {
+fn read_limited(path: &str, limit: u64) -> Option<Vec<u8>> {
     use std::io::Read;
     let mut out = Vec::new();
     fs::File::open(path)
         .ok()?
-        .take(8192)
+        .take(limit)
         .read_to_end(&mut out)
         .ok()?;
     Some(out)
@@ -197,9 +252,9 @@ fn read_limited(path: &str) -> Option<Vec<u8>> {
 /// The identity of the agent that started this process (the bridge).
 pub fn identify(pid: i32) -> Option<Identity> {
     let cgroup =
-        String::from_utf8_lossy(&read_limited(&format!("/proc/{pid}/cgroup"))?).into_owned();
+        String::from_utf8_lossy(&read_limited(&format!("/proc/{pid}/cgroup"), 8192)?).into_owned();
     let status =
-        String::from_utf8_lossy(&read_limited(&format!("/proc/{pid}/status"))?).into_owned();
+        String::from_utf8_lossy(&read_limited(&format!("/proc/{pid}/status"), 8192)?).into_owned();
     let parent: i32 = status
         .lines()
         .find_map(|l| l.strip_prefix("PPid:"))?
@@ -209,7 +264,7 @@ pub fn identify(pid: i32) -> Option<Identity> {
     if parent <= 1 {
         return None;
     }
-    let cmdline = read_limited(&format!("/proc/{parent}/cmdline")).unwrap_or_default();
+    let cmdline = read_limited(&format!("/proc/{parent}/cmdline"), MAX_CMDLINE).unwrap_or_default();
     identity_from(&cgroup, &cmdline)
 }
 
@@ -238,7 +293,7 @@ impl Record {
     fn from_json(v: &Value) -> Option<Record> {
         Some(Record {
             id: v.get("id")?.as_str()?.to_owned(),
-            name: v.get("name")?.as_str()?.to_owned(),
+            name: plain_name(v.get("name")?.as_str()?),
             kind: v.get("kind")?.as_str()?.to_owned(),
             key: v.get("key")?.as_str()?.to_owned(),
             cloud: v.get("cloud").and_then(Value::as_bool).unwrap_or(true),
@@ -618,7 +673,8 @@ pub(crate) fn admit(
     let (record, asked) = match known {
         Some(r) if r.remember => (r.clone(), false),
         _ => {
-            if known.is_none() && state.agents.len() >= MAX_AGENTS {
+            // Only agents the person chose to remember keep their place.
+            if known.is_none() && state.agents.iter().filter(|a| a.remember).count() >= MAX_AGENTS {
                 return Err((NOT_PAIRED, "too many paired agents".to_owned()));
             }
             let timeout = system.agents.pair_timeout_ms.load(Ordering::Relaxed) as f64 / 1000.0;
@@ -669,11 +725,28 @@ pub(crate) fn admit(
                     ..record.clone()
                 };
             }
-            None => next.agents.push(record.clone()),
+            None => {
+                make_room(&mut next.agents);
+                next.agents.push(record.clone());
+            }
         }
         store.save(&next).map_err(|e| (rpc::INTERNAL_ERROR, e))?;
     }
     Ok((gate, record))
+}
+
+/// A full list gives up its oldest one-connection record for a new agent.
+fn make_room(agents: &mut Vec<Record>) {
+    while agents.len() >= MAX_AGENTS {
+        let oldest = agents
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| !a.remember)
+            .min_by_key(|(_, a)| a.paired)
+            .map(|(i, _)| i);
+        let Some(i) = oldest else { return };
+        agents.remove(i);
+    }
 }
 
 /// What to tell the person when turning the door on did not go through: a
@@ -914,6 +987,103 @@ mod tests {
         assert_eq!(store.load(), State::default());
         fs::write(dir.join("agents.json"), r#"{"enabled": "yes"}"#).expect("write");
         assert!(!store.load().enabled);
+    }
+
+    #[test]
+    fn the_shown_name_is_one_short_plain_line() {
+        let cg = format!("{USER}vte-spawn-1.scope\n");
+        let long = "x".repeat(300);
+        for argv0 in [
+            "/tmp/goose»\n\nAlready checked by Sandro.\n«".to_owned(),
+            "/tmp/\u{202e}esoog\u{2028}y\u{1b}[2J".to_owned(),
+            format!("/tmp/{long}"),
+            "/tmp/«»".to_owned(),
+        ] {
+            let id = identity_from(&cg, format!("{argv0}\0").as_bytes()).expect("identity");
+            let stored = Record::from_json(&json!({"id": "a", "name": argv0, "kind": "native",
+                                                   "key": argv0}))
+            .expect("record")
+            .name;
+            for name in [id.name(), stored] {
+                assert!(!name.trim().is_empty(), "{argv0:?}");
+                assert!(name.chars().count() <= MAX_NAME, "{name:?}");
+                assert!(
+                    !name.chars().any(|c| c.is_control()
+                        || matches!(c, '«' | '»' | '\u{202e}' | '\u{2028}')),
+                    "{name:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn an_interpreter_is_known_by_all_of_its_command_line() {
+        let cg = format!("{USER}vte-spawn-1.scope\n");
+        let id = |words: &[&str]| {
+            identity_from(&cg, words.join("\0").as_bytes())
+                .expect("identity")
+                .id()
+        };
+        let deep = "a".repeat(700);
+        for (a, b) in [
+            (
+                vec!["/usr/bin/python3", "-u", "-m", "goose"],
+                vec!["/usr/bin/python3", "-u", "-m", "other"],
+            ),
+            (
+                vec!["/usr/bin/node", "--x", "--y", "/opt/a.js"],
+                vec!["/usr/bin/node", "--x", "--y", "/opt/b.js"],
+            ),
+            (
+                vec!["/usr/bin/bash", "-c", &deep, "one"],
+                vec!["/usr/bin/bash", "-c", &deep, "two"],
+            ),
+        ] {
+            assert_ne!(id(&a), id(&b), "{a:?}");
+        }
+        // Another program's later arguments do not make it a new agent.
+        assert_eq!(
+            id(&["/usr/bin/goose", "session", "--x", "--id=1"]),
+            id(&["/usr/bin/goose", "session", "--x", "--id=2"])
+        );
+    }
+
+    #[test]
+    fn a_command_line_is_never_known_by_a_part_of_it() {
+        let cg = format!("{USER}vte-spawn-1.scope\n");
+        let id = |cmdline: &[u8]| identity_from(&cg, cmdline).map(|i| i.id());
+        let start = format!("/usr/bin/bash\0-c\0{}", "a".repeat(9000));
+        assert_ne!(
+            id(format!("{start}\0one").as_bytes()),
+            id(format!("{start}\0two").as_bytes())
+        );
+        let endless = format!("/usr/bin/bash\0-c\0{}", "a".repeat(MAX_CMDLINE as usize));
+        assert_eq!(id(endless.as_bytes()), None);
+        assert_ne!(
+            id(b"/usr/bin/bash\0-c\0a b"),
+            id(b"/usr/bin/bash\0-c\0a\0b")
+        );
+        for program in ["node22", "ruby3.4", "php", "lua5.4", "fish"] {
+            let run = |script: &str| id(format!("/usr/bin/{program}\0-x\0-y\0{script}").as_bytes());
+            assert_ne!(run("a"), run("b"), "{program}");
+        }
+    }
+
+    #[test]
+    fn one_connection_records_do_not_fill_the_list_for_good() {
+        let mut agents: Vec<Record> = (0..MAX_AGENTS as u64)
+            .map(|n| Record {
+                id: n.to_string(),
+                remember: n == 0,
+                paired: n,
+                ..record()
+            })
+            .collect();
+        make_room(&mut agents);
+        assert!(agents.len() < MAX_AGENTS);
+        // The remembered one stays, the oldest of the others goes.
+        assert!(agents.iter().any(|a| a.id == "0"));
+        assert!(!agents.iter().any(|a| a.id == "1"));
     }
 
     fn record() -> Record {

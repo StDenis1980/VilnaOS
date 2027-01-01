@@ -208,10 +208,13 @@ class PartitionEditor(Adw.Dialog):
         parts = {p["id"]: p for p in self.disk.get("partitions", [])}
         new = _group(_(wiz.NEW_PARTITIONS))
         free = self.disk.get("largest_free", 0)
-        new.set_description(_(wiz.FREE).format(size=wiz.size_text(free, _)))
+        new.set_description(
+            wiz.no_table(self.disk, _) or _(wiz.FREE).format(size=wiz.size_text(free, _))
+        )
         add = Gtk.Button(label=_(wiz.ADD_PARTITION), valign=Gtk.Align.CENTER)
         add.add_css_class("flat")
         add.connect("clicked", self._on_add)
+        add.set_sensitive(wiz.no_table(self.disk, _) is None)
         new.set_header_suffix(add)
         number = 0
         for row in self.rows:
@@ -282,7 +285,7 @@ class PartitionEditor(Adw.Dialog):
         group.add(size_row)
 
     def _on_add(self, _button: Gtk.Button) -> None:
-        self.rows.append(wiz.EditorRow("home", None, True, 0))
+        self.rows.append(wiz.new_row(self.rows))
         self._fill()
 
     def _on_remove(self, _button: Gtk.Button, row: wiz.EditorRow) -> None:
@@ -773,6 +776,12 @@ class WizardWindow(Adw.ApplicationWindow):
         computer = _group(_(precheck.HEAD), _(precheck.LEAD))
         computer_rows: list[Adw.PreferencesRow] = []
         hardware, survey = self.wizard.computer()
+        rescan = Gtk.Button(icon_name="view-refresh-symbolic", valign=Gtk.Align.CENTER)
+        rescan.add_css_class("flat")
+        rescan.set_tooltip_text(_(wiz.SCAN_DISKS))
+        a11y.label(rescan, _(wiz.SCAN_DISKS))
+        disks.set_header_suffix(rescan)
+        state: dict[str, Any] = {"survey": survey, "rows": [], "scanning": False}
 
         def show_computer() -> None:
             for row in computer_rows:
@@ -787,7 +796,7 @@ class WizardWindow(Adw.ApplicationWindow):
                     plan["layout"] = "manual"
                 elif replace.get_active():
                     plan["layout"] = "replace"
-            for item in precheck.check(hardware, survey, {"disk": plan}, _):
+            for item in precheck.check(hardware, state["survey"], {"disk": plan}, _):
                 row = plain_row(title=item.text)
                 row.set_title_lines(0)
                 icon = "dialog-warning-symbolic" if item.warning else "dialog-information-symbolic"
@@ -814,24 +823,84 @@ class WizardWindow(Adw.ApplicationWindow):
             editor.set_sensitive(disk is not None and manual.get_active())
             show_computer()
             parts = (self.wizard.plan.get("disk") or {}).get("partitions")
-            same = disk is not None and disk["id"] == disk_plan.get("target")
+            same = (
+                disk is not None
+                and disk["id"] == disk_plan.get("target")
+                and disk_plan.get("survey") == state["survey"].get("fingerprint")
+            )
             if manual.get_active() and parts and same:
                 manual_row.set_subtitle(_(wiz.PARTITIONS_CHOSEN).format(count=len(parts)))
             else:
                 manual_row.set_subtitle(_(wiz.MANUAL_HINT))
 
-        for disk in self.wizard.disks():
-            row, check = radio_row(wiz.disk_title(disk, _), wiz.disk_subtitle(disk, _), disk_leader)
+        def show_disks(target: str | None) -> Gtk.CheckButton | None:
+            """List the disks and choose ``target`` again; return its button, else the first.
 
-            def pick(button: Gtk.CheckButton, disk: dict[str, Any] = disk) -> None:
-                if button.get_active():
-                    chosen["disk"] = disk
-                    update()
+            Only a person with nothing chosen yet gets the single disk chosen for
+            them: when the chosen disk is gone, another one must not take its place
+            unasked, as it is the one that would be erased.
+            """
+            for row in state["rows"]:
+                disks.remove(row)
+            state["rows"] = []
+            chosen["disk"] = None
+            found = self.wizard.disks()
+            first = picked = None
+            for disk in found:
+                row, check = radio_row(
+                    wiz.disk_title(disk, _), wiz.disk_subtitle(disk, _), disk_leader
+                )
 
-            check.connect("toggled", pick)
-            disks.add(row)
-            if disk["id"] == disk_plan.get("target") or len(self.wizard.disks()) == 1:
-                check.set_active(True)
+                def pick(button: Gtk.CheckButton, disk: dict[str, Any] = disk) -> None:
+                    if button.get_active():
+                        chosen["disk"] = disk
+                        update()
+
+                check.connect("toggled", pick)
+                disks.add(row)
+                state["rows"].append(row)
+                first = first or check
+                if picked is None and (
+                    disk["id"] == target or (target is None and len(found) == 1)
+                ):
+                    picked = check
+                    check.set_active(True)
+            if not found:
+                empty = plain_row(title=_(wiz.NO_DISKS))
+                disks.add(empty)
+                state["rows"].append(empty)
+            update()
+            return picked or first
+
+        def rescanned() -> bool:
+            state["scanning"] = False
+            if disks.get_root() is None:  # the person has left the step
+                return False
+            target = (chosen["disk"] or {}).get("id") or disk_plan.get("target")
+            state["survey"] = self.wizard.survey()
+            self.error.set_visible(False)
+            show_disks(target)
+            self._mark_steps()
+            found = len(self.wizard.disks())
+            announce(
+                rescan,
+                _(wiz.DISKS_FOUND).format(count=found) if found else _(wiz.NO_DISKS),
+            )
+            return False
+
+        def look_again(*_args: Any) -> None:
+            # Not set_sensitive(False): that would take the keyboard focus away.
+            if state["scanning"]:
+                return
+            state["scanning"] = True
+
+            def work() -> None:
+                self.wizard.survey(again=True)
+                GLib.idle_add(rescanned)
+
+            threading.Thread(target=work, daemon=True).start()
+
+        rescan.connect("clicked", look_again)
         replace.connect("toggled", update)
         manual.connect("toggled", update)
 
@@ -851,7 +920,8 @@ class WizardWindow(Adw.ApplicationWindow):
             PartitionEditor(self.wizard, _, saved).present(self)
 
         editor.connect("clicked", open_editor)
-        update()
+        # The first stop is a disk, not the refresh button above the list.
+        self.focus_first = show_disks(disk_plan.get("target")) or rescan
 
         def commit() -> str | None:
             disk = chosen["disk"]

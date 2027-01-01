@@ -209,6 +209,15 @@ msgstr "Redes Wi-Fi"
 msgid "Look for networks again"
 msgstr "Procurar redes novamente"
 
+msgid "Look for disks again"
+msgstr "Procurar discos novamente"
+
+msgid "Disks found: {count}"
+msgstr "Discos encontrados: {count}"
+
+msgid "No disks found."
+msgstr "Nenhum disco encontrado."
+
 msgid "No Wi-Fi networks found."
 msgstr "Não foram encontradas redes Wi-Fi."
 
@@ -232,6 +241,12 @@ msgstr "Escolher as partições no editor de partições"
 
 msgid "Empty"
 msgstr "Vazio"
+
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Este disco contém dados sem tabela de partições, pelo que aqui não é possível adicionar partições."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Para o usar, volte atrás e escolha apagar o disco inteiro."
 
 msgid "{size} free"
 msgstr "{size} livres"
@@ -604,6 +619,12 @@ msgstr "Compreendo que tudo o que está em {disk} será apagado"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Compreendo que as partições marcadas acima serão apagadas"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Compreendo que só isto será apagado: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Compreendo que só isto será apagado: {erased}. Isto mantém-se: {kept}"
+
 msgid "Back to the plan"
 msgstr "Voltar ao plano"
 
@@ -908,8 +929,8 @@ msgstr "Partição nova {n}"
 msgid "Password"
 msgstr "Palavra-passe"
 
-msgid "This version installs only the EFI and the system partition. Leave home folders and swap unused for now."
-msgstr "Esta versão só instala a partição EFI e a de sistema. Por agora, deixe por usar as pastas pessoais e a memória virtual."
+msgid "The home partition keeps its files and stays unencrypted: anyone who takes the disk out can read them. Format it to encrypt it."
+msgstr "A partição das pastas pessoais mantém os ficheiros e fica por encriptar: quem retirar o disco pode lê-los. Formate-a para a encriptar."
 
 msgid "The disk has an EFI system partition already. Choose it (formatted or not) instead of a new one."
 msgstr "O disco já tem uma partição de sistema EFI. Escolha-a (formatada ou não) em vez de uma nova."

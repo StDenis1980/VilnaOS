@@ -209,6 +209,15 @@ msgstr "Sieci Wi-Fi"
 msgid "Look for networks again"
 msgstr "Szukaj sieci ponownie"
 
+msgid "Look for disks again"
+msgstr "Szukaj dysków ponownie"
+
+msgid "Disks found: {count}"
+msgstr "Znalezione dyski: {count}"
+
+msgid "No disks found."
+msgstr "Nie znaleziono dysków."
+
 msgid "No Wi-Fi networks found."
 msgstr "Nie znaleziono sieci Wi-Fi."
 
@@ -232,6 +241,12 @@ msgstr "Wybierz partycje samodzielnie w edytorze partycji"
 
 msgid "Empty"
 msgstr "Pusty"
+
+msgid "This disk holds data without a partition table, so no partition can be added here."
+msgstr "Ten dysk zawiera dane bez tablicy partycji, więc nie można tu dodać partycji."
+
+msgid "To use it, go back and choose to erase the whole disk."
+msgstr "Aby go użyć, wróć i wybierz wymazanie całego dysku."
 
 msgid "{size} free"
 msgstr "wolne: {size}"
@@ -604,6 +619,12 @@ msgstr "Rozumiem, że wszystko na {disk} zostanie wymazane"
 msgid "I understand that the partitions marked above are erased"
 msgstr "Rozumiem, że zaznaczone wyżej partycje zostaną wymazane"
 
+msgid "I understand that only these are erased: {erased}"
+msgstr "Rozumiem, że wymazane zostanie tylko to: {erased}"
+
+msgid "I understand that only these are erased: {erased}. These stay: {kept}"
+msgstr "Rozumiem, że wymazane zostanie tylko to: {erased}. Zostaje: {kept}"
+
 msgid "Back to the plan"
 msgstr "Wróć do planu"
 
@@ -908,8 +929,8 @@ msgstr "Nowa partycja {n}"
 msgid "Password"
 msgstr "Hasło"
 
-msgid "This version installs only the EFI and the system partition. Leave home folders and swap unused for now."
-msgstr "Ta wersja instaluje tylko partycję EFI i partycję systemową. Katalogi domowe i swap zostaw na razie nieużywane."
+msgid "The home partition keeps its files and stays unencrypted: anyone who takes the disk out can read them. Format it to encrypt it."
+msgstr "Partycja folderów domowych zachowuje pliki i pozostaje niezaszyfrowana: kto wyjmie dysk, będzie mógł je odczytać. Sformatuj ją, aby ją zaszyfrować."
 
 msgid "The disk has an EFI system partition already. Choose it (formatted or not) instead of a new one."
 msgstr "Na dysku jest już partycja systemowa EFI. Wybierz ją (z formatowaniem lub bez) zamiast nowej."

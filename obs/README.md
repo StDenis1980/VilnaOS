@@ -9,6 +9,7 @@
 | `project/_meta` | Опис OBS-проєкту: репозиторій `openSUSE_Tumbleweed` (RPM, збірка проти `openSUSE:Factory/snapshot`) і `images` (образи KIWI з цих RPM), x86_64, публікація ввімкнена. `@PROJECT@` і `@USER@` підставляє інструмент |
 | `project/_prjconf` | Конфігурація проєкту: для репозиторію `images` — тип KIWI і перевага пакетів брендування Vilna; решта береться з Factory |
 | `packages/<назва>/` | Один пакет OBS: spec, `.changes` і джерела. Файли вивантажуються в OBS як є |
+| `packages/<назва>/changes.d/<номер PR>.changes` | Запис журналу змін від одного PR, у тому самому форматі, що й у `<назва>.changes` (роздільник, рядок з датою й автором, пункти). Окремий файл, щоб PR не конфліктували в журналі; `obs_sync.py assemble` вставляє ці записи в `<назва>.changes` перед вивантаженням |
 | `images/<назва>/` | Один образ KIWI: `<назва>.kiwi`, `config.sh`, `_constraints`. OBS збирає його лише в репозиторії `images`: диск `Vilna` (див. [«Образ»](#образ)) і ISO `Vilna-Live` ([«Живий образ»](#живий-образ-з-установником)) |
 | `tools/obs_sync.py` | Збирає пакети й образи з репозиторію (`assemble`) і вивантажує їх в OBS (`upload`) |
 | `tools/check_images.py` | Перевіряє описи образів: KIWI читає й перевіряє схему, `config.sh` без синтаксичних помилок, кожен наш пакет з образу справді збирається з `packages/` |
@@ -105,12 +106,12 @@ sudo transactional-update pkg install gloxi   # потім перезавант�
 python3 obs/tools/obs_sync.py assemble build/obs   # усі пакети в build/obs/<назва>/
 ```
 
-На pull request `rpm` збирає лише пакети, яких торкнулася зміна, і пов'язані з ними через `BuildRequires` (`tools/changed_packages.py`). Зміна в `tools/`, `images/`, `project/`, `.github/scripts/`, `LICENSES/`, будь-якого `.spec` чи самого `obs.yml` збирає все і перевіряє описи образів. Main і ручний запуск збирають усе.
+На pull request `rpm` збирає лише пакети, яких торкнулася зміна, і пов'язані з ними через `BuildRequires` (`obs/tools/changed_packages.py`). Зміна в `tools/`, `images/`, `project/`, `ci-rpmlintrc`, `.github/scripts/`, `LICENSES/`, будь-якого `.spec` чи самого `obs.yml` збирає все і перевіряє описи образів. Main і ручний запуск збирають усе.
 
 Які пакети збере гілка:
 
 ```sh
-git diff --name-only --no-renames origin/main... | python3 obs/tools/changed_packages.py
+git -c core.quotepath=off diff --name-only --no-renames origin/main... | python3 obs/tools/changed_packages.py
 ```
 
 Повна збірка RPM — у CI (`.github/workflows/obs.yml`, завдання `rpm`), бо потрібні макроси openSUSE. Там же працює rpmlint з фільтрами `ci-rpmlintrc` (лише перевірки, які в OBS поводяться інакше). Те саме можна повторити в контейнері `opensuse/tumbleweed`.

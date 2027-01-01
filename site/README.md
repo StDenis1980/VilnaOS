@@ -18,6 +18,7 @@
 | `/blavet/` | перший випуск Vilna «Blavet»: назва, знак, шпалери (`noindex`, лише за прямим посиланням) |
 | `/alpha/` | список тестерів: кого шукаємо й форма запису на `reports.vilnaos.com/v1/tester`; посилання в підвалі всіх сторінок, подяка — `/alpha/thanks/` (`noindex`); план — [`docs/alpha-testers.md`](../docs/alpha-testers.md) |
 | `/404.html` | сторінка «не знайдено», для кожної мови своя |
+| `/trademarks/` | політика торгових марок: назви й логотипи (`noindex`; юрист ще не перевіряв), посилання в підвалі |
 | `/security/` | як приватно повідомити про вразливість (посилання «Безпека» в підвалі) |
 | `/.well-known/security.txt` | контакт для вразливостей (RFC 9116) |
 | `/llms.txt` | короткий опис проєкту англійською для ШІ-асистентів і пошуку ([llmstxt.org](https://llmstxt.org/)); джерело — [`src/llms.txt`](src/llms.txt), збірка копіює його |
@@ -65,7 +66,7 @@ python3 tools/check_site.py
 Хостинг — [statichost.eu](https://statichost.eu/) (рішення Denys 3.11.2026). Публікує й змінює DNS лише Denys або за його згодою.
 
 - [`statichost.yml`](statichost.yml): збірки немає, публікується тека `public/` як є.
-- [`public/_headers`](public/_headers): заголовки безпеки для всього сайту (CSP без сторонніх джерел; `form-action` дозволяє лише сервер звітів і повернення на vilnaos.com; HSTS на тиждень, `no-referrer`). Через місяць без проблем — `Strict-Transport-Security: max-age=31536000; includeSubDomains`. Переадресації statichost з `www.vilnaos.com`, `vilnaos.es`, `.eu`, `.online` (відповідь 301) несуть власний заголовок платформи `max-age=31536000; includeSubDomains; preload`; `_headers` на них не діє. Він покриває лише ці імена та їхні підімена, не `flatpak` чи `reports`. У список preload браузерів ці домени не подаємо (пентест, хвиля B, 01.12.2026).
+- [`public/_headers`](public/_headers): заголовки безпеки для всього сайту (CSP без сторонніх джерел; `form-action` дозволяє лише сервер звітів і повернення на vilnaos.com; HSTS на рік, `no-referrer`; `includeSubDomains` і `preload` не додаємо, доки всі піддомени не перевірено на HTTPS). Самі `_headers` і `_redirects` відвідувачам не віддаються: для них у `_redirects` є примусові правила `404!`, а на запасному хості `update.sh` прибирає їх з копії. Переадресації statichost з `www.vilnaos.com`, `vilnaos.es`, `.eu`, `.online` (відповідь 301) несуть власний заголовок платформи `max-age=31536000; includeSubDomains; preload`; `_headers` на них не діє. Він покриває лише ці імена та їхні підімена, не `flatpak` чи `reports`. У список preload браузерів ці домени не подаємо (пентест, хвиля B, 01.12.2026).
 - На кожній сторінці `<link rel="canonical">` на https://vilnaos.com/…, тож копії на інших адресах не заважають пошуку.
 
 ### Один раз у панелі statichost.eu

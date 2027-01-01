@@ -124,3 +124,19 @@ def test_memory_cards_and_bare_swap_are_named():
 def test_lsblk_is_asked_for_a_tree():
     # A VM test found it: without this every encrypted system looked unencrypted.
     assert "--tree" in p.LSBLK
+
+
+def test_swap_with_a_new_key_at_every_start_is_not_listed_as_staying():
+    def mapping(path, fstype, mount):
+        return dev(path, type_="crypt", fstype=fstype, mounts=[mount])
+
+    plan = p.make_plan(
+        {
+            "blockdevices": [
+                luks("/dev/sda2", mapping("/dev/mapper/cr_root", "btrfs", "/")),
+                dev("/dev/sda3", children=[mapping("/dev/mapper/cr_swap", "swap", "[SWAP]")]),
+                dev("/dev/sda4", fstype="swap"),
+            ]
+        }
+    )
+    assert [v.path for v in plan.keep] == ["/dev/sda4"]
