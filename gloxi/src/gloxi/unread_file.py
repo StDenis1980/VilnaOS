@@ -131,8 +131,19 @@ def _note(name: str) -> str:
     )
 
 
+def _has_pasted_text(prose: str) -> bool:
+    """Whether the message carries the text itself, on a new line, after ":" or in quotes."""
+    parts = re.split(r":\s|\n", prose.strip(), maxsplit=1)
+    if len(parts) == 2 and len(parts[1].split()) >= 4:
+        return True
+    return any(len(m.group().split()) >= 8 for m in _QUOTED.finditer(prose))
+
+
 def _pathless(prose: str) -> str | None:
     """The file or document a message asks about without a folder path, or None."""
+    # With no path and no way to read files, pasted text is what the person means.
+    if _has_pasted_text(prose):
+        return None
     # What follows a colon is usually text to work on, not the request.
     text = _QUOTED.sub(" ", prose).split(": ", 1)[0]
     if _NOT_A_FILE.search(text) or _NOT_CONTENT.search(text) or not _ASKS.search(text):

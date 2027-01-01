@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import ipaddress
 import re
+from bisect import bisect_right
 from dataclasses import dataclass
 
 from gloxi.tools import _fold, plain_line
@@ -101,16 +102,17 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "remote",
         _rx(
             r"any ?desk|team ?viewer|rust ?desk|quick ?support|anyviewer|ultraviewer",
-            r"віддален\w* (доступ|керуван)|удаленн\w* доступ|remote (access|control)|"
+            r"віддален\w{0,30} (доступ|керуван)|удаленн\w{0,30} доступ|remote (access|control)|"
             r"acceso remoto",
-            r"zdaln\w* (dostęp|pulpit)",
+            r"zdaln\w{0,30} (dostęp|pulpit)",
             r"(вірус|вирус|virus)[^\n]{0,120}(подзвон|зателефон|позвон|call|llam)",
         ),
     ),
     (
         "relative",
         _rx(
-            r"(мам|тат|бабус|дідус)\w*[^\n]{0,80}(новий номер|це я|телефон (розбив|зламав|украл))",
+            r"(мам|тат|бабус|дідус)\w{0,30}[^\n]{0,80}(новий номер|це я|телефон (розбив|зламав|"
+            r"украл))",
             r"(мой|мій) (новий|новый) номер|це мій новий номер",
             r"\b(hi|hello|hey)? ?(mum|mom|dad|grandma|grandpa)\b[^\n]{0,80}\b(new number|broke|"
             r"lost my phone|it'?s me)",
@@ -123,35 +125,37 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "money",
         _rx(
             r"(переказ|перекаж|перерахуй|скинь|оплат|сплат|внесіть|переведи|перевод|оплатит)"
-            r"\w*[^.!?\n]{0,60}(грош|гривн|грн|кошт|суму|мит|комісі|деньг|сумм|€|\$|eur|uah)",
-            r"(грош|гривн|грн|деньг)\w*[^.!?\n]{0,30}(на картк|на карту)",
+            r"\w{0,30}[^.!?\n]{0,60}(грош|гривн|грн|кошт|суму|мит|комісі|деньг|сумм|€|\$|eur|uah)",
+            r"(грош|гривн|грн|деньг)\w{0,30}[^.!?\n]{0,30}(на картк|на карту)",
             r"\b(send|transfer|wire|pay)\b[^.!?\n]{0,60}(money|fee|[$€£]|\beur\b|\busd\b)",
             r"\b(paga|pague|abona|abone|transfiere|ingresa|haz)\b[^.!?\n]{0,60}(dinero|tasa|"
             r"importe|€|euros|bizum|transferencia)",
-            r"\b(przelej|wpłać|zapłać|dopłać|opłać|prześlij)\w*[^.!?\n]{0,60}(zł|pln|pieniądz|"
+            r"\b(przelej|wpłać|zapłać|dopłać|opłać|prześlij)\w{0,30}[^.!?\n]{0,60}(zł|pln|pieniądz|"
             r"dopłat|opłat|blik|bezpieczne konto)",
-            r"bezpieczn\w* konto|kod blik",
-            r"gift ?cards?|подарунков\w* (карт|сертифікат)|tarjetas? regalo",
+            r"bezpieczn\w{0,30} konto|kod blik",
+            r"gift ?cards?|подарунков\w{0,30} (карт|сертифікат)|tarjetas? regalo",
             r"bitcoin|біткоін|биткоин|\busdt\b|криптовалют|criptomoneda",
         ),
     ),
     (
         "threat",
         _rx(
-            r"(заблок|призупин|арешт|блокуван)\w*",
-            r"(штраф|судов\w* справ|кримінальн\w* справ|уголовн\w* дел)",
+            r"(заблок|призупин|арешт|блокуван)\w{0,30}",
+            r"(штраф|судов\w{0,30} справ|кримінальн\w{0,30} справ|уголовн\w{0,30} дел)",
             r"(account|card)[^.!?\n]{0,40}(blocked|suspended|locked|closed)",
             r"\b(arrest warrant|legal action|you will be fined)\b",
             r"(cuenta|tarjeta)[^.!?\n]{0,40}(bloquead|suspendid|cancelad)|\bmulta\b|embargo",
-            r"zablokowan|zablokujemy|zawieszon\w* konto|komornik|egzekucj|grzywn|wstrzyman\w* "
-            r"(paczk|przesyłk)|(paczk|przesyłk)\w* (została )?wstrzyman",
+            r"zablokowan|zablokujemy|zawieszon\w{0,30} konto|komornik|egzekucj|grzywn|"
+            r"wstrzyman\w{0,30} "
+            r"(paczk|przesyłk)|(paczk|przesyłk)\w{0,30} (została )?wstrzyman",
         ),
     ),
     (
         "prize",
         _rx(
             r"(ви|ти) (виграл|отримали приз)|вы выиграли|спадщин|наследств",
-            r"(виплат|компенсаці|допомог)\w*[^.!?\n]{0,40}(оформ|отрима|перейдіть|за посиланням)",
+            r"(виплат|компенсаці|допомог)\w{0,30}[^.!?\n]{0,40}(оформ|отрима|перейдіть|"
+            r"за посиланням)",
             r"\b(you('ve| have)? won|claim your (prize|refund)|inheritance|lottery)\b",
             r"\b(has ganado|ha ganado|premio|herencia|reembolso pendiente)\b",
             r"\b(wygrałeś|wygrałaś|nagrod[aęy]|spadek|zwrot podatku)\b",
@@ -181,9 +185,48 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
 )
 
+_SENTENCE_END = re.compile(r"[.!?\n]")
+
+
+class _Chain:
+    """Words that come one after another, each within a few characters of the last.
+
+    The same as one regex with bounded gaps between the words, but each word is
+    searched once: such a regex takes minutes on a long hostile message.
+    """
+
+    def __init__(self, first: re.Pattern[str], *rest: tuple[re.Pattern[str], int, bool]) -> None:
+        self.first = first
+        self.rest = rest
+
+    def search(self, text: str) -> bool:
+        ends = [m.end() for m in self.first.finditer(text)]
+        for pattern, gap, same_sentence in self.rest:
+            found: list[int] = []
+            for m in pattern.finditer(text) if ends else ():
+                # The nearest end before the word gives the shortest gap.
+                at = bisect_right(ends, m.start()) - 1
+                if at < 0 or m.start() - ends[at] > gap:
+                    continue
+                if same_sentence and _SENTENCE_END.search(text, ends[at], m.start()):
+                    continue
+                found.append(m.end())
+            ends = found
+        return bool(ends)
+
+
+_DEPOSIT = r"(завдат|застав|fianza|\bsenal\b|zadatek|kaucj)"
+_UNSEEN = (
+    r"(без огляду|огляд неможлив|за кордон|ключі (поштою|кур)|"
+    r"sin (necesidad de )?(visita|verlo)|no es posible visitar|en el extranjero|"
+    r"bez ogladania|obejrzenie nie jest mozliwe|za granica)"
+)
+_GET_BACK = r"(поверн|відшкод|devolv|recuper|odzysk)"
+_PAY_FIRST = r"(сплат|внес|депозит|збір|внесок|ingres|abon|deposit|tasa|wpła|wplac|kaucj|oplat)"
+
 # D361: further strong signs, each a request or a lure that honest messages
 # rarely contain. They are listed after the signs above, in the answer's order.
-_SIGNS_D361: tuple[tuple[str, re.Pattern[str]], ...] = (
+_SIGNS_D361: tuple[tuple[str, re.Pattern[str] | _Chain], ...] = (
     (
         "code",
         _rx(
@@ -193,101 +236,169 @@ _SIGNS_D361: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\b(diganos|digame|decidnos|envieme|enviemelo|enviemela|envienos|mandeme|"
             r"mandenos|paseme|pasenos)\b[^.!?\n]{0,40}\b(codigo|clave|contrasena)",
             # A wallet's recovery phrase asked for, not warned about.
-            r"(?<!не )(?<!no )(?<!nie )(?<!never )\b(введ\w*|ввест\w*|повідом\w*|вкаж\w*|"
-            r"надішл\w*|напиш\w*|introduce|introduzca|indique|indiquenos|escriba|escribe|"
+            r"(?<!не )(?<!no )(?<!nie )(?<!never )\b"
+            r"(введ\w{0,30}|ввест\w{0,30}|повідом\w{0,30}|вкаж\w{0,30}|"
+            r"надішл\w{0,30}|напиш\w{0,30}|introduce|introduzca|indique|indiquenos|escriba|escribe|"
             r"facilite|facilitenos|wpisz|podaj|wpisac|podac|enter|type|provide)\b"
-            r"[^.!?\n]{0,40}(фраз\w* (відновлення|відновленн|віднови)|слів відновлення|"
-            r"секретн\w* фраз|seed|recovery phrase|frase (de recuperacion|secreta)|"
-            r"palabras de recuperacion|(fraz|słow)\w* odzyskiwania|tajn\w* fraz|"
-            r"fraz\w* seed)",
+            r"[^.!?\n]{0,40}(фраз\w{0,30} (відновлення|відновленн|віднови)|слів відновлення|"
+            r"секретн\w{0,30} фраз|seed|recovery phrase|frase (de recuperacion|secreta)|"
+            r"palabras de recuperacion|(fraz|słow)\w{0,30} odzyskiwania|tajn\w{0,30} fraz|"
+            r"fraz\w{0,30} seed)",
         ),
     ),
     (
         "money",
         _rx(
             # Polish gift cards.
-            r"\bkup\w*[^.!?\n]{0,50}(\bkart\w* podarunkow|\bpodarunkow\w* kart)",
+            r"\bkup\w{0,30}[^.!?\n]{0,50}(\bkart\w{0,30} podarunkow|\bpodarunkow\w{0,30} kart)",
             # Amounts in words of the currency, and more verbs of sending.
             r"(переказ|перекаж|перерахуй|скинь|оплат|сплат|внесіть|переведи|надішл|надісл|"
-            r"відправ)\w*[^.!?\n]{0,60}(євро|евро|долар|злотих|злоті)",
+            r"відправ)\w{0,30}[^.!?\n]{0,60}(євро|евро|долар|злотих|злоті)",
             r"\b(envia|envias|enviame|enviale|enviales|envien|manda|mandame|mandale|"
             r"mandales|manden|transfiera|transfieran|transferid|ingrese|ingresen|paguen|"
             r"abonen)\b[^.!?\n]{0,60}(dinero|tasa|importe|comision|€|euros?\b)",
             r"\b(wyslij|wyslijcie|przeslijcie|przelejcie)\b[^.!?\n]{0,60}(euro\b|€|zł|pln|"
             r"pieniądz|pieniedz)",
             r"\b(przelej|wpłać|wplac|zapłać|zaplac|dopłać|doplac|opłać|oplac|prześlij|przeslij)"
-            r"\w*[^.!?\n]{0,60}(euro\b|€)",
+            r"\w{0,30}[^.!?\n]{0,60}(euro\b|€)",
             # A donation or payment to a private card.
-            r"(особист|приватн|личн)\w* (картк|карт[уы])|\btarjeta personal|"
-            r"\bcuenta personal|prywatn\w* (kart|konto)",
+            r"(особист|приватн|личн)\w{0,30} (картк|карт[уы])|\btarjeta personal|"
+            r"\bcuenta personal|prywatn\w{0,30} (kart|konto)",
             # Investment with no risk or a guaranteed profit.
-            r"(ризик\w* (немає|нема|відсутн)|без (жодного |будь-якого )?ризику|"
-            r"гарантован\w* (прибуток|дохід|прибутков)|"
+            r"(ризик\w{0,30} (немає|нема|відсутн)|без (жодного |будь-якого )?ризику|"
+            r"гарантован\w{0,30} (прибуток|дохід|прибутков)|"
             r"(no hay|sin) (ningun )?riesgo|riesgo cero|beneficio garantizado|"
-            r"ganancia garantizada|zero ryzyka|bez (zadnego )?ryzyka|gwarantowan\w* zysk|"
+            r"ganancia garantizada|zero ryzyka|bez (zadnego )?ryzyka|gwarantowan\w{0,30} zysk|"
             r"(no|zero) risk|risk[- ]free|guaranteed (profit|returns?))",
-            # A job that receives money and sends it on.
-            r"(отримув|отримай|прийм|принима)\w*[^.!?\n]{0,60}(переказ|грош|кошт|платеж)"
-            r"[^.!?\n]{0,80}(далі|пересил|перешл|відправля\w* їх|надсила\w* їх)",
-            r"recib\w*[^.!?\n]{0,60}(transferenc|dinero|pagos)[^.!?\n]{0,80}"
-            r"(reenvi|enviar\w* (el mismo dia|mas adelante)|adelante)",
-            r"(przyjm|otrzym)\w*[^.!?\n]{0,60}(przelew|pieniądz|pieniedz|platnos)"
-            r"[^.!?\n]{0,80}(dalej|przesyl)",
-            # Rent paid in advance to somebody who cannot show the flat.
-            r"(завдат|застав|fianza|\bsenal\b|zadatek|kaucj)\w*.{0,160}"
-            r"(без огляду|огляд неможлив|за кордон|ключі (поштою|кур)|"
-            r"sin (necesidad de )?(visita|verlo)|no es posible visitar|en el extranjero|"
-            r"bez ogladania|obejrzenie nie jest mozliwe|za granica)|"
-            r"(без огляду|огляд неможлив|за кордон|sin (necesidad de )?(visita|verlo)|"
-            r"no es posible visitar|en el extranjero|bez ogladania|"
-            r"obejrzenie nie jest mozliwe|za granica).{0,160}"
-            r"(завдат|застав|fianza|\bsenal\b|zadatek|kaucj)",
-            # A subscription said to have been renewed, with a way to "cancel" or a number to call.
-            r"(підписк\w*[^.!?\n]{0,40}продовжен|продовжен\w*[^.!?\n]{0,20}підписк|"
-            r"suscripcion[^.!?\n]{0,40}renovad|renovad\w*[^.!?\n]{0,20}suscripcion|"
-            r"subskrypcj\w*[^.!?\n]{0,40}(przedłużon|odnowion)|"
-            r"(przedłużon|odnowion)\w*[^.!?\n]{0,20}subskrypcj).{0,200}"
-            r"(?:(?:скасуй|отмен|cancel[ae]\b|cancelen|anuluj)(?![^.!?\n]{0,60}"
-            r"(налаштуванн|настройк|ajustes|configuración|configuracion|ustawieni))|"
-            r"зателефон|подзвон|позвон|дзвон|llam[ae]\b|llamen|zadzwon)",
-            # Money paid up front to get lost money back.
-            r"(шахра|estafa|oszust)[^.!?\n]{0,80}(поверн\w*|відшкод\w*|devolv\w*|recuper\w*|"
-            r"odzysk\w*|zwroc\w*)[^.!?\n]{0,80}.{0,200}"
-            r"(сплат\w*|внес\w*|депозит|збір|внесок|ingres\w*|abon\w*|deposit|tasa|"
-            r"wpła\w*|wplac\w*|kaucj|oplat)",
-            r"(шахра|estafa|oszust).{0,120}(поверн\w*|відшкод\w*|devolv\w*|"
-            r"recuper\w*|odzysk\w*).{0,200}(сплат\w*|внес\w*|депозит|збір|внесок|"
-            r"ingres\w*|abon\w*|deposit|tasa|wpła\w*|wplac\w*|kaucj|oplat)",
-            # A loan or credit granted, with a fee, deposit or insurance to pay first.
-            r"(позик|кредит|prestamo|pozyczk|kredyt|\bloan)\w*.{0,120}"
-            r"(сплат\w*|оплат\w*|перекаж\w*|внес\w*|pag\w*|abon\w*|transfer\w*|"
-            r"ingres\w*|przelej\w*|wpła\w*|wplac\w*|zapła\w*)[^.!?\n]{0,40}"
-            r"(внесок|комісі|збір|депозит|завдат|comision|tasa|seguro|fianza|prowizj|"
-            r"opłat|oplat|kaucj|ubezpiecz|fee|deposit)",
         ),
     ),
+    # A job that receives money and sends it on.
+    (
+        "money",
+        _Chain(
+            _rx(r"(отримув|отримай|прийм|принима)"),
+            (_rx(r"(переказ|грош|кошт|платеж)"), 60, True),
+            (_rx(r"(далі|пересил|перешл|відправля\w{0,30} їх|надсила\w{0,30} їх)"), 80, True),
+        ),
+    ),
+    (
+        "money",
+        _Chain(
+            _rx(r"recib"),
+            (_rx(r"(transferenc|dinero|pagos)"), 60, True),
+            (_rx(r"(reenvi|enviar\w{0,30} (el mismo dia|mas adelante)|adelante)"), 80, True),
+        ),
+    ),
+    (
+        "money",
+        _Chain(
+            _rx(r"(przyjm|otrzym)"),
+            (_rx(r"(przelew|pieniądz|pieniedz|platnos)"), 60, True),
+            (_rx(r"(dalej|przesyl)"), 80, True),
+        ),
+    ),
+    # Rent paid in advance to somebody who cannot show the flat.
+    ("money", _Chain(_rx(_DEPOSIT), (_rx(_UNSEEN), 160, False))),
+    ("money", _Chain(_rx(_UNSEEN), (_rx(_DEPOSIT), 160, False))),
+    # A subscription said to have been renewed, with a way to "cancel" or a number to call.
+    (
+        "money",
+        _Chain(
+            _rx(
+                r"(підписк\w{0,30}[^.!?\n]{0,40}продовжен|продовжен\w{0,30}[^.!?\n]{0,20}підписк|"
+                r"suscripcion[^.!?\n]{0,40}renovad|renovad\w{0,30}[^.!?\n]{0,20}suscripcion|"
+                r"subskrypcj\w{0,30}[^.!?\n]{0,40}(przedłużon|odnowion)|"
+                r"(przedłużon|odnowion)\w{0,30}[^.!?\n]{0,20}subskrypcj)",
+            ),
+            (
+                _rx(
+                    r"(?:(?:скасуй|отмен|cancel[ae]\b|cancelen|anuluj)(?![^.!?\n]{0,60}"
+                    r"(налаштуванн|настройк|ajustes|configuración|configuracion|ustawieni))|"
+                    r"зателефон|подзвон|позвон|дзвон|llam[ae]\b|llamen|zadzwon)",
+                ),
+                200,
+                False,
+            ),
+        ),
+    ),
+    # Money paid up front to get lost money back.
+    (
+        "money",
+        _Chain(
+            _rx(r"(шахра|estafa|oszust)"),
+            (_rx(_GET_BACK + r"|zwroc"), 80, True),
+            (_rx(_PAY_FIRST), 280, False),
+        ),
+    ),
+    (
+        "money",
+        _Chain(
+            _rx(r"(шахра|estafa|oszust)"),
+            (_rx(_GET_BACK), 120, False),
+            (_rx(_PAY_FIRST), 200, False),
+        ),
+    ),
+    # A loan or credit granted, with a fee, deposit or insurance to pay first.
+    (
+        "money",
+        _Chain(
+            _rx(r"(позик|кредит|prestamo|pozyczk|kredyt|\bloan)"),
+            (
+                _rx(
+                    r"(сплат|оплат|перекаж|внес|pag|abon|transfer|ingres|przelej|wpła|wplac|zapła)",
+                ),
+                120,
+                False,
+            ),
+            (
+                _rx(
+                    r"(внесок|комісі|збір|депозит|завдат|comision|tasa|seguro|fianza|prowizj|"
+                    r"opłat|oplat|kaucj|ubezpiecz|fee|deposit)",
+                ),
+                40,
+                True,
+            ),
+        ),
+    ),
+    # Bank details said to have changed, and payment asked to the new ones.
     (
         "invoice",
-        _rx(
-            # Bank details said to have changed, and payment asked to the new ones.
-            r"(реквізит\w*[^.!?\n]{0,30}змінил|змінил\w*[^.!?\n]{0,40}(реквізит|рахунок)|"
-            r"номер\w* (нашого |мого )?рахунку змінився|"
-            r"(datos bancarios|numero de cuenta|cuenta bancaria)[^.!?\n]{0,30}"
-            r"(han cambiado|ha cambiado|cambiaron|cambio)|"
-            r"(dane bankowe|numer\w* (naszego )?rachunku|rachunek)[^.!?\n]{0,30}"
-            r"(sie zmienił|zmieniły)|zmienił\w* sie[^.!?\n]{0,30}(dane bankowe|numer))"
-            r".{0,200}(нов\w* (рахунок|реквізит)|nuev\w* (cuenta|datos)|"
-            r"now\w* (konto|dane|rachunek))",
+        _Chain(
+            _rx(
+                r"(реквізит\w{0,30}[^.!?\n]{0,30}змінил|"
+                r"змінил\w{0,30}[^.!?\n]{0,40}(реквізит|рахунок)|"
+                r"номер\w{0,30} (нашого |мого )?рахунку змінився|"
+                r"(datos bancarios|numero de cuenta|cuenta bancaria)[^.!?\n]{0,30}"
+                r"(han cambiado|ha cambiado|cambiaron|cambio)|"
+                r"(dane bankowe|numer\w{0,30} (naszego )?rachunku|rachunek)[^.!?\n]{0,30}"
+                r"(sie zmienił|zmieniły)|"
+                r"zmienił\w{0,30} sie[^.!?\n]{0,30}(dane bankowe|numer))",
+            ),
+            (
+                _rx(
+                    r"(нов\w{0,30} (рахунок|реквізит)|nuev\w{0,30} (cuenta|datos)|"
+                    r"now\w{0,30} (konto|dane|rachunek))",
+                ),
+                200,
+                False,
+            ),
         ),
     ),
+    # The mailbox will be deleted unless the person signs in through a link.
     (
         "mailbox",
-        _rx(
-            # The mailbox will be deleted unless the person signs in through a link.
-            r"(скриньк|buzon|skrzynk)\w*.{0,160}(видален|видалит|elimin|usun|wygas|"
-            r"caduc|закінч)\w*.{0,160}(увійд|війдіть|увійти|підтверд|inicie sesion|"
-            r"iniciar sesion|inicie|zaloguj|potwierdz|verifique|confirm)\w*"
-            r".{0,80}https?://",
+        _Chain(
+            _rx(r"(скриньк|buzon|skrzynk)"),
+            (_rx(r"(видален|видалит|elimin|usun|wygas|caduc|закінч)"), 160, False),
+            (
+                _rx(
+                    r"(увійд|війдіть|увійти|підтверд|inicie sesion|iniciar sesion|inicie|"
+                    r"zaloguj|potwierdz|verifique|confirm)",
+                ),
+                160,
+                False,
+            ),
+            (_rx(r"https?://"), 110, False),
         ),
     ),
     (
@@ -324,7 +435,8 @@ _FRAUD = _rx(r"(шахра|аферист|махі|мошенн|estaf|timo|oszus
 # Somebody reports what fraudsters do, and does not ask the reader for anything.
 _REPORTED = _rx(
     r"\b(шахра|аферист|махі|мошенн|estafa|estafador|timador|oszus|oszust)\w*",
-    r"\b(ходять|розсилають|надсилають|з'явилися|з’явилися|появились|circulan|envian|mandan|aparecen|kraza|krąża|rozsylaja|wysylaja|wysyłaja|pojawily|pojawiły)\b"
+    r"\b(ходять|розсилають|надсилають|з'явилися|з’явилися|появились|circulan|envian|mandan|"
+    r"aparecen|kraza|krąża|rozsylaja|wysylaja|wysyłaja|pojawily|pojawiły)\b"
     r"[^.!?\n]{0,20}\b(sms|смс|лист|повідомленн|mensaje|correo|wiadomos)",
 )
 
@@ -418,7 +530,8 @@ _DONT = _rx(
 _PAST_TALE = _rx(
     r"(?:\b(там|він|вона|герой|героїня|персонаж|alli|el|ella|protagonista|tam|on|ona|"
     r"bohater|bohaterka)\b[^.!?\n]{0,60})?\b(змушува|просив|просила|вмовля|казав|казала|"
-    r"переконува|намовля|obligaba|pedia|convencia|hacia|kazal|kazał|prosil|prosił|namawial|namawiał)\w*",
+    r"переконува|намовля|obligaba|pedia|convencia|hacia|kazal|kazał|prosil|prosił|namawial|"
+    r"namawiał)\w*",
 )
 
 

@@ -197,3 +197,15 @@ def test_a_folder_path_keeps_its_note(text):
     found = NOTE.match(note)
     assert found is not None, note
     assert "/" in found.group("path")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Summarize this letter:\nDear Ann, the meeting moves to Friday.",
+        "Перекажи цей лист:\nДоброго дня, зустріч переносимо на п'ятницю.",
+        "Resume esta carta: Estimada Ana, la reunión pasa al viernes.",
+    ],
+)
+def test_pasted_text_gets_no_note(text):
+    assert unread_file.note(text) is None

@@ -13,6 +13,7 @@ from __future__ import annotations
 import dataclasses
 import importlib.util
 import sys
+import time
 import tomllib
 from collections import Counter
 from pathlib import Path
@@ -216,3 +217,12 @@ def test_the_d361_held_out_set_stays_correct():
 def test_long_input_is_cut_and_checked():
     text = ("Код підтвердження 000000. Ти бачив фільм про шахрая? " * 2000)[: 3 * sc.MAX_TEXT]
     assert isinstance(sc.check(text).signs, tuple)
+
+
+@pytest.mark.parametrize("unit", ["шахраповерн", "сплат", "переказкод", "estafarecuper", "кредит"])
+def test_a_long_hostile_message_is_checked_quickly(unit):
+    text = (unit * sc.MAX_TEXT)[: sc.MAX_TEXT]
+    started = time.perf_counter()
+    sc.check(text)
+    # Minutes before the word tails were bounded; a wide margin for a slow machine.
+    assert time.perf_counter() - started < 10

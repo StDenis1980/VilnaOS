@@ -180,3 +180,10 @@ def test_every_sign_has_a_sentence_in_every_language():
 def test_long_input_is_cut_and_checked():
     text = ("підписку продовжено скасуйте " * 2000)[: 3 * sc.MAX_TEXT]
     assert isinstance(sc.check(text).signs, tuple)
+
+
+def test_words_far_apart_are_not_one_sign():
+    near = "Мошенники? Ваш кредит одобрен: внесіть страховий внесок."
+    assert "money" in sc.check(near).signs
+    far = "Кредит " + "а " * 200 + "сплати внесок"
+    assert "money" not in sc.check(far).signs
