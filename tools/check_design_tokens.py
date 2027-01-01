@@ -60,10 +60,18 @@ RULES = [
 ]
 
 
+def without_comments(text: str) -> str:
+    # An unclosed comment runs to the end, as in CSS; looking for its end
+    # again from every later "/*" would be quadratic.
+    return re.sub(r"/\*(?:.*?\*/|.*)", "", text, flags=re.S)
+
+
 def css_rules(text: str):
     """(selectors, {property: value}) of a flat style sheet."""
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", text):
+    text = without_comments(text)
+    # The look-behind starts a match only at the start or after a brace:
+    # from every other position a text without braces would be quadratic.
+    for selectors, body in re.findall(r"(?<![^{}])([^{}]+)\{([^{}]*)\}", text):
         # @define-color lines end up before the first selector.
         selectors = selectors.split(";")[-1]
         decls = {}
@@ -75,7 +83,7 @@ def css_rules(text: str):
 
 
 def defined_colours(text: str) -> dict[str, str]:
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = without_comments(text)
     return dict(re.findall(r"@define-color\s+(\w+)\s+(#[0-9A-Fa-f]{6})\s*;", text))
 
 
@@ -99,14 +107,16 @@ def check(root: Path = ROOT) -> list[str]:
             return (root / path).read_text(encoding="utf-8")
         except OSError as exc:
             errors.append(f"{path}: cannot read ({exc.strerror})")
-            return ""
+        except UnicodeDecodeError:
+            errors.append(f"{path}: not UTF-8 text")
+        return ""
 
     try:
         tokens = json.loads(read(f"{SYSTEM}/tokens.json"))
-    except ValueError as exc:
-        errors.append(f"{SYSTEM}/tokens.json: not JSON ({exc})")
+        flat = dict(flatten(tokens))
+    except (ValueError, RecursionError) as exc:
+        errors.append(f"{SYSTEM}/tokens.json: not JSON ({type(exc).__name__})")
         return errors
-    flat = dict(flatten(tokens))
 
     def same(path: str, what: str, found, token: str) -> None:
         wanted = flat.get(token)
@@ -166,7 +176,7 @@ def check(root: Path = ROOT) -> list[str]:
     path = "docs/design/motion/tokens.json"
     try:
         motion = dict(flatten(json.loads(read(path))["motion"], "motion"))
-    except (ValueError, KeyError):
+    except (ValueError, KeyError, TypeError, RecursionError):
         errors.append(f"{path}: no \"motion\" object")
     else:
         for token in sorted({k for k in flat if k.startswith("motion.")} | set(motion)):
