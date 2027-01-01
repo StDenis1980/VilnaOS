@@ -364,8 +364,9 @@ class Apps:
                     rank = (name != exact, c.id not in installed, c.id not in self.picks)
                     rank += (not verified,)
                     score = fit.get((remote, c.id), 0.0)
-                    hits.append((rank, not in_name, not by_words, score, name, remote, c))
-        hits.sort(key=lambda h: h[:5])
+                    plain = purpose_words.strength(c, wanted)
+                    hits.append((rank, not in_name, not by_words, score, plain, name, remote, c))
+        hits.sort(key=lambda h: h[:6])
         apps = [self._entry(r, c, installed, language) for *_, r, c in hits[:limit]]
         result = {"apps": apps, "more": max(0, len(hits) - limit)}
         if not apps:

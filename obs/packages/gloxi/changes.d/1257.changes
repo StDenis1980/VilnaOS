@@ -1,0 +1,5 @@
+-------------------------------------------------------------------
+Fri Jan  1 16:00:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- "Find me an app" understands a browser, a password manager and "which app opens PDF"; Spanish and short English requests keep their language (#619).
+
