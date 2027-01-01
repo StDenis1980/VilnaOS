@@ -8,9 +8,9 @@ from fake_server import ScriptedLlamaServer
 from helpers import ask
 from test_tools import Connector, FakeSandro, args, conversation
 
-from gloxi import rates
+from gloxi import lite_refusal, rates
 from gloxi.bench.mail_scenario import vilna_programs
-from gloxi.tools import RATES_TOOL, FileTools, rates_enabled
+from gloxi.tools import RATES_TOOL, FileTools, ToolOutcome, rates_enabled
 
 
 @pytest.mark.parametrize(
@@ -244,3 +244,14 @@ def test_a_doubtful_call_of_the_model_runs_nothing_and_asks_again(sandro):
     assert said == rates.ask_again("300 EUR → PLN", "uk")
     assert not sandro.calls
     assert rates.parse("300 EUR → PLN") == ("300", "EUR", "PLN")
+
+
+@pytest.mark.parametrize(
+    "text", ["1500 usd to pln", "What are 1500 dollars worth in Polish money?"]
+)
+def test_a_level_refusal_is_said_as_sandros(sandro, monkeypatch, text):
+    arguments = args(amount="1500", from_currency="USD", to_currency="PLN")
+    conv, _server = _conversation(sandro, [("rates_exchange_rate", arguments)], "you said no")
+    refused = ToolOutcome("exchange_rate", None, "denied", "denied_level", "", "{}")
+    monkeypatch.setattr(conv.tools, "call", lambda *a, **k: refused)
+    assert ask(conv, text) == lite_refusal.say("en")

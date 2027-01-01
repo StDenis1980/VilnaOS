@@ -37,6 +37,7 @@ from gloxi import (
     letter_changes,
     letter_request,
     link_guard,
+    lite_refusal,
     live_data,
     mail_digest,
     mail_flow,
@@ -1074,6 +1075,8 @@ class Conversation:
                 outcome = self.tools.call(*question, user_turn=self.user_turn)
                 self._tool_done(outcome)
                 told = rates.say(outcome.status, outcome.result, said)
+                if lite_refusal.applies(outcome):
+                    told = lite_refusal.say(said)
             self._way("rates")
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
@@ -1206,6 +1209,7 @@ class Conversation:
         dropped: list[str] = []  # addresses taken out of the model's words
         computed: list[calc_block.Computation] = []
         converted: list[str] = []  # the program's answers to exchange_rate calls
+        level_refused = False  # Sandro-lite refused to go out (gloxi.lite_refusal)
         # Commands that open the computer up are not shown (#890).
         commands = command_guard.Filter(mail_flow.language(text))
         bills: list[bill_block.Bill] = []
@@ -1649,6 +1653,9 @@ class Conversation:
                     if outcome.status == "done" and call.name == rate_function:
                         lang = mail_flow.language(text)
                         converted.append(rates.say(outcome.status, outcome.result, lang))
+                    if lite_refusal.applies(outcome):
+                        level_refused = True
+                        converted.append(lite_refusal.say(mail_flow.language(text)))
                     if outcome.status == "done" and call.name == "calculate":
                         found = calc_block.record(call.arguments, outcome.message)
                         if found is not None:
@@ -1718,8 +1725,14 @@ class Conversation:
                 parts.append(told)
                 yield told
                 break
-            if converted and not parts and len(calls) == 1 and calls[0].name == rate_function:
-                # The program writes the number, its date and source; the model is not asked.
+            if (
+                converted
+                and not parts
+                and len(calls) == 1
+                and (calls[0].name == rate_function or level_refused)
+            ):
+                # The program writes the number, its date and source, or Gloxi says that
+                # Sandro refused; the model is not asked.
                 told = converted.pop()
                 parts.append(told)
                 yield told

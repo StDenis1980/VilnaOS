@@ -39,6 +39,7 @@ from typing import Any
 from gloxi import (
     city_cases,
     file_read,
+    lite_refusal,
     mail_flow,
     morning_digest,
     news_choice,
@@ -2638,6 +2639,8 @@ class Secretary:
 
     def _not_done(self, say: dict[str, str], outcome: ToolOutcome, key: str) -> str:
         """What was not done and, when Sandro said so, why ("no", no answer in time)."""
+        if lite_refusal.applies(outcome):
+            return lite_refusal.say(self.lang)
         why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
         if outcome.status == "error" and outcome.label not in ("mail", "calendar"):
             why = ""  # the sentence for an error names the mail and calendar program
@@ -2659,14 +2662,9 @@ class Secretary:
 
 def _named_sources(sources: list[dict[str, Any]], text: str) -> list[dict[str, Any]]:
     """The sources the message names ("news from BBC"), in the order of the list; none when it
-    names none. A name counts when all its words (of three letters or more) are in the message."""
+    names none. Names are matched as in a remembered choice, Cyrillic spellings too."""
     said = _folded_words(text)
-    found = []
-    for source in sources:
-        words = [w for w in _folded_words(str(source.get("name") or "")) if len(w) >= 3]
-        if words and all(w in said for w in words):
-            found.append(source)
-    return found
+    return [source for source in sources if news_choice.names(source, said)]
 
 
 def _human_size(n: int) -> str:
