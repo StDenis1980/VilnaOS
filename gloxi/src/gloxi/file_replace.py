@@ -114,7 +114,10 @@ def _same_number(said: str, written: str) -> bool:
     "1000" and "3" (of May) is in "03.05"."""
     if said.replace(",", "") == written.replace(",", ""):
         return True
-    return said.isdigit() and any(int(part) == int(said) for part in re.split(r"[:.,]", written))
+    # Compared as text: int() refuses very long numbers.
+    return said.isdigit() and any(
+        part.lstrip("0") == said.lstrip("0") for part in re.split(r"[:.,]", written)
+    )
 
 
 def apply(text: str, old: str, new: str, asked: str = "") -> tuple[str | None, str]:
