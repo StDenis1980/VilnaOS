@@ -13,6 +13,13 @@ if [[ -z "$(resolve speed.vilnaos.com)" || "$(resolve speed.vilnaos.com)" != "$(
   echo "WARNING: speed.vilnaos.com does not resolve to the same address as matrix.vilnaos.com." >&2
 fi
 kubectl apply -f "$HERE/speedtest.yaml"
+# Two TLSOptions named "default" make Traefik ignore both: leave a foreign one alone.
+options=$(kubectl get tlsoption -A --no-headers)
+if awk '$2 == "default" && $1 != "default" {f=1} END {exit !f}' <<<"$options"; then
+  echo "WARNING: another TLSOption named default exists; tls.yaml not applied." >&2
+else
+  kubectl apply -f "$HERE/tls.yaml"
+fi
 kubectl -n speed rollout status deploy/librespeed --timeout=300s
 echo "Image digest to pin in speedtest.yaml:"
 kubectl -n speed get pod -l app=librespeed \
