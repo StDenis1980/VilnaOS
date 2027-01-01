@@ -334,6 +334,10 @@ WHY: dict[str, str] = {
 
 
 def _lang(text: str, ui_lang: str | None) -> str:
+    if not text:
+        # A scheduled digest nobody typed: the interface language, as its
+        # heading and other lines are.
+        return ui_lang if ui_lang in SAY else "en"
     folded = _folded_words(text)
     for code, stems in _MARKERS.items():
         if any(_has(folded, stem) for stem in stems):

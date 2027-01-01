@@ -257,3 +257,34 @@ def test_quoted_words_do_not_turn_the_digest_on_or_off(text):
 )
 def test_a_plain_digest_order_is_read(text):
     assert schedule.parse(text) == schedule.Request("set", time(8, 0))
+
+
+def test_a_window_that_closes_meanwhile_gets_it_next_time(tmp_path):
+    store = schedule.Store(tmp_path / "schedule.json")
+    store.save(time(8, 0), None)
+    programs = Tools({"status": GOOD_BACKUP, "hardware_health": {}})
+
+    class Closing(Notes):
+        def finish_answer(self):
+            self.clients = False
+
+    view = Closing()
+    svc = service(programs, view)
+    assert not deliver_schedule(svc, store, datetime(2026, 12, 21, 8, 5))
+    assert store.load()["last"] is None
+    view.clients = True
+    view.finish_answer = lambda: None
+    assert deliver_schedule(svc, store, datetime(2026, 12, 21, 8, 6))
+    assert store.load()["last"] == datetime(2026, 12, 21).date()
+
+
+def test_the_whole_digest_is_in_one_language(tmp_path):
+    store = schedule.Store(tmp_path / "schedule.json")
+    store.save(time(8, 0), None)
+    view = Notes()
+    svc = service(Tools({"status": GOOD_BACKUP, "hardware_health": {}}), view)
+    # The open window is English, whatever the service started with.
+    svc.environ = {"LANGUAGE": "en_US.UTF-8"}
+    svc.controller.conversation.ui_lang = "uk"
+    assert deliver_schedule(svc, store, datetime(2026, 12, 21, 8, 5))
+    assert not re.search("[а-яіїє]", view.notes[0], re.IGNORECASE)
