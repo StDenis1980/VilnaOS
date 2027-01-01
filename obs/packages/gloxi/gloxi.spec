@@ -40,6 +40,10 @@ Requires:       python3-vilna-privacy-gateway
 # client library is in sandro-agent.
 Requires:       sandro
 Requires:       sandro-agent
+# A schedule tells Sandro not to open a window: an older Sandro refuses the
+# whole request. The package versions do not move, so ask by capability.
+Requires:       sandro(ask)
+Requires:       sandro-agent(ask)
 # useradd/userdel for vilna-people-sync.
 Requires:       shadow
 # The shared local model (vilna-llm.service).
