@@ -127,6 +127,8 @@ class LogEntry:
 
 def covers(granted: str, needed: str) -> bool:
     """Whether a grant of ``granted`` is enough for a request of ``needed``."""
+    if type(granted) is not str or type(needed) is not str:
+        return False
     if granted not in SCOPES or needed not in SCOPES:
         return False
     if granted == "all":
@@ -157,7 +159,7 @@ def check_uid(uid: object) -> int:
 
 
 def check_scope(scope: object) -> str:
-    if not isinstance(scope, str) or scope not in SCOPES:
+    if type(scope) is not str or scope not in SCOPES:
         raise ValueError(f"scope must be one of {', '.join(SCOPES)}, got {scope!r}")
     return scope
 
@@ -288,6 +290,9 @@ class NetPermission:
         seconds = cap_ttl(ttl)
         with self._locked():
             self._reload()
+            if not self._same_session():
+                # A stale handle must not overwrite the live session's grant.
+                raise StoreError("this session has ended")
             now_wall = self.clock.wall()
             now_mono = self.clock.monotonic()
             record = _Record(
