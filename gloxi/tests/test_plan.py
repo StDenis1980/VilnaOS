@@ -54,6 +54,26 @@ def test_anything_else_stays_with_the_model(text):
     assert not plan.worth(text)
 
 
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "tell me what budget.txt says",
+        "tell me what the file budget.txt says",
+        "retell budget.txt",
+        "скажи, що пише budget.txt",
+    ],
+)
+def test_other_ways_to_ask_what_a_file_says(asked):
+    assert plan.steps(reply(MOVE, READ), f"Move lease.txt to Archive and {asked}")
+
+
+def test_a_file_the_model_calls_other_is_the_read_the_words_ask_for():
+    other = {**READ, "action": "other"}
+    assert plan.steps(reply(MOVE, other), ASK) == plan.steps(reply(MOVE, READ), ASK)
+    # No words ask what is in a file, so "other" is not turned into anything.
+    assert not plan.steps(reply(MOVE, other), "Move lease.txt to Archive, then budget.txt")
+
+
 def test_a_plan_within_the_persons_words_is_taken():
     assert plan.steps(reply(MOVE, READ), ASK) == (
         plan.Step("move", "lease.txt", "Archive"),
