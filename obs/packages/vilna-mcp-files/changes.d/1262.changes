@@ -1,0 +1,5 @@
+-------------------------------------------------------------------
+Sat Jan  2 18:15:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Build needs the sqlite3 module for the tests of the word search.
+
