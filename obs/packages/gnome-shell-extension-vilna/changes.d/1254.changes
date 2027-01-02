@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 14:30:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The desktop widgets: the weather, backup and warning buttons have names
+  for a screen reader and take the keyboard focus (VilnaOS #621).
+

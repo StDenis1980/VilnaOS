@@ -36,6 +36,7 @@ import {
     standardHeadline,
     translationTarget,
 } from './lib/alerts.js';
+import {spokenName} from './lib/widgets.js';
 import {verticalBox} from './vbox.js';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
@@ -383,8 +384,9 @@ export class WeatherAlerts {
         this.actor.destroy_all_children();
         const t = this._text;
         if (paused) {
+            const words = `${t.meteredPaused} · ${t.meteredAsk}`;
             const ask = new St.Button({style_class: 'vilna-alert vilna-alert-paused', x_expand: true,
-                child: new St.Label({text: `${t.meteredPaused} · ${t.meteredAsk}`, x_expand: true})});
+                can_focus: true, accessible_name: words, child: new St.Label({text: words, x_expand: true})});
             wrap(ask.child);
             ask.connect('clicked', () => this._settings.set_boolean('alerts-metered', true));
             this.actor.add_child(ask);
@@ -409,7 +411,8 @@ export class WeatherAlerts {
             if (alert.translation)
                 source += ` · ${t.translated}`;
             box.add_child(wrap(new St.Label({text: source, style_class: 'vilna-alert-source'})));
-            const band = new St.Button({child: box, x_expand: true,
+            const band = new St.Button({child: box, x_expand: true, can_focus: true,
+                accessible_name: spokenName(box.get_children().map(line => line.text)),
                 style_class: `vilna-alert vilna-alert-${alert.colour}`});
             band.connect('clicked', () => this._open(alert.zoneUrl ?? SITE_URL));
             this.actor.add_child(band);

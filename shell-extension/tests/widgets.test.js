@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
     CARDS, CARD_KEYS, LANGUAGES, NOTICE_HOURS, askArgv, cardOrder, dayPart, gloxiMessage, placeCard, backupWhen, checkTables, countryOfLocale, countryOfZone, forecastBase, forecastUrl,
     geocodeUrl, homeCountry, lastBackup, parseForecast, parseGeocode, roundForPrivacy, todayEvents,
-    HOT, WINDY_GUSTS, WINDY_WIND, weatherKind, weatherPlace, weatherScene, widgetText,
+    HOT, WINDY_GUSTS, WINDY_WIND, weatherKind, weatherPlace, weatherScene, widgetText, spokenName,
 } from '../vilna@stdenis1980.github.io/lib/widgets.js';
 
 const ZONES = '# comment\nES\t+4024-00341\tEurope/Madrid\tSpain (mainland)\nUA\t+5026+03031\tEurope/Kyiv\tmost of Ukraine\n';
@@ -231,4 +231,10 @@ test('Gloxi\'s card: its own fresh message first, then a greeting with the day a
     const long = {...notice, body: 'x'.repeat(1000)};
     assert.ok(gloxiMessage({now: evening, notice: long, time, t}).text.length <= 160);
     assert.deepEqual([5, 11, 12, 17, 18, 22, 23, 0, 4].map(dayPart), [0, 0, 1, 1, 2, 2, 3, 3, 3]);
+});
+
+test('a button of several labels is named by what they show', () => {
+    assert.equal(spokenName(['WEATHER', '21°', '', 'Valencia · clear']), 'WEATHER. 21°. Valencia · clear');
+    // Nothing is said for a label that has no value yet.
+    assert.equal(spokenName(['WEATHER', '—', undefined]), 'WEATHER');
 });

@@ -23,6 +23,12 @@ export const MAX_RESULTS = 8;
 
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 
+// What a screen reader says for a button made of several labels: their texts
+// in the order shown, without empty ones and the dash that stands for no value.
+export function spokenName(texts) {
+    return texts.map(text => String(text ?? '').trim()).filter(text => text !== '' && text !== '—').join('. ');
+}
+
 // zoneTab: the text of /usr/share/zoneinfo/zone.tab. Returns 'ES' for
 // 'Europe/Madrid', or null.
 export function countryOfZone(zone, zoneTab) {
