@@ -79,6 +79,10 @@ NOT_GENERIC = frozenset({FILES_TOOL, "org.vilna.gloxi.network"})
 MODEL_OPERATIONS: dict[str, frozenset[str]] = {
     "org.vilna.mcp.backup": frozenset({"status", "run_now"}),
 }
+# Operations Gloxi calls in its own fixed steps and never offers to the model:
+# update_check recognises the question, and one more function in the request
+# takes room the answer needs (#1063).
+FLOW_ONLY = frozenset({("org.vilna.mcp.system", "check_updates")})
 # Functions of other programs offered at once (ADR 0017, step 5). Small local
 # models choose worse among many functions; measure on gloxi-bench before raising.
 # 5, not 8: each function is ~107 tokens that a processor without a GPU reads at
@@ -879,7 +883,7 @@ class FileTools:
         Words most operations share ("the", "files") choose nothing.
         """
         self.offered()
-        ops = self._programs
+        ops = {f: p for f, p in self._programs.items() if (p.tool, p.name) not in FLOW_ONLY}
         chosen = self._ranked_programs(ops, query)
         chosen = self._with_named(ops, chosen, query)
         return self._with_reference(ops, chosen, query)

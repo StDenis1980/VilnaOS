@@ -1192,3 +1192,9 @@ msgstr "Leisti, kol naudoju (iki 30 min be veiksmų)"
 
 msgid "While in use (until 30 min idle)"
 msgstr "Kol naudojama (iki 30 min be veiksmų)"
+
+msgid "Check whether system updates are waiting"
+msgstr "Patikrinti, ar laukia sistemos atnaujinimų"
+
+msgid "Gloxi checked for system updates"
+msgstr "Gloxi patikrino sistemos atnaujinimus"

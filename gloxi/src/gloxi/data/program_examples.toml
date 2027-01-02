@@ -510,6 +510,23 @@ pt = ["Desfaz a alteração no calendário", "Desfaz a última alteração do ev
 
 ['org.vilna.mcp.system']
 
+['org.vilna.mcp.system'.operations.check_updates]
+uk = ["Чи є оновлення системи?", "Перевір, чи встановлені останні оновлення", "Чи моя система оновлена?"]
+en = ["Are there system updates?", "Check whether the latest updates are installed", "Is my system up to date?"]
+es = ["¿Hay actualizaciones del sistema?", "Comprueba si están instaladas las últimas actualizaciones", "¿Está actualizado mi sistema?"]
+pl = ["Czy są aktualizacje systemu?", "Sprawdź, czy są zainstalowane najnowsze aktualizacje", "Czy mój system jest aktualny?"]
+de = ["Gibt es Updates für das System?", "Prüfe, ob die neuesten Updates installiert sind", "Ist mein System aktuell?"]
+fr = ["Y a-t-il des mises à jour du système ?", "Vérifie si les dernières mises à jour sont installées", "Mon système est-il à jour ?"]
+it = ["Ci sono aggiornamenti di sistema?", "Controlla se sono installati gli ultimi aggiornamenti", "Il mio sistema è aggiornato?"]
+ro = ["Există actualizări de sistem?", "Verifică dacă sunt instalate ultimele actualizări", "Sistemul meu este actualizat?"]
+cs = ["Jsou nějaké aktualizace systému?", "Zkontroluj, jestli jsou nainstalované poslední aktualizace", "Je můj systém aktuální?"]
+lt = ["Ar yra sistemos atnaujinimų?", "Patikrink, ar įdiegti naujausi atnaujinimai", "Ar mano sistema atnaujinta?"]
+ca = ["Hi ha actualitzacions del sistema?", "Comprova si hi ha instal·lades les últimes actualitzacions", "El meu sistema està actualitzat?"]
+"ca@valencia" = ["Hi ha actualitzacions del sistema?", "Comprova si hi ha instal·lades les últimes actualitzacions", "El meu sistema està actualitzat?"]
+gl = ["Hai actualizacións do sistema?", "Comproba se están instaladas as últimas actualizacións", "O meu sistema está actualizado?"]
+eu = ["Ba al dago sistemaren eguneraketarik?", "Egiaztatu azken eguneraketak instalatuta dauden", "Nire sistema eguneratuta dago?"]
+pt = ["Há atualizações do sistema?", "Verifica se as últimas atualizações estão instaladas", "O meu sistema está atualizado?"]
+
 ['org.vilna.mcp.system'.operations.list_snapshots]
 uk = ["Покажи знімки системи", "Які є збережені стани системи?", "Перелічи системні знімки"]
 en = ["Show the system snapshots", "What saved system states are there?", "List the system snapshots"]

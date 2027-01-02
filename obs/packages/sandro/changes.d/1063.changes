@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Sat Jan  2 19:00:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The system tool can check whether system updates are waiting
+  (check_updates, installs nothing), and lists at most ten saved states
+  besides the running and the next one (VilnaOS #1063).

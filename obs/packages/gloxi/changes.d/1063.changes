@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Sat Jan  2 19:00:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- "Are the latest updates installed?" is checked and answered; an
+  answer the model leaves empty is said so, and a long result no longer
+  leaves it without room (VilnaOS #1063).

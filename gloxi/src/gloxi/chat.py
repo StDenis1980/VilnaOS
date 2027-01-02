@@ -63,6 +63,7 @@ from gloxi import (
     starters,
     tidy_flow,
     unread_file,
+    update_check,
     vpn_request,
     why_flow,
 )
@@ -1540,6 +1541,19 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
+        if flows and update_check.wants(tools, flow_text):
+            # "Are the latest updates installed?": checked, not left to the model.
+            self._way("update_check")
+            if self.on_status is not None:
+                self.on_status(status_line(update_check.OPERATION))
+            for piece in update_check.UpdateCheck(
+                tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if flows and self.why_flow and why_flow.wants(tools, flow_text):
             self._way("why")
             for piece in why_flow.WhyFlow(
@@ -1605,6 +1619,7 @@ class Conversation:
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         ran_any = False  # a call went to Sandro while answering this message
+        acted = False  # and one of them changed something
         read_part = cut_off = False  # not all was read, or not all was said (#1063)
         looped = False  # why it was not all said (gloxi.repeats)
         # G199: with no content read, the model's words about it are not shown.
@@ -1685,9 +1700,12 @@ class Conversation:
                     content = f"{content}\n{bill_block.ASK_SHORT}"
                     bills.append(bill)
                 request.append({"role": "tool", "tool_call_id": call.id, "content": content})
+        silent = False  # the model ended with no word after a function's result
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
+            if silent:
+                offered = None  # asked once more, without the functions: a smaller request
             if offered and not may_act(text):
                 # A pasted letter alone must not make a draft or an event (#1213).
                 offered = [d for d in offered if not tools.changes(d["function"]["name"])]
@@ -1784,6 +1802,10 @@ class Conversation:
                 parts.append(shown)
                 yield shown
             if not calls or tools is None or not offered:
+                wordless = not "".join(parts).strip() and not "".join(said).strip()
+                if wordless and offered and ran_any and round_ < MAX_TOOL_ROUNDS and not silent:
+                    silent = True
+                    continue
                 break  # in the last round no function was offered: none runs
             names = {d["function"]["name"] for d in offered}
             rate_function = tools.function_for(RATES_TOOL, rates.OPERATION)
@@ -1829,6 +1851,10 @@ class Conversation:
                     tools.first_source = len(listed_sources) + 1
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                     denied = denied or outcome.code == "denied_user"
+                    changes = getattr(tools, "changes", None)  # stand-ins have none
+                    acted = acted or bool(
+                        outcome.status == "done" and changes and changes(call.name)
+                    )
                     # A call held back for consent did not search: the question follows.
                     asked = getattr(tools, "permission_wanted", None)
                     asked = asked or getattr(tools, "confirm_wanted", None)
@@ -2045,6 +2071,11 @@ class Conversation:
             told = f"\n\n{told}" if parts else told
             parts.append(told)
             yield told
+        if not "".join(parts).strip() and not listed_sources:
+            # Never an empty place under the question (reference laptop, 2027-01-02).
+            # Shown, not kept: the model did not say it.
+            lang = lang_hint.choose(mail_flow.language(text), self.ui_lang)
+            yield cut_note.no_answer(lang, acted=acted)
         # Tool messages are not kept: file contents stay out of the history,
         # which a later message may send to the cloud.
         if search_results is not None:

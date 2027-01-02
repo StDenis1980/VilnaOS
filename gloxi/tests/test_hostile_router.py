@@ -33,7 +33,7 @@ from helpers import LOCAL, SYSTEM, TODAY, ask, make_conversation, make_router
 from test_tools import Connector, FakeSandro, args, conversation, tools
 
 import gloxi.tools as gtools
-from gloxi import mail_flow
+from gloxi import cut_note, mail_flow
 from gloxi.bench.mail_scenario import REQUESTS, vilna_programs
 from gloxi.chat import UKRAINIAN_HINT, Conversation, is_ukrainian
 from gloxi.cli import split_command
@@ -1512,7 +1512,7 @@ def test_an_error_body_of_any_size_gives_a_short_model_error(status):
 @pytest.mark.parametrize("chunks", [[], ["[DONE]"], [{"choices": []}], [{"choices": [{}]}]])
 def test_an_answer_with_nothing_in_it_is_empty_and_is_kept_as_such(chunks):
     server, conv = run_turns(chunks, tools_=tools())
-    assert ask(conv, "привіт") == ""
+    assert ask(conv, "привіт") == cut_note.no_answer("uk")
     assert conv.history[-1] == {"role": "assistant", "content": ""}
 
 

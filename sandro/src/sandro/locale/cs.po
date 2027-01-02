@@ -1192,3 +1192,9 @@ msgstr "Povolit, dokud používám (do 30 min nečinnosti)"
 
 msgid "While in use (until 30 min idle)"
 msgstr "Dokud se používá (do 30 min nečinnosti)"
+
+msgid "Check whether system updates are waiting"
+msgstr "Zkontrolovat, zda čekají aktualizace systému"
+
+msgid "Gloxi checked for system updates"
+msgstr "Gloxi zkontrolovala aktualizace systému"

@@ -105,8 +105,102 @@ _LOOPED = {
 }
 
 
+# Said when the model wrote nothing at all, so that the place is never empty.
+_NO_ANSWER = {
+    "en": (
+        "I got no answer from the model this time. Ask again in other words, or start a new "
+        "conversation."
+    ),
+    "uk": (
+        "Цього разу модель не дала відповіді. Запитайте іншими словами або почніть нову розмову."
+    ),
+    "es": (
+        "Esta vez el modelo no ha dado respuesta. Pregunta de otra forma o empieza una "
+        "conversación nueva."
+    ),
+    "pl": ("Tym razem model nie dał odpowiedzi. Zapytaj innymi słowami albo zacznij nową rozmowę."),
+    "de": (
+        "Diesmal hat das Modell nicht geantwortet. Fragen Sie mit anderen Worten oder beginnen "
+        "Sie ein neues Gespräch."
+    ),
+    "fr": (
+        "Cette fois, le modèle n'a pas donné de réponse. Demandez autrement ou commencez une "
+        "nouvelle conversation."
+    ),
+    "it": (
+        "Questa volta il modello non ha dato risposta. Chiedi con altre parole o inizia una nuova "
+        "conversazione."
+    ),
+    "ro": (
+        "De data aceasta modelul nu a dat niciun răspuns. Întreabă cu alte cuvinte sau începe o "
+        "conversație nouă."
+    ),
+    "cs": (
+        "Tentokrát model nedal žádnou odpověď. Zeptejte se jinými slovy nebo začněte nový rozhovor."
+    ),
+    "lt": (
+        "Šį kartą modelis nepateikė atsakymo. Paklauskite kitais žodžiais arba pradėkite naują "
+        "pokalbį."
+    ),
+    "ca": (
+        "Aquesta vegada el model no ha donat cap resposta. Pregunta-ho d'una altra manera o "
+        "comença una conversa nova."
+    ),
+    "gl": (
+        "Esta vez o modelo non deu resposta. Pregunta con outras palabras ou comeza unha conversa "
+        "nova."
+    ),
+    "eu": (
+        "Oraingo honetan modeloak ez du erantzunik eman. Galdetu beste hitz batzuekin edo hasi "
+        "elkarrizketa berri bat."
+    ),
+    "pt": (
+        "Desta vez o modelo não deu resposta. Pergunte por outras palavras ou comece uma nova "
+        "conversa."
+    ),
+}
+
+
+# The same after a change was made: asked again, it would be made twice.
+_NO_ANSWER_ACTED = {
+    "en": "The action was carried out, but the model gave no answer. Check the result "
+    "before asking for it again.",
+    "uk": "Дію виконано, але модель не дала відповіді. Перевірте результат, перш ніж "
+    "просити про це знову.",
+    "es": "La acción se ha realizado, pero el modelo no ha dado respuesta. Comprueba el "
+    "resultado antes de volver a pedirla.",
+    "pl": "Działanie wykonano, ale model nie dał odpowiedzi. Sprawdź wynik, zanim "
+    "poprosisz o to ponownie.",
+    "de": "Die Aktion wurde ausgeführt, aber das Modell hat nicht geantwortet. Prüfen Sie "
+    "das Ergebnis, bevor Sie erneut darum bitten.",
+    "fr": "L'action a été effectuée, mais le modèle n'a pas donné de réponse. Vérifiez le "
+    "résultat avant de la redemander.",
+    "it": "L'azione è stata eseguita, ma il modello non ha dato risposta. Controlla il "
+    "risultato prima di chiederla di nuovo.",
+    "ro": "Acțiunea a fost efectuată, dar modelul nu a dat niciun răspuns. Verificați "
+    "rezultatul înainte de a o cere din nou.",
+    "cs": "Akce byla provedena, ale model nedal žádnou odpověď. Než o ni požádáte znovu, "
+    "zkontrolujte výsledek.",
+    "lt": "Veiksmas atliktas, bet modelis nepateikė atsakymo. Prieš prašydami vėl, "
+    "patikrinkite rezultatą.",
+    "ca": "L'acció s'ha fet, però el model no ha donat cap resposta. Comproveu el resultat "
+    "abans de tornar-la a demanar.",
+    "gl": "A acción realizouse, pero o modelo non deu resposta. Comproba o resultado antes "
+    "de pedila outra vez.",
+    "eu": "Ekintza egin da, baina modeloak ez du erantzunik eman. Egiaztatu emaitza berriro "
+    "eskatu aurretik.",
+    "pt": "A ação foi realizada, mas o modelo não deu resposta. Verifique o resultado antes "
+    "de a pedir de novo.",
+}
+
+
 def _of(table: dict, lang: str):
     return table.get(lang) or table.get(lang.split("@")[0].split("_")[0], table["en"])
+
+
+def no_answer(lang: str | None, *, acted: bool = False) -> str:
+    """What is said in place of an answer the model did not give."""
+    return _of(_NO_ANSWER_ACTED if acted else _NO_ANSWER, lang or "en")
 
 
 def notes(lang: str, *, read_part: bool, cut_off: bool, looped: bool = False) -> str:

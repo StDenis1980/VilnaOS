@@ -1192,3 +1192,9 @@ msgstr "Autoriser pendant l’usage (jusqu’à 30 min d’inactivité)"
 
 msgid "While in use (until 30 min idle)"
 msgstr "Pendant l’usage (jusqu’à 30 min d’inactivité)"
+
+msgid "Check whether system updates are waiting"
+msgstr "Vérifier si des mises à jour du système sont en attente"
+
+msgid "Gloxi checked for system updates"
+msgstr "Gloxi a recherché les mises à jour du système"

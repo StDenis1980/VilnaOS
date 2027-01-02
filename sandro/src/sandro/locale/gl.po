@@ -1193,3 +1193,9 @@ msgstr "Permitir mentres o uso (ata 30 min sen uso)"
 
 msgid "While in use (until 30 min idle)"
 msgstr "Mentres se usa (ata 30 min sen uso)"
+
+msgid "Check whether system updates are waiting"
+msgstr "Comprobar se hai actualizacións do sistema pendentes"
+
+msgid "Gloxi checked for system updates"
+msgstr "Gloxi comprobou as actualizacións do sistema"

@@ -58,6 +58,7 @@ DONE: dict[tuple[str, str], str] = {
     (FILES, "move"): "Gloxi moved files into folders",
     (FILES, "restore"): "Gloxi brought back an earlier version of a file",
     (FILES, "restore_snapshot"): "Gloxi brought back files from a snapshot",
+    (SYSTEM, "check_updates"): "Gloxi checked for system updates",
     (SYSTEM, "list_snapshots"): "Gloxi looked at the saved states of the system",
     (SYSTEM, "rollback"): "Gloxi returned the system to a saved state",
     (SYSTEM, "restore"): "Gloxi undid a return of the system to a saved state",

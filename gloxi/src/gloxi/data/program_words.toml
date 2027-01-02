@@ -419,6 +419,22 @@ words = [
 ]
 
 ["org.vilna.mcp.system".operations]
+check_updates = [
+  "оновлен", "оновил",
+  "update", "upgrade",
+  "actualiz",
+  "aktualiz",
+  "aktualisier", "update",
+  "mise$", "mises$",
+  "aggiorn",
+  "actualiz",
+  "aktualiz",
+  "atnaujin",
+  "actualitz",
+  "actualiz",
+  "eguneratz", "eguneraket",
+  "atualiz",
+]
 list_snapshots = [
   "знімк",
   "snapshot",
