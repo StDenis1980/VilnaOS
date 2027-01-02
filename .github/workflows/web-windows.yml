@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The window programs for websites: Sabbath School and YouVersion
+# (thirdparty/web-window, thirdparty/sabbath-school, thirdparty/youversion).
+# Both build and install, and their runtime has what the window needs.
+# Nothing here publishes anything.
+name: Web windows (Sabbath School, YouVersion)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "thirdparty/web-window/**"
+      - "thirdparty/sabbath-school/**"
+      - "thirdparty/youversion/**"
+      - "tools/test_web_window.py"
+      - ".github/workflows/web-windows.yml"
+  pull_request:
+    paths:
+      - "thirdparty/web-window/**"
+      - "thirdparty/sabbath-school/**"
+      - "thirdparty/youversion/**"
+      - "tools/test_web_window.py"
+      - ".github/workflows/web-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/test_web_window.py
+
+  flatpak:
+    needs: rules
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: sabbath-school
+            id: io.github.stdenis1980.SabbathSchool
+          - app: youversion
+            id: io.github.stdenis1980.YouVersion
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      options: --privileged
+    env:
+      APP: ${{ matrix.id }}
+      DIR: thirdparty/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the metadata
+        run: |
+          desktop-file-validate $DIR/$APP.desktop
+          appstreamcli validate --no-net --explain $DIR/$APP.metainfo.xml
+      - uses: flathub-infra/flatpak-github-actions/flatpak-builder@933e9e8ca36e85046ebca8e211f0785c6becac40
+        with:
+          build-bundle: false
+          manifest-path: ${{ env.DIR }}/${{ matrix.id }}.yml
+          cache-key: flatpak-builder-${{ matrix.app }}-${{ github.sha }}
+          upload-artifact: false
+      - name: The installed program finds WebKitGTK and reads its site
+        run: |
+          set -eu
+          flatpak remote-add --no-gpg-verify check "file://$PWD/repo"
+          flatpak install -y --noninteractive check "$APP"
+          flatpak run --command=python3 "$APP" -c '
+          import sys, gi
+          gi.require_version("Adw", "1")
+          gi.require_version("WebKit", "6.0")
+          from gi.repository import Adw, WebKit
+          sys.path.insert(0, "/app/share/vilna-web-window")
+          import webwindow
+          print(webwindow.load_site(webwindow.SITE_FILE)["url"], WebKit.get_minor_version())
+          '

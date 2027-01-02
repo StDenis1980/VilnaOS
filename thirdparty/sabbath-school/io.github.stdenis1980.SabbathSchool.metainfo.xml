@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component type="desktop-application">
+  <id>io.github.stdenis1980.SabbathSchool</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Sabbath School</name>
+  <summary>Sabbath School lessons: the web version in its own window</summary>
+  <summary xml:lang="uk">Уроки суботньої школи: вебверсія у власному вікні</summary>
+
+  <developer id="io.github.stdenis1980">
+    <name>Vilna OS (a window for the sabbath-school.adventech.io website)</name>
+    <name xml:lang="uk">Вільна (вікно для сайту sabbath-school.adventech.io)</name>
+  </developer>
+
+  <description>
+    <p>Opens the web version of Sabbath School, the lessons published by Adventech, in a window of its own. You need the internet.</p>
+    <p xml:lang="uk">Відкриває вебверсію Sabbath School (уроки суботньої школи від Adventech) в окремому вікні. Потрібен інтернет.</p>
+    <p>This program is not made by Adventech and is not endorsed by it. It is a small window by Vilna OS that shows their website.</p>
+    <p xml:lang="uk">Цю програму зробив не Adventech, і він її не схвалював. Це невелике вікно від системи Вільна, яке показує їхній сайт.</p>
+    <p>What you read and your account go to the website's servers, as in a browser. Links to other sites open in your browser.</p>
+    <p xml:lang="uk">Те, що ви читаєте, і ваш обліковий запис ідуть на сервери сайту, як у браузері. Посилання на інші сайти відкриваються у вашому браузері.</p>
+  </description>
+
+  <launchable type="desktop-id">io.github.stdenis1980.SabbathSchool.desktop</launchable>
+  <url type="homepage">https://sabbath-school.adventech.io/</url>
+  <url type="vcs-browser">https://github.com/StDenis1980/VilnaOS/tree/main/thirdparty/sabbath-school</url>
+  <url type="bugtracker">https://github.com/StDenis1980/VilnaOS/issues</url>
+
+  <provides>
+    <binary>sabbath-school</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <internet>always</internet>
+  </requires>
+  <categories>
+    <category>Education</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.1.0" date="2027-01-02"/>
+  </releases>
+</component>

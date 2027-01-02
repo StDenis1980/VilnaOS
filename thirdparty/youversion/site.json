@@ -1,0 +1,9 @@
+{
+ "id": "io.github.stdenis1980.YouVersion",
+ "name": "YouVersion",
+ "url": "https://www.bible.com/",
+ "hosts": [
+  "bible.com",
+  "youversion.com"
+ ]
+}
