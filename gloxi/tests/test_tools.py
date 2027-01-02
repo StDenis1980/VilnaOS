@@ -1124,6 +1124,9 @@ def test_updates_are_checked_and_told_without_the_model():
     assert told == update_check.SAY["uk"]["done"]
     assert [c["operation"] for c in conn.made[0].calls] == ["check_updates"]
     assert server.requests == []
+    ask(conv, "Що таке операційна система?")
+    offered = [d["function"]["name"] for d in server.requests[-1]["tools"]]
+    assert not any("check_updates" in name for name in offered)
 
 
 def test_a_wordless_answer_after_a_change_does_not_ask_to_repeat_it():
