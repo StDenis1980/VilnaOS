@@ -32,7 +32,7 @@ def test_the_words_of_a_pasted_text_do_not_start_the_mail_scenario(pasted):
 
 @pytest.mark.parametrize(
     ("request_line", "saved"),
-    [("How many days is the notice?", False), ("Save a draft reply to this letter:", True)],
+    [("How many days is the notice?", False), ("Reply to this letter:", True)],
 )
 def test_a_draft_is_made_only_when_the_person_asks_for_it(request_line, saved):
     box, server, conv = start([])
@@ -47,7 +47,7 @@ def test_a_draft_is_made_only_when_the_person_asks_for_it(request_line, saved):
 
 @pytest.mark.parametrize(
     "request_line",
-    ["Save a draft reply to this letter:", "Збережи чернетку відповіді на цей лист:"],
+    ["Reply to this letter:", "Напиши відповідь на цей лист:"],
 )
 def test_a_request_with_a_pasted_letter_reaches_the_model(request_line):
     # KLX: the secretary saw only the introduction, then ran on the whole letter
