@@ -311,6 +311,13 @@ consent = "explicit_user_action"
 where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
 
 [[endpoint]]
+host = "sabbath-school.adventech.io"
+purpose = "The website the Sabbath School window shows, when the person opens that program"
+flag = "none"
+consent = "explicit_user_action"
+where = ["thirdparty/sabbath-school/site.json"]
+
+[[endpoint]]
 host = "search.vilnaos.com"
 purpose = "SearXNG instance of Vilna's testers, offered in the web search settings"
 flag = "web search setting (off by default), VILNA_SEARXNG_URL; [network] live_data (never | ask), GLOXI_NETWORK_LIVE"
@@ -414,6 +421,13 @@ purpose = "News feed of Berria (eu) in the catalog of the news tool"
 flag = "[network] live_data (never | ask), GLOXI_NETWORK_LIVE"
 consent = "explicit_user_action"
 where = ["mcp/news/src/vilna_mcp_news/sources.toml"]
+
+[[endpoint]]
+host = "www.bible.com"
+purpose = "The website the YouVersion window shows, when the person opens that program"
+flag = "none"
+consent = "explicit_user_action"
+where = ["thirdparty/youversion/site.json"]
 
 [[endpoint]]
 host = "www.cbc.ca"

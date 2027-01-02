@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- An open book: our own neutral icon, not the YouVersion logo. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#3b4a8c"/>
+  <path d="M64 40C52 32 38 31 24 35v56c14-4 28-3 40 5 12-8 26-9 40-5V35c-14-4-28-3-40 5z" fill="#fbf7ee"/>
+  <path d="M64 40v56M34 50c7-1 14 0 20 3M34 64c7-1 14 0 20 3M74 53c6-3 13-4 20-3M74 67c6-3 13-4 20-3" stroke="#3b4a8c" stroke-width="4" stroke-linecap="round" fill="none"/>
+</svg>

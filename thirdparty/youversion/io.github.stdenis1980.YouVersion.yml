@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A window for the website bible.com (thirdparty/web-window/webwindow.py):
+# nothing of Life.Church (YouVersion) is in the package. Not in Vilna's repository:
+# publishing waits for Denys (thirdparty/youversion/README.md).
+#
+#   flatpak-builder --user --install --install-deps-from=flathub --force-clean \
+#     build thirdparty/youversion/io.github.stdenis1980.YouVersion.yml
+#   flatpak run io.github.stdenis1980.YouVersion
+id: io.github.stdenis1980.YouVersion
+# GNOME runtime: GTK 4, libadwaita, WebKitGTK 6.0 and Python with PyGObject.
+runtime: org.gnome.Platform
+runtime-version: "50"
+sdk: org.gnome.Sdk
+branch: stable
+command: youversion
+separate-locales: false
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Listening to lessons and readings.
+  - --socket=pulseaudio
+  # Files the person saves from the site.
+  - --filesystem=xdg-download
+
+modules:
+  - name: youversion
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 webwindow.py strings.json site.json -t /app/share/vilna-web-window
+      - install -d /app/bin && ln -s /app/share/vilna-web-window/webwindow.py /app/bin/youversion
+      - chmod 755 /app/share/vilna-web-window/webwindow.py
+      - install -Dm644 io.github.stdenis1980.YouVersion.desktop -t /app/share/applications
+      - install -Dm644 io.github.stdenis1980.YouVersion.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 io.github.stdenis1980.YouVersion.svg -t /app/share/icons/hicolor/scalable/apps
+    sources:
+      - type: file
+        path: ../web-window/webwindow.py
+      - type: file
+        path: ../web-window/strings.json
+      - type: file
+        path: site.json
+      - type: file
+        path: io.github.stdenis1980.YouVersion.desktop
+      - type: file
+        path: io.github.stdenis1980.YouVersion.metainfo.xml
+      - type: file
+        path: io.github.stdenis1980.YouVersion.svg

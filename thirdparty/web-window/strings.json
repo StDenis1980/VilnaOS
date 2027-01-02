@@ -1,0 +1,114 @@
+{
+ "uk": {
+  "Back": "Назад",
+  "Reload": "Оновити",
+  "Start page": "Початкова сторінка",
+  "The page did not load": "Сторінка не завантажилася",
+  "Check the internet connection.": "Перевірте з’єднання з інтернетом.",
+  "Try again": "Спробувати ще раз"
+ },
+ "es": {
+  "Back": "Atrás",
+  "Reload": "Recargar",
+  "Start page": "Página de inicio",
+  "The page did not load": "La página no se ha cargado",
+  "Check the internet connection.": "Comprueba la conexión a internet.",
+  "Try again": "Reintentar"
+ },
+ "pl": {
+  "Back": "Wstecz",
+  "Reload": "Odśwież",
+  "Start page": "Strona startowa",
+  "The page did not load": "Strona się nie wczytała",
+  "Check the internet connection.": "Sprawdź połączenie z internetem.",
+  "Try again": "Spróbuj ponownie"
+ },
+ "de": {
+  "Back": "Zurück",
+  "Reload": "Neu laden",
+  "Start page": "Startseite",
+  "The page did not load": "Die Seite wurde nicht geladen",
+  "Check the internet connection.": "Prüfe die Internetverbindung.",
+  "Try again": "Erneut versuchen"
+ },
+ "fr": {
+  "Back": "Retour",
+  "Reload": "Actualiser",
+  "Start page": "Page d’accueil",
+  "The page did not load": "La page ne s’est pas chargée",
+  "Check the internet connection.": "Vérifiez la connexion à Internet.",
+  "Try again": "Réessayer"
+ },
+ "it": {
+  "Back": "Indietro",
+  "Reload": "Ricarica",
+  "Start page": "Pagina iniziale",
+  "The page did not load": "La pagina non è stata caricata",
+  "Check the internet connection.": "Controlla la connessione a internet.",
+  "Try again": "Riprova"
+ },
+ "ro": {
+  "Back": "Înapoi",
+  "Reload": "Reîncarcă",
+  "Start page": "Pagina de pornire",
+  "The page did not load": "Pagina nu s-a încărcat",
+  "Check the internet connection.": "Verificați conexiunea la internet.",
+  "Try again": "Încearcă din nou"
+ },
+ "cs": {
+  "Back": "Zpět",
+  "Reload": "Načíst znovu",
+  "Start page": "Úvodní stránka",
+  "The page did not load": "Stránku se nepodařilo načíst",
+  "Check the internet connection.": "Zkontrolujte připojení k internetu.",
+  "Try again": "Zkusit znovu"
+ },
+ "lt": {
+  "Back": "Atgal",
+  "Reload": "Įkelti iš naujo",
+  "Start page": "Pradžios puslapis",
+  "The page did not load": "Puslapis neįkeltas",
+  "Check the internet connection.": "Patikrinkite interneto ryšį.",
+  "Try again": "Bandyti dar kartą"
+ },
+ "ca": {
+  "Back": "Enrere",
+  "Reload": "Torna a carregar",
+  "Start page": "Pàgina d’inici",
+  "The page did not load": "La pàgina no s’ha carregat",
+  "Check the internet connection.": "Comproveu la connexió a internet.",
+  "Try again": "Torna-ho a provar"
+ },
+ "ca@valencia": {
+  "Back": "Arrere",
+  "Reload": "Torna a carregar",
+  "Start page": "Pàgina d’inici",
+  "The page did not load": "La pàgina no s’ha carregat",
+  "Check the internet connection.": "Comproveu la connexió a internet.",
+  "Try again": "Torna-ho a provar"
+ },
+ "gl": {
+  "Back": "Atrás",
+  "Reload": "Recargar",
+  "Start page": "Páxina de inicio",
+  "The page did not load": "A páxina non se cargou",
+  "Check the internet connection.": "Comprobe a conexión a internet.",
+  "Try again": "Tentar de novo"
+ },
+ "eu": {
+  "Back": "Atzera",
+  "Reload": "Birkargatu",
+  "Start page": "Hasierako orria",
+  "The page did not load": "Orria ez da kargatu",
+  "Check the internet connection.": "Egiaztatu Interneteko konexioa.",
+  "Try again": "Saiatu berriro"
+ },
+ "pt": {
+  "Back": "Voltar",
+  "Reload": "Recarregar",
+  "Start page": "Página inicial",
+  "The page did not load": "A página não carregou",
+  "Check the internet connection.": "Verifique a ligação à Internet.",
+  "Try again": "Tentar novamente"
+ }
+}

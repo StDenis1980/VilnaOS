@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A window for the website sabbath-school.adventech.io (thirdparty/web-window/webwindow.py):
+# nothing of Adventech is in the package. Not in Vilna's repository:
+# publishing waits for Denys (thirdparty/sabbath-school/README.md).
+#
+#   flatpak-builder --user --install --install-deps-from=flathub --force-clean \
+#     build thirdparty/sabbath-school/io.github.stdenis1980.SabbathSchool.yml
+#   flatpak run io.github.stdenis1980.SabbathSchool
+id: io.github.stdenis1980.SabbathSchool
+# GNOME runtime: GTK 4, libadwaita, WebKitGTK 6.0 and Python with PyGObject.
+runtime: org.gnome.Platform
+runtime-version: "50"
+sdk: org.gnome.Sdk
+branch: stable
+command: sabbath-school
+separate-locales: false
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Listening to lessons and readings.
+  - --socket=pulseaudio
+  # Files the person saves from the site.
+  - --filesystem=xdg-download
+
+modules:
+  - name: sabbath-school
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 webwindow.py strings.json site.json -t /app/share/vilna-web-window
+      - install -d /app/bin && ln -s /app/share/vilna-web-window/webwindow.py /app/bin/sabbath-school
+      - chmod 755 /app/share/vilna-web-window/webwindow.py
+      - install -Dm644 io.github.stdenis1980.SabbathSchool.desktop -t /app/share/applications
+      - install -Dm644 io.github.stdenis1980.SabbathSchool.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 io.github.stdenis1980.SabbathSchool.svg -t /app/share/icons/hicolor/scalable/apps
+    sources:
+      - type: file
+        path: ../web-window/webwindow.py
+      - type: file
+        path: ../web-window/strings.json
+      - type: file
+        path: site.json
+      - type: file
+        path: io.github.stdenis1980.SabbathSchool.desktop
+      - type: file
+        path: io.github.stdenis1980.SabbathSchool.metainfo.xml
+      - type: file
+        path: io.github.stdenis1980.SabbathSchool.svg

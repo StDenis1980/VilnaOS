@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component type="desktop-application">
+  <id>io.github.stdenis1980.YouVersion</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>YouVersion</name>
+  <summary>The YouVersion Bible: the web version in its own window</summary>
+  <summary xml:lang="uk">Біблія YouVersion: вебверсія у власному вікні</summary>
+
+  <developer id="io.github.stdenis1980">
+    <name>Vilna OS (a window for the bible.com website)</name>
+    <name xml:lang="uk">Вільна (вікно для сайту bible.com)</name>
+  </developer>
+
+  <description>
+    <p>Opens Bible.com, the web version of the YouVersion Bible with its reading plans, in a window of its own. You need the internet.</p>
+    <p xml:lang="uk">Відкриває Bible.com (вебверсію Біблії YouVersion із планами читання) в окремому вікні. Потрібен інтернет.</p>
+    <p>This program is not made by Life.Church or YouVersion and is not endorsed by them. It is a small window by Vilna OS that shows their website.</p>
+    <p xml:lang="uk">Цю програму зробили не Life.Church і не YouVersion, і вони її не схвалювали. Це невелике вікно від системи Вільна, яке показує їхній сайт.</p>
+    <p>What you read and your account go to the website's servers, as in a browser. Links to other sites open in your browser.</p>
+    <p xml:lang="uk">Те, що ви читаєте, і ваш обліковий запис ідуть на сервери сайту, як у браузері. Посилання на інші сайти відкриваються у вашому браузері.</p>
+  </description>
+
+  <launchable type="desktop-id">io.github.stdenis1980.YouVersion.desktop</launchable>
+  <url type="homepage">https://www.bible.com/</url>
+  <url type="vcs-browser">https://github.com/StDenis1980/VilnaOS/tree/main/thirdparty/youversion</url>
+  <url type="bugtracker">https://github.com/StDenis1980/VilnaOS/issues</url>
+
+  <provides>
+    <binary>youversion</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <internet>always</internet>
+  </requires>
+  <categories>
+    <category>Education</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.1.0" date="2027-01-02"/>
+  </releases>
+</component>
