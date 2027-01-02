@@ -1192,3 +1192,9 @@ msgstr "Consenti mentre lo uso (fino a 30 min di pausa)"
 
 msgid "While in use (until 30 min idle)"
 msgstr "Mentre è in uso (fino a 30 min di pausa)"
+
+msgid "Check whether system updates are waiting"
+msgstr "Controllare se ci sono aggiornamenti di sistema in attesa"
+
+msgid "Gloxi checked for system updates"
+msgstr "Gloxi ha controllato gli aggiornamenti di sistema"

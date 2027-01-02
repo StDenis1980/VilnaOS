@@ -176,6 +176,13 @@ def _per_token(
 
 def fit(router: Any, request: list[Message], route: Any, offered: Sequence[dict] | None) -> bool:
     """Count ``request`` and cut it until the answer has room. True if a text was cut."""
+    return _fit(router, request, route, offered)[0]
+
+
+def _fit(
+    router: Any, request: list[Message], route: Any, offered: Sequence[dict] | None
+) -> tuple[bool, Sequence[dict] | None]:
+    """``fit``, and the functions that can still be offered with the request."""
     count_room = getattr(router, "room", None)
     cut = False
     # Forgetting an exchange is cheap and there can be many, so the loop is long.
@@ -196,6 +203,11 @@ def fit(router: Any, request: list[Message], route: Any, offered: Sequence[dict]
             continue
         elif must <= 0:
             break
+        elif offered and at is not None:
+            # A result is in and there is no room to answer it: the functions'
+            # descriptions, most of the window, go before the result does.
+            offered = None
+            continue
         elif shorten(request, must, per_token=per_token):
             cut = True
         else:
@@ -205,7 +217,7 @@ def fit(router: Any, request: list[Message], route: Any, offered: Sequence[dict]
                 cut = True
             elif not drop_help(request):
                 break
-    return cut
+    return cut, offered
 
 
 def events(
@@ -216,7 +228,8 @@ def events(
     A server that cannot count refuses a long request before the first word, so
     it is sent again with a shorter result and nothing is said twice.
     """
-    if fit(router, request, route, offered):
+    cut, offered = _fit(router, request, route, offered)
+    if cut:
         yield Shortened()
     for _ in range(TRIES):
         try:

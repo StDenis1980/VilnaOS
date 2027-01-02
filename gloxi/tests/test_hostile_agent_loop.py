@@ -30,6 +30,7 @@ import pytest
 from fake_server import FakeLlamaServer, ScriptedLlamaServer
 from helpers import CLOUD, LOCAL, TODAY, ask
 
+from gloxi import cut_note
 from gloxi.chat import MAX_CALLS_PER_ANSWER, MAX_TOOL_ROUNDS, Conversation
 from gloxi.config import RouterPolicy
 from gloxi.llm import ChatClient
@@ -488,7 +489,7 @@ def test_empty_answers_every_round_do_not_crash():
     layer = StandIn()
     server = ScriptedLlamaServer(*[""] * (MAX_TOOL_ROUNDS + 2))
     conv = conversation(server, layer)
-    assert reply(conv, "Hello") == ""
+    assert reply(conv, "Hello") == cut_note.no_answer("en")
     assert layer.calls == []
     assert conv.history == [
         {"role": "user", "content": "Hello"},
@@ -501,7 +502,7 @@ def test_empty_text_with_a_call_each_round_still_stops_and_does_not_crash():
     call = [("files_list", args(path=DOCS, reason="list them"))]
     server = ScriptedLlamaServer(*[call] * MAX_TOOL_ROUNDS, "")
     conv = conversation(server, layer)
-    assert reply(conv, "List the folder") == ""
+    assert reply(conv, "List the folder") == cut_note.no_answer("en")
     assert 1 <= len(layer.calls) <= MAX_TOOL_ROUNDS
     assert conv.history[-1]["content"] == ""
 
@@ -510,7 +511,7 @@ def test_empty_text_with_a_call_each_round_still_stops_and_does_not_crash():
 def test_an_empty_answer_in_several_languages_does_not_crash(text):
     layer = StandIn()
     conv = conversation(ScriptedLlamaServer(""), layer)
-    assert reply(conv, text) == ""
+    assert reply(conv, text).strip()  # fixed words, never an empty place
     assert layer.calls == []
 
 

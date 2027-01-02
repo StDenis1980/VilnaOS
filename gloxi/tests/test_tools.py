@@ -12,6 +12,7 @@ import pytest
 from fake_server import ScriptedLlamaServer
 from helpers import CLOUD, LOCAL, SYSTEM, TODAY, ask
 
+from gloxi import cut_note, update_check
 from gloxi.chat import Conversation
 from gloxi.config import RouterPolicy
 from gloxi.llm import ChatClient
@@ -1084,3 +1085,42 @@ def test_the_same_words_about_another_file_are_another_request():
     first = _request_words("Перемісти звіт.txt в Архів")
     assert _same_request(first, _request_words("перемісти звіт.txt в архів, будь ласка"))
     assert not _same_request(first, _request_words("Перемісти план.txt в Архів"))
+
+
+def test_a_wordless_answer_after_a_function_is_asked_once_more_then_said_so():
+    listing = [("files_list", args(path="/home/u/Documents", reason="r"))]
+    server = ScriptedLlamaServer(listing, "", "Ось список.", listing, "", " ")
+    conv = conversation(server, tools())
+    assert ask(conv, "що там?") == "Ось список."
+    assert "tools" not in server.requests[-1]  # the second try is the smaller request
+    assert ask(conv, "а ще?").strip() == cut_note.no_answer("uk")
+    assert len(server.requests) == 6
+
+
+def test_updates_are_checked_and_told_without_the_model():
+    listed = [
+        {
+            "tool": "org.vilna.mcp.system",
+            "description": "Saved states of the system",
+            "operations": [
+                {
+                    "name": "check_updates",
+                    "summary": "Check",
+                    "level": "R0",
+                    "input_schema": {"type": "object", "properties": {}},
+                },
+            ],
+        }
+    ]
+    answer = {
+        "decision": "allowed",
+        "code": "allowed",
+        "result": {"check": "done", "packages": 0, "bytes": 0},
+    }
+    conn = Connector(FakeSandro(answer, listed=[*FakeSandro.LISTED, *listed]))
+    server = ScriptedLlamaServer()
+    conv = conversation(server, tools(conn))
+    told = ask(conv, "перевір чи встановлені останні оновлення системи")
+    assert told == update_check.SAY["uk"]["done"]
+    assert [c["operation"] for c in conn.made[0].calls] == ["check_updates"]
+    assert server.requests == []

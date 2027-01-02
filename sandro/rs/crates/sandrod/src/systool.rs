@@ -15,6 +15,12 @@
 //! right to change the system. The uid comes from the unit's name, not from
 //! the request, and only a person in the group `wheel` (an administrator of
 //! the computer) may return the system to a saved state.
+//!
+//! `check_updates` answers whether the system has its latest updates. It
+//! installs nothing: when no change waits for a restart it starts
+//! `vilna-update-size.service` (package vilna-branding), which refreshes the
+//! package lists and counts what a `dup` would change. This unit has no
+//! network of its own, so the service does that part.
 
 use std::io::{BufRead, Read, Write};
 use std::path::{Path, PathBuf};
@@ -27,9 +33,13 @@ use crate::snapshots::run;
 
 const PROTOCOL_VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const ROOT_CONFIG: &str = "root";
-/// The newest saved states shown to Gloxi and the person.
-const MAX_LISTED: usize = 30;
+/// The newest saved states shown to Gloxi and the person. All of them took
+/// most of the local model's window (#1063, reference laptop, 2027-01-02).
+const MAX_LISTED: usize = 10;
 const LIST_TIMEOUT: Duration = Duration::from_secs(60);
+/// Less than sandrod waits for a tool's answer (60 s).
+const CHECK_TIMEOUT: Duration = Duration::from_secs(40);
+const SIZE_SERVICE: &str = "vilna-update-size.service";
 const ROLLBACK_TIMEOUT: Duration = Duration::from_secs(300);
 const MAX_LINE: u64 = 64 * 1024;
 
@@ -97,6 +107,12 @@ pub struct System {
     pub transactional_update: PathBuf,
     pub group: PathBuf,
     pub passwd: PathBuf,
+    pub systemctl: PathBuf,
+    /// The unit file of `SIZE_SERVICE`: without it nothing can be checked.
+    pub size_unit: PathBuf,
+    /// What that service wrote: "<bytes> <packages>" or "error".
+    pub size_file: PathBuf,
+    pub os_release: PathBuf,
     pub uid: u32,
 }
 
@@ -107,6 +123,10 @@ impl System {
             transactional_update: PathBuf::from("/usr/sbin/transactional-update"),
             group: PathBuf::from("/etc/group"),
             passwd: PathBuf::from("/etc/passwd"),
+            systemctl: PathBuf::from("/usr/bin/systemctl"),
+            size_unit: PathBuf::from("/usr/lib/systemd/system").join(SIZE_SERVICE),
+            size_file: PathBuf::from("/run/vilna-update-size"),
+            os_release: PathBuf::from("/etc/os-release"),
             uid,
         }
     }
@@ -144,11 +164,85 @@ impl System {
         Ok(in_wheel(&groups, &name, primary.as_deref()))
     }
 
+    /// The newest states, and the running one and the next one however old.
     pub fn list(&self) -> Result<Value, String> {
         let states = self.states()?;
-        let skip = states.len().saturating_sub(MAX_LISTED);
-        let listed: Vec<Value> = states.iter().skip(skip).map(State::to_json).collect();
-        Ok(json!({"states": listed, "more": skip}))
+        let first = states.len().saturating_sub(MAX_LISTED);
+        let listed: Vec<Value> = states
+            .iter()
+            .enumerate()
+            .filter(|(i, s)| *i >= first || s.default || s.active)
+            .map(|(_, s)| s.to_json())
+            .collect();
+        let more = states.len() - listed.len();
+        Ok(json!({"states": listed, "more": more}))
+    }
+
+    /// Whether the system has its latest updates. `check`: "done" (`packages`
+    /// and `bytes` still to come), "restart" (a change of the system waits for
+    /// one, nothing is counted), "running" (ask again), "failed" or
+    /// "unavailable".
+    pub fn check_updates(&self) -> Result<Value, String> {
+        let mut out = serde_json::Map::new();
+        if let Some(version) = self.version() {
+            out.insert("version".into(), version.into());
+        }
+        let states = self.states()?;
+        let next = states.iter().find(|s| s.default);
+        let running = states.iter().find(|s| s.active);
+        if let Some(s) = next {
+            out.insert("changed".into(), s.date.clone().into());
+        }
+        let restart = matches!((next, running), (Some(a), Some(b)) if a.number != b.number);
+        let check = if restart {
+            "restart"
+        } else {
+            self.count(&mut out)
+        };
+        out.insert("check".into(), check.into());
+        Ok(Value::Object(out))
+    }
+
+    fn version(&self) -> Option<String> {
+        let text = std::fs::read_to_string(&self.os_release).ok()?;
+        let value = text.lines().find_map(|l| l.strip_prefix("VERSION_ID="))?;
+        let value: String = value.trim_matches(['"', '\'']).chars().take(40).collect();
+        (!value.is_empty()).then_some(value)
+    }
+
+    fn count(&self, out: &mut serde_json::Map<String, Value>) -> &'static str {
+        if !self.size_unit.is_file() {
+            return "unavailable";
+        }
+        let systemctl = |args: &[&str], timeout| {
+            let mut c = Command::new(&self.systemctl);
+            c.args(args);
+            run(c, timeout)
+        };
+        // A oneshot service: "start" returns when the count is written, and a
+        // start that is given up leaves the service working.
+        if systemctl(&["start", SIZE_SERVICE], CHECK_TIMEOUT).is_err() {
+            // "activating" exits non-zero, so ask for the word, not the code.
+            let state = systemctl(
+                &["show", "--property=ActiveState", "--value", SIZE_SERVICE],
+                LIST_TIMEOUT,
+            );
+            return match state {
+                Ok(s) if s.trim() == "activating" => "running",
+                _ => "failed",
+            };
+        }
+        let text = std::fs::read_to_string(&self.size_file).unwrap_or_default();
+        let numbers: Vec<u64> = text
+            .split_whitespace()
+            .map_while(|n| n.parse().ok())
+            .collect();
+        let [bytes, packages] = numbers[..] else {
+            return "failed";
+        };
+        out.insert("bytes".into(), bytes.into());
+        out.insert("packages".into(), packages.into());
+        "done"
     }
 
     /// `transactional-update rollback N`, for an administrator. What it
@@ -227,6 +321,12 @@ fn tools() -> Value {
     });
     json!([
         {
+            "name": "check_updates",
+            "description": "Check whether the system has its latest updates; installs nothing",
+            "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false},
+            "annotations": {"readOnlyHint": true},
+        },
+        {
             "name": "list_snapshots",
             "description": "The saved states of the system (snapshots of transactional-update)",
             "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false},
@@ -286,6 +386,7 @@ pub fn handle(system: &System, msg: &Value) -> Option<Value> {
                 .cloned()
                 .unwrap_or_else(|| json!({}));
             tool_result(match params.get("name").and_then(Value::as_str) {
+                Some("check_updates") => system.check_updates(),
                 Some("list_snapshots") => system.list(),
                 Some("rollback" | "restore") => system.rollback(&args),
                 other => Err(format!("unknown tool {}", other.unwrap_or(""))),
@@ -425,6 +526,18 @@ mod tests {
             transactional_update: tu,
             group: dir.join("group"),
             passwd: dir.join("passwd"),
+            systemctl: fake(
+                &dir,
+                "systemctl",
+                &format!(
+                    "d={d}; if [ $1 = show ]; then cat $d/active; exit 0; fi; \
+                     [ -f $d/active ] && exit 1; echo '2048 3' > $d/size",
+                    d = dir.display()
+                ),
+            ),
+            size_unit: dir.join("list.json"),
+            size_file: dir.join("size"),
+            os_release: dir.join("os-release"),
             uid,
         };
         (s, dir)
@@ -459,6 +572,35 @@ mod tests {
     }
 
     #[test]
+    fn checks_for_updates() {
+        let (mut s, dir) = system("updates", 1001);
+        std::fs::write(
+            dir.join("os-release"),
+            "ID=vilna\nVERSION_ID=\"20261228\"\n",
+        )
+        .expect("os-release");
+        let out = s.check_updates().expect("check");
+        assert_eq!(out["check"], "done");
+        assert_eq!((&out["packages"], &out["bytes"]), (&json!(3), &json!(2048)));
+        assert_eq!(out["version"], "20261228");
+        // Still working after the wait, or ended with an error.
+        std::fs::write(dir.join("active"), "activating\n").expect("active");
+        assert_eq!(s.check_updates().expect("check")["check"], "running");
+        std::fs::write(dir.join("active"), "failed\n").expect("active");
+        assert_eq!(s.check_updates().expect("check")["check"], "failed");
+        s.size_unit = dir.join("no-unit");
+        assert_eq!(s.check_updates().expect("check")["check"], "unavailable");
+        // A new state that has not started yet: nothing is counted.
+        std::fs::write(
+            dir.join("list.json"),
+            LIST.replace(r#""active": true"#, r#""active": false"#)
+                .replacen(r#""active": false"#, r#""active": true"#, 2),
+        )
+        .expect("list");
+        assert_eq!(s.check_updates().expect("check")["check"], "restart");
+    }
+
+    #[test]
     fn speaks_mcp() {
         let (s, _dir) = system("mcp", 1000);
         let input = concat!(
@@ -485,7 +627,7 @@ mod tests {
         assert_eq!(replies[0]["result"]["protocolVersion"], "2025-03-26");
         assert_eq!(
             replies[1]["result"]["tools"].as_array().map(Vec::len),
-            Some(3)
+            Some(4)
         );
         assert_eq!(
             replies[2]["result"]["structuredContent"]["states"][0]["snapshot"],

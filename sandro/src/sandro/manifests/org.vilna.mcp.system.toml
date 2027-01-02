@@ -35,3 +35,8 @@ level = "R4"
 polkit = "org.vilna.sandro.system.rollback"
 summary = "Undo a return of the system to a saved state"
 undoable = true
+
+# Installs nothing: refreshes the package lists and counts what is to come.
+[operations.check_updates]
+level = "R0"
+summary = "Check whether system updates are waiting"

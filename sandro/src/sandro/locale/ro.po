@@ -1192,3 +1192,9 @@ msgstr "Permite cât folosesc (până la 30 min de pauză)"
 
 msgid "While in use (until 30 min idle)"
 msgstr "Cât este folosită (până la 30 min de pauză)"
+
+msgid "Check whether system updates are waiting"
+msgstr "Verifică dacă există actualizări de sistem în așteptare"
+
+msgid "Gloxi checked for system updates"
+msgstr "Gloxi a căutat actualizări de sistem"

@@ -1193,3 +1193,9 @@ msgstr "Baimendu erabiltzen dudan bitartean (30 min jarduerarik gabe arte)"
 
 msgid "While in use (until 30 min idle)"
 msgstr "Erabiltzen den bitartean (30 min jarduerarik gabe arte)"
+
+msgid "Check whether system updates are waiting"
+msgstr "Egiaztatu sistemaren eguneraketarik zain dagoen"
+
+msgid "Gloxi checked for system updates"
+msgstr "Gloxi-k sistemaren eguneraketak egiaztatu ditu"

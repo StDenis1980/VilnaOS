@@ -105,8 +105,69 @@ _LOOPED = {
 }
 
 
+# Said when the model wrote nothing at all, so that the place is never empty.
+_NO_ANSWER = {
+    "en": (
+        "I got no answer from the model this time. Ask again in other words, or start a new "
+        "conversation."
+    ),
+    "uk": (
+        "Цього разу модель не дала відповіді. Запитайте іншими словами або почніть нову розмову."
+    ),
+    "es": (
+        "Esta vez el modelo no ha dado respuesta. Pregunta de otra forma o empieza una "
+        "conversación nueva."
+    ),
+    "pl": ("Tym razem model nie dał odpowiedzi. Zapytaj innymi słowami albo zacznij nową rozmowę."),
+    "de": (
+        "Diesmal hat das Modell nicht geantwortet. Fragen Sie mit anderen Worten oder beginnen "
+        "Sie ein neues Gespräch."
+    ),
+    "fr": (
+        "Cette fois, le modèle n'a pas donné de réponse. Demandez autrement ou commencez une "
+        "nouvelle conversation."
+    ),
+    "it": (
+        "Questa volta il modello non ha dato risposta. Chiedi con altre parole o inizia una nuova "
+        "conversazione."
+    ),
+    "ro": (
+        "De data aceasta modelul nu a dat niciun răspuns. Întreabă cu alte cuvinte sau începe o "
+        "conversație nouă."
+    ),
+    "cs": (
+        "Tentokrát model nedal žádnou odpověď. Zeptejte se jinými slovy nebo začněte nový rozhovor."
+    ),
+    "lt": (
+        "Šį kartą modelis nepateikė atsakymo. Paklauskite kitais žodžiais arba pradėkite naują "
+        "pokalbį."
+    ),
+    "ca": (
+        "Aquesta vegada el model no ha donat cap resposta. Pregunta-ho d'una altra manera o "
+        "comença una conversa nova."
+    ),
+    "gl": (
+        "Esta vez o modelo non deu resposta. Pregunta con outras palabras ou comeza unha conversa "
+        "nova."
+    ),
+    "eu": (
+        "Oraingo honetan modeloak ez du erantzunik eman. Galdetu beste hitz batzuekin edo hasi "
+        "elkarrizketa berri bat."
+    ),
+    "pt": (
+        "Desta vez o modelo não deu resposta. Pergunte por outras palavras ou comece uma nova "
+        "conversa."
+    ),
+}
+
+
 def _of(table: dict, lang: str):
     return table.get(lang) or table.get(lang.split("@")[0].split("_")[0], table["en"])
+
+
+def no_answer(lang: str | None) -> str:
+    """What is said in place of an answer the model did not give."""
+    return _of(_NO_ANSWER, lang or "en")
 
 
 def notes(lang: str, *, read_part: bool, cut_off: bool, looped: bool = False) -> str:

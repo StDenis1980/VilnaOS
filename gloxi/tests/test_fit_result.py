@@ -158,3 +158,27 @@ def test_the_help_goes_when_the_cut_text_and_the_help_do_not_fit_together():
     sent = request[0]["content"]
     assert sent.startswith(question) and "external-data" not in sent
     assert len(sent) // 2 <= 4096 - fit_result.ANSWER_ROOM
+
+
+def test_the_functions_go_before_a_result_is_cut_to_nothing():
+    # Their descriptions took most of the window and left one token for the answer.
+    class Router:
+        def __init__(self):
+            self.offered = []
+
+        def room(self, request, route, offered):
+            size = sum(len(str(m.get("content") or "")) for m in request) // 2
+            return size + (3000 if offered else 0), 4096
+
+        def stream_events(self, request, route, offered):
+            self.offered.append(offered)
+            yield "answer"
+
+    router = Router()
+    request = [
+        {"role": "user", "content": "q" * 400},
+        {"role": "tool", "tool_call_id": "1", "content": "state. " * 400},
+    ]
+    said = list(fit_result.events(router, request, None, [{"function": {"name": "f"}}]))
+    assert said[-1] == "answer" and router.offered == [None]
+    assert len(request[-1]["content"]) > 2 * fit_result.LEAST_CHARS
