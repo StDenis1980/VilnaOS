@@ -290,6 +290,21 @@
       <summary>Key that shows or hides the widget panel</summary>
       <description>Shows the desktop with the widget panel; the same key again brings the windows back.</description>
     </key>
+    <key name="live-wallpaper" type="s">
+      <choices>
+        <choice value="off"/>
+        <choice value="field"/>
+        <choice value="hole"/>
+        <choice value="pond"/>
+        <choice value="winter"/>
+        <choice value="silk"/>
+        <choice value="rain"/>
+        <choice value="pencil"/>
+      </choices>
+      <default>'off'</default>
+      <summary>Animated wallpaper drawn over the static one</summary>
+      <description>Stands still on battery, on the lock screen, under a fullscreen window and with animations off.</description>
+    </key>
     <key name="desktop-face" type="s">
       <choices>
         <choice value="off"/>

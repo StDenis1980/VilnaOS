@@ -17,6 +17,7 @@ License:        GPL-3.0-or-later AND CC-BY-SA-4.0
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  glib2-tools
+BuildRequires:  python3-base
 Requires:       gnome-shell >= 46
 # The «Fingerprint» page of the settings runs its helper through pkexec (#955).
 Requires:       pkexec
@@ -24,6 +25,10 @@ Requires:       pkexec
 # without the typelib the import fails and the place is never found.
 Requires:       geoclue2
 Requires:       typelib(Geoclue) = 2.0
+# The live wallpapers are drawn by a small program (livewallpaper/).
+Requires:       gjs
+Requires:       typelib(Gtk) = 4.0
+Requires:       typelib(WebKit) = 6.0
 BuildArch:      noarch
 
 %description
@@ -44,6 +49,7 @@ the state of backups.
 %autosetup -p1
 
 %build
+python3 livewallpaper/build.py livewallpaper/index.html
 
 %install
 dest=%{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}
@@ -57,6 +63,9 @@ install -m 0644 %{uuid}/icons/*.svg %{uuid}/icons/README.md "$dest/icons/"
 install -D -m 0644 %{uuid}/schemas/org.gnome.shell.extensions.vilna.gschema.xml \
     %{buildroot}%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.vilna.gschema.xml
 
+install -D -m 0755 livewallpaper/vilna-live-wallpaper %{buildroot}%{_bindir}/vilna-live-wallpaper
+install -D -m 0644 livewallpaper/index.html %{buildroot}%{_datadir}/vilna-live-wallpaper/index.html
+
 %check
 glib-compile-schemas --strict --dry-run %{uuid}/schemas
 
@@ -69,5 +78,7 @@ glib-compile-schemas --strict --dry-run %{uuid}/schemas
 %dir %{_datadir}/gnome-shell/extensions
 %{_datadir}/gnome-shell/extensions/%{uuid}/
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.vilna.gschema.xml
+%{_bindir}/vilna-live-wallpaper
+%{_datadir}/vilna-live-wallpaper/
 
 %changelog

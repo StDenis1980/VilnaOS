@@ -1,0 +1,92 @@
+#!/usr/bin/gjs -m
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Shows a live wallpaper, one window for every monitor. The Vilna extension
+// starts it, puts the windows on the desktop (liveWallpaper.js) and says on
+// standard input which of them may move: a line with one digit a monitor,
+// «1» to move, «0» to stand still. It ends with its standard input.
+//
+//   vilna-live-wallpaper SCENE 1920x1080 [1280x1024 …]
+
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Gtk from 'gi://Gtk?version=4.0';
+import WebKit from 'gi://WebKit?version=6.0';
+import cairo from 'cairo';
+
+import System from 'system';
+
+const [scene, ...sizes] = ARGV;
+if (!/^[a-z]+$/.test(scene ?? '') || !sizes.length || !sizes.every(s => /^\d{1,5}x\d{1,5}$/.test(s))) {
+    printerr('usage: vilna-live-wallpaper SCENE WIDTHxHEIGHT…');
+    System.exit(2);
+}
+
+const here = GLib.path_get_dirname(System.programInvocationName);
+const page = GLib.getenv('VILNA_LIVE_WALLPAPER_PAGE') ??
+    GLib.build_filenamev([here === '/usr/bin' ? '/usr/share/vilna-live-wallpaper' : here, 'index.html']);
+
+GLib.set_prgname('io.github.stdenis1980.VilnaLiveWallpaper');
+Gtk.init();
+const loop = new GLib.MainLoop(null, false);
+const session = WebKit.NetworkSession.new_ephemeral();
+const windows = [];
+
+function pause(window) {
+    if (window.loaded)
+        window.view.evaluate_javascript(`window.live?.pause(${!window.moves})`, -1, null, null, null, null);
+}
+
+sizes.forEach((size, index) => {
+    const [width, height] = size.split('x').map(Number);
+    const view = new WebKit.WebView({
+        network_session: session,
+        settings: new WebKit.Settings({
+            enable_webgl: true,
+            hardware_acceleration_policy: WebKit.HardwareAccelerationPolicy.ALWAYS,
+        }),
+    });
+    const window = new Gtk.Window({
+        title: `vilna-live-wallpaper:${index}`, decorated: false, can_focus: false,
+        default_width: width, default_height: height, child: view,
+    });
+    const entry = {view, loaded: false, moves: false};
+    windows.push(entry);
+    view.connect('load-changed', (_view, event) => {
+        if (event === WebKit.LoadEvent.FINISHED) {
+            entry.loaded = true;
+            pause(entry);
+        }
+    });
+    view.connect('context-menu', () => true);
+    window.connect('close-request', () => {
+        loop.quit();
+        return false;
+    });
+    // Clicks go through to the desktop.
+    window.connect('map', () => window.get_surface().set_input_region(new cairo.Region()));
+    view.load_uri(`${Gio.File.new_for_path(page).get_uri()}#${scene}`);
+    window.present();
+});
+
+// GLib 2.80 moved the Unix streams to GioUnix.
+const Stream = await import('gi://GioUnix').then(m => m.default.InputStream, () => Gio.UnixInputStream);
+const input = new Gio.DataInputStream({base_stream: new Stream({fd: 0, close_fd: false})});
+
+function readLine() {
+    input.read_line_async(GLib.PRIORITY_DEFAULT, null, (stream, result) => {
+        const [line] = stream.read_line_finish_utf8(result);
+        if (line === null) {
+            loop.quit();
+            return;
+        }
+        windows.forEach((window, index) => {
+            window.moves = line[index] === '1';
+            pause(window);
+        });
+        readLine();
+    });
+}
+
+readLine();
+loop.run();
