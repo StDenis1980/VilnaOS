@@ -43,6 +43,7 @@ import {
 import {prefsTitle} from './lib/prefsTitle.js';
 import {MODES, panelMode} from './lib/widgetPanel.js';
 import {FACES, faceName} from './lib/wallpaperFace.js';
+import {SCENES, liveText, sceneName} from './lib/liveWallpaper.js';
 import {BORDERS, CORNERS, SCALE_MAX, SCALE_MIN, SCALE_STEP, WIDTHS, cleanFamily} from './lib/widgetLook.js';
 
 const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
@@ -92,6 +93,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
         settings.bind('widgets', showRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         shown.add(showRow);
         page.add(shown);
+        page.add(this._liveGroup(settings, language));
         page.add(this._panelGroup(settings, t));
         page.add(this._cardsGroup(settings, t));
         page.add(this._hardwareGroup(settings));
@@ -595,6 +597,28 @@ export default class VilnaPreferences extends ExtensionPreferences {
         group.add(mode);
         group.add(hover);
         group.add(shortcut);
+        return group;
+    }
+
+    // The animated wallpaper (liveWallpaper.js); off until chosen.
+    _liveGroup(settings, language) {
+        const text = liveText(language);
+        const group = new Adw.PreferencesGroup();
+        const row = new Adw.ComboRow({title: text.title, subtitle: text.hint, model: Gtk.StringList.new(text.names)});
+        const show = () => {
+            const i = SCENES.indexOf(sceneName(settings.get_string('live-wallpaper')));
+            if (row.selected !== i)
+                row.selected = i;
+        };
+        row.connect('notify::selected', () => {
+            const value = SCENES[row.selected];
+            if (value && value !== settings.get_string('live-wallpaper'))
+                settings.set_string('live-wallpaper', value);
+        });
+        const id = settings.connect('changed::live-wallpaper', show);
+        group.connect('destroy', () => settings.disconnect(id));
+        show();
+        group.add(row);
         return group;
     }
 

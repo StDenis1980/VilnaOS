@@ -32,6 +32,7 @@ import {IconTheme} from './iconTheme.js';
 import {AppsButton} from './appsButton.js';
 import {KeepAbove} from './keepAbove.js';
 import {KeyringNotice} from './keyringNotice.js';
+import {LiveWallpaper} from './liveWallpaper.js';
 import {LoginHint} from './loginHint.js';
 import {LoginUser} from './loginUser.js';
 import {PanelPlacement} from './panel.js';
@@ -140,6 +141,7 @@ export default class VilnaExtension extends Extension {
             new Wobble(this._settings),
             new Sounds(this._settings),
             new WidgetLook(this._settings),
+            new LiveWallpaper(this._settings),
         ];
         for (const part of this._userParts)
             part.enable();
