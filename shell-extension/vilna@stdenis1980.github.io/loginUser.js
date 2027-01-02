@@ -6,10 +6,13 @@
 // It runs only in the gdm session mode. It does what a click on the name
 // does (LoginDialog._onUserListActivated), once per login screen: Cancel
 // brings the list back and leaves it there, for whoever else wants to log
-// in. Nothing is picked when the list is turned off (disable-user-list), a
+// in. After sleep or another virtual console GNOME shows the list again;
+// then a person is picked once more. Nothing is picked when the list is turned
+// off (disable-user-list), a
 // timed login is counting down or somebody is already chosen. Any error
 // leaves the login screen as GNOME made it.
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -28,6 +31,9 @@ export class LoginUser {
         this._injections = null;
         this._timeouts = new Set();
         this._seen = new WeakSet();
+        this._pending = new WeakSet();
+        this._sleepBus = null;
+        this._sleepId = 0;
     }
 
     enable() {
@@ -41,6 +47,43 @@ export class LoginUser {
             self._schedule(this);
             return result;
         });
+        // GNOME calls this when the login screen becomes active again, for
+        // example after a switch to another virtual console or after sleep.
+        if (typeof Dialog.prototype._loginScreenSessionActivated === 'function') {
+            this._injections.overrideMethod(Dialog.prototype, '_loginScreenSessionActivated', original => function (...args) {
+                const result = original.apply(this, args);
+                self._again(this);
+                return result;
+            });
+        }
+        // logind announces the return from sleep, also when the login
+        // session itself did not become inactive.
+        try {
+            const bus = Gio.DBus.system;
+            if (bus) {
+                this._sleepId = bus.signal_subscribe('org.freedesktop.login1', 'org.freedesktop.login1.Manager',
+                    'PrepareForSleep', '/org/freedesktop/login1', null, Gio.DBusSignalFlags.NONE,
+                    (_bus, _sender, _path, _iface, _signal, parameters) => {
+                        try {
+                            const [aboutToSuspend] = parameters.deepUnpack();
+                            if (aboutToSuspend !== false)
+                                return;
+                            const current = Main.screenShield?._dialog;
+                            if (!(current instanceof Dialog))
+                                return;
+                            // An inactive login screen waits until it becomes active.
+                            if (current._greeterSessionProxy?.Active === false)
+                                return;
+                            self._again(current);
+                        } catch (e) {
+                            console.warn(`Vilna: the login screen did not pick a person after sleep: ${e}`);
+                        }
+                    });
+                this._sleepBus = bus;
+            }
+        } catch (e) {
+            console.warn(`Vilna: the login screen does not follow sleep: ${e}`);
+        }
         // The login screen may already show its list.
         const dialog = Main.screenShield?._dialog;
         if (dialog instanceof Dialog)
@@ -50,9 +93,27 @@ export class LoginUser {
     disable() {
         this._injections?.clear();
         this._injections = null;
+        if (this._sleepBus && this._sleepId)
+            this._sleepBus.signal_unsubscribe(this._sleepId);
+        this._sleepBus = null;
+        this._sleepId = 0;
+        this._pending = new WeakSet();
         for (const id of this._timeouts)
             GLib.source_remove(id);
         this._timeouts.clear();
+    }
+
+    _again(dialog) {
+        try {
+            // The resume and the activation of the session may both come:
+            // one waiting timer is enough.
+            if (this._pending.has(dialog))
+                return;
+            this._seen.delete(dialog);
+            this._schedule(dialog);
+        } catch (e) {
+            console.warn(`Vilna: the login screen did not pick a person again: ${e}`);
+        }
     }
 
     _schedule(dialog) {
@@ -65,6 +126,7 @@ export class LoginUser {
             if (!dialog._userListLoaded && waited < WAIT_MS)
                 return GLib.SOURCE_CONTINUE;
             this._timeouts.delete(id);
+            this._pending.delete(dialog);
             try {
                 this._pick(dialog);
             } catch (e) {
@@ -73,6 +135,7 @@ export class LoginUser {
             return GLib.SOURCE_REMOVE;
         });
         this._timeouts.add(id);
+        this._pending.add(dialog);
     }
 
     _pick(dialog) {
