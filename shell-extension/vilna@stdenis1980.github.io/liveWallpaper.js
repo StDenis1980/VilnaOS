@@ -28,6 +28,7 @@ export class LiveWallpaper {
         this._clones = new Map();
         this._signals = [];
         this._ends = [];
+        this._focusId = 0;
     }
 
     enable() {
@@ -39,6 +40,7 @@ export class LiveWallpaper {
         connect(Main.layoutManager, 'monitors-changed', () => this._restart());
         connect(global.display, 'in-fullscreen-changed', () => this._send());
         connect(global.window_manager, 'map', (_wm, actor) => this._adopt(actor));
+        connect(global.display, 'notify::focus-window', () => this._keepFocusAway());
         connect(Main.sessionMode, 'updated', () => this._send());
         connect(St.Settings.get(), 'notify::enable-animations', () => this._send());
         if (St.ReducedMotion !== undefined)
@@ -63,6 +65,9 @@ export class LiveWallpaper {
 
     disable() {
         this._cancellable.cancel();
+        if (this._focusId)
+            GLib.source_remove(this._focusId);
+        this._focusId = 0;
         for (const [object, id] of this._signals)
             object.disconnect(id);
         this._signals = [];
@@ -166,7 +171,29 @@ export class LiveWallpaper {
         }));
         this._clones.set(window, entry);
         hide();
+        this._keepFocusAway();
         this._send();
+    }
+
+    // Mutter gives a new window the keyboard, and the renderer's is never
+    // seen: hand it back to the person's own window.
+    _keepFocusAway() {
+        if (this._focusId)
+            return;
+        this._focusId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._focusId = 0;
+            const focused = global.display.focus_window;
+            if (!focused || !this._client?.owns_window(focused))
+                return GLib.SOURCE_REMOVE;
+            const time = global.get_current_time();
+            const other = global.display.get_tab_list(Meta.TabList.NORMAL, global.workspace_manager.get_active_workspace())
+                .find(w => !this._client.owns_window(w) && w.showing_on_its_workspace());
+            if (other)
+                other.focus(time);
+            else
+                global.display.unset_input_focus?.(time);
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _send() {
