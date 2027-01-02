@@ -684,6 +684,8 @@ EMAIL = "olena" + "." + "kovalenko" + "@" + "example" + "." + "org"
 PHONE = "+" + "34" + " " + "600" + " " + "000" + " " + "111"
 IBAN = "ES" + "00" + " 0000" + " 0000" + " 0000" + " 0000" + " 0000"
 CARD = "4000" + " 0000" + " 0000" + " 0002"
+# A checksum-valid invented IBAN; the original IBAN above does not pass mod 97.
+VALID_IBAN = "ES" + "82" + " 0000" + " 0000" + " 0000" + " 0000" + " 0000"
 NIE = "X" + "0000000" + "T"
 PASSPORT = "ZZ" + "000000"
 TOKEN = "tok" + "_" + "invented" + "0123456789"
@@ -737,13 +739,29 @@ def test_personal_data_in_the_reason_is_stored_and_shown_today(log, value):
     assert value in shown(log)
 
 
-@pytest.mark.parametrize("value", [EMAIL, PHONE, IBAN, CARD, TOKEN, PASSWORD])
-@pytest.mark.xfail(
-    strict=True,
-    reason="the reason (written by the model) is stored and shown unchanged; nothing "
-    "masks emails, phones, IBANs, card numbers, tokens or passwords in it",
+@pytest.mark.parametrize(
+    "value",
+    [
+        EMAIL,
+        PHONE,
+        VALID_IBAN,
+        CARD,
+        pytest.param(
+            TOKEN,
+            marks=pytest.mark.xfail(
+                strict=True, reason="an unlabelled token with no recognisable format is not masked"
+            ),
+        ),
+        pytest.param(
+            PASSWORD,
+            marks=pytest.mark.xfail(
+                strict=True, reason="passwords in the reason are not masked yet"
+            ),
+        ),
+    ],
 )
-def test_personal_data_in_the_reason_does_not_reach_the_visible_log(log, value):
+def test_personal_data_in_the_reason_does_not_reach_the_visible_log(log, value, monkeypatch):
+    monkeypatch.setenv("GLOXI_ACTION_LOG_MASK", "1")
     log.note("mail", "send", "Send to " + value, answer("a1", {"backup_id": "b"}), "R3")
     assert value not in stored(log)
     assert value not in shown(log)

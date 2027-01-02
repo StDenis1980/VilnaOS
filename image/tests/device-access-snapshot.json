@@ -1,0 +1,23 @@
+{
+  "user": {
+    "name": "mira",
+    "uid": 1001,
+    "primary_group": "users"
+  },
+  "groups": "root:x:0:\ndisk:x:6:\nlp:x:7:\naudio:x:17:\nvideo:x:33:\nwheel:x:10:adminer\nusers:x:100:mira\n",
+  "devices": "/dev:\ntotal 0\ndrwxr-xr-x  2 root root        80 Jan  1 12:00 snd\nlrwxrwxrwx  1 root root         4 Jan  1 12:00 example-disk -> sda\ncrw-rw-rw-  1 root root    1,   3 Jan  1 12:00 null\nbrw-rw----  1 root disk    8,   0 Jan  1 12:00 sda\nbrw-rw----  1 root disk    8,   1 Jan  1 12:00 sda1\nbrw-rw----  1 root disk  259,   0 Jan  1 12:00 nvme0n1\nbrw-rw----  1 root disk  179,   0 Jan  1 12:00 mmcblk0\nbrw-rw----  1 root disk  253,   0 Jan  1 12:00 dm-0\nbrw-rw----  1 root disk    7,   0 Jan  1 12:00 loop0\ncrw-rw----  1 root video  81,   0 Jan  1 12:00 video0\n\n/dev/snd:\ntotal 0\ncrw-rw----  1 root audio 116,   6 Jan  1 12:00 controlC0\ncrw-rw----  1 root audio 116,  16 Jan  1 12:00 pcmC0D0p\n\n/dev/usb:\ntotal 0\ncrw-rw----  1 root lp    180,   0 Jan  1 12:00 lp0\n",
+  "udev": "ACTION==\"remove\", GOTO=\"example_end\"\nSUBSYSTEM==\"block\", GROUP=\"disk\", MODE=\"0660\"\nSUBSYSTEM==\"video4linux|sound\", TAG+=\"uaccess\"\nLABEL=\"example_end\"\n",
+  "logind": {
+    "user": "mira",
+    "seat": "seat0",
+    "active": true,
+    "remote": false
+  },
+  "cups": {
+    "enabled": true,
+    "allowed_users": [
+      "*"
+    ],
+    "denied_users": []
+  }
+}

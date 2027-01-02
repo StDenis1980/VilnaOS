@@ -339,6 +339,7 @@ jobs:
           python3 tools/test_grants_calendar.py
           python3 tools/test_windows_disk_inventory.py
           python3 tools/test_windows_disk_inventory_d284.py
+          python3 tools/test_windows_copy_plan_d395.py
           python3 tools/test_bookmarks_import.py
           python3 tools/test_snapshot_policy.py
           python3 tools/test_accessibility_statement.py
@@ -452,6 +453,7 @@ jobs:
           python3 tools/test_dualboot_report.py
           python3 tools/test_freeze_report.py
           python3 tools/test_shutdown_delay_report.py
+          python3 tools/test_contributor_check.py
       - name: The shards of the hostile tests cover every test
         if: steps.changed.outputs.checks == 'true'
         run: python3 tools/test_hostile_shards.py
@@ -565,6 +567,7 @@ jobs:
           uv run pytest ../tools/test_drive_report.py
           uv run pytest ../tools/test_net_diagnose_d307.py
           uv run pytest ../tools/test_check_crisis_lines.py
+          uv run pytest ../tools/test_check_device_access.py
           uv run pytest ../tools/test_check_site_numbers.py
           uv run pytest ../tools/test_site_preinstall_d356.py
           uv run pytest ../tools/test_help_d315.py
@@ -576,6 +579,7 @@ jobs:
           uv run pytest ../tools/test_oom_report.py
           uv run pytest ../tools/test_print_report_d355.py
           uv run pytest ../tools/test_metered_update_d352.py
+          uv run pytest ../tools/test_update_wait_notice_d391.py
           uv run pytest ../tools/test_orphan_state.py
           uv run pytest ../tools/test_settings_words_d336.py
           uv run pytest ../tools/test_check_cra_docs.py

@@ -457,7 +457,6 @@ def test_backup_age_counts_whole_days_on_a_fake_clock(age_days, late):
     assert (SAY["en"]["backup_late"].format(days=days) in told) is late
 
 
-@pytest.mark.xfail(strict=True, reason="F5: a NaN or infinite backup time crashes the digest")
 @pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
 def test_a_nonsense_backup_time_is_not_a_crash(bad):
     status = {"enabled": True, "last_backup": {"ok": True, "time": bad}}
@@ -481,12 +480,8 @@ def test_titles_are_one_clean_short_line_and_the_list_is_capped():
     "events",
     [
         "abc",
-        pytest.param(
-            7, marks=pytest.mark.xfail(strict=True, reason="F9: a number crashes _events")
-        ),
-        pytest.param(
-            1.5, marks=pytest.mark.xfail(strict=True, reason="F9: a number crashes _events")
-        ),
+        7,
+        1.5,
         None,
         [1, "x", None],
         {"a": 1},
@@ -503,7 +498,6 @@ def test_an_event_start_cannot_smuggle_marks_or_lines():
     assert "\u202e" not in told and len(told.splitlines()) == 3 + 1
 
 
-@pytest.mark.xfail(strict=True, reason="F6: free space and battery values are shown unfiltered")
 def test_hardware_values_cannot_smuggle_marks_or_lines():
     health = {
         "attention": [
@@ -516,7 +510,6 @@ def test_hardware_values_cannot_smuggle_marks_or_lines():
     assert not any(r.startswith(("All backups", "Fake")) for r in told.splitlines())
 
 
-@pytest.mark.xfail(strict=True, reason="F7: unread=True is counted as 1 and shown as 'True'")
 def test_a_boolean_unread_count_is_not_a_number():
     folders = {"folders": [{"role": "inbox", "unread": True}]}
     assert "True" not in digest({"list_folders": folders})

@@ -333,22 +333,37 @@ def test_the_today_start_is_handled_by_the_program_or_a_tool(language, tmp_path,
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-@pytest.mark.xfail(
-    strict=True,
-    reason="D247: 'Set up a VPN' is not routed to the VPN talk (/vpn) or a tool in any "
-    "language; the model answers alone",
-)
 def test_the_vpn_start_is_handled_by_the_program_or_a_tool(language, tmp_path, lang):
     language(lang)
     result = run(tmp_path, translated(VPN), lang, "MODEL-ANSWER")
     assert result.handled_by_program(), (result.path, result.tool_calls)
+    assert "/vpn" in result.answer
+    assert result.model_calls == 0
+    assert result.tool_calls == []
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-def test_the_vpn_start_at_least_gets_the_model_s_answer(language, tmp_path, lang):
-    """Current behaviour, recorded: it goes to the model with the tools offered."""
+def test_a_question_about_vpn_gets_the_model_s_answer(language, tmp_path, lang):
+    """A question about VPNs goes to the model with the tools offered."""
     language(lang)
-    result = run(tmp_path, translated(VPN), lang, "MODEL-ANSWER")
+    questions = {
+        "ca": "Què és una VPN?",
+        "ca@valencia": "Què és una VPN?",
+        "cs": "Co je VPN?",
+        "de": "Was ist ein VPN?",
+        "en": "What is a VPN?",
+        "es": "¿Qué es una VPN?",
+        "eu": "Zer da VPN bat?",
+        "fr": "Qu'est-ce qu'un VPN ?",
+        "gl": "Que é unha VPN?",
+        "it": "Che cos'è una VPN?",
+        "lt": "Kas yra VPN?",
+        "pl": "Co to jest VPN?",
+        "pt": "O que é uma VPN?",
+        "ro": "Ce este un VPN?",
+        "uk": "Що таке VPN?",
+    }
+    result = run(tmp_path, questions[lang], lang, "MODEL-ANSWER")
     assert result.path == "model"
     assert result.answer.strip() == "MODEL-ANSWER"
     assert result.server.requests[0].get("tools")

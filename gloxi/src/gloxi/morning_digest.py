@@ -24,6 +24,7 @@ Off until measured: ``[tools] morning_digest`` or ``GLOXI_MORNING_DIGEST``.
 from __future__ import annotations
 
 import json
+import math
 import time
 from collections.abc import Callable, Iterator
 from typing import Any
@@ -420,19 +421,27 @@ def _unread(result: Any) -> int:
     for folder in result.get("folders") or []:
         if isinstance(folder, dict) and folder.get("role") == "inbox":
             count = folder.get("unread")
-            return count if isinstance(count, int) and count > 0 else 0
+            # bool is a subclass of int: True is not a count of one.
+            if type(count) is int and count > 0:
+                return count
+            return 0
     return 0
 
 
 def _events(result: dict[str, Any], say: dict[str, str]) -> str:
-    events = [e for e in result.get("events") or [] if isinstance(e, dict)]
+    listed = result.get("events")
+    # Only a list of events is read; a number or other value is no list, not a crash.
+    if not isinstance(listed, (list, tuple)):
+        listed = []
+    events = [e for e in listed if isinstance(e, dict)]
     if not events:
         return say["no_events"]
     rows = []
     for event in events[:MAX_EVENTS]:
         title = plain_line(str(event.get("title") or ""))[:MAX_TITLE]
         start = str(event.get("start") or "")
-        when = "" if event.get("all_day") else start[11:16]
+        # The start is the calendar's text too: one line, no control or direction marks.
+        when = "" if event.get("all_day") else plain_line(start[11:16])
         rows.append(f"• {when} {title}".replace("•  ", "• "))
     return say["events"] + "\n" + "\n".join(rows)
 
@@ -448,7 +457,8 @@ def _backup(status: Any, say: dict[str, str], now: float) -> list[str]:
     if not last.get("ok"):
         return [say["backup_failed"]]
     time_ = last.get("time")
-    if isinstance(time_, (int, float)):
+    # A NaN or infinite time is no time: it cannot be turned into whole days.
+    if isinstance(time_, (int, float)) and not isinstance(time_, bool) and math.isfinite(time_):
         days = int((now - time_) // 86400)
         if days >= LATE_DAYS:
             return [say["backup_late"].format(days=days)]
@@ -469,11 +479,14 @@ def _health(health: Any, say: dict[str, str]) -> list[str]:
         if kind == "disk_almost_full":
             lines.append(
                 say["disk"].format(
-                    mount=plain_line(str(item.get("mount", "")))[:40], free=item.get("free_gib", "")
+                    mount=plain_line(str(item.get("mount", "")))[:40],
+                    free=plain_line(str(item.get("free_gib", ""))),
                 )
             )
         elif kind in ("memory_low", "slow_for_memory", "swap_busy"):
             lines.append(say["memory"])
         elif kind == "battery_worn":
-            lines.append(say["battery"].format(percent=item.get("health_percent", "")))
+            lines.append(
+                say["battery"].format(percent=plain_line(str(item.get("health_percent", ""))))
+            )
     return list(dict.fromkeys(lines))

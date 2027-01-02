@@ -277,10 +277,6 @@ def test_old_session_object_cannot_wake_its_grant(tmp_path):
     assert not old.allowed("web")
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding N1: a stale session object overwrites grant.json of the new session",
-)
 def test_old_session_object_does_not_wipe_the_new_sessions_grant(tmp_path):
     clock = FakeClock()
     old = perm(tmp_path, clock=clock)
@@ -481,10 +477,6 @@ def test_tool_output_objects_are_not_a_scope(value):
     assert allowed_set(p) == set()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding N2: check_scope accepts a str subclass; grant() then fails half-way",
-)
 def test_str_subclass_claiming_all_is_rejected():
     class Sneaky(str):
         def __eq__(self, other):  # pragma: no cover - only called by the module

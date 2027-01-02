@@ -10,9 +10,7 @@ Two groups of tests:
   value (raw strings, TOML literal strings, comments) are left alone;
 * repository tests: the rewriter, run in memory over the test files of this
   checkout, keeps every Python AST and every TOML document equal; and the test
-  files contain no raw BiDi or invisible characters. The last two assertions
-  are `xfail(strict=True)` on unpatched `origin/main` and pass once the
-  proposed diff of D243 is applied.
+  files contain no raw BiDi or invisible characters.
 
 Every BiDi or invisible character used here is built with `chr()`, so this
 file itself contains none of them. Offline, no root, Python 3.11+.
@@ -49,11 +47,6 @@ SHY = chr(0x00AD)
 LS = chr(0x2028)
 PS = chr(0x2029)
 BOM = chr(0xFEFF)
-
-XFAIL_BIDI = "origin/main has raw BiDi controls in test files; passes after the proposed D243 diff"
-XFAIL_INVISIBLE = (
-    "origin/main has raw invisible characters in test files; passes after the D243 diff"
-)
 
 
 def run_cli(*args: str, env: dict[str, str] | None = None) -> tuple[int, str, str]:
@@ -433,13 +426,11 @@ def test_rewriter_diff_for_repo_applies_cleanly(tmp_path: Path) -> None:
     assert proc.returncode == 0, proc.stderr
 
 
-@pytest.mark.xfail(strict=True, reason=XFAIL_BIDI)
 def test_no_raw_bidi_controls_in_test_files() -> None:
     found = _raw_locations(bidi_only=True)
     assert not found, f"{len(found)} raw BiDi control(s): " + ", ".join(found[:10])
 
 
-@pytest.mark.xfail(strict=True, reason=XFAIL_INVISIBLE)
 def test_no_raw_invisible_characters_in_test_files() -> None:
     found = _raw_locations(bidi_only=False)
     assert not found, f"{len(found)} raw BiDi/invisible character(s): " + ", ".join(

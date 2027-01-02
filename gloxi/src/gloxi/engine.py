@@ -491,6 +491,18 @@ def _socket_answers(path: str) -> bool:
     return True
 
 
+def _names_unix_scheme(url: str) -> bool:
+    """Whether the URL parser would read the scheme of the address as unix.
+
+    urlsplit ignores leading control characters and spaces, every tab, CR and LF,
+    and the case of the scheme.
+    """
+    normalized = url.lstrip("".join(chr(code) for code in range(33)))
+    for char in ("\t", "\r", "\n"):
+        normalized = normalized.replace(char, "")
+    return normalized[: len(localkey.UNIX)].lower() == localkey.UNIX
+
+
 def _host_port(url: str) -> tuple[str, int]:
     parts = urlsplit(url)
     default = 443 if parts.scheme == "https" else 80
@@ -524,7 +536,7 @@ class Engine:
         self, binary: str, model_path: Path, url: str, *, args: tuple[str, ...] = SERVER_ARGS
     ) -> None:
         self.socket = localkey.socket_path(url)
-        if self.socket is None and url.startswith(localkey.UNIX):
+        if self.socket is None and (url.startswith(localkey.UNIX) or _names_unix_scheme(url)):
             # Never turn a unix: address into a TCP port.
             raise EngineError("the model socket address cannot be used")
         if self.socket is not None:

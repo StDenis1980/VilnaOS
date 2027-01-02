@@ -102,6 +102,17 @@ CONTRACTS = (
         hooks=("_showUserList",),
     ),
     Contract(
+        "login-user-return",
+        "the login screen picks the person again after returning to it (#859)",
+        "gdm/loginDialog.js",
+        require=(
+            r"\b_loginScreenSessionActivated\(\)\s*\{",
+            r"this\._loginScreenSessionActivated\(\)",
+            r"this\._greeterSessionProxy",
+        ),
+        hooks=("_loginScreenSessionActivated",),
+    ),
+    Contract(
         "apps-button",
         "the name of the apps button on the dock (appsButton.js)",
         "ui/dash.js",

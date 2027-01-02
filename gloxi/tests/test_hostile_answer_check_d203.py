@@ -16,6 +16,7 @@ import time
 import pytest
 
 from gloxi import answer_check as ac
+from gloxi import number_check
 from gloxi.answer_check import CLAIMS_DONE, LOOP, MADE_UP_ID, PLACEHOLDER, check
 from gloxi.tools import ToolOutcome
 
@@ -211,7 +212,11 @@ def test_obfuscated_uid_label_is_flagged() -> None:
     assert MADE_UP_ID in _kinds("Mail ui\u200bd 14.", MAILS)
 
 
-@pytest.mark.xfail(strict=True, reason="F7: counts, totals, dates and percents are not checked")
+@pytest.mark.xfail(
+    not number_check.enabled(),
+    strict=True,
+    reason="F7: counts, totals, dates and percents are checked only when GLOXI_NUMBER_CHECK=1",
+)
 @pytest.mark.parametrize(
     "text",
     [

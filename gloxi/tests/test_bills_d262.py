@@ -9,9 +9,8 @@ the thousands separator, currency before or after the sum), date formats
 (DD.MM.YYYY, DD/MM/YYYY, DD-MM-YYYY, YYYY-MM-DD, two-digit years, month names),
 issue date against due date, relative due terms, layouts and wordings.
 
-The expected values are what a person reads in the document, as written. A bill that
-``gloxi.bill_block`` does not read goes into ``KNOWN_GAPS`` and is marked
-``xfail(strict=True)``, so a fix shows up as XPASS.
+The expected values are what a person reads in the document, as written.
+``gloxi.bill_block`` must read every bill of the set.
 ``report()`` lists every bill whose amount or due date was not read or was misread.
 """
 
@@ -33,9 +32,6 @@ CATEGORIES = frozenset(
     {"simple", "vat", "previous_balance", "number_format", "date_format",
      "issue_vs_due", "relative_due", "layout", "wording", "edge"}
 )  # fmt: skip
-
-# Bills not read as a person does: id -> why (strict xfail).
-KNOWN_GAPS: dict[str, str] = {}
 
 _SPACES = str.maketrans({"\u00a0": " ", "\u202f": " "})
 _NUMERIC_DATE = re.compile(r"\d{1,4}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{2,4}")
@@ -116,13 +112,7 @@ def report(bills: list[dict[str, str]] | None = None) -> str:
 
 
 def _params() -> list[object]:
-    params = []
-    for bill in BILLS:
-        marks = []
-        if bill["id"] in KNOWN_GAPS:
-            marks.append(pytest.mark.xfail(strict=True, reason=KNOWN_GAPS[bill["id"]]))
-        params.append(pytest.param(bill, marks=marks, id=bill["id"]))
-    return params
+    return [pytest.param(bill, id=bill["id"]) for bill in BILLS]
 
 
 def test_the_set_has_forty_bills_per_language() -> None:
@@ -155,9 +145,11 @@ def test_the_expected_values_are_written_in_the_bill() -> None:
                 assert value in text, (bill["id"], field)
 
 
-def test_the_known_gaps_are_bills_of_the_set() -> None:
-    ids = {bill["id"] for bill in BILLS}
-    assert set(KNOWN_GAPS) <= ids
+def test_every_bill_of_the_set_is_read() -> None:
+    for bill in BILLS:
+        got = evaluate(bill)
+        assert got["total"] in ("ok", "absent"), bill["id"]
+        assert got["due"] in ("ok", "absent"), bill["id"]
 
 
 @pytest.mark.parametrize("bill", _params())
@@ -196,6 +188,6 @@ def test_no_bill_shows_a_value_that_is_not_in_it() -> None:
             assert _norm(due) in text, bill["id"]
 
 
-def test_the_report_lists_exactly_the_known_gaps() -> None:
+def test_the_report_lists_no_bill() -> None:
     listed = {line.split("|")[1].strip() for line in report().splitlines()[2:]}
-    assert listed == set(KNOWN_GAPS)
+    assert listed == set()

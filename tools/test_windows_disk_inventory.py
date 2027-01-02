@@ -473,6 +473,23 @@ class CommandLine(Base):
                 mods |= {a.name.split(".")[0] for a in node.names}
             elif isinstance(node, ast.ImportFrom) and node.module:
                 mods.add(node.module.split(".")[0])
+        # Only the optional --details mode uses the local copy planner, itself stdlib only.
+        if "windows_copy_plan" in mods:
+            local = ast.parse((HERE / "windows_copy_plan.py").read_text(encoding="utf-8"))
+            for sub in ast.walk(local):
+                if isinstance(sub, ast.Import):
+                    found = {a.name.split(".")[0] for a in sub.names}
+                elif isinstance(sub, ast.ImportFrom) and sub.module:
+                    found = {sub.module.split(".")[0]}
+                else:
+                    continue
+                self.assertLessEqual(
+                    found,
+                    set(sys.stdlib_module_names)
+                    | {"drive_report", "windows_disk_inventory", "vilna_windisk"},
+                )
+                self.assertFalse(found & {"subprocess", "socket", "urllib", "http"})
+            mods.discard("windows_copy_plan")
         self.assertLessEqual(mods, set(sys.stdlib_module_names))
         self.assertFalse(mods & {"subprocess", "socket", "urllib", "http"})
 

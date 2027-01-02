@@ -20,12 +20,11 @@ All companies, people and numbers are invented. Nothing here uses the network.
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from gloxi import bill_block
-
-# On origin/main these fallback sums are shown although the bill shows a tax.
-FIXED = "_fallback_before_tax" in dir(bill_block)
 
 
 def read(text: str) -> tuple[str, str]:
@@ -172,13 +171,7 @@ UNDETERMINED = [
 
 
 def _before_tax_params() -> list:
-    params = []
-    for name, text, pretax in BEFORE_TAX:
-        marks = ()
-        if not FIXED:
-            marks = pytest.mark.xfail(strict=True, reason="sum before tax shown as the total")
-        params.append(pytest.param(text, pretax, marks=marks, id=name))
-    return params
+    return [pytest.param(text, pretax, id=name) for name, text, pretax in BEFORE_TAX]
 
 
 @pytest.mark.parametrize("text", [t for _, t in UNDETERMINED], ids=[c[0] for c in UNDETERMINED])
@@ -212,8 +205,8 @@ def test_a_sum_before_tax_is_never_the_total(text: str, pretax: list[str]) -> No
 )
 def test_the_block_does_not_show_a_sum_before_tax(text: str, pretax: list[str]) -> None:
     found = bill_block.find({"format": "image", "text": text})
-    if found is None or not FIXED and found.total in pretax:
-        # Nothing read, or the known gap of origin/main checked above.
+    if found is None:
+        # Nothing read at all: no block, so no sum is shown.
         return
     for lang in ("uk", "en", "es", "pl"):
         shown = bill_block.block([found], lang)
@@ -234,3 +227,128 @@ def test_a_fallback_sum_that_is_the_total_stays_shown(text: str, total: str) -> 
 )
 def test_a_readable_total_is_shown_as_written(text: str, total: str) -> None:
     assert read(text)[0] == total
+
+
+# --- D381: further uncertain totals --------------------------------------------
+D381_DUE = "Due date: 03/03/2027"
+
+# (bill lines) whose total the bill itself shows to be uncertain.
+D381_UNCERTAIN = [
+    # The total line itself names a sum before tax.
+    "До сплати без ПДВ: 100,00 грн\nПДВ 20%: 20,00 грн",
+    "До сплати: 100,00 грн (без ПДВ)\nПДВ 20%: 20,00 грн",
+    "Amount due excluding VAT: 100.00 EUR",
+    "Total due before tax: 100.00 EUR",
+    "Total due: 100.00 EUR + VAT",
+    "Total due: 100.00 EUR (net)",
+    "Amount due excluding VAT:\n100.00 EUR",
+    "Total a pagar sin IVA: 100,00 €\nIVA 21%: 21,00 €",
+    "Total a pagar neto: 100,00 €",
+    "Do zapłaty netto: 100,00 zł",
+    "IMPORTE TOTAL 100,00 € (neto)",
+    # A separate Ukrainian summary line is damaged, empty or different.
+    "Разом: 10 000,00 грн\nВсього: l2 000,00 грн",
+    "Разом: 10 000,00 грн\nВсього:",
+    "Разом: 10 000,00 грн\nУсього | ???",
+    "Разом: 10 000,00 грн\nBcьoгo: ???",
+    "Разом: 10 000,00 грн\nВсьго: ???",
+    "Разом: 10 000,00 грн\nВсього:\n???",
+    "Разом: 10 000,00 грн\nВсього найменування 1, на суму ???",
+    "Разом: 10 000,00 грн\nВсього: 8 000,00 грн",
+    "IMPORTE TOTAL 100,00 €\nВсього: ???",
+    "До сплати: 12 000,00 грн\nВсього найменувань 1, на суму l5 000,00 грн",
+    "Amount due: 120.00 EUR\nTotal due: 15O.00 EUR",
+    # Unread characters next to the amount.
+    "До сплати: ??? 120,00 грн",
+    "До сплати: 1? 120,00 грн",
+    "Total due: 120.00? EUR",
+    "Total due: \ufffd120.00 EUR",
+    "Разом: ??? 120,00 грн",
+    # The same digits with different signs.
+    "Amount due: -120.00 EUR\nTotal due: 120.00 EUR",
+]
+
+# (bill lines, total): similar words that must NOT trigger the new rules.
+D381_UNCHANGED = [
+    ("Total due: 120.00 EUR", "120.00 EUR"),
+    ("Total due (VAT included): 120.00 EUR", "120.00 EUR"),
+    ("Total due: 120.00 EUR (including VAT 20.00 EUR)", "120.00 EUR"),
+    ("Total due: 120.00 EUR\nSubtotal excluding VAT: 100.00 EUR", "120.00 EUR"),
+    ("Subtotal before tax: 100.00 EUR\nTotal due: 120.00 EUR", "120.00 EUR"),
+    ("Total due for Internet service: 120.00 EUR", "120.00 EUR"),
+    ("Total due: 120.00 EUR (network fee)", "120.00 EUR"),
+    ("Total due: 100.00 EUR (without VAT)", "100.00 EUR"),
+    ("До сплати: 100,00 грн (без ПДВ)\nПДВ 0%: 0,00 грн", "100,00 грн"),
+    ("До сплати (з ПДВ): 120,00 грн", "120,00 грн"),
+    ("Total a pagar (IVA incluido): 121,00 €", "121,00 €"),
+    ("Do zapłaty (brutto): 123,00 zł", "123,00 zł"),
+    ("Разом: 120,00 грн\nВсього позицій: 2", "120,00 грн"),
+    ("Разом: 120,00 грн\nВсього найкращого!", "120,00 грн"),
+    ("Разом: 120,00 грн\nДякуємо за все від усіх", "120,00 грн"),
+    ("Разом: 120,00 грн\nВсього: 120,00 грн", "120,00 грн"),
+    ("Разом: 120,00 грн\nВсього:\n120,00 грн", "120,00 грн"),
+    ("Разом: 120,00 грн\nУсього днів користування: 30", "120,00 грн"),
+    ("До сплати: 120,00 грн\nВсього позицій: 3", "120,00 грн"),
+    (
+        "До сплати: 120,00 грн\nВсього найменувань 1, на суму 120,00 грн",
+        "120,00 грн",
+    ),
+    ("До сплати: 120,00 грн\nДо сплати:", "120,00 грн"),
+    ("Показання лічильника: ???\nДо сплати: 120,00 грн", "120,00 грн"),
+    ("Спожито 12 м?\nДо сплати: 120,00 грн", "120,00 грн"),
+    ("Total due? 120.00 EUR", "120.00 EUR"),
+    ("Total due: 120.00 EUR. Questions?", "120.00 EUR"),
+    ("Amount due: -120.00 EUR\nTotal due: -120.00 EUR", "-120.00 EUR"),
+    ("Total due: -120.00 EUR", "-120.00 EUR"),
+    ("Do zapłaty:\n312,45 zł", "312,45 zł"),
+]
+
+
+def _d381_text(lines: str) -> str:
+    return f"INVENTED SUPPLY LTD\n{lines}\n{D381_DUE}"
+
+
+def _d381_bill(lines: str) -> bill_block.Bill:
+    found = bill_block.find({"format": "pdf", "text": _d381_text(lines)})
+    assert found is not None
+    return found
+
+
+@pytest.mark.parametrize("lines", D381_UNCERTAIN)
+def test_an_uncertain_total_is_not_shown_as_a_number(lines: str) -> None:
+    found = _d381_bill(lines)
+    assert found.total == ""
+    assert found.due == "03/03/2027"
+    for lang, words in bill_block.WORDS.items():
+        shown = bill_block.block([found], lang)
+        expected = f"{words[4]}: {words[3]} ({bill_block.UNCERTAIN_TOTAL[lang]})"
+        assert expected in shown.splitlines()
+
+
+@pytest.mark.parametrize("lines, total", D381_UNCHANGED)
+def test_similar_wording_keeps_a_certain_total(lines: str, total: str) -> None:
+    found = _d381_bill(lines)
+    assert found.total == total
+    shown = bill_block.block([found], "en")
+    assert bill_block.UNCERTAIN_TOTAL["en"] not in shown
+
+
+def test_uncertain_text_is_in_every_language_of_the_block() -> None:
+    assert set(bill_block.UNCERTAIN_TOTAL) == set(bill_block.WORDS)
+    bill = bill_block.Bill("", "03/03/2027")
+    assert "до сплати: не визначено (підсумок непевний)" in bill_block.block([bill], "uk")
+    assert "a pagar: no encontrado (el total es incierto)" in bill_block.block([bill], "es")
+    assert "to pay: not found (the total is uncertain)" in bill_block.block([bill], "xx")
+    other = bill_block.block([bill_block.Bill("1,00 грн", "")], "uk")
+    assert "строк оплати: не визначено" in other.splitlines()
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["Всього: " + "?" * 20_000, "Всього " * 5_000, "Total due: " + "net " * 5_000 + "1.00 EUR"],
+    ids=["masks", "summaries", "words"],
+)
+def test_long_lines_are_read_quickly(line: str) -> None:
+    start = time.process_time()
+    bill_block.from_text(_d381_text("Разом: 120,00 грн\n" + line))
+    assert time.process_time() - start < 10
