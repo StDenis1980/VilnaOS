@@ -19,7 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from gloxi import langid, number_check
+from gloxi import answer_numbers, langid, number_check
 from gloxi.tools import ToolOutcome
 
 # kinds of issue, as named in the task
@@ -487,10 +487,12 @@ def check(
     for issue in _made_up_ids(read, events, asked):
         issues.append(issue)
     if events and number_check.enabled():
-        num_result = number_check.check_numbers(
+        # Findings explained by a restated value (list length, ISO timestamp,
+        # clock time, unit conversion, share, duration, day count, a requested
+        # calculation or a list marker) are dropped by answer_numbers.
+        for finding in answer_numbers.check_numbers(
             shown, user_text=asked, outcomes=events, lang=language
-        )
-        for finding in num_result.findings:
+        ):
             issues.append(Issue(finding.kind, finding.raw))
     language_issue = _wrong_language(shown, language)
     if language_issue is not None:

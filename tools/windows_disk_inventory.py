@@ -55,6 +55,10 @@ the cloud, and warns that their content will not be copied:
 Only extended attributes and link targets are read, never file content.
 Exit code 1 also when any cloud-only warning was printed.
 
+With --details --json and VILNA_WINDOWS_COPY_PLAN=1 (off by default), the JSON
+also has a "details" section for tools/windows_copy_plan.py. Unlike the default
+output, this section contains file and user names and must be kept private.
+
 Stdlib only, no network, no root. Switched off unless
 VILNA_WINDOWS_DISK_INVENTORY=1.
 """
@@ -72,6 +76,7 @@ import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 sys.dont_write_bytecode = True
 
@@ -356,6 +361,7 @@ class Inventory:
     hiberfil: bool = False
     too_deep: int = 0
     cloud: CloudReport | None = None
+    details: Any = field(default=None, repr=False)
 
 
 def extension(name: str) -> str:
@@ -413,8 +419,31 @@ def walk(
     max_seconds: float = DEFAULT_MAX_SECONDS,
     clock=time.monotonic,
     cloud: bool = False,
+    details: bool = False,
 ) -> Inventory:
     inv = Inventory()
+    if details:
+        cloud = True
+        here = str(Path(__file__).resolve().parent)
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        try:
+            import windows_copy_plan
+        except ImportError as e:
+            raise RuntimeError("the copy plan module is not available") from e
+        inv.details = windows_copy_plan.Details(root)
+    det = inv.details
+
+    def note(
+        full: str,
+        kind: str,
+        size: int | None = None,
+        cloud_kind: str | None = None,
+        attributes: bool = False,
+    ) -> None:
+        if det is not None:
+            det.add(full, kind, size, cloud_kind, attributes)
+
     if cloud:
         inv.cloud = CloudReport()
     root_dev = os.lstat(root).st_dev
@@ -437,6 +466,7 @@ def walk(
             it = os.scandir(path)
         except OSError:
             inv.unreadable += 1
+            note(path, "unreadable")
             continue
         with it:
             while True:
@@ -446,6 +476,7 @@ def walk(
                     break
                 except OSError:
                     inv.unreadable += 1
+                    note(path, "unreadable")
                     break
                 inv.entries += 1
                 if inv.entries > max_entries:
@@ -460,24 +491,31 @@ def walk(
                     st = entry.stat(follow_symlinks=False)
                 except OSError:
                     inv.unreadable += 1
+                    note(entry.path, "unreadable")
                     continue
                 name = entry.name
                 lname = name.lower() if isinstance(name, str) else ""
                 mode = st.st_mode
                 if stat.S_ISLNK(mode):
                     inv.links += 1
+                    link_kind = "link"
                     if inv.cloud is not None:
                         stand_in, tag = unsupported_link_tag(entry.path)
                         if stand_in and tag is not None and is_cloud_tag(tag):
                             inv.cloud.unreadable_cloud_folders += 1
+                            link_kind = "cloud_link"
                         elif stand_in:
                             inv.cloud.unreadable_reparse_links += 1
+                            link_kind = "reparse"
+                    note(entry.path, link_kind)
                     continue
                 if stat.S_ISDIR(mode):
                     inv.folders += 1
                     if st.st_dev != root_dev:
                         inv.other_devices += 1
+                        note(entry.path, "other_device")
                         continue
+                    note(entry.path, "dir", attributes=True)
                     child = (*parts, lname)
                     if (
                         len(parts) == 1
@@ -487,6 +525,8 @@ def walk(
                     ):
                         profiles_seen.add(name)
                         inv.profiles += 1
+                        if det is not None:
+                            det.profile(name)
                     b = browser
                     if len(child) >= 3 and child[0] == "users":
                         for bname, rel in BROWSERS.items():
@@ -500,6 +540,7 @@ def walk(
                         inv.too_deep += 1
                         if "depth" not in inv.stopped:
                             inv.stopped.append("depth")
+                        note(entry.path, "too_deep")
                         continue
                     o = onedrive
                     if inv.cloud is not None:
@@ -508,9 +549,11 @@ def walk(
                     continue
                 if not stat.S_ISREG(mode):
                     inv.special += 1
+                    note(entry.path, "special")
                     continue
                 size = st.st_size
                 inv.categories[category_of(name)].add(size)
+                kind = None
                 if inv.cloud is not None:
                     kind = classify_cloud_file(entry.path, st, onedrive, inv.cloud)
                     if kind == "certain":
@@ -527,6 +570,7 @@ def walk(
                     inv.browsers[browser].add(size)
                 if steam:
                     inv.steam.add(size)
+                note(entry.path, "file", size, kind, True)
     return inv
 
 
@@ -653,6 +697,8 @@ def as_dict(inv: Inventory, root: Path, mountinfo: str = "/proc/self/mountinfo")
     }
     if inv.cloud is not None:
         d["cloud_only"] = cloud_dict(inv.cloud)
+    if inv.details is not None:
+        d["details"] = inv.details.as_dict()
     return d
 
 
@@ -763,6 +809,11 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
         default=DEFAULT_MAX_SECONDS,
     )
     parser.add_argument("--cloud-only", action="store_true")
+    parser.add_argument(
+        "--details",
+        action="store_true",
+        help="include private paths for a copy plan (--json and VILNA_WINDOWS_COPY_PLAN=1)",
+    )
     if not enabled(env) and not any(a in ("-h", "--help") for a in given):
         print(
             _("{d}: switched off. Set {flag}=1 to use it.").format(d=DOMAIN, flag=ENV_FLAG),
@@ -786,7 +837,28 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
         print(f"{DOMAIN}: " + _("PATH is not readable"), file=sys.stderr)
         return 2
     cloud = args.cloud_only or cloud_enabled(env)
-    inv = walk(root, args.max_entries, args.max_depth, args.max_seconds, cloud=cloud)
+    if args.details:
+        e = os.environ if env is None else env
+        on = e.get("VILNA_WINDOWS_COPY_PLAN", "").strip().lower() in ("1", "true", "yes", "on")
+        if not on or not args.json:
+            print(
+                f"{DOMAIN}: --details needs --json and VILNA_WINDOWS_COPY_PLAN=1",
+                file=sys.stderr,
+            )
+            return 2
+        try:
+            inv = walk(
+                root, args.max_entries, args.max_depth, args.max_seconds, cloud=True, details=True
+            )
+        except RuntimeError as err:
+            print(f"{DOMAIN}: {err}", file=sys.stderr)
+            return 2
+        print(
+            f"{DOMAIN}: the detailed inventory contains file and user names; keep it private",
+            file=sys.stderr,
+        )
+    else:
+        inv = walk(root, args.max_entries, args.max_depth, args.max_seconds, cloud=cloud)
     d = as_dict(inv, root)
     print(json.dumps(d, indent=2, ensure_ascii=True) if args.json else render(d))
     if inv.stopped or inv.hiberfil:

@@ -132,6 +132,6 @@ def test_gloxi_does_not_ask_the_model():
     assert not local.requests
 
 
-@pytest.mark.parametrize("text", ["", "\x00‮" * 500, "не " * 20000, "delete " * 20000])
+@pytest.mark.parametrize("text", ["", "\x00\u202e" * 500, "не " * 20000, "delete " * 20000])
 def test_hostile_input_does_not_raise_or_hang(text):
     dg.answer(text)

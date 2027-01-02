@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Help uk/en/es for dictation, "Erase everything" and the clock with Windows (D334).
 
-The help changes themselves are a proposal (a unified diff in the delivery),
-so the checks of the new help text are strict xfails while the proposal is not
-applied, and must pass once it is. The checks of the code that the help
-describes always run: if the code changes, the help has to be looked at again.
+The help text is part of the repository, so its checks always run. The checks
+of the code that the help describes run as well: if the code changes, the help
+has to be looked at again.
 
 Run from the repository root:
     python3 -m pytest -q tools/test_help_d334.py
@@ -113,18 +112,6 @@ def _sections(text: str) -> dict[str, str]:
 
 def _section(lang: str, topic: str) -> str | None:
     return _sections(_read(DOCS[lang])).get(HEADINGS[topic][lang])
-
-
-def _proposed_applied() -> bool:
-    """True when the proposed dictation section is in all three help files."""
-    return all(_section(lang, "dictation") is not None for lang in LANGS)
-
-
-NOT_APPLIED = pytest.mark.xfail(
-    not _proposed_applied(),
-    strict=True,
-    reason="the D334 help proposal is not applied",
-)
 
 
 def _run(args: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -298,7 +285,6 @@ def test_help_parity_passes_when_enforced() -> None:
     assert run.returncode == 0, run.stdout + run.stderr
 
 
-@NOT_APPLIED
 @pytest.mark.parametrize("lang", LANGS)
 def test_help_dictation_section_exists_once(lang: str) -> None:
     text = _read(DOCS[lang])
@@ -307,7 +293,6 @@ def test_help_dictation_section_exists_once(lang: str) -> None:
     assert count == 1
 
 
-@NOT_APPLIED
 @pytest.mark.parametrize("topic", ("dictation", "erase"))
 @pytest.mark.parametrize("lang", LANGS)
 def test_help_section_has_the_proposed_words(lang: str, topic: str) -> None:
@@ -336,7 +321,6 @@ def test_help_index_matches_documents() -> None:
     assert run.returncode == 0, run.stdout + run.stderr
 
 
-@NOT_APPLIED
 def test_help_code_tokens_are_the_same_in_all_languages() -> None:
     tick = "\u0060"
     tokens = {

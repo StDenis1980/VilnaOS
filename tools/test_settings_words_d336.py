@@ -163,7 +163,7 @@ GNOME = {
             ),
         ),
         "fr": (
-            "Éc­rans",
+            "Éc\u00adrans",
             (
                 "Utiliser le mode nuit et choisir la façon dont seront utilisés les moniteurs et "
                 "projecteurs"
@@ -317,7 +317,7 @@ GNOME = {
             "Trackpad;Zeiger;Mauszeiger;Klick;Doppelklick;Maustaste;Trackball;Bildlauf;",
         ),
         "fr": (
-            "Sou­ris et pavé tac­tile",
+            "Sou\u00adris et pavé tac\u00adtile",
             "Modifier la sensibilité du pavé tactile et choisir entre droitier ou gaucher",
             "Pavé;Tactile;Pointeur;Clic;Frappe;Double;Bouton;Boule;Défilement;",
         ),

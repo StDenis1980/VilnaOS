@@ -231,6 +231,24 @@ UNCLEAR = {
     "pt": "A fotografia está desfocada e os números podem estar errados: é melhor repeti-la",
 }  # fmt: skip
 
+UNCERTAIN_TOTAL = {
+    "uk": "підсумок непевний",
+    "en": "the total is uncertain",
+    "es": "el total es incierto",
+    "pl": "suma jest niepewna",
+    "de": "der Gesamtbetrag ist unsicher",
+    "fr": "le total est incertain",
+    "it": "il totale è incerto",
+    "ro": "totalul este incert",
+    "cs": "celková částka je nejistá",
+    "lt": "bendra suma neaiški",
+    "ca": "el total és incert",
+    "ca@valencia": "el total és incert",
+    "gl": "o total é incerto",
+    "eu": "guztirakoa ez da ziurra",
+    "pt": "o total é incerto",
+}
+
 # For the model, after the document: English, as the rest of the tool text.
 ASK_SHORT = (
     "Gloxi itself shows the person the amount to pay and the due date from this document "
@@ -843,6 +861,188 @@ def _fallback_before_tax(lines: list[str], totals: list[str]) -> bool:
     return _tax_added(lines) and not _tax_inside(lines)
 
 
+# --- D381: a total that is still uncertain ------------------------------------
+# The shown sum itself is named as a sum before tax.
+_PRETAX_STRICT = re.compile(
+    r"(?<!\w)(?:excl(?:uding|usive)?\.?\s+(?:of\s+)?(?:vat|tax(?:es)?)"
+    r"|before\s+(?:vat|tax(?:es)?)|plus\s+(?:vat|tax(?:es)?)|плюс\s+пдв|más\s+iva"
+    r"|netto|нето|нетто|neto|net|ohne\s+(?:mwst|steuer)|hors\s+taxes?"
+    r"|antes\s+de\s+iva|iva\s+esclusa|esclusa\s+iva)(?!\w)",
+    re.IGNORECASE,
+)
+_PRETAX_WITHOUT = re.compile(
+    r"(?<!\w)(?:без\s+(?:пдв|податку|податків)|sin\s+(?:iva|impuestos)|bez\s+(?:vat|podatku)"
+    r"|without\s+(?:vat|tax(?:es)?)|sem\s+iva)(?!\w)",
+    re.IGNORECASE,
+)
+_PLUS_TAX = re.compile(r"[\s(,]*[+]\s*(?:vat|iva|пдв)(?!\w)", re.IGNORECASE)
+_MASKS = "?\ufffd■□"
+_UA_SUMMARY_WORD = re.compile(r"^[\s|┃]*([^\s:|=–—]+)(.*)$", re.DOTALL)
+_SUMMARY_SEPARATOR = re.compile(r"^\s*(?:[:|=–—-]|$)")
+
+
+def _digits(value: str) -> str:
+    return re.sub(r"\D", "", value)
+
+
+def _summary_rest(line: str) -> str | None:
+    """What follows a Ukrainian summary label ("Всього", "Усього"), else None."""
+    m = _UA_SUMMARY_WORD.match(line)
+    if not m:
+        return None
+    word, rest = m.groups()
+    if not 5 <= len(word) <= 7:
+        return None
+    folded = _fold_label(word)
+    low = _fold_label(rest)
+    has_sum_words = "на суму" in low
+    exact = folded in ("всього", "усього")
+    near = (
+        not exact
+        and (has_sum_words or rest.lstrip().startswith(":"))
+        and folded.startswith(("в", "у"))
+        and (_within(folded, "всього", 1) or _within(folded, "усього", 1))
+    )
+    if not (exact or near):
+        return None
+    if not has_sum_words and any(cue in low for cue in _TOTAL):
+        return None  # "Всього до сплати" is read as a total line itself
+    stripped = rest.lstrip()
+    starts_amount = bool(stripped) and (
+        stripped[0].isdigit()
+        or stripped[0] in _MASKS + "€$£₴"
+        or _ocr_piece(stripped.split(maxsplit=1)[0])
+    )
+    if _SUMMARY_SEPARATOR.match(rest) or has_sum_words or starts_amount:
+        return rest
+    return None
+
+
+def _summary_contradicts(lines: list[str], total: str, fallback: bool) -> bool:
+    for at, line in enumerate(lines):
+        rest = _summary_rest(line)
+        if rest is None:
+            continue
+        count = re.search(r"на\s+суму", rest, re.IGNORECASE)
+        if count:
+            rest = rest[count.end() :]  # the item count before it is not an amount
+        hits = _clean_money(rest)
+        if not hits and not rest.strip(" \t:|=–—-") and at + 1 < len(lines):
+            nxt = lines[at + 1]
+            if _MONEY.fullmatch(nxt) or _damaged_sum(nxt) or any(c in _MASKS for c in nxt):
+                rest = nxt
+                hits = _clean_money(nxt)
+        bad = _damaged_sum(rest) or any(c in _MASKS for c in rest)
+        if fallback:
+            if bad or not hits or _digits(hits[0]) != _digits(total):
+                return True
+        elif count and (bad or not hits):
+            # Another final line of the invoice is unreadable.
+            return True
+    return False
+
+
+def _bare_rest(line: str) -> str | None:
+    label, colon, rest = line.partition(":")
+    if not colon:
+        parts = re.split(r"\s+[\-–—]\s+|\s+(?=[\d€$£₴])", line, maxsplit=1)
+        if len(parts) == 2:
+            label, rest = parts
+        else:
+            rest = ""
+    return rest if _BARE_TOTAL.match(label) else None
+
+
+def _amount_occurrences(lines: list[str], total: str) -> list[tuple[str, str, str]]:
+    """(before, amount, after) for each total line that gives the shown total."""
+    found: list[tuple[str, str, str]] = []
+    cues = (*_TOTAL, *_TOTAL_LOOSE)
+    same = _digits(total)
+    for at, line in enumerate(lines):
+        low = line.lower()
+        present = [cue for cue in cues if cue in low]
+        bare = _bare_rest(line)
+        nxt = lines[at + 1] if at + 1 < len(lines) else ""
+        if present:
+            start = min(min(low.rfind(cue) + len(cue) for cue in present), len(line))
+            area = line[start:]
+            if not any(_digits(m.group()) == same for m in _MONEY.finditer(area)):
+                if _MONEY.fullmatch(nxt) and _digits(nxt) == same:
+                    found.append((area + " ", nxt, ""))
+                    continue
+                for m in _MONEY.finditer(line[:start]):
+                    if _digits(m.group()) == same:
+                        label_at = min(low.find(cue) for cue in present)
+                        between = line[m.end() : label_at].strip(" \t(,:–—-")
+                        found.append(("", m.group(), area))
+                        if _PRETAX_STRICT.fullmatch(between) or _PRETAX_WITHOUT.fullmatch(between):
+                            found.append(("", m.group(), " " + between))
+                continue
+        elif bare is not None:
+            area = bare if bare.strip() else nxt
+        else:
+            continue
+        for m in _MONEY.finditer(area):
+            if _digits(m.group()) == same:
+                found.append((area[: m.start()], m.group(), area[m.end() :]))
+                break
+    return found
+
+
+def _qualifier(pattern: re.Pattern[str], before: str, after: str) -> bool:
+    trim = " \t(,:–—-"
+    pre = pattern.match(before.lstrip(trim))
+    if pre:
+        tail = before.lstrip(trim)[pre.end() :].strip(" \t),:–—-")
+        if not tail or re.fullmatch(rf"{_CURRENCY}\s?[-−]?", tail, re.IGNORECASE):
+            return True
+    end = after.lstrip()
+    if end.startswith(("(", ",")):
+        end = end[1:].lstrip()
+    return pattern.match(end) is not None
+
+
+def _masked(before: str, after: str) -> bool:
+    """Whether a mask stands right next to the amount, as an unread digit does."""
+    if after and after[0] in _MASKS:
+        return True
+    prev = before.rstrip()
+    if not prev or prev[-1] not in _MASKS:
+        return False
+    if prev == "?" and before != prev:
+        return False  # "Total due? 120.00 EUR": punctuation of the label
+    token = prev.split()[-1]
+    if before == prev:
+        return True  # attached to the amount
+    return all(c in _MASKS for c in token) or any(c.isdigit() or c in "€$£₴" for c in token)
+
+
+def _uncertain(lines: list[str], total: str, fallback: bool, damaged: bool) -> bool:
+    if not total:
+        return False
+    if damaged and not fallback:
+        return True
+    signs: set[bool] = set()
+    for before, money, after in _amount_occurrences(lines, total):
+        if _masked(before, after) or _PLUS_TAX.match(after):
+            return True
+        signs.add(money.lstrip().startswith(("-", "−")))
+        if _qualifier(_PRETAX_STRICT, before, after):
+            return True
+        if _qualifier(_PRETAX_WITHOUT, before, after):
+            # "Без ПДВ" alone may mean an exempt seller; another tax says otherwise.
+            others = []
+            for line in lines:
+                rest = _PRETAX_WITHOUT.sub(" ", line)
+                if rest == line or _TAX_WORDS.search(rest):
+                    others.append(rest)
+            if _tax_added(others) or _sum_with_tax_named(lines):
+                return True
+    if len(signs) > 1:
+        return True
+    return _summary_contradicts(lines, total, fallback)
+
+
 # A very long run of spaces makes some patterns slow; a few say as much.
 _LONG_GAP = re.compile(r"(\s{8})\s+")
 
@@ -852,6 +1052,7 @@ def from_text(text: str) -> Bill | None:
     lines = [_LONG_GAP.sub(r"\1", line.strip()) for line in text.splitlines() if line.strip()]
     # Sums that disagree leave the total out; the loose words do not settle them.
     totals, damaged = _total_lines(lines)
+    primary = bool(totals)
     labelled = any(cue in line.lower() for line in lines for cue in _TOTAL)
     if not totals and (damaged or labelled or _damaged_total_lines(lines)):
         # The total line is there, but damaged or unread: not a sum before tax.
@@ -861,12 +1062,20 @@ def from_text(text: str) -> Bill | None:
         if _fallback_before_tax(lines, totals):
             # The bill shows a tax added or a sum with the tax: not this sum.
             totals = []
+    fallback = not primary
     total = totals[0] if len(totals) == 1 else ""
+    if total and _uncertain(lines, total, fallback, damaged):
+        total = ""
     dues = _due_values(lines)
     due = dues[0] if len(dues) == 1 else ""
     if not (total or due):
         return None
     return Bill(total, due, _sender(lines), _subject(lines))
+
+
+def _unknown_total(lang: str, unknown: str) -> str:
+    note = UNCERTAIN_TOTAL.get(lang, UNCERTAIN_TOTAL["en"])
+    return f"{unknown} ({note})"
 
 
 def block(bills: list[Bill], lang: str = "en") -> str:
@@ -880,7 +1089,7 @@ def block(bills: list[Bill], lang: str = "en") -> str:
             f"{heading}:",
             f"{sender}: {bill.sender or unknown}",
             f"{subject}: {bill.subject or unknown}",
-            f"{total}: {bill.total or unknown}",
+            f"{total}: {bill.total or _unknown_total(lang, unknown)}",
             f"{due}: {bill.due or unknown}",
         ]
         if bill.unread:

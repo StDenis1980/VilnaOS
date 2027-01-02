@@ -10,6 +10,8 @@ back. It never holds arguments, results, file names the person did not see in
 that sentence, or the text of emails.
 
 Off until measured: ``[tools] action_log`` or ``GLOXI_ACTION_LOG``.
+With ``GLOXI_ACTION_LOG_MASK=1``, emails, phones, IBANs and card numbers are
+masked in the reason before writing. Existing entries are read unchanged.
 """
 
 from __future__ import annotations
@@ -26,6 +28,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from gloxi import actionlog_mask
 
 KEEP = 200
 MAX_WHAT = 200
@@ -89,7 +93,11 @@ class ActionLog:
             "t": round(self.clock()),
             "program": program[:40],
             "op": operation[:60],
-            "what": " ".join(reason.split())[:MAX_WHAT],
+            "what": (
+                actionlog_mask.stored_reason(reason, MAX_WHAT)
+                if actionlog_mask.enabled()
+                else " ".join(reason.split())[:MAX_WHAT]
+            ),
             "id": action_id[:64],
             "undo": undoable,
         }

@@ -86,8 +86,17 @@ NOT_A_CHECK: dict[str, str] = {
         "checks recorded zypper download output (#1098), no unit calls it yet; "
         "ci.yml runs tools/test_zypper_download_report.py"
     ),
+    "tools/contributor_check.py": (
+        "a read-only check of the programs needed for development, "
+        "off unless VILNA_CONTRIBUTOR_CHECK=1; "
+        "tools/test_contributor_check.py tests it in ci.yml"
+    ),
     "tools/metered_update.py": (
         "the decision rule for updates on a metered connection (#873), no unit calls it yet; ci.yml runs tools/test_metered_update_d352.py"
+    ),
+    "tools/update_wait_notice.py": (
+        "plain-language reminders about paused updates (#881), off unless "
+        "VILNA_UPDATE_WAIT_NOTICE=1; ci.yml runs tools/test_update_wait_notice_d391.py"
     ),
     "tools/check_mime_defaults.py": (
         "off unless VILNA_CHECK_MIME_DEFAULTS=1; the image still has types without a default, so ci.yml runs only tools/test_check_mime_defaults.py for now"
@@ -192,6 +201,10 @@ NOT_A_CHECK: dict[str, str] = {
     ),
     "tools/tester_selfcheck.py": (
         "an interactive checklist for alpha testers; its tests run in ci.yml"
+    ),
+    "tools/check_device_access.py": (
+        "checks saved device fixtures and is off unless VILNA_CHECK_DEVICE_ACCESS=1; "
+        "ci.yml runs tools/test_check_device_access.py"
     ),
     "tools/check_crisis_lines.py": (
         "it asks for a language on every line, which gloxi/src/gloxi/data/crisis_lines.toml gives only where it differs; off unless VILNA_CHECK_CRISIS_LINES=1; tools/test_check_crisis_lines.py tests it in ci.yml"
@@ -352,6 +365,10 @@ NOT_A_CHECK: dict[str, str] = {
     ),
     "tools/windows_disk_inventory.py": (
         "it reads a mounted Windows disk, which a CI runner does not have; tools/test_windows_disk_inventory.py tests it in ci.yml"
+    ),
+    "tools/windows_copy_plan.py": (
+        "it plans copying from a saved Windows disk inventory, off unless enabled; "
+        "tools/test_windows_copy_plan_d395.py tests it in ci.yml"
     ),
     "tools/snapshot_policy.py": (
         "it checks snapper config files and a listing a person supplies; tools/test_snapshot_policy.py tests it in ci.yml"
