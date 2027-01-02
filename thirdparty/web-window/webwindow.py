@@ -57,6 +57,11 @@ def opens_outside(uri: str, hosts: list[str]) -> bool:
     return not belongs(host, hosts) and not belongs(host, SIGN_IN_HOSTS)
 
 
+def loadable(uri: str) -> bool:
+    """Whether WebKit can open this address; app links (intent:, youversion:) it cannot."""
+    return uri.partition(":")[0].lower() in ("http", "https", "about", "blob", "data")
+
+
 def translate(strings: dict, languages: list[str], text: str) -> str:
     """The first of the person's languages that has text; English otherwise."""
     for language in languages:
@@ -121,7 +126,15 @@ def run(argv: list[str]) -> int:
         view.connect("ready-to-show", lambda *_args: window.present())
         view.connect("close", lambda *_args: window.close())
         view.connect("create", popup)
+        view.connect("decide-policy", decide_response)
         return view
+
+    def decide_response(view, decision, kind):
+        """A file the window cannot show is saved to Downloads."""
+        if kind != WebKit.PolicyDecisionType.RESPONSE or decision.is_mime_type_supported():
+            return False
+        decision.download()
+        return True
 
     def build(app):
         if app.get_windows():
@@ -139,13 +152,16 @@ def run(argv: list[str]) -> int:
 
         def decide(view, decision, kind):
             if kind == WebKit.PolicyDecisionType.RESPONSE:
-                return False
+                return decide_response(view, decision, kind)
             action = decision.get_navigation_action()
             uri = action.get_request().get_uri()
             clicked = action.get_navigation_type() == WebKit.NavigationType.LINK_CLICKED
             if clicked and opens_outside(uri, site["hosts"]):
                 decision.ignore()
                 external(uri, view.get_root())
+                return True
+            if not loadable(uri):
+                decision.ignore()  # not a network problem: stay on the page
                 return True
             return False
 

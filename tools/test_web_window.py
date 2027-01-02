@@ -43,6 +43,11 @@ class LinksTest(unittest.TestCase):
         ):
             self.assertTrue(webwindow.opens_outside(uri, BIBLE), uri)
 
+    def test_app_links_are_not_loaded_as_pages(self):
+        self.assertTrue(webwindow.loadable("https://www.bible.com/"))
+        for uri in ("intent://open#Intent;end", "youversion://bible", "mailto:help@example.org"):
+            self.assertFalse(webwindow.loadable(uri), uri)
+
     def test_the_start_address_must_be_https_on_the_site(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "site.json"
