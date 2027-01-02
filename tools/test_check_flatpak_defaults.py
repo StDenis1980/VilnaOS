@@ -1187,7 +1187,7 @@ class RealRepo(unittest.TestCase):
     def test_no_errors_on_the_repo(self) -> None:
         problems, count = cf.check_files(ROOT, cf.tracked_files(ROOT))
         self.assertEqual(errors(problems), [])
-        self.assertEqual(count, 16)  # +3 manifests: Antigravity, Kiro, Warp; +2: Lumo, Mistral Vibe
+        self.assertEqual(count, 18)  # +3: Antigravity, Kiro, Warp; +2: Lumo, Mistral Vibe; +2: web windows
 
     def test_main_on_the_repo(self) -> None:
         out, err = io.StringIO(), io.StringIO()
