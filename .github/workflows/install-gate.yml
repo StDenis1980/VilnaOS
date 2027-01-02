@@ -5,9 +5,8 @@
 name: Install check with Secure Boot
 
 on:
-  schedule:
-    # As the nightly image check: Sunday to Thursday, nothing on Shabbat.
-    - cron: "47 19 * * 0-4"
+  # Nightly from nightly-qemu.yml, whose "promote" waits for it.
+  workflow_call:
   workflow_dispatch:
     inputs:
       channel:
@@ -19,7 +18,8 @@ on:
     paths: [".github/workflows/install-gate.yml", "image/tools/install_gate.py", "image/tests/install-guest.sh", "image/tests/install_plan.py"]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  # Its own prefix: when called, github.workflow is the caller's name.
+  group: install-gate-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: false
 
 permissions:
@@ -33,11 +33,13 @@ env:
   # The test channel unless "stable" is asked for by hand: a broken image is
   # then seen before it is promoted.
   IMAGES_URL: https://download.opensuse.org/repositories/home:/StDenis1980:/vilna${{ inputs.channel != 'stable' && ':/test' || '' }}/images
+  TEST_PROJECT: home:StDenis1980:vilna:test
 
 jobs:
   install-secure-boot:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # Up to 60 minutes of waiting for OBS, then about 30 of the check.
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +52,18 @@ jobs:
         run: |
           python3 tools/ci_apt.py --no-install-recommends qemu-system-x86 qemu-utils ovmf swtpm mtools dosfstools
           sudo chmod 0666 /dev/kvm || echo "::warning::no /dev/kvm"
+      - name: Note the sources of the test channel
+        # Before the ISO is downloaded, and only once the images are published:
+        # "promote" compares them with what the test channel has then. While
+        # OBS still builds, the check runs all the same but cannot promote.
+        if: inputs.channel != 'stable'
+        env:
+          WAIT: ${{ github.event_name == 'pull_request' && '0' || '60' }}
+        run: |
+          if ! python3 image/tools/promote_channel.py sources --project "$TEST_PROJECT" --images --wait "$WAIT" >sources.json; then
+            rm sources.json
+            echo "::warning::the test channel is not ready: this run cannot promote"
+          fi
       - name: Download the newest ISO
         run: |
           echo "images from $IMAGES_URL"
@@ -57,7 +71,10 @@ jobs:
           sum=$(curl -fsSL --retry 5 "$IMAGES_URL/iso/Vilna-Live.x86_64.iso.sha256" | awk '{print $1}')
           echo "$sum  vilna-live.iso" | sha256sum -c -
       - name: Install it and start what was installed
-        run: python3 image/tools/install_gate.py --iso vilna-live.iso --out install-out
+        run: |
+          sources=()
+          [ ! -f sources.json ] || sources=(--sources sources.json)
+          python3 image/tools/install_gate.py --iso vilna-live.iso --out install-out "${sources[@]}"
       - name: Show what the guest said
         if: always()
         run: |

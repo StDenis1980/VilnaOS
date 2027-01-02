@@ -4,7 +4,9 @@
 # "update-gate" takes the installed disk image through dup and rollback
 # (image/docs/update-gate.md). "promote" then copies the tested packages from
 # the test channel to the stable one; it runs only on main and only after a
-# green gate, and it is the only regular way into the stable channel.
+# green gate and a green "install-check" (the ISO installed and started with
+# Secure Boot on, install-gate.yml), and it is the only regular way into the
+# stable channel.
 name: Nightly image check
 
 on:
@@ -121,8 +123,13 @@ jobs:
             gate-out/qemu-command.txt
           retention-days: 14
 
+  install-check:
+    # A pull request that changes the check runs install-gate.yml itself.
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/install-gate.yml
+
   promote:
-    needs: update-gate
+    needs: [update-gate, install-check]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.OBS_USER != ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -171,9 +178,14 @@ jobs:
         with:
           name: update-gate
           path: gate-out
+      - uses: actions/download-artifact@v4
+        with:
+          name: install-gate
+          path: install-out
       - name: Copy the tested packages to the stable channel
         run: >
           python3 image/tools/promote_channel.py promote --result gate-out/gate-result.json
+          --result install-out/install-result.json
           --test "$TEST_PROJECT" --stable "$STABLE_PROJECT" --wait 45 --yes
       - name: Apply the project settings to the stable channel
         env:

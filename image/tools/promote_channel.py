@@ -5,12 +5,14 @@
 Channels are two OBS projects: ``--test`` (everything from ``main`` lands
 here) and ``--stable`` (what people's ``transactional-update dup`` reads).
 ``update_gate.py`` runs the update on the test channel in a VM and writes
-``gate-result.json``. This tool refuses to promote unless that file says PASS,
-is fresh, and describes exactly the sources that the test project has now.
+``gate-result.json``; ``install_gate.py`` installs its newest ISO with Secure
+Boot on and writes ``install-result.json``. This tool refuses to promote unless
+every result it is given says PASS, is fresh, and describes exactly the sources
+that the test project has now.
 
     promote_channel.py sources --project home:X:vilna:test > sources.json
     promote_channel.py promote --result gate-out/gate-result.json \\
-        --test home:X:vilna:test --stable home:X:vilna            # dry run
+        [--result install-out/install-result.json] --test home:X:vilna:test --stable home:X:vilna            # dry run
     promote_channel.py promote ... --yes                          # does it
 
 Both commands read OBS through its public API, without credentials, and both
@@ -39,6 +41,8 @@ from pathlib import Path
 API = "https://api.opensuse.org/public"
 # The repository that people update from; images are not part of an update.
 REPOSITORY = "openSUSE_Tumbleweed"
+# Where the ISO and the disk image are built; only a check of an ISO needs it.
+IMAGES = "images"
 # Package results that leave the published repository as the sources say.
 BUILT = {"succeeded", "disabled", "excluded"}
 POLL_SECONDS = 300
@@ -59,11 +63,11 @@ def check_result(result: dict, current: dict[str, str], now: datetime, max_age_h
         raise Refused(f"the gate did not pass: {result.get('reason', 'no reason given')}")
     tested = result.get("sources")
     if not tested:
-        raise Refused("gate-result.json has no sources: run update_gate.py with --sources")
+        raise Refused("the result has no sources: run the check with --sources")
     try:
         finished = datetime.fromisoformat(result["finished"])
     except (KeyError, ValueError):
-        raise Refused("gate-result.json has no valid finish time") from None
+        raise Refused("the result has no valid finish time") from None
     if finished.tzinfo is None:
         finished = finished.replace(tzinfo=timezone.utc)
     if now - finished > timedelta(hours=max_age_hours):
@@ -79,19 +83,19 @@ def check_result(result: dict, current: dict[str, str], now: datetime, max_age_h
     return sorted(current)
 
 
-def check_ready(results_xml: str) -> None:
+def check_ready(results_xml: str, repository: str = REPOSITORY) -> None:
     """Raise ``Refused`` unless the project is fully built and published.
 
     ``results_xml`` is the answer of ``/build/<project>/_result``. While OBS
     builds, or when a package fails, the repository still holds the older
     binary, so a gate run would test something else than the sources.
     """
-    results = [r for r in ET.fromstring(results_xml).findall("result") if r.get("repository") == REPOSITORY]
+    results = [r for r in ET.fromstring(results_xml).findall("result") if r.get("repository") == repository]
     if not results:
-        raise Refused(f"no build results for the repository {REPOSITORY}")
+        raise Refused(f"no build results for the repository {repository}")
     for r in results:
         if r.get("state") != "published" or r.get("dirty") == "true":
-            raise Refused(f"the repository is not published yet (state {r.get('state')})")
+            raise Refused(f"the repository {repository} is not published yet (state {r.get('state')})")
         bad = sorted(f"{s.get('package')} ({s.get('code')})" for s in r.findall("status") if s.get("code") not in BUILT)
         if bad:
             raise Refused("packages are not built: " + ", ".join(bad))
@@ -129,7 +133,7 @@ def project_sources(project: str) -> dict[str, dict[str, str]]:
     return parse_sources(fetch(f"/source/{project}?view=info"))
 
 
-def ready_sources(project: str, wait_minutes: float = 0) -> dict[str, dict[str, str]]:
+def ready_sources(project: str, wait_minutes: float = 0, images: bool = False) -> dict[str, dict[str, str]]:
     """The sources of a fully built project; while it is not one, ask again.
 
     Waiting never lowers the bar: after ``wait_minutes`` the refusal stands.
@@ -137,7 +141,10 @@ def ready_sources(project: str, wait_minutes: float = 0) -> dict[str, dict[str, 
     deadline = time.monotonic() + wait_minutes * 60
     while True:
         try:
-            check_ready(fetch(f"/build/{project}/_result"))
+            results = fetch(f"/build/{project}/_result")
+            check_ready(results)
+            if images:
+                check_ready(results, IMAGES)
             return project_sources(project)
         except (Refused, OSError) as e:
             if time.monotonic() >= deadline:
@@ -172,9 +179,14 @@ def copy_held(test_project: str, stable_project: str, test: dict[str, dict[str, 
 
 
 def promote(args: argparse.Namespace) -> None:
-    result = json.loads(args.result.read_text())
+    results = [(path.name, json.loads(path.read_text())) for path in args.result]
     test = ready_sources(args.test, args.wait)
-    check_result(result, {p: e["srcmd5"] for p, e in test.items()}, datetime.now(timezone.utc), args.max_age_hours)
+    current = {p: e["srcmd5"] for p, e in test.items()}
+    for name, result in results:
+        try:
+            check_result(result, current, datetime.now(timezone.utc), args.max_age_hours)
+        except Refused as e:
+            raise Refused(f"{name}: {e}") from None
     packages = outdated(test, project_sources(args.stable))
     if not packages:
         print("nothing to promote: the stable project has the same files")
@@ -191,9 +203,10 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sources", help="print {package: srcmd5} of a fully built project as JSON")
     s.add_argument("--project", required=True)
+    s.add_argument("--images", action="store_true", help="the images must be built and published too")
     s.add_argument("--wait", type=float, default=0, help="minutes to wait for a build to finish")
     g = sub.add_parser("promote", help="copy the tested packages to the stable project")
-    g.add_argument("--result", type=Path, required=True)
+    g.add_argument("--result", type=Path, action="append", required=True, help="a check's result; repeatable")
     g.add_argument("--test", required=True)
     g.add_argument("--stable", required=True)
     g.add_argument("--max-age-hours", type=float, default=36)
@@ -203,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.cmd == "sources":
-            found = ready_sources(args.project, args.wait)
+            found = ready_sources(args.project, args.wait, args.images)
             json.dump({p: e["srcmd5"] for p, e in found.items()}, sys.stdout, indent=2, sort_keys=True)
             print()
         else:

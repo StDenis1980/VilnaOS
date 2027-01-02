@@ -4,8 +4,10 @@
 
 import contextlib
 import io
+import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -124,6 +126,25 @@ class Channels(unittest.TestCase):
                     results(dirty='dirty="true"'), "<resultlist/>"):
             with self.assertRaises(pc.Refused):
                 pc.check_ready(bad)
+
+    def test_a_check_of_the_iso_also_waits_for_the_images(self):
+        with self.assertRaisesRegex(pc.Refused, "images"):
+            pc.check_ready(results(), pc.IMAGES)
+
+    def test_one_failed_check_of_two_blocks_the_promotion(self):
+        entry = {"a": {"rev": "1", "srcmd5": "1", "verifymd5": "1"}}
+        now = datetime.now(timezone.utc).isoformat()
+        green = result(finished=now, sources={"a": "1"})
+        with tempfile.TemporaryDirectory() as tmp:
+            gate, install = Path(tmp) / "gate-result.json", Path(tmp) / "install-result.json"
+            gate.write_text(json.dumps(green))
+            install.write_text(json.dumps(green | {"verdict": "FAIL"}))
+            argv = ["promote", "--result", str(gate), "--result", str(install), "--test", "t", "--stable", "s"]
+            with mock.patch.object(pc, "ready_sources", lambda *a: entry), \
+                    mock.patch.object(pc, "project_sources", lambda project: entry):
+                self.assertEqual(pc.main(argv), 1)
+                install.write_text(json.dumps(green))
+                self.assertEqual(pc.main(argv), 0)
 
     def test_copies_only_what_differs_by_content_not_by_history(self):
         test = {p: {"rev": "1", "srcmd5": "t" + p, "verifymd5": v} for p, v in (("same", "1"), ("new", "2"), ("changed", "3"))}
