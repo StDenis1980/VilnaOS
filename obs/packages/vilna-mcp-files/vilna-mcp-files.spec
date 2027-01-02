@@ -21,6 +21,8 @@ BuildRequires:  %{python_module Pillow}
 BuildRequires:  %{python_module numpy}
 BuildRequires:  %{python_module pip}
 BuildRequires:  %{python_module pytest >= 8}
+# word_index.py and its tests need it; python313-base does not have it.
+BuildRequires:  %{python_module sqlite3}
 BuildRequires:  %{python_module wheel}
 BuildRequires:  fdupes
 BuildRequires:  python-rpm-macros
