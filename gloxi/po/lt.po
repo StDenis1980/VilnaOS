@@ -1056,6 +1056,10 @@ msgid "an e-mail address"
 msgstr "el. pašto adresas"
 
 #: src/gloxi/gui/cards.py
+msgid "A file with this name already exists."
+msgstr "Failas tokiu pavadinimu jau yra."
+
+#: src/gloxi/gui/cards.py
 msgid "Action"
 msgstr "Veiksmas"
 
@@ -1109,8 +1113,32 @@ msgid "The content {what}."
 msgstr "Turinys {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The file was changed while you were being asked, so nothing was written."
+msgstr "Kol buvo klausiama, failas pasikeitė, todėl nieko neįrašyta."
+
+#: src/gloxi/gui/cards.py
 msgid "The question could not be shown"
 msgstr "Nepavyko parodyti klausimo"
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such file."
+msgstr "Tokio failo nėra."
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such folder."
+msgstr "Tokio aplanko nėra."
+
+#: src/gloxi/gui/cards.py
+msgid "This file is read-only."
+msgstr "Šis failas skirtas tik skaityti."
+
+#: src/gloxi/gui/cards.py
+msgid "This is not a text file."
+msgstr "Tai ne tekstinis failas."
+
+#: src/gloxi/gui/cards.py
+msgid "This is outside the allowed folders."
+msgstr "Tai už leidžiamų aplankų ribų."
 
 #: src/gloxi/gui/cards.py
 msgid "What do I have today?"

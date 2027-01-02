@@ -334,7 +334,10 @@ class ToolOutcome:
                 why = self.message
             return _("{what} (denied: {message})").format(what=what, message=why)
         if self.status != "done":
-            return _("{what} (error: {message})").format(what=what, message=self.message)
+            from gloxi.gui.cards import translated
+
+            why = translated(self.message) or self.message
+            return _("{what} (error: {message})").format(what=what, message=why)
         if self.warnings:
             return _("{what} (done; warning: the content {warnings})").format(
                 what=what, warnings="; ".join(self.warnings)

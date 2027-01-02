@@ -1056,6 +1056,10 @@ msgid "an e-mail address"
 msgstr "e-mailová adresa"
 
 #: src/gloxi/gui/cards.py
+msgid "A file with this name already exists."
+msgstr "Soubor s tímto názvem už existuje."
+
+#: src/gloxi/gui/cards.py
 msgid "Action"
 msgstr "Akce"
 
@@ -1109,8 +1113,32 @@ msgid "The content {what}."
 msgstr "Obsah {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The file was changed while you were being asked, so nothing was written."
+msgstr "Soubor se během dotazu změnil, takže se nic nezapsalo."
+
+#: src/gloxi/gui/cards.py
 msgid "The question could not be shown"
 msgstr "Otázku se nepodařilo zobrazit"
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such file."
+msgstr "Takový soubor neexistuje."
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such folder."
+msgstr "Taková složka neexistuje."
+
+#: src/gloxi/gui/cards.py
+msgid "This file is read-only."
+msgstr "Tento soubor je jen pro čtení."
+
+#: src/gloxi/gui/cards.py
+msgid "This is not a text file."
+msgstr "Není to textový soubor."
+
+#: src/gloxi/gui/cards.py
+msgid "This is outside the allowed folders."
+msgstr "Je to mimo povolené složky."
 
 #: src/gloxi/gui/cards.py
 msgid "What do I have today?"

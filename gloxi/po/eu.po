@@ -1057,6 +1057,10 @@ msgid "an e-mail address"
 msgstr "helbide elektroniko bat"
 
 #: src/gloxi/gui/cards.py
+msgid "A file with this name already exists."
+msgstr "Badago izen hori duen fitxategi bat."
+
+#: src/gloxi/gui/cards.py
 msgid "Action"
 msgstr "Ekintza"
 
@@ -1110,8 +1114,32 @@ msgid "The content {what}."
 msgstr "Edukia: {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The file was changed while you were being asked, so nothing was written."
+msgstr "Fitxategia aldatu egin da galdetzen zizuten bitartean, beraz ez da ezer idatzi."
+
+#: src/gloxi/gui/cards.py
 msgid "The question could not be shown"
 msgstr "Ezin izan da galdera erakutsi"
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such file."
+msgstr "Ez dago halako fitxategirik."
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such folder."
+msgstr "Ez dago halako karpetarik."
+
+#: src/gloxi/gui/cards.py
+msgid "This file is read-only."
+msgstr "Fitxategi hau irakurtzeko soilik da."
+
+#: src/gloxi/gui/cards.py
+msgid "This is not a text file."
+msgstr "Hau ez da testu-fitxategi bat."
+
+#: src/gloxi/gui/cards.py
+msgid "This is outside the allowed folders."
+msgstr "Baimendutako karpetetatik kanpo dago."
 
 #: src/gloxi/gui/cards.py
 msgid "What do I have today?"
