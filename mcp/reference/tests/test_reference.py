@@ -9,7 +9,7 @@ import subprocess
 import pytest
 
 from vilna_mcp_reference import download, library, text
-from vilna_mcp_reference.client import Client, _subject
+from vilna_mcp_reference.client import Client, _one_script, _subject
 from vilna_mcp_reference.server import Server
 
 PNG = (
@@ -57,6 +57,76 @@ def test_a_follow_on_question_asks_for_its_subject():
     assert _subject("а хто така Леся Українка?") == "Леся Українка"
     assert _subject("And what is a quasar?") == "quasar"
     assert _subject("А. П. Чехов") == "А. П. Чехов"
+
+
+class _Index:
+    """A reader whose full-text index also returns a stranger to the question."""
+
+    def __init__(self, books):
+        self.paths = tuple(b.path for b in books)
+        self.process = self
+
+    def poll(self):
+        return None
+
+    def article(self, book, path):
+        return "<p>Канберра — столиця Австралії.</p>" if path == "Канберра" else None
+
+    def search(self, book, query, limit):
+        return [("Smart", "Smart")] if "кмітлив" in query else []
+
+    def suggest(self, book, term):
+        return [("Українка Леся", "Леся")] if term == "Українка" else []
+
+    def close(self):
+        pass
+
+
+class _Stranger(_Index):
+    def search(self, book, query, limit):
+        return [("Вавилов", "Vavilov")]  # whatever was asked
+
+    def article(self, book, path):
+        return "<p>Вавилов — генетик.</p>" if path == "Vavilov" else super().article(book, path)
+
+
+def test_strangers_are_left_out_and_a_named_article_is_found(tmp_path):
+    (tmp_path / NAME).write_bytes(b"x")
+    client = Client(tmp_path, start=_Stranger)
+    # Alone, a stranger is still better than "nothing found"; next to a named article not.
+    assert [a["title"] for a in client.reference_search("photosynthesis")["articles"]] == [
+        "Вавилов"
+    ]
+    found = client.reference_search("докладніше про Канберру")["articles"]
+    assert [a["title"] for a in found] == ["Канберра"]
+    assert client.reference_search("а докладніше?")["reason"] == "no_subject"
+
+
+def test_a_meaning_is_not_taken_from_an_article_that_only_uses_the_word(tmp_path):
+    (tmp_path / NAME).write_bytes(b"x")
+    client = Client(tmp_path, start=_Index)
+    found = client.reference_search("що означає слово Канберра?")["articles"]
+    assert [a["title"] for a in found] == ["Канберра"]
+
+
+class _Long(_Index):
+    def article(self, book, path):
+        return f"<p>початок {'слово ' * 150}кінець</p>" if path in ("Київ", "Леся") else None
+
+
+def test_more_gives_what_follows_and_a_mistyped_name_is_found(tmp_path):
+    (tmp_path / NAME).write_bytes(b"x")
+    client = Client(tmp_path, start=_Long)
+    first = client.reference_search("Київ")["articles"][0]["text"]
+    rest = client.reference_search("Київ", more=True)["articles"][0]["text"]
+    assert "кінець" not in first and rest.endswith("кінець") and "початок" not in rest
+    found = client.reference_search("Леса Українка")["articles"]
+    assert [a["title"] for a in found] == ["Українка Леся"]
+
+
+def test_latin_parts_of_a_compound_stay_latin():
+    assert _one_script("PDF-файл") == "PDF-файл"
+    assert _one_script("фотosинтез") == "фотосинтез"
 
 
 def test_server_refuses_unknown_arguments(tmp_path):

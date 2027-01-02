@@ -26,6 +26,7 @@ from gloxi import file_read, move_guard, request_guard
 
 MAX_STEPS = 4
 MAX_FOLDER = 60
+MAX_NAME = 120
 
 READ = "read"
 MOVE = "move"
@@ -40,8 +41,9 @@ SCHEMA = {
                 "type": "object",
                 "properties": {
                     "action": {"type": "string", "enum": [READ, MOVE, "other"]},
-                    "name": {"type": "string"},
-                    "folder": {"type": "string"},
+                    # Bounded: a model that repeats itself in a name must stop.
+                    "name": {"type": "string", "maxLength": MAX_NAME},
+                    "folder": {"type": "string", "maxLength": MAX_FOLDER},
                 },
                 "required": ["action", "name", "folder"],
             },
@@ -52,11 +54,11 @@ SCHEMA = {
 
 _SYSTEM = (
     "Split the user's request into steps, in the order they were asked, one step for each "
-    'file. action "read": the user wants to be told or to have summarised what a file says. '
-    'action "move": the user wants a file put into a folder. action "other": only for a '
-    "different thing, such as deleting or sending. name: the file name alone, exactly as "
-    "written, like notes.txt. folder: for move, the folder name exactly as written, "
-    "otherwise empty."
+    'file. action "move": the user wants a file put into a folder. action "read": every '
+    "other file the user asks about, to tell, retell or summarise what it says. "
+    'action "other": only for a different thing, such as deleting or sending. name: the '
+    "file name alone, exactly as written, like notes.txt. folder: for move, the folder name "
+    "exactly as written, otherwise empty."
 )
 
 # A second thing to do: without it the message is one request, which the model does.
@@ -109,8 +111,14 @@ def _moves(text: str) -> bool:
     return move_guard.asked(file_read.without_names(text)) == move_guard.MOVE
 
 
-# "Say what it is about": words file_read's list does not have.
-_ABOUT = re.compile(r"(?<!\w)(?:про що|de qué|o czym|about)(?!\w)", re.IGNORECASE)
+# "Say what it is about", "what X says": words file_read's list does not have. The
+# file names are blanked by then, so nothing or "the file" stands between.
+_ABOUT = re.compile(
+    r"(?<!\w)(?:про що|de qué|o czym|about|retell"
+    r"|what(?:\s+(?:the|my|this|file|document))*\s+says?"
+    r"|що\s+(?:каже|пише|сказано))(?!\w)",
+    re.IGNORECASE,
+)
 
 
 def _asks_content(text: str) -> bool:
@@ -146,6 +154,11 @@ def steps(reply: str, text: str) -> tuple[Step, ...]:
         return ()
     if not 2 <= len(plan) <= MAX_STEPS or _refuses(text):
         return ()
+    # For "... and retell b.txt" the model sometimes names b.txt "other". When the
+    # words ask what is in a file and no step reads one, that is the read: what a plan
+    # cannot do was refused above, and a read is the step that changes nothing.
+    if _asks_content(text) and not any(s.action == READ for s in plan):
+        plan = [Step(READ, s.name) if s.action == "other" else s for s in plan]
     known = {n.casefold(): n for n in names(text)}
     found: list[Step] = []
     for step in plan:

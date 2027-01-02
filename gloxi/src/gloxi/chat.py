@@ -49,6 +49,7 @@ from gloxi import (
     official_letter,
     open_hint,
     origin,
+    pasted_draft,
     plan,
     rates,
     recipes,
@@ -1472,6 +1473,21 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
+        if flows and pasted_draft.wants(tools, text):
+            # A draft reply to a long pasted letter: the model writes only the reply.
+            self._way("pasted_draft")
+            for piece in pasted_draft.PastedDraft(
+                tools,
+                self.router.complete_local,
+                lang=mail_flow.language(request_text),
+                user_turn=self.user_turn,
+                on_tool=self._tool_done,
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if flows and mail_digest.wants(tools, flow_text):
             # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
             self._way("mail_digest")
@@ -1788,7 +1804,10 @@ class Conversation:
                     if call.name in sources.FUNCTIONS and outcome.status != "denied" and not asked:
                         new = sources.from_result(call.name, outcome.result)
                         listed_sources.extend(new)
-                        if not new:
+                        # "докладніше" alone named no subject: the model reads
+                        # that and asks again, so no fixed "nothing found".
+                        result = outcome.result if isinstance(outcome.result, dict) else {}
+                        if not new and result.get("reason") != "no_subject":
                             empty = outcome
                             searched_in_vain = True
                     elif call.name in sources.FUNCTIONS and outcome.status == "denied":

@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Jan  1 14:50:00 UTC 2027 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A draft reply to a long pasted letter can be saved: it no longer fails or
+  holds a copy of the letter (VilnaOS #1248).
+

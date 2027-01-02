@@ -1057,6 +1057,10 @@ msgid "an e-mail address"
 msgstr "una adreça electrònica"
 
 #: src/gloxi/gui/cards.py
+msgid "A file with this name already exists."
+msgstr "Ja hi ha un fitxer amb aquest nom."
+
+#: src/gloxi/gui/cards.py
 msgid "Action"
 msgstr "Acció"
 
@@ -1110,8 +1114,32 @@ msgid "The content {what}."
 msgstr "El contingut {what}."
 
 #: src/gloxi/gui/cards.py
+msgid "The file was changed while you were being asked, so nothing was written."
+msgstr "El fitxer ha canviat mentre se us preguntava, així que no s'ha escrit res."
+
+#: src/gloxi/gui/cards.py
 msgid "The question could not be shown"
 msgstr "No s’ha pogut mostrar la pregunta"
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such file."
+msgstr "No existeix aquest fitxer."
+
+#: src/gloxi/gui/cards.py
+msgid "There is no such folder."
+msgstr "No existeix aquesta carpeta."
+
+#: src/gloxi/gui/cards.py
+msgid "This file is read-only."
+msgstr "Aquest fitxer és només de lectura."
+
+#: src/gloxi/gui/cards.py
+msgid "This is not a text file."
+msgstr "No és un fitxer de text."
+
+#: src/gloxi/gui/cards.py
+msgid "This is outside the allowed folders."
+msgstr "És fora de les carpetes permeses."
 
 #: src/gloxi/gui/cards.py
 msgid "What do I have today?"
