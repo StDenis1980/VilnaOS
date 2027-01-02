@@ -72,6 +72,16 @@ KIND = _folded("""
     spiel jeu gioco joc hra$ hrę gra$ grę žaidim xogo joko jogo
     *programm *software *app$ *-клієнт$ *-client$
 """)
+# Kinds of program that are asked for without the word "program". These are also things
+# one asks about ("find in the browser"), so the request must name them almost at once.
+BARE = _folded("""
+    браузер browser$ navegador przeglądark navigateur prohlizec narsykl nabigatzaile
+""")
+MANAGED = _folded("password пароль паролів hasel passwort")
+# "Find the browser history" asks for what is in it, not for a browser.
+BARE_NOT_AFTER = _folded("history історі window вікн tab$ tabs$ вкладк bookmark закладк")
+# "Яка програма відкриває pdf?": what is asked is a program that can.
+OPENS = _folded("відкриває$ відкриє$ opens$ abre$ otwiera$ öffnet$ ouvre$ apre$ deschide$")
 FOR = _phrases("для щоб for to para pour pro do dla zum zur für per pentru skirta per")
 # Between the request and the program: the program word belongs to something else then
 # ("find the letter about the program", "find in the program").
@@ -204,6 +214,14 @@ def with_what(asked: str) -> str | None:
     folded = [_fold(t).replace("’", "'") for t in tokens]
     if not folded or len(folded) > WITH_WHAT_LIMIT or any(_is(w, NOT_SOFTWARE) for w in folded):
         return None
+    if (
+        3 < len(folded) <= 6
+        and _is(folded[0], QUESTION)
+        and _is(folded[1], PROGRAM)
+        and _is(folded[2], OPENS)
+        and any(_is(w, THING) for w in folded[3:])
+    ):
+        return " ".join(tokens[2:])[:MAX_QUERY]
     start = max((len(o) for o in OPENERS if tuple(folded[: len(o)]) == o), default=0)
     if not start:
         return None
@@ -255,6 +273,24 @@ def query(asked: str) -> str | None:
         and not (i and _is(folded[i - 1], FILE_OF))
         and not (i + 1 < len(folded) and _is(folded[i + 1], NOT_AFTER))
     ]
+    asking = [i for i, w in enumerate(folded) if _is(w, ASK)]
+
+    def named_at_once(at: int) -> bool:
+        """An ask with at most one telling word between it and ``at``."""
+        return any(
+            i < at <= i + FIND_STEPS
+            and not BLOCKERS.intersection(folded[i + 1 : at])
+            and sum(w not in FILLERS for w in folded[i + 1 : at]) <= 1
+            for i in asking
+        )
+
+    for i, w in enumerate(folded):
+        after = folded[i + 1 : i + 2]
+        managed = w == "manager" and i and _is(folded[i - 1], MANAGED)
+        bare = _is(w, BARE) and not (after and _is(after[0], BARE_NOT_AFTER))
+        if i not in programs and (managed or bare) and named_at_once(i):
+            programs.append(i)
+    programs.sort()
     if not programs:
         verb = next((i for i, w in enumerate(folded) if i and _is(w, WITH_WHAT)), 0)
         if (

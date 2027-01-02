@@ -49,6 +49,7 @@ from gloxi import (
     official_letter,
     open_hint,
     origin,
+    pasted_draft,
     plan,
     rates,
     recipes,
@@ -1468,6 +1469,21 @@ class Conversation:
             self._way("tidy")
             flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
             for piece in flow.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if flows and pasted_draft.wants(tools, text):
+            # A draft reply to a long pasted letter: the model writes only the reply.
+            self._way("pasted_draft")
+            for piece in pasted_draft.PastedDraft(
+                tools,
+                self.router.complete_local,
+                lang=mail_flow.language(request_text),
+                user_turn=self.user_turn,
+                on_tool=self._tool_done,
+            ).run(text):
                 parts.append(piece)
                 yield piece
             self.history.append(pending)

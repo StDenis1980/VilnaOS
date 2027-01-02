@@ -161,7 +161,9 @@ PURPOSES: tuple[Purpose, ...] = (
         "screen recording",
         _SCREEN,
         _RECORD,
-        text=r"screen ?(recorder|recording|cast)|record (your |the )?screen",
+        # OBS Studio says only "Live stream and record videos".
+        text=r"screen ?(recorder|recording|cast)|record (your |the )?screen|"
+        r"live stream(ing)? and record",
     ),  # fmt: skip
     _p(
         "audio editing",
@@ -177,6 +179,17 @@ PURPOSES: tuple[Purpose, ...] = (
         "poslouch klausy escolt escoit entzun ouvir",
         categories=("Player+Audio", "Music+Player"),
         text=r"(music|audio) player|listen to music",
+    ),  # fmt: skip
+    _p(
+        "sheet music",
+        "партитур нотн ноти$ partitur spartit nuty$ noten$",
+        text=r"sheet music|music (notation|scores?)|score (editor|writer)",
+    ),  # fmt: skip
+    _p(
+        "sheet music",
+        "sheet$",
+        "music$",
+        text=r"sheet music|music (notation|scores?)|score (editor|writer)",
     ),  # fmt: skip
     _p(
         "3d",
@@ -398,3 +411,12 @@ def serves(component: Component, purpose: Purpose) -> bool:
         return False
     about = " ".join([component.name(), component.summary(), *component.keywords])
     return re.search(purpose.text, about, re.IGNORECASE) is not None
+
+
+def strength(component: Component, purposes: list[Purpose]) -> int:
+    """How plainly an app says it serves one of these: 0 in its name, 1 in its summary,
+    2 only in its keywords or categories. Orders apps that are otherwise equal."""
+    for place, said in enumerate((component.name(), component.summary())):
+        if any(p.text and re.search(p.text, said, re.IGNORECASE) for p in purposes):
+            return place
+    return 2
