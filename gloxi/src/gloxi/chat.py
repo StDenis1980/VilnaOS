@@ -1607,6 +1607,7 @@ class Conversation:
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         ran_any = False  # a call went to Sandro while answering this message
+        acted = False  # and one of them changed something
         read_part = cut_off = False  # not all was read, or not all was said (#1063)
         looped = False  # why it was not all said (gloxi.repeats)
         # G199: with no content read, the model's words about it are not shown.
@@ -1819,6 +1820,10 @@ class Conversation:
                     tools.first_source = len(listed_sources) + 1
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                     denied = denied or outcome.code == "denied_user"
+                    changes = getattr(tools, "changes", None)  # stand-ins have none
+                    acted = acted or bool(
+                        outcome.status == "done" and changes and changes(call.name)
+                    )
                     # A call held back for consent did not search: the question follows.
                     asked = getattr(tools, "permission_wanted", None)
                     asked = asked or getattr(tools, "confirm_wanted", None)
@@ -2038,7 +2043,8 @@ class Conversation:
         if not "".join(parts).strip() and not listed_sources:
             # Never an empty place under the question (reference laptop, 2027-01-02).
             # Shown, not kept: the model did not say it.
-            yield cut_note.no_answer(lang_hint.choose(mail_flow.language(text), self.ui_lang))
+            lang = lang_hint.choose(mail_flow.language(text), self.ui_lang)
+            yield cut_note.no_answer(lang, acted=acted)
         # Tool messages are not kept: file contents stay out of the history,
         # which a later message may send to the cloud.
         if search_results is not None:

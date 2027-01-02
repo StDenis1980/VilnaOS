@@ -22,18 +22,29 @@ from gloxi.tools import SYSTEM_TOOL, FileTools, ToolOutcome, _folded_words, _has
 
 OPERATION = "check_updates"
 MAX_WORDS = 14
-# A message this short needs no word for the computer: "чи є оновлення?".
-BARE_WORDS = 5
 
 # Folded stems ("$" at the end: the whole word).
 _UPDATE = (
-    "оновлен", "оновил", "update", "upgrade", "actualiz", "aktualiz", "aktualis", "aktuell",
-    "aktualn", "eguneratu",
+    "оновлен", "оновил", "update", "upgrade", "actualiz", "aktualiz", "aktualis",
     "mise$", "mises$", "aggiorn", "aktualizac", "atnaujin", "actualitz", "eguneratz", "eguneraket",
     "atualiz",
 )  # fmt: skip
-# "Is it up to date" has no word for an update.
+# "Is it current?" is said of a clock or a temperature too: these count only
+# for a message that names the computer or the system.
+_CURRENT = ("aktuell", "aktualn", "eguneratu")
 _UP_TO_DATE = re.compile(r"\b(?:up[ -]to[ -]date|[aà] jour)\b", re.IGNORECASE)
+# An "update on" something is its news, unless that something is the computer.
+_NEWS_OF = re.compile(
+    r"\bupdates? (?:on|about|from) (?!(?:my |this |the )?(?:computer|laptop|system|pc)\b)",
+    re.IGNORECASE,
+)
+# The words of a bare question, "чи є оновлення?", which needs no word for the computer.
+_FILLER_WORDS = (
+    "є чи нові нових якісь ще a an any are there is new for the do i have some of de del hay "
+    "alguna algún las los jakieś są nowe es neue irgendwelche des les y il ci sono dei gli "
+    "nuovi există sunt noi jsou nějaké ar yra naujų hi ha noves hai novas ba al dago há novos"
+)
+_FILLER = frozenset(_FILLER_WORDS.split())
 # "Are the latest updates installed?" is about the computer without naming it.
 _INSTALLED = ("встановлен", "install", "instal", "zainstalow", "nainstalov", "idiegt")
 _SYSTEM = (
@@ -60,7 +71,11 @@ _ASKS = (
 _OTHER = (
     "програм", "застосун", "firefox", "flatpak", "прилож", "app$", "apps$", "program",
     "aplicaci", "aplikac", "applica", "anwendung", "logiciel",
-    "чому", "why", "коли", "when", "cuando", "warum", "pourquoi", "perche", "dlaczego",
+    "новин", "news", "чат", "chat", "проєкт", "проект", "project", "noticia", "nachricht",
+    "wiadomos", "nouvelle", "notizi", "projekt", "proyecto", "progetto", "projet",
+    "годин", "time$", "clock", "uhrzeit", "godzin", "czas", "температур", "temperat", "hora$",
+    "heure", "orario", "чому", "why", "коли", "when", "cuando", "warum", "pourquoi", "perche",
+    "dlaczego",
     "відко", "поверн", "знімк", "після", "перед", "пiсля", "вимк", "щодня", "нагада",
     "rollback", "snapshot", "undo", "after", "before", "disable", "remind", "every",
     "despues", "antes", "nach", "apres", "avant", "dopo", "prima$",
@@ -261,13 +276,25 @@ def asks(text: str) -> bool:
     folded = _folded_words(text)
     if not folded or len(folded) > MAX_WORDS:
         return False
-    updates = any(_has(folded, s) for s in _UPDATE) or bool(_UP_TO_DATE.search(text))
-    if not updates or any(_has(folded, s) for s in _OTHER):
+    updates = any(_has(folded, s) for s in _UPDATE)
+    current = bool(_UP_TO_DATE.search(text)) or any(_has(folded, s) for s in _CURRENT)
+    if not (updates or current) or _NEWS_OF.search(text):
+        return False
+    if any(_has(folded, s) for s in _OTHER):
         return False
     if "?" not in text and not any(_has(folded, s) for s in _ASKS):
         return False
-    about_computer = any(_has(folded, s) for s in (*_SYSTEM, *_INSTALLED))
-    return len(folded) <= BARE_WORDS or about_computer
+    if any(_has(folded, s) for s in _SYSTEM):
+        return True
+    return updates and (any(_has(folded, s) for s in _INSTALLED) or _bare(text))
+
+
+def _bare(text: str) -> bool:
+    """Only words that ask and the word for updates."""
+    words = re.findall(r"\w+", text.casefold())
+    return all(
+        w in _FILLER or any(_has(_folded_words(w), s) for s in (*_UPDATE, *_ASKS)) for w in words
+    )
 
 
 def wants(tools: FileTools, text: str) -> bool:

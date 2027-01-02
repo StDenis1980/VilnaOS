@@ -161,13 +161,46 @@ _NO_ANSWER = {
 }
 
 
+# The same after a change was made: asked again, it would be made twice.
+_NO_ANSWER_ACTED = {
+    "en": "The action was carried out, but the model gave no answer. Check the result "
+    "before asking for it again.",
+    "uk": "Дію виконано, але модель не дала відповіді. Перевірте результат, перш ніж "
+    "просити про це знову.",
+    "es": "La acción se ha realizado, pero el modelo no ha dado respuesta. Comprueba el "
+    "resultado antes de volver a pedirla.",
+    "pl": "Działanie wykonano, ale model nie dał odpowiedzi. Sprawdź wynik, zanim "
+    "poprosisz o to ponownie.",
+    "de": "Die Aktion wurde ausgeführt, aber das Modell hat nicht geantwortet. Prüfen Sie "
+    "das Ergebnis, bevor Sie erneut darum bitten.",
+    "fr": "L'action a été effectuée, mais le modèle n'a pas donné de réponse. Vérifiez le "
+    "résultat avant de la redemander.",
+    "it": "L'azione è stata eseguita, ma il modello non ha dato risposta. Controlla il "
+    "risultato prima di chiederla di nuovo.",
+    "ro": "Acțiunea a fost efectuată, dar modelul nu a dat niciun răspuns. Verificați "
+    "rezultatul înainte de a o cere din nou.",
+    "cs": "Akce byla provedena, ale model nedal žádnou odpověď. Než o ni požádáte znovu, "
+    "zkontrolujte výsledek.",
+    "lt": "Veiksmas atliktas, bet modelis nepateikė atsakymo. Prieš prašydami vėl, "
+    "patikrinkite rezultatą.",
+    "ca": "L'acció s'ha fet, però el model no ha donat cap resposta. Comproveu el resultat "
+    "abans de tornar-la a demanar.",
+    "gl": "A acción realizouse, pero o modelo non deu resposta. Comproba o resultado antes "
+    "de pedila outra vez.",
+    "eu": "Ekintza egin da, baina modeloak ez du erantzunik eman. Egiaztatu emaitza berriro "
+    "eskatu aurretik.",
+    "pt": "A ação foi realizada, mas o modelo não deu resposta. Verifique o resultado antes "
+    "de a pedir de novo.",
+}
+
+
 def _of(table: dict, lang: str):
     return table.get(lang) or table.get(lang.split("@")[0].split("_")[0], table["en"])
 
 
-def no_answer(lang: str | None) -> str:
+def no_answer(lang: str | None, *, acted: bool = False) -> str:
     """What is said in place of an answer the model did not give."""
-    return _of(_NO_ANSWER, lang or "en")
+    return _of(_NO_ANSWER_ACTED if acted else _NO_ANSWER, lang or "en")
 
 
 def notes(lang: str, *, read_part: bool, cut_off: bool, looped: bool = False) -> str:

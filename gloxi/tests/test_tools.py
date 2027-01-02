@@ -1124,3 +1124,10 @@ def test_updates_are_checked_and_told_without_the_model():
     assert told == update_check.SAY["uk"]["done"]
     assert [c["operation"] for c in conn.made[0].calls] == ["check_updates"]
     assert server.requests == []
+
+
+def test_a_wordless_answer_after_a_change_does_not_ask_to_repeat_it():
+    write = [("files_create", args(path="/home/u/Documents/a.txt", text="x", reason="r"))]
+    conv = conversation(ScriptedLlamaServer(write, "", ""), tools())
+    told = ask(conv, "Запиши x у файл a.txt")
+    assert told == cut_note.no_answer("uk", acted=True)
